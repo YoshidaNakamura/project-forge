@@ -23,6 +23,10 @@ func _initialize() -> void:
 				assertions.failures.append("Could not load test suite: %s" % file)
 				continue
 
+			if not suite_script.can_instantiate():
+				assertions.failures.append("test script cannot instantiate: %s" % file)
+				continue
+
 			var suite: Variant = suite_script.new()
 			if not suite.has_method("run"):
 				assertions.failures.append("Test suite is missing run: %s" % file)
