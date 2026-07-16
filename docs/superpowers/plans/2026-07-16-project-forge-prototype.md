@@ -152,35 +152,80 @@ Expected: Godot `4.x` is printed. A missing or non-4.x executable fails clearly 
 Create `project.godot`:
 
 ```ini
+; Engine configuration file.
+; Edit with the Godot editor after bootstrap so serialized values remain canonical.
+
+config_version=5
+
 [application]
+
 config/name="Project Forge Prototype"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
 
-[display/window]
-size/viewport_width=640
-size/viewport_height=360
-size/window_width_override=1280
-size/window_height_override=720
-stretch/mode="canvas_items"
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
 
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
 textures/canvas_textures/default_texture_filter=0
 
 [input]
-move_up={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":87),Object(InputEventKey,"physical_keycode":4194320)]}
-move_down={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":83),Object(InputEventKey,"physical_keycode":4194322)]}
-move_left={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319)]}
-move_right={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194321)]}
-interact={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":69)]}
-open_board={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":66)]}
-ui_accept={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":4194309),Object(InputEventKey,"physical_keycode":32)]}
-ui_cancel={"deadzone":0.5,"events":[Object(InputEventKey,"physical_keycode":4194305)]}
+
+move_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":87,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194320,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":83,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194322,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":65,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194319,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":68,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194321,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+open_board={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":66,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+ui_accept={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194309,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":32,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+ui_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194305,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 ```
+
+This uses Godot 4’s editor-generated `InputEventKey` serialization shape, cross-checked against the official Godot demo project format at `https://github.com/godotengine/godot-demo-projects/blob/417732e6/2d/platformer/project.godot`. Letter controls use physical key codes (`W=87`, `S=83`, `A=65`, `D=68`, `E=69`, `B=66`) so the control positions remain stable across keyboard layouts; arrows, Enter, Space, and Escape use logical `keycode` values (`4194320`, `4194322`, `4194319`, `4194321`, `4194309`, `32`, `4194305`). The headless `--script` command does not instantiate `run/main_scene`, so Task 1 may run before `scenes/main.tscn` is created in Task 7.
 
 - [ ] **Step 3: Create assertion helpers**
 
@@ -213,16 +258,23 @@ Create `tests/run_tests.gd`:
 extends SceneTree
 
 const SKIP := ["run_tests.gd", "test_assertions.gd"]
+const AssertionsScript := preload("res://tests/test_assertions.gd")
 
 func _initialize() -> void:
-	var assertions := TestAssertions.new()
+	var assertions = AssertionsScript.new()
 	var files := DirAccess.get_files_at("res://tests")
 	files.sort()
 	for file_name in files:
 		if not file_name.begins_with("test_") or not file_name.ends_with(".gd") or file_name in SKIP:
 			continue
-		var script: Script = load("res://tests/%s" % file_name)
+		var script := load("res://tests/%s" % file_name)
+		if script == null:
+			assertions.failures.append("test script failed to load: %s" % file_name)
+			continue
 		var suite: Variant = script.new()
+		if not suite.has_method("run"):
+			assertions.failures.append("test suite has no run method: %s" % file_name)
+			continue
 		suite.run(assertions)
 	if assertions.failures.is_empty():
 		print("TESTS PASSED")
@@ -268,7 +320,7 @@ Create `tests/test_content_loader.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var loaded := ContentLoader.load_chapter("res://content/chapter_1.json")
 	a.is_true(loaded.ok, "chapter content loads")
 	if not loaded.ok:
@@ -571,7 +623,7 @@ Create `tests/test_chapter_state.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var state := ChapterState.new()
 	state.configure([{"id": "alarm_state", "at_action": 3, "set_flags": ["amber_alarm"]}, {"id": "lockdown_state", "at_action": 5, "set_flags": ["red_lockdown"]}])
 	var free_read := InteractionResult.new("read_sign", false, [], [], [], "Read CARGO")
@@ -727,7 +779,7 @@ Create `tests/test_evidence_registry.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var registry := EvidenceRegistry.new()
 	registry.configure([
 		{"id": "seal_marks", "source": {"kind": "object", "id": "seal_c17"}, "valid_for_report": true},
@@ -833,7 +885,7 @@ Create `tests/test_case_board_state.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var chapter := ContentLoader.load_chapter("res://content/chapter_1.json").value
 	var board := CaseBoardState.new()
 	board.configure(chapter.board)
@@ -921,7 +973,7 @@ Create `tests/test_report_service.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var chapter := ContentLoader.load_chapter("res://content/chapter_1.json").value
 	var board := CaseBoardState.new()
 	board.configure(chapter.board)
@@ -1047,7 +1099,7 @@ Create `tests/test_checkpoint_service.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var root := "user://checkpoint_test"
 	var service := CheckpointService.new(root)
 	service.clear_test_files()
@@ -2137,7 +2189,7 @@ Create `tests/test_accessibility_contract.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	for action in ["move_up", "move_down", "move_left", "move_right", "interact", "open_board"]:
 		a.is_true(InputMap.has_action(action), "input action exists: %s" % action)
 	var captions: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/copy/accessibility_captions.json"))
@@ -2322,7 +2374,7 @@ Create `tests/test_prototype_playthrough.gd`:
 ```gdscript
 extends RefCounted
 
-func run(a: TestAssertions) -> void:
+func run(a) -> void:
 	var chapter_data := ContentLoader.load_chapter("res://content/chapter_1.json").value
 	var state := ChapterState.new()
 	state.configure(chapter_data.thresholds)
@@ -2783,5 +2835,6 @@ git commit -m "test: verify Cargo prototype gates"
 - **Prototype narrative:** The timestamp (`23:14`) and Command key (`23:12 C0-ASH`) establish transfer before the `23:19` breach record. Mara’s `23:18` outer-cage entry supports a plausible wrong accusation while the authorization class and image support the canonical cover-up. Command’s survival argument is present without making its act acceptable.
 - **Placeholder scan:** The implementation snippets contain concrete copy, IDs, values, dimensions, commands, expected failures, and expected passes. Binary art/audio steps use measurable artifact specifications because binary payloads cannot be represented in Markdown.
 - **Type/signature consistency:** `InteractionResult`, `ChapterState.apply_interaction`, `EvidenceRegistry.apply_committed_event`, `CaseBoardState`, `ReportService.submit`, and `CheckpointService` use the same names and dictionary fields across tests and integration.
+- **Godot bootstrap consistency:** `project.godot` uses `config_version=5`, official full `InputEventKey` object serialization, logical codes for navigation keys, physical codes for letter controls, and canonical `[display]` key paths. The test runner preloads its assertion script, and test suites use an untyped assertion parameter so the empty Task 1 run does not depend on editor-generated global-class cache state.
 - **Path/command consistency:** All paths are repository-relative, all Godot resource paths begin `res://`, and all PowerShell commands run from the repository root with the same configurable Godot 4 preflight.
 - **Success honesty:** The plan separates software verification from experimental success and requires every fixed quantitative gate plus sight/sound/feel/mystery gates. It permits at most two targeted revision loops before kill/pivot.
