@@ -56,11 +56,59 @@ func snapshot() -> Dictionary:
 
 
 func restore(data: Dictionary) -> void:
-	action_count = int(data["action_count"])
-	flags = data["flags"].duplicate(true)
-	completed_duties.assign(data["completed_duties"].duplicate(true))
-	applied_interactions.assign(data["applied_interactions"].duplicate(true))
-	triggered_thresholds.assign(data["triggered_thresholds"].duplicate(true))
+	for key in [
+		"action_count",
+		"flags",
+		"completed_duties",
+		"applied_interactions",
+		"triggered_thresholds",
+	]:
+		if not data.has(key):
+			return
+
+	if typeof(data["action_count"]) != TYPE_INT or data["action_count"] < 0:
+		return
+	if typeof(data["flags"]) != TYPE_DICTIONARY:
+		return
+	if typeof(data["completed_duties"]) != TYPE_ARRAY:
+		return
+	if typeof(data["applied_interactions"]) != TYPE_ARRAY:
+		return
+	if typeof(data["triggered_thresholds"]) != TYPE_ARRAY:
+		return
+
+	var restored_flags_data: Dictionary = data["flags"]
+	for key in restored_flags_data:
+		if typeof(key) != TYPE_STRING or typeof(restored_flags_data[key]) != TYPE_BOOL:
+			return
+
+	var restored_completed_data: Array = data["completed_duties"]
+	var restored_applied_data: Array = data["applied_interactions"]
+	var restored_triggered_data: Array = data["triggered_thresholds"]
+	for value in restored_completed_data:
+		if typeof(value) != TYPE_STRING:
+			return
+	for value in restored_applied_data:
+		if typeof(value) != TYPE_STRING:
+			return
+	for value in restored_triggered_data:
+		if typeof(value) != TYPE_STRING:
+			return
+
+	var restored_action_count: int = data["action_count"]
+	var restored_flags: Dictionary = restored_flags_data.duplicate(true)
+	var restored_completed: Array[String] = []
+	var restored_applied: Array[String] = []
+	var restored_triggered: Array[String] = []
+	restored_completed.assign(restored_completed_data.duplicate(true))
+	restored_applied.assign(restored_applied_data.duplicate(true))
+	restored_triggered.assign(restored_triggered_data.duplicate(true))
+
+	action_count = restored_action_count
+	flags = restored_flags
+	completed_duties = restored_completed
+	applied_interactions = restored_applied
+	triggered_thresholds = restored_triggered
 
 
 func _event(result: InteractionResult, error: String, threshold_id: String) -> Dictionary:

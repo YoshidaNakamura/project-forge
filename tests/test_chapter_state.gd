@@ -91,6 +91,8 @@ func run(a) -> void:
 
 	_test_from_content(a)
 	_test_defensive_copies(a, thresholds)
+	_test_transactional_restore(a)
+	_test_repeated_configure(a)
 	_test_snapshot_restore(a, thresholds)
 
 
@@ -124,8 +126,9 @@ func _test_defensive_copies(a, authored_thresholds: Array) -> void:
 	a.equals(result.grant_clues, ["owned_clue"], "Constructor should copy clue input")
 
 	var state := ChapterState.new()
-	state.configure(authored_thresholds)
-	authored_thresholds[0]["set_flags"].append("caller_threshold_flag")
+	var local_thresholds: Array = authored_thresholds.duplicate(true)
+	state.configure(local_thresholds)
+	local_thresholds[0]["set_flags"].append("caller_threshold_flag")
 	var event: Dictionary = state.apply_interaction(result)
 	event["set_flags"].append("event_flag")
 	event["complete_duties"].append("event_duty")
@@ -176,6 +179,103 @@ func _test_defensive_copies(a, authored_thresholds: Array) -> void:
 		not state.flags.has("caller_threshold_flag"),
 		"Configured threshold definitions should be deep copied"
 	)
+
+
+func _test_transactional_restore(a) -> void:
+	var state := ChapterState.new()
+	state.apply_interaction(
+		InteractionResult.new(
+			"transaction_baseline",
+			true,
+			["baseline_flag"],
+			["baseline_duty"],
+			[],
+			"Baseline."
+		)
+	)
+	var baseline: Dictionary = state.snapshot()
+	var malformed_payloads: Array = []
+
+	var negative_action_count: Dictionary = baseline.duplicate(true)
+	negative_action_count["action_count"] = -1
+	malformed_payloads.append(negative_action_count)
+
+	var missing_final_field: Dictionary = baseline.duplicate(true)
+	missing_final_field.erase("triggered_thresholds")
+	malformed_payloads.append(missing_final_field)
+
+	var wrong_array_type: Dictionary = baseline.duplicate(true)
+	wrong_array_type["completed_duties"] = "not an array"
+	malformed_payloads.append(wrong_array_type)
+
+	var non_string_element: Dictionary = baseline.duplicate(true)
+	non_string_element["applied_interactions"] = [42]
+	malformed_payloads.append(non_string_element)
+
+	var invalid_flag_key: Dictionary = baseline.duplicate(true)
+	invalid_flag_key["flags"] = {7: true}
+	malformed_payloads.append(invalid_flag_key)
+
+	var invalid_flag_value: Dictionary = baseline.duplicate(true)
+	invalid_flag_value["flags"] = {"baseline_flag": "true"}
+	malformed_payloads.append(invalid_flag_value)
+
+	var wrong_action_count_type: Dictionary = baseline.duplicate(true)
+	wrong_action_count_type["action_count"] = 1.0
+	malformed_payloads.append(wrong_action_count_type)
+
+	for index in malformed_payloads.size():
+		state.restore(baseline)
+		state.restore(malformed_payloads[index])
+		a.equals(
+			state.snapshot(),
+			baseline,
+			"Malformed restore payload %d should leave state unchanged" % index
+		)
+
+	var valid_restore: Dictionary = {
+		"action_count": 4,
+		"flags": {"valid_flag": true},
+		"completed_duties": ["valid_duty"],
+		"applied_interactions": ["valid_interaction"],
+		"triggered_thresholds": ["alarm"],
+	}
+	state.restore(valid_restore)
+	valid_restore["flags"]["caller_flag"] = true
+	valid_restore["completed_duties"].append("caller_duty")
+	valid_restore["applied_interactions"].append("caller_interaction")
+	valid_restore["triggered_thresholds"].append("caller_threshold")
+	a.equals(
+		state.snapshot(),
+		{
+			"action_count": 4,
+			"flags": {"valid_flag": true},
+			"completed_duties": ["valid_duty"],
+			"applied_interactions": ["valid_interaction"],
+			"triggered_thresholds": ["alarm"],
+		},
+		"Valid restore should remain defensively copied"
+	)
+
+
+func _test_repeated_configure(a) -> void:
+	var state := ChapterState.new()
+	state.configure([
+		{"at_action": 1, "id": "old_threshold", "set_flags": ["old_flag"]},
+	])
+	var replacement: Array = [
+		{"at_action": 2, "id": "new_threshold", "set_flags": ["new_flag"]},
+	]
+	state.configure(replacement)
+	replacement[0]["set_flags"].append("caller_flag")
+
+	var first_event: Dictionary = state.apply_interaction(_timed("configure_one"))
+	a.equals(first_event["threshold_id"], "", "Second configure should replace old thresholds")
+	a.is_true(not state.flags.has("old_flag"), "Replaced threshold flags should not be applied")
+	var second_event: Dictionary = state.apply_interaction(_timed("configure_two"))
+	a.equals(second_event["threshold_id"], "new_threshold", "Replacement threshold should trigger")
+	a.is_true(state.flags.get("new_flag", false), "Replacement threshold flag should be applied")
+	a.is_true(not state.flags.has("caller_flag"), "Replacement thresholds should be copied")
 
 
 func _test_snapshot_restore(a, authored_thresholds: Array) -> void:
