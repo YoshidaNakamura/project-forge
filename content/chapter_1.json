@@ -12,35 +12,35 @@
     {
       "id": "seal_check",
       "label": "Verify seal C-17",
-      "completion_flag": "seal_logged"
+      "complete_flag": "seal_logged"
     },
     {
       "id": "manifest_check",
       "label": "Reconcile container BIO-6",
-      "completion_flag": "manifest_checked"
+      "complete_flag": "manifest_checked"
     },
     {
       "id": "flow_check",
       "label": "Confirm transfer lane",
-      "completion_flag": "camera_checked"
+      "complete_flag": "camera_checked"
     }
   ],
   "thresholds": [
     {
       "at_action": 3,
       "id": "alarm_state",
-      "set": ["amber_alarm", "mara_guarded"],
-      "hud": "ACTION 3 — Seal review escalated",
+      "set_flags": ["amber_alarm", "mara_guarded"],
+      "hud_text": "ACTION 3 — Seal review escalated",
       "caption": "[Amber klaxon: seal review escalated]",
-      "mara_line": "There. They heard you ask. Now I become the answer they wanted."
+      "npc_line": "There. They heard you ask. Now I become the answer they wanted."
     },
     {
       "at_action": 5,
       "id": "lockdown_state",
-      "set": ["red_lockdown", "report_only"],
-      "hud": "ACTION 5 — Bay sealed; submit your report",
+      "set_flags": ["red_lockdown", "report_only"],
+      "hud_text": "ACTION 5 — Bay sealed; submit your report",
       "caption": "[Bulkhead lock: Bay C sealed]",
-      "mara_line": "No more checks. Put the chain in your report before they rewrite it again."
+      "npc_line": "No more checks. Put the chain in your report before they rewrite it again."
     }
   ],
   "clues": [
@@ -93,7 +93,7 @@
         "label": "Cargo terminal audit cache"
       },
       "node_type": "Evidence",
-      "supports": ["authorized", "occurred_before_after", "supports"],
+      "supports": ["authorized", "occurred_before_after", "supports", "contradicts"],
       "slots": ["actor", "sequence", "motive"]
     }
   ],

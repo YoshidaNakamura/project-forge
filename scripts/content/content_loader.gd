@@ -28,7 +28,13 @@ static func load_chapter(path: String) -> Dictionary:
 	var json := JSON.new()
 	var parse_error := json.parse(file.get_as_text())
 	if parse_error != OK:
-		return {"ok": false, "error": "Invalid JSON: %s" % json.get_error_message()}
+		return {
+			"ok": false,
+			"error": "Invalid JSON at line %d: %s" % [
+				json.get_error_line(),
+				json.get_error_message(),
+			],
+		}
 
 	var parsed: Variant = json.data
 	if not parsed is Dictionary:
@@ -38,20 +44,61 @@ static func load_chapter(path: String) -> Dictionary:
 		if not parsed.has(key):
 			return {"ok": false, "error": "Missing required key: %s" % key}
 
-	if not parsed["duties"] is Array or parsed["duties"].size() != 3:
-		return {"ok": false, "error": "Chapter must contain exactly 3 duties"}
-	if not parsed["clues"] is Array or parsed["clues"].size() != 4:
-		return {"ok": false, "error": "Chapter must contain exactly 4 clues"}
-	if not parsed["interactions"] is Array or parsed["interactions"].size() != 6:
-		return {"ok": false, "error": "Chapter must contain exactly 6 interactions"}
+	for field in ["id", "title", "central_question", "aha"]:
+		var error := _require_type(parsed, field, TYPE_STRING, "chapter")
+		if not error.is_empty():
+			return _failure(error)
 
-	if not parsed["thresholds"] is Array:
-		return {"ok": false, "error": "Chapter thresholds must be an Array"}
+	var error := _require_type(parsed, "briefing", TYPE_DICTIONARY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	var briefing: Dictionary = parsed["briefing"]
+	for field in ["speaker", "text", "time_rule"]:
+		error = _require_type(briefing, field, TYPE_STRING, "briefing")
+		if not error.is_empty():
+			return _failure(error)
+
+	error = _require_type(parsed, "duties", TYPE_ARRAY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	if parsed["duties"].size() != 3:
+		return {"ok": false, "error": "Chapter must contain exactly 3 duties"}
+	var duties: Array = parsed["duties"]
+	for index in duties.size():
+		var context := "duties[%d]" % index
+		if not duties[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "label", "complete_flag"]:
+			error = _require_type(duties[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+	error = _validate_unique_ids(duties, "duties")
+	if not error.is_empty():
+		return _failure(error)
+
+	error = _require_type(parsed, "thresholds", TYPE_ARRAY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	var thresholds: Array = parsed["thresholds"]
 	var threshold_actions: Array = []
-	for threshold in parsed["thresholds"]:
-		if not threshold is Dictionary or not threshold.has("at_action"):
-			return {"ok": false, "error": "Every threshold must define at_action"}
-		threshold_actions.append(threshold["at_action"])
+	for index in thresholds.size():
+		var context := "thresholds[%d]" % index
+		if not thresholds[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "hud_text", "caption", "npc_line"]:
+			error = _require_type(thresholds[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		error = _require_number(thresholds[index], "at_action", context)
+		if not error.is_empty():
+			return _failure(error)
+		error = _validate_string_array(thresholds[index], "set_flags", context)
+		if not error.is_empty():
+			return _failure(error)
+		threshold_actions.append(thresholds[index]["at_action"])
+	error = _validate_unique_ids(thresholds, "thresholds")
+	if not error.is_empty():
+		return _failure(error)
 	if (
 		threshold_actions.size() != 2
 		or threshold_actions[0] != 3
@@ -59,21 +106,284 @@ static func load_chapter(path: String) -> Dictionary:
 	):
 		return {"ok": false, "error": "Threshold actions must be [3, 5]"}
 
-	if (
-		not parsed["board"] is Dictionary
-		or not parsed["board"].has("nodes")
-		or not parsed["board"]["nodes"] is Array
-		or parsed["board"]["nodes"].size() != 6
-	):
-		return {"ok": false, "error": "Board must contain exactly 6 nodes"}
+	error = _require_type(parsed, "clues", TYPE_ARRAY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	if parsed["clues"].size() != 4:
+		return {"ok": false, "error": "Chapter must contain exactly 4 clues"}
+	var clues: Array = parsed["clues"]
+	for index in clues.size():
+		var context := "clues[%d]" % index
+		if not clues[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "title", "body", "node_type"]:
+			error = _require_type(clues[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		error = _require_type(clues[index], "source", TYPE_DICTIONARY, context)
+		if not error.is_empty():
+			return _failure(error)
+		var source: Dictionary = clues[index]["source"]
+		for field in ["kind", "id", "label"]:
+			error = _require_type(source, field, TYPE_STRING, "%s.source" % context)
+			if not error.is_empty():
+				return _failure(error)
+		for field in ["supports", "slots"]:
+			error = _validate_string_array(clues[index], field, context)
+			if not error.is_empty():
+				return _failure(error)
+	error = _validate_unique_ids(clues, "clues")
+	if not error.is_empty():
+		return _failure(error)
 
-	var interaction_ids: Dictionary = {}
-	for interaction in parsed["interactions"]:
-		if not interaction is Dictionary or not interaction.has("id"):
-			return {"ok": false, "error": "Every interaction must define an id"}
-		var interaction_id: Variant = interaction["id"]
-		if interaction_ids.has(interaction_id):
-			return {"ok": false, "error": "Duplicate interaction id: %s" % interaction_id}
-		interaction_ids[interaction_id] = true
+	error = _require_type(parsed, "interactions", TYPE_ARRAY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	if parsed["interactions"].size() != 6:
+		return {"ok": false, "error": "Chapter must contain exactly 6 interactions"}
+	var interactions: Array = parsed["interactions"]
+	for index in interactions.size():
+		var context := "interactions[%d]" % index
+		if not interactions[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "kind", "target", "prompt", "confirmation", "text"]:
+			error = _require_type(interactions[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		error = _require_type(interactions[index], "advances_time", TYPE_BOOL, context)
+		if not error.is_empty():
+			return _failure(error)
+		for field in ["requires", "forbids", "set", "complete_duties", "grant_clues"]:
+			error = _validate_string_array(interactions[index], field, context)
+			if not error.is_empty():
+				return _failure(error)
+	error = _validate_unique_ids(interactions, "interactions")
+	if not error.is_empty():
+		return _failure(error)
+
+	error = _require_type(parsed, "board", TYPE_DICTIONARY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	var board: Dictionary = parsed["board"]
+	for field in ["nodes", "slots", "allowed_relations"]:
+		error = _require_type(board, field, TYPE_ARRAY, "board")
+		if not error.is_empty():
+			return _failure(error)
+	var nodes: Array = board["nodes"]
+	if nodes.size() != 6:
+		return {"ok": false, "error": "Board must contain exactly 6 nodes"}
+	for index in nodes.size():
+		var context := "board.nodes[%d]" % index
+		if not nodes[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "type", "label"]:
+			error = _require_type(nodes[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		if nodes[index].has("evidence_id"):
+			error = _require_type(nodes[index], "evidence_id", TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+	error = _validate_unique_ids(nodes, "board.nodes")
+	if not error.is_empty():
+		return _failure(error)
+
+	var slots: Array = board["slots"]
+	for index in slots.size():
+		var context := "board.slots[%d]" % index
+		if not slots[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "prompt"]:
+			error = _require_type(slots[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		error = _validate_string_array(slots[index], "accepts", context)
+		if not error.is_empty():
+			return _failure(error)
+		error = _require_number(slots[index], "minimum", context)
+		if not error.is_empty():
+			return _failure(error)
+		if slots[index]["minimum"] <= 0:
+			return _failure("%s.minimum must be positive" % context)
+	error = _validate_unique_ids(slots, "board.slots")
+	if not error.is_empty():
+		return _failure(error)
+
+	var relations: Array = board["allowed_relations"]
+	for index in relations.size():
+		var context := "board.allowed_relations[%d]" % index
+		if not relations[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["from", "relation", "to"]:
+			error = _require_type(relations[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+
+	error = _require_type(parsed, "reports", TYPE_ARRAY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	var reports: Array = parsed["reports"]
+	if reports.size() != 2:
+		return _failure("Chapter must contain exactly 2 reports")
+	for index in reports.size():
+		var context := "reports[%d]" % index
+		if not reports[index] is Dictionary:
+			return _failure("%s must be a Dictionary" % context)
+		for field in ["id", "label"]:
+			error = _require_type(reports[index], field, TYPE_STRING, context)
+			if not error.is_empty():
+				return _failure(error)
+		for field in ["required_clues", "required_slots"]:
+			error = _validate_string_array(reports[index], field, context)
+			if not error.is_empty():
+				return _failure(error)
+		error = _require_type(reports[index], "is_canonical", TYPE_BOOL, context)
+		if not error.is_empty():
+			return _failure(error)
+	error = _validate_unique_ids(reports, "reports")
+	if not error.is_empty():
+		return _failure(error)
+
+	error = _require_type(parsed, "conclusion_copy", TYPE_DICTIONARY, "chapter")
+	if not error.is_empty():
+		return _failure(error)
+	var conclusion: Dictionary = parsed["conclusion_copy"]
+	for field in ["title", "body", "command_line", "mara_line"]:
+		error = _require_type(conclusion, field, TYPE_STRING, "conclusion_copy")
+		if not error.is_empty():
+			return _failure(error)
+
+	var duty_ids := _id_set(duties)
+	var clue_ids := _id_set(clues)
+	var node_ids := _id_set(nodes)
+	var slot_ids := _id_set(slots)
+
+	for interaction in interactions:
+		for duty_id in interaction["complete_duties"]:
+			if not duty_ids.has(duty_id):
+				return _failure(
+					"interaction %s complete_duties references unknown duty %s"
+					% [interaction["id"], duty_id]
+				)
+		for clue_id in interaction["grant_clues"]:
+			if not clue_ids.has(clue_id):
+				return _failure(
+					"interaction %s grant_clues references unknown clue %s"
+					% [interaction["id"], clue_id]
+				)
+
+	for node in nodes:
+		if node.has("evidence_id") and not clue_ids.has(node["evidence_id"]):
+			return _failure(
+				"board node %s evidence_id references unknown clue %s"
+				% [node["id"], node["evidence_id"]]
+			)
+
+	for clue in clues:
+		for slot_id in clue["slots"]:
+			if not slot_ids.has(slot_id):
+				return _failure(
+					"clue %s slots references unknown board slot %s"
+					% [clue["id"], slot_id]
+				)
+
+	for relation in relations:
+		for endpoint in ["from", "to"]:
+			if not node_ids.has(relation[endpoint]):
+				return _failure(
+					"board relation %s %s references unknown node %s"
+					% [relation["relation"], endpoint, relation[endpoint]]
+				)
+
+	for report in reports:
+		for clue_id in report["required_clues"]:
+			if not clue_ids.has(clue_id):
+				return _failure(
+					"report %s required_clues references unknown clue %s"
+					% [report["id"], clue_id]
+				)
+		for slot_id in report["required_slots"]:
+			if not slot_ids.has(slot_id):
+				return _failure(
+					"report %s required_slots references unknown board slot %s"
+					% [report["id"], slot_id]
+				)
+
+	var nodes_by_id: Dictionary = {}
+	for node in nodes:
+		nodes_by_id[node["id"]] = node
+	var clues_by_id: Dictionary = {}
+	for clue in clues:
+		clues_by_id[clue["id"]] = clue
+	for relation in relations:
+		var endpoint_clues: Array = []
+		for endpoint in ["from", "to"]:
+			var node: Dictionary = nodes_by_id[relation[endpoint]]
+			if node.has("evidence_id"):
+				endpoint_clues.append(clues_by_id[node["evidence_id"]])
+		if endpoint_clues.is_empty():
+			continue
+		var relation_declared := false
+		for clue in endpoint_clues:
+			if relation["relation"] in clue["supports"]:
+				relation_declared = true
+				break
+		if not relation_declared:
+			return _failure(
+				"board relation %s is not declared by endpoint evidence"
+				% relation["relation"]
+			)
 
 	return {"ok": true, "value": parsed}
+
+
+static func _require_type(
+	container: Dictionary,
+	field: String,
+	expected_type: int,
+	context: String
+) -> String:
+	if not container.has(field):
+		return "%s missing field %s" % [context, field]
+	if typeof(container[field]) != expected_type:
+		return "%s.%s has wrong type" % [context, field]
+	return ""
+
+
+static func _require_number(container: Dictionary, field: String, context: String) -> String:
+	if not container.has(field):
+		return "%s missing field %s" % [context, field]
+	if typeof(container[field]) not in [TYPE_INT, TYPE_FLOAT]:
+		return "%s.%s must be numeric" % [context, field]
+	return ""
+
+
+static func _validate_string_array(container: Dictionary, field: String, context: String) -> String:
+	var error := _require_type(container, field, TYPE_ARRAY, context)
+	if not error.is_empty():
+		return error
+	for index in container[field].size():
+		if not container[field][index] is String:
+			return "%s.%s[%d] must be a String" % [context, field, index]
+	return ""
+
+
+static func _validate_unique_ids(collection: Array, context: String) -> String:
+	var ids: Dictionary = {}
+	for item in collection:
+		var item_id: String = item["id"]
+		if ids.has(item_id):
+			return "%s has duplicate id %s" % [context, item_id]
+		ids[item_id] = true
+	return ""
+
+
+static func _id_set(collection: Array) -> Dictionary:
+	var ids: Dictionary = {}
+	for item in collection:
+		ids[item["id"]] = true
+	return ids
+
+
+static func _failure(error: String) -> Dictionary:
+	return {"ok": false, "error": error}
