@@ -1,0 +1,112 @@
+class_name EvidenceRegistry
+extends RefCounted
+
+var definitions: Dictionary = {}
+var records: Dictionary = {}
+
+
+func configure(clues: Array) -> void:
+	var next_definitions: Dictionary = {}
+	for clue in clues:
+		var copied: Dictionary = clue.duplicate(true)
+		next_definitions[copied["id"]] = copied
+	definitions = next_definitions
+	records = {}
+
+
+func apply_committed_event(event: Dictionary) -> void:
+	for clue_id in event.get("grant_clues", []):
+		if not definitions.has(clue_id) or records.has(clue_id):
+			continue
+		var definition: Dictionary = definitions[clue_id]
+		records[clue_id] = {
+			"id": clue_id,
+			"source": definition["source"].duplicate(true),
+			"collected_at_action": int(event.get("action_count", 0)),
+			"reviewed": false,
+			"valid_for_report": definition.get("valid_for_report", true),
+		}
+
+
+func mark_reviewed(clue_id: String) -> bool:
+	if not records.has(clue_id):
+		return false
+	records[clue_id]["reviewed"] = true
+	return true
+
+
+func get_record(clue_id: String) -> Dictionary:
+	if not records.has(clue_id):
+		return {}
+	return records[clue_id].duplicate(true)
+
+
+func collected_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for clue_id in records:
+		ids.append(clue_id)
+	ids.sort()
+	return ids
+
+
+func unreviewed_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for clue_id in records:
+		if not records[clue_id]["reviewed"]:
+			ids.append(clue_id)
+	ids.sort()
+	return ids
+
+
+func snapshot() -> Dictionary:
+	return {"records": records.duplicate(true)}
+
+
+func restore(data: Dictionary) -> void:
+	if not data.has("records") or typeof(data["records"]) != TYPE_DICTIONARY:
+		return
+
+	var next_records: Dictionary = {}
+	for clue_id in data["records"]:
+		if not clue_id is String or not definitions.has(clue_id):
+			return
+		var value: Variant = data["records"][clue_id]
+		if typeof(value) != TYPE_DICTIONARY:
+			return
+		var record: Dictionary = value
+		if not _valid_record(clue_id, record):
+			return
+		var copied: Dictionary = record.duplicate(true)
+		copied["collected_at_action"] = int(record["collected_at_action"])
+		next_records[clue_id] = copied
+
+	records = next_records
+
+
+func _valid_record(clue_id: String, record: Dictionary) -> bool:
+	if not record.has("id") or typeof(record["id"]) != TYPE_STRING:
+		return false
+	if record["id"] != clue_id:
+		return false
+	if not record.has("source") or typeof(record["source"]) != TYPE_DICTIONARY:
+		return false
+	if not record.has("collected_at_action"):
+		return false
+	if not _valid_action(record["collected_at_action"]):
+		return false
+	if not record.has("reviewed") or typeof(record["reviewed"]) != TYPE_BOOL:
+		return false
+	if (
+		not record.has("valid_for_report")
+		or typeof(record["valid_for_report"]) != TYPE_BOOL
+	):
+		return false
+	return true
+
+
+func _valid_action(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return value >= 0
+	if typeof(value) != TYPE_FLOAT:
+		return false
+	return is_finite(value) and value >= 0.0 and value == floor(value)
