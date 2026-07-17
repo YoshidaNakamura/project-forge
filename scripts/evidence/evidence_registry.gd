@@ -1,8 +1,8 @@
 class_name EvidenceRegistry
 extends RefCounted
 
-var definitions: Dictionary = {}
-var records: Dictionary = {}
+var _definitions: Dictionary = {}
+var _records: Dictionary = {}
 
 
 func configure(clues: Array) -> void:
@@ -10,40 +10,43 @@ func configure(clues: Array) -> void:
 	for clue in clues:
 		var copied: Dictionary = clue.duplicate(true)
 		next_definitions[copied["id"]] = copied
-	definitions = next_definitions
-	records = {}
+	_definitions = next_definitions
+	_records = {}
 
 
 func apply_committed_event(event: Dictionary) -> void:
+	if not event.has("action_count") or not _valid_action(event["action_count"]):
+		return
+	var action_count := int(event["action_count"])
 	for clue_id in event.get("grant_clues", []):
-		if not definitions.has(clue_id) or records.has(clue_id):
+		if not _definitions.has(clue_id) or _records.has(clue_id):
 			continue
-		var definition: Dictionary = definitions[clue_id]
-		records[clue_id] = {
+		var definition: Dictionary = _definitions[clue_id]
+		_records[clue_id] = {
 			"id": clue_id,
 			"source": definition["source"].duplicate(true),
-			"collected_at_action": int(event.get("action_count", 0)),
+			"collected_at_action": action_count,
 			"reviewed": false,
 			"valid_for_report": definition.get("valid_for_report", true),
 		}
 
 
 func mark_reviewed(clue_id: String) -> bool:
-	if not records.has(clue_id):
+	if not _records.has(clue_id):
 		return false
-	records[clue_id]["reviewed"] = true
+	_records[clue_id]["reviewed"] = true
 	return true
 
 
 func get_record(clue_id: String) -> Dictionary:
-	if not records.has(clue_id):
+	if not _records.has(clue_id):
 		return {}
-	return records[clue_id].duplicate(true)
+	return _records[clue_id].duplicate(true)
 
 
 func collected_ids() -> Array[String]:
 	var ids: Array[String] = []
-	for clue_id in records:
+	for clue_id in _records:
 		ids.append(clue_id)
 	ids.sort()
 	return ids
@@ -51,15 +54,15 @@ func collected_ids() -> Array[String]:
 
 func unreviewed_ids() -> Array[String]:
 	var ids: Array[String] = []
-	for clue_id in records:
-		if not records[clue_id]["reviewed"]:
+	for clue_id in _records:
+		if not _records[clue_id]["reviewed"]:
 			ids.append(clue_id)
 	ids.sort()
 	return ids
 
 
 func snapshot() -> Dictionary:
-	return {"records": records.duplicate(true)}
+	return {"records": _records.duplicate(true)}
 
 
 func restore(data: Dictionary) -> void:
@@ -68,27 +71,38 @@ func restore(data: Dictionary) -> void:
 
 	var next_records: Dictionary = {}
 	for clue_id in data["records"]:
-		if not clue_id is String or not definitions.has(clue_id):
+		if not clue_id is String or not _definitions.has(clue_id):
 			return
 		var value: Variant = data["records"][clue_id]
 		if typeof(value) != TYPE_DICTIONARY:
 			return
 		var record: Dictionary = value
-		if not _valid_record(clue_id, record):
+		var definition: Dictionary = _definitions[clue_id]
+		if not _valid_record(clue_id, record, definition):
 			return
-		var copied: Dictionary = record.duplicate(true)
-		copied["collected_at_action"] = int(record["collected_at_action"])
-		next_records[clue_id] = copied
+		next_records[clue_id] = {
+			"id": record["id"],
+			"source": definition["source"].duplicate(true),
+			"collected_at_action": int(record["collected_at_action"]),
+			"reviewed": record["reviewed"],
+			"valid_for_report": definition.get("valid_for_report", true),
+		}
 
-	records = next_records
+	_records = next_records
 
 
-func _valid_record(clue_id: String, record: Dictionary) -> bool:
+func _valid_record(
+	clue_id: String,
+	record: Dictionary,
+	definition: Dictionary
+) -> bool:
 	if not record.has("id") or typeof(record["id"]) != TYPE_STRING:
 		return false
 	if record["id"] != clue_id:
 		return false
 	if not record.has("source") or typeof(record["source"]) != TYPE_DICTIONARY:
+		return false
+	if record["source"] != definition["source"]:
 		return false
 	if not record.has("collected_at_action"):
 		return false
@@ -100,6 +114,8 @@ func _valid_record(clue_id: String, record: Dictionary) -> bool:
 		not record.has("valid_for_report")
 		or typeof(record["valid_for_report"]) != TYPE_BOOL
 	):
+		return false
+	if record["valid_for_report"] != definition.get("valid_for_report", true):
 		return false
 	return true
 

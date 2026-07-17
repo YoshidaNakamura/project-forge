@@ -8,8 +8,10 @@ func run(a) -> void:
 	_test_collection_and_review(a)
 	_test_actual_content_defaults(a)
 	_test_ownership(a)
+	_test_committed_event_action_validation(a)
 	_test_json_round_trip(a)
 	_test_transactional_restore(a)
+	_test_forged_metadata_restore(a)
 	_test_reconfigure(a)
 
 
@@ -87,20 +89,21 @@ func _test_ownership(a) -> void:
 	clues[0]["source"]["id"] = "caller_changed_source"
 	clues[0]["valid_for_report"] = false
 	clues.append(_clue("caller_clue", "caller_source"))
-	a.equals(
-		registry.definitions["seal_marks"]["source"]["id"],
-		"seal_c17",
-		"Configure should deep copy definitions"
-	)
-	a.is_true(
-		not registry.definitions.has("caller_clue"),
-		"Configure should not retain the caller array"
-	)
 
 	var event: Dictionary = {"action_count": 4, "grant_clues": ["seal_marks"]}
 	registry.apply_committed_event(event)
+	registry.apply_committed_event({"action_count": 4, "grant_clues": ["caller_clue"]})
 	event["grant_clues"].append("camera_2314")
-	a.equals(registry.collected_ids(), ["seal_marks"], "Committed event arrays should not be owned")
+	a.equals(
+		registry.collected_ids(),
+		["seal_marks"],
+		"Configure and committed event inputs should be defensively copied"
+	)
+	a.equals(
+		registry.get_record("seal_marks")["valid_for_report"],
+		true,
+		"Configure mutation should not alter authored report validity"
+	)
 
 	var returned: Dictionary = registry.get_record("seal_marks")
 	returned["source"]["id"] = "mutated_return"
@@ -128,10 +131,14 @@ func _test_ownership(a) -> void:
 		"records": {
 			"camera_2314": {
 				"id": "camera_2314",
-				"source": {"kind": "image", "id": "surveillance_station", "label": "Camera"},
+				"source": {
+					"kind": "object",
+					"id": "surveillance_station",
+					"label": "surveillance_station",
+				},
 				"collected_at_action": 7,
 				"reviewed": true,
-				"valid_for_report": false,
+				"valid_for_report": true,
 			},
 		},
 	}
@@ -147,6 +154,42 @@ func _test_ownership(a) -> void:
 		registry.get_record("camera_2314")["reviewed"],
 		true,
 		"Restore should not retain caller records"
+	)
+
+
+func _test_committed_event_action_validation(a) -> void:
+	var registry := EvidenceRegistry.new()
+	registry.configure(_clues())
+	var invalid_actions: Array = [null, "1", -1, 1.5, NAN, INF]
+	for index in invalid_actions.size():
+		var event: Dictionary = {"grant_clues": ["seal_marks", "camera_2314"]}
+		if index > 0:
+			event["action_count"] = invalid_actions[index]
+		registry.apply_committed_event(event)
+		a.equals(
+			registry.collected_ids(),
+			[],
+			"Invalid committed action %d should ignore the whole event" % index
+		)
+
+	registry.apply_committed_event({
+		"action_count": 4.0,
+		"grant_clues": ["seal_marks", "camera_2314"],
+	})
+	a.equals(
+		registry.collected_ids(),
+		["camera_2314", "seal_marks"],
+		"Integer-valued float action should collect all grants"
+	)
+	a.equals(
+		registry.get_record("seal_marks")["collected_at_action"],
+		4,
+		"Committed action should normalize to int"
+	)
+	a.equals(
+		registry.get_record("camera_2314")["collected_at_action"],
+		4,
+		"One normalized action should apply to every grant"
 	)
 
 
@@ -218,6 +261,31 @@ func _test_transactional_restore(a) -> void:
 		)
 
 
+func _test_forged_metadata_restore(a) -> void:
+	var registry := EvidenceRegistry.new()
+	registry.configure(_clues())
+	registry.apply_committed_event({"action_count": 2, "grant_clues": ["seal_marks"]})
+	var baseline: Dictionary = registry.snapshot()
+
+	var forged_source: Dictionary = baseline.duplicate(true)
+	forged_source["records"]["seal_marks"]["source"]["id"] = "forged_source"
+	registry.restore(forged_source)
+	a.equals(
+		registry.snapshot(),
+		baseline,
+		"Forged source should reject the entire restore transaction"
+	)
+
+	var forged_validity: Dictionary = baseline.duplicate(true)
+	forged_validity["records"]["seal_marks"]["valid_for_report"] = false
+	registry.restore(forged_validity)
+	a.equals(
+		registry.snapshot(),
+		baseline,
+		"Forged report validity should reject the entire restore transaction"
+	)
+
+
 func _test_reconfigure(a) -> void:
 	var registry := EvidenceRegistry.new()
 	registry.configure(_clues())
@@ -226,13 +294,17 @@ func _test_reconfigure(a) -> void:
 	registry.configure(replacement)
 	replacement[0]["source"]["id"] = "caller_changed_replacement"
 	a.equals(registry.collected_ids(), [], "Reconfigure should clear runtime records")
+	registry.apply_committed_event({
+		"action_count": 2,
+		"grant_clues": ["seal_marks", "replacement"],
+	})
 	a.equals(
-		registry.definitions.keys(),
+		registry.collected_ids(),
 		["replacement"],
 		"Reconfigure should replace definitions"
 	)
 	a.equals(
-		registry.definitions["replacement"]["source"]["id"],
+		registry.get_record("replacement")["source"]["id"],
 		"replacement_source",
 		"Replacement definitions should be deep copied"
 	)
