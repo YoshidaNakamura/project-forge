@@ -92,6 +92,7 @@ func run(a) -> void:
 	_test_from_content(a)
 	_test_defensive_copies(a, thresholds)
 	_test_transactional_restore(a)
+	_test_json_snapshot_restore(a)
 	_test_repeated_configure(a)
 	_test_snapshot_restore(a, thresholds)
 
@@ -220,9 +221,17 @@ func _test_transactional_restore(a) -> void:
 	invalid_flag_value["flags"] = {"baseline_flag": "true"}
 	malformed_payloads.append(invalid_flag_value)
 
-	var wrong_action_count_type: Dictionary = baseline.duplicate(true)
-	wrong_action_count_type["action_count"] = 1.0
-	malformed_payloads.append(wrong_action_count_type)
+	var fractional_action_count: Dictionary = baseline.duplicate(true)
+	fractional_action_count["action_count"] = 1.5
+	malformed_payloads.append(fractional_action_count)
+
+	var nan_action_count: Dictionary = baseline.duplicate(true)
+	nan_action_count["action_count"] = NAN
+	malformed_payloads.append(nan_action_count)
+
+	var infinite_action_count: Dictionary = baseline.duplicate(true)
+	infinite_action_count["action_count"] = INF
+	malformed_payloads.append(infinite_action_count)
 
 	for index in malformed_payloads.size():
 		state.restore(baseline)
@@ -255,6 +264,42 @@ func _test_transactional_restore(a) -> void:
 			"triggered_thresholds": ["alarm"],
 		},
 		"Valid restore should remain defensively copied"
+	)
+
+
+func _test_json_snapshot_restore(a) -> void:
+	var source := ChapterState.new()
+	source.apply_interaction(_timed("json_one", ["json_duty"]))
+	source.apply_interaction(
+		InteractionResult.new("json_two", true, ["json_flag"], [], [], "JSON two.")
+	)
+	var source_snapshot: Dictionary = source.snapshot()
+	var parsed: Variant = JSON.parse_string(JSON.stringify(source_snapshot))
+	a.equals(typeof(parsed), TYPE_DICTIONARY, "JSON snapshot should parse as a Dictionary")
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	a.equals(
+		typeof(parsed["action_count"]),
+		TYPE_FLOAT,
+		"JSON should normalize action_count to float"
+	)
+
+	var restored := ChapterState.new()
+	restored.configure([
+		{"at_action": 3, "id": "json_threshold", "set_flags": ["json_threshold_flag"]},
+	])
+	restored.apply_interaction(_timed("stale_state"))
+	restored.restore(parsed)
+	a.equals(
+		restored.snapshot(),
+		source_snapshot,
+		"JSON-backed snapshot should restore normalized runtime state"
+	)
+	var threshold_event: Dictionary = restored.apply_interaction(_timed("json_three"))
+	a.equals(
+		threshold_event["threshold_id"],
+		"json_threshold",
+		"Configured thresholds should continue after JSON restore"
 	)
 
 

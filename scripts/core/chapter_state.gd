@@ -66,8 +66,23 @@ func restore(data: Dictionary) -> void:
 		if not data.has(key):
 			return
 
-	if typeof(data["action_count"]) != TYPE_INT or data["action_count"] < 0:
-		return
+	var restored_action_count: int
+	match typeof(data["action_count"]):
+		TYPE_INT:
+			if data["action_count"] < 0:
+				return
+			restored_action_count = data["action_count"]
+		TYPE_FLOAT:
+			var float_action_count: float = data["action_count"]
+			if (
+				not is_finite(float_action_count)
+				or float_action_count < 0.0
+				or float_action_count != floor(float_action_count)
+			):
+				return
+			restored_action_count = int(float_action_count)
+		_:
+			return
 	if typeof(data["flags"]) != TYPE_DICTIONARY:
 		return
 	if typeof(data["completed_duties"]) != TYPE_ARRAY:
@@ -95,7 +110,6 @@ func restore(data: Dictionary) -> void:
 		if typeof(value) != TYPE_STRING:
 			return
 
-	var restored_action_count: int = data["action_count"]
 	var restored_flags: Dictionary = restored_flags_data.duplicate(true)
 	var restored_completed: Array[String] = []
 	var restored_applied: Array[String] = []
