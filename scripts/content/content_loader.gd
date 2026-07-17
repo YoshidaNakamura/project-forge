@@ -315,7 +315,16 @@ static func load_chapter(path: String) -> Dictionary:
 	var clues_by_id: Dictionary = {}
 	for clue in clues:
 		clues_by_id[clue["id"]] = clue
+	var declared_relations: Dictionary = {}
+	for clue in clues:
+		for relation_name in clue["supports"]:
+			declared_relations[relation_name] = true
 	for relation in relations:
+		if not declared_relations.has(relation["relation"]):
+			return _failure(
+				"board relation %s is not declared by any clue"
+				% relation["relation"]
+			)
 		var endpoint_clues: Array = []
 		for endpoint in ["from", "to"]:
 			var node: Dictionary = nodes_by_id[relation[endpoint]]

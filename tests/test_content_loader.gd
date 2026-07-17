@@ -156,6 +156,18 @@ func run(a) -> void:
 		"Dangling relation endpoint should be rejected"
 	)
 
+	var globally_undeclared_relation: Dictionary = chapter.duplicate(true)
+	globally_undeclared_relation["board"]["allowed_relations"][0]["relation"] = "teleported"
+	_assert_rejected(
+		a,
+		_load_json_fixture(
+			"user://chapter_globally_undeclared_relation.json",
+			globally_undeclared_relation
+		),
+		"teleported",
+		"Relation absent from all clue declarations should be rejected"
+	)
+
 	var undeclared_relation: Dictionary = chapter.duplicate(true)
 	undeclared_relation["clues"][3]["supports"].erase("contradicts")
 	_assert_rejected(
