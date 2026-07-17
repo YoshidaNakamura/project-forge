@@ -1,0 +1,298 @@
+{
+  "id": "cargo_seal_breach",
+  "title": "Cargo / Seal Breach",
+  "central_question": "Who caused the seal breach, and why do the records point to Mara Vale?",
+  "aha": "The 23:14 image predates the 23:19 breach record, and only a Command-chain key could authorize that move.",
+  "briefing": {
+    "speaker": "Supervisor Ilyan, recorded",
+    "text": "Night shift. Bay C is behind schedule. Verify seal C-17, reconcile the manifest, and confirm the transfer lane. Log only what you can prove. Command wants the bay cleared before wake cycle.",
+    "time_rule": "Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward."
+  },
+  "duties": [
+    {
+      "id": "seal_check",
+      "label": "Verify seal C-17",
+      "completion_flag": "seal_logged"
+    },
+    {
+      "id": "manifest_check",
+      "label": "Reconcile container BIO-6",
+      "completion_flag": "manifest_checked"
+    },
+    {
+      "id": "flow_check",
+      "label": "Confirm transfer lane",
+      "completion_flag": "camera_checked"
+    }
+  ],
+  "thresholds": [
+    {
+      "at_action": 3,
+      "id": "alarm_state",
+      "set": ["amber_alarm", "mara_guarded"],
+      "hud": "ACTION 3 — Seal review escalated",
+      "caption": "[Amber klaxon: seal review escalated]",
+      "mara_line": "There. They heard you ask. Now I become the answer they wanted."
+    },
+    {
+      "at_action": 5,
+      "id": "lockdown_state",
+      "set": ["red_lockdown", "report_only"],
+      "hud": "ACTION 5 — Bay sealed; submit your report",
+      "caption": "[Bulkhead lock: Bay C sealed]",
+      "mara_line": "No more checks. Put the chain in your report before they rewrite it again."
+    }
+  ],
+  "clues": [
+    {
+      "id": "seal_marks",
+      "title": "Reordered seal marks",
+      "body": "C-17's outer stripe was applied after the inner hazard mark. Standard procedure applies the outer stripe first.",
+      "source": {
+        "kind": "object",
+        "id": "seal_c17",
+        "label": "Seal C-17"
+      },
+      "node_type": "Evidence",
+      "supports": ["moved_accessed", "contradicts"],
+      "slots": ["sequence"]
+    },
+    {
+      "id": "manifest_override",
+      "title": "Manifest override K-Black",
+      "body": "BIO-6 changed from HOLD to TRANSFER under K-Black. Cargo staff cannot issue this override class.",
+      "source": {
+        "kind": "terminal",
+        "id": "cargo_terminal",
+        "label": "Cargo terminal"
+      },
+      "node_type": "Evidence",
+      "supports": ["authorized", "supports"],
+      "slots": ["actor", "motive"]
+    },
+    {
+      "id": "camera_2314",
+      "title": "Surveillance still 23:14",
+      "body": "BIO-6 is already on Lane 2 at 23:14. Mara is visible outside the sealed lane.",
+      "source": {
+        "kind": "image",
+        "id": "surveillance_station",
+        "label": "Surveillance station"
+      },
+      "node_type": "Time",
+      "supports": ["was_at", "occurred_before_after", "contradicts"],
+      "slots": ["actor", "sequence"]
+    },
+    {
+      "id": "command_access",
+      "title": "Command-chain access record",
+      "body": "At 23:12, key C0-ASH authorized Lane 2. The breach incident was opened seven minutes later, at 23:19.",
+      "source": {
+        "kind": "terminal",
+        "id": "cargo_terminal",
+        "label": "Cargo terminal audit cache"
+      },
+      "node_type": "Evidence",
+      "supports": ["authorized", "occurred_before_after", "supports"],
+      "slots": ["actor", "sequence", "motive"]
+    }
+  ],
+  "interactions": [
+    {
+      "id": "log_seal",
+      "kind": "object",
+      "target": "seal_c17",
+      "requires": [],
+      "forbids": ["seal_logged"],
+      "set": ["seal_logged"],
+      "complete_duties": ["seal_check"],
+      "grant_clues": ["seal_marks"],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Log the reversed seal order?",
+      "text": "You record the reversed stripe order. The seal was rebuilt after the marked container moved."
+    },
+    {
+      "id": "reconcile_manifest",
+      "kind": "terminal",
+      "target": "cargo_terminal",
+      "requires": ["seal_logged"],
+      "forbids": ["manifest_checked"],
+      "set": ["manifest_checked"],
+      "complete_duties": ["manifest_check"],
+      "grant_clues": ["manifest_override"],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Accept the cached manifest override into your shift log?",
+      "text": "MANIFEST BIO-6 | 23:10 HOLD | 23:12 TRANSFER | AUTH K-BLACK | OPERATOR MASKED"
+    },
+    {
+      "id": "question_mara",
+      "kind": "dialogue",
+      "target": "mara",
+      "requires": ["manifest_checked"],
+      "forbids": ["mara_questioned"],
+      "set": ["mara_questioned"],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Ask Mara why her badge appears in the incident record?",
+      "text": "MARA: My badge opened the outer cage at 23:18. I went in because BIO-6 was already gone. Modified badges cannot open Lane 2. They can still be printed beside an incident."
+    },
+    {
+      "id": "inspect_camera",
+      "kind": "image",
+      "target": "surveillance_station",
+      "requires": ["mara_questioned"],
+      "forbids": ["camera_checked"],
+      "set": ["camera_checked"],
+      "complete_duties": ["flow_check"],
+      "grant_clues": ["camera_2314"],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Archive the 23:14 surveillance still?",
+      "text": "STILL 23:14:02 | Lane 2 | BIO-6 present | Mara Vale outside boundary | frame integrity verified"
+    },
+    {
+      "id": "recover_audit",
+      "kind": "terminal",
+      "target": "cargo_terminal",
+      "requires": ["camera_checked"],
+      "forbids": ["audit_recovered"],
+      "set": ["audit_recovered"],
+      "complete_duties": [],
+      "grant_clues": ["command_access"],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Recover the protected authorization cache?",
+      "text": "AUDIT CACHE | 23:12 C0-ASH authorizes Lane 2 | 23:14 BIO-6 transfer verified | 23:19 incident SB-17 opened against badge MV-04"
+    },
+    {
+      "id": "submit_report",
+      "kind": "report",
+      "target": "report_panel",
+      "requires": ["audit_recovered"],
+      "forbids": ["report_submitted"],
+      "set": ["report_submitted"],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": true,
+      "confirmation": "SUBMIT — TIME ADVANCES — CANNOT REVISE",
+      "prompt": "Lock this report and end the prototype?",
+      "text": "Report accepted. Command acknowledges receipt without confirming your interpretation."
+    }
+  ],
+  "board": {
+    "nodes": [
+      {
+        "id": "mara",
+        "type": "Person",
+        "label": "Mara Vale"
+      },
+      {
+        "id": "bay_c",
+        "type": "Place",
+        "label": "Cargo Bay C"
+      },
+      {
+        "id": "time_2314",
+        "type": "Time",
+        "label": "23:14 transfer",
+        "evidence_id": "camera_2314"
+      },
+      {
+        "id": "seal_marks",
+        "type": "Evidence",
+        "label": "Reordered seal marks",
+        "evidence_id": "seal_marks"
+      },
+      {
+        "id": "manifest_override",
+        "type": "Evidence",
+        "label": "K-Black override",
+        "evidence_id": "manifest_override"
+      },
+      {
+        "id": "command_access",
+        "type": "Evidence",
+        "label": "C0-ASH access",
+        "evidence_id": "command_access"
+      }
+    ],
+    "slots": [
+      {
+        "id": "actor",
+        "prompt": "Who caused the recorded breach?",
+        "accepts": ["Person", "Evidence"],
+        "minimum": 1
+      },
+      {
+        "id": "sequence",
+        "prompt": "What happened first?",
+        "accepts": ["Time", "Evidence"],
+        "minimum": 2
+      },
+      {
+        "id": "motive",
+        "prompt": "Why point at Mara?",
+        "accepts": ["Evidence"],
+        "minimum": 1
+      }
+    ],
+    "allowed_relations": [
+      {
+        "from": "mara",
+        "relation": "was_at",
+        "to": "bay_c"
+      },
+      {
+        "from": "time_2314",
+        "relation": "occurred_before_after",
+        "to": "command_access"
+      },
+      {
+        "from": "command_access",
+        "relation": "authorized",
+        "to": "bay_c"
+      },
+      {
+        "from": "manifest_override",
+        "relation": "supports",
+        "to": "command_access"
+      },
+      {
+        "from": "seal_marks",
+        "relation": "moved_accessed",
+        "to": "bay_c"
+      },
+      {
+        "from": "command_access",
+        "relation": "contradicts",
+        "to": "mara"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "command_coverup",
+      "label": "Command moved BIO-6 before the breach record, then used Mara's later entry to conceal the transfer.",
+      "required_clues": ["camera_2314", "command_access"],
+      "required_slots": ["actor", "sequence", "motive"],
+      "is_canonical": true
+    },
+    {
+      "id": "mara_sabotage",
+      "label": "Mara breached C-17 to move BIO-6, and Command classified the response to contain her sabotage.",
+      "required_clues": ["seal_marks", "manifest_override"],
+      "required_slots": ["actor", "sequence", "motive"],
+      "is_canonical": false
+    }
+  ],
+  "conclusion_copy": {
+    "title": "Prototype conclusion",
+    "body": "Your report enters the Command chain. Bay C remains sealed. Mara watches the status light change from red to white.",
+    "command_line": "COMMAND: Survival requires controlled information. Your evidence will be weighed against mission continuity.",
+    "mara_line": "MARA: A clean record can still carry a dirty order."
+  }
+}
