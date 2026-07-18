@@ -11,6 +11,7 @@ func run(a) -> void:
 	_test_place_node_rules(a)
 	_test_add_relation_rules(a)
 	_test_required_slots_filled(a)
+	_test_required_slots_unique_evidence(a)
 	_test_snapshot_and_json_restore(a)
 	_test_transactional_restore(a)
 	_test_reconfigure_and_ownership(a)
@@ -137,6 +138,55 @@ func _test_required_slots_filled(a) -> void:
 		board_person.required_slots_filled(required, evidence),
 		false,
 		"Non-evidence nodes should not count toward slot minimum"
+	)
+
+
+func _test_required_slots_unique_evidence(a) -> void:
+	var board = CaseBoardState.new()
+	board.configure({
+		"nodes": [
+			{
+				"id": "evidence_a",
+				"type": "Evidence",
+				"label": "A",
+				"evidence_id": "shared_clue",
+			},
+			{
+				"id": "evidence_b",
+				"type": "Evidence",
+				"label": "B",
+				"evidence_id": "shared_clue",
+			},
+		],
+		"slots": [
+			{
+				"id": "sequence",
+				"prompt": "sequence",
+				"accepts": ["Evidence"],
+				"minimum": 2,
+			},
+		],
+		"allowed_relations": [],
+	})
+	var evidence = EvidenceRegistry.new()
+	evidence.configure([
+		{
+			"id": "shared_clue",
+			"title": "shared",
+			"body": "shared",
+			"source": {"kind": "object", "id": "src", "label": "src"},
+			"node_type": "Evidence",
+			"supports": [],
+			"slots": ["sequence"],
+		},
+	])
+	evidence.apply_committed_event({"action_count": 1, "grant_clues": ["shared_clue"]})
+	a.equals(board.place_node("sequence", "evidence_a"), true, "First shared-evidence node should place")
+	a.equals(board.place_node("sequence", "evidence_b"), true, "Second shared-evidence node should place")
+	a.equals(
+		board.required_slots_filled(["sequence"], evidence),
+		false,
+		"Distinct evidence count should ignore duplicate evidence_id placements"
 	)
 
 

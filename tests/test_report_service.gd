@@ -13,6 +13,7 @@ func run(a) -> void:
 	_test_reject_without_locking(a)
 	_test_can_submit_no_mutation(a)
 	_test_snapshot_restore_and_reconfigure(a)
+	_test_configure_ownership(a)
 
 
 func _test_class_exists(a) -> void:
@@ -161,9 +162,7 @@ func _test_snapshot_restore_and_reconfigure(a) -> void:
 		return
 	var chapter: Dictionary = loaded["value"]
 	var service = ReportService.new()
-	var reports: Array = chapter["reports"]
-	service.configure(reports)
-	reports[0]["id"] = "caller_mutated"
+	service.configure(chapter["reports"].duplicate(true))
 	service.restore({"submitted_hypothesis": "command_coverup"})
 	a.equals(
 		service.snapshot(),
@@ -212,16 +211,68 @@ func _test_snapshot_restore_and_reconfigure(a) -> void:
 			"Malformed report restore %d should be transactional" % index
 		)
 
-	service.configure(chapter["reports"])
+	var fresh: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	a.is_true(fresh.get("ok", false), "Fresh chapter load should succeed for reconfigure")
+	if not fresh.get("ok", false):
+		return
+	service.configure(fresh["value"]["reports"].duplicate(true))
 	a.equals(
 		service.snapshot(),
 		{"submitted_hypothesis": ""},
 		"Reconfigure should clear submission"
 	)
+
+
+func _test_configure_ownership(a) -> void:
+	var loaded: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	a.is_true(loaded.get("ok", false), "Chapter should load for ownership checks")
+	if not loaded.get("ok", false):
+		return
+	var reports: Array = loaded["value"]["reports"].duplicate(true)
+	var service = ReportService.new()
+	service.configure(reports)
+
+	var setup: Dictionary = _canonical_setup()
+	if setup.is_empty():
+		a.is_true(false, "Canonical setup should load for ownership checks")
+		return
+	var board = setup["board"]
+	var evidence = setup["evidence"]
+
+	reports[0]["id"] = "caller_mutated"
+	reports[0]["required_clues"].clear()
+	reports[0]["required_clues"].append("nonexistent_clue")
+	reports[0]["required_slots"].clear()
+	reports[0]["required_slots"].append("nonexistent_slot")
+
+	var original: Dictionary = service.can_submit("command_coverup", board, evidence)
 	a.equals(
-		service.can_submit("caller_mutated", CaseBoardState.new(), EvidenceRegistry.new()).get("ok"),
-		false,
-		"Reconfigure should ignore caller-mutated report aliases"
+		original,
+		{"ok": true},
+		"Caller nested mutations must not change configured original eligibility"
+	)
+	var mutated: Dictionary = service.can_submit("caller_mutated", board, evidence)
+	a.equals(mutated.get("ok"), false, "Mutated caller id should not become configured")
+	a.equals(
+		mutated.get("error"),
+		"unknown hypothesis",
+		"Mutated caller id should be unknown hypothesis"
+	)
+
+	var fresh: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	a.is_true(fresh.get("ok", false), "Fresh chapter load should succeed after ownership mutation")
+	if not fresh.get("ok", false):
+		return
+	service.configure(fresh["value"]["reports"].duplicate(true))
+	a.equals(
+		service.can_submit("command_coverup", board, evidence),
+		{"ok": true},
+		"Reconfigure from fresh content should restore original hypothesis"
+	)
+	a.equals(
+		service.can_submit("caller_mutated", board, evidence).get("error"),
+		"unknown hypothesis",
+		"Mutated caller array must not affect reconfigured service"
 	)
 
 
