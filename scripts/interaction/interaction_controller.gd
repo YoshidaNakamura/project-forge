@@ -29,6 +29,9 @@ func request_target(target_id: String, world_flags: Dictionary) -> bool:
 			continue
 		if not _conditions_met(interaction, world_flags):
 			continue
+		# Refuse replacing an in-flight advancing confirm; caller must cancel first.
+		if interaction.get("advances_time", false) and not pending_id.is_empty():
+			return false
 		_request(interaction)
 		return true
 	return false
@@ -50,8 +53,11 @@ func cancel() -> void:
 func _request(interaction: Dictionary) -> void:
 	if interaction.get("advances_time", false):
 		pending_id = String(interaction["id"])
-		confirmation_requested.emit(interaction)
+		# Emit a deep copy so listeners cannot mutate stored authored content.
+		confirmation_requested.emit(interaction.duplicate(true))
 	else:
+		# Free-text cancels any pending confirmation so confirm() cannot commit stale state.
+		pending_id = ""
 		free_text_requested.emit(String(interaction.get("text", "")))
 
 
