@@ -42,17 +42,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if awaiting_confirmation:
 		if event.is_action_pressed("ui_accept"):
+			# Clear awaiting before emit so Main sync handlers see a dismissed modal.
+			dismiss()
 			confirmed.emit()
-			dismiss()
-			get_viewport().set_input_as_handled()
+			_mark_input_handled()
 		elif event.is_action_pressed("ui_cancel"):
-			cancelled.emit()
 			dismiss()
-			get_viewport().set_input_as_handled()
+			cancelled.emit()
+			_mark_input_handled()
 	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 		# Free-text / briefing: dismiss without confirming an advancing action.
 		dismiss()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 
 
 func _resolve_nodes() -> void:
