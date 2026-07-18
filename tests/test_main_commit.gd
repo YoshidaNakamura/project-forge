@@ -10,6 +10,8 @@ const InteractionControllerScript := preload("res://scripts/interaction/interact
 
 func run(a) -> void:
 	_test_commit_pipeline(a)
+	_test_post_commit_dialogue_helper(a)
+	_test_submit_report_requires_audit_recovered(a)
 
 
 func _test_commit_pipeline(a) -> void:
@@ -91,6 +93,121 @@ func _test_commit_pipeline(a) -> void:
 	a.has_key(snap, "evidence", "snapshot should include evidence")
 	a.has_key(snap, "board", "snapshot should include board")
 	a.has_key(snap, "report", "snapshot should include report")
+
+	_cleanup(tree, main, save_root)
+
+
+func _test_post_commit_dialogue_helper(a) -> void:
+	var main = MainScript.new()
+	a.is_true(
+		main.has_method("_post_commit_dialogue"),
+		"Main should expose _post_commit_dialogue for threshold vs SHIFT LOG"
+	)
+	if not main.has_method("_post_commit_dialogue"):
+		main.free()
+		return
+
+	var with_threshold: Dictionary = main._post_commit_dialogue(
+		{"threshold_id": "alarm_state", "text": "Seal logged."}
+	)
+	a.equals(
+		with_threshold,
+		{},
+		"Threshold commit should skip SHIFT LOG overwrite (empty dialogue dict)"
+	)
+
+	var without_threshold: Dictionary = main._post_commit_dialogue(
+		{"threshold_id": "", "text": "Seal logged."}
+	)
+	a.equals(
+		without_threshold,
+		{"speaker": "SHIFT LOG", "body": "Seal logged."},
+		"Non-threshold commit should present SHIFT LOG body"
+	)
+
+	var missing_key: Dictionary = main._post_commit_dialogue({"text": "Done."})
+	a.equals(
+		missing_key,
+		{"speaker": "SHIFT LOG", "body": "Done."},
+		"Missing threshold_id should present SHIFT LOG"
+	)
+	main.free()
+
+
+func _test_submit_report_requires_audit_recovered(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	a.is_true(tree != null, "Headless runner should provide a SceneTree for submit_report gate")
+	if tree == null:
+		return
+
+	var save_root := "user://saves_test_main_submit_%d" % Time.get_ticks_usec()
+	var main = MainScript.new()
+	main.name = "MainSubmitGateTest"
+
+	var presentation = PresentationEventsScript.new()
+	presentation.name = "PresentationEvents"
+	var interaction = InteractionControllerScript.new()
+	interaction.name = "InteractionController"
+	main.add_child(presentation)
+	main.add_child(interaction)
+	main.presentation = presentation
+	main.interaction = interaction
+	main.configure_for_test(save_root)
+
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+
+	# Board/evidence valid for mara_sabotage (ReportService.can_submit can pass after Action 2),
+	# but chapter flags lack audit_recovered — Main must still block.
+	main.board.place_node("actor", "mara")
+	main.board.place_node("actor", "manifest_override")
+	main.board.place_node("sequence", "seal_marks")
+	main.board.place_node("sequence", "manifest_override")
+	main.board.place_node("motive", "manifest_override")
+	main.evidence.apply_committed_event({
+		"action_count": 2,
+		"grant_clues": ["seal_marks", "manifest_override"],
+	})
+
+	var eligibility: Dictionary = main.report.can_submit("mara_sabotage", main.board, main.evidence)
+	a.equals(eligibility.get("ok"), true, "Board setup should be ReportService-eligible for mara_sabotage")
+
+	var blocked: Dictionary = main.submit_report("mara_sabotage")
+	a.equals(blocked.get("ok"), false, "submit_report without audit_recovered must fail")
+	a.equals(
+		blocked.get("error"),
+		"Report blocked",
+		"Blocked submit should return Report blocked error"
+	)
+	a.equals(main.chapter.action_count, 0, "Blocked submit must not advance action_count")
+	a.equals(
+		main.report.snapshot().get("submitted_hypothesis"),
+		"",
+		"Blocked submit must not lock ReportService"
+	)
+	a.is_true(
+		not main.chapter.flags.has("report_submitted"),
+		"Blocked submit must not set report_submitted"
+	)
+
+	main.chapter.flags["audit_recovered"] = true
+	var allowed: Dictionary = main.submit_report("mara_sabotage")
+	a.equals(allowed.get("ok"), true, "submit_report with audit_recovered should succeed")
+	a.equals(main.chapter.action_count, 1, "Allowed submit should advance action_count")
+	a.is_true(
+		main.chapter.flags.has("report_submitted"),
+		"Allowed submit should set report_submitted"
+	)
+
+	var double: Dictionary = main.submit_report("mara_sabotage")
+	a.equals(double.get("ok"), false, "Second submit_report must be blocked")
+	a.equals(
+		double.get("error"),
+		"Report blocked",
+		"Double submit should fail via forbids report_submitted"
+	)
+	a.equals(main.chapter.action_count, 1, "Double submit must not advance time again")
 
 	_cleanup(tree, main, save_root)
 

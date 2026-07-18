@@ -27,7 +27,7 @@ func request_target(target_id: String, world_flags: Dictionary) -> bool:
 	for interaction in interactions.values():
 		if String(interaction.get("target", "")) != target_id:
 			continue
-		if not _conditions_met(interaction, world_flags):
+		if not conditions_met(interaction, world_flags):
 			continue
 		# Refuse replacing an in-flight advancing confirm; caller must cancel first.
 		if interaction.get("advances_time", false) and not pending_id.is_empty():
@@ -50,6 +50,16 @@ func cancel() -> void:
 	pending_id = ""
 
 
+func conditions_met(interaction: Dictionary, world_flags: Dictionary) -> bool:
+	for flag in interaction.get("requires", []):
+		if not world_flags.has(flag):
+			return false
+	for flag in interaction.get("forbids", []):
+		if world_flags.has(flag):
+			return false
+	return true
+
+
 func _request(interaction: Dictionary) -> void:
 	if interaction.get("advances_time", false):
 		pending_id = String(interaction["id"])
@@ -59,13 +69,3 @@ func _request(interaction: Dictionary) -> void:
 		# Free-text cancels any pending confirmation so confirm() cannot commit stale state.
 		pending_id = ""
 		free_text_requested.emit(String(interaction.get("text", "")))
-
-
-func _conditions_met(interaction: Dictionary, world_flags: Dictionary) -> bool:
-	for flag in interaction.get("requires", []):
-		if not world_flags.has(flag):
-			return false
-	for flag in interaction.get("forbids", []):
-		if world_flags.has(flag):
-			return false
-	return true

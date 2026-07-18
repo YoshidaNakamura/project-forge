@@ -4,6 +4,7 @@ extends CharacterBody2D
 signal interaction_requested(target_id: String)
 
 @export var speed := 96.0
+var controls_enabled := true
 var nearby_targets: Array[String] = []
 
 
@@ -13,12 +14,17 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not controls_enabled:
+		velocity = Vector2.ZERO
+		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * speed
 	move_and_slide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not controls_enabled:
+		return
 	if event.is_action_pressed("interact") and not nearby_targets.is_empty():
 		interaction_requested.emit(nearby_targets[0])
 

@@ -99,25 +99,37 @@ func _wire_signals() -> void:
 		if dialogue.has_signal("confirmed"):
 			dialogue.confirmed.connect(_on_interaction_confirmed)
 		if dialogue.has_signal("cancelled"):
-			dialogue.cancelled.connect(interaction.cancel)
+			dialogue.cancelled.connect(_on_dialogue_cancelled)
 
-	if board_ui != null and board_ui.has_signal("report_requested"):
-		board_ui.report_requested.connect(_open_report)
+	if board_ui != null:
+		if board_ui.has_signal("report_requested"):
+			board_ui.report_requested.connect(_open_report)
+		if board_ui.has_signal("visibility_changed"):
+			board_ui.visibility_changed.connect(_sync_player_controls)
 
-	if report_ui != null and report_ui.has_signal("submit_requested"):
-		report_ui.submit_requested.connect(_on_report_requested)
+	if report_ui != null:
+		if report_ui.has_signal("submit_requested"):
+			report_ui.submit_requested.connect(_on_report_requested)
+		if report_ui.has_signal("visibility_changed"):
+			report_ui.visibility_changed.connect(_sync_player_controls)
 
 	presentation.committed.connect(_on_committed)
 	presentation.threshold_changed.connect(_on_threshold_changed)
 	presentation.caption_requested.connect(_on_caption_requested)
+	_sync_player_controls()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if board_ui == null:
 		return
-	if event.is_action_pressed("open_board"):
-		board_ui.visible = not board_ui.visible
+	if not event.is_action_pressed("open_board"):
+		return
+	if not _can_toggle_board():
 		get_viewport().set_input_as_handled()
+		return
+	board_ui.visible = not board_ui.visible
+	_sync_player_controls()
+	get_viewport().set_input_as_handled()
 
 
 func _on_interaction_requested(target_id: String) -> void:
@@ -127,6 +139,7 @@ func _on_interaction_requested(target_id: String) -> void:
 func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 	if dialogue != null and dialogue.has_method("present_confirmation"):
 		dialogue.present_confirmation(interaction_data)
+	_sync_player_controls()
 
 
 func _on_free_text_requested(text: String) -> void:
@@ -137,10 +150,30 @@ func _on_free_text_requested(text: String) -> void:
 func _on_interaction_confirmed() -> void:
 	var result = interaction.confirm()
 	if result == null:
+		_sync_player_controls()
 		return
 	var event: Dictionary = commit_interaction(result)
-	if String(event.get("error", "")).is_empty() and dialogue != null and dialogue.has_method("present"):
-		dialogue.present("SHIFT LOG", String(event.get("text", "")))
+	if String(event.get("error", "")).is_empty():
+		var next_dialogue: Dictionary = _post_commit_dialogue(event)
+		if (
+			not next_dialogue.is_empty()
+			and dialogue != null
+			and dialogue.has_method("present")
+		):
+			dialogue.present(String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")))
+	_sync_player_controls()
+
+
+func _on_dialogue_cancelled() -> void:
+	interaction.cancel()
+	_sync_player_controls()
+
+
+func _post_commit_dialogue(event: Dictionary) -> Dictionary:
+	# Threshold path already presented MARA via threshold_changed; skip SHIFT LOG overwrite.
+	if not String(event.get("threshold_id", "")).is_empty():
+		return {}
+	return {"speaker": "SHIFT LOG", "body": String(event.get("text", ""))}
 
 
 func _on_committed(event: Dictionary) -> void:
@@ -167,8 +200,39 @@ func _on_threshold_changed(threshold_id: String) -> void:
 		return
 
 
+func _is_awaiting_confirmation() -> bool:
+	return dialogue != null and bool(dialogue.get("awaiting_confirmation"))
+
+
+func _is_modal_ui_open() -> bool:
+	if _is_awaiting_confirmation():
+		return true
+	if board_ui != null and board_ui.visible:
+		return true
+	if report_ui != null and report_ui.visible:
+		return true
+	return false
+
+
+func _can_toggle_board() -> bool:
+	if _is_awaiting_confirmation():
+		return false
+	if report_ui != null and report_ui.visible:
+		return false
+	return true
+
+
+func _sync_player_controls() -> void:
+	if player == null:
+		return
+	if "controls_enabled" in player:
+		player.controls_enabled = not _is_modal_ui_open()
+
+
 func _open_report() -> void:
 	if report_ui == null:
+		return
+	if _is_awaiting_confirmation():
 		return
 	if report_ui.has_method("show_review_warning"):
 		report_ui.show_review_warning(evidence.unreviewed_ids())
@@ -180,6 +244,7 @@ func _open_report() -> void:
 	report_ui.show()
 	if board_ui != null:
 		board_ui.hide()
+	_sync_player_controls()
 
 
 func _on_report_requested(hypothesis_id: String) -> void:
@@ -187,6 +252,7 @@ func _on_report_requested(hypothesis_id: String) -> void:
 	if not result.get("ok", false):
 		if dialogue != null and dialogue.has_method("present"):
 			dialogue.present("REPORT BLOCKED", String(result.get("error", "Board evidence is incomplete.")))
+		_sync_player_controls()
 		return
 	if report_ui != null:
 		report_ui.hide()
@@ -201,6 +267,7 @@ func _on_report_requested(hypothesis_id: String) -> void:
 				String(conclusion.get("mara_line", "")),
 			]
 		)
+	_sync_player_controls()
 
 
 func commit_interaction(result: InteractionResult) -> Dictionary:
@@ -220,13 +287,15 @@ func commit_interaction(result: InteractionResult) -> Dictionary:
 
 
 func submit_report(hypothesis_id: String) -> Dictionary:
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty():
+		return {"ok": false, "error": "submit_report interaction missing"}
+	if interaction == null or not interaction.conditions_met(report_content, chapter.flags):
+		return {"ok": false, "error": "Report blocked"}
 	var warning_ids: Array[String] = evidence.unreviewed_ids()
 	var result: Dictionary = report.submit(hypothesis_id, board, evidence)
 	if not result.get("ok", false):
 		return result
-	var report_content: Dictionary = _find_interaction("submit_report")
-	if report_content.is_empty():
-		return {"ok": false, "error": "submit_report interaction missing"}
 	var report_action = InteractionResult.from_content(report_content)
 	var event: Dictionary = commit_interaction(report_action)
 	return {
