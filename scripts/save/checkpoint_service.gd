@@ -28,8 +28,11 @@ func save_stable(snapshot: Dictionary) -> Dictionary:
 
 	var current := _path_current()
 	if FileAccess.file_exists(current):
-		var existing := FileAccess.get_file_as_string(current)
-		var backup_write: Dictionary = _write_text_atomic(_path_backup(), existing)
+		var existing: Dictionary = _read_text(current)
+		if not existing.get("ok", false):
+			# Do not overwrite current when backup cannot be made from it.
+			return existing
+		var backup_write: Dictionary = _write_text_atomic(_path_backup(), existing["text"])
 		if not backup_write.get("ok", false):
 			return backup_write
 
@@ -47,7 +50,10 @@ func load_with_recovery() -> Dictionary:
 		var path: String = candidate[1]
 		if not FileAccess.file_exists(path):
 			continue
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var read_result: Dictionary = _read_text(path)
+		if not read_result.get("ok", false):
+			continue
+		var parsed: Variant = JSON.parse_string(read_result["text"])
 		if typeof(parsed) != TYPE_DICTIONARY:
 			continue
 		var snapshot: Dictionary = parsed
@@ -172,6 +178,20 @@ func _path_tmp(path: String) -> String:
 	return "%s.tmp" % path
 
 
+func _read_text(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {"ok": false, "error": ERR_FILE_CANT_READ}
+	var text := file.get_as_text()
+	var read_err := file.get_error()
+	file.close()
+	if read_err != OK:
+		return {"ok": false, "error": ERR_FILE_CANT_READ}
+	if text.is_empty():
+		return {"ok": false, "error": ERR_FILE_CORRUPT}
+	return {"ok": true, "text": text}
+
+
 func _write_atomic(path: String, snapshot: Dictionary) -> Dictionary:
 	return _write_text_atomic(path, JSON.stringify(snapshot))
 
@@ -180,17 +200,23 @@ func _write_text_atomic(path: String, text: String) -> Dictionary:
 	var tmp := _path_tmp(path)
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
-		return {"ok": false, "error": "failed to open tmp: %s" % tmp}
+		return {"ok": false, "error": ERR_FILE_CANT_WRITE}
 	file.store_string(text)
+	file.flush()
+	var write_err := file.get_error()
+	if write_err != OK:
+		# Flush/write errors are hard to mock without FS hooks; keep this path explicit.
+		file.close()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return {"ok": false, "error": write_err}
 	file.close()
 
-	var absolute_dest := ProjectSettings.globalize_path(path)
-	var absolute_tmp := ProjectSettings.globalize_path(tmp)
-	if FileAccess.file_exists(path):
-		var remove_err := DirAccess.remove_absolute(absolute_dest)
-		if remove_err != OK:
-			return {"ok": false, "error": "failed to remove destination"}
-	var rename_err := DirAccess.rename_absolute(absolute_tmp, absolute_dest)
+	# Windows Godot rename_absolute replaces an existing destination; do not pre-delete.
+	var rename_err := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(tmp),
+		ProjectSettings.globalize_path(path)
+	)
 	if rename_err != OK:
-		return {"ok": false, "error": "failed to rename tmp"}
+		# Leave tmp in place for inspection/retry; do not remove destination.
+		return {"ok": false, "error": rename_err}
 	return {"ok": true}

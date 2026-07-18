@@ -9,6 +9,7 @@ func run(a) -> void:
 	_test_invalid_snapshots_rejected(a)
 	_test_json_roundtrip_float_action_count(a)
 	_test_isolation_unique_root(a)
+	_test_empty_current_blocks_backup_and_overwrite(a)
 
 
 func _test_class_exists(a) -> void:
@@ -158,6 +159,46 @@ func _test_isolation_unique_root(a) -> void:
 	)
 
 
+func _test_empty_current_blocks_backup_and_overwrite(a) -> void:
+	var root := "user://saves_test_empty_current_%d" % Time.get_ticks_usec()
+	var service = CheckpointService.new(root)
+	var current := _join(root, "checkpoint.json")
+
+	a.equals(service.save_chapter_start(_fixture(0)).get("ok"), true, "chapter_start(0) should save")
+	a.equals(service.save_stable(_fixture(1)).get("ok"), true, "stable(1) should save")
+	a.equals(service.save_stable(_fixture(2)).get("ok"), true, "stable(2) should save current+backup")
+
+	_empty_file(current)
+	var next: Dictionary = _fixture(3)
+	var refused: Dictionary = service.save_stable(next)
+	a.equals(refused.get("ok"), false, "save_stable must refuse when current is empty")
+	a.equals(
+		refused.get("error"),
+		ERR_FILE_CORRUPT,
+		"empty current backup failure should report ERR_FILE_CORRUPT"
+	)
+
+	var current_text := FileAccess.get_file_as_string(current)
+	a.is_true(
+		current_text.is_empty() or not current_text.contains("\"action_count\":3"),
+		"failed backup must not overwrite current with the new snapshot"
+	)
+
+	var recovered: Dictionary = service.load_with_recovery()
+	a.equals(recovered.get("ok"), true, "recovery should still find a prior checkpoint")
+	a.is_true(
+		recovered.get("source") != "current",
+		"empty current must not be treated as the recovered source"
+	)
+	a.equals(
+		recovered.get("snapshot", {}).get("chapter", {}).get("action_count"),
+		1,
+		"recovery should return backup action_count 1, not rejected snapshot 3"
+	)
+
+	service.clear_test_files()
+
+
 func _join(root: String, file_name: String) -> String:
 	return "%s/%s" % [root.trim_suffix("/"), file_name]
 
@@ -213,4 +254,11 @@ func _corrupt_file(path: String) -> void:
 	if file == null:
 		return
 	file.store_string("{not valid json")
+	file.close()
+
+
+func _empty_file(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return
 	file.close()
