@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+
+[sub_resource type="RectangleShape2D" id="InteractionShape"]
+size = Vector2(24, 24)
+
+[node name="CargoRoom" type="Node2D"]
+
+[node name="FloorAndWalls" type="TileMapLayer" parent="."]
+
+[node name="MachineryAndGreenery" type="TileMapLayer" parent="."]
+
+[node name="Signage" type="TileMapLayer" parent="."]
+
+[node name="InteractionAnchors" type="Node2D" parent="."]
+
+[node name="SealC17" type="Area2D" parent="InteractionAnchors"]
+position = Vector2(96, 112)
+collision_layer = 2
+collision_mask = 0
+metadata/target_id = "seal_c17"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/SealC17"]
+shape = SubResource("InteractionShape")
+
+[node name="CargoTerminal" type="Area2D" parent="InteractionAnchors"]
+position = Vector2(496, 96)
+collision_layer = 2
+collision_mask = 0
+metadata/target_id = "cargo_terminal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CargoTerminal"]
+shape = SubResource("InteractionShape")
+
+[node name="Mara" type="Area2D" parent="InteractionAnchors"]
+position = Vector2(320, 216)
+collision_layer = 2
+collision_mask = 0
+metadata/target_id = "mara"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/Mara"]
+shape = SubResource("InteractionShape")
+
+[node name="SurveillanceStation" type="Area2D" parent="InteractionAnchors"]
+position = Vector2(512, 264)
+collision_layer = 2
+collision_mask = 0
+metadata/target_id = "surveillance_station"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/SurveillanceStation"]
+shape = SubResource("InteractionShape")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(64, 288)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+position_smoothing_enabled = false
