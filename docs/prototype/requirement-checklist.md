@@ -35,10 +35,7 @@
 ### Manual / blocked
 - Keyboard critical path: PENDING — founder (interactive Godot playthrough not run this session; six-action flow covered by headless `test_prototype_playthrough.gd` only).
 - Checkpoint corruption recovery: PASS (automated) — `test_checkpoint_service.gd` covers corrupt current→backup and corrupt both→chapter_start; no live userdata `checkpoint.json` present to corrupt safely.
-- Windows export: BLOCKED — No export template found at:
-  - `C:/Users/minhn/AppData/Roaming/Godot/export_templates/4.7.1.stable/windows_debug_x86_64.exe`
-  - `C:/Users/minhn/AppData/Roaming/Godot/export_templates/4.7.1.stable/windows_release_x86_64.exe`
-  (`--export-debug "Windows Prototype"` failed; `build/windows/ProjectForgePrototype.exe` not produced.)
+- Windows export: PASS — templates installed 2026-07-19; `--export-debug "Windows Prototype"` exit 0; `build/windows/ProjectForgePrototype.exe` produced (~100 MB) and launched.
 - Eight-participant gates: PENDING — not run
 - Sight/sound/feel/mystery: PENDING — not run
 
@@ -57,10 +54,10 @@
 ### Experiment decision
 **BLOCKED — cannot declare prototype successful.**
 
-Software/automated checks are largely green (clean import, headless tests, scope/consistency). Experiment success is blocked pending founder playtest + provenance approval + export templates. Do not invent playtest data; do not treat unrun gates as fail/kill/pivot.
+Software/automated checks are largely green (clean import, headless tests, scope/consistency, Windows export). Experiment success is blocked pending founder playtest + provenance approval. Do not invent playtest data; do not treat unrun gates as fail/kill/pivot.
 
 Founder must complete:
-1. Install Godot 4.7.1 Windows export templates; re-run export smoke
-2. Approve or revise provenance for art/audio (status → approved)
-3. Run eight fresh participants per playtest-protocol; fill observation CSV + revision-log gates
-4. Manual keyboard playthrough + recovery + 150% text / reduced lights smoke if not done
+1. Approve or revise provenance for art/audio (status → approved)
+2. Run eight fresh participants per playtest-protocol; fill observation CSV + revision-log gates
+3. Manual keyboard playthrough + recovery + 150% text / reduced lights smoke if not done
+4. (Optional) GitHub remote + `gh auth login` to push PR
