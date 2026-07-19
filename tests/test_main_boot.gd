@@ -6,6 +6,7 @@ const MainScript := preload("res://scripts/app/main.gd")
 func run(a) -> void:
 	_test_main_scene_boots(a)
 	_test_cancel_re_enables_player_controls(a)
+	_test_free_text_dialogue_is_modal(a)
 
 
 func _test_main_scene_boots(a) -> void:
@@ -93,6 +94,85 @@ func _test_cancel_re_enables_player_controls(a) -> void:
 		main.player.controls_enabled,
 		true,
 		"Cancel should re-enable player controls when board/report are closed"
+	)
+
+	_cleanup_main(main)
+
+
+func _test_free_text_dialogue_is_modal(a) -> void:
+	var save_root := "user://saves_test_main_free_text_modal_%d" % Time.get_ticks_usec()
+	var main = _boot_main_for_test(a, save_root)
+	if main == null:
+		return
+
+	a.is_true(main.player != null, "Main should resolve player for free-text modal controls")
+	a.is_true(main.dialogue != null, "Main should resolve dialogue for free-text modal")
+	if main.player == null or main.dialogue == null:
+		_cleanup_main(main)
+		return
+
+	if main.board_ui != null:
+		main.board_ui.hide()
+	if main.report_ui != null:
+		main.report_ui.hide()
+
+	# Boot presents briefing as free-text; controls must stay off until dismissed.
+	a.equals(main.dialogue.visible, true, "Boot briefing should leave dialogue visible")
+	a.equals(
+		main.dialogue.awaiting_confirmation,
+		false,
+		"Boot briefing should be free-text (not confirmation)"
+	)
+	a.equals(
+		main.player.controls_enabled,
+		false,
+		"Visible free-text dialogue should disable player controls"
+	)
+	a.equals(
+		main._can_toggle_board(),
+		false,
+		"Visible free-text dialogue should block open_board"
+	)
+
+	var dismissed_count: Array = []
+	var on_dismissed := func() -> void:
+		dismissed_count.append(true)
+	if main.dialogue.has_signal("dismissed"):
+		main.dialogue.dismissed.connect(on_dismissed)
+
+	var accept := InputEventAction.new()
+	accept.action = "ui_accept"
+	accept.pressed = true
+	main.dialogue._unhandled_input(accept)
+
+	a.equals(dismissed_count.size(), 1, "Free-text accept should emit dismissed once")
+	a.equals(main.dialogue.visible, false, "Free-text accept should hide dialogue")
+	a.equals(
+		main.dialogue.awaiting_confirmation,
+		false,
+		"Free-text dismiss should leave awaiting_confirmation false"
+	)
+	a.equals(
+		main.player.controls_enabled,
+		true,
+		"Dismissing free-text should re-enable controls when board/report are closed"
+	)
+
+	# Present again and confirm interact stays gated while visible.
+	main.dialogue.present("SHIFT LOG", "Free-text modal probe.")
+	main._sync_player_controls()
+	a.equals(main.player.controls_enabled, false, "present() free-text should disable controls")
+	a.equals(main._can_toggle_board(), false, "present() free-text should block open_board")
+
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	main.dialogue._unhandled_input(cancel)
+	a.equals(main.dialogue.visible, false, "Free-text cancel should hide dialogue")
+	a.equals(
+		main.player.controls_enabled,
+		true,
+		"Cancel dismiss should re-enable controls when board/report are closed"
 	)
 
 	_cleanup_main(main)

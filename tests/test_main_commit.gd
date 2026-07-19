@@ -12,6 +12,7 @@ func run(a) -> void:
 	_test_commit_pipeline(a)
 	_test_post_commit_dialogue_helper(a)
 	_test_submit_report_requires_audit_recovered(a)
+	_test_report_ready_requires_audit_recovered(a)
 
 
 func _test_commit_pipeline(a) -> void:
@@ -208,6 +209,94 @@ func _test_submit_report_requires_audit_recovered(a) -> void:
 		"Double submit should fail via forbids report_submitted"
 	)
 	a.equals(main.chapter.action_count, 1, "Double submit must not advance time again")
+
+	_cleanup(tree, main, save_root)
+
+
+func _test_report_ready_requires_audit_recovered(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	a.is_true(tree != null, "Headless runner should provide a SceneTree for report_ready gate")
+	if tree == null:
+		return
+
+	var save_root := "user://saves_test_main_report_ready_%d" % Time.get_ticks_usec()
+	var main = MainScript.new()
+	main.name = "MainReportReadyGateTest"
+
+	var presentation = PresentationEventsScript.new()
+	presentation.name = "PresentationEvents"
+	var interaction = InteractionControllerScript.new()
+	interaction.name = "InteractionController"
+	main.add_child(presentation)
+	main.add_child(interaction)
+	main.presentation = presentation
+	main.interaction = interaction
+	main.configure_for_test(save_root)
+
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+
+	# Same board eligibility as mara_sabotage after early actions — can_submit alone must not
+	# fire report_ready before audit_recovered (submit_report conditions).
+	main.board.place_node("actor", "mara")
+	main.board.place_node("actor", "manifest_override")
+	main.board.place_node("sequence", "seal_marks")
+	main.board.place_node("sequence", "manifest_override")
+	main.board.place_node("motive", "manifest_override")
+	main.evidence.apply_committed_event({
+		"action_count": 2,
+		"grant_clues": ["seal_marks", "manifest_override"],
+	})
+
+	var eligibility: Dictionary = main.report.can_submit("mara_sabotage", main.board, main.evidence)
+	a.equals(eligibility.get("ok"), true, "Board setup should be ReportService-eligible for mara_sabotage")
+
+	a.is_true(
+		main.has_method("should_emit_report_ready"),
+		"Main should expose should_emit_report_ready helper"
+	)
+	if not main.has_method("should_emit_report_ready"):
+		_cleanup(tree, main, save_root)
+		return
+
+	a.equals(
+		main.should_emit_report_ready(),
+		false,
+		"should_emit_report_ready without audit_recovered must be false"
+	)
+
+	var ready_count: Array = []
+	presentation.report_ready.connect(func() -> void: ready_count.append(true))
+
+	# Minimal report_ui stub so _open_report can show without scene tree widgets.
+	var report_ui := Control.new()
+	report_ui.name = "ReportPanel"
+	report_ui.hide()
+	main.add_child(report_ui)
+	main.report_ui = report_ui
+
+	main._open_report()
+	a.equals(ready_count.size(), 0, "Opening report without audit_recovered must not emit report_ready")
+	a.equals(report_ui.visible, true, "_open_report should still show the report panel")
+
+	report_ui.hide()
+	main.chapter.flags["audit_recovered"] = true
+	a.equals(
+		main.should_emit_report_ready(),
+		true,
+		"should_emit_report_ready with audit_recovered and eligible hypothesis should be true"
+	)
+
+	main._open_report()
+	a.equals(ready_count.size(), 1, "Opening report with audit_recovered should emit report_ready once")
+
+	main.chapter.flags["report_submitted"] = true
+	a.equals(
+		main.should_emit_report_ready(),
+		false,
+		"should_emit_report_ready after report_submitted must be false"
+	)
 
 	_cleanup(tree, main, save_root)
 

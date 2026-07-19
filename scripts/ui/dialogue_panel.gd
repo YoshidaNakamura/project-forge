@@ -2,6 +2,7 @@ extends Control
 
 signal confirmed
 signal cancelled
+signal dismissed
 
 var speaker_label: Label
 var body_label: RichTextLabel
@@ -53,6 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 		# Free-text / briefing: dismiss without confirming an advancing action.
 		dismiss()
+		dismissed.emit()
 		_mark_input_handled()
 
 

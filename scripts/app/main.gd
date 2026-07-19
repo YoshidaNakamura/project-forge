@@ -104,6 +104,7 @@ func boot() -> void:
 			String(briefing.get("speaker", "")),
 			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
 		)
+		_sync_player_controls()
 
 	_show_caption_key("cargo_ambience")
 
@@ -124,6 +125,8 @@ func _wire_signals() -> void:
 			dialogue.confirmed.connect(_on_interaction_confirmed)
 		if dialogue.has_signal("cancelled"):
 			dialogue.cancelled.connect(_on_dialogue_cancelled)
+		if dialogue.has_signal("dismissed"):
+			dialogue.dismissed.connect(_on_dialogue_dismissed)
 
 	if board_ui != null:
 		if board_ui.has_signal("report_requested"):
@@ -172,6 +175,7 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 func _on_free_text_requested(text: String) -> void:
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present("SHIFT LOG", text)
+	_sync_player_controls()
 
 
 func _on_interaction_confirmed() -> void:
@@ -193,6 +197,10 @@ func _on_interaction_confirmed() -> void:
 
 func _on_dialogue_cancelled() -> void:
 	interaction.cancel()
+	_sync_player_controls()
+
+
+func _on_dialogue_dismissed() -> void:
 	_sync_player_controls()
 
 
@@ -225,6 +233,7 @@ func _on_threshold_changed(threshold_id: String) -> void:
 		presentation.caption_requested.emit(String(threshold.get("caption", "")))
 		if dialogue != null and dialogue.has_method("present"):
 			dialogue.present("MARA", String(threshold.get("npc_line", "")))
+			_sync_player_controls()
 		_suppress_cue_captions = false
 		return
 	_suppress_cue_captions = false
@@ -330,12 +339,8 @@ func _enable_stream_loop(stream: AudioStream) -> void:
 		(stream as AudioStreamOggVorbis).loop = true
 
 
-func _is_awaiting_confirmation() -> bool:
-	return dialogue != null and bool(dialogue.get("awaiting_confirmation"))
-
-
 func _is_modal_ui_open() -> bool:
-	if _is_awaiting_confirmation():
+	if dialogue != null and dialogue.visible:
 		return true
 	if board_ui != null and board_ui.visible:
 		return true
@@ -345,7 +350,7 @@ func _is_modal_ui_open() -> bool:
 
 
 func _can_toggle_board() -> bool:
-	if _is_awaiting_confirmation():
+	if dialogue != null and dialogue.visible:
 		return false
 	if report_ui != null and report_ui.visible:
 		return false
@@ -359,17 +364,26 @@ func _sync_player_controls() -> void:
 		player.controls_enabled = not _is_modal_ui_open()
 
 
+func should_emit_report_ready() -> bool:
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty():
+		return false
+	if interaction == null or not interaction.conditions_met(report_content, chapter.flags):
+		return false
+	return (
+		report.can_submit("command_coverup", board, evidence).get("ok", false)
+		or report.can_submit("mara_sabotage", board, evidence).get("ok", false)
+	)
+
+
 func _open_report() -> void:
 	if report_ui == null:
 		return
-	if _is_awaiting_confirmation():
+	if dialogue != null and dialogue.visible:
 		return
 	if report_ui.has_method("show_review_warning"):
 		report_ui.show_review_warning(evidence.unreviewed_ids())
-	if (
-		report.can_submit("command_coverup", board, evidence).get("ok", false)
-		or report.can_submit("mara_sabotage", board, evidence).get("ok", false)
-	):
+	if should_emit_report_ready():
 		presentation.report_ready.emit()
 	report_ui.show()
 	if board_ui != null:
