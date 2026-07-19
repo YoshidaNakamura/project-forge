@@ -3,6 +3,7 @@ extends RefCounted
 const ContentLoader := preload("res://scripts/content/content_loader.gd")
 const ChapterState := preload("res://scripts/core/chapter_state.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+const InteractionController := preload("res://scripts/interaction/interaction_controller.gd")
 const EvidenceRegistry := preload("res://scripts/evidence/evidence_registry.gd")
 const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
 const ReportService := preload("res://scripts/report/report_service.gd")
@@ -19,17 +20,24 @@ func run(a) -> void:
 	state.configure(chapter_data["thresholds"])
 	var evidence := EvidenceRegistry.new()
 	evidence.configure(chapter_data["clues"])
+	var controller := InteractionController.new()
+	controller.configure(chapter_data["interactions"])
 
 	var interactions: Array = chapter_data["interactions"]
 	for index in range(5):
-		var event := state.apply_interaction(InteractionResult.from_content(interactions[index]))
+		var authored: Dictionary = interactions[index]
+		a.is_true(
+			controller.conditions_met(authored, state.flags),
+			"interaction %s should meet conditions before apply" % authored.get("id", index)
+		)
+		var event := state.apply_interaction(InteractionResult.from_content(authored))
 		evidence.apply_committed_event(event)
 
 	a.equals(state.action_count, 5, "five pre-report actions committed")
 	a.equals(
-		_sorted_copy(state.completed_duties),
-		["flow_check", "manifest_check", "seal_check"],
-		"three duties complete"
+		state.completed_duties,
+		["seal_check", "manifest_check", "flow_check"],
+		"three duties complete in plan order"
 	)
 	a.equals(
 		evidence.collected_ids(),
@@ -37,17 +45,33 @@ func run(a) -> void:
 		"exactly four clues collected"
 	)
 	a.equals(
-		_sorted_copy(state.triggered_thresholds),
+		state.triggered_thresholds,
 		["alarm_state", "lockdown_state"],
-		"exactly two escalations"
+		"exactly two escalations in plan order"
 	)
+	a.equals(
+		state.applied_interactions,
+		[
+			"log_seal",
+			"reconcile_manifest",
+			"question_mara",
+			"inspect_camera",
+			"recover_audit",
+		],
+		"five actions applied in plan order"
+	)
+	a.is_true(state.flags.has("amber_alarm"), "alarm threshold sets amber_alarm")
+	a.is_true(state.flags.has("mara_guarded"), "alarm threshold sets mara_guarded")
+	a.is_true(state.flags.has("red_lockdown"), "lockdown threshold sets red_lockdown")
+	a.is_true(state.flags.has("report_only"), "lockdown threshold sets report_only")
+	a.is_true(state.flags.has("audit_recovered"), "audit_recovered before report step")
 
 	var board := CaseBoardState.new()
 	board.configure(chapter_data["board"])
-	board.place_node("actor", "command_access")
-	board.place_node("sequence", "time_2314")
-	board.place_node("sequence", "command_access")
-	board.place_node("motive", "manifest_override")
+	a.is_true(board.place_node("actor", "command_access"), "place actor:command_access")
+	a.is_true(board.place_node("sequence", "time_2314"), "place sequence:time_2314")
+	a.is_true(board.place_node("sequence", "command_access"), "place sequence:command_access")
+	a.is_true(board.place_node("motive", "manifest_override"), "place motive:manifest_override")
 
 	var reports := ReportService.new()
 	reports.configure(chapter_data["reports"])
@@ -56,13 +80,24 @@ func run(a) -> void:
 		"canonical report is evidence-backed"
 	)
 
-	var final_event := state.apply_interaction(InteractionResult.from_content(interactions[5]))
+	var report_authored: Dictionary = interactions[5]
+	a.is_true(
+		controller.conditions_met(report_authored, state.flags),
+		"submit_report should meet conditions before apply"
+	)
+	var final_event := state.apply_interaction(InteractionResult.from_content(report_authored))
 	a.equals(final_event["action_count"], 6, "report is the sixth meaningful action")
+	a.equals(
+		state.applied_interactions,
+		[
+			"log_seal",
+			"reconcile_manifest",
+			"question_mara",
+			"inspect_camera",
+			"recover_audit",
+			"submit_report",
+		],
+		"six actions applied in plan order"
+	)
 	a.is_true(state.flags.has("report_submitted"), "prototype reaches one conclusion state")
 	a.is_true(state.is_prototype_complete(), "completion requires report at action six")
-
-
-func _sorted_copy(values: Array) -> Array:
-	var copied: Array = values.duplicate()
-	copied.sort()
-	return copied
