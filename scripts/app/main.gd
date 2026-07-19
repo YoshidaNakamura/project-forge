@@ -32,6 +32,7 @@ var content: Dictionary = {}
 var captions: Dictionary = {}
 
 var _signals_wired := false
+var _suppress_cue_captions := false
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
@@ -103,6 +104,8 @@ func boot() -> void:
 			String(briefing.get("speaker", "")),
 			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
 		)
+
+	_show_caption_key("cargo_ambience")
 
 
 func _wire_signals() -> void:
@@ -222,22 +225,41 @@ func _on_threshold_changed(threshold_id: String) -> void:
 		presentation.caption_requested.emit(String(threshold.get("caption", "")))
 		if dialogue != null and dialogue.has_method("present"):
 			dialogue.present("MARA", String(threshold.get("npc_line", "")))
+		_suppress_cue_captions = false
 		return
+	_suppress_cue_captions = false
 
 
-func _on_audio_committed(_event: Dictionary) -> void:
+func _on_audio_committed(event: Dictionary) -> void:
+	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
 	_play_cue(time_advance_cue)
-	_show_caption_key("time_advance")
+	var caption_key := cue_caption_key_for_committed(event)
+	if not caption_key.is_empty():
+		_show_caption_key(caption_key)
 
 
 func _on_audio_clue_acquired(_clue_id: String) -> void:
 	_play_cue(clue_cue)
-	_show_caption_key("clue_acquired")
+	var caption_key := cue_caption_key_for_clue_acquired(_suppress_cue_captions)
+	if not caption_key.is_empty():
+		_show_caption_key(caption_key)
 
 
 func _on_audio_report_ready() -> void:
 	_play_cue(board_ready_cue)
 	_show_caption_key("board_ready")
+
+
+func cue_caption_key_for_committed(event: Dictionary) -> String:
+	if not String(event.get("threshold_id", "")).is_empty():
+		return ""
+	return "time_advance"
+
+
+func cue_caption_key_for_clue_acquired(suppress_cue_captions: bool) -> String:
+	if suppress_cue_captions:
+		return ""
+	return "clue_acquired"
 
 
 func play_threshold_audio(threshold_id: String) -> void:
