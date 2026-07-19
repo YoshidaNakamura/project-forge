@@ -74,3 +74,7 @@ Pending founder visual review at 1× (640×360) and 2× (1280×720). Automated c
 ## Art authorship note
 
 Placeholder art was authored as **original procedural pixel art** via `tools/generate_prototype_art.py` (Python / Pillow). No AI image generators. No tracing of the founder GPT-Image reference. Provenance: `assets/provenance.csv`.
+
+## Accessibility smoke (pending founder)
+
+Pending founder smoke: keyboard-only (WASD/arrows, E, B, Tab/Enter/Esc), text scale 100/125/150%, reduced lights to 50%, captions for every listed cue. Automated contract covers input actions, caption keys, and clue body text.

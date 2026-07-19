@@ -16,6 +16,12 @@ var dialogue
 var board_ui
 var report_ui
 var recovery_notice
+var cargo_ambience: AudioStreamPlayer
+var tension_bed: AudioStreamPlayer
+var time_advance_cue: AudioStreamPlayer
+var clue_cue: AudioStreamPlayer
+var board_ready_cue: AudioStreamPlayer
+var warning_cue: AudioStreamPlayer
 
 var chapter = ChapterState.new()
 var evidence = EvidenceRegistry.new()
@@ -23,8 +29,20 @@ var board = CaseBoardState.new()
 var report = ReportService.new()
 var saves = CheckpointService.new()
 var content: Dictionary = {}
+var captions: Dictionary = {}
 
 var _signals_wired := false
+
+const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
+const FALLBACK_CAPTIONS := {
+	"cargo_ambience": "[Ventilation, cargo belts, and distant shift traffic]",
+	"time_advance": "[Shift marker: meaningful action recorded]",
+	"clue_acquired": "[Evidence added]",
+	"board_ready": "[Case board ready to submit]",
+	"warning": "[Warning tone]",
+	"alarm_state": "[Amber klaxon: seal review escalated]",
+	"lockdown_state": "[Bulkhead lock: Bay C sealed]",
+}
 
 
 func configure_for_test(save_root: String) -> void:
@@ -40,6 +58,9 @@ func boot() -> void:
 	if presentation == null or interaction == null:
 		push_error("Main boot requires PresentationEvents and InteractionController")
 		return
+
+	captions = _load_captions()
+	_configure_looping_streams()
 
 	var loaded: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
 	if not loaded.get("ok", false):
@@ -116,6 +137,9 @@ func _wire_signals() -> void:
 	presentation.committed.connect(_on_committed)
 	presentation.threshold_changed.connect(_on_threshold_changed)
 	presentation.caption_requested.connect(_on_caption_requested)
+	presentation.committed.connect(_on_audio_committed)
+	presentation.clue_acquired.connect(_on_audio_clue_acquired)
+	presentation.report_ready.connect(_on_audio_report_ready)
 	_sync_player_controls()
 
 
@@ -187,6 +211,7 @@ func _on_caption_requested(text: String) -> void:
 
 
 func _on_threshold_changed(threshold_id: String) -> void:
+	play_threshold_audio(threshold_id)
 	if hud != null and hud.has_method("show_threshold"):
 		hud.show_threshold(threshold_id)
 	for threshold in content.get("thresholds", []):
@@ -198,6 +223,89 @@ func _on_threshold_changed(threshold_id: String) -> void:
 		if dialogue != null and dialogue.has_method("present"):
 			dialogue.present("MARA", String(threshold.get("npc_line", "")))
 		return
+
+
+func _on_audio_committed(_event: Dictionary) -> void:
+	_play_cue(time_advance_cue)
+	_show_caption_key("time_advance")
+
+
+func _on_audio_clue_acquired(_clue_id: String) -> void:
+	_play_cue(clue_cue)
+	_show_caption_key("clue_acquired")
+
+
+func _on_audio_report_ready() -> void:
+	_play_cue(board_ready_cue)
+	_show_caption_key("board_ready")
+
+
+func play_threshold_audio(threshold_id: String) -> void:
+	_play_cue(warning_cue)
+	if threshold_id == "alarm_state":
+		_show_caption_key("alarm_state")
+	else:
+		_show_caption_key("lockdown_state")
+
+	if tension_bed == null:
+		return
+
+	var stream_path := (
+		"res://assets/audio/tension_low.ogg"
+		if threshold_id == "alarm_state"
+		else "res://assets/audio/tension_high.ogg"
+	)
+	var next_stream: AudioStream = load(stream_path)
+	_enable_stream_loop(next_stream)
+
+	var tween := create_tween()
+	tween.tween_property(tension_bed, "volume_db", -40.0, 0.375)
+	tween.tween_callback(func():
+		if tension_bed == null:
+			return
+		tension_bed.stream = next_stream
+		tension_bed.play()
+	)
+	tween.tween_property(tension_bed, "volume_db", 0.0, 0.375)
+
+
+func _caption_text(key: String) -> String:
+	if captions.has(key):
+		return String(captions[key])
+	return String(FALLBACK_CAPTIONS.get(key, ""))
+
+
+func _show_caption_key(key: String) -> void:
+	if hud != null and hud.has_method("show_caption"):
+		hud.show_caption(_caption_text(key))
+
+
+func _play_cue(player_node: AudioStreamPlayer) -> void:
+	if player_node != null:
+		player_node.play()
+
+
+func _load_captions() -> Dictionary:
+	if not FileAccess.file_exists(CAPTIONS_PATH):
+		return FALLBACK_CAPTIONS.duplicate()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAPTIONS_PATH))
+	if parsed is Dictionary:
+		return parsed
+	return FALLBACK_CAPTIONS.duplicate()
+
+
+func _configure_looping_streams() -> void:
+	if cargo_ambience != null:
+		_enable_stream_loop(cargo_ambience.stream)
+	if tension_bed != null:
+		_enable_stream_loop(tension_bed.stream)
+
+
+func _enable_stream_loop(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 
 
 func _is_awaiting_confirmation() -> bool:
@@ -360,3 +468,15 @@ func _resolve_children() -> void:
 		report_ui = get_node_or_null("ReportPanel")
 	if recovery_notice == null:
 		recovery_notice = get_node_or_null("RecoveryNotice")
+	if cargo_ambience == null:
+		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
+	if tension_bed == null:
+		tension_bed = get_node_or_null("TensionBed") as AudioStreamPlayer
+	if time_advance_cue == null:
+		time_advance_cue = get_node_or_null("TimeAdvanceCue") as AudioStreamPlayer
+	if clue_cue == null:
+		clue_cue = get_node_or_null("ClueCue") as AudioStreamPlayer
+	if board_ready_cue == null:
+		board_ready_cue = get_node_or_null("BoardReadyCue") as AudioStreamPlayer
+	if warning_cue == null:
+		warning_cue = get_node_or_null("WarningCue") as AudioStreamPlayer
