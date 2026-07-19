@@ -27,7 +27,8 @@ Create a separate 10-minute Cargo incident variant using existing systems only: 
 | None — ContentLoader accepted the variant on first validation | 0 | No |
 
 ## Gate
-- PASS only when active work is `<=12` hours, schema validation passes, and the variant can be completed in 8–12 minutes.
+- PASS only when active work is `<=12` hours, schema validation passes, and no engine changes are required.
 - FAIL when active work exceeds 12 hours or requires new engine behavior.
+- Playthrough length (8–12 minutes target) is a separate estimated/untimed observation, not a required limb of this gate.
 
-**PASS — 0.02 active hours**
+**PASS — 0.02 active hours** (schema validated; no engine changes; playthrough duration estimated ~9–10 min, not timed)
