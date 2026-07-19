@@ -1,0 +1,71 @@
+extends Control
+
+signal confirmed
+signal cancelled
+signal dismissed
+
+var speaker_label: Label
+var body_label: RichTextLabel
+var awaiting_confirmation := false
+
+
+func _ready() -> void:
+	_resolve_nodes()
+
+
+func present(speaker: String, body: String) -> void:
+	_resolve_nodes()
+	if speaker_label == null or body_label == null:
+		return
+	speaker_label.text = speaker
+	body_label.text = body
+	awaiting_confirmation = false
+	show()
+
+
+func present_confirmation(interaction: Dictionary) -> void:
+	_resolve_nodes()
+	if speaker_label == null or body_label == null:
+		return
+	speaker_label.text = String(interaction.get("prompt", ""))
+	body_label.text = String(interaction.get("confirmation", ""))
+	awaiting_confirmation = true
+	show()
+
+
+func dismiss() -> void:
+	awaiting_confirmation = false
+	hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if awaiting_confirmation:
+		if event.is_action_pressed("ui_accept"):
+			# Clear awaiting before emit so Main sync handlers see a dismissed modal.
+			dismiss()
+			confirmed.emit()
+			_mark_input_handled()
+		elif event.is_action_pressed("ui_cancel"):
+			dismiss()
+			cancelled.emit()
+			_mark_input_handled()
+	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+		# Free-text / briefing: dismiss without confirming an advancing action.
+		dismiss()
+		dismissed.emit()
+		_mark_input_handled()
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+
+
+func _resolve_nodes() -> void:
+	if speaker_label == null:
+		speaker_label = get_node_or_null("SpeakerLabel") as Label
+	if body_label == null:
+		body_label = get_node_or_null("BodyLabel") as RichTextLabel

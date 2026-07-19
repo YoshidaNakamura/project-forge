@@ -1,0 +1,225 @@
+extends RefCounted
+
+const ContentLoader := preload("res://scripts/content/content_loader.gd")
+
+var _fixture_paths: Array[String] = []
+
+
+func run(a) -> void:
+	var result: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	a.is_true(result.get("ok", false), "Chapter 1 content should load: %s" % result)
+	if not result.get("ok", false):
+		return
+
+	var chapter: Dictionary = result["value"]
+	a.equals(chapter["id"], "cargo_seal_breach", "Chapter ID should match")
+	a.equals(chapter["duties"].size(), 3, "Chapter should have exactly three duties")
+	a.equals(chapter["clues"].size(), 4, "Chapter should have exactly four clues")
+	a.equals(chapter["interactions"].size(), 6, "Chapter should have exactly six interactions")
+
+	var threshold_actions: Array = []
+	for threshold in chapter["thresholds"]:
+		threshold_actions.append(int(threshold["at_action"]))
+	a.equals(threshold_actions, [3, 5], "Threshold actions should be 3 and 5")
+
+	a.equals(chapter["board"]["nodes"].size(), 6, "Board should have exactly six nodes")
+	a.equals(chapter["reports"].size(), 2, "Chapter should have exactly two reports")
+	a.equals(chapter["interactions"][5]["kind"], "report", "Sixth interaction should be a report")
+	a.is_true(
+		"contradicts" in chapter["clues"][3]["supports"],
+		"Command access clue should declare the contradicts relation"
+	)
+
+	for required_key in ContentLoader.REQUIRED_KEYS:
+		var missing_key_chapter: Dictionary = chapter.duplicate(true)
+		missing_key_chapter.erase(required_key)
+		var missing_key_path := "user://chapter_missing_%s.json" % required_key
+		var missing_key_result := _load_json_fixture(missing_key_path, missing_key_chapter)
+		a.is_true(not missing_key_result.get("ok", false), "Missing %s should be rejected" % required_key)
+		a.is_true(
+			required_key in missing_key_result.get("error", ""),
+			"Missing-key error should identify %s" % required_key
+		)
+
+	var duplicate_interaction_chapter: Dictionary = chapter.duplicate(true)
+	duplicate_interaction_chapter["interactions"][5]["id"] = duplicate_interaction_chapter["interactions"][0]["id"]
+	var duplicate_result := _load_json_fixture(
+		"user://chapter_duplicate_interaction.json",
+		duplicate_interaction_chapter
+	)
+	a.is_true(not duplicate_result.get("ok", false), "Duplicate interaction IDs should be rejected")
+	a.is_true(
+		"interactions" in duplicate_result.get("error", ""),
+		"Duplicate interaction error should explain the rejection"
+	)
+
+	var malformed_result := _load_text_fixture(
+		"user://chapter_malformed.json",
+		"{\n  \"id\": "
+	)
+	a.is_true(not malformed_result.get("ok", false), "Malformed JSON should be rejected")
+	a.is_true(
+		"line " in malformed_result.get("error", ""),
+		"Malformed JSON error should include its line number"
+	)
+
+	var root_result := _load_text_fixture("user://chapter_array_root.json", "[]")
+	a.is_true(not root_result.get("ok", false), "Non-Dictionary root should be rejected")
+
+	var reports_null: Dictionary = chapter.duplicate(true)
+	reports_null["reports"] = null
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_reports_null.json", reports_null),
+		"reports",
+		"Null reports should be rejected"
+	)
+
+	var scalar_clue: Dictionary = chapter.duplicate(true)
+	scalar_clue["clues"][0] = 7
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_scalar_clue.json", scalar_clue),
+		"clues[0]",
+		"Scalar clue should be rejected"
+	)
+
+	var scalar_node: Dictionary = chapter.duplicate(true)
+	scalar_node["board"]["nodes"][0] = "mara"
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_scalar_node.json", scalar_node),
+		"board.nodes[0]",
+		"Scalar board node should be rejected"
+	)
+
+	var duplicate_clue: Dictionary = chapter.duplicate(true)
+	duplicate_clue["clues"][1]["id"] = duplicate_clue["clues"][0]["id"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_duplicate_clue.json", duplicate_clue),
+		"clues",
+		"Duplicate clue IDs should be rejected"
+	)
+
+	var duplicate_slot: Dictionary = chapter.duplicate(true)
+	duplicate_slot["board"]["slots"][1]["id"] = duplicate_slot["board"]["slots"][0]["id"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_duplicate_slot.json", duplicate_slot),
+		"board.slots",
+		"Duplicate board slot IDs should be rejected"
+	)
+
+	var dangling_duty: Dictionary = chapter.duplicate(true)
+	dangling_duty["interactions"][0]["complete_duties"] = ["missing_duty"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_duty.json", dangling_duty),
+		"missing_duty",
+		"Dangling interaction duty should be rejected"
+	)
+
+	var dangling_grant: Dictionary = chapter.duplicate(true)
+	dangling_grant["interactions"][0]["grant_clues"] = ["missing_clue"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_grant.json", dangling_grant),
+		"missing_clue",
+		"Dangling interaction clue should be rejected"
+	)
+
+	var dangling_evidence: Dictionary = chapter.duplicate(true)
+	dangling_evidence["board"]["nodes"][2]["evidence_id"] = "missing_clue"
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_evidence.json", dangling_evidence),
+		"missing_clue",
+		"Dangling node evidence should be rejected"
+	)
+
+	var dangling_clue_slot: Dictionary = chapter.duplicate(true)
+	dangling_clue_slot["clues"][0]["slots"] = ["missing_slot"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_clue_slot.json", dangling_clue_slot),
+		"missing_slot",
+		"Dangling clue slot should be rejected"
+	)
+
+	var dangling_relation: Dictionary = chapter.duplicate(true)
+	dangling_relation["board"]["allowed_relations"][0]["to"] = "missing_node"
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_relation.json", dangling_relation),
+		"missing_node",
+		"Dangling relation endpoint should be rejected"
+	)
+
+	var globally_undeclared_relation: Dictionary = chapter.duplicate(true)
+	globally_undeclared_relation["board"]["allowed_relations"][0]["relation"] = "teleported"
+	_assert_rejected(
+		a,
+		_load_json_fixture(
+			"user://chapter_globally_undeclared_relation.json",
+			globally_undeclared_relation
+		),
+		"teleported",
+		"Relation absent from all clue declarations should be rejected"
+	)
+
+	var undeclared_relation: Dictionary = chapter.duplicate(true)
+	undeclared_relation["clues"][3]["supports"].erase("contradicts")
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_undeclared_relation.json", undeclared_relation),
+		"contradicts",
+		"Relation absent from endpoint evidence should be rejected"
+	)
+
+	var dangling_report_clue: Dictionary = chapter.duplicate(true)
+	dangling_report_clue["reports"][0]["required_clues"] = ["missing_clue"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_report_clue.json", dangling_report_clue),
+		"missing_clue",
+		"Dangling report clue should be rejected"
+	)
+
+	var dangling_report_slot: Dictionary = chapter.duplicate(true)
+	dangling_report_slot["reports"][0]["required_slots"] = ["missing_slot"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_dangling_report_slot.json", dangling_report_slot),
+		"missing_slot",
+		"Dangling report slot should be rejected"
+	)
+
+	for fixture_path in _fixture_paths:
+		a.is_true(
+			not FileAccess.file_exists(fixture_path),
+			"Fixture should be removed after loading: %s" % fixture_path
+		)
+
+
+func _assert_rejected(a, result: Dictionary, error_fragment: String, message: String) -> void:
+	a.is_true(not result.get("ok", false), message)
+	a.is_true(
+		error_fragment in result.get("error", ""),
+		"%s; error should identify %s (actual: %s)" % [message, error_fragment, result]
+	)
+
+
+func _load_json_fixture(path: String, value: Variant) -> Dictionary:
+	return _load_text_fixture(path, JSON.stringify(value))
+
+
+func _load_text_fixture(path: String, text: String) -> Dictionary:
+	_fixture_paths.append(path)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+	var result: Dictionary = ContentLoader.load_chapter(path)
+	var absolute_path := ProjectSettings.globalize_path(path)
+	DirAccess.remove_absolute(absolute_path)
+	return result

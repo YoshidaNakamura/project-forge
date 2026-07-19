@@ -1,0 +1,732 @@
+#!/usr/bin/env python3
+"""Generate original Project Forge prototype placeholder pixel art (Pillow).
+
+No AI image generators. Palette and tile list come from the prototype checklist /
+design anchors. Output is project-owned procedural placeholder art.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / "assets" / "art"
+
+# <=20 opaque palette anchors (+ neutrals)
+VOID = (0x09, 0x0B, 0x12, 255)
+STEEL = (0x20, 0x29, 0x36, 255)
+EDGE = (0x46, 0x54, 0x66, 255)
+CYAN = (0x28, 0xD7, 0xD0, 255)
+AMBER = (0xF2, 0xA9, 0x3B, 255)
+ALARM = (0xE3, 0x4B, 0x4B, 255)
+PLANT_D = (0x23, 0x4A, 0x39, 255)
+PLANT_L = (0x63, 0xA8, 0x5B, 255)
+PAPER = (0xD7, 0xD2, 0xBA, 255)
+MID = (0x2E, 0x3A, 0x4A, 255)
+HI = (0x6B, 0x7A, 0x8C, 255)
+DEEP = (0x05, 0x06, 0x0A, 255)
+SUIT = (0x16, 0x1C, 0x26, 255)
+GLASS = (0x3A, 0x4A, 0x5C, 255)
+STAR = (0xC8, 0xD0, 0xD8, 255)
+BIO = (0xA8, 0xB0, 0x90, 255)
+SHADOW = (0x12, 0x15, 0x1C, 255)
+DIM_CYAN = (0x1A, 0x8A, 0x86, 255)
+WARM = (0x8B, 0x73, 0x55, 255)
+TRANS = (0, 0, 0, 0)
+
+PALETTE = [
+    VOID, STEEL, EDGE, CYAN, AMBER, ALARM, PLANT_D, PLANT_L, PAPER,
+    MID, HI, DEEP, SUIT, GLASS, STAR, BIO, SHADOW, DIM_CYAN, WARM,
+]
+
+
+def new_rgba(w: int, h: int, fill=TRANS) -> Image.Image:
+    return Image.new("RGBA", (w, h), fill)
+
+
+def put(img: Image.Image, x: int, y: int, c) -> None:
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((x, y), c)
+
+
+def fill_rect(img: Image.Image, x0: int, y0: int, x1: int, y1: int, c) -> None:
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            put(img, x, y, c)
+
+
+def hline(img: Image.Image, x0: int, x1: int, y: int, c) -> None:
+    for x in range(x0, x1 + 1):
+        put(img, x, y, c)
+
+
+def vline(img: Image.Image, x: int, y0: int, y1: int, c) -> None:
+    for y in range(y0, y1 + 1):
+        put(img, x, y, c)
+
+
+def paste_tile(atlas: Image.Image, tile: Image.Image, index: int) -> None:
+    x = (index % 16) * 16
+    y = (index // 16) * 16
+    atlas.paste(tile, (x, y))
+
+
+def tile_steel_plain() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    for i in range(0, 16, 4):
+        put(t, i, i % 16, MID)
+    put(t, 3, 8, SHADOW)
+    put(t, 11, 4, SHADOW)
+    return t
+
+
+def tile_seam_h() -> Image.Image:
+    t = tile_steel_plain()
+    hline(t, 0, 15, 7, EDGE)
+    hline(t, 0, 15, 8, SHADOW)
+    return t
+
+
+def tile_seam_v() -> Image.Image:
+    t = tile_steel_plain()
+    vline(t, 7, 0, 15, EDGE)
+    vline(t, 8, 0, 15, SHADOW)
+    return t
+
+
+def tile_hazard_h() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    for y in range(5, 11):
+        for x in range(16):
+            band = ((x + (y - 5)) // 3) % 2
+            put(t, x, y, AMBER if band == 0 else VOID)
+    return t
+
+
+def tile_hazard_v() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    for x in range(5, 11):
+        for y in range(16):
+            band = ((y + (x - 5)) // 3) % 2
+            put(t, x, y, AMBER if band == 0 else VOID)
+    return t
+
+
+def tile_wall_n() -> Image.Image:
+    t = new_rgba(16, 16, MID)
+    fill_rect(t, 0, 0, 16, 6, EDGE)
+    fill_rect(t, 0, 6, 16, 16, STEEL)
+    hline(t, 0, 15, 5, HI)
+    hline(t, 0, 15, 6, SHADOW)
+    return t
+
+
+def tile_wall_s() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 0, 10, 16, 16, EDGE)
+    hline(t, 0, 15, 10, SHADOW)
+    hline(t, 0, 15, 11, HI)
+    return t
+
+
+def tile_wall_w() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 0, 0, 6, 16, EDGE)
+    vline(t, 5, 0, 15, HI)
+    vline(t, 6, 0, 15, SHADOW)
+    return t
+
+
+def tile_wall_e() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 10, 0, 16, 16, EDGE)
+    vline(t, 10, 0, 15, SHADOW)
+    vline(t, 11, 0, 15, HI)
+    return t
+
+
+def tile_inner_corner() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 0, 0, 8, 8, EDGE)
+    hline(t, 0, 7, 7, HI)
+    vline(t, 7, 0, 7, HI)
+    return t
+
+
+def tile_outer_corner() -> Image.Image:
+    t = new_rgba(16, 16, EDGE)
+    fill_rect(t, 8, 8, 16, 16, STEEL)
+    hline(t, 8, 15, 8, SHADOW)
+    vline(t, 8, 8, 15, SHADOW)
+    return t
+
+
+def tile_rail_h() -> Image.Image:
+    t = tile_steel_plain()
+    hline(t, 0, 15, 4, HI)
+    hline(t, 0, 15, 5, EDGE)
+    hline(t, 0, 15, 10, EDGE)
+    hline(t, 0, 15, 11, HI)
+    for x in range(2, 16, 4):
+        vline(t, x, 5, 10, MID)
+    return t
+
+
+def tile_rail_v() -> Image.Image:
+    t = tile_steel_plain()
+    vline(t, 4, 0, 15, HI)
+    vline(t, 5, 0, 15, EDGE)
+    vline(t, 10, 0, 15, EDGE)
+    vline(t, 11, 0, 15, HI)
+    for y in range(2, 16, 4):
+        hline(t, 5, 10, y, MID)
+    return t
+
+
+def tile_bulkhead_closed() -> Image.Image:
+    t = new_rgba(16, 16, EDGE)
+    fill_rect(t, 2, 1, 14, 15, MID)
+    fill_rect(t, 4, 3, 12, 13, STEEL)
+    hline(t, 4, 11, 7, HI)
+    hline(t, 4, 11, 8, SHADOW)
+    put(t, 7, 10, AMBER)
+    put(t, 8, 10, AMBER)
+    return t
+
+
+def tile_bulkhead_open() -> Image.Image:
+    t = new_rgba(16, 16, VOID)
+    fill_rect(t, 0, 0, 3, 16, EDGE)
+    fill_rect(t, 13, 0, 16, 16, EDGE)
+    hline(t, 3, 12, 0, MID)
+    hline(t, 3, 12, 15, MID)
+    return t
+
+
+def tile_terminal_base() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 2, 8, 14, 16, EDGE)
+    fill_rect(t, 3, 2, 13, 10, MID)
+    fill_rect(t, 4, 3, 12, 8, VOID)
+    return t
+
+
+def tile_terminal_screen() -> Image.Image:
+    t = tile_terminal_base()
+    fill_rect(t, 4, 3, 12, 8, DIM_CYAN)
+    put(t, 5, 4, CYAN)
+    put(t, 6, 4, CYAN)
+    put(t, 5, 5, CYAN)
+    put(t, 8, 6, PAPER)
+    put(t, 9, 6, PAPER)
+    return t
+
+
+def tile_crate() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 2, 4, 14, 15, MID)
+    fill_rect(t, 3, 5, 13, 14, STEEL)
+    hline(t, 3, 12, 9, EDGE)
+    vline(t, 7, 5, 13, EDGE)
+    put(t, 5, 7, AMBER)
+    put(t, 10, 11, SHADOW)
+    return t
+
+
+def tile_bio6() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 1, 2, 15, 15, EDGE)
+    fill_rect(t, 2, 3, 14, 14, BIO)
+    fill_rect(t, 3, 4, 13, 8, PAPER)
+    # BIO-6 mark as pixels
+    for x, y in [(4, 5), (5, 5), (6, 5), (4, 6), (6, 6), (4, 7), (5, 7), (6, 7)]:
+        put(t, x, y, VOID)
+    put(t, 8, 5, VOID)
+    put(t, 9, 5, VOID)
+    put(t, 10, 5, VOID)
+    put(t, 10, 6, VOID)
+    put(t, 8, 7, VOID)
+    put(t, 9, 7, VOID)
+    put(t, 10, 7, VOID)
+    put(t, 12, 5, ALARM)
+    put(t, 12, 6, ALARM)
+    return t
+
+
+def tile_pipe_h() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 0, 5, 16, 11, EDGE)
+    fill_rect(t, 0, 6, 16, 10, MID)
+    hline(t, 0, 15, 7, HI)
+    return t
+
+
+def tile_pipe_v() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 5, 0, 11, 16, EDGE)
+    fill_rect(t, 6, 0, 10, 16, MID)
+    vline(t, 7, 0, 15, HI)
+    return t
+
+
+def tile_pipe_elbow() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 5, 5, 16, 11, EDGE)
+    fill_rect(t, 6, 6, 16, 10, MID)
+    fill_rect(t, 5, 5, 11, 16, EDGE)
+    fill_rect(t, 6, 6, 10, 16, MID)
+    put(t, 7, 7, HI)
+    return t
+
+
+def tile_vent_a() -> Image.Image:
+    t = new_rgba(16, 16, EDGE)
+    fill_rect(t, 2, 2, 14, 14, STEEL)
+    for i in range(3, 13, 2):
+        hline(t, 3, 12, i, MID)
+    put(t, 7, 7, HI)
+    put(t, 8, 8, HI)
+    return t
+
+
+def tile_vent_b() -> Image.Image:
+    t = tile_vent_a()
+    put(t, 8, 7, HI)
+    put(t, 7, 8, HI)
+    put(t, 7, 7, MID)
+    put(t, 8, 8, MID)
+    return t
+
+
+def tile_planter() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 2, 10, 14, 15, EDGE)
+    fill_rect(t, 3, 11, 13, 14, MID)
+    fill_rect(t, 4, 4, 12, 11, PLANT_D)
+    put(t, 6, 3, PLANT_L)
+    put(t, 7, 2, PLANT_L)
+    put(t, 8, 3, PLANT_L)
+    put(t, 9, 5, PLANT_L)
+    put(t, 5, 6, PLANT_L)
+    return t
+
+
+def tile_vine_sparse() -> Image.Image:
+    t = new_rgba(16, 16, TRANS)
+    for x, y in [(3, 2), (4, 3), (4, 4), (5, 5), (6, 7), (7, 8), (8, 10), (9, 12), (10, 13)]:
+        put(t, x, y, PLANT_D)
+    put(t, 5, 4, PLANT_L)
+    put(t, 8, 9, PLANT_L)
+    return t
+
+
+def tile_vine_dense() -> Image.Image:
+    t = tile_vine_sparse()
+    for x, y in [(2, 5), (3, 6), (6, 4), (7, 5), (9, 7), (11, 9), (12, 11), (7, 11), (8, 12)]:
+        put(t, x, y, PLANT_D)
+    put(t, 6, 5, PLANT_L)
+    put(t, 11, 10, PLANT_L)
+    return t
+
+
+def tile_window_frame() -> Image.Image:
+    t = new_rgba(16, 16, EDGE)
+    fill_rect(t, 2, 2, 14, 14, GLASS)
+    vline(t, 8, 2, 13, EDGE)
+    hline(t, 2, 13, 8, EDGE)
+    return t
+
+
+def tile_starfield() -> Image.Image:
+    t = new_rgba(16, 16, DEEP)
+    stars = [(2, 3), (5, 1), (8, 4), (12, 2), (4, 8), (10, 9), (14, 7), (7, 12), (1, 13), (13, 14)]
+    for x, y in stars:
+        put(t, x, y, STAR)
+    put(t, 6, 6, HI)
+    put(t, 11, 5, GLASS)
+    return t
+
+
+def tile_status_strip() -> Image.Image:
+    t = new_rgba(16, 16, STEEL)
+    # three lamp wells: green / amber / red
+    colors = [PLANT_L, AMBER, ALARM]
+    for i, col in enumerate(colors):
+        x0 = 1 + i * 5
+        fill_rect(t, x0, 4, x0 + 4, 12, EDGE)
+        fill_rect(t, x0 + 1, 5, x0 + 3, 11, col)
+        put(t, x0 + 1, 5, PAPER if i == 0 else col)
+    return t
+
+
+def build_cargo_tiles() -> None:
+    atlas = new_rgba(256, 256, VOID)
+    makers = [
+        tile_steel_plain,
+        tile_seam_h,
+        tile_seam_v,
+        tile_hazard_h,
+        tile_hazard_v,
+        tile_wall_n,
+        tile_wall_s,
+        tile_wall_w,
+        tile_wall_e,
+        tile_inner_corner,
+        tile_outer_corner,
+        tile_rail_h,
+        tile_rail_v,
+        tile_bulkhead_closed,
+        tile_bulkhead_open,
+        tile_terminal_base,
+        tile_terminal_screen,
+        tile_crate,
+        tile_bio6,
+        tile_pipe_h,
+        tile_pipe_v,
+        tile_pipe_elbow,
+        tile_vent_a,
+        tile_vent_b,
+        tile_planter,
+        tile_vine_sparse,
+        tile_vine_dense,
+        tile_window_frame,
+        tile_starfield,
+        tile_status_strip,
+    ]
+    assert len(makers) >= 30
+    for i, fn in enumerate(makers):
+        paste_tile(atlas, fn(), i)
+    # Extra filler modular variants (still within palette) to use atlas space
+    extra = [
+        tile_steel_plain(),
+        tile_crate(),
+        tile_pipe_h(),
+    ]
+    for j, t in enumerate(extra):
+        paste_tile(atlas, t, 30 + j)
+    atlas.save(ART / "cargo_tiles.png")
+
+
+def draw_worker_frame(facing: str, frame: str, phase: int) -> Image.Image:
+    """16x24 readable worker silhouette."""
+    img = new_rgba(16, 24, TRANS)
+    # legs / bob
+    bob = 0
+    if frame == "walk":
+        bob = 0 if phase % 2 == 0 else 1
+    # body
+    fill_rect(img, 5, 6 + bob, 11, 16 + bob, SUIT)
+    fill_rect(img, 6, 7 + bob, 10, 15 + bob, MID)
+    # head
+    fill_rect(img, 6, 2 + bob, 10, 6 + bob, WARM)
+    fill_rect(img, 6, 2 + bob, 10, 3 + bob, EDGE)  # hair/helmet band
+    # cyan vest stripe
+    hline(img, 6, 9, 9 + bob, CYAN)
+    # arms / legs by facing
+    if facing == "S":
+        fill_rect(img, 4, 8 + bob, 6, 14 + bob, SUIT)
+        fill_rect(img, 10, 8 + bob, 12, 14 + bob, SUIT)
+        # face hint
+        put(img, 7, 4 + bob, VOID)
+        put(img, 8, 4 + bob, VOID)
+    elif facing == "N":
+        fill_rect(img, 4, 8 + bob, 6, 14 + bob, SUIT)
+        fill_rect(img, 10, 8 + bob, 12, 14 + bob, SUIT)
+        hline(img, 6, 9, 3 + bob, HI)
+    elif facing == "E":
+        fill_rect(img, 9, 8 + bob, 13, 13 + bob, SUIT)
+        put(img, 9, 4 + bob, VOID)
+    else:  # W
+        fill_rect(img, 3, 8 + bob, 7, 13 + bob, SUIT)
+        put(img, 6, 4 + bob, VOID)
+    # legs
+    lx, rx = 6, 9
+    if frame == "walk":
+        if phase in (0, 1):
+            lx, rx = 5, 10
+        elif phase == 2:
+            lx, rx = 6, 9
+        else:
+            lx, rx = 7, 8
+    fill_rect(img, lx, 16 + bob, lx + 2, 23, EDGE)
+    fill_rect(img, rx, 16 + bob, rx + 2, 23, EDGE)
+    put(img, lx, 22, SHADOW)
+    put(img, rx, 22, SHADOW)
+    return img
+
+
+def build_worker() -> None:
+    sheet = new_rgba(96, 96, TRANS)
+    dirs = ["S", "E", "N", "W"]
+    for row, facing in enumerate(dirs):
+        frames = [("idle", 0), ("idle", 1), ("walk", 0), ("walk", 1), ("walk", 2), ("walk", 3)]
+        for col, (kind, phase) in enumerate(frames):
+            fr = draw_worker_frame(facing, kind, phase)
+            # idle1: slight bob
+            if kind == "idle" and phase == 1:
+                shifted = new_rgba(16, 24, TRANS)
+                shifted.paste(fr, (0, -1))
+                fr = shifted
+            sheet.paste(fr, (col * 16, row * 24))
+    sheet.save(ART / "worker.png")
+
+
+def draw_mara_frame(facing: str, phase: int, guarded: bool = False) -> Image.Image:
+    img = new_rgba(16, 24, TRANS)
+    bob = 1 if phase == 1 else 0
+    body = ALARM if guarded else EDGE
+    accent = AMBER if guarded else CYAN
+    fill_rect(img, 5, 7 + bob, 11, 17 + bob, body)
+    fill_rect(img, 6, 8 + bob, 10, 16 + bob, MID if not guarded else SUIT)
+    fill_rect(img, 6, 2 + bob, 10, 7 + bob, WARM)
+    fill_rect(img, 5, 2 + bob, 11, 4 + bob, PAPER)  # hair highlight
+    hline(img, 6, 9, 10 + bob, accent)
+    if facing == "S":
+        put(img, 7, 4 + bob, VOID)
+        put(img, 8, 4 + bob, VOID)
+        if guarded:
+            # crossed arms
+            fill_rect(img, 3, 9 + bob, 13, 12 + bob, body)
+    elif facing == "N":
+        fill_rect(img, 5, 2 + bob, 11, 5 + bob, PAPER)
+    elif facing == "E":
+        fill_rect(img, 10, 8 + bob, 13, 14 + bob, body)
+        put(img, 9, 4 + bob, VOID)
+    else:
+        fill_rect(img, 3, 8 + bob, 6, 14 + bob, body)
+        put(img, 6, 4 + bob, VOID)
+    fill_rect(img, 6, 17 + bob, 8, 23, EDGE)
+    fill_rect(img, 9, 17 + bob, 11, 23, EDGE)
+    return img
+
+
+def build_mara() -> None:
+    # 80x72 = 5 cols x 3 rows of 16x24
+    sheet = new_rgba(80, 72, TRANS)
+    # row0: N idle0/1, E idle0/1, S idle0
+    sheet.paste(draw_mara_frame("N", 0), (0, 0))
+    sheet.paste(draw_mara_frame("N", 1), (16, 0))
+    sheet.paste(draw_mara_frame("E", 0), (32, 0))
+    sheet.paste(draw_mara_frame("E", 1), (48, 0))
+    sheet.paste(draw_mara_frame("S", 0), (64, 0))
+    # row1: S idle1, W idle0/1, guarded S 0/1
+    sheet.paste(draw_mara_frame("S", 1), (0, 24))
+    sheet.paste(draw_mara_frame("W", 0), (16, 24))
+    sheet.paste(draw_mara_frame("W", 1), (32, 24))
+    sheet.paste(draw_mara_frame("S", 0, guarded=True), (48, 24))
+    sheet.paste(draw_mara_frame("S", 1, guarded=True), (64, 24))
+    # row2 unused (transparent) — dimensions fixed at 80x72
+    sheet.save(ART / "mara.png")
+
+
+def draw_crowd_figure(phase: int, variant: int) -> Image.Image:
+    img = new_rgba(12, 20, TRANS)
+    tone = [SUIT, EDGE, MID][variant % 3]
+    bob = 1 if phase else 0
+    fill_rect(img, 4, 2 + bob, 8, 6 + bob, HI)
+    fill_rect(img, 3, 6 + bob, 9, 14 + bob, tone)
+    lx = 3 if phase == 0 else 5
+    rx = 7 if phase == 0 else 5
+    fill_rect(img, lx, 14 + bob, lx + 2, 19, SHADOW)
+    fill_rect(img, rx, 14 + bob, rx + 2, 19, SHADOW)
+    return img
+
+
+def build_crowd() -> None:
+    strip = new_rgba(72, 20, TRANS)
+    for i in range(3):
+        strip.paste(draw_crowd_figure(0, i), (i * 24, 0))
+        strip.paste(draw_crowd_figure(1, i), (i * 24 + 12, 0))
+    strip.save(ART / "crowd_strip.png")
+
+
+def _px_font_5x7() -> dict[str, list[str]]:
+    # Minimal readable 5x7 glyphs for surveillance labels (LANE-2, BIO-6, BOUND, MARA, timestamp)
+    return {
+        "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+        "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+        "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+        "3": ["01110", "10001", "00001", "00110", "00001", "10001", "01110"],
+        "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+        "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+        "6": ["01110", "10000", "11110", "10001", "10001", "10001", "01110"],
+        "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+        "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+        "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
+        ":": ["00000", "00100", "00100", "00000", "00100", "00100", "00000"],
+        "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+        "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+        "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+        "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+        "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        "M": ["10001", "11011", "10101", "10001", "10001", "10001", "10001"],
+        "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+        "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    }
+
+
+def blit_text(img: Image.Image, text: str, ox: int, oy: int, color) -> None:
+    font = _px_font_5x7()
+    x = ox
+    for ch in text:
+        glyph = font.get(ch, font["-"])
+        for gy, row in enumerate(glyph):
+            for gx, bit in enumerate(row):
+                if bit == "1":
+                    put(img, x + gx, oy + gy, color)
+        x += 6
+
+
+def build_surveillance() -> None:
+    # Monochrome blue-gray still 320x180
+    img = new_rgba(320, 180, (0x12, 0x18, 0x22, 255))
+    draw = ImageDraw.Draw(img)
+    # scan / frame
+    draw.rectangle([4, 4, 315, 175], outline=(0x3A, 0x4A, 0x5C, 255))
+    draw.rectangle([8, 8, 311, 160], outline=(0x2E, 0x3A, 0x4A, 255))
+    # lanes
+    lane_y = [40, 80, 120]
+    for y in lane_y:
+        draw.line([(20, y), (300, y)], fill=(0x46, 0x54, 0x66, 255))
+    blit_text(img, "LANE-2", 24, 64, (0x6B, 0x7A, 0x8C, 255))
+    # BIO-6 container on lane 2
+    draw.rectangle([140, 68, 190, 92], fill=(0x6B, 0x7A, 0x8C, 255), outline=(0xC8, 0xD0, 0xD8, 255))
+    blit_text(img, "BIO-6", 148, 74, (0x12, 0x15, 0x1C, 255))
+    # boundary line
+    draw.line([(220, 20), (220, 150)], fill=(0xC8, 0xD0, 0xD8, 255))
+    blit_text(img, "BOUND", 226, 24, (0x6B, 0x7A, 0x8C, 255))
+    # Mara silhouette outside boundary (right side)
+    draw.rectangle([250, 70, 262, 100], fill=(0x46, 0x54, 0x66, 255))
+    draw.rectangle([252, 60, 260, 70], fill=(0x6B, 0x7A, 0x8C, 255))
+    blit_text(img, "MARA", 246, 104, (0x6B, 0x7A, 0x8C, 255))
+    # timestamp readable as pixels
+    blit_text(img, "23:14:02", 220, 164, (0xC8, 0xD0, 0xD8, 255))
+    # subtle noise dots (monochrome)
+    for x, y in [(30, 30), (60, 50), (90, 35), (200, 45), (280, 55), (100, 140)]:
+        put(img, x, y, (0x3A, 0x4A, 0x5C, 255))
+    img.save(ART / "surveillance.png")
+
+
+def _glyph_row(ch: str) -> list[str]:
+    # Compact 3x5 for signs
+    g = {
+        "A": ["010", "101", "111", "101", "101"],
+        "C": ["011", "100", "100", "100", "011"],
+        "D": ["110", "101", "101", "101", "110"],
+        "E": ["111", "100", "110", "100", "111"],
+        "G": ["011", "100", "101", "101", "011"],
+        "I": ["111", "010", "010", "010", "111"],
+        "L": ["100", "100", "100", "100", "111"],
+        "O": ["010", "101", "101", "101", "010"],
+        "R": ["110", "101", "110", "101", "101"],
+        "S": ["011", "100", "010", "001", "110"],
+        "T": ["111", "010", "010", "010", "010"],
+        "U": ["101", "101", "101", "101", "010"],
+        "X": ["101", "101", "010", "101", "101"],
+        "-": ["000", "000", "111", "000", "000"],
+        " ": ["000", "000", "000", "000", "000"],
+        "1": ["010", "110", "010", "010", "111"],
+        "7": ["111", "001", "010", "010", "010"],
+    }
+    return g.get(ch, g["-"])
+
+
+def blit_sign(img: Image.Image, text: str, ox: int, oy: int, color) -> None:
+    x = ox
+    for ch in text:
+        glyph = _glyph_row(ch)
+        for gy, row in enumerate(glyph):
+            for gx, bit in enumerate(row):
+                if bit == "1":
+                    put(img, x + gx, oy + gy, color)
+        x += 4
+
+
+def build_signs() -> None:
+    img = new_rgba(256, 32, STEEL)
+    # CARGO C
+    fill_rect(img, 2, 4, 54, 28, EDGE)
+    blit_sign(img, "CARGO C", 6, 12, PAPER)
+    # SEAL C-17
+    fill_rect(img, 58, 4, 118, 28, EDGE)
+    blit_sign(img, "SEAL C-17", 62, 12, CYAN)
+    # AUDIT
+    fill_rect(img, 122, 4, 162, 28, EDGE)
+    blit_sign(img, "AUDIT", 128, 12, AMBER)
+    # EXIT
+    fill_rect(img, 166, 4, 198, 28, EDGE)
+    blit_sign(img, "EXIT", 172, 12, ALARM)
+    # icons: terminal, camera, warning, leaf
+    # terminal
+    fill_rect(img, 204, 8, 216, 24, MID)
+    fill_rect(img, 206, 10, 214, 18, CYAN)
+    # camera
+    fill_rect(img, 220, 10, 232, 22, EDGE)
+    fill_rect(img, 223, 13, 229, 19, HI)
+    put(img, 226, 16, VOID)
+    # warning triangle
+    for y in range(8):
+        for x in range(8 - y, 8 + y + 1):
+            put(img, 238 + x - 8, 10 + y, AMBER)
+    put(img, 238, 14, VOID)
+    put(img, 238, 16, VOID)
+    # leaf
+    fill_rect(img, 246, 12, 254, 22, PLANT_D)
+    put(img, 249, 14, PLANT_L)
+    put(img, 250, 16, PLANT_L)
+    put(img, 248, 18, PLANT_L)
+    img.save(ART / "signs.png")
+
+
+def build_light_cookie() -> None:
+    """Soft radial cookie for PointLight2D (not in checklist but needed for lights)."""
+    img = new_rgba(128, 128, TRANS)
+    cx, cy = 64, 64
+    for y in range(128):
+        for x in range(128):
+            dx, dy = x - cx, y - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            if d <= 64:
+                a = int(255 * max(0.0, 1.0 - d / 64.0) ** 1.5)
+                put(img, x, y, (255, 255, 255, a))
+    img.save(ART / "light_cookie.png")
+
+
+def main() -> None:
+    ART.mkdir(parents=True, exist_ok=True)
+    build_cargo_tiles()
+    build_worker()
+    build_mara()
+    build_crowd()
+    build_surveillance()
+    build_signs()
+    build_light_cookie()
+    # Verify exact dimensions
+    expected = {
+        "cargo_tiles.png": (256, 256),
+        "worker.png": (96, 96),
+        "mara.png": (80, 72),
+        "crowd_strip.png": (72, 20),
+        "surveillance.png": (320, 180),
+        "signs.png": (256, 32),
+    }
+    for name, size in expected.items():
+        im = Image.open(ART / name)
+        assert im.size == size, f"{name} {im.size} != {size}"
+        assert im.mode == "RGBA", f"{name} mode {im.mode}"
+        print(f"OK {name} {im.size} {im.mode}")
+    # Opaque color count across tile atlas (approx uniqueness)
+    tiles = Image.open(ART / "cargo_tiles.png")
+    colors = {c for c in tiles.getdata() if c[3] == 255}
+    print(f"cargo_tiles opaque colors: {len(colors)} (limit 20)")
+    assert len(colors) <= 20, colors
+
+
+if __name__ == "__main__":
+    main()

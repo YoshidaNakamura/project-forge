@@ -1,0 +1,518 @@
+extends Node
+
+const ContentLoader := preload("res://scripts/content/content_loader.gd")
+const ChapterState := preload("res://scripts/core/chapter_state.gd")
+const EvidenceRegistry := preload("res://scripts/evidence/evidence_registry.gd")
+const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
+const ReportService := preload("res://scripts/report/report_service.gd")
+const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
+const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+
+var presentation
+var interaction
+var player
+var hud
+var dialogue
+var board_ui
+var report_ui
+var recovery_notice
+var cargo_ambience: AudioStreamPlayer
+var tension_bed: AudioStreamPlayer
+var time_advance_cue: AudioStreamPlayer
+var clue_cue: AudioStreamPlayer
+var board_ready_cue: AudioStreamPlayer
+var warning_cue: AudioStreamPlayer
+
+var chapter = ChapterState.new()
+var evidence = EvidenceRegistry.new()
+var board = CaseBoardState.new()
+var report = ReportService.new()
+var saves = CheckpointService.new()
+var content: Dictionary = {}
+var captions: Dictionary = {}
+
+var _signals_wired := false
+var _suppress_cue_captions := false
+
+const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
+const FALLBACK_CAPTIONS := {
+	"cargo_ambience": "[Ventilation, cargo belts, and distant shift traffic]",
+	"time_advance": "[Shift marker: meaningful action recorded]",
+	"clue_acquired": "[Evidence added]",
+	"board_ready": "[Case board ready to submit]",
+	"warning": "[Warning tone]",
+	"alarm_state": "[Amber klaxon: seal review escalated]",
+	"lockdown_state": "[Bulkhead lock: Bay C sealed]",
+}
+
+
+func configure_for_test(save_root: String) -> void:
+	saves = CheckpointService.new(save_root)
+
+
+func _ready() -> void:
+	boot()
+
+
+func boot() -> void:
+	_resolve_children()
+	if presentation == null or interaction == null:
+		push_error("Main boot requires PresentationEvents and InteractionController")
+		return
+
+	captions = _load_captions()
+	_configure_looping_streams()
+
+	var loaded: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	if not loaded.get("ok", false):
+		push_error(String(loaded.get("error", "chapter load failed")))
+		return
+
+	content = loaded["value"]
+	chapter.configure(content["thresholds"])
+	evidence.configure(content["clues"])
+	board.configure(content["board"])
+	report.configure(content["reports"])
+	interaction.configure(content["interactions"])
+
+	if board_ui != null and board_ui.has_method("configure"):
+		board_ui.configure(board, content["board"], evidence, content["clues"])
+
+	_wire_signals()
+
+	if board_ui != null:
+		board_ui.hide()
+	if report_ui != null:
+		report_ui.hide()
+	if recovery_notice != null:
+		recovery_notice.hide()
+
+	var recovered: Dictionary = saves.load_with_recovery()
+	if recovered.get("ok", false):
+		_restore_snapshot(recovered.get("snapshot", {}))
+		_refresh_hud_from_state()
+		if String(recovered.get("source", "")) != "current" and recovery_notice != null:
+			recovery_notice.show()
+	else:
+		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
+		if not start_save.get("ok", false):
+			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+
+	if dialogue != null and dialogue.has_method("present"):
+		var briefing: Dictionary = content.get("briefing", {})
+		dialogue.present(
+			String(briefing.get("speaker", "")),
+			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
+		)
+		_sync_player_controls()
+
+	_show_caption_key("cargo_ambience")
+
+
+func _wire_signals() -> void:
+	if _signals_wired:
+		return
+	_signals_wired = true
+
+	if player != null and player.has_signal("interaction_requested"):
+		player.interaction_requested.connect(_on_interaction_requested)
+
+	interaction.confirmation_requested.connect(_on_confirmation_requested)
+	interaction.free_text_requested.connect(_on_free_text_requested)
+
+	if dialogue != null:
+		if dialogue.has_signal("confirmed"):
+			dialogue.confirmed.connect(_on_interaction_confirmed)
+		if dialogue.has_signal("cancelled"):
+			dialogue.cancelled.connect(_on_dialogue_cancelled)
+		if dialogue.has_signal("dismissed"):
+			dialogue.dismissed.connect(_on_dialogue_dismissed)
+
+	if board_ui != null:
+		if board_ui.has_signal("report_requested"):
+			board_ui.report_requested.connect(_open_report)
+		if board_ui.has_signal("visibility_changed"):
+			board_ui.visibility_changed.connect(_sync_player_controls)
+
+	if report_ui != null:
+		if report_ui.has_signal("submit_requested"):
+			report_ui.submit_requested.connect(_on_report_requested)
+		if report_ui.has_signal("visibility_changed"):
+			report_ui.visibility_changed.connect(_sync_player_controls)
+
+	presentation.committed.connect(_on_committed)
+	presentation.threshold_changed.connect(_on_threshold_changed)
+	presentation.caption_requested.connect(_on_caption_requested)
+	presentation.committed.connect(_on_audio_committed)
+	presentation.clue_acquired.connect(_on_audio_clue_acquired)
+	presentation.report_ready.connect(_on_audio_report_ready)
+	_sync_player_controls()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if board_ui == null:
+		return
+	if not event.is_action_pressed("open_board"):
+		return
+	if not _can_toggle_board():
+		get_viewport().set_input_as_handled()
+		return
+	board_ui.visible = not board_ui.visible
+	_sync_player_controls()
+	get_viewport().set_input_as_handled()
+
+
+func _on_interaction_requested(target_id: String) -> void:
+	interaction.request_target(target_id, chapter.flags)
+
+
+func _on_confirmation_requested(interaction_data: Dictionary) -> void:
+	if dialogue != null and dialogue.has_method("present_confirmation"):
+		dialogue.present_confirmation(interaction_data)
+	_sync_player_controls()
+
+
+func _on_free_text_requested(text: String) -> void:
+	if dialogue != null and dialogue.has_method("present"):
+		dialogue.present("SHIFT LOG", text)
+	_sync_player_controls()
+
+
+func _on_interaction_confirmed() -> void:
+	var result = interaction.confirm()
+	if result == null:
+		_sync_player_controls()
+		return
+	var event: Dictionary = commit_interaction(result)
+	if String(event.get("error", "")).is_empty():
+		var next_dialogue: Dictionary = _post_commit_dialogue(event)
+		if (
+			not next_dialogue.is_empty()
+			and dialogue != null
+			and dialogue.has_method("present")
+		):
+			dialogue.present(String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")))
+	_sync_player_controls()
+
+
+func _on_dialogue_cancelled() -> void:
+	interaction.cancel()
+	_sync_player_controls()
+
+
+func _on_dialogue_dismissed() -> void:
+	_sync_player_controls()
+
+
+func _post_commit_dialogue(event: Dictionary) -> Dictionary:
+	# Threshold path already presented MARA via threshold_changed; skip SHIFT LOG overwrite.
+	if not String(event.get("threshold_id", "")).is_empty():
+		return {}
+	return {"speaker": "SHIFT LOG", "body": String(event.get("text", ""))}
+
+
+func _on_committed(event: Dictionary) -> void:
+	if hud != null and hud.has_method("show_committed"):
+		hud.show_committed(event)
+
+
+func _on_caption_requested(text: String) -> void:
+	if hud != null and hud.has_method("show_caption"):
+		hud.show_caption(text)
+
+
+func _on_threshold_changed(threshold_id: String) -> void:
+	play_threshold_audio(threshold_id)
+	if hud != null and hud.has_method("show_threshold"):
+		hud.show_threshold(threshold_id)
+	for threshold in content.get("thresholds", []):
+		if typeof(threshold) != TYPE_DICTIONARY:
+			continue
+		if String(threshold.get("id", "")) != threshold_id:
+			continue
+		presentation.caption_requested.emit(String(threshold.get("caption", "")))
+		if dialogue != null and dialogue.has_method("present"):
+			dialogue.present("MARA", String(threshold.get("npc_line", "")))
+			_sync_player_controls()
+		_suppress_cue_captions = false
+		return
+	_suppress_cue_captions = false
+
+
+func _on_audio_committed(event: Dictionary) -> void:
+	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
+	_play_cue(time_advance_cue)
+	var caption_key := cue_caption_key_for_committed(event)
+	if not caption_key.is_empty():
+		_show_caption_key(caption_key)
+
+
+func _on_audio_clue_acquired(_clue_id: String) -> void:
+	_play_cue(clue_cue)
+	var caption_key := cue_caption_key_for_clue_acquired(_suppress_cue_captions)
+	if not caption_key.is_empty():
+		_show_caption_key(caption_key)
+
+
+func _on_audio_report_ready() -> void:
+	_play_cue(board_ready_cue)
+	_show_caption_key("board_ready")
+
+
+func cue_caption_key_for_committed(event: Dictionary) -> String:
+	if not String(event.get("threshold_id", "")).is_empty():
+		return ""
+	return "time_advance"
+
+
+func cue_caption_key_for_clue_acquired(suppress_cue_captions: bool) -> String:
+	if suppress_cue_captions:
+		return ""
+	return "clue_acquired"
+
+
+func play_threshold_audio(threshold_id: String) -> void:
+	_play_cue(warning_cue)
+	if threshold_id == "alarm_state":
+		_show_caption_key("alarm_state")
+	else:
+		_show_caption_key("lockdown_state")
+
+	if tension_bed == null:
+		return
+
+	var stream_path := (
+		"res://assets/audio/tension_low.ogg"
+		if threshold_id == "alarm_state"
+		else "res://assets/audio/tension_high.ogg"
+	)
+	var next_stream: AudioStream = load(stream_path)
+	_enable_stream_loop(next_stream)
+
+	var tween := create_tween()
+	tween.tween_property(tension_bed, "volume_db", -40.0, 0.375)
+	tween.tween_callback(func():
+		if tension_bed == null:
+			return
+		tension_bed.stream = next_stream
+		tension_bed.play()
+	)
+	tween.tween_property(tension_bed, "volume_db", 0.0, 0.375)
+
+
+func _caption_text(key: String) -> String:
+	if captions.has(key):
+		return String(captions[key])
+	return String(FALLBACK_CAPTIONS.get(key, ""))
+
+
+func _show_caption_key(key: String) -> void:
+	if hud != null and hud.has_method("show_caption"):
+		hud.show_caption(_caption_text(key))
+
+
+func _play_cue(player_node: AudioStreamPlayer) -> void:
+	if player_node != null:
+		player_node.play()
+
+
+func _load_captions() -> Dictionary:
+	if not FileAccess.file_exists(CAPTIONS_PATH):
+		return FALLBACK_CAPTIONS.duplicate()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAPTIONS_PATH))
+	if parsed is Dictionary:
+		return parsed
+	return FALLBACK_CAPTIONS.duplicate()
+
+
+func _configure_looping_streams() -> void:
+	if cargo_ambience != null:
+		_enable_stream_loop(cargo_ambience.stream)
+	if tension_bed != null:
+		_enable_stream_loop(tension_bed.stream)
+
+
+func _enable_stream_loop(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+
+
+func _is_modal_ui_open() -> bool:
+	if dialogue != null and dialogue.visible:
+		return true
+	if board_ui != null and board_ui.visible:
+		return true
+	if report_ui != null and report_ui.visible:
+		return true
+	return false
+
+
+func _can_toggle_board() -> bool:
+	if dialogue != null and dialogue.visible:
+		return false
+	if report_ui != null and report_ui.visible:
+		return false
+	return true
+
+
+func _sync_player_controls() -> void:
+	if player == null:
+		return
+	if "controls_enabled" in player:
+		player.controls_enabled = not _is_modal_ui_open()
+
+
+func should_emit_report_ready() -> bool:
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty():
+		return false
+	if interaction == null or not interaction.conditions_met(report_content, chapter.flags):
+		return false
+	return (
+		report.can_submit("command_coverup", board, evidence).get("ok", false)
+		or report.can_submit("mara_sabotage", board, evidence).get("ok", false)
+	)
+
+
+func _open_report() -> void:
+	if report_ui == null:
+		return
+	if dialogue != null and dialogue.visible:
+		return
+	if report_ui.has_method("show_review_warning"):
+		report_ui.show_review_warning(evidence.unreviewed_ids())
+	if should_emit_report_ready():
+		presentation.report_ready.emit()
+	report_ui.show()
+	if board_ui != null:
+		board_ui.hide()
+	_sync_player_controls()
+
+
+func _on_report_requested(hypothesis_id: String) -> void:
+	var result: Dictionary = submit_report(hypothesis_id)
+	if not result.get("ok", false):
+		if dialogue != null and dialogue.has_method("present"):
+			dialogue.present("REPORT BLOCKED", String(result.get("error", "Board evidence is incomplete.")))
+		_sync_player_controls()
+		return
+	if report_ui != null:
+		report_ui.hide()
+	var conclusion: Dictionary = result.get("conclusion_copy", {})
+	if dialogue != null and dialogue.has_method("present"):
+		dialogue.present(
+			String(conclusion.get("title", "")),
+			"%s\n\n%s\n\n%s"
+			% [
+				String(conclusion.get("body", "")),
+				String(conclusion.get("command_line", "")),
+				String(conclusion.get("mara_line", "")),
+			]
+		)
+	_sync_player_controls()
+
+
+func commit_interaction(result: InteractionResult) -> Dictionary:
+	_resolve_children()
+	if presentation == null:
+		push_error("Main commit_interaction requires PresentationEvents")
+		return {"error": "presentation missing"}
+	var event: Dictionary = chapter.apply_interaction(result)
+	if not String(event.get("error", "")).is_empty():
+		return event
+	evidence.apply_committed_event(event)
+	presentation.publish(event)
+	var save_result: Dictionary = saves.save_stable(make_snapshot())
+	if not save_result.get("ok", false):
+		push_error("checkpoint failed: %s" % str(save_result.get("error", "unknown")))
+	return event
+
+
+func submit_report(hypothesis_id: String) -> Dictionary:
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty():
+		return {"ok": false, "error": "submit_report interaction missing"}
+	if interaction == null or not interaction.conditions_met(report_content, chapter.flags):
+		return {"ok": false, "error": "Report blocked"}
+	var warning_ids: Array[String] = evidence.unreviewed_ids()
+	var result: Dictionary = report.submit(hypothesis_id, board, evidence)
+	if not result.get("ok", false):
+		return result
+	var report_action = InteractionResult.from_content(report_content)
+	var event: Dictionary = commit_interaction(report_action)
+	return {
+		"ok": String(event.get("error", "")).is_empty(),
+		"player_feedback": result.get("player_feedback", ""),
+		"unreviewed_warning": warning_ids,
+		"conclusion_copy": content.get("conclusion_copy", {}),
+	}
+
+
+func make_snapshot() -> Dictionary:
+	return {
+		"schema_version": CheckpointService.SCHEMA_VERSION,
+		"chapter_id": content.get("id", "cargo_seal_breach"),
+		"chapter": chapter.snapshot(),
+		"evidence": evidence.snapshot(),
+		"board": board.snapshot(),
+		"report": report.snapshot(),
+	}
+
+
+func _restore_snapshot(snapshot: Dictionary) -> void:
+	chapter.restore(snapshot.get("chapter", {}))
+	evidence.restore(snapshot.get("evidence", {}))
+	board.restore(snapshot.get("board", {}))
+	report.restore(snapshot.get("report", {}))
+
+
+func _refresh_hud_from_state() -> void:
+	if hud == null:
+		return
+	if hud.has_method("show_committed"):
+		hud.show_committed({"action_count": chapter.action_count})
+	if chapter.triggered_thresholds.is_empty():
+		return
+	var latest := String(chapter.triggered_thresholds[chapter.triggered_thresholds.size() - 1])
+	if hud.has_method("show_threshold"):
+		hud.show_threshold(latest)
+
+
+func _find_interaction(interaction_id: String) -> Dictionary:
+	for item in content.get("interactions", []):
+		if typeof(item) == TYPE_DICTIONARY and String(item.get("id", "")) == interaction_id:
+			return item
+	return {}
+
+
+func _resolve_children() -> void:
+	if presentation == null:
+		presentation = get_node_or_null("PresentationEvents")
+	if interaction == null:
+		interaction = get_node_or_null("InteractionController")
+	if player == null:
+		player = get_node_or_null("CargoRoom/Player")
+	if hud == null:
+		hud = get_node_or_null("HUD")
+	if dialogue == null:
+		dialogue = get_node_or_null("DialoguePanel")
+	if board_ui == null:
+		board_ui = get_node_or_null("CaseBoard")
+	if report_ui == null:
+		report_ui = get_node_or_null("ReportPanel")
+	if recovery_notice == null:
+		recovery_notice = get_node_or_null("RecoveryNotice")
+	if cargo_ambience == null:
+		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
+	if tension_bed == null:
+		tension_bed = get_node_or_null("TensionBed") as AudioStreamPlayer
+	if time_advance_cue == null:
+		time_advance_cue = get_node_or_null("TimeAdvanceCue") as AudioStreamPlayer
+	if clue_cue == null:
+		clue_cue = get_node_or_null("ClueCue") as AudioStreamPlayer
+	if board_ready_cue == null:
+		board_ready_cue = get_node_or_null("BoardReadyCue") as AudioStreamPlayer
+	if warning_cue == null:
+		warning_cue = get_node_or_null("WarningCue") as AudioStreamPlayer

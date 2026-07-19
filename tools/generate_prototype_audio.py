@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Offline original placeholder audio for Project Forge chapter-1 prototype.
+
+Synthesizes WAV intermediates with numpy, then encodes Ogg Vorbis via ffmpeg.
+No samples, scraped music, or runtime generation. LUFS targets are aspirational;
+output levels are approximate peak-normalized placeholders.
+"""
+
+from __future__ import annotations
+
+import math
+import subprocess
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+AUDIO_DIR = ROOT / "assets" / "audio"
+SR = 44100
+RNG = np.random.default_rng(20260719)
+
+
+def write_wav(path: Path, samples: np.ndarray, sample_rate: int = SR) -> None:
+    data = np.clip(samples, -1.0, 1.0)
+    if data.ndim == 1:
+        data = np.stack([data, data], axis=1)
+    pcm = (data * 32767.0).astype(np.int16)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(pcm.shape[1])
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+
+
+def encode_ogg(wav_path: Path, ogg_path: Path) -> None:
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(wav_path),
+        "-c:a",
+        "libvorbis",
+        "-q:a",
+        "4",
+        str(ogg_path),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def fade_edges(samples: np.ndarray, fade_ms: float = 40.0) -> np.ndarray:
+    n = samples.shape[0]
+    fade = max(1, int(SR * fade_ms / 1000.0))
+    env = np.ones(n, dtype=np.float64)
+    ramp = np.linspace(0.0, 1.0, fade, endpoint=True)
+    env[:fade] = ramp
+    env[-fade:] = ramp[::-1]
+    if samples.ndim == 2:
+        return samples * env[:, None]
+    return samples * env
+
+
+def make_seamless(samples: np.ndarray, cross_ms: float = 80.0) -> np.ndarray:
+    """Equal-power crossfade ends for loopable beds."""
+    n = samples.shape[0]
+    cross = max(2, int(SR * cross_ms / 1000.0))
+    if cross * 2 >= n:
+        return samples
+    out = samples.copy()
+    t = np.linspace(0.0, math.pi / 2.0, cross, endpoint=True)
+    fade_in = np.sin(t) ** 2
+    fade_out = np.cos(t) ** 2
+    if out.ndim == 2:
+        head = out[:cross]
+        tail = out[-cross:]
+        blended = head * fade_in[:, None] + tail * fade_out[:, None]
+        out[:cross] = blended
+        out[-cross:] = blended
+    else:
+        blended = out[:cross] * fade_in + out[-cross:] * fade_out
+        out[:cross] = blended
+        out[-cross:] = blended
+    return out
+
+
+def soft_noise(n: int, color: float = 0.0) -> np.ndarray:
+    x = RNG.normal(0.0, 1.0, n)
+    if color <= 0.0:
+        return x
+    # IIR-ish darkening via cumulative exponential weights (vectorized).
+    a = float(np.clip(color, 0.0, 0.99))
+    kernel_len = min(n, max(8, int(-math.log(0.01) / max(1e-6, (1.0 - a)))))
+    k = (1.0 - a) * (a ** np.arange(kernel_len, dtype=np.float64))
+    y = np.convolve(x, k, mode="same")
+    return y
+
+
+def normalize_peak(samples: np.ndarray, peak: float = 0.55) -> np.ndarray:
+    m = float(np.max(np.abs(samples)))
+    if m < 1e-9:
+        return samples
+    return samples * (peak / m)
+
+
+def cargo_ambience(duration: float = 60.0) -> np.ndarray:
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    vent = soft_noise(n, 0.92) * 0.22
+    belt = soft_noise(n, 0.85) * 0.16
+    belt *= 0.65 + 0.35 * np.sin(2.0 * math.pi * 2.7 * t)
+    hum_l = 0.05 * np.sin(2.0 * math.pi * 58.0 * t)
+    hum_r = 0.05 * np.sin(2.0 * math.pi * 61.5 * t + 0.4)
+    crowd = soft_noise(n, 0.97) * 0.04
+    crowd *= 0.5 + 0.5 * np.sin(2.0 * math.pi * 0.11 * t + 1.2)
+    left = vent * 0.9 + belt * 1.05 + hum_l + crowd * 0.8
+    right = vent * 1.05 + belt * 0.9 + hum_r + crowd * 1.1
+    stereo = np.stack([left, right], axis=1)
+    stereo = make_seamless(stereo, 120.0)
+    return normalize_peak(stereo, 0.42)
+
+
+def tension_bed(duration: float, dense: bool) -> np.ndarray:
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    pulse_hz = 1.35 if not dense else 1.9
+    pulse = 0.5 + 0.5 * np.sin(2.0 * math.pi * pulse_hz * t)
+    pulse = pulse**2.2
+    base_hz = 55.0 if not dense else 48.0
+    tone = np.sin(2.0 * math.pi * base_hz * t)
+    if dense:
+        tone += 0.55 * np.sin(2.0 * math.pi * (base_hz * 1.5) * t + 0.3)
+        tone += 0.25 * np.sin(2.0 * math.pi * (base_hz * 2.0) * t + 0.7)
+        rumble = soft_noise(n, 0.94) * 0.18
+    else:
+        tone += 0.3 * np.sin(2.0 * math.pi * (base_hz * 2.0) * t + 0.2)
+        rumble = soft_noise(n, 0.96) * 0.08
+    mono = (tone * 0.12 + rumble) * (0.35 + 0.65 * pulse)
+    # Slight stereo spread
+    delay = int(0.012 * SR)
+    left = mono
+    right = np.roll(mono, delay)
+    stereo = np.stack([left, right], axis=1)
+    stereo = make_seamless(stereo, 100.0)
+    peak = 0.28 if not dense else 0.34
+    return normalize_peak(stereo, peak)
+
+
+def envelope(n: int, attack: float, release: float) -> np.ndarray:
+    env = np.ones(n, dtype=np.float64)
+    a = max(1, int(SR * attack))
+    r = max(1, int(SR * release))
+    env[:a] = np.linspace(0.0, 1.0, a, endpoint=True)
+    env[-r:] = np.linspace(1.0, 0.0, r, endpoint=True)
+    return env
+
+
+def time_advance() -> np.ndarray:
+    duration = 0.45
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    hit1_t = 0.02
+    hit2_t = 0.18
+    out = np.zeros(n, dtype=np.float64)
+    for start, freq, amp in ((hit1_t, 880.0, 0.7), (hit2_t, 620.0, 0.85)):
+        i0 = int(start * SR)
+        length = int(0.12 * SR)
+        i1 = min(n, i0 + length)
+        seg_t = np.arange(i1 - i0) / SR
+        tone = np.sin(2.0 * math.pi * freq * seg_t) * np.exp(-18.0 * seg_t)
+        clang = soft_noise(i1 - i0, 0.2) * np.exp(-28.0 * seg_t) * 0.25
+        out[i0:i1] += (tone + clang) * amp
+    out *= envelope(n, 0.002, 0.08)
+    return normalize_peak(fade_edges(out, 8.0), 0.7)
+
+
+def clue_acquired() -> np.ndarray:
+    duration = 0.35
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    f0, f1 = 520.0, 1240.0
+    freq = f0 + (f1 - f0) * (t / duration)
+    phase = 2.0 * math.pi * np.cumsum(freq) / SR
+    chirp = np.sin(phase)
+    sparkle = 0.25 * np.sin(2.0 * math.pi * (freq * 1.5) * t)
+    out = (chirp + sparkle) * np.exp(-6.0 * t) * envelope(n, 0.005, 0.05)
+    return normalize_peak(fade_edges(out, 6.0), 0.65)
+
+
+def board_ready() -> np.ndarray:
+    duration = 0.4
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    freqs = (392.0, 493.88, 587.33)  # G3 B3 D4
+    out = np.zeros(n, dtype=np.float64)
+    for i, f in enumerate(freqs):
+        start = int(0.04 * i * SR)
+        seg = np.zeros(n, dtype=np.float64)
+        tone = np.sin(2.0 * math.pi * f * t) * np.exp(-4.5 * np.maximum(0.0, t - start / SR))
+        tone *= (t >= start / SR).astype(np.float64)
+        seg += tone * 0.45
+        out += seg
+    out *= envelope(n, 0.01, 0.08)
+    return normalize_peak(fade_edges(out, 8.0), 0.6)
+
+
+def warning() -> np.ndarray:
+    duration = 0.7
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+    thump = soft_noise(n, 0.9) * np.exp(-12.0 * t)
+    thump += 0.55 * np.sin(2.0 * math.pi * 70.0 * t) * np.exp(-10.0 * t)
+    alarm = np.zeros(n, dtype=np.float64)
+    for k in range(3):
+        start = 0.18 + 0.12 * k
+        i0 = int(start * SR)
+        length = int(0.08 * SR)
+        i1 = min(n, i0 + length)
+        seg_t = np.arange(i1 - i0) / SR
+        beep = np.sin(2.0 * math.pi * 980.0 * seg_t) * np.exp(-20.0 * seg_t)
+        alarm[i0:i1] += beep * 0.55
+    out = thump * 0.9 + alarm
+    out *= envelope(n, 0.002, 0.1)
+    return normalize_peak(fade_edges(out, 10.0), 0.72)
+
+
+def duration_of(path: Path) -> float:
+    if path.suffix.lower() == ".wav":
+        with wave.open(str(path), "rb") as wf:
+            return wf.getnframes() / float(wf.getframerate())
+    # Probe with ffprobe
+    cmd = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "default=noprint_wrappers=1:nokey=1",
+        str(path),
+    ]
+    out = subprocess.check_output(cmd, text=True).strip()
+    return float(out)
+
+
+def main() -> int:
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = AUDIO_DIR / "_tmp"
+    tmp.mkdir(exist_ok=True)
+
+    jobs = [
+        ("cargo_ambience.ogg", cargo_ambience(60.0), True),
+        ("tension_low.ogg", tension_bed(45.0, dense=False), True),
+        ("tension_high.ogg", tension_bed(45.0, dense=True), True),
+        ("time_advance.wav", time_advance(), False),
+        ("clue_acquired.wav", clue_acquired(), False),
+        ("board_ready.wav", board_ready(), False),
+        ("warning.wav", warning(), False),
+    ]
+
+    print("Generating prototype audio (original offline synthesis)...")
+    print("Note: LUFS targets (-20/-24) are aspirational; levels are peak-normalized placeholders.")
+    for name, samples, as_ogg in jobs:
+        out_path = AUDIO_DIR / name
+        if as_ogg:
+            wav_path = tmp / (Path(name).stem + ".wav")
+            write_wav(wav_path, samples)
+            encode_ogg(wav_path, out_path)
+            wav_path.unlink(missing_ok=True)
+        else:
+            write_wav(out_path, samples)
+        print(f"  {name}: {duration_of(out_path):.3f}s")
+
+    # Clean temp
+    for p in tmp.glob("*"):
+        p.unlink()
+    tmp.rmdir()
+    print("Done.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,80 @@
+# Prototype Artifact Checklist
+
+## Visual contract
+- Virtual resolution: 640×360; integer 2× test window at 1280×720.
+- Pixel grid: 16×16 tiles; nearest-neighbor filtering; no smoothing.
+- Palette: 20 opaque colors maximum. Anchors: void `#090B12`, steel `#202936`, edge `#465466`, cyan `#28D7D0`, amber `#F2A93B`, alarm red `#E34B4B`, plant dark `#234A39`, plant light `#63A85B`, paper `#D7D2BA`.
+- Room footprint: 40×22.5 tiles visible in one fixed camera; playable floor is 32×15 tiles.
+- Readability: terminal, Mara, seal C-17, and surveillance station each use a distinct silhouette plus a text/icon marker.
+- Lights: maximum three PointLight2D nodes and one CanvasModulate. No normal maps, shadows, bloom dependency, or flashing faster than 3 Hz.
+- Escalation: action 3 changes status lamps green→amber and removes one crowd loop; action 5 changes lamps amber→red, closes one bulkhead, and labels REPORT REQUIRED.
+
+## Minimum modular tile list
+1. steel floor plain
+2. steel floor seam horizontal
+3. steel floor seam vertical
+4. hazard stripe horizontal
+5. hazard stripe vertical
+6. wall north
+7. wall south
+8. wall west
+9. wall east
+10. inner corner
+11. outer corner
+12. cargo rail horizontal
+13. cargo rail vertical
+14. sealed bulkhead closed
+15. sealed bulkhead open
+16. terminal base
+17. terminal cyan screen
+18. crate small
+19. BIO-6 container
+20. pipe horizontal
+21. pipe vertical
+22. pipe elbow
+23. vent fan frame A
+24. vent fan frame B
+25. planter base
+26. vine overlay sparse
+27. vine overlay dense
+28. window frame
+29. starfield window
+30. status lamp green/amber/red strip
+
+## Sprites and frames
+- Player sheet: 16×24 per frame; idle 2 frames and walk 4 frames for each of four directions; 24 frames total.
+- Mara sheet: 16×24 per frame; idle 2 frames for four directions plus guarded idle 2 frames facing south; 10 frames total.
+- Crowd strip: three 12×20 silhouettes, two-frame walk each; non-interactive and behind glass/rail.
+- Surveillance image: one original 320×180 still, monochrome blue-gray, with visible BIO-6 on Lane 2, Mara outside the boundary, and text `23:14:02`.
+- Signs sheet: `CARGO C`, `SEAL C-17`, `AUDIT`, `EXIT`, terminal icon, camera icon, warning triangle, leaf/air icon. Critical text remains duplicated in UI.
+
+## Layout review
+- Spawn at bottom-left beside SHIFT IN.
+- Seal C-17 at upper-left.
+- BIO-6 lane crosses center.
+- Mara stands center-right with clear 24 px empty silhouette margin.
+- Terminal at upper-right.
+- Surveillance station at lower-right.
+- Greenery grows from two machinery planters and one pipe seam; it never obscures collision or interaction markers.
+- Background crowd crosses behind the north observation glass, producing density without interactable ambiguity.
+
+## Founder visual review (1× / 2×)
+
+Pending founder visual review at 1× (640×360) and 2× (1280×720). Automated checks confirm asset dimensions and headless scene/test load; visual pass/fail for readability and mood is **not** claimed by this implementer.
+
+| Check | 1× | 2× | Notes |
+| --- | --- | --- | --- |
+| Pixel grid / nearest-neighbor | ☐ | ☐ | pending founder visual review |
+| Palette / mood readable | ☐ | ☐ | pending founder visual review |
+| Terminal / Mara / seal / surveillance distinct | ☐ | ☐ | pending founder visual review |
+| BIO-6 lane + surveillance clue readable | ☐ | ☐ | pending founder visual review |
+| Lights optional (targets readable with lights off) | ☐ | ☐ | pending founder visual review |
+| Greenery does not block interactions | ☐ | ☐ | pending founder visual review |
+
+## Art authorship note
+
+Placeholder art was authored as **original procedural pixel art** via `tools/generate_prototype_art.py` (Python / Pillow). No AI image generators. No tracing of the founder GPT-Image reference. Provenance: `assets/provenance.csv`.
+
+## Accessibility smoke (pending founder)
+
+Pending founder smoke: keyboard-only (WASD/arrows, E, B, Tab/Enter/Esc), text scale 100/125/150%, reduced lights to 50%, captions for every listed cue. Automated contract covers input actions, caption keys, and clue body text.
