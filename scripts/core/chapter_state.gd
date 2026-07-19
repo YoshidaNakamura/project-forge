@@ -15,6 +15,10 @@ func configure(authored_thresholds: Array) -> void:
 	thresholds.assign(authored_thresholds.duplicate(true))
 
 
+func is_prototype_complete() -> bool:
+	return action_count == 6 and flags.has("report_submitted")
+
+
 func apply_interaction(result: InteractionResult) -> Dictionary:
 	if result.interaction_id in applied_interactions:
 		return _event(result, "interaction already applied", "")
