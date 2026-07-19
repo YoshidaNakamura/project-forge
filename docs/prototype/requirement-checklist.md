@@ -33,7 +33,7 @@
 - Consistency scan: PASS — interface names consistent; clue/threshold IDs match `content/chapter_1.json`; all 42 unique `res://` paths resolve on disk.
 
 ### Manual / blocked
-- Keyboard critical path: PENDING — founder (interactive Godot playthrough not run this session; six-action flow covered by headless `test_prototype_playthrough.gd` only).
+- Keyboard critical path: PENDING — founder must complete full 6-action path in the running export (`ProjectForgePrototype.exe` launched 2026-07-19). Headless six-action flow covered by `test_prototype_playthrough.gd`; PR #1 merged to `main`.
 - Checkpoint corruption recovery: PASS (automated) — `test_checkpoint_service.gd` covers corrupt current→backup and corrupt both→chapter_start; no live userdata `checkpoint.json` present to corrupt safely.
 - Windows export: PASS — templates installed 2026-07-19; `--export-debug "Windows Prototype"` exit 0; `build/windows/ProjectForgePrototype.exe` produced (~100 MB) and launched.
 - Eight-participant gates: PENDING — not run
