@@ -67,6 +67,11 @@ def vline(img: Image.Image, x: int, y0: int, y1: int, c) -> None:
         put(img, x, y, c)
 
 
+def rivet(img: Image.Image, x: int, y: int) -> None:
+    put(img, x, y, HI)
+    put(img, x + 1, y, SHADOW)
+
+
 def paste_tile(atlas: Image.Image, tile: Image.Image, index: int) -> None:
     x = (index % 16) * 16
     y = (index // 16) * 16
@@ -75,113 +80,198 @@ def paste_tile(atlas: Image.Image, tile: Image.Image, index: int) -> None:
 
 def tile_steel_plain() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    for i in range(0, 16, 4):
-        put(t, i, i % 16, MID)
-    put(t, 3, 8, SHADOW)
-    put(t, 11, 4, SHADOW)
+    # 2x2 plate grid
+    hline(t, 0, 15, 0, MID)
+    hline(t, 0, 15, 8, MID)
+    vline(t, 0, 0, 15, MID)
+    vline(t, 8, 0, 15, MID)
+    hline(t, 1, 7, 1, SHADOW)
+    hline(t, 9, 15, 1, SHADOW)
+    hline(t, 1, 7, 9, SHADOW)
+    hline(t, 9, 15, 9, SHADOW)
+    for x, y in (
+        (1, 2), (6, 2), (9, 2), (13, 2),
+        (1, 6), (6, 6), (9, 6), (13, 6),
+        (1, 10), (6, 10), (9, 10), (13, 10),
+        (1, 13), (6, 13), (9, 13), (13, 13),
+    ):
+        rivet(t, x, y)
+    put(t, 3, 4, SHADOW)
+    put(t, 4, 5, SHADOW)
+    put(t, 11, 3, MID)
+    put(t, 12, 12, SHADOW)
+    put(t, 5, 12, MID)
+    put(t, 14, 5, SHADOW)
     return t
 
 
 def tile_seam_h() -> Image.Image:
     t = tile_steel_plain()
+    hline(t, 0, 15, 6, HI)
     hline(t, 0, 15, 7, EDGE)
     hline(t, 0, 15, 8, SHADOW)
+    hline(t, 0, 15, 9, DEEP)
+    for x in range(1, 16, 4):
+        rivet(t, x, 7)
     return t
 
 
 def tile_seam_v() -> Image.Image:
     t = tile_steel_plain()
+    vline(t, 6, 0, 15, HI)
     vline(t, 7, 0, 15, EDGE)
     vline(t, 8, 0, 15, SHADOW)
+    vline(t, 9, 0, 15, DEEP)
+    for y in range(1, 16, 4):
+        rivet(t, 7, y)
     return t
 
 
 def tile_hazard_h() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    for y in range(5, 11):
+    hline(t, 0, 15, 2, EDGE)
+    hline(t, 0, 15, 13, EDGE)
+    rivet(t, 2, 1)
+    rivet(t, 12, 1)
+    rivet(t, 2, 14)
+    rivet(t, 12, 14)
+    for y in range(3, 13):
         for x in range(16):
-            band = ((x + (y - 5)) // 3) % 2
+            band = ((x + (y - 3)) // 2) % 2
             put(t, x, y, AMBER if band == 0 else VOID)
     return t
 
 
 def tile_hazard_v() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    for x in range(5, 11):
+    vline(t, 2, 0, 15, EDGE)
+    vline(t, 13, 0, 15, EDGE)
+    rivet(t, 1, 2)
+    rivet(t, 1, 12)
+    rivet(t, 14, 2)
+    rivet(t, 14, 12)
+    for x in range(3, 13):
         for y in range(16):
-            band = ((y + (x - 5)) // 3) % 2
+            band = ((y + (x - 3)) // 2) % 2
             put(t, x, y, AMBER if band == 0 else VOID)
     return t
 
 
 def tile_wall_n() -> Image.Image:
-    t = new_rgba(16, 16, MID)
-    fill_rect(t, 0, 0, 16, 6, EDGE)
-    fill_rect(t, 0, 6, 16, 16, STEEL)
+    t = new_rgba(16, 16, STEEL)
+    fill_rect(t, 0, 0, 16, 7, EDGE)
+    hline(t, 0, 15, 4, HI)
     hline(t, 0, 15, 5, HI)
     hline(t, 0, 15, 6, SHADOW)
+    hline(t, 0, 15, 7, DEEP)
+    for x in range(2, 16, 4):
+        rivet(t, x, 2)
+    put(t, 3, 10, MID)
+    put(t, 8, 12, SHADOW)
+    put(t, 12, 9, MID)
     return t
 
 
 def tile_wall_s() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    fill_rect(t, 0, 10, 16, 16, EDGE)
-    hline(t, 0, 15, 10, SHADOW)
+    fill_rect(t, 0, 9, 16, 16, EDGE)
+    hline(t, 0, 15, 8, DEEP)
+    hline(t, 0, 15, 9, SHADOW)
+    hline(t, 0, 15, 10, HI)
     hline(t, 0, 15, 11, HI)
+    for x in range(2, 16, 4):
+        rivet(t, x, 13)
+    put(t, 4, 4, MID)
+    put(t, 11, 6, SHADOW)
     return t
 
 
 def tile_wall_w() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    fill_rect(t, 0, 0, 6, 16, EDGE)
+    fill_rect(t, 0, 0, 7, 16, EDGE)
+    vline(t, 4, 0, 15, HI)
     vline(t, 5, 0, 15, HI)
     vline(t, 6, 0, 15, SHADOW)
+    vline(t, 7, 0, 15, DEEP)
+    for y in range(2, 16, 4):
+        rivet(t, 2, y)
+    put(t, 10, 5, MID)
+    put(t, 13, 11, SHADOW)
     return t
 
 
 def tile_wall_e() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    fill_rect(t, 10, 0, 16, 16, EDGE)
-    vline(t, 10, 0, 15, SHADOW)
+    fill_rect(t, 9, 0, 16, 16, EDGE)
+    vline(t, 8, 0, 15, DEEP)
+    vline(t, 9, 0, 15, SHADOW)
+    vline(t, 10, 0, 15, HI)
     vline(t, 11, 0, 15, HI)
+    for y in range(2, 16, 4):
+        rivet(t, 13, y)
+    put(t, 3, 4, MID)
+    put(t, 5, 12, SHADOW)
     return t
 
 
 def tile_inner_corner() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    fill_rect(t, 0, 0, 8, 8, EDGE)
-    hline(t, 0, 7, 7, HI)
-    vline(t, 7, 0, 7, HI)
+    fill_rect(t, 0, 0, 9, 9, EDGE)
+    hline(t, 0, 8, 6, HI)
+    hline(t, 0, 8, 7, HI)
+    vline(t, 6, 0, 8, HI)
+    vline(t, 7, 0, 8, HI)
+    hline(t, 0, 8, 8, SHADOW)
+    vline(t, 8, 0, 8, SHADOW)
+    rivet(t, 2, 2)
+    put(t, 11, 12, MID)
+    put(t, 13, 5, SHADOW)
     return t
 
 
 def tile_outer_corner() -> Image.Image:
     t = new_rgba(16, 16, EDGE)
     fill_rect(t, 8, 8, 16, 16, STEEL)
-    hline(t, 8, 15, 8, SHADOW)
-    vline(t, 8, 8, 15, SHADOW)
+    hline(t, 8, 15, 8, DEEP)
+    hline(t, 8, 15, 9, SHADOW)
+    vline(t, 8, 8, 15, DEEP)
+    vline(t, 9, 8, 15, SHADOW)
+    hline(t, 0, 7, 6, HI)
+    hline(t, 0, 7, 7, HI)
+    vline(t, 6, 0, 7, HI)
+    vline(t, 7, 0, 7, HI)
+    rivet(t, 2, 2)
+    put(t, 12, 12, MID)
     return t
 
 
 def tile_rail_h() -> Image.Image:
     t = tile_steel_plain()
+    hline(t, 0, 15, 3, SHADOW)
     hline(t, 0, 15, 4, HI)
     hline(t, 0, 15, 5, EDGE)
     hline(t, 0, 15, 10, EDGE)
     hline(t, 0, 15, 11, HI)
+    hline(t, 0, 15, 12, SHADOW)
     for x in range(2, 16, 4):
         vline(t, x, 5, 10, MID)
+        put(t, x, 4, HI)
+        put(t, x, 11, HI)
     return t
 
 
 def tile_rail_v() -> Image.Image:
     t = tile_steel_plain()
+    vline(t, 3, 0, 15, SHADOW)
     vline(t, 4, 0, 15, HI)
     vline(t, 5, 0, 15, EDGE)
     vline(t, 10, 0, 15, EDGE)
     vline(t, 11, 0, 15, HI)
+    vline(t, 12, 0, 15, SHADOW)
     for y in range(2, 16, 4):
         hline(t, 5, 10, y, MID)
+        put(t, 4, y, HI)
+        put(t, 11, y, HI)
     return t
 
 
@@ -257,107 +347,212 @@ def tile_bio6() -> Image.Image:
 
 def tile_pipe_h() -> Image.Image:
     t = new_rgba(16, 16, TRANS)
-    fill_rect(t, 0, 5, 16, 11, EDGE)
-    fill_rect(t, 0, 6, 16, 10, MID)
+    fill_rect(t, 0, 4, 16, 12, EDGE)
+    fill_rect(t, 0, 5, 16, 11, MID)
+    hline(t, 0, 15, 6, HI)
     hline(t, 0, 15, 7, HI)
+    hline(t, 0, 15, 9, SHADOW)
+    hline(t, 0, 15, 10, DEEP)
+    for x in (3, 11):
+        vline(t, x, 4, 11, EDGE)
+        vline(t, x + 1, 4, 11, HI)
+        put(t, x, 4, HI)
+        put(t, x, 11, SHADOW)
     return t
 
 
 def tile_pipe_v() -> Image.Image:
     t = new_rgba(16, 16, TRANS)
-    fill_rect(t, 5, 0, 11, 16, EDGE)
-    fill_rect(t, 6, 0, 10, 16, MID)
+    fill_rect(t, 4, 0, 12, 16, EDGE)
+    fill_rect(t, 5, 0, 11, 16, MID)
+    vline(t, 6, 0, 15, HI)
     vline(t, 7, 0, 15, HI)
+    vline(t, 9, 0, 15, SHADOW)
+    vline(t, 10, 0, 15, DEEP)
+    for y in (3, 11):
+        hline(t, 4, 11, y, EDGE)
+        hline(t, 4, 11, y + 1, HI)
+        put(t, 4, y, HI)
+        put(t, 11, y, SHADOW)
     return t
 
 
 def tile_pipe_elbow() -> Image.Image:
     t = new_rgba(16, 16, TRANS)
-    fill_rect(t, 5, 5, 16, 11, EDGE)
-    fill_rect(t, 6, 6, 16, 10, MID)
-    fill_rect(t, 5, 5, 11, 16, EDGE)
-    fill_rect(t, 6, 6, 10, 16, MID)
-    put(t, 7, 7, HI)
-    return t
-
-
-def tile_vent_a() -> Image.Image:
-    t = new_rgba(16, 16, EDGE)
-    fill_rect(t, 2, 2, 14, 14, STEEL)
-    for i in range(3, 13, 2):
-        hline(t, 3, 12, i, MID)
+    fill_rect(t, 5, 4, 16, 12, EDGE)
+    fill_rect(t, 6, 5, 16, 11, MID)
+    fill_rect(t, 4, 5, 12, 16, EDGE)
+    fill_rect(t, 5, 6, 11, 16, MID)
+    hline(t, 7, 15, 6, HI)
+    hline(t, 7, 15, 7, HI)
+    vline(t, 6, 7, 15, HI)
+    vline(t, 7, 7, 15, HI)
+    hline(t, 8, 15, 9, SHADOW)
+    vline(t, 9, 10, 15, SHADOW)
+    fill_rect(t, 4, 4, 8, 8, EDGE)
+    put(t, 5, 5, HI)
     put(t, 7, 7, HI)
     put(t, 8, 8, HI)
     return t
 
 
+def tile_vent_a() -> Image.Image:
+    t = new_rgba(16, 16, EDGE)
+    fill_rect(t, 1, 1, 15, 15, STEEL)
+    fill_rect(t, 2, 2, 14, 14, SHADOW)
+    for i in range(3, 13, 2):
+        hline(t, 3, 12, i, MID)
+        hline(t, 3, 12, i + 1, VOID)
+    hline(t, 1, 14, 1, HI)
+    vline(t, 1, 1, 14, HI)
+    hline(t, 1, 14, 14, DEEP)
+    vline(t, 14, 1, 14, DEEP)
+    fill_rect(t, 6, 6, 10, 10, EDGE)
+    put(t, 7, 7, HI)
+    put(t, 8, 8, SHADOW)
+    rivet(t, 2, 2)
+    rivet(t, 12, 2)
+    rivet(t, 2, 13)
+    rivet(t, 12, 13)
+    return t
+
+
 def tile_vent_b() -> Image.Image:
     t = tile_vent_a()
+    for i in range(3, 13, 2):
+        hline(t, 3, 12, i, VOID)
+        hline(t, 3, 12, i + 1, MID)
+    fill_rect(t, 6, 6, 10, 10, EDGE)
     put(t, 8, 7, HI)
     put(t, 7, 8, HI)
-    put(t, 7, 7, MID)
-    put(t, 8, 8, MID)
+    put(t, 7, 7, SHADOW)
+    put(t, 8, 8, SHADOW)
     return t
 
 
 def tile_planter() -> Image.Image:
     t = new_rgba(16, 16, TRANS)
-    fill_rect(t, 2, 10, 14, 15, EDGE)
-    fill_rect(t, 3, 11, 13, 14, MID)
-    fill_rect(t, 4, 4, 12, 11, PLANT_D)
-    put(t, 6, 3, PLANT_L)
+    fill_rect(t, 1, 9, 15, 16, EDGE)
+    fill_rect(t, 2, 10, 14, 15, MID)
+    hline(t, 2, 13, 10, HI)
+    hline(t, 2, 13, 14, SHADOW)
+    rivet(t, 3, 12)
+    rivet(t, 11, 12)
+    fill_rect(t, 3, 8, 13, 11, DEEP)
+    fill_rect(t, 4, 3, 12, 9, PLANT_D)
+    put(t, 5, 2, PLANT_D)
+    put(t, 6, 1, PLANT_L)
     put(t, 7, 2, PLANT_L)
-    put(t, 8, 3, PLANT_L)
-    put(t, 9, 5, PLANT_L)
-    put(t, 5, 6, PLANT_L)
+    put(t, 8, 1, PLANT_D)
+    put(t, 9, 2, PLANT_L)
+    put(t, 10, 3, PLANT_L)
+    put(t, 5, 4, PLANT_L)
+    put(t, 7, 4, PLANT_L)
+    put(t, 8, 5, PLANT_L)
+    put(t, 10, 5, PLANT_L)
+    put(t, 6, 6, PLANT_L)
+    put(t, 9, 6, PLANT_L)
+    put(t, 4, 7, PLANT_L)
+    put(t, 11, 7, PLANT_L)
+    put(t, 7, 7, PLANT_L)
     return t
 
 
 def tile_vine_sparse() -> Image.Image:
     t = new_rgba(16, 16, TRANS)
-    for x, y in [(3, 2), (4, 3), (4, 4), (5, 5), (6, 7), (7, 8), (8, 10), (9, 12), (10, 13)]:
+    stem = [
+        (3, 1), (3, 2), (4, 2), (4, 3), (4, 4), (5, 4), (5, 5), (5, 6),
+        (6, 6), (6, 7), (7, 8), (7, 9), (8, 9), (8, 10), (8, 11),
+        (9, 11), (9, 12), (10, 13), (10, 14),
+    ]
+    for x, y in stem:
         put(t, x, y, PLANT_D)
-    put(t, 5, 4, PLANT_L)
-    put(t, 8, 9, PLANT_L)
+        put(t, x + 1, y, PLANT_D)
+    for x, y in ((5, 3), (6, 5), (8, 7), (9, 10), (11, 12), (6, 8), (4, 6)):
+        put(t, x, y, PLANT_L)
+        put(t, x + 1, y, PLANT_L)
     return t
 
 
 def tile_vine_dense() -> Image.Image:
     t = tile_vine_sparse()
-    for x, y in [(2, 5), (3, 6), (6, 4), (7, 5), (9, 7), (11, 9), (12, 11), (7, 11), (8, 12)]:
+    for x, y in (
+        (2, 4), (2, 5), (3, 6), (6, 3), (7, 4), (9, 6), (10, 7),
+        (11, 8), (12, 10), (12, 11), (7, 12), (8, 13), (11, 14),
+    ):
         put(t, x, y, PLANT_D)
-    put(t, 6, 5, PLANT_L)
-    put(t, 11, 10, PLANT_L)
+    for x, y in (
+        (3, 5), (7, 3), (8, 5), (10, 8), (11, 10), (13, 11),
+        (6, 11), (9, 13), (4, 8), (12, 9),
+    ):
+        put(t, x, y, PLANT_L)
     return t
 
 
 def tile_window_frame() -> Image.Image:
     t = new_rgba(16, 16, EDGE)
-    fill_rect(t, 2, 2, 14, 14, GLASS)
-    vline(t, 8, 2, 13, EDGE)
-    hline(t, 2, 13, 8, EDGE)
+    fill_rect(t, 2, 2, 14, 14, VOID)
+    put(t, 4, 4, STAR)
+    put(t, 5, 4, STAR)
+    put(t, 4, 5, HI)
+    put(t, 11, 3, STAR)
+    put(t, 6, 10, STAR)
+    put(t, 12, 11, STAR)
+    put(t, 10, 6, HI)
+    put(t, 3, 12, PAPER)
+    fill_rect(t, 7, 2, 9, 14, EDGE)
+    fill_rect(t, 2, 7, 14, 9, EDGE)
+    hline(t, 2, 13, 2, HI)
+    vline(t, 2, 2, 13, HI)
+    hline(t, 2, 13, 13, SHADOW)
+    vline(t, 13, 2, 13, SHADOW)
+    rivet(t, 1, 1)
+    rivet(t, 13, 1)
+    rivet(t, 1, 14)
+    rivet(t, 13, 14)
     return t
 
 
 def tile_starfield() -> Image.Image:
-    t = new_rgba(16, 16, DEEP)
-    stars = [(2, 3), (5, 1), (8, 4), (12, 2), (4, 8), (10, 9), (14, 7), (7, 12), (1, 13), (13, 14)]
-    for x, y in stars:
-        put(t, x, y, STAR)
-    put(t, 6, 6, HI)
-    put(t, 11, 5, GLASS)
+    t = new_rgba(16, 16, VOID)
+
+    def star(x: int, y: int, bright=STAR) -> None:
+        put(t, x, y, bright)
+        if y > 0:
+            put(t, x, y - 1, HI)
+        if x + 1 < 16:
+            put(t, x + 1, y, GLASS)
+
+    star(2, 3)
+    star(8, 2, PAPER)
+    star(13, 4)
+    star(5, 7)
+    star(11, 8, PAPER)
+    star(1, 10)
+    star(7, 13)
+    star(14, 12)
+    star(4, 14)
+    put(t, 6, 5, GLASS)
+    put(t, 10, 11, HI)
+    put(t, 15, 6, GLASS)
+    put(t, 0, 6, HI)
     return t
 
 
 def tile_status_strip() -> Image.Image:
     t = new_rgba(16, 16, STEEL)
-    # three lamp wells: green / amber / red
-    colors = [PLANT_L, AMBER, ALARM]
-    for i, col in enumerate(colors):
-        x0 = 1 + i * 5
-        fill_rect(t, x0, 4, x0 + 4, 12, EDGE)
-        fill_rect(t, x0 + 1, 5, x0 + 3, 11, col)
-        put(t, x0 + 1, 5, PAPER if i == 0 else col)
+    hline(t, 0, 15, 0, MID)
+    hline(t, 0, 15, 15, SHADOW)
+    wells = [(0, PLANT_L, PLANT_D), (5, AMBER, WARM), (11, ALARM, SHADOW)]
+    for x0, lit, well in wells:
+        fill_rect(t, x0, 3, x0 + 5, 13, EDGE)
+        fill_rect(t, x0 + 1, 4, x0 + 4, 12, well)
+        fill_rect(t, x0 + 1, 5, x0 + 4, 11, lit)
+        put(t, x0 + 1, 5, PAPER)
+        put(t, x0 + 2, 6, PAPER)
+        put(t, x0 + 1, 10, SHADOW)
+    vline(t, 5, 2, 13, DEEP)
+    vline(t, 10, 2, 13, DEEP)
     return t
 
 
