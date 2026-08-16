@@ -10,6 +10,8 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/surveillance.png", 320, 180)
 	var room := load("res://scenes/cargo_room.tscn") as PackedScene
 	a.is_true(room != null, "cargo_room.tscn loads")
+	if room == null:
+		return
 	var root := room.instantiate()
 	var expected := {
 		"SealC17": "seal_c17",
@@ -33,14 +35,10 @@ func run(a) -> void:
 
 
 func _assert_png_size(a, path: String, w: int, h: int) -> void:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	a.is_true(not bytes.is_empty(), "readable PNG at %s" % path)
 	var img := Image.new()
-	var err := img.load(path)
-	if err != OK:
-		var bytes := FileAccess.get_file_as_bytes(path)
-		a.is_true(not bytes.is_empty(), "read bytes for %s" % path)
-		if bytes.is_empty():
-			return
-		err = img.load_png_from_buffer(bytes)
+	var err := img.load_png_from_buffer(bytes)
 	a.equals(err, OK, "load %s" % path)
 	if err != OK:
 		return
