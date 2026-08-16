@@ -73,6 +73,13 @@ A denser industrial visual pass (tiles, characters, signs, room layout) was appl
 | Lights optional (targets readable with lights off) | ☐ | ☐ | pending founder visual review |
 | Greenery does not block interactions | ☐ | ☐ | pending founder visual review |
 
+### Agent preview (2026-08-16)
+
+Captured `docs/prototype/cargo-visual-upgrade-1x.png` at 640×360 from `res://scenes/cargo_room.tscn` (Godot 4.7.1, Compatibility/GL). 1280×720 was reviewed as integer 2× of that same framebuffer, not a second render. This is **not** founder approval.
+
+- **Criterion A (industrial + neon + plants + space window): PASS.** Metal plating, pipes, hazard stripes, and crates read industrial. Cyan `SEAL C-17`, amber `AUDIT`, red `EXIT`, green status lamps, and the terminal screen supply neon accents. Multiple planter/vine clusters are visible. North glass and the east window band show a framed starfield.
+- **Criterion B (four targets in ~3s): PASS.** Seal (labeled `SEAL C-17` + warning triangle + lamps), terminal (labeled `AUDIT` + cyan screen), Mara (distinct humanoid sprite, center-right), and surveillance (dark console + camera icon, lower-right) each have a silhouette and a text or icon marker. Surveillance is the quietest of the four (icon + screen, no word label). This is an agent still-frame judgment, not a timed founder playtest.
+
 ## Art authorship note
 
 Placeholder art was authored as **original procedural pixel art** via `tools/generate_prototype_art.py` (Python / Pillow). No AI image generators. No tracing of the founder GPT-Image reference. Provenance: `assets/provenance.csv`.
