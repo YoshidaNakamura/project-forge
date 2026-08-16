@@ -104,6 +104,32 @@ func _set_cell(layer: TileMapLayer, x: int, y: int, tile_id: int) -> void:
 	layer.set_cell(Vector2i(x, y), 0, _atlas(tile_id))
 
 
+func _blocks_decor(x: int, y: int) -> bool:
+	# Pipes / planters / vines / extra crates must not cover stands, Mara's
+	# empty margin, the BIO-6 rail, spawn pad, or window bands.
+	if y <= 3 or x >= 36:
+		return true
+	if y >= 10 and y <= 11:
+		return true
+	if x >= 5 and x <= 7 and y >= 6 and y <= 8:
+		return true
+	if x >= 30 and x <= 32 and y >= 5 and y <= 7:
+		return true
+	if x >= 23 and x <= 27 and y >= 12 and y <= 15:
+		return true
+	if x >= 31 and x <= 33 and y >= 15 and y <= 18:
+		return true
+	if x >= 3 and x <= 5 and y >= 17 and y <= 19:
+		return true
+	return false
+
+
+func _set_decor(layer: TileMapLayer, x: int, y: int, tile_id: int) -> void:
+	if _blocks_decor(x, y):
+		return
+	_set_cell(layer, x, y, tile_id)
+
+
 func _fill_rect(layer: TileMapLayer, x0: int, y0: int, x1: int, y1: int, tile_id: int) -> void:
 	for y in range(y0, y1):
 		for x in range(x0, x1):
@@ -140,22 +166,30 @@ func _paint_floor_walls(layer: TileMapLayer) -> void:
 		_set_cell(layer, x, 6, T.HAZ_H)
 	for y in range(7, 12):
 		_set_cell(layer, 10, y, T.HAZ_V)
-	# North observation glass strip
-	for x in range(8, 32):
+	# North observation glass + starfield
+	for x in range(4, 36):
 		_set_cell(layer, x, 2, T.WINDOW)
 		_set_cell(layer, x, 3, T.STAR)
+	# East starfield window band (just inside east wall)
+	for y in range(2, 21):
+		_set_cell(layer, 36, y, T.WINDOW)
+		_set_cell(layer, 37, y, T.STAR)
 
 
 func _paint_machinery(layer: TileMapLayer) -> void:
-	# Cargo rail / BIO-6 center lane
+	# Cargo rail / BIO-6 center lane — keep letters readable, no crates on rail
 	for x in range(4, 36):
 		_set_cell(layer, x, 10, T.RAIL_H)
 		_set_cell(layer, x, 11, T.RAIL_H)
-	_set_cell(layer, 18, 10, T.BIO6)
-	_set_cell(layer, 19, 10, T.BIO6)
-	_set_cell(layer, 18, 11, T.CRATE)
-	_set_cell(layer, 20, 11, T.CRATE)
-	# Seal bulkhead upper-left
+	for x in range(16, 21):
+		_set_cell(layer, x, 10, T.BIO6)
+	_set_cell(layer, 18, 11, T.BIO6)
+	_set_cell(layer, 4, 9, T.RAIL_V)
+	_set_cell(layer, 4, 12, T.RAIL_V)
+	_set_cell(layer, 35, 9, T.RAIL_V)
+	_set_cell(layer, 35, 12, T.RAIL_V)
+	# Seal bulkhead upper-left (silhouette for Seal C-17)
+	_set_cell(layer, 4, 5, T.BULK_O)
 	_set_cell(layer, 5, 5, T.BULK_C)
 	_set_cell(layer, 6, 5, T.BULK_C)
 	_set_cell(layer, 5, 6, T.BULK_O)
@@ -163,35 +197,121 @@ func _paint_machinery(layer: TileMapLayer) -> void:
 	# Terminal upper-right
 	_set_cell(layer, 30, 4, T.TERM_BASE)
 	_set_cell(layer, 31, 4, T.TERM_SCR)
+	_set_cell(layer, 32, 4, T.TERM_BASE)
 	_set_cell(layer, 30, 5, T.TERM_BASE)
 	_set_cell(layer, 31, 5, T.CRATE)
-	# Pipes / vents
-	for x in range(12, 18):
-		_set_cell(layer, x, 7, T.PIPE_H)
-	_set_cell(layer, 18, 7, T.PIPE_EL)
-	for y in range(7, 10):
-		_set_cell(layer, 18, y, T.PIPE_V)
-	_set_cell(layer, 24, 8, T.VENT_A)
-	_set_cell(layer, 25, 8, T.VENT_B)
 	# Surveillance console footprint lower-right
 	_set_cell(layer, 31, 15, T.TERM_BASE)
 	_set_cell(layer, 32, 15, T.TERM_SCR)
 	_set_cell(layer, 31, 16, T.CRATE)
-	# Planters + vines (avoid interaction tiles)
-	_set_cell(layer, 14, 14, T.PLANTER)
-	_set_cell(layer, 14, 13, T.VINE_S)
-	_set_cell(layer, 26, 14, T.PLANTER)
-	_set_cell(layer, 26, 13, T.VINE_D)
-	_set_cell(layer, 12, 8, T.VINE_S)  # pipe seam greenery
-	# Extra crates for density (not on anchors)
-	_set_cell(layer, 8, 14, T.CRATE)
-	_set_cell(layer, 22, 16, T.CRATE)
+	_set_cell(layer, 32, 16, T.TERM_BASE)
+	# Pipe cluster: mid-north, east of seal stand
+	for x in range(11, 18):
+		_set_decor(layer, x, 7, T.PIPE_H)
+	_set_decor(layer, 18, 7, T.PIPE_EL)
+	_set_decor(layer, 18, 8, T.PIPE_V)
+	_set_decor(layer, 18, 9, T.PIPE_V)
+	# West riser + south spur (skips spawn pad)
+	for y in range(8, 10):
+		_set_decor(layer, 3, y, T.PIPE_V)
+	for y in range(12, 17):
+		_set_decor(layer, 3, y, T.PIPE_V)
+	_set_decor(layer, 3, 16, T.PIPE_EL)
+	for x in range(4, 9):
+		_set_decor(layer, x, 16, T.PIPE_H)
+	# South of rail, west of Mara's empty margin
+	for x in range(8, 16):
+		_set_decor(layer, x, 13, T.PIPE_H)
+	_set_decor(layer, 16, 13, T.PIPE_EL)
+	_set_decor(layer, 16, 14, T.PIPE_V)
+	# North of rail, mid-east
+	for x in range(21, 29):
+		_set_decor(layer, x, 8, T.PIPE_H)
+	_set_decor(layer, 29, 8, T.PIPE_EL)
+	_set_decor(layer, 29, 9, T.PIPE_V)
+	# Lower-east run west of surveillance
+	for y in range(17, 19):
+		_set_decor(layer, 22, y, T.PIPE_V)
+	_set_decor(layer, 22, 19, T.PIPE_EL)
+	for x in range(23, 30):
+		_set_decor(layer, x, 19, T.PIPE_H)
+	# Under-glass pipe run (y=4 is below the north star band)
+	for x in range(12, 24):
+		_set_decor(layer, x, 4, T.PIPE_H)
+	# Vent clusters
+	_set_decor(layer, 24, 8, T.VENT_A)
+	_set_decor(layer, 25, 8, T.VENT_B)
+	_set_decor(layer, 11, 14, T.VENT_A)
+	_set_decor(layer, 12, 14, T.VENT_B)
+	_set_decor(layer, 27, 17, T.VENT_A)
+	_set_decor(layer, 28, 17, T.VENT_B)
+	_set_decor(layer, 16, 16, T.VENT_A)
+	_set_decor(layer, 33, 8, T.VENT_B)
+	_set_decor(layer, 21, 6, T.VENT_A)
+	_set_decor(layer, 22, 6, T.VENT_B)
+	# West greenhouse cluster
+	_set_decor(layer, 8, 15, T.PLANTER)
+	_set_decor(layer, 8, 14, T.VINE_S)
+	_set_decor(layer, 9, 15, T.PLANTER)
+	_set_decor(layer, 9, 14, T.VINE_D)
+	_set_decor(layer, 10, 16, T.PLANTER)
+	_set_decor(layer, 10, 15, T.VINE_S)
+	# Mid-south planter bed
+	_set_decor(layer, 16, 18, T.PLANTER)
+	_set_decor(layer, 16, 17, T.VINE_S)
+	_set_decor(layer, 17, 18, T.PLANTER)
+	_set_decor(layer, 17, 17, T.VINE_D)
+	_set_decor(layer, 18, 19, T.PLANTER)
+	_set_decor(layer, 18, 18, T.VINE_S)
+	# East-north planters (left of terminal stand)
+	_set_decor(layer, 26, 6, T.PLANTER)
+	_set_decor(layer, 26, 5, T.VINE_D)
+	_set_decor(layer, 27, 6, T.PLANTER)
+	_set_decor(layer, 27, 5, T.VINE_S)
+	# East of Mara's empty margin
+	_set_decor(layer, 29, 14, T.PLANTER)
+	_set_decor(layer, 29, 13, T.VINE_S)
+	_set_decor(layer, 30, 14, T.PLANTER)
+	# Pipe-seam greenery
+	_set_decor(layer, 12, 8, T.VINE_S)
+	_set_decor(layer, 11, 7, T.VINE_D)
+	_set_decor(layer, 23, 9, T.VINE_S)
+	# South-west near cargo sign (off spawn pad)
+	_set_decor(layer, 7, 19, T.PLANTER)
+	_set_decor(layer, 7, 18, T.VINE_S)
+	# Crates / bulk along walls — not crowding Mara
+	_set_decor(layer, 7, 13, T.CRATE)
+	_set_decor(layer, 4, 14, T.CRATE)
+	_set_decor(layer, 14, 16, T.CRATE)
+	_set_decor(layer, 20, 16, T.CRATE)
+	_set_decor(layer, 22, 18, T.CRATE)
+	_set_decor(layer, 33, 12, T.CRATE)
+	_set_decor(layer, 34, 18, T.CRATE)
+	_set_decor(layer, 3, 8, T.CRATE)
+	_set_decor(layer, 28, 9, T.CRATE)
+	_set_decor(layer, 12, 9, T.CRATE)
+	_set_decor(layer, 12, 12, T.CRATE)
+	_set_decor(layer, 20, 9, T.CRATE)
+	_set_decor(layer, 20, 12, T.CRATE)
+	_set_decor(layer, 2, 12, T.BULK_C)
+	_set_decor(layer, 2, 13, T.BULK_O)
+	_set_decor(layer, 34, 13, T.BULK_O)
+	_set_decor(layer, 34, 14, T.CRATE)
 
 
 func _paint_signage(layer: TileMapLayer) -> void:
-	# Minimal tile markers; detailed signs are Sprite2D overlays
+	# Floor hazard ticks; readable signs are Sprite2D overlays
 	_set_cell(layer, 4, 17, T.HAZ_H)
 	_set_cell(layer, 5, 17, T.HAZ_H)
+	_set_cell(layer, 6, 17, T.HAZ_H)
+	_set_cell(layer, 20, 13, T.HAZ_V)
+	_set_cell(layer, 20, 14, T.HAZ_V)
+	_set_cell(layer, 20, 19, T.HAZ_H)
+	_set_cell(layer, 21, 19, T.HAZ_H)
+	_set_cell(layer, 28, 19, T.HAZ_H)
+	_set_cell(layer, 29, 19, T.HAZ_H)
+	_set_cell(layer, 28, 6, T.HAZ_H)
+	_set_cell(layer, 29, 6, T.HAZ_H)
 
 
 func _make_atlas_tex(path: String, region: Rect2) -> AtlasTexture:
@@ -313,11 +433,15 @@ func _make_room(tileset: TileSet) -> Node2D:
 	root.add_child(surv_sprite)
 	surv_sprite.owner = root
 
-	# Signs overlays
+	# Signs overlays — text plates plus target glyphs from the right of signs.png
 	_add_sign(root, "SignCargo", Rect2(2, 4, 52, 24), Vector2(80, 300))
 	_add_sign(root, "SignSeal", Rect2(58, 4, 60, 24), Vector2(96, 88))
 	_add_sign(root, "SignAudit", Rect2(122, 4, 40, 24), Vector2(496, 72))
 	_add_sign(root, "SignExit", Rect2(166, 4, 32, 24), Vector2(560, 320))
+	_add_sign(root, "IconWarn", Rect2(234, 8, 14, 10), Vector2(128, 80), Vector2(2, 2))
+	_add_sign(root, "IconTerm", Rect2(204, 6, 16, 18), Vector2(528, 68), Vector2(2, 2))
+	_add_sign(root, "IconCam", Rect2(220, 10, 15, 13), Vector2(544, 248), Vector2(2, 2))
+	_add_sign(root, "IconLeaf", Rect2(247, 10, 8, 8), Vector2(352, 200), Vector2(2, 2))
 
 	# Status lamp visual (default green — tintable later)
 	var status_lamp := Sprite2D.new()
@@ -399,12 +523,13 @@ func _make_anchor(node_name: String, pos: Vector2, target_id: String, shape: Sha
 	return area
 
 
-func _add_sign(root: Node2D, node_name: String, region: Rect2, pos: Vector2) -> void:
+func _add_sign(root: Node2D, node_name: String, region: Rect2, pos: Vector2, spr_scale: Vector2 = Vector2.ONE) -> void:
 	var s := Sprite2D.new()
 	s.name = node_name
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	s.texture = _make_atlas_tex(ART_SIGNS, region)
 	s.position = pos
+	s.scale = spr_scale
 	s.z_index = 3
 	root.add_child(s)
 	s.owner = root
@@ -419,14 +544,16 @@ func _set_owner_recursive(node: Node, owner: Node) -> void:
 func _ensure_player_sprite() -> Error:
 	var packed: PackedScene = load(PLAYER_PATH)
 	var player: CharacterBody2D = packed.instantiate()
-	if player.get_node_or_null("Sprite2D") == null:
-		var sprite := Sprite2D.new()
-		sprite.name = "Sprite2D"
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.texture = _make_atlas_tex(ART_WORKER, Rect2(0, 0, 16, 24))
-		sprite.position = Vector2(0, -4)
-		sprite.z_index = 2
-		player.add_child(sprite)
+	if player.get_node_or_null("Sprite2D") != null:
+		player.free()
+		return OK
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite2D"
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.texture = _make_atlas_tex(ART_WORKER, Rect2(0, 0, 16, 24))
+	sprite.position = Vector2(0, -4)
+	sprite.z_index = 2
+	player.add_child(sprite)
 	_set_owner_recursive(player, player)
 	var out := PackedScene.new()
 	var err := out.pack(player)
