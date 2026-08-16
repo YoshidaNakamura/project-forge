@@ -605,38 +605,41 @@ def build_cargo_tiles() -> None:
 
 
 def draw_worker_frame(facing: str, frame: str, phase: int) -> Image.Image:
-    """16x24 readable worker silhouette."""
+    """16x24 darker industrial worker: helmeted suit, small cyan ID."""
     img = new_rgba(16, 24, TRANS)
-    # legs / bob
     bob = 0
     if frame == "walk":
         bob = 0 if phase % 2 == 0 else 1
-    # body
-    fill_rect(img, 5, 6 + bob, 11, 16 + bob, SUIT)
-    fill_rect(img, 6, 7 + bob, 10, 15 + bob, MID)
-    # head
-    fill_rect(img, 6, 2 + bob, 10, 6 + bob, WARM)
-    fill_rect(img, 6, 2 + bob, 10, 3 + bob, EDGE)  # hair/helmet band
-    # cyan vest stripe
-    hline(img, 6, 9, 9 + bob, CYAN)
-    # arms / legs by facing
+    # Dark suit (no light inner fill — reads industrial)
+    fill_rect(img, 5, 7 + bob, 11, 17 + bob, SUIT)
+    hline(img, 5, 10, 7 + bob, EDGE)
+    # Small consistent cyan ID tab (2x2, same chest cell on every facing)
+    put(img, 7, 11 + bob, CYAN)
+    put(img, 8, 11 + bob, CYAN)
+    put(img, 7, 12 + bob, DIM_CYAN)
+    put(img, 8, 12 + bob, DIM_CYAN)
+    # Helmet dome — SUIT/DEEP, not a warm face with a band
+    fill_rect(img, 5, 1 + bob, 11, 7 + bob, SUIT)
+    fill_rect(img, 6, 2 + bob, 10, 6 + bob, DEEP)
+    hline(img, 5, 10, 1 + bob, EDGE)
+    hline(img, 5, 10, 6 + bob, EDGE)
     if facing == "S":
-        fill_rect(img, 4, 8 + bob, 6, 14 + bob, SUIT)
-        fill_rect(img, 10, 8 + bob, 12, 14 + bob, SUIT)
-        # face hint
-        put(img, 7, 4 + bob, VOID)
-        put(img, 8, 4 + bob, VOID)
+        hline(img, 6, 9, 4 + bob, GLASS)
+        fill_rect(img, 3, 8 + bob, 5, 15 + bob, SUIT)
+        fill_rect(img, 11, 8 + bob, 13, 15 + bob, SUIT)
     elif facing == "N":
-        fill_rect(img, 4, 8 + bob, 6, 14 + bob, SUIT)
-        fill_rect(img, 10, 8 + bob, 12, 14 + bob, SUIT)
-        hline(img, 6, 9, 3 + bob, HI)
+        fill_rect(img, 6, 2 + bob, 10, 6 + bob, SUIT)
+        hline(img, 6, 9, 2 + bob, HI)
+        fill_rect(img, 3, 8 + bob, 5, 15 + bob, SUIT)
+        fill_rect(img, 11, 8 + bob, 13, 15 + bob, SUIT)
     elif facing == "E":
-        fill_rect(img, 9, 8 + bob, 13, 13 + bob, SUIT)
-        put(img, 9, 4 + bob, VOID)
+        fill_rect(img, 9, 8 + bob, 14, 14 + bob, SUIT)
+        vline(img, 9, 3 + bob, 5 + bob, GLASS)
+        put(img, 10, 4 + bob, HI)
     else:  # W
-        fill_rect(img, 3, 8 + bob, 7, 13 + bob, SUIT)
-        put(img, 6, 4 + bob, VOID)
-    # legs
+        fill_rect(img, 2, 8 + bob, 7, 14 + bob, SUIT)
+        vline(img, 6, 3 + bob, 5 + bob, GLASS)
+        put(img, 5, 4 + bob, HI)
     lx, rx = 6, 9
     if frame == "walk":
         if phase in (0, 1):
@@ -645,10 +648,10 @@ def draw_worker_frame(facing: str, frame: str, phase: int) -> Image.Image:
             lx, rx = 6, 9
         else:
             lx, rx = 7, 8
-    fill_rect(img, lx, 16 + bob, lx + 2, 23, EDGE)
-    fill_rect(img, rx, 16 + bob, rx + 2, 23, EDGE)
-    put(img, lx, 22, SHADOW)
-    put(img, rx, 22, SHADOW)
+    fill_rect(img, lx, 16 + bob, lx + 2, 23, SUIT)
+    fill_rect(img, rx, 16 + bob, rx + 2, 23, SUIT)
+    fill_rect(img, lx, 21, lx + 2, 23, SHADOW)
+    fill_rect(img, rx, 21, rx + 2, 23, SHADOW)
     return img
 
 
@@ -669,31 +672,58 @@ def build_worker() -> None:
 
 
 def draw_mara_frame(facing: str, phase: int, guarded: bool = False) -> Image.Image:
+    """Coat + hairline silhouette; guarded south keeps crossed arms."""
     img = new_rgba(16, 24, TRANS)
     bob = 1 if phase == 1 else 0
     body = ALARM if guarded else EDGE
+    lining = SUIT if guarded else MID
     accent = AMBER if guarded else CYAN
-    fill_rect(img, 5, 7 + bob, 11, 17 + bob, body)
-    fill_rect(img, 6, 8 + bob, 10, 16 + bob, MID if not guarded else SUIT)
-    fill_rect(img, 6, 2 + bob, 10, 7 + bob, WARM)
-    fill_rect(img, 5, 2 + bob, 11, 4 + bob, PAPER)  # hair highlight
-    hline(img, 6, 9, 10 + bob, accent)
+    # Long coat: wider than worker, flared hem
+    fill_rect(img, 4, 8 + bob, 12, 19 + bob, body)
+    fill_rect(img, 5, 9 + bob, 11, 18 + bob, lining)
+    put(img, 3, 17 + bob, body)
+    put(img, 12, 17 + bob, body)
+    put(img, 3, 18 + bob, body)
+    put(img, 12, 18 + bob, body)
+    put(img, 5, 8 + bob, PAPER if not guarded else HI)
+    put(img, 10, 8 + bob, PAPER if not guarded else HI)
+    put(img, 6, 11 + bob, accent)
+    put(img, 6, 12 + bob, accent)
+    # Head
+    fill_rect(img, 6, 3 + bob, 10, 8 + bob, WARM)
+    # Hairline (not a helmet): bangs + side locks
+    fill_rect(img, 5, 2 + bob, 11, 5 + bob, PAPER)
     if facing == "S":
-        put(img, 7, 4 + bob, VOID)
-        put(img, 8, 4 + bob, VOID)
+        hline(img, 6, 9, 3 + bob, PAPER)
+        put(img, 5, 5 + bob, PAPER)
+        put(img, 10, 5 + bob, PAPER)
+        put(img, 5, 6 + bob, PAPER)
+        put(img, 10, 6 + bob, PAPER)
+        put(img, 7, 5 + bob, VOID)
+        put(img, 8, 5 + bob, VOID)
         if guarded:
-            # crossed arms
-            fill_rect(img, 3, 9 + bob, 13, 12 + bob, body)
+            fill_rect(img, 2, 10 + bob, 14, 14 + bob, body)
+            hline(img, 3, 12, 11 + bob, lining)
+            put(img, 3, 12 + bob, WARM)
+            put(img, 12, 12 + bob, WARM)
     elif facing == "N":
-        fill_rect(img, 5, 2 + bob, 11, 5 + bob, PAPER)
+        fill_rect(img, 5, 2 + bob, 11, 7 + bob, PAPER)
+        put(img, 4, 5 + bob, PAPER)
+        put(img, 11, 5 + bob, PAPER)
+        put(img, 4, 6 + bob, PAPER)
+        put(img, 11, 6 + bob, PAPER)
     elif facing == "E":
-        fill_rect(img, 10, 8 + bob, 13, 14 + bob, body)
-        put(img, 9, 4 + bob, VOID)
+        fill_rect(img, 10, 9 + bob, 14, 16 + bob, body)
+        put(img, 4, 4 + bob, PAPER)
+        put(img, 4, 5 + bob, PAPER)
+        put(img, 9, 5 + bob, VOID)
     else:
-        fill_rect(img, 3, 8 + bob, 6, 14 + bob, body)
-        put(img, 6, 4 + bob, VOID)
-    fill_rect(img, 6, 17 + bob, 8, 23, EDGE)
-    fill_rect(img, 9, 17 + bob, 11, 23, EDGE)
+        fill_rect(img, 2, 9 + bob, 6, 16 + bob, body)
+        put(img, 11, 4 + bob, PAPER)
+        put(img, 11, 5 + bob, PAPER)
+        put(img, 6, 5 + bob, VOID)
+    fill_rect(img, 6, 19 + bob, 8, 23, SUIT)
+    fill_rect(img, 9, 19 + bob, 11, 23, SUIT)
     return img
 
 
@@ -717,15 +747,35 @@ def build_mara() -> None:
 
 
 def draw_crowd_figure(phase: int, variant: int) -> Image.Image:
+    """12x20 silhouette; two-phase walk; light heads read behind glass."""
     img = new_rgba(12, 20, TRANS)
     tone = [SUIT, EDGE, MID][variant % 3]
+    head = [HI, PAPER, STAR][variant % 3]
     bob = 1 if phase else 0
-    fill_rect(img, 4, 2 + bob, 8, 6 + bob, HI)
-    fill_rect(img, 3, 6 + bob, 9, 14 + bob, tone)
-    lx = 3 if phase == 0 else 5
-    rx = 7 if phase == 0 else 5
-    fill_rect(img, lx, 14 + bob, lx + 2, 19, SHADOW)
-    fill_rect(img, rx, 14 + bob, rx + 2, 19, SHADOW)
+    kind = variant % 3
+    if kind == 0:
+        fill_rect(img, 4, 1 + bob, 8, 5 + bob, head)
+        put(img, 3, 2 + bob, head)
+        put(img, 8, 2 + bob, head)
+    elif kind == 1:
+        fill_rect(img, 3, 1 + bob, 9, 5 + bob, head)
+        hline(img, 3, 8, 1 + bob, EDGE)
+    else:
+        fill_rect(img, 4, 2 + bob, 8, 5 + bob, head)
+        put(img, 3, 1 + bob, head)
+        put(img, 7, 1 + bob, head)
+        put(img, 8, 2 + bob, head)
+    fill_rect(img, 2, 5 + bob, 10, 13 + bob, tone)
+    if phase == 0:
+        vline(img, 1, 6 + bob, 11 + bob, tone)
+        vline(img, 10, 7 + bob, 10 + bob, tone)
+        fill_rect(img, 3, 13 + bob, 5, 19, SHADOW)
+        fill_rect(img, 7, 13 + bob, 9, 19, SHADOW)
+    else:
+        vline(img, 1, 7 + bob, 10 + bob, tone)
+        vline(img, 10, 6 + bob, 11 + bob, tone)
+        fill_rect(img, 4, 13 + bob, 6, 18, SHADOW)
+        fill_rect(img, 6, 14 + bob, 8, 19, SHADOW)
     return img
 
 
@@ -763,6 +813,12 @@ def _px_font_5x7() -> dict[str, list[str]]:
         "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
         "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
         "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+        "G": ["01110", "10001", "10000", "10111", "10001", "10001", "01110"],
+        "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+        "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+        "X": ["10001", "01010", "00100", "00100", "00100", "01010", "10001"],
+        " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
     }
 
 
@@ -770,7 +826,7 @@ def blit_text(img: Image.Image, text: str, ox: int, oy: int, color) -> None:
     font = _px_font_5x7()
     x = ox
     for ch in text:
-        glyph = font.get(ch, font["-"])
+        glyph = font[ch]
         for gy, row in enumerate(glyph):
             for gx, bit in enumerate(row):
                 if bit == "1":
@@ -809,27 +865,48 @@ def build_surveillance() -> None:
 
 
 def _glyph_row(ch: str) -> list[str]:
-    # Compact 3x5 for signs
+    # Compact 3x5 for signs — complete enough that blit never falls back
     g = {
         "A": ["010", "101", "111", "101", "101"],
+        "B": ["110", "101", "110", "101", "110"],
         "C": ["011", "100", "100", "100", "011"],
         "D": ["110", "101", "101", "101", "110"],
         "E": ["111", "100", "110", "100", "111"],
+        "F": ["111", "100", "110", "100", "100"],
         "G": ["011", "100", "101", "101", "011"],
+        "H": ["101", "101", "111", "101", "101"],
         "I": ["111", "010", "010", "010", "111"],
+        "J": ["001", "001", "001", "101", "010"],
+        "K": ["101", "101", "110", "101", "101"],
         "L": ["100", "100", "100", "100", "111"],
+        "M": ["101", "111", "101", "101", "101"],
+        "N": ["110", "101", "101", "101", "101"],
         "O": ["010", "101", "101", "101", "010"],
+        "P": ["110", "101", "110", "100", "100"],
+        "Q": ["010", "101", "101", "111", "001"],
         "R": ["110", "101", "110", "101", "101"],
         "S": ["011", "100", "010", "001", "110"],
         "T": ["111", "010", "010", "010", "010"],
         "U": ["101", "101", "101", "101", "010"],
+        "V": ["101", "101", "101", "101", "010"],
+        "W": ["101", "101", "101", "111", "101"],
         "X": ["101", "101", "010", "101", "101"],
+        "Y": ["101", "101", "010", "010", "010"],
+        "Z": ["111", "001", "010", "100", "111"],
         "-": ["000", "000", "111", "000", "000"],
         " ": ["000", "000", "000", "000", "000"],
+        "0": ["111", "101", "101", "101", "111"],
         "1": ["010", "110", "010", "010", "111"],
+        "2": ["111", "001", "010", "100", "111"],
+        "3": ["111", "001", "011", "001", "111"],
+        "4": ["101", "101", "111", "001", "001"],
+        "5": ["111", "100", "111", "001", "110"],
+        "6": ["011", "100", "111", "101", "011"],
         "7": ["111", "001", "010", "010", "010"],
+        "8": ["111", "101", "111", "101", "111"],
+        "9": ["111", "101", "111", "001", "110"],
     }
-    return g.get(ch, g["-"])
+    return g[ch]
 
 
 def blit_sign(img: Image.Image, text: str, ox: int, oy: int, color) -> None:
@@ -847,35 +924,60 @@ def build_signs() -> None:
     img = new_rgba(256, 32, STEEL)
     # CARGO C
     fill_rect(img, 2, 4, 54, 28, EDGE)
-    blit_sign(img, "CARGO C", 6, 12, PAPER)
-    # SEAL C-17
+    blit_sign(img, "CARGO C", 6, 13, PAPER)
+    # SEAL C-17 — dark well so cyan glyphs read clearly
     fill_rect(img, 58, 4, 118, 28, EDGE)
-    blit_sign(img, "SEAL C-17", 62, 12, CYAN)
+    fill_rect(img, 60, 6, 116, 26, DEEP)
+    blit_sign(img, "SEAL C-17", 64, 13, CYAN)
     # AUDIT
     fill_rect(img, 122, 4, 162, 28, EDGE)
-    blit_sign(img, "AUDIT", 128, 12, AMBER)
+    blit_sign(img, "AUDIT", 128, 13, AMBER)
     # EXIT
     fill_rect(img, 166, 4, 198, 28, EDGE)
-    blit_sign(img, "EXIT", 172, 12, ALARM)
-    # icons: terminal, camera, warning, leaf
-    # terminal
-    fill_rect(img, 204, 8, 216, 24, MID)
-    fill_rect(img, 206, 10, 214, 18, CYAN)
-    # camera
+    blit_sign(img, "EXIT", 172, 13, ALARM)
+    # terminal glyph: bezel + screen + stand
+    fill_rect(img, 204, 6, 218, 20, EDGE)
+    fill_rect(img, 206, 8, 216, 16, VOID)
+    hline(img, 207, 214, 10, CYAN)
+    hline(img, 207, 211, 12, CYAN)
+    put(img, 207, 14, CYAN)
+    fill_rect(img, 209, 20, 213, 23, MID)
+    hline(img, 206, 215, 23, EDGE)
+    # camera glyph: body + lens + rec LED
     fill_rect(img, 220, 10, 232, 22, EDGE)
+    fill_rect(img, 221, 11, 231, 21, MID)
     fill_rect(img, 223, 13, 229, 19, HI)
-    put(img, 226, 16, VOID)
-    # warning triangle
-    for y in range(8):
-        for x in range(8 - y, 8 + y + 1):
-            put(img, 238 + x - 8, 10 + y, AMBER)
-    put(img, 238, 14, VOID)
-    put(img, 238, 16, VOID)
-    # leaf
-    fill_rect(img, 246, 12, 254, 22, PLANT_D)
-    put(img, 249, 14, PLANT_L)
-    put(img, 250, 16, PLANT_L)
-    put(img, 248, 18, PLANT_L)
+    fill_rect(img, 224, 14, 228, 18, VOID)
+    put(img, 226, 16, GLASS)
+    put(img, 221, 12, ALARM)
+    fill_rect(img, 231, 13, 234, 19, SUIT)
+    # warning triangle + bang
+    cx = 240
+    for row in range(9):
+        half = (row + 1) // 2
+        for x in range(cx - half, cx + half + 1):
+            put(img, x, 8 + row, AMBER)
+    put(img, cx, 11, VOID)
+    put(img, cx, 12, VOID)
+    put(img, cx, 13, VOID)
+    put(img, cx, 15, VOID)
+    # leaf / air glyph: pointed leaf + air ticks
+    for x, y in (
+        (249, 10), (250, 10),
+        (248, 11), (249, 11), (250, 11), (251, 11),
+        (247, 12), (248, 12), (249, 12), (250, 12), (251, 12), (252, 12),
+        (248, 13), (249, 13), (250, 13), (251, 13),
+        (249, 14), (250, 14),
+        (250, 15),
+        (250, 16),
+    ):
+        put(img, x, y, PLANT_D)
+    put(img, 249, 12, PLANT_L)
+    put(img, 250, 13, PLANT_L)
+    put(img, 250, 14, PLANT_L)
+    put(img, 253, 10, HI)
+    put(img, 254, 12, HI)
+    put(img, 253, 14, GLASS)
     img.save(ART / "signs.png")
 
 
