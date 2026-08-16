@@ -62,6 +62,8 @@
 
 Pending founder visual review at 1× (640×360) and 2× (1280×720). Automated checks confirm asset dimensions and headless scene/test load; visual pass/fail for readability and mood is **not** claimed by this implementer.
 
+A denser industrial visual pass (tiles, characters, signs, room layout) was applied 2026-08-16. Criteria A (industrial+neon+plants+space window) and B (four targets in ~3s) still require founder 1×/2× review; the checkboxes below remain pending.
+
 | Check | 1× | 2× | Notes |
 | --- | --- | --- | --- |
 | Pixel grid / nearest-neighbor | ☐ | ☐ | pending founder visual review |
