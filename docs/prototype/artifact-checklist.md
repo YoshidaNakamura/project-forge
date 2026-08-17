@@ -60,18 +60,21 @@
 
 ## Founder visual review (1× / 2×)
 
-Pending founder visual review at 1× (640×360) and 2× (1280×720). Automated checks confirm asset dimensions and headless scene/test load; visual pass/fail for readability and mood is **not** claimed by this implementer.
+Founder approved the Cargo visual direction on 2026-08-17 after reviewing the captured 640×360 preview and its integer 2× presentation.
 
-A denser industrial visual pass (tiles, characters, signs, room layout) was applied 2026-08-16. Criteria A (industrial+neon+plants+space window) and B (four targets in ~3s) still require founder 1×/2× review; the checkboxes below remain pending.
+- **Criterion A (industrial + neon + plants + space window): FOUNDER APPROVED.**
+- **Criterion B (seal / terminal / Mara / surveillance quickly identifiable): FOUNDER APPROVED.**
+
+This approval covers visual direction and the regenerated Cargo assets. It does not replace the remaining hands-on interaction, lights-off, or accessibility smoke checks.
 
 | Check | 1× | 2× | Notes |
 | --- | --- | --- | --- |
-| Pixel grid / nearest-neighbor | ☐ | ☐ | pending founder visual review |
-| Palette / mood readable | ☐ | ☐ | pending founder visual review |
-| Terminal / Mara / seal / surveillance distinct | ☐ | ☐ | pending founder visual review |
-| BIO-6 lane + surveillance clue readable | ☐ | ☐ | pending founder visual review |
-| Lights optional (targets readable with lights off) | ☐ | ☐ | pending founder visual review |
-| Greenery does not block interactions | ☐ | ☐ | pending founder visual review |
+| Pixel grid / nearest-neighbor | ☑ | ☑ | approved from captured 1× framebuffer and integer 2× presentation |
+| Palette / mood readable | ☑ | ☑ | founder-approved Criterion A |
+| Terminal / Mara / seal / surveillance distinct | ☑ | ☑ | founder-approved Criterion B |
+| BIO-6 lane + surveillance clue readable | ☐ | ☐ | pending hands-on founder smoke |
+| Lights optional (targets readable with lights off) | ☐ | ☐ | pending hands-on founder smoke |
+| Greenery does not block interactions | ☐ | ☐ | pending hands-on founder smoke |
 
 ### Agent preview (2026-08-16)
 
