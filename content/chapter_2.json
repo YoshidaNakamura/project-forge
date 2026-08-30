@@ -430,5 +430,6 @@
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "This is the end of the current build. Thank you for playing."
   },
-  "ambience_caption": "[Irrigation ticking, grow-light hum, and the drip of a cold return line]"
+  "ambience_caption": "[Irrigation ticking, grow-light hum, and the drip of a cold return line]",
+  "ambience_audio": "res://assets/audio/growth_ambience.ogg"
 }

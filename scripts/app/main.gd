@@ -84,6 +84,7 @@ func boot() -> void:
 		return
 
 	content = loaded["value"]
+	_apply_chapter_ambience()
 	_spawn_room()
 	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
 	evidence.configure(content["clues"])
@@ -285,6 +286,7 @@ func advance_to_next_chapter() -> bool:
 		return false
 	chapter_path = next_path
 	content = loaded["value"]
+	_apply_chapter_ambience()
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
 	chapter.configure(content["thresholds"], budget)
@@ -457,6 +459,24 @@ func _load_captions() -> Dictionary:
 func _configure_looping_streams() -> void:
 	if cargo_ambience != null:
 		_enable_stream_loop(cargo_ambience.stream)
+
+
+## Swaps the room tone to whichever track the chapter names. Chapters that do not
+## name one keep the stream already set on the player.
+func _apply_chapter_ambience() -> void:
+	if cargo_ambience == null:
+		return
+	var path := String(content.get("ambience_audio", ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var stream: AudioStream = load(path)
+	if stream == null:
+		return
+	_enable_stream_loop(stream)
+	if cargo_ambience.stream == stream:
+		return
+	cargo_ambience.stream = stream
+	cargo_ambience.play()
 	if tension_bed != null:
 		_enable_stream_loop(tension_bed.stream)
 

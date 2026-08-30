@@ -36,6 +36,9 @@ def write_wav(path: Path, samples: np.ndarray, sample_rate: int = SR) -> None:
 
 
 def encode_ogg(wav_path: Path, ogg_path: Path) -> None:
+    # NOTE: OGG output is not byte-reproducible - libvorbis varies the container
+    # between runs even for identical input, so regenerating audio always shows a
+    # diff. The decoded samples are bit-identical; compare those, not the files.
     cmd = [
         "ffmpeg",
         "-y",
@@ -119,6 +122,46 @@ def cargo_ambience(duration: float = 60.0) -> np.ndarray:
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
     return normalize_peak(stereo, 0.42)
+
+
+def growth_ambience(duration: float = 60.0) -> np.ndarray:
+    """Growth Ring B. Ballast hum off the grow lights, water moving somewhere
+    under it, irrigation ticking on its cycle, and the cold return line dripping
+    where it should not be. Deliberately steadier and higher than the cargo bay -
+    this room is being kept alive on purpose."""
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+
+    # Two light banks slightly out of tune with each other, so the hum beats.
+    hum_l = 0.055 * np.sin(2.0 * math.pi * 100.0 * t) + 0.026 * np.sin(2.0 * math.pi * 200.0 * t + 0.3)
+    hum_r = 0.055 * np.sin(2.0 * math.pi * 100.6 * t + 0.5) + 0.026 * np.sin(2.0 * math.pi * 201.2 * t)
+
+    # Solution moving through the manifolds.
+    flow = soft_noise(n, 0.90) * 0.115
+    flow *= 0.80 + 0.20 * np.sin(2.0 * math.pi * 0.07 * t)
+
+    # Emitters pulsing on their cycle.
+    ticks = np.zeros(n)
+    tick_len = int(SR * 0.014)
+    tick_env = np.exp(-np.linspace(0.0, 9.0, tick_len))
+    for start in range(int(SR * 0.6), n - tick_len, int(SR * 4.0)):
+        ticks[start:start + tick_len] += tick_env * 0.42
+
+    # The cold return line. Irregular on purpose: a regular drip reads as music.
+    drips = np.zeros(n)
+    drip_len = int(SR * 0.055)
+    drip_env = np.exp(-np.linspace(0.0, 13.0, drip_len))
+    drip_tone = np.sin(2.0 * math.pi * 780.0 * np.arange(drip_len) / SR)
+    pos = int(SR * 2.1)
+    while pos < n - drip_len:
+        drips[pos:pos + drip_len] += drip_env * drip_tone * 0.30
+        pos += int(SR * (2.2 + 2.4 * float(RNG.random())))
+
+    left = hum_l + flow * 1.02 + ticks * 0.85 + drips * 1.05
+    right = hum_r + flow * 0.95 + ticks * 1.05 + drips * 0.80
+    stereo = np.stack([left, right], axis=1)
+    stereo = make_seamless(stereo, 120.0)
+    return normalize_peak(stereo, 0.40)
 
 
 def tension_bed(duration: float, dense: bool) -> np.ndarray:
@@ -257,6 +300,8 @@ def main() -> int:
         ("clue_acquired.wav", clue_acquired(), False),
         ("board_ready.wav", board_ready(), False),
         ("warning.wav", warning(), False),
+        # Appended last so the shared RNG stream for every sound above is unchanged.
+        ("growth_ambience.ogg", growth_ambience(60.0), True),
     ]
 
     print("Generating prototype audio (original offline synthesis)...")
