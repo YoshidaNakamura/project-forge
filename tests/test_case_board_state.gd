@@ -9,6 +9,7 @@ func run(a) -> void:
 	_test_class_exists(a)
 	_test_configure_from_chapter(a)
 	_test_place_node_rules(a)
+	_test_remove_node_rules(a)
 	_test_add_relation_rules(a)
 	_test_required_slots_filled(a)
 	_test_required_slots_unique_evidence(a)
@@ -49,6 +50,28 @@ func _test_place_node_rules(a) -> void:
 		snap["placements"]["actor"],
 		["mara", "command_access"],
 		"Idempotent place should not duplicate nodes"
+	)
+
+
+func _test_remove_node_rules(a) -> void:
+	var board = _configured_board()
+	a.is_true(board.place_node("actor", "mara"), "Person should be placeable in actor")
+	a.is_true(board.is_placed("actor", "mara"), "is_placed should see a placed node")
+	a.is_true(board.remove_node("actor", "mara"), "A placed node should be removable")
+	a.is_true(not board.is_placed("actor", "mara"), "Removed node should no longer be placed")
+	a.is_true(
+		not board.snapshot().get("placements", {}).has("actor"),
+		"Emptying a slot should drop it from placements, not leave an empty array"
+	)
+	a.is_true(not board.remove_node("actor", "mara"), "Removing an absent node should fail")
+	a.is_true(not board.remove_node("nope", "mara"), "Removing from an unknown slot should fail")
+	a.is_true(board.place_node("actor", "mara"), "A removed node should be placeable again")
+	a.is_true(board.place_node("sequence", "time_2314"), "Second slot should accept Time")
+	a.is_true(board.place_node("sequence", "seal_marks"), "Second slot should accept Evidence")
+	a.is_true(board.remove_node("sequence", "time_2314"), "Removing one entry should succeed")
+	a.is_true(
+		board.is_placed("sequence", "seal_marks"),
+		"Removing one entry must not disturb the rest of the slot"
 	)
 
 

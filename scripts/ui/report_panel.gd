@@ -2,21 +2,59 @@ extends Control
 
 signal submit_requested(hypothesis_id: String)
 
-var hypothesis_ids := ["command_coverup", "mara_sabotage"]
+# Authored hypotheses as {id, label}. Populated from chapter content via
+# configure(); the defaults only keep the panel usable if it is shown unconfigured.
+var hypotheses: Array[Dictionary] = [
+	{"id": "command_coverup", "label": "command_coverup"},
+	{"id": "mara_sabotage", "label": "mara_sabotage"},
+]
 var selected_index := 0
+var clue_titles: Dictionary = {}
+
+
+func configure(reports: Array, clues: Array = []) -> void:
+	for clue in clues:
+		if typeof(clue) != TYPE_DICTIONARY:
+			continue
+		var clue_id := String(clue.get("id", ""))
+		if clue_id.is_empty():
+			continue
+		clue_titles[clue_id] = String(clue.get("title", clue_id))
+	var next: Array[Dictionary] = []
+	for report in reports:
+		if typeof(report) != TYPE_DICTIONARY:
+			continue
+		var id := String(report.get("id", ""))
+		if id.is_empty():
+			continue
+		var label := String(report.get("label", ""))
+		next.append({"id": id, "label": label if not label.is_empty() else id})
+	if next.is_empty():
+		return
+	hypotheses = next
+	selected_index = 0
+	_refresh()
+
+
+func hypothesis_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for entry in hypotheses:
+		ids.append(String(entry.get("id", "")))
+	return ids
 
 
 func show_review_warning(unreviewed: Array) -> void:
 	var warning := get_node_or_null("ReviewWarning") as Label
-	var ids: Array[String] = []
+	var names: Array[String] = []
 	for item in unreviewed:
-		ids.append(String(item))
+		var clue_id := String(item)
+		names.append(String(clue_titles.get(clue_id, clue_id)))
 	if warning != null:
-		if ids.is_empty():
+		if names.is_empty():
 			warning.text = ""
 		else:
 			warning.text = (
-				"UNREVIEWED EVIDENCE: %s. Submission remains available." % ", ".join(ids)
+				"NOT YET READ: %s. You can still submit." % ", ".join(names)
 			)
 	_refresh()
 
@@ -25,22 +63,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_left"):
-		selected_index = wrapi(selected_index - 1, 0, hypothesis_ids.size())
+		selected_index = wrapi(selected_index - 1, 0, hypotheses.size())
 		_refresh()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_right"):
-		selected_index = wrapi(selected_index + 1, 0, hypothesis_ids.size())
+		selected_index = wrapi(selected_index + 1, 0, hypotheses.size())
 		_refresh()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_accept"):
-		submit_requested.emit(hypothesis_ids[selected_index])
+		submit_requested.emit(_selected_id())
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		hide()
 		get_viewport().set_input_as_handled()
 
 
+func _selected_id() -> String:
+	if hypotheses.is_empty():
+		return ""
+	var index := wrapi(selected_index, 0, hypotheses.size())
+	return String(hypotheses[index].get("id", ""))
+
+
 func _refresh() -> void:
 	var hypothesis_label := get_node_or_null("HypothesisLabel") as Label
-	if hypothesis_label != null:
-		hypothesis_label.text = hypothesis_ids[selected_index]
+	if hypothesis_label == null or hypotheses.is_empty():
+		return
+	var index := wrapi(selected_index, 0, hypotheses.size())
+	hypothesis_label.text = "CONCLUSION %d OF %d  (LEFT / RIGHT to change)
+
+%s" % [
+		index + 1,
+		hypotheses.size(),
+		String(hypotheses[index].get("label", "")),
+	]

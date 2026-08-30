@@ -51,6 +51,27 @@ func place_node(slot_id: String, node_id: String) -> bool:
 	return true
 
 
+func is_placed(slot_id: String, node_id: String) -> bool:
+	if not _placements.has(slot_id):
+		return false
+	return node_id in (_placements[slot_id] as Array)
+
+
+func remove_node(slot_id: String, node_id: String) -> bool:
+	# Deduction requires taking a card back; a board that only accepts additions
+	# punishes the exploratory thinking the free-arrangement rule exists to allow.
+	if not _slots.has(slot_id) or not _placements.has(slot_id):
+		return false
+	var placed: Array = _placements[slot_id]
+	var index := placed.find(node_id)
+	if index < 0:
+		return false
+	placed.remove_at(index)
+	if placed.is_empty():
+		_placements.erase(slot_id)
+	return true
+
+
 func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 	var candidate := {"from": from_id, "relation": relation, "to": to_id}
 	if not _is_allowed_relation(candidate):

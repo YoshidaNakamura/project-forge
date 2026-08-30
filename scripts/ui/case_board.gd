@@ -77,10 +77,15 @@ func _accept_current() -> void:
 		if node_ids.is_empty():
 			return
 		var node_id := node_ids[wrapi(option_index, 0, node_ids.size())]
-		board.place_node(focus, node_id)
-		var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
-		if not evidence_id.is_empty() and evidence != null:
-			evidence.mark_reviewed(evidence_id)
+		# Accept toggles: a card already on this slot comes back off, so a wrong
+		# placement is never permanent.
+		if board.has_method("is_placed") and board.is_placed(focus, node_id):
+			board.remove_node(focus, node_id)
+		else:
+			board.place_node(focus, node_id)
+			var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
+			if not evidence_id.is_empty() and evidence != null:
+				evidence.mark_reviewed(evidence_id)
 	elif focus == "relations":
 		if relation_options.is_empty():
 			return
@@ -111,7 +116,11 @@ func _refresh() -> void:
 			evidence_text.text = ""
 		else:
 			var node_id := node_ids[wrapi(option_index, 0, node_ids.size())]
-			option_label.text = "NODE: %s" % String(node_definitions[node_id].get("label", node_id))
+			var on_slot: bool = board != null and board.has_method("is_placed") and board.is_placed(focus, node_id)
+			option_label.text = "NODE: %s   [%s]" % [
+				String(node_definitions[node_id].get("label", node_id)),
+				"ON BOARD - ENTER REMOVES" if on_slot else "ENTER PLACES",
+			]
 			var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
 			if evidence_id.is_empty() or not clue_definitions.has(evidence_id):
 				evidence_text.text = ""
@@ -139,4 +148,18 @@ func _refresh() -> void:
 		var snap: Dictionary = board.snapshot()
 		placements = snap.get("placements", {})
 		relation_count = snap.get("relations", []).size()
-	placed_label.text = "PLACED: %s | RELATIONS: %d" % [JSON.stringify(placements), relation_count]
+	placed_label.text = "%s | RELATIONS: %d" % [_placement_summary(placements), relation_count]
+
+
+func _placement_summary(placements: Dictionary) -> String:
+	var parts: Array[String] = []
+	for slot_id in ["actor", "sequence", "motive"]:
+		var names: Array[String] = []
+		for node_id in placements.get(slot_id, []):
+			var key := String(node_id)
+			if node_definitions.has(key):
+				names.append(String(node_definitions[key].get("label", key)))
+			else:
+				names.append(key)
+		parts.append("%s: %s" % [slot_id.to_upper(), ", ".join(names) if not names.is_empty() else "-"])
+	return "  ".join(parts)

@@ -1,0 +1,316 @@
+# Project Forge — Working Context
+
+Single-file handoff. Read this first; it should be enough to resume work without
+re-reading the repo. Last updated **2026-08-26** (takeover assessment session).
+
+---
+
+## 1. What this project is
+
+A single-player, no-combat 2D top-down mystery in Godot 4 — a self-coined
+**"Duty Route Mystery"**. You play a night-shift worker on an overcrowded
+post-apocalyptic pioneer ark; routine maintenance duties slowly reveal that the
+colonisation mission is cover for an ecological weapons programme.
+
+Signature mechanic: **action-based soft time**. A per-chapter counter of
+*meaningful actions* (6 in Chapter 1). Movement, reading and arranging evidence
+are free, so the game never punishes thinking. Escalation runs
+GREEN → AMBER (action 3) → RED (action 5).
+
+- Full intended scope: Windows/Steam, 3–5 hours, 5 chapters, 6 NPCs, 4 endings.
+- **What exists in this repo: the Chapter 1 prototype only** — one room
+  ("Cargo Bay C / Seal Breach"), one NPC, ~10–15 minutes.
+- Design spec: `docs/superpowers/specs/2026-07-16-project-forge-design.md`
+- Master plan (2,840 lines): `docs/superpowers/plans/2026-07-16-project-forge-prototype.md`
+
+### The case in Chapter 1
+Container BIO-6 goes on HOLD at 23:10. At 23:12 a Command key (`C0-ASH`)
+authorises Lane 2 under class `K-Black`, which cargo staff cannot issue. At 23:14
+surveillance shows BIO-6 already moved, with worker **Mara Vale** *outside* the
+boundary. At 23:18 her badge opens the outer cage; at 23:19 a breach incident is
+opened against her. The seal's outer stripe sits *on top of* the hazard mark, so
+C-17 was rebuilt after the container moved. **Truth: Command moved BIO-6 before
+the record existed and used Mara's later entry to conceal it. She is framed.**
+
+---
+
+## 2. Environment — verified working on this machine, 2026-08-26
+
+Godot had been uninstalled from this PC; it was reinstalled this session.
+
+| Component | State |
+|---|---|
+| Godot 4.7.1-stable | **Installed** via winget (portable, user scope) |
+| Python 3.11 / 3.12 | Present |
+| Pillow, numpy | **Missing** — needed only to regenerate art/audio |
+| ffmpeg 8.1.1 | Present (needed for OGG encoding) |
+| uv 0.11.19 | Present |
+| Godot export templates | **Missing** — cannot build a `.exe` until installed |
+
+Godot binary (use the `_console` variant so stdout is visible):
+
+```
+C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.1-stable_win64_console.exe
+```
+
+### Commands that matter
+
+```powershell
+$Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.1-stable_win64_console.exe"
+
+# 1. Import pass — MANDATORY once on a fresh clone, or nothing loads
+& $Godot --headless --path . --editor --quit
+
+# 2. Test suite (prints TESTS PASSED / TESTS FAILED: n; exit 0 / 1)
+& $Godot --headless --path . --script res://tests/run_tests.gd
+
+# 3. Play it
+& $Godot --path .
+
+# Regenerate assets (needs Pillow + numpy + ffmpeg), in this order:
+python tools/generate_prototype_art.py
+python tools/generate_prototype_audio.py
+& $Godot --headless --path . --script res://tools/build_cargo_room.gd
+```
+
+The test runner takes **no arguments** — to run a single suite you edit the
+`SKIP` constant at `tests/run_tests.gd:3`. There is no CI anywhere.
+
+---
+
+## 3. Verified state (evidence, not assertion)
+
+Run this session on Godot 4.7.1:
+
+- Import pass: **exit 0**, clean.
+- Test suite: **`TESTS PASSED`, exit 0.** (JSON parse errors printed during the
+  run are intentional — a fixture feeds corrupt saves to exercise recovery.)
+- Boot smoke: **exit 0**; renders correctly at a true 1280×720.
+- **Full Chapter 1 playthrough driven through Main's real interaction path
+  (`request_target → confirm → commit_interaction`) completes**: 6/6 actions,
+  all 4 clues granted, escalation flags fire (`amber_alarm`, `red_lockdown`),
+  board fills, report submits, `chapter_complete = true`.
+
+So the rules engine, content pipeline, save format and core loop genuinely work.
+What was thin was everything the *player* sees - see 5a for what has since been
+fixed - and everything needed for chapter 2, which is still open.
+
+---
+
+## 4. The blocking decision — read before planning any new feature
+
+This prototype was **designed as a measurement experiment with a kill switch**,
+not as the first slice of the game. From the plan: *"Running is necessary but is
+not success."* Ten gates must pass across **eight fresh, un-briefed
+participants**; a clean run with one failed behavioural gate is a failed
+experiment, and the mandated outcome is kill/pivot rather than continue.
+
+**Status: `docs/prototype/revision-log.md:17` — Decision: blocked.**
+`playtest-observation.csv` holds 8 participant rows and **not one data point**.
+The playtest has never been run. Every human gate is `pending`.
+
+> Building Chapter 2 before this gate resolves is exactly the move the project's
+> own design forbids. The cheapest next step is the playtest, not more code.
+
+Caveat worth knowing: the one gate marked PASS (authoring cost, 0.02 hours) came
+from an **AI agent re-texting Chapter 1's existing targets in 52 seconds without
+ever booting the game**. It does not measure human authoring cost.
+
+---
+
+## 5. Findings, ranked
+
+### First, a correction — read this before trusting any "the ending is broken" claim
+
+Accusing Command (the truth) and accusing Mara (the framed innocent) produce
+**byte-identical endings**. I verified this by running both paths. It is tempting
+to call that a broken climax. **It is not — it is the specified design.**
+
+Both quotes are from `docs/superpowers/specs/2026-07-16-project-forge-design.md`,
+which is written in Vietnamese:
+
+- Line 141: *"Report lưu pillar conclusion của chương nhưng không tiết lộ
+  đúng/sai."* (The report stores the chapter's pillar conclusion but does not
+  reveal right or wrong.)
+- Line 306: *"Game không xác nhận correctness tại report của từng chapter; việc
+  Redirect xuất hiện chỉ là payoff ở final synthesis."* (The game does not confirm
+  correctness at each chapter's report; Redirect appearing is only the payoff at
+  the final synthesis.)
+
+The architecture defers all payoff: each chapter stores a *pillar conclusion*, and
+after Chapter 5 an **ending resolver** reads all five pillars plus a final choice
+to select one of four endings. The player's choice **is** recorded — verified,
+`report_service.gd:42,51` persists it into the checkpoint. `is_canonical` is
+deliberately never exposed, and two tests exist specifically to enforce that
+(`test_report_service.gd:41,76`).
+
+**The practical consequence for the playtest:** the "reached an evidence-backed
+conclusion" gate cannot be scored from what the player sees, because the game is
+built to tell them nothing. The facilitator must read the submitted hypothesis out
+of the save file. Plan the session that way.
+
+### 5a. Fixed on branch `fix/pre-playtest-blockers` (2026-08-26, staged, not committed)
+
+Every item below was reproduced first, fixed, then re-verified by running the game.
+The suite is green and a full scripted playthrough still completes (6/6 actions,
+4 clues, report submitted, chapter complete).
+
+1. **Accusation screen showed raw internal ids.** `report_panel.gd` now takes the
+   authored `reports` (and `clues`) from chapter content via `configure()` and
+   renders the real sentence - *"Command moved BIO-6 before the breach record,
+   then used Mara's later entry to conceal the transfer."* - plus a
+   `CONCLUSION n OF m` indicator. The unreviewed-evidence warning likewise shows
+   clue **titles** instead of ids. The hardcoded id list is gone, which also
+   removes one of the chapter-2 coupling sites.
+2. **False "checkpoint damaged" warning on the second launch.**
+   `load_with_recovery()` now returns a `damaged` array listing only candidates
+   that existed on disk *and* failed; `main.gd` shows the notice only when that
+   array is non-empty. A missing `checkpoint.json` on a fresh start is absent,
+   not corrupt. The notice also clears when the briefing is dismissed, and was
+   moved to y=56 so it cannot collide with the dialogue.
+3. **No collision anywhere.** `build_cargo_room.gd` now adds a physics layer to
+   the TileSet and a full-tile collision polygon to a deliberate `SOLID_TILES`
+   set (walls, glass, bulkheads, terminals, crates, BIO-6, planters). **RAIL_H
+   and RAIL_V are deliberately excluded** - the rail lane spans the full width at
+   y=10-11 with anchors on both sides, so a solid rail would sever the room.
+   Verified: the player driven at (-600,-600) for 65 ticks now stops at (37, 214)
+   instead of leaving the map at (-526,-302).
+4. **A placed board card could not be removed.** `CaseBoardState` gained
+   `is_placed()` and `remove_node()`; `case_board.gd` makes Enter a toggle, and
+   the option line says `[ON BOARD - ENTER REMOVES]` / `[ENTER PLACES]`.
+   Covered by a new `_test_remove_node_rules` case.
+5. **Nothing ended the chapter.** `_present_chapter_end()` shows a terminal
+   *END OF CHAPTER 1* card once `is_prototype_complete()`, and re-presents it if
+   dismissed, so controls stay locked and the participant knows the session is over.
+6. **The board's placement summary was raw JSON.** `_placement_summary()` renders
+   `ACTOR: C0-ASH access  SEQUENCE: 23:14 transfer, Reordered seal marks  MOTIVE:
+   K-Black override` instead of `JSON.stringify(placements)`.
+7. **`playtest-observation.csv` was malformed** (25 header fields, 26 per row).
+   All rows are now 25.
+
+Also fixed while in there, all found by looking at real captures:
+
+- **UI drew *underneath* room sprites.** The panels are Controls under a plain
+  `Node`, sharing the world canvas, so machinery painted over dialogue text.
+  They now carry `z_index = 100` (notice 101). The HUD is a CanvasLayer and still
+  draws on top, so the board and report panels were reflowed into y=52..324 to
+  stay clear of it and of the caption row.
+- **The briefing overflowed off-screen** and collided with the accessibility
+  caption. The dialogue panel gained a `Backdrop` ColorRect and enough height for
+  all 8 lines, with `scroll_active = false`.
+- **The dead `Submit` button** now has `focus_mode = 0` so it can never take focus,
+  and reads `ENTER to SUBMIT` since it is not clickable.
+- **Repo hygiene:** `.godot/` added to `.gitignore`; a new `.gitattributes`
+  (`* text=auto eol=lf`) ends the permanent `.import` line-ending churn - those
+  14 files are no longer perpetually dirty; the 31 generated `.uid` files are now
+  tracked as Godot 4.4+ expects.
+
+**New regression guard:** `tests/test_room_reachability.gd` flood-fills the
+walkable tiles from the player spawn and asserts all four interaction anchors are
+reachable. It was falsified before being trusted - sealing the rail lane
+wall-to-wall makes it fail with `TESTS FAILED: 2`, naming `seal_c17` and
+`cargo_terminal`.
+
+### Still open before the playtest
+
+- Interior collision is **boundary-plus-major-props only**. Pipes, vents, vines,
+  rails and floor markings remain walkable by design. A believability pass over
+  interior props is possible but must re-run the reachability test.
+- The room never reacts to escalation - GREEN/AMBER/RED look identical; no script
+  touches the status lamp, the lights, or the CanvasModulate.
+- No y-sorting: the player draws at a fixed z-index, so depth behind props is wrong.
+- No interaction highlight or "press E" prompt; `nearby_targets` is tracked and discarded.
+- No title screen, pause, options, or key rebinding (the design doc asks for rebinding).
+
+### Blocks chapter 2 (scaling)
+8. **The content loader hard-rejects any chapter that isn't exactly Chapter 1's
+   shape**: 3 duties / 4 clues / 6 interactions / 6 board nodes / 2 reports,
+   thresholds at actions 3 and 5. A chapter with 5 clues cannot load.
+9. **The save layer is welded to Chapter 1** — `checkpoint_service.gd` hardcodes
+   `CHAPTER_ID = "cargo_seal_breach"` and rejects action counts above 6.
+10. **~24 hardcoded coupling sites**, 8 of them hard blockers (chapter path at
+   `main.gd:66`, slot ids at `case_board.gd:11`, hypothesis ids at
+   `report_panel.gd:5`, the `"MARA"` speaker literal at `main.gd:235`, …).
+11. **The loader validates structure but never playability.** A typo in an
+   interaction's `target` loads clean, boots, and makes the chain unwinnable with
+   no error. Six distinct classes of unwinnable chapter pass validation today.
+   *A reachability validator is the highest-leverage thing to build before
+   authoring any new content.*
+12. **The tile atlas contract is hand-duplicated in three places** — a Python
+    list (`generate_prototype_art.py:561-592`), a GDScript enum
+    (`build_cargo_room.gd:18-49`), and a hardcoded `Rect2(208,16,16,16)` at
+    `build_cargo_room.gd:450-451` whose comment reads `# tile 29 = (13,1)`. No
+    shared manifest, and no test asserts they agree. Reorder one tile and the room
+    silently repaints wrong. Emit a `tile_manifest.json` from Python and read it
+    in the builder (~40 lines) **before** writing a second room builder.
+13. **`assets/art/cargo_tileset.tres` is written but never loaded.**
+    `build_cargo_room.gd:13,72` uses it as a `ResourceSaver.save` target; nothing
+    anywhere loads it, because the scene embeds its own by-value TileSet copy
+    (`cargo_room.tscn:46-47`). So tile physics or custom data authored into the
+    `.tres` would never reach the game — while the provenance ledger makes the
+    file look authoritative. Two divergent copies, one of them live.
+
+### Repo hygiene
+14. `.gitignore` is only `.worktrees/` + `build/`. Missing `.godot/`; and 31
+    generated `.uid` files are untracked (Godot 4.4+ expects these committed).
+15. No `.gitattributes`, so Godot rewrites all 14 `.import` files with different
+    line endings on every fresh import — a permanently dirty `git status` whose
+    diff is empty under `git diff -w`.
+16. No `requirements.txt` / lockfile for the Python tooling; versions exist only
+    as prose in a dated plan document.
+17. `scenes/cargo_room.tscn` is **generated** by `tools/build_cargo_room.gd`
+    (proof: `format=4`, no `load_steps`, no `uid`) but nothing in the file says
+    so. Editing it by hand, or opening and saving it in the editor, produces a
+    large diff that the next build silently reverts.
+
+### Genuine strengths — do not refactor these away
+- The five core state classes (`ChapterState`, `EvidenceRegistry`,
+  `CaseBoardState`, `ReportService`, `InteractionController`) are engine-free,
+  take `configure()` from JSON, and are genuinely generic. The rot is confined to
+  four presentation/persistence files.
+- The state-layer tests are production grade: 21 malformed-restore payloads for
+  the registry alone, each asserting a rejected restore leaves zero partial
+  mutation.
+- `_write_text_atomic` + backup-before-write in `checkpoint_service.gd:199-222`.
+- Referential-integrity checking in `content_loader.gd:256-344`.
+- **Asset provenance is clean and documented** (`assets/provenance.csv`): every
+  art and audio file is original, procedurally generated (Pillow / offline
+  synthesis), no AI generation, no traced references. This is real commercial
+  protection — keep the ledger current.
+- Accessibility is the strongest part of the presentation layer: data-driven
+  captions with a de-dup policy, keyboard-only throughout, no colour-only
+  information, confirm-before-time-advances.
+
+### Known documentation drift
+The plan files' checkboxes are **dead metadata** — 0 of 121 ticked in the master
+plan and 0 of 23 in the cargo plan, despite all that work having shipped. **Git
+history is the only authoritative completion record.** `requirement-checklist.md`
+is frozen at 2026-07-19 and its provenance FAIL was overtaken by the founder
+approval of 2026-08-17.
+
+---
+
+## 6. Suggested order of work
+
+1. ~~Accusation labels, false save warning, collision, board un-place, end state,
+   CSV~~ - **done**, see 5a.
+2. Review the fixes by running the game, then commit branch
+   `fix/pre-playtest-blockers` (49 files staged, nothing committed yet).
+3. **Run the eight-participant playtest** and let the gates decide. Decide first
+   how the facilitator reads each participant's submitted hypothesis out of the
+   save, since the game deliberately never shows whether they were right.
+4. Only after the gate: the generalisation work (findings 8-13) before Chapter 2.
+   Within that, the content reachability validator (finding 11) and the tile
+   manifest (finding 12) come first - both are cheap now and expensive later.
+
+## 7. Session log
+
+- **2026-08-26 (session 1)** - Takeover assessment. Cloned the repo, reinstalled
+  Godot 4.7.1, ran import + tests + boot + a scripted full playthrough, captured
+  live 1280x720 screenshots, audited all subsystems. No production code changed;
+  this file added.
+- **2026-08-26 (session 2)** - Fixed all seven playtest blockers on branch
+  `fix/pre-playtest-blockers`, plus the UI layering, briefing overflow and repo
+  hygiene problems found while verifying. Added `tests/test_room_reachability.gd`
+  and falsified it before trusting it. Suite green, playthrough green.
+  **49 files staged; nothing committed or pushed.**

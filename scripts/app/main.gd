@@ -78,6 +78,9 @@ func boot() -> void:
 	if board_ui != null and board_ui.has_method("configure"):
 		board_ui.configure(board, content["board"], evidence, content["clues"])
 
+	if report_ui != null and report_ui.has_method("configure"):
+		report_ui.configure(content["reports"], content["clues"])
+
 	_wire_signals()
 
 	if board_ui != null:
@@ -91,7 +94,10 @@ func boot() -> void:
 	if recovered.get("ok", false):
 		_restore_snapshot(recovered.get("snapshot", {}))
 		_refresh_hud_from_state()
-		if String(recovered.get("source", "")) != "current" and recovery_notice != null:
+		# Only a candidate that existed and failed is damage. A missing checkpoint on
+		# a first launch is a normal fresh start and must not alarm the player.
+		var damaged: Array = recovered.get("damaged", [])
+		if not damaged.is_empty() and recovery_notice != null:
 			recovery_notice.show()
 	else:
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
@@ -201,6 +207,25 @@ func _on_dialogue_cancelled() -> void:
 
 
 func _on_dialogue_dismissed() -> void:
+	# The recovery banner has no control of its own; clearing the briefing clears it.
+	if recovery_notice != null and recovery_notice.visible:
+		recovery_notice.hide()
+	if chapter.is_prototype_complete():
+		# Terminal state. Without this the player is left walking around a finished
+		# chapter with no signal that the session is over.
+		_present_chapter_end()
+		return
+	_sync_player_controls()
+
+
+func _present_chapter_end() -> void:
+	if dialogue != null and dialogue.has_method("present"):
+		dialogue.present(
+			"END OF CHAPTER 1",
+			"Bay C is sealed and your report is on the Command chain.
+
+This is the end of the Project Forge prototype. Please let the facilitator know you have finished."
+		)
 	_sync_player_controls()
 
 

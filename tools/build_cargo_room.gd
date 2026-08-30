@@ -86,6 +86,18 @@ func _build() -> Error:
 	return _reinject_player_instance()
 
 
+# Tiles the player cannot walk through. Deliberately excludes RAIL_H/RAIL_V:
+# the rail lane spans the full width at y=10-11 and the interaction anchors sit
+# on both sides of it, so a solid rail would cut the room in two and make the
+# chapter unwinnable. Pipes, vents, vines, hazard stripes and seams are floor
+# markings or wall dressing and stay walkable.
+const SOLID_TILES := [
+	T.WALL_N, T.WALL_S, T.WALL_W, T.WALL_E, T.INNER, T.OUTER,
+	T.WINDOW, T.STAR,
+	T.BULK_C, T.TERM_BASE, T.TERM_SCR, T.CRATE, T.BIO6, T.PLANTER,
+]
+
+
 func _make_tileset() -> TileSet:
 	var tex: Texture2D = load(ART_TILES)
 	var source := TileSetAtlasSource.new()
@@ -97,6 +109,25 @@ func _make_tileset() -> TileSet:
 			source.create_tile(coords)
 	var tileset := TileSet.new()
 	tileset.add_source(source, 0)
+
+	# Physics layer 0 -> collision layer 1, which is what the player body masks.
+	tileset.add_physics_layer()
+	tileset.set_physics_layer_collision_layer(0, 1)
+	tileset.set_physics_layer_collision_mask(0, 1)
+	var half := float(TILE) / 2.0
+	var square := PackedVector2Array([
+		Vector2(-half, -half),
+		Vector2(half, -half),
+		Vector2(half, half),
+		Vector2(-half, half),
+	])
+	for id in SOLID_TILES:
+		var solid_coords := _atlas(id)
+		var data := source.get_tile_data(solid_coords, 0)
+		if data == null:
+			continue
+		data.add_collision_polygon(0)
+		data.set_collision_polygon_points(0, 0, square)
 	return tileset
 
 

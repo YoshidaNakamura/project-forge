@@ -45,6 +45,10 @@ func load_with_recovery() -> Dictionary:
 		["backup", _path_backup()],
 		["chapter_start", _path_chapter_start()],
 	]
+	# Candidates that existed on disk but could not be used. A candidate that was
+	# never written is absent, not damaged - the caller must be able to tell the
+	# difference so a first-ever launch does not report a corrupt save.
+	var damaged: Array[String] = []
 	for candidate in candidates:
 		var source: String = candidate[0]
 		var path: String = candidate[1]
@@ -52,15 +56,18 @@ func load_with_recovery() -> Dictionary:
 			continue
 		var read_result: Dictionary = _read_text(path)
 		if not read_result.get("ok", false):
+			damaged.append(source)
 			continue
 		var parsed: Variant = JSON.parse_string(read_result["text"])
 		if typeof(parsed) != TYPE_DICTIONARY:
+			damaged.append(source)
 			continue
 		var snapshot: Dictionary = parsed
 		var validation: Dictionary = validate(snapshot)
 		if validation.get("ok", false):
-			return {"ok": true, "source": source, "snapshot": snapshot}
-	return {"ok": false, "source": "none", "error": "no recoverable checkpoint"}
+			return {"ok": true, "source": source, "snapshot": snapshot, "damaged": damaged}
+		damaged.append(source)
+	return {"ok": false, "source": "none", "damaged": damaged, "error": "no recoverable checkpoint"}
 
 
 func validate(snapshot: Dictionary) -> Dictionary:

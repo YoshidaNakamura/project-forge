@@ -2,12 +2,14 @@
 
 [node name="RecoveryNotice" type="PanelContainer"]
 visible = false
-offset_left = 64.0
-offset_top = 120.0
-offset_right = 576.0
-offset_bottom = 200.0
+z_index = 101
+offset_left = 48.0
+offset_top = 56.0
+offset_right = 592.0
+offset_bottom = 124.0
 
 [node name="Label" type="Label" parent="."]
 layout_mode = 2
 text = "The latest checkpoint was damaged. A previous stable checkpoint was restored."
 autowrap_mode = 2
+horizontal_alignment = 1
