@@ -45,7 +45,7 @@ Godot had been uninstalled from this PC; it was reinstalled this session.
 | Pillow, numpy | **Missing** — needed only to regenerate art/audio |
 | ffmpeg 8.1.1 | Present (needed for OGG encoding) |
 | uv 0.11.19 | Present |
-| Godot export templates | **Missing** — cannot build a `.exe` until installed |
+| Godot export templates | **Installed** (4.7.1) — `.exe` builds |
 
 Godot binary (use the `_console` variant so stdout is visible):
 
@@ -222,7 +222,31 @@ wall-to-wall makes it fail with `TESTS FAILED: 2`, naming `seal_c17` and
 - No interaction highlight or "press E" prompt; `nearby_targets` is tracked and discarded.
 - No title screen, pause, options, or key rebinding (the design doc asks for rebinding).
 
-### Blocks chapter 2 (scaling)
+### 5b. Chapter 2 is now possible (2026-08-26, session 3, pushed)
+
+The engine used to accept only Chapter 1's exact shape, so items 8-13 below were
+hard blockers on ever writing a second chapter. That is fixed and on `main`:
+
+- `content_loader.gd` fixed counts became structural minimums; thresholds only
+  need to be positive and strictly increasing; **`action_budget` is derived** from
+  the interactions that advance time and published on the loaded chapter.
+- `checkpoint_service.gd` takes `configure_chapter(id, budget, thresholds)`
+  instead of hardcoding `cargo_seal_breach`, a ceiling of 6 and literal ids.
+- `hud.gd` reads the budget and the authored `hud_text` (the old hardcoded prose
+  had already drifted from the content).
+- `case_board.gd` derives its slots from the chapter's board schema.
+- `main.gd` exposes `chapter_path`; threshold barks read `npc_speaker`.
+
+Proven: a chapter with 4 duties / 5 clues / 7 nodes / 3 reports / thresholds
+`[2, 4]` loads and its saves validate. Guarded by
+`_test_other_chapter_shapes_load` in `tests/test_content_loader.gd`, which was
+falsified before being trusted.
+
+**Export templates are now installed** and `build/windows/ProjectForgePrototype.exe`
+(107 MB) builds and launches clean:
+`godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForgePrototype.exe`
+
+### Still hardcoded (was: blocks chapter 2 - now mostly cleared)
 8. **The content loader hard-rejects any chapter that isn't exactly Chapter 1's
    shape**: 3 duties / 4 clues / 6 interactions / 6 board nodes / 2 reports,
    thresholds at actions 3 and 5. A chapter with 5 clues cannot load.
@@ -314,3 +338,7 @@ approval of 2026-08-17.
   hygiene problems found while verifying. Added `tests/test_room_reachability.gd`
   and falsified it before trusting it. Suite green, playthrough green.
   **49 files staged; nothing committed or pushed.**
+- **2026-08-26 (session 3)** - Committed and pushed sessions 1-2 (`bfd5155`), then
+  generalised the engine so chapters beyond the first can exist (`60117c1`).
+  Installed Godot export templates and produced a working Windows build.
+  Direction set with Minh: ship a tight paid game rather than the 5-chapter plan.
