@@ -169,7 +169,7 @@ The suite is green and a full scripted playthrough still completes (6/6 actions,
    not corrupt. The notice also clears when the briefing is dismissed, and was
    moved to y=56 so it cannot collide with the dialogue.
 3. **No collision anywhere.** `build_cargo_room.gd` now adds a physics layer to
-   the TileSet and a full-tile collision polygon to a deliberate `SOLID_TILES`
+   the TileSet and a full-tile collision polygon to a deliberate `SOLID_TILE_NAMES`
    set (walls, glass, bulkheads, terminals, crates, BIO-6, planters). **RAIL_H
    and RAIL_V are deliberately excluded** - the rail lane spans the full width at
    y=10-11 with anchors on both sides, so a solid rail would sever the room.
@@ -260,13 +260,19 @@ falsified before being trusted.
    no error. Six distinct classes of unwinnable chapter pass validation today.
    *A reachability validator is the highest-leverage thing to build before
    authoring any new content.*
-12. **The tile atlas contract is hand-duplicated in three places** — a Python
-    list (`generate_prototype_art.py:561-592`), a GDScript enum
-    (`build_cargo_room.gd:18-49`), and a hardcoded `Rect2(208,16,16,16)` at
-    `build_cargo_room.gd:450-451` whose comment reads `# tile 29 = (13,1)`. No
-    shared manifest, and no test asserts they agree. Reorder one tile and the room
-    silently repaints wrong. Emit a `tile_manifest.json` from Python and read it
-    in the builder (~40 lines) **before** writing a second room builder.
+12. ~~**The tile atlas contract is hand-duplicated in three places.**~~
+    **Resolved 2026-08-31.** `generate_prototype_art.py` now owns the order in one
+    named list (`CARGO_TILE_ORDER`) and emits `assets/art/tile_manifest.json` as
+    part of its normal run. `build_cargo_room.gd` lost its `enum T` and its
+    hardcoded `Rect2(208,16,16,16)`: it paints by name (`_set_cell(layer, x, y,
+    "CRATE")`), derives the status-lamp region from the manifest, and refuses to
+    build — `push_error` plus a non-zero exit — if the manifest is missing,
+    malformed, or short a tile the room needs. `tests/test_tile_manifest.gd`
+    asserts the manifest is well-formed and covers every name the builder
+    publishes in its own `REQUIRED_TILES`, so the test cannot drift from the
+    builder. Regenerating the room across the change reproduced
+    `cargo_room.tscn` byte-for-byte apart from Godot's per-run `unique_id=`.
+    A second room builder can now be written against tile *names*.
 13. **`assets/art/cargo_tileset.tres` is written but never loaded.**
     `build_cargo_room.gd:13,72` uses it as a `ResourceSaver.save` target; nothing
     anywhere loads it, because the scene embeds its own by-value TileSet copy

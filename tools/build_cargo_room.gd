@@ -10,43 +10,164 @@ const ART_CROWD := "res://assets/art/crowd_strip.png"
 const ART_SURV := "res://assets/art/surveillance.png"
 const ART_SIGNS := "res://assets/art/signs.png"
 const ART_LIGHT := "res://assets/art/light_cookie.png"
+const TILE_MANIFEST_PATH := "res://assets/art/tile_manifest.json"
 const TILESET_PATH := "res://assets/art/cargo_tileset.tres"
 const ROOM_PATH := "res://scenes/cargo_room.tscn"
 const PLAYER_PATH := "res://scenes/player.tscn"
 
-# Atlas tile ids (row-major in cargo_tiles.png)
-enum T {
-	FLOOR = 0,
-	SEAM_H = 1,
-	SEAM_V = 2,
-	HAZ_H = 3,
-	HAZ_V = 4,
-	WALL_N = 5,
-	WALL_S = 6,
-	WALL_W = 7,
-	WALL_E = 8,
-	INNER = 9,
-	OUTER = 10,
-	RAIL_H = 11,
-	RAIL_V = 12,
-	BULK_C = 13,
-	BULK_O = 14,
-	TERM_BASE = 15,
-	TERM_SCR = 16,
-	CRATE = 17,
-	BIO6 = 18,
-	PIPE_H = 19,
-	PIPE_V = 20,
-	PIPE_EL = 21,
-	VENT_A = 22,
-	VENT_B = 23,
-	PLANTER = 24,
-	VINE_S = 25,
-	VINE_D = 26,
-	WINDOW = 27,
-	STAR = 28,
-	STATUS = 29,
-}
+# Atlas tile indices are NOT declared here. tools/generate_prototype_art.py owns
+# the order of the tiles it bakes into cargo_tiles.png and emits that contract to
+# TILE_MANIFEST_PATH; this builder paints by name and looks every index up there.
+# To add or reorder a tile, edit CARGO_TILE_ORDER in the Python generator and
+# re-run it — never hardcode an index or a pixel offset in this file.
+
+# Every tile name this builder paints. Checked against the manifest up front so a
+# renamed or dropped tile fails the build instead of silently painting tile 0.
+const REQUIRED_TILES := [
+	"BIO6",
+	"BULK_C",
+	"BULK_O",
+	"CRATE",
+	"FLOOR",
+	"HAZ_H",
+	"HAZ_V",
+	"INNER",
+	"OUTER",
+	"PIPE_EL",
+	"PIPE_H",
+	"PIPE_V",
+	"PLANTER",
+	"RAIL_H",
+	"RAIL_V",
+	"SEAM_H",
+	"SEAM_V",
+	"STAR",
+	"STATUS",
+	"TERM_BASE",
+	"TERM_SCR",
+	"VENT_A",
+	"VENT_B",
+	"VINE_D",
+	"VINE_S",
+	"WALL_E",
+	"WALL_N",
+	"WALL_S",
+	"WALL_W",
+	"WINDOW",
+]
+
+var _tiles: Dictionary = {}
+var _tile_size: int = TILE
+var _atlas_columns: int = 16
+var _tile_count: int = 0
+
+
+## Loads the generated tile manifest. Any problem here is fatal: painting with a
+## half-known contract is exactly the silent-corruption failure this replaces.
+func _load_manifest() -> Error:
+	if not FileAccess.file_exists(TILE_MANIFEST_PATH):
+		push_error(
+			"Tile manifest missing at %s. Run: .venv/Scripts/python.exe tools/generate_prototype_art.py"
+			% TILE_MANIFEST_PATH
+		)
+		return ERR_FILE_NOT_FOUND
+
+	var raw := FileAccess.get_file_as_string(TILE_MANIFEST_PATH)
+	if raw.is_empty():
+		push_error("Tile manifest at %s is empty" % TILE_MANIFEST_PATH)
+		return ERR_INVALID_DATA
+
+	var parsed: Variant = JSON.parse_string(raw)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Tile manifest at %s is not a JSON object" % TILE_MANIFEST_PATH)
+		return ERR_INVALID_DATA
+
+	var manifest: Dictionary = parsed
+	if not manifest.has("tiles") or typeof(manifest["tiles"]) != TYPE_DICTIONARY:
+		push_error("Tile manifest at %s has no 'tiles' object" % TILE_MANIFEST_PATH)
+		return ERR_INVALID_DATA
+
+	_tiles = manifest["tiles"]
+	_tile_size = int(manifest.get("tile_size", TILE))
+	_atlas_columns = int(manifest.get("atlas_columns", 16))
+	_tile_count = int(manifest.get("tile_count", _tiles.size()))
+
+	if _tiles.is_empty():
+		push_error("Tile manifest at %s declares no tiles" % TILE_MANIFEST_PATH)
+		return ERR_INVALID_DATA
+	if _tile_size != TILE:
+		push_error(
+			"Tile manifest tile_size %d does not match builder TILE %d" % [_tile_size, TILE]
+		)
+		return ERR_INVALID_DATA
+
+	var missing: Array[String] = []
+	for tile_name in REQUIRED_TILES:
+		if not _tiles.has(tile_name):
+			missing.append(String(tile_name))
+	if not missing.is_empty():
+		push_error(
+			"Tile manifest at %s is missing tiles required by this room: %s"
+			% [TILE_MANIFEST_PATH, ", ".join(missing)]
+		)
+		return ERR_INVALID_DATA
+
+	# The manifest publishes both the index and its derived cell. If a hand-edit
+	# ever makes those disagree, stop rather than paint from a contradiction.
+	for tile_name in REQUIRED_TILES:
+		var index := _tile(String(tile_name))
+		if index < 0 or index >= _tile_count:
+			push_error(
+				"Tile '%s' has index %d, outside the manifest's %d tiles"
+				% [tile_name, index, _tile_count]
+			)
+			return ERR_INVALID_DATA
+		var entry := _tile_entry(String(tile_name))
+		var declared := Vector2i(int(entry["atlas_x"]), int(entry["atlas_y"]))
+		if declared != _atlas(index):
+			push_error(
+				"Tile '%s' index %d implies cell %s but the manifest says %s"
+				% [tile_name, index, _atlas(index), declared]
+			)
+			return ERR_INVALID_DATA
+
+	return OK
+
+
+func _tile_entry(tile_name: String) -> Dictionary:
+	if not _tiles.has(tile_name):
+		push_error(
+			"Unknown tile '%s' — not in %s. Add it to CARGO_TILE_ORDER in tools/generate_prototype_art.py and re-run it."
+			% [tile_name, TILE_MANIFEST_PATH]
+		)
+		return {}
+	var entry: Dictionary = _tiles[tile_name]
+	return entry
+
+
+## Atlas index for a tile name. Returns -1 (and pushes an error) if unknown, so a
+## bad name leaves a hole rather than painting whatever happens to sit at that id.
+func _tile(tile_name: String) -> int:
+	var entry := _tile_entry(tile_name)
+	if entry.is_empty():
+		return -1
+	return int(entry["index"])
+
+
+## Atlas cell for a tile name, straight from the manifest.
+func _tile_coords(tile_name: String) -> Vector2i:
+	var entry := _tile_entry(tile_name)
+	if entry.is_empty():
+		return Vector2i(-1, -1)
+	return Vector2i(int(entry["atlas_x"]), int(entry["atlas_y"]))
+
+
+## Pixel region of a tile inside cargo_tiles.png, for AtlasTexture use.
+func _tile_region(tile_name: String) -> Rect2:
+	var entry := _tile_entry(tile_name)
+	if entry.is_empty():
+		return Rect2()
+	return Rect2(float(entry["px_x"]), float(entry["px_y"]), float(_tile_size), float(_tile_size))
 
 
 func _init() -> void:
@@ -60,10 +181,14 @@ func _init() -> void:
 
 
 func _atlas(id: int) -> Vector2i:
-	return Vector2i(id % 16, id / 16)
+	return Vector2i(id % _atlas_columns, id / _atlas_columns)
 
 
 func _build() -> Error:
+	var manifest_err := _load_manifest()
+	if manifest_err != OK:
+		return manifest_err
+
 	var player_err := _ensure_player_sprite()
 	if player_err != OK:
 		return player_err
@@ -91,10 +216,21 @@ func _build() -> Error:
 # on both sides of it, so a solid rail would cut the room in two and make the
 # chapter unwinnable. Pipes, vents, vines, hazard stripes and seams are floor
 # markings or wall dressing and stay walkable.
-const SOLID_TILES := [
-	T.WALL_N, T.WALL_S, T.WALL_W, T.WALL_E, T.INNER, T.OUTER,
-	T.WINDOW, T.STAR,
-	T.BULK_C, T.TERM_BASE, T.TERM_SCR, T.CRATE, T.BIO6, T.PLANTER,
+const SOLID_TILE_NAMES := [
+	"WALL_N",
+	"WALL_S",
+	"WALL_W",
+	"WALL_E",
+	"INNER",
+	"OUTER",
+	"WINDOW",
+	"STAR",
+	"BULK_C",
+	"TERM_BASE",
+	"TERM_SCR",
+	"CRATE",
+	"BIO6",
+	"PLANTER",
 ]
 
 
@@ -103,7 +239,7 @@ func _make_tileset() -> TileSet:
 	var source := TileSetAtlasSource.new()
 	source.texture = tex
 	source.texture_region_size = Vector2i(TILE, TILE)
-	for id in range(33):
+	for id in range(_tile_count):
 		var coords := _atlas(id)
 		if not source.has_tile(coords):
 			source.create_tile(coords)
@@ -121,8 +257,10 @@ func _make_tileset() -> TileSet:
 		Vector2(half, half),
 		Vector2(-half, half),
 	])
-	for id in SOLID_TILES:
-		var solid_coords := _atlas(id)
+	for tile_name in SOLID_TILE_NAMES:
+		var solid_coords := _tile_coords(String(tile_name))
+		if solid_coords.x < 0:
+			continue
 		var data := source.get_tile_data(solid_coords, 0)
 		if data == null:
 			continue
@@ -131,8 +269,11 @@ func _make_tileset() -> TileSet:
 	return tileset
 
 
-func _set_cell(layer: TileMapLayer, x: int, y: int, tile_id: int) -> void:
-	layer.set_cell(Vector2i(x, y), 0, _atlas(tile_id))
+func _set_cell(layer: TileMapLayer, x: int, y: int, tile_name: String) -> void:
+	var coords := _tile_coords(tile_name)
+	if coords.x < 0:
+		return
+	layer.set_cell(Vector2i(x, y), 0, coords)
 
 
 func _blocks_decor(x: int, y: int) -> bool:
@@ -155,194 +296,194 @@ func _blocks_decor(x: int, y: int) -> bool:
 	return false
 
 
-func _set_decor(layer: TileMapLayer, x: int, y: int, tile_id: int) -> void:
+func _set_decor(layer: TileMapLayer, x: int, y: int, tile_name: String) -> void:
 	if _blocks_decor(x, y):
 		return
-	_set_cell(layer, x, y, tile_id)
+	_set_cell(layer, x, y, tile_name)
 
 
-func _fill_rect(layer: TileMapLayer, x0: int, y0: int, x1: int, y1: int, tile_id: int) -> void:
+func _fill_rect(layer: TileMapLayer, x0: int, y0: int, x1: int, y1: int, tile_name: String) -> void:
 	for y in range(y0, y1):
 		for x in range(x0, x1):
-			_set_cell(layer, x, y, tile_id)
+			_set_cell(layer, x, y, tile_name)
 
 
 func _paint_floor_walls(layer: TileMapLayer) -> void:
 	# Visible footprint ~40x23 tiles covering 640x360
-	_fill_rect(layer, 0, 0, 40, 23, T.FLOOR)
+	_fill_rect(layer, 0, 0, 40, 23, "FLOOR")
 	# Seams for readable plating
 	for x in range(1, 39, 4):
 		for y in range(4, 20):
-			_set_cell(layer, x, y, T.SEAM_V)
+			_set_cell(layer, x, y, "SEAM_V")
 	for y in range(5, 20, 3):
 		for x in range(1, 39):
-			_set_cell(layer, x, y, T.SEAM_H)
+			_set_cell(layer, x, y, "SEAM_H")
 	# Outer walls
 	for x in range(0, 40):
-		_set_cell(layer, x, 0, T.WALL_N)
-		_set_cell(layer, x, 1, T.WALL_N)
-		_set_cell(layer, x, 21, T.WALL_S)
-		_set_cell(layer, x, 22, T.WALL_S)
+		_set_cell(layer, x, 0, "WALL_N")
+		_set_cell(layer, x, 1, "WALL_N")
+		_set_cell(layer, x, 21, "WALL_S")
+		_set_cell(layer, x, 22, "WALL_S")
 	for y in range(0, 23):
-		_set_cell(layer, 0, y, T.WALL_W)
-		_set_cell(layer, 1, y, T.WALL_W)
-		_set_cell(layer, 38, y, T.WALL_E)
-		_set_cell(layer, 39, y, T.WALL_E)
-	_set_cell(layer, 0, 0, T.INNER)
-	_set_cell(layer, 39, 0, T.OUTER)
-	_set_cell(layer, 0, 22, T.OUTER)
-	_set_cell(layer, 39, 22, T.INNER)
+		_set_cell(layer, 0, y, "WALL_W")
+		_set_cell(layer, 1, y, "WALL_W")
+		_set_cell(layer, 38, y, "WALL_E")
+		_set_cell(layer, 39, y, "WALL_E")
+	_set_cell(layer, 0, 0, "INNER")
+	_set_cell(layer, 39, 0, "OUTER")
+	_set_cell(layer, 0, 22, "OUTER")
+	_set_cell(layer, 39, 22, "INNER")
 	# Hazard near seal / lane edges
 	for x in range(3, 10):
-		_set_cell(layer, x, 6, T.HAZ_H)
+		_set_cell(layer, x, 6, "HAZ_H")
 	for y in range(7, 12):
-		_set_cell(layer, 10, y, T.HAZ_V)
+		_set_cell(layer, 10, y, "HAZ_V")
 	# North observation glass + starfield
 	for x in range(4, 36):
-		_set_cell(layer, x, 2, T.WINDOW)
-		_set_cell(layer, x, 3, T.STAR)
+		_set_cell(layer, x, 2, "WINDOW")
+		_set_cell(layer, x, 3, "STAR")
 	# East starfield window band (just inside east wall)
 	for y in range(2, 21):
-		_set_cell(layer, 36, y, T.WINDOW)
-		_set_cell(layer, 37, y, T.STAR)
+		_set_cell(layer, 36, y, "WINDOW")
+		_set_cell(layer, 37, y, "STAR")
 
 
 func _paint_machinery(layer: TileMapLayer) -> void:
 	# Cargo rail / BIO-6 center lane — keep letters readable, no crates on rail
 	for x in range(4, 36):
-		_set_cell(layer, x, 10, T.RAIL_H)
-		_set_cell(layer, x, 11, T.RAIL_H)
+		_set_cell(layer, x, 10, "RAIL_H")
+		_set_cell(layer, x, 11, "RAIL_H")
 	for x in range(16, 21):
-		_set_cell(layer, x, 10, T.BIO6)
-	_set_cell(layer, 18, 11, T.BIO6)
-	_set_cell(layer, 4, 9, T.RAIL_V)
-	_set_cell(layer, 4, 12, T.RAIL_V)
-	_set_cell(layer, 35, 9, T.RAIL_V)
-	_set_cell(layer, 35, 12, T.RAIL_V)
+		_set_cell(layer, x, 10, "BIO6")
+	_set_cell(layer, 18, 11, "BIO6")
+	_set_cell(layer, 4, 9, "RAIL_V")
+	_set_cell(layer, 4, 12, "RAIL_V")
+	_set_cell(layer, 35, 9, "RAIL_V")
+	_set_cell(layer, 35, 12, "RAIL_V")
 	# Seal bulkhead upper-left (silhouette for Seal C-17)
-	_set_cell(layer, 4, 5, T.BULK_O)
-	_set_cell(layer, 5, 5, T.BULK_C)
-	_set_cell(layer, 6, 5, T.BULK_C)
-	_set_cell(layer, 5, 6, T.BULK_O)
-	_set_cell(layer, 6, 6, T.STATUS)
+	_set_cell(layer, 4, 5, "BULK_O")
+	_set_cell(layer, 5, 5, "BULK_C")
+	_set_cell(layer, 6, 5, "BULK_C")
+	_set_cell(layer, 5, 6, "BULK_O")
+	_set_cell(layer, 6, 6, "STATUS")
 	# Terminal upper-right
-	_set_cell(layer, 30, 4, T.TERM_BASE)
-	_set_cell(layer, 31, 4, T.TERM_SCR)
-	_set_cell(layer, 32, 4, T.TERM_BASE)
-	_set_cell(layer, 30, 5, T.TERM_BASE)
-	_set_cell(layer, 31, 5, T.CRATE)
+	_set_cell(layer, 30, 4, "TERM_BASE")
+	_set_cell(layer, 31, 4, "TERM_SCR")
+	_set_cell(layer, 32, 4, "TERM_BASE")
+	_set_cell(layer, 30, 5, "TERM_BASE")
+	_set_cell(layer, 31, 5, "CRATE")
 	# Surveillance console footprint lower-right
-	_set_cell(layer, 31, 15, T.TERM_BASE)
-	_set_cell(layer, 32, 15, T.TERM_SCR)
-	_set_cell(layer, 31, 16, T.CRATE)
-	_set_cell(layer, 32, 16, T.TERM_BASE)
+	_set_cell(layer, 31, 15, "TERM_BASE")
+	_set_cell(layer, 32, 15, "TERM_SCR")
+	_set_cell(layer, 31, 16, "CRATE")
+	_set_cell(layer, 32, 16, "TERM_BASE")
 	# Pipe cluster: mid-north, east of seal stand
 	for x in range(11, 18):
-		_set_decor(layer, x, 7, T.PIPE_H)
-	_set_decor(layer, 18, 7, T.PIPE_EL)
-	_set_decor(layer, 18, 8, T.PIPE_V)
-	_set_decor(layer, 18, 9, T.PIPE_V)
+		_set_decor(layer, x, 7, "PIPE_H")
+	_set_decor(layer, 18, 7, "PIPE_EL")
+	_set_decor(layer, 18, 8, "PIPE_V")
+	_set_decor(layer, 18, 9, "PIPE_V")
 	# West riser + south spur (skips spawn pad)
 	for y in range(8, 10):
-		_set_decor(layer, 3, y, T.PIPE_V)
+		_set_decor(layer, 3, y, "PIPE_V")
 	for y in range(12, 17):
-		_set_decor(layer, 3, y, T.PIPE_V)
-	_set_decor(layer, 3, 16, T.PIPE_EL)
+		_set_decor(layer, 3, y, "PIPE_V")
+	_set_decor(layer, 3, 16, "PIPE_EL")
 	for x in range(4, 9):
-		_set_decor(layer, x, 16, T.PIPE_H)
+		_set_decor(layer, x, 16, "PIPE_H")
 	# South of rail, west of Mara's empty margin
 	for x in range(8, 16):
-		_set_decor(layer, x, 13, T.PIPE_H)
-	_set_decor(layer, 16, 13, T.PIPE_EL)
-	_set_decor(layer, 16, 14, T.PIPE_V)
+		_set_decor(layer, x, 13, "PIPE_H")
+	_set_decor(layer, 16, 13, "PIPE_EL")
+	_set_decor(layer, 16, 14, "PIPE_V")
 	# North of rail, mid-east
 	for x in range(21, 29):
-		_set_decor(layer, x, 8, T.PIPE_H)
-	_set_decor(layer, 29, 8, T.PIPE_EL)
-	_set_decor(layer, 29, 9, T.PIPE_V)
+		_set_decor(layer, x, 8, "PIPE_H")
+	_set_decor(layer, 29, 8, "PIPE_EL")
+	_set_decor(layer, 29, 9, "PIPE_V")
 	# Lower-east run west of surveillance
 	for y in range(17, 19):
-		_set_decor(layer, 22, y, T.PIPE_V)
-	_set_decor(layer, 22, 19, T.PIPE_EL)
+		_set_decor(layer, 22, y, "PIPE_V")
+	_set_decor(layer, 22, 19, "PIPE_EL")
 	for x in range(23, 30):
-		_set_decor(layer, x, 19, T.PIPE_H)
+		_set_decor(layer, x, 19, "PIPE_H")
 	# Under-glass pipe run (y=4 is below the north star band)
 	for x in range(12, 24):
-		_set_decor(layer, x, 4, T.PIPE_H)
+		_set_decor(layer, x, 4, "PIPE_H")
 	# Vent clusters
-	_set_decor(layer, 24, 8, T.VENT_A)
-	_set_decor(layer, 25, 8, T.VENT_B)
-	_set_decor(layer, 11, 14, T.VENT_A)
-	_set_decor(layer, 12, 14, T.VENT_B)
-	_set_decor(layer, 27, 17, T.VENT_A)
-	_set_decor(layer, 28, 17, T.VENT_B)
-	_set_decor(layer, 16, 16, T.VENT_A)
-	_set_decor(layer, 33, 8, T.VENT_B)
-	_set_decor(layer, 21, 6, T.VENT_A)
-	_set_decor(layer, 22, 6, T.VENT_B)
+	_set_decor(layer, 24, 8, "VENT_A")
+	_set_decor(layer, 25, 8, "VENT_B")
+	_set_decor(layer, 11, 14, "VENT_A")
+	_set_decor(layer, 12, 14, "VENT_B")
+	_set_decor(layer, 27, 17, "VENT_A")
+	_set_decor(layer, 28, 17, "VENT_B")
+	_set_decor(layer, 16, 16, "VENT_A")
+	_set_decor(layer, 33, 8, "VENT_B")
+	_set_decor(layer, 21, 6, "VENT_A")
+	_set_decor(layer, 22, 6, "VENT_B")
 	# West greenhouse cluster
-	_set_decor(layer, 8, 15, T.PLANTER)
-	_set_decor(layer, 8, 14, T.VINE_S)
-	_set_decor(layer, 9, 15, T.PLANTER)
-	_set_decor(layer, 9, 14, T.VINE_D)
-	_set_decor(layer, 10, 16, T.PLANTER)
-	_set_decor(layer, 10, 15, T.VINE_S)
+	_set_decor(layer, 8, 15, "PLANTER")
+	_set_decor(layer, 8, 14, "VINE_S")
+	_set_decor(layer, 9, 15, "PLANTER")
+	_set_decor(layer, 9, 14, "VINE_D")
+	_set_decor(layer, 10, 16, "PLANTER")
+	_set_decor(layer, 10, 15, "VINE_S")
 	# Mid-south planter bed
-	_set_decor(layer, 16, 18, T.PLANTER)
-	_set_decor(layer, 16, 17, T.VINE_S)
-	_set_decor(layer, 17, 18, T.PLANTER)
-	_set_decor(layer, 17, 17, T.VINE_D)
-	_set_decor(layer, 18, 19, T.PLANTER)
-	_set_decor(layer, 18, 18, T.VINE_S)
+	_set_decor(layer, 16, 18, "PLANTER")
+	_set_decor(layer, 16, 17, "VINE_S")
+	_set_decor(layer, 17, 18, "PLANTER")
+	_set_decor(layer, 17, 17, "VINE_D")
+	_set_decor(layer, 18, 19, "PLANTER")
+	_set_decor(layer, 18, 18, "VINE_S")
 	# East-north planters (left of terminal stand)
-	_set_decor(layer, 26, 6, T.PLANTER)
-	_set_decor(layer, 26, 5, T.VINE_D)
-	_set_decor(layer, 27, 6, T.PLANTER)
-	_set_decor(layer, 27, 5, T.VINE_S)
+	_set_decor(layer, 26, 6, "PLANTER")
+	_set_decor(layer, 26, 5, "VINE_D")
+	_set_decor(layer, 27, 6, "PLANTER")
+	_set_decor(layer, 27, 5, "VINE_S")
 	# East of Mara's empty margin
-	_set_decor(layer, 29, 14, T.PLANTER)
-	_set_decor(layer, 29, 13, T.VINE_S)
-	_set_decor(layer, 30, 14, T.PLANTER)
+	_set_decor(layer, 29, 14, "PLANTER")
+	_set_decor(layer, 29, 13, "VINE_S")
+	_set_decor(layer, 30, 14, "PLANTER")
 	# Pipe-seam greenery
-	_set_decor(layer, 12, 8, T.VINE_S)
-	_set_decor(layer, 11, 7, T.VINE_D)
-	_set_decor(layer, 23, 9, T.VINE_S)
+	_set_decor(layer, 12, 8, "VINE_S")
+	_set_decor(layer, 11, 7, "VINE_D")
+	_set_decor(layer, 23, 9, "VINE_S")
 	# South-west near cargo sign (off spawn pad)
-	_set_decor(layer, 7, 19, T.PLANTER)
-	_set_decor(layer, 7, 18, T.VINE_S)
+	_set_decor(layer, 7, 19, "PLANTER")
+	_set_decor(layer, 7, 18, "VINE_S")
 	# Crates / bulk along walls — not crowding Mara
-	_set_decor(layer, 7, 13, T.CRATE)
-	_set_decor(layer, 4, 14, T.CRATE)
-	_set_decor(layer, 14, 16, T.CRATE)
-	_set_decor(layer, 20, 16, T.CRATE)
-	_set_decor(layer, 22, 18, T.CRATE)
-	_set_decor(layer, 33, 12, T.CRATE)
-	_set_decor(layer, 34, 18, T.CRATE)
-	_set_decor(layer, 3, 8, T.CRATE)
-	_set_decor(layer, 28, 9, T.CRATE)
-	_set_decor(layer, 12, 9, T.CRATE)
-	_set_decor(layer, 12, 12, T.CRATE)
-	_set_decor(layer, 20, 9, T.CRATE)
-	_set_decor(layer, 20, 12, T.CRATE)
-	_set_decor(layer, 2, 12, T.BULK_C)
-	_set_decor(layer, 2, 13, T.BULK_O)
-	_set_decor(layer, 34, 13, T.BULK_O)
-	_set_decor(layer, 34, 14, T.CRATE)
+	_set_decor(layer, 7, 13, "CRATE")
+	_set_decor(layer, 4, 14, "CRATE")
+	_set_decor(layer, 14, 16, "CRATE")
+	_set_decor(layer, 20, 16, "CRATE")
+	_set_decor(layer, 22, 18, "CRATE")
+	_set_decor(layer, 33, 12, "CRATE")
+	_set_decor(layer, 34, 18, "CRATE")
+	_set_decor(layer, 3, 8, "CRATE")
+	_set_decor(layer, 28, 9, "CRATE")
+	_set_decor(layer, 12, 9, "CRATE")
+	_set_decor(layer, 12, 12, "CRATE")
+	_set_decor(layer, 20, 9, "CRATE")
+	_set_decor(layer, 20, 12, "CRATE")
+	_set_decor(layer, 2, 12, "BULK_C")
+	_set_decor(layer, 2, 13, "BULK_O")
+	_set_decor(layer, 34, 13, "BULK_O")
+	_set_decor(layer, 34, 14, "CRATE")
 
 
 func _paint_signage(layer: TileMapLayer) -> void:
 	# Floor hazard ticks; readable signs are Sprite2D overlays
-	_set_cell(layer, 4, 17, T.HAZ_H)
-	_set_cell(layer, 5, 17, T.HAZ_H)
-	_set_cell(layer, 6, 17, T.HAZ_H)
-	_set_cell(layer, 20, 13, T.HAZ_V)
-	_set_cell(layer, 20, 14, T.HAZ_V)
-	_set_cell(layer, 20, 19, T.HAZ_H)
-	_set_cell(layer, 21, 19, T.HAZ_H)
-	_set_cell(layer, 28, 19, T.HAZ_H)
-	_set_cell(layer, 29, 19, T.HAZ_H)
-	_set_cell(layer, 28, 6, T.HAZ_H)
-	_set_cell(layer, 29, 6, T.HAZ_H)
+	_set_cell(layer, 4, 17, "HAZ_H")
+	_set_cell(layer, 5, 17, "HAZ_H")
+	_set_cell(layer, 6, 17, "HAZ_H")
+	_set_cell(layer, 20, 13, "HAZ_V")
+	_set_cell(layer, 20, 14, "HAZ_V")
+	_set_cell(layer, 20, 19, "HAZ_H")
+	_set_cell(layer, 21, 19, "HAZ_H")
+	_set_cell(layer, 28, 19, "HAZ_H")
+	_set_cell(layer, 29, 19, "HAZ_H")
+	_set_cell(layer, 28, 6, "HAZ_H")
+	_set_cell(layer, 29, 6, "HAZ_H")
 
 
 func _make_atlas_tex(path: String, region: Rect2) -> AtlasTexture:
@@ -478,8 +619,8 @@ func _make_room(tileset: TileSet) -> Node2D:
 	var status_lamp := Sprite2D.new()
 	status_lamp.name = "StatusLamp"
 	status_lamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	status_lamp.texture = _make_atlas_tex(ART_TILES, Rect2(208, 16, 16, 16))  # tile 29 = (13,1)
-	# tile 29: 29%16=13, 29/16=1 -> pixel (208, 16)
+	# Region comes from the manifest, so moving STATUS in the generator moves the lamp.
+	status_lamp.texture = _make_atlas_tex(ART_TILES, _tile_region("STATUS"))
 	status_lamp.position = Vector2(112, 104)
 	status_lamp.modulate = Color(0.45, 1.0, 0.55, 1.0)
 	status_lamp.z_index = 3
