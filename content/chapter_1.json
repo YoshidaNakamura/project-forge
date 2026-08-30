@@ -29,18 +29,26 @@
     {
       "at_action": 3,
       "id": "alarm_state",
-      "set_flags": ["amber_alarm", "mara_guarded"],
+      "set_flags": [
+        "amber_alarm",
+        "mara_guarded"
+      ],
       "hud_text": "ACTION 3 — Seal review escalated",
       "caption": "[Amber klaxon: seal review escalated]",
-      "npc_line": "There. They heard you ask. Now I become the answer they wanted."
+      "npc_line": "There. They heard you ask. Now I become the answer they wanted.",
+      "npc_speaker": "MARA"
     },
     {
       "at_action": 5,
       "id": "lockdown_state",
-      "set_flags": ["red_lockdown", "report_only"],
+      "set_flags": [
+        "red_lockdown",
+        "report_only"
+      ],
       "hud_text": "ACTION 5 — Bay sealed; submit your report",
       "caption": "[Bulkhead lock: Bay C sealed]",
-      "npc_line": "No more checks. Put the chain in your report before they rewrite it again."
+      "npc_line": "No more checks. Put the chain in your report before they rewrite it again.",
+      "npc_speaker": "MARA"
     }
   ],
   "clues": [
@@ -54,8 +62,13 @@
         "label": "Seal C-17"
       },
       "node_type": "Evidence",
-      "supports": ["moved_accessed", "contradicts"],
-      "slots": ["sequence"]
+      "supports": [
+        "moved_accessed",
+        "contradicts"
+      ],
+      "slots": [
+        "sequence"
+      ]
     },
     {
       "id": "manifest_override",
@@ -67,8 +80,14 @@
         "label": "Cargo terminal"
       },
       "node_type": "Evidence",
-      "supports": ["authorized", "supports"],
-      "slots": ["actor", "motive"]
+      "supports": [
+        "authorized",
+        "supports"
+      ],
+      "slots": [
+        "actor",
+        "motive"
+      ]
     },
     {
       "id": "camera_2314",
@@ -80,8 +99,15 @@
         "label": "Surveillance station"
       },
       "node_type": "Time",
-      "supports": ["was_at", "occurred_before_after", "contradicts"],
-      "slots": ["actor", "sequence"]
+      "supports": [
+        "was_at",
+        "occurred_before_after",
+        "contradicts"
+      ],
+      "slots": [
+        "actor",
+        "sequence"
+      ]
     },
     {
       "id": "command_access",
@@ -93,8 +119,17 @@
         "label": "Cargo terminal audit cache"
       },
       "node_type": "Evidence",
-      "supports": ["authorized", "occurred_before_after", "supports", "contradicts"],
-      "slots": ["actor", "sequence", "motive"]
+      "supports": [
+        "authorized",
+        "occurred_before_after",
+        "supports",
+        "contradicts"
+      ],
+      "slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ]
     }
   ],
   "interactions": [
@@ -103,10 +138,18 @@
       "kind": "object",
       "target": "seal_c17",
       "requires": [],
-      "forbids": ["seal_logged"],
-      "set": ["seal_logged"],
-      "complete_duties": ["seal_check"],
-      "grant_clues": ["seal_marks"],
+      "forbids": [
+        "seal_logged"
+      ],
+      "set": [
+        "seal_logged"
+      ],
+      "complete_duties": [
+        "seal_check"
+      ],
+      "grant_clues": [
+        "seal_marks"
+      ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Log the reversed seal order?",
@@ -116,11 +159,21 @@
       "id": "reconcile_manifest",
       "kind": "terminal",
       "target": "cargo_terminal",
-      "requires": ["seal_logged"],
-      "forbids": ["manifest_checked"],
-      "set": ["manifest_checked"],
-      "complete_duties": ["manifest_check"],
-      "grant_clues": ["manifest_override"],
+      "requires": [
+        "seal_logged"
+      ],
+      "forbids": [
+        "manifest_checked"
+      ],
+      "set": [
+        "manifest_checked"
+      ],
+      "complete_duties": [
+        "manifest_check"
+      ],
+      "grant_clues": [
+        "manifest_override"
+      ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the cached manifest override into your shift log?",
@@ -130,9 +183,15 @@
       "id": "question_mara",
       "kind": "dialogue",
       "target": "mara",
-      "requires": ["manifest_checked"],
-      "forbids": ["mara_questioned"],
-      "set": ["mara_questioned"],
+      "requires": [
+        "manifest_checked"
+      ],
+      "forbids": [
+        "mara_questioned"
+      ],
+      "set": [
+        "mara_questioned"
+      ],
       "complete_duties": [],
       "grant_clues": [],
       "advances_time": true,
@@ -144,11 +203,21 @@
       "id": "inspect_camera",
       "kind": "image",
       "target": "surveillance_station",
-      "requires": ["mara_questioned"],
-      "forbids": ["camera_checked"],
-      "set": ["camera_checked"],
-      "complete_duties": ["flow_check"],
-      "grant_clues": ["camera_2314"],
+      "requires": [
+        "mara_questioned"
+      ],
+      "forbids": [
+        "camera_checked"
+      ],
+      "set": [
+        "camera_checked"
+      ],
+      "complete_duties": [
+        "flow_check"
+      ],
+      "grant_clues": [
+        "camera_2314"
+      ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Archive the 23:14 surveillance still?",
@@ -158,11 +227,19 @@
       "id": "recover_audit",
       "kind": "terminal",
       "target": "cargo_terminal",
-      "requires": ["camera_checked"],
-      "forbids": ["audit_recovered"],
-      "set": ["audit_recovered"],
+      "requires": [
+        "camera_checked"
+      ],
+      "forbids": [
+        "audit_recovered"
+      ],
+      "set": [
+        "audit_recovered"
+      ],
       "complete_duties": [],
-      "grant_clues": ["command_access"],
+      "grant_clues": [
+        "command_access"
+      ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Recover the protected authorization cache?",
@@ -172,9 +249,15 @@
       "id": "submit_report",
       "kind": "report",
       "target": "report_panel",
-      "requires": ["audit_recovered"],
-      "forbids": ["report_submitted"],
-      "set": ["report_submitted"],
+      "requires": [
+        "audit_recovered"
+      ],
+      "forbids": [
+        "report_submitted"
+      ],
+      "set": [
+        "report_submitted"
+      ],
       "complete_duties": [],
       "grant_clues": [],
       "advances_time": true,
@@ -224,19 +307,27 @@
       {
         "id": "actor",
         "prompt": "Who caused the recorded breach?",
-        "accepts": ["Person", "Evidence"],
+        "accepts": [
+          "Person",
+          "Evidence"
+        ],
         "minimum": 1
       },
       {
         "id": "sequence",
         "prompt": "What happened first?",
-        "accepts": ["Time", "Evidence"],
+        "accepts": [
+          "Time",
+          "Evidence"
+        ],
         "minimum": 2
       },
       {
         "id": "motive",
         "prompt": "Why point at Mara?",
-        "accepts": ["Evidence"],
+        "accepts": [
+          "Evidence"
+        ],
         "minimum": 1
       }
     ],
@@ -277,15 +368,29 @@
     {
       "id": "command_coverup",
       "label": "Command moved BIO-6 before the breach record, then used Mara's later entry to conceal the transfer.",
-      "required_clues": ["camera_2314", "command_access"],
-      "required_slots": ["actor", "sequence", "motive"],
+      "required_clues": [
+        "camera_2314",
+        "command_access"
+      ],
+      "required_slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ],
       "is_canonical": true
     },
     {
       "id": "mara_sabotage",
       "label": "Mara breached C-17 to move BIO-6, and Command classified the response to contain her sabotage.",
-      "required_clues": ["seal_marks", "manifest_override"],
-      "required_slots": ["actor", "sequence", "motive"],
+      "required_clues": [
+        "seal_marks",
+        "manifest_override"
+      ],
+      "required_slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ],
       "is_canonical": false
     }
   ],

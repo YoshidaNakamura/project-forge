@@ -31,6 +31,8 @@ var saves = CheckpointService.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
+# Which chapter to boot. A later chapter select only has to set this before boot().
+var chapter_path := "res://content/chapter_1.json"
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -63,7 +65,7 @@ func boot() -> void:
 	captions = _load_captions()
 	_configure_looping_streams()
 
-	var loaded: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path)
 	if not loaded.get("ok", false):
 		push_error(String(loaded.get("error", "chapter load failed")))
 		return
@@ -74,6 +76,13 @@ func boot() -> void:
 	board.configure(content["board"])
 	report.configure(content["reports"])
 	interaction.configure(content["interactions"])
+	if hud != null and hud.has_method("configure"):
+		hud.configure(int(content.get("action_budget", 0)), content.get("thresholds", []))
+	saves.configure_chapter(
+		String(content.get("id", "")),
+		int(content.get("action_budget", 0)),
+		content.get("thresholds", [])
+	)
 
 	if board_ui != null and board_ui.has_method("configure"):
 		board_ui.configure(board, content["board"], evidence, content["clues"])
@@ -257,7 +266,10 @@ func _on_threshold_changed(threshold_id: String) -> void:
 			continue
 		presentation.caption_requested.emit(String(threshold.get("caption", "")))
 		if dialogue != null and dialogue.has_method("present"):
-			dialogue.present("MARA", String(threshold.get("npc_line", "")))
+			dialogue.present(
+				String(threshold.get("npc_speaker", "MARA")),
+				String(threshold.get("npc_line", ""))
+			)
 			_sync_player_controls()
 		_suppress_cue_captions = false
 		return

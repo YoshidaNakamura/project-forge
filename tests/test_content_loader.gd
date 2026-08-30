@@ -200,6 +200,7 @@ func run(a) -> void:
 			not FileAccess.file_exists(fixture_path),
 			"Fixture should be removed after loading: %s" % fixture_path
 		)
+	_test_other_chapter_shapes_load(a)
 
 
 func _assert_rejected(a, result: Dictionary, error_fragment: String, message: String) -> void:
@@ -223,3 +224,81 @@ func _load_text_fixture(path: String, text: String) -> Dictionary:
 	var absolute_path := ProjectSettings.globalize_path(path)
 	DirAccess.remove_absolute(absolute_path)
 	return result
+
+
+func _test_other_chapter_shapes_load(a) -> void:
+	# Chapter 1's counts must not be a hard requirement, or no second chapter can
+	# ever exist. This builds a chapter with a deliberately different shape and
+	# asserts the loader accepts it and derives the right action budget.
+	var chapter: Dictionary = _base_chapter()
+	chapter["id"] = "shape_check"
+	chapter["duties"].append(
+		{"id": "duty_extra", "label": "Extra duty", "complete_flag": "extra_done"}
+	)
+	chapter["thresholds"] = [
+		{
+			"id": "alarm_state",
+			"at_action": 2,
+			"set_flags": ["amber_alarm"],
+			"hud_text": "ACTION 2",
+			"caption": "[Amber klaxon]",
+			"npc_line": "They heard you ask.",
+		},
+		{
+			"id": "lockdown_state",
+			"at_action": 4,
+			"set_flags": ["red_lockdown"],
+			"hud_text": "ACTION 4",
+			"caption": "[Bulkhead lock]",
+			"npc_line": "No more checks.",
+		},
+	]
+	chapter["reports"].append(
+		{
+			"id": "third_theory",
+			"label": "A third reading of the same evidence.",
+			"required_clues": ["camera_2314"],
+			"required_slots": ["actor"],
+			"is_canonical": false,
+		}
+	)
+
+	var result: Dictionary = _load_json_fixture("user://shape_check.json", chapter)
+	a.is_true(
+		result.get("ok", false),
+		"A chapter with different counts must load (actual: %s)" % result.get("error", "")
+	)
+	if result.get("ok", false):
+		var loaded: Dictionary = result["value"]
+		a.equals(loaded["duties"].size(), 4, "Four duties should survive validation")
+		a.equals(loaded["reports"].size(), 3, "Three hypotheses should survive validation")
+		a.equals(
+			int(loaded.get("action_budget", 0)),
+			6,
+			"Action budget should be derived from time-advancing interactions"
+		)
+
+	# a threshold beyond the budget is still a real authoring error
+	var overrun: Dictionary = _base_chapter()
+	overrun["id"] = "shape_overrun"
+	overrun["thresholds"] = [
+		{
+			"id": "alarm_state",
+			"at_action": 99,
+			"set_flags": ["amber_alarm"],
+			"hud_text": "ACTION 99",
+			"caption": "[Amber klaxon]",
+			"npc_line": "Unreachable.",
+		},
+	]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://shape_overrun.json", overrun),
+		"exceeds the chapter action budget",
+		"A threshold past the last action should be rejected"
+	)
+
+
+func _base_chapter() -> Dictionary:
+	var loaded: Dictionary = ContentLoader.load_chapter("res://content/chapter_1.json")
+	return (loaded["value"] as Dictionary).duplicate(true)

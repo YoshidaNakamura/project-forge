@@ -61,8 +61,8 @@ static func load_chapter(path: String) -> Dictionary:
 	error = _require_type(parsed, "duties", TYPE_ARRAY, "chapter")
 	if not error.is_empty():
 		return _failure(error)
-	if parsed["duties"].size() != 3:
-		return {"ok": false, "error": "Chapter must contain exactly 3 duties"}
+	if parsed["duties"].size() < 1:
+		return {"ok": false, "error": "Chapter must contain at least 1 duty"}
 	var duties: Array = parsed["duties"]
 	for index in duties.size():
 		var context := "duties[%d]" % index
@@ -99,18 +99,23 @@ static func load_chapter(path: String) -> Dictionary:
 	error = _validate_unique_ids(thresholds, "thresholds")
 	if not error.is_empty():
 		return _failure(error)
-	if (
-		threshold_actions.size() != 2
-		or threshold_actions[0] != 3
-		or threshold_actions[1] != 5
-	):
-		return {"ok": false, "error": "Threshold actions must be [3, 5]"}
+	var previous_action := 0
+	for action_value in threshold_actions:
+		var action_int := int(action_value)
+		if float(action_int) != float(action_value):
+			return {"ok": false, "error": "Threshold at_action must be a whole number"}
+		if action_int <= previous_action:
+			return {
+				"ok": false,
+				"error": "Threshold at_action values must be positive and strictly increasing",
+			}
+		previous_action = action_int
 
 	error = _require_type(parsed, "clues", TYPE_ARRAY, "chapter")
 	if not error.is_empty():
 		return _failure(error)
-	if parsed["clues"].size() != 4:
-		return {"ok": false, "error": "Chapter must contain exactly 4 clues"}
+	if parsed["clues"].size() < 1:
+		return {"ok": false, "error": "Chapter must contain at least 1 clue"}
 	var clues: Array = parsed["clues"]
 	for index in clues.size():
 		var context := "clues[%d]" % index
@@ -139,8 +144,8 @@ static func load_chapter(path: String) -> Dictionary:
 	error = _require_type(parsed, "interactions", TYPE_ARRAY, "chapter")
 	if not error.is_empty():
 		return _failure(error)
-	if parsed["interactions"].size() != 6:
-		return {"ok": false, "error": "Chapter must contain exactly 6 interactions"}
+	if parsed["interactions"].size() < 2:
+		return {"ok": false, "error": "Chapter must contain at least 2 interactions"}
 	var interactions: Array = parsed["interactions"]
 	for index in interactions.size():
 		var context := "interactions[%d]" % index
@@ -170,8 +175,8 @@ static func load_chapter(path: String) -> Dictionary:
 		if not error.is_empty():
 			return _failure(error)
 	var nodes: Array = board["nodes"]
-	if nodes.size() != 6:
-		return {"ok": false, "error": "Board must contain exactly 6 nodes"}
+	if nodes.size() < 1:
+		return {"ok": false, "error": "Board must contain at least 1 node"}
 	for index in nodes.size():
 		var context := "board.nodes[%d]" % index
 		if not nodes[index] is Dictionary:
@@ -223,8 +228,8 @@ static func load_chapter(path: String) -> Dictionary:
 	if not error.is_empty():
 		return _failure(error)
 	var reports: Array = parsed["reports"]
-	if reports.size() != 2:
-		return _failure("Chapter must contain exactly 2 reports")
+	if reports.size() < 2:
+		return _failure("Chapter must offer at least 2 reports to choose between")
 	for index in reports.size():
 		var context := "reports[%d]" % index
 		if not reports[index] is Dictionary:
@@ -342,6 +347,23 @@ static func load_chapter(path: String) -> Dictionary:
 				"board relation %s is not declared by endpoint evidence"
 				% relation["relation"]
 			)
+
+	# The action budget is a property of the content, not a constant: it is the
+	# number of interactions that advance time. Everything downstream (HUD, save
+	# validation, completion) reads it from here rather than hardcoding 6.
+	var action_budget := 0
+	for interaction in interactions:
+		if interaction.get("advances_time", false):
+			action_budget += 1
+	if action_budget < 1:
+		return _failure("Chapter needs at least one interaction that advances time")
+	for action_value in threshold_actions:
+		if int(action_value) > action_budget:
+			return _failure(
+				"threshold at_action %d exceeds the chapter action budget of %d"
+				% [int(action_value), action_budget]
+			)
+	parsed["action_budget"] = action_budget
 
 	return {"ok": true, "value": parsed}
 

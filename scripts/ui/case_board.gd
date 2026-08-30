@@ -8,7 +8,10 @@ var node_definitions: Dictionary = {}
 var clue_definitions: Dictionary = {}
 var node_ids: Array[String] = []
 var relation_options: Array[Dictionary] = []
-var focus_order := ["actor", "sequence", "motive", "relations", "report"]
+# Slot ids come from the chapter's board schema; relations and report are the
+# two fixed tail entries every chapter has.
+var slot_order: Array[String] = ["actor", "sequence", "motive"]
+var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "report"]
 var focus_index := 0
 var option_index := 0
 
@@ -20,6 +23,19 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 	clue_definitions.clear()
 	node_ids.clear()
 	relation_options.clear()
+	slot_order.clear()
+	for slot in schema.get("slots", []):
+		if typeof(slot) != TYPE_DICTIONARY:
+			continue
+		var slot_id := String(slot.get("id", ""))
+		if not slot_id.is_empty():
+			slot_order.append(slot_id)
+	if not slot_order.is_empty():
+		focus_order = slot_order.duplicate()
+		focus_order.append("relations")
+		focus_order.append("report")
+		focus_index = 0
+		option_index = 0
 	for node in schema.get("nodes", []):
 		if typeof(node) != TYPE_DICTIONARY:
 			continue
@@ -73,7 +89,7 @@ func _accept_current() -> void:
 	if board == null:
 		return
 	var focus: String = focus_order[focus_index]
-	if focus in ["actor", "sequence", "motive"]:
+	if focus in slot_order:
 		if node_ids.is_empty():
 			return
 		var node_id := node_ids[wrapi(option_index, 0, node_ids.size())]
@@ -110,7 +126,7 @@ func _refresh() -> void:
 
 	var focus: String = focus_order[focus_index]
 	focus_label.text = "FOCUS: %s" % focus.to_upper()
-	if focus in ["actor", "sequence", "motive"]:
+	if focus in slot_order:
 		if node_ids.is_empty():
 			option_label.text = "NODE: (none)"
 			evidence_text.text = ""
@@ -153,7 +169,7 @@ func _refresh() -> void:
 
 func _placement_summary(placements: Dictionary) -> String:
 	var parts: Array[String] = []
-	for slot_id in ["actor", "sequence", "motive"]:
+	for slot_id in slot_order:
 		var names: Array[String] = []
 		for node_id in placements.get(slot_id, []):
 			var key := String(node_id)

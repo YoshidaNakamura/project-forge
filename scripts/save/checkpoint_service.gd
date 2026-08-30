@@ -4,14 +4,41 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const CHAPTER_ID := "cargo_seal_breach"
 const DEFAULT_ROOT := "user://saves"
+const DEFAULT_ACTION_BUDGET := 6
+const DEFAULT_THRESHOLDS := [
+	{"id": "alarm_state", "at_action": 3},
+	{"id": "lockdown_state", "at_action": 5},
+]
 
 var _root: String = DEFAULT_ROOT
+# Chapter shape. Defaults reproduce Chapter 1 so an unconfigured service keeps
+# working; Main calls configure_chapter() with whatever chapter it just loaded.
+var _chapter_id: String = CHAPTER_ID
+var _action_budget: int = DEFAULT_ACTION_BUDGET
+var _thresholds: Array = DEFAULT_THRESHOLDS.duplicate(true)
 
 
 func _init(root: String = DEFAULT_ROOT) -> void:
 	_root = root.trim_suffix("/")
 	var absolute := ProjectSettings.globalize_path(_root)
 	DirAccess.make_dir_recursive_absolute(absolute)
+
+
+func configure_chapter(chapter_id: String, action_budget: int, thresholds: Array) -> void:
+	if chapter_id.is_empty() or action_budget < 1:
+		return
+	_chapter_id = chapter_id
+	_action_budget = action_budget
+	var next: Array = []
+	for threshold in thresholds:
+		if typeof(threshold) != TYPE_DICTIONARY:
+			continue
+		var id := String(threshold.get("id", ""))
+		if id.is_empty():
+			continue
+		next.append({"id": id, "at_action": int(threshold.get("at_action", 0))})
+	next.sort_custom(func(a, b): return a["at_action"] < b["at_action"])
+	_thresholds = next
 
 
 func save_chapter_start(snapshot: Dictionary) -> Dictionary:
@@ -77,7 +104,7 @@ func validate(snapshot: Dictionary) -> Dictionary:
 
 	if snapshot["schema_version"] != SCHEMA_VERSION:
 		return {"ok": false, "error": "bad schema_version"}
-	if snapshot["chapter_id"] != CHAPTER_ID:
+	if snapshot["chapter_id"] != _chapter_id:
 		return {"ok": false, "error": "bad chapter_id"}
 
 	if typeof(snapshot["chapter"]) != TYPE_DICTIONARY:
@@ -112,7 +139,7 @@ func validate(snapshot: Dictionary) -> Dictionary:
 		_:
 			return {"ok": false, "error": "action_count type invalid"}
 
-	if action_count < 0 or action_count > 6:
+	if action_count < 0 or action_count > _action_budget:
 		return {"ok": false, "error": "action_count out of range"}
 
 	if typeof(chapter["flags"]) != TYPE_DICTIONARY:
@@ -162,11 +189,11 @@ func clear_test_files() -> void:
 
 
 func _expected_thresholds(action_count: int) -> Array:
-	if action_count >= 5:
-		return ["alarm_state", "lockdown_state"]
-	if action_count >= 3:
-		return ["alarm_state"]
-	return []
+	var reached: Array = []
+	for threshold in _thresholds:
+		if action_count >= int(threshold["at_action"]):
+			reached.append(String(threshold["id"]))
+	return reached
 
 
 func _path_current() -> String:
