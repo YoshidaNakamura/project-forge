@@ -4,7 +4,7 @@
   "tile_size": 16,
   "atlas_columns": 16,
   "atlas_rows": 16,
-  "tile_count": 44,
+  "tile_count": 50,
   "tiles": {
     "BIO6": {
       "index": 18,
@@ -32,6 +32,13 @@
       "atlas_x": 9,
       "atlas_y": 2,
       "px_x": 144,
+      "px_y": 32
+    },
+    "CONTAIN_GLASS": {
+      "index": 44,
+      "atlas_x": 12,
+      "atlas_y": 2,
+      "px_x": 192,
       "px_y": 32
     },
     "CRATE": {
@@ -83,6 +90,13 @@
       "px_x": 144,
       "px_y": 0
     },
+    "LOCKER": {
+      "index": 47,
+      "atlas_x": 15,
+      "atlas_y": 2,
+      "px_x": 240,
+      "px_y": 32
+    },
     "MAT_EDGE": {
       "index": 38,
       "atlas_x": 6,
@@ -90,12 +104,33 @@
       "px_x": 96,
       "px_y": 32
     },
+    "MONITOR_BANK": {
+      "index": 46,
+      "atlas_x": 14,
+      "atlas_y": 2,
+      "px_x": 224,
+      "px_y": 32
+    },
+    "MUSTER_PLATE": {
+      "index": 49,
+      "atlas_x": 1,
+      "atlas_y": 3,
+      "px_x": 16,
+      "px_y": 48
+    },
     "OUTER": {
       "index": 10,
       "atlas_x": 10,
       "atlas_y": 0,
       "px_x": 160,
       "px_y": 0
+    },
+    "PEN_FLOOR": {
+      "index": 45,
+      "atlas_x": 13,
+      "atlas_y": 2,
+      "px_x": 208,
+      "px_y": 32
     },
     "PIPE_DOSED_H": {
       "index": 39,
@@ -306,6 +341,13 @@
       "atlas_y": 0,
       "px_x": 112,
       "px_y": 0
+    },
+    "WASH_GRATE": {
+      "index": 48,
+      "atlas_x": 0,
+      "atlas_y": 3,
+      "px_x": 0,
+      "px_y": 48
     },
     "WINDOW": {
       "index": 27,

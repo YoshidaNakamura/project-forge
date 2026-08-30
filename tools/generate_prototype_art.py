@@ -736,6 +736,109 @@ def tile_plug_tray() -> Image.Image:
     return t
 
 
+# ---------------------------------------------------------------------------
+# Genetics holding deck (Chapter 3). Same ark, same palette. Appended to
+# CARGO_TILE_ORDER so every existing tile index is untouched.
+# ---------------------------------------------------------------------------
+
+
+def tile_contain_glass() -> Image.Image:
+    """Containment glazing: thick, wired, and you can see through it."""
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 0, 0, 16, 16, GLASS)
+    vline(t, 0, 0, 15, EDGE)
+    vline(t, 15, 0, 15, EDGE)
+    # embedded safety mesh
+    for x in range(2, 15, 4):
+        vline(t, x, 0, 15, MID)
+    for y in range(2, 15, 4):
+        hline(t, 0, 15, y, MID)
+    # a single specular streak so it reads as glass rather than a grate
+    for i in range(6):
+        put(t, 3 + i, 11 - i, HI)
+    return t
+
+
+def tile_pen_floor() -> Image.Image:
+    """Pen substrate. Trodden, not tended."""
+    t = new_rgba(16, 16, WARM)
+    for x, y in ((1, 2), (5, 1), (9, 3), (13, 2), (3, 6), (7, 5), (11, 7), (15, 6),
+                 (2, 10), (6, 9), (10, 11), (14, 10), (4, 14), (8, 13), (12, 15)):
+        put(t, x, y, SHADOW)
+    for x, y in ((3, 3), (8, 8), (12, 4), (5, 12), (14, 13)):
+        put(t, x, y, DEEP)
+    for x, y in ((6, 2), (11, 9), (2, 13)):
+        put(t, x, y, BIO)
+    return t
+
+
+def tile_monitor_bank() -> Image.Image:
+    """Feed monitors. Most of them are showing something."""
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 0, 1, 16, 15, EDGE)
+    for col in (1, 9):
+        fill_rect(t, col, 2, col + 6, 8, DEEP)
+        fill_rect(t, col, 9, col + 6, 14, DEEP)
+    for col in (1, 9):
+        for row in (3, 5, 7):
+            hline(t, col + 1, col + 4, row, CYAN)
+        for row in (10, 12):
+            hline(t, col + 1, col + 4, row, DIM_CYAN)
+    # one panel dark, because one camera is always looking at a wall
+    fill_rect(t, 9, 9, 15, 14, DEEP)
+    return t
+
+
+def tile_locker() -> Image.Image:
+    """Numbered PPE lockers, louvred."""
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 0, 0, 16, 16, MID)
+    vline(t, 0, 0, 15, EDGE)
+    vline(t, 7, 0, 15, EDGE)
+    vline(t, 15, 0, 15, EDGE)
+    for y in range(3, 13, 3):
+        hline(t, 1, 6, y, SHADOW)
+        hline(t, 8, 14, y, SHADOW)
+    put(t, 5, 8, HI)
+    put(t, 12, 8, HI)
+    put(t, 2, 1, PAPER)
+    put(t, 9, 1, PAPER)
+    return t
+
+
+def tile_wash_grate() -> Image.Image:
+    """The wash pit floor. One pit, one drain, whatever stands over it."""
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 0, 0, 16, 16, SHADOW)
+    for x in range(1, 16, 3):
+        vline(t, x, 0, 15, EDGE)
+    for y in range(1, 16, 3):
+        hline(t, 0, 15, y, MID)
+    for x in range(2, 16, 6):
+        for y in range(2, 16, 6):
+            put(t, x, y, DEEP)
+    return t
+
+
+def tile_muster_plate() -> Image.Image:
+    """A flush load plate with worn footprints painted on it. It is a weighing
+    plate, and it is under the handling rail."""
+    t = tile_steel_plain()
+    fill_rect(t, 2, 2, 14, 14, MID)
+    vline(t, 2, 2, 13, EDGE)
+    vline(t, 13, 2, 13, EDGE)
+    hline(t, 2, 13, 2, EDGE)
+    hline(t, 2, 13, 13, EDGE)
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        put(t, x, y, HI)
+    # two worn footprints, side by side
+    for ox in (4, 9):
+        fill_rect(t, ox, 6, ox + 3, 10, HI)
+        put(t, ox, 6, MID)
+        put(t, ox + 2, 6, MID)
+    return t
+
+
 CARGO_TILE_ORDER = [
     ("FLOOR", tile_steel_plain),
     ("SEAM_H", tile_seam_h),
@@ -784,6 +887,13 @@ CARGO_TILE_ORDER = [
     ("CABINET", tile_cabinet),
     ("TAG_RACK", tile_tag_rack),
     ("PLUG_TRAY", tile_plug_tray),
+    # Genetics holding deck (Chapter 3)
+    ("CONTAIN_GLASS", tile_contain_glass),
+    ("PEN_FLOOR", tile_pen_floor),
+    ("MONITOR_BANK", tile_monitor_bank),
+    ("LOCKER", tile_locker),
+    ("WASH_GRATE", tile_wash_grate),
+    ("MUSTER_PLATE", tile_muster_plate),
 ]
 
 
@@ -821,6 +931,42 @@ def write_tile_manifest() -> dict:
         fh.write("\n")
     return manifest
 
+
+
+def build_creature() -> None:
+    """DV-4, the one engineered animal the game shows directly. Two frames at
+    16x24 to match the character sheets, seen in profile through the cell glass:
+    barrel-bodied because most of it is fermentation gut, head carried low and
+    forward, a long working lip that never stops. Deliberately not frightening -
+    it is a working animal, and that is the problem."""
+    sheet = new_rgba(32, 24, TRANS)
+
+    def frame(ox: int, lip: int, foot: int) -> None:
+        # low barrel body, wider than it is tall
+        fill_rect(sheet, ox + 4, 9, ox + 15, 17, EDGE)
+        fill_rect(sheet, ox + 5, 10, ox + 14, 16, HI)
+        hline(sheet, ox + 5, ox + 13, 10, EDGE)
+        hline(sheet, ox + 5, ox + 13, 16, SHADOW)
+        # neck dropping forward, then the flat grinding head carried low
+        fill_rect(sheet, ox + 2, 12, ox + 5, 16, EDGE)
+        fill_rect(sheet, ox + 0, 14, ox + 4, 19, EDGE)
+        fill_rect(sheet, ox + 1, 15, ox + 3, 18, HI)
+        # the working lip - the only part that moves between frames
+        hline(sheet, ox + 0, ox + 2, 18 + lip, PAPER)
+        # one small recessed eye, the flat grey-yellow every MV card holder has
+        put(sheet, ox + 2, 15, BIO)
+        # four short legs, one shifted so it reads as standing rather than placed
+        for index, lx in enumerate((ox + 5, ox + 8, ox + 11, ox + 14)):
+            top = 17 + (1 if index == foot else 0)
+            vline(sheet, lx, top, 22, EDGE)
+            put(sheet, lx, 22, SHADOW)
+        # clipped-on harness, standard issue, the same part as the crew lockers
+        hline(sheet, ox + 6, ox + 13, 12, AMBER)
+        put(sheet, ox + 10, 12, PAPER)
+
+    frame(0, 0, 1)
+    frame(16, 1, 2)
+    sheet.save(ART / "creature.png")
 
 def build_cargo_tiles() -> None:
     names = [name for name, _ in CARGO_TILE_ORDER]
@@ -1234,6 +1380,7 @@ def main() -> None:
     build_crowd()
     build_surveillance()
     build_signs()
+    build_creature()
     build_light_cookie()
     # Verify exact dimensions
     expected = {
@@ -1243,6 +1390,7 @@ def main() -> None:
         "crowd_strip.png": (72, 20),
         "surveillance.png": (320, 180),
         "signs.png": (256, 32),
+        "creature.png": (32, 24),
     }
     for name, size in expected.items():
         im = Image.open(ART / name)

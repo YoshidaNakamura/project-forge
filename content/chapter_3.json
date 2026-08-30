@@ -1,0 +1,518 @@
+{
+  "id": "genetics_common_stock",
+  "title": "Holding Row — Common Stock",
+  "room_scene": "res://scenes/holding_row.tscn",
+  "ambience_caption": "[Cell fans, a shutter cycling, and the tick of a cold archive drive]",
+  "ambience_audio": "res://assets/audio/holding_ambience.ogg",
+  "central_question": "Are the modified crew and the holding stock two programmes, or one?",
+  "aha": "The standard that sets a worker's hours and the standard bolted to a cell were shelved under one accession, before there was anything to keep apart.",
+  "briefing": {
+    "speaker": "Block Supervisor Adeyemi, recorded",
+    "text": "Nine days on from Ring B. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
+    "time_rule": "Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward."
+  },
+  "duties": [
+    {
+      "id": "sample_transfer",
+      "label": "Release the transfer rack",
+      "complete_flag": "rack_released"
+    },
+    {
+      "id": "clearance_crosscheck",
+      "label": "Cross-check handler clearance",
+      "complete_flag": "clearance_marked"
+    },
+    {
+      "id": "holding_watch",
+      "label": "Walk the holding row",
+      "complete_flag": "row_walked"
+    }
+  ],
+  "thresholds": [
+    {
+      "at_action": 1,
+      "id": "alarm_state",
+      "set_flags": [
+        "amber_alarm",
+        "holm_watching"
+      ],
+      "hud_text": "ACTION 1 — Block G held, Class 3",
+      "caption": "[Amber standing tone: Block G remains under Class 3 hold]",
+      "npc_line": "You are the fourth person tonight to read that rack out loud. The other three had keys.",
+      "npc_speaker": "HOLM"
+    },
+    {
+      "at_action": 4,
+      "id": "lockdown_state",
+      "set_flags": [
+        "red_lockdown",
+        "report_only"
+      ],
+      "hud_text": "ACTION 4 — Archive access flagged; block sealed",
+      "caption": "[Bulkhead lock: Block G sealed for audit]",
+      "npc_line": "They will re-issue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
+      "npc_speaker": "HOLM"
+    }
+  ],
+  "clues": [
+    {
+      "id": "custody_strip",
+      "title": "ORIG-ACC on the rack strip",
+      "body": "Rack BIO-6, sublot 6-E, riding with the SG-2 return under HC-9. Every strip prints the same three fields: LINEAGE MARKER EV-0143, RETENTION R-1, ORIG-ACC VG-0031. Footer boilerplate, six point: the accession under which this file was first shelved. Accessions are not reissued.",
+      "source": {
+        "kind": "object",
+        "id": "transfer_terminal",
+        "label": "Transfer terminal"
+      },
+      "node_type": "Evidence",
+      "supports": [
+        "occurred_before_after",
+        "supports"
+      ],
+      "slots": [
+        "origin",
+        "mechanism"
+      ]
+    },
+    {
+      "id": "clearance_pair",
+      "title": "MV-11's governing standard",
+      "body": "HANDLER MV-11. Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Governing OH-0092. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.",
+      "source": {
+        "kind": "terminal",
+        "id": "clearance_console",
+        "label": "Clearance console"
+      },
+      "node_type": "Evidence",
+      "supports": [
+        "authorized",
+        "contradicts"
+      ],
+      "slots": [
+        "authority",
+        "mechanism",
+        "intent"
+      ]
+    },
+    {
+      "id": "cell_placard",
+      "title": "Cell 7, clause 4",
+      "body": "Bolted at chest height beside the window: STANDARD EV-0114, CLASS 3 ATMOSPHERE, CLAUSE 4 — CONTINUOUS EXPOSURE NOT TO EXCEED 40 h PER CYCLE. The revision stamp reads r1. It has never once been amended. A specimen does not work shifts.",
+      "source": {
+        "kind": "object",
+        "id": "cell_seven",
+        "label": "Cell 7 placard"
+      },
+      "node_type": "Evidence",
+      "supports": [
+        "was_at",
+        "supports"
+      ],
+      "slots": [
+        "authority",
+        "mechanism",
+        "intent"
+      ]
+    },
+    {
+      "id": "concordance_hit",
+      "title": "Migration M-3, residue zero",
+      "body": "M-3 CLOSURE CERTIFICATE. VG-0331 closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.",
+      "source": {
+        "kind": "terminal",
+        "id": "archive_index",
+        "label": "Cold archive index"
+      },
+      "node_type": "Time",
+      "supports": [
+        "occurred_before_after",
+        "contradicts"
+      ],
+      "slots": [
+        "origin",
+        "mechanism"
+      ]
+    },
+    {
+      "id": "holm_taxonomy",
+      "title": "A count that does not match",
+      "body": "Holm sorts absence for a living. A media fault leaves the row present and flagged unreadable. A retention purge leaves a tombstone, number kept, title replaced. An authorization layer leaves no row at all and a header count that will not match. The OH series header reads 117. The listing renders 116, and there is no tombstone anywhere in it.",
+      "source": {
+        "kind": "person",
+        "id": "holm",
+        "label": "Ester Holm"
+      },
+      "node_type": "Evidence",
+      "supports": [
+        "contradicts",
+        "supports"
+      ],
+      "slots": [
+        "authority",
+        "intent"
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "id": "read_row_board",
+      "kind": "object",
+      "target": "row_board",
+      "requires": [],
+      "forbids": [],
+      "set": [],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": false,
+      "confirmation": "",
+      "prompt": "Read the board over the lock",
+      "text": "BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time."
+    },
+    {
+      "id": "read_locker_row",
+      "kind": "object",
+      "target": "locker_row",
+      "requires": [],
+      "forbids": [],
+      "set": [],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": false,
+      "confirmation": "",
+      "prompt": "Read the locker numbers",
+      "text": "Eight PPE lockers, numbered one to eight, one per MV-series handler. The numbering does not restart on the pen side of the partition. The harness pegs in the handler aisle are nine to twelve."
+    },
+    {
+      "id": "read_ration_notice",
+      "kind": "object",
+      "target": "ration_notice",
+      "requires": [],
+      "forbids": [],
+      "set": [],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": false,
+      "confirmation": "",
+      "prompt": "Read the galley notice",
+      "text": "RATION LINE 9 — CYSTEINE SUPPLEMENTED — CONTINUOUS — WITHDRAWAL NOT AUTHORISED. Below it, in the same print, the feed schedule for the row. One notice, two populations, one line."
+    },
+    {
+      "id": "read_amended_file",
+      "kind": "object",
+      "target": "crew_listing",
+      "requires": [],
+      "forbids": [],
+      "set": [],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": false,
+      "confirmation": "",
+      "prompt": "Read down the crew listing",
+      "text": "OH-0031 / r3 — MV-04 — AMENDED, SB-17 — R-4. Mara Vale is a revision stamp now, and the retention class says what happens to the file when she stops."
+    },
+    {
+      "id": "log_transfer_rack",
+      "kind": "object",
+      "target": "transfer_terminal",
+      "requires": [],
+      "forbids": [
+        "rack_logged"
+      ],
+      "set": [
+        "rack_logged",
+        "rack_released"
+      ],
+      "complete_duties": [
+        "sample_transfer"
+      ],
+      "grant_clues": [
+        "custody_strip"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Log the rack strips and release 6-E to the cold line?",
+      "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip carries a shelf reference in a prefix this series stopped using years ago."
+    },
+    {
+      "id": "crosscheck_clearance",
+      "kind": "terminal",
+      "target": "clearance_console",
+      "requires": [
+        "rack_logged"
+      ],
+      "forbids": [
+        "clearance_logged"
+      ],
+      "set": [
+        "clearance_logged",
+        "clearance_marked"
+      ],
+      "complete_duties": [
+        "clearance_crosscheck"
+      ],
+      "grant_clues": [
+        "clearance_pair"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Mark the clearance cross-check for tonight's handlers?",
+      "text": "Eleven badges, eleven matches. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
+    },
+    {
+      "id": "walk_holding_row",
+      "kind": "object",
+      "target": "cell_seven",
+      "requires": [
+        "clearance_logged"
+      ],
+      "forbids": [
+        "row_logged"
+      ],
+      "set": [
+        "row_logged",
+        "row_walked"
+      ],
+      "complete_duties": [
+        "holding_watch"
+      ],
+      "grant_clues": [
+        "cell_placard"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Confirm the holding row readings against the board?",
+      "text": "Eleven cells agree with the board. Cell 4 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing."
+    },
+    {
+      "id": "resolve_concordance",
+      "kind": "terminal",
+      "target": "archive_index",
+      "requires": [
+        "row_logged"
+      ],
+      "forbids": [
+        "index_resolved"
+      ],
+      "set": [
+        "index_resolved"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "concordance_hit"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Resolve the dead VG prefix against the current series?",
+      "text": "The index is filed as equipment rather than as records, so it answers. VG-0009 returns two live successors in two series that are not supposed to share one. Underneath sits a closure certificate that reads RESIDUE 0."
+    },
+    {
+      "id": "question_holm",
+      "kind": "person",
+      "target": "holm",
+      "requires": [
+        "index_resolved"
+      ],
+      "forbids": [
+        "holm_questioned"
+      ],
+      "set": [
+        "holm_questioned"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "holm_taxonomy"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Ask Holm what kind of missing OH-0092 is?",
+      "text": "She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. The ninety seconds missing off the row camera at 02:41 are hers, made to look like a fault, because a fault is the kind of missing nobody convenes over."
+    },
+    {
+      "id": "submit_report",
+      "kind": "report",
+      "target": "report_panel",
+      "requires": [
+        "holm_questioned"
+      ],
+      "forbids": [
+        "report_submitted"
+      ],
+      "set": [
+        "report_submitted"
+      ],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": true,
+      "confirmation": "SUBMIT — TIME ADVANCES — CANNOT REVISE",
+      "prompt": "Lock this report and end the shift?",
+      "text": "The shift record closes. Block G remains open under incident GC-6."
+    }
+  ],
+  "board": {
+    "nodes": [
+      {
+        "id": "holm",
+        "type": "Person",
+        "label": "Ester Holm"
+      },
+      {
+        "id": "block_g",
+        "type": "Place",
+        "label": "Holding Row, Block G"
+      },
+      {
+        "id": "strip",
+        "type": "Evidence",
+        "label": "ORIG-ACC on the rack strip",
+        "evidence_id": "custody_strip"
+      },
+      {
+        "id": "badge",
+        "type": "Evidence",
+        "label": "MV-11's governing standard",
+        "evidence_id": "clearance_pair"
+      },
+      {
+        "id": "placard",
+        "type": "Evidence",
+        "label": "Cell 7, clause 4",
+        "evidence_id": "cell_placard"
+      },
+      {
+        "id": "migration",
+        "type": "Time",
+        "label": "Migration M-3, residue zero",
+        "evidence_id": "concordance_hit"
+      },
+      {
+        "id": "absence",
+        "type": "Evidence",
+        "label": "A count that does not match",
+        "evidence_id": "holm_taxonomy"
+      }
+    ],
+    "slots": [
+      {
+        "id": "origin",
+        "prompt": "Where was this first shelved?",
+        "accepts": [
+          "Evidence",
+          "Time"
+        ],
+        "minimum": 1
+      },
+      {
+        "id": "authority",
+        "prompt": "Who is governed by which standard?",
+        "accepts": [
+          "Evidence"
+        ],
+        "minimum": 1
+      },
+      {
+        "id": "mechanism",
+        "prompt": "What keeps the split standing?",
+        "accepts": [
+          "Evidence",
+          "Time"
+        ],
+        "minimum": 2
+      },
+      {
+        "id": "intent",
+        "prompt": "What was decided before anyone was here?",
+        "accepts": [
+          "Evidence"
+        ],
+        "minimum": 1
+      }
+    ],
+    "allowed_relations": [
+      {
+        "from": "holm",
+        "relation": "was_at",
+        "to": "block_g"
+      },
+      {
+        "from": "migration",
+        "relation": "occurred_before_after",
+        "to": "badge"
+      },
+      {
+        "from": "strip",
+        "relation": "supports",
+        "to": "migration"
+      },
+      {
+        "from": "badge",
+        "relation": "authorized",
+        "to": "block_g"
+      },
+      {
+        "from": "placard",
+        "relation": "supports",
+        "to": "badge"
+      },
+      {
+        "from": "absence",
+        "relation": "contradicts",
+        "to": "migration"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "one_programme",
+      "label": "The crew and the holding stock are two branches of one programme: the standard governing a handler's hours and the standard bolted to cell 7 were shelved under a single accession, before either series existed.",
+      "required_clues": [
+        "custody_strip",
+        "concordance_hit"
+      ],
+      "required_slots": [
+        "origin",
+        "authority",
+        "mechanism"
+      ],
+      "is_canonical": true
+    },
+    {
+      "id": "expendable_subjects",
+      "label": "Command is running the modified crew as live exposure subjects around the holding stock, cleared to a limit written for an animal and filed to purge at term of subject.",
+      "required_clues": [
+        "clearance_pair",
+        "holm_taxonomy"
+      ],
+      "required_slots": [
+        "authority",
+        "mechanism",
+        "intent"
+      ],
+      "is_canonical": false
+    },
+    {
+      "id": "records_forgery",
+      "label": "Command falsified the migration certificate to hide that crew and stock records were ever filed together, exactly as it falsified the breach record in Bay C.",
+      "required_clues": [
+        "concordance_hit",
+        "holm_taxonomy"
+      ],
+      "required_slots": [
+        "origin",
+        "mechanism"
+      ],
+      "is_canonical": false
+    }
+  ],
+  "conclusion_copy": {
+    "title": "Shift conclusion",
+    "body": "Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-11, whose clearance renews at wake cycle under the standard you named.",
+    "command_line": "COMMAND: Series structure is an administrative matter and is not evidence of programme structure. Your Bay C and Ring B reports have been consolidated with this one under incident GC-6.",
+    "npc_line": "HOLM: Do not put my name in the report. Put the number in."
+  },
+  "chapter_end": {
+    "title": "END OF SHIFT THREE",
+    "body": "The holding row is logged and closed. The board over the lock has read the same thing all shift: BLOCK G — HOLDING ROW — WITHIN TOLERANCE.",
+    "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
+    "final_line": "That is the end of this build. Three shifts are on file in your name, and nothing has told you whether any of them was right."
+  }
+}

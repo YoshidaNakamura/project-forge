@@ -164,6 +164,41 @@ def growth_ambience(duration: float = 60.0) -> np.ndarray:
     return normalize_peak(stereo, 0.40)
 
 
+def holding_ambience(duration: float = 60.0) -> np.ndarray:
+    """Block G. Cell fans on a slow beat, a shutter cycling somewhere down the
+    row, and the tick of a cold archive drive. Colder and emptier than either
+    earlier room - nothing in here is being grown, only kept."""
+    n = int(SR * duration)
+    t = np.arange(n) / SR
+
+    fans = soft_noise(n, 0.94) * 0.15
+    fans *= 0.82 + 0.18 * np.sin(2.0 * math.pi * 0.19 * t)
+    room = 0.035 * np.sin(2.0 * math.pi * 84.0 * t) + 0.02 * np.sin(2.0 * math.pi * 126.0 * t + 0.6)
+
+    # A shutter cycling down the row: a short slide, then a stop.
+    shutter = np.zeros(n)
+    slide_len = int(SR * 0.55)
+    slide = soft_noise(slide_len, 0.55) * np.linspace(1.0, 0.15, slide_len) * 0.35
+    stop_len = int(SR * 0.05)
+    stop = np.exp(-np.linspace(0.0, 11.0, stop_len)) * 0.5
+    for start in range(int(SR * 6.0), n - slide_len - stop_len, int(SR * 17.0)):
+        shutter[start:start + slide_len] += slide
+        shutter[start + slide_len:start + slide_len + stop_len] += stop
+
+    # The archive drive. Regular, because a machine is the only honest thing here.
+    drive = np.zeros(n)
+    tick_len = int(SR * 0.006)
+    tick_env = np.exp(-np.linspace(0.0, 7.0, tick_len))
+    for start in range(0, n - tick_len, int(SR * 1.1)):
+        drive[start:start + tick_len] += tick_env * 0.22
+
+    left = fans * 1.05 + room + shutter * 0.9 + drive * 0.7
+    right = fans * 0.92 + room + shutter * 1.05 + drive * 1.0
+    stereo = np.stack([left, right], axis=1)
+    stereo = make_seamless(stereo, 120.0)
+    return normalize_peak(stereo, 0.38)
+
+
 def tension_bed(duration: float, dense: bool) -> np.ndarray:
     n = int(SR * duration)
     t = np.arange(n) / SR
@@ -302,6 +337,7 @@ def main() -> int:
         ("warning.wav", warning(), False),
         # Appended last so the shared RNG stream for every sound above is unchanged.
         ("growth_ambience.ogg", growth_ambience(60.0), True),
+        ("holding_ambience.ogg", holding_ambience(60.0), True),
     ]
 
     print("Generating prototype audio (original offline synthesis)...")

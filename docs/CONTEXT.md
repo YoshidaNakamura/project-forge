@@ -18,8 +18,9 @@ are free, so the game never punishes thinking. Escalation runs
 GREEN → AMBER (action 3) → RED (action 5).
 
 - Full intended scope: Windows/Steam, 3–5 hours, 5 chapters, 6 NPCs, 4 endings.
-- **What exists in this repo: Chapters 1 and 2**, ~20–30 minutes end to end.
-  Ch1 "Cargo Bay C / Seal Breach"; Ch2 "Growth Ring B / Second Growth".
+- **What exists in this repo: Chapters 1, 2 and 3**, ~35–45 minutes end to end.
+  Ch1 "Cargo Bay C / Seal Breach"; Ch2 "Growth Ring B / Second Growth";
+  Ch3 "Holding Row, Block G / Common Stock".
 - Design spec: `docs/superpowers/specs/2026-07-16-project-forge-design.md`
 - Master plan (2,840 lines): `docs/superpowers/plans/2026-07-16-project-forge-prototype.md`
 
@@ -353,6 +354,38 @@ approval of 2026-08-17.
 
 ---
 
+## 6c. What a read-through of the shipped chapters found
+
+A critic pass over Chapters 1 and 2, played as a player rather than read as
+data, found four presentation faults that outweighed anything the writing did.
+All four are fixed; they are recorded here because they are the failure modes
+this codebase is prone to.
+
+1. **The case board handed over the answer.** It listed every authored clue body
+   and every allowed relation from action 0, including "command_access
+   contradicts mara". Now gated on the evidence registry, guarded by
+   `tests/test_board_gating.gd`.
+2. **Any action that fired a threshold had its own text discarded**, so Mara's
+   only denial and the line joining Chapter 2 back to BIO-6 never reached the
+   screen. Presentations now queue.
+3. **Threshold captions came from a Chapter 1 table**, announcing "Bay C sealed"
+   in hydroponics.
+4. **The board rendered slot ids, not the authored prompts**, so every question
+   both chapters wrote was dead text.
+
+It also named a structural tell worth keeping in mind for Chapter 4: in
+Chapters 1 and 2 the canonical conclusion needed the LAST two clues and the
+false one the FIRST two, so the right answer could be picked without reading it.
+Chapter 3 deliberately breaks that - its canonical conclusion needs the
+chapter's first clue and a late one - along with the rest of the template:
+thresholds at 1 and 4 rather than 3 and 5, the NPC interviewed fifth rather than
+third, four `advances_time: false` examine targets (the first free reading in
+the game, which both earlier chapters promised and never provided), three
+hypotheses rather than two, and hypotheses with **different** `required_slots`
+so arranging the board is choosing the case rather than passing a gate.
+
+---
+
 ## 7. Session log
 
 - **2026-08-26 (session 1)** - Takeover assessment. Cloned the repo, reinstalled
@@ -375,3 +408,9 @@ approval of 2026-08-17.
   from three parallel drafts, built its room, wired chapter-to-chapter
   progression and killed the tile-index duplication. Both chapters now play end
   to end.
+- **2026-08-31 (session 5)** - Authored **Chapter 3, Holding Row / Common Stock**
+  from three parallel drafts and built its room, including DV-4 - the one
+  engineered organism the design permits showing directly. Fixed the four
+  presentation faults above first, because a chapter built on a board that gives
+  away its own answer is wasted work. Conclusions now accumulate across chapters
+  and the run closes by reading them back. Three chapters play end to end.
