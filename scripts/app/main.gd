@@ -42,6 +42,11 @@ var room: Node2D = null
 # The design defers all payoff to a final synthesis, so these accumulate and
 # are never judged on the way past.
 var pillars: Array = []
+# Presentations that arrive while another is on screen wait here instead of
+# overwriting it. A committed action can produce both a shift-log line and an
+# NPC reaction; before this, the reaction stomped the line and the line was
+# dropped, which silently cost the game its two chapter-linking beats.
+var _dialogue_queue: Array[Dictionary] = []
 var _chapter_end_shown := false
 var _signals_wired := false
 var _suppress_cue_captions := false
@@ -230,7 +235,26 @@ func _on_dialogue_cancelled() -> void:
 	_sync_player_controls()
 
 
+func _queue_dialogue(speaker: String, body: String) -> void:
+	if body.is_empty():
+		return
+	_dialogue_queue.append({"speaker": speaker, "body": body})
+
+
+func _present_next_queued() -> bool:
+	if _dialogue_queue.is_empty():
+		return false
+	var next: Dictionary = _dialogue_queue.pop_front()
+	if dialogue == null or not dialogue.has_method("present"):
+		return false
+	dialogue.present(String(next.get("speaker", "")), String(next.get("body", "")))
+	_sync_player_controls()
+	return true
+
+
 func _on_dialogue_dismissed() -> void:
+	if _present_next_queued():
+		return
 	# The recovery banner has no control of its own; clearing the briefing clears it.
 	if recovery_notice != null and recovery_notice.visible:
 		recovery_notice.hide()
@@ -322,9 +346,9 @@ func advance_to_next_chapter() -> bool:
 
 
 func _post_commit_dialogue(event: Dictionary) -> Dictionary:
-	# Threshold path already presented MARA via threshold_changed; skip SHIFT LOG overwrite.
-	if not String(event.get("threshold_id", "")).is_empty():
-		return {}
+	# Always returns the action's own text. When the same action fired a threshold
+	# the NPC's reaction is already queued behind this, so the player reads what
+	# they did and then what it cost.
 	return {"speaker": "SHIFT LOG", "body": String(event.get("text", ""))}
 
 
@@ -347,13 +371,16 @@ func _on_threshold_changed(threshold_id: String) -> void:
 			continue
 		if String(threshold.get("id", "")) != threshold_id:
 			continue
-		presentation.caption_requested.emit(String(threshold.get("caption", "")))
-		if dialogue != null and dialogue.has_method("present"):
-			dialogue.present(
-				String(threshold.get("npc_speaker", "MARA")),
-				String(threshold.get("npc_line", ""))
+		var threshold_caption := String(threshold.get("caption", ""))
+		if threshold_caption.is_empty():
+			threshold_caption = _caption_text(
+				"alarm_state" if threshold_id == "alarm_state" else "lockdown_state"
 			)
-			_sync_player_controls()
+		presentation.caption_requested.emit(threshold_caption)
+		_queue_dialogue(
+			String(threshold.get("npc_speaker", "MARA")),
+			String(threshold.get("npc_line", ""))
+		)
 		_suppress_cue_captions = false
 		return
 	_suppress_cue_captions = false
@@ -392,11 +419,9 @@ func cue_caption_key_for_clue_acquired(suppress_cue_captions: bool) -> String:
 
 
 func play_threshold_audio(threshold_id: String) -> void:
+	# Audio only. The caption is the chapter's business and is emitted by
+	# _on_threshold_changed - this used to announce "Bay C sealed" in every room.
 	_play_cue(warning_cue)
-	if threshold_id == "alarm_state":
-		_show_caption_key("alarm_state")
-	else:
-		_show_caption_key("lockdown_state")
 
 	if tension_bed == null:
 		return

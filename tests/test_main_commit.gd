@@ -108,14 +108,27 @@ func _test_post_commit_dialogue_helper(a) -> void:
 		main.free()
 		return
 
+	# An action that fires a threshold must still report what the player did. The
+	# NPC's reaction is queued behind it rather than replacing it - dropping the
+	# text here silently cost the game two chapter-linking beats.
 	var with_threshold: Dictionary = main._post_commit_dialogue(
 		{"threshold_id": "alarm_state", "text": "Seal logged."}
 	)
 	a.equals(
 		with_threshold,
-		{},
-		"Threshold commit should skip SHIFT LOG overwrite (empty dialogue dict)"
+		{"speaker": "SHIFT LOG", "body": "Seal logged."},
+		"Threshold commit must still surface the action's own text"
 	)
+	a.is_true(
+		main.has_method("_queue_dialogue") and main.has_method("_present_next_queued"),
+		"Main should queue presentations rather than overwrite them"
+	)
+	main._dialogue_queue.clear()
+	main._queue_dialogue("MARA", "They heard you ask.")
+	a.equals(main._dialogue_queue.size(), 1, "A queued line should wait its turn")
+	main._queue_dialogue("MARA", "")
+	a.equals(main._dialogue_queue.size(), 1, "An empty line should not be queued")
+	main._dialogue_queue.clear()
 
 	var without_threshold: Dictionary = main._post_commit_dialogue(
 		{"threshold_id": "", "text": "Seal logged."}

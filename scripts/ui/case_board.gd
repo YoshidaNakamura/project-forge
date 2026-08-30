@@ -11,6 +11,7 @@ var relation_options: Array[Dictionary] = []
 # Slot ids come from the chapter's board schema; relations and report are the
 # two fixed tail entries every chapter has.
 var slot_order: Array[String] = ["actor", "sequence", "motive"]
+var slot_prompts: Dictionary = {}
 var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "report"]
 var focus_index := 0
 var option_index := 0
@@ -24,12 +25,14 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 	node_ids.clear()
 	relation_options.clear()
 	slot_order.clear()
+	slot_prompts.clear()
 	for slot in schema.get("slots", []):
 		if typeof(slot) != TYPE_DICTIONARY:
 			continue
 		var slot_id := String(slot.get("id", ""))
 		if not slot_id.is_empty():
 			slot_order.append(slot_id)
+			slot_prompts[slot_id] = String(slot.get("prompt", ""))
 	if not slot_order.is_empty():
 		focus_order = slot_order.duplicate()
 		focus_order.append("relations")
@@ -54,6 +57,47 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 		if typeof(relation) == TYPE_DICTIONARY:
 			relation_options.append(relation.duplicate(true))
 	_refresh()
+
+
+## The board is a place to arrange what you have found, not a place to read the
+## chapter. A node backed by evidence appears only once that evidence is
+## collected; nodes with no evidence (people, places) are things the player can
+## already see in the room, so they are always available.
+func _is_available(node_id: String) -> bool:
+	if not node_definitions.has(node_id):
+		return false
+	var evidence_id := String((node_definitions[node_id] as Dictionary).get("evidence_id", ""))
+	if evidence_id.is_empty():
+		return true
+	if evidence == null or not evidence.has_method("collected_ids"):
+		return false
+	return evidence_id in evidence.collected_ids()
+
+
+func _available_nodes() -> Array[String]:
+	var available: Array[String] = []
+	for node_id in node_ids:
+		if _is_available(node_id):
+			available.append(node_id)
+	return available
+
+
+## A relation is only offered once both of its endpoints are available, so the
+## relation list cannot spell out a conclusion the player has not earned.
+func _available_relations() -> Array[Dictionary]:
+	var available: Array[Dictionary] = []
+	for relation in relation_options:
+		var from_id := String(relation.get("from", ""))
+		var to_id := String(relation.get("to", ""))
+		if _is_available(from_id) and _is_available(to_id):
+			available.append(relation)
+	return available
+
+
+func _node_label(node_id: String) -> String:
+	if node_definitions.has(node_id):
+		return String((node_definitions[node_id] as Dictionary).get("label", node_id))
+	return node_id
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -90,9 +134,10 @@ func _accept_current() -> void:
 		return
 	var focus: String = focus_order[focus_index]
 	if focus in slot_order:
-		if node_ids.is_empty():
+		var available := _available_nodes()
+		if available.is_empty():
 			return
-		var node_id := node_ids[wrapi(option_index, 0, node_ids.size())]
+		var node_id := available[wrapi(option_index, 0, available.size())]
 		# Accept toggles: a card already on this slot comes back off, so a wrong
 		# placement is never permanent.
 		if board.has_method("is_placed") and board.is_placed(focus, node_id):
@@ -103,9 +148,10 @@ func _accept_current() -> void:
 			if not evidence_id.is_empty() and evidence != null:
 				evidence.mark_reviewed(evidence_id)
 	elif focus == "relations":
-		if relation_options.is_empty():
+		var offered := _available_relations()
+		if offered.is_empty():
 			return
-		var relation: Dictionary = relation_options[wrapi(option_index, 0, relation_options.size())]
+		var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
 		board.add_relation(
 			String(relation.get("from", "")),
 			String(relation.get("relation", "")),
@@ -125,13 +171,18 @@ func _refresh() -> void:
 		return
 
 	var focus: String = focus_order[focus_index]
-	focus_label.text = "FOCUS: %s" % focus.to_upper()
+	var prompt := String(slot_prompts.get(focus, ""))
+	if prompt.is_empty():
+		focus_label.text = "FOCUS: %s" % focus.to_upper()
+	else:
+		focus_label.text = "%s  %s" % [focus.to_upper(), prompt]
 	if focus in slot_order:
-		if node_ids.is_empty():
-			option_label.text = "NODE: (none)"
+		var available := _available_nodes()
+		if available.is_empty():
+			option_label.text = "NOTHING GATHERED YET"
 			evidence_text.text = ""
 		else:
-			var node_id := node_ids[wrapi(option_index, 0, node_ids.size())]
+			var node_id := available[wrapi(option_index, 0, available.size())]
 			var on_slot: bool = board != null and board.has_method("is_placed") and board.is_placed(focus, node_id)
 			option_label.text = "NODE: %s   [%s]" % [
 				String(node_definitions[node_id].get("label", node_id)),
@@ -143,15 +194,16 @@ func _refresh() -> void:
 			else:
 				evidence_text.text = String(clue_definitions[evidence_id].get("body", ""))
 	elif focus == "relations":
-		if relation_options.is_empty():
-			option_label.text = "(no relations)"
+		var offered := _available_relations()
+		if offered.is_empty():
+			option_label.text = "NO CONNECTIONS AVAILABLE YET"
 			evidence_text.text = ""
 		else:
-			var relation: Dictionary = relation_options[wrapi(option_index, 0, relation_options.size())]
-			option_label.text = "%s %s %s" % [
-				String(relation.get("from", "")),
-				String(relation.get("relation", "")),
-				String(relation.get("to", "")),
+			var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
+			option_label.text = "%s  %s  %s" % [
+				_node_label(String(relation.get("from", ""))),
+				String(relation.get("relation", "")).replace("_", " "),
+				_node_label(String(relation.get("to", ""))),
 			]
 			evidence_text.text = ""
 	else:
