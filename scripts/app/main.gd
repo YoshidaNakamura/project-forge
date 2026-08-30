@@ -38,6 +38,10 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 var chapter_path := "res://content/chapter_1.json"
 var chapter_paths: Array[String] = []
 var room: Node2D = null
+# One pillar conclusion per completed chapter, in the order they were filed.
+# The design defers all payoff to a final synthesis, so these accumulate and
+# are never judged on the way past.
+var pillars: Array = []
 var _chapter_end_shown := false
 var _signals_wired := false
 var _suppress_cue_captions := false
@@ -245,6 +249,7 @@ func _present_chapter_end() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get("body", "Your report is filed."))
 	if next_chapter_path().is_empty():
+		body += "\n\n" + _synthesis_text()
 		body += "\n\n" + String(
 			closing.get("final_line", "This is the end of the current build. Thank you for playing.")
 		)
@@ -255,6 +260,19 @@ func _present_chapter_end() -> void:
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(closing.get("title", "END OF SHIFT")), body)
 	_sync_player_controls()
+
+
+## What the player concluded, in their own filed words. Deliberately does not say
+## whether any of it was right: the design resolves correctness only at the final
+## synthesis, and this build does not reach it.
+func _synthesis_text() -> String:
+	if pillars.is_empty():
+		return ""
+	var lines: Array[String] = ["ON FILE IN YOUR NAME:"]
+	for index in pillars.size():
+		var pillar: Dictionary = pillars[index]
+		lines.append("%d. %s" % [index + 1, String(pillar.get("label", ""))])
+	return "\n".join(lines)
 
 
 func advance_to_next_chapter() -> bool:
@@ -553,12 +571,41 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 		return result
 	var report_action = InteractionResult.from_content(report_content)
 	var event: Dictionary = commit_interaction(report_action)
+	var accepted := String(event.get("error", "")).is_empty()
+	if accepted:
+		# The pillar is recorded after the commit, so the checkpoint written inside
+		# commit_interaction does not yet contain it. Persist again or the
+		# conclusion is lost on reload.
+		_record_pillar(hypothesis_id)
+		var pillar_save: Dictionary = saves.save_stable(make_snapshot())
+		if not pillar_save.get("ok", false):
+			push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))
 	return {
-		"ok": String(event.get("error", "")).is_empty(),
+		"ok": accepted,
 		"player_feedback": result.get("player_feedback", ""),
 		"unreviewed_warning": warning_ids,
 		"conclusion_copy": content.get("conclusion_copy", {}),
 	}
+
+
+func _record_pillar(hypothesis_id: String) -> void:
+	var chapter_id := String(content.get("id", ""))
+	for existing in pillars:
+		if String((existing as Dictionary).get("chapter_id", "")) == chapter_id:
+			return
+	var label := hypothesis_id
+	for report_def in content.get("reports", []):
+		if typeof(report_def) != TYPE_DICTIONARY:
+			continue
+		if String(report_def.get("id", "")) == hypothesis_id:
+			label = String(report_def.get("label", hypothesis_id))
+			break
+	pillars.append({
+		"chapter_id": chapter_id,
+		"chapter_title": String(content.get("title", chapter_id)),
+		"hypothesis": hypothesis_id,
+		"label": label,
+	})
 
 
 func make_snapshot() -> Dictionary:
@@ -569,6 +616,7 @@ func make_snapshot() -> Dictionary:
 		"evidence": evidence.snapshot(),
 		"board": board.snapshot(),
 		"report": report.snapshot(),
+		"pillars": pillars.duplicate(true),
 	}
 
 
@@ -577,6 +625,8 @@ func _restore_snapshot(snapshot: Dictionary) -> void:
 	evidence.restore(snapshot.get("evidence", {}))
 	board.restore(snapshot.get("board", {}))
 	report.restore(snapshot.get("report", {}))
+	var restored: Array = snapshot.get("pillars", [])
+	pillars = restored.duplicate(true)
 
 
 func _refresh_hud_from_state() -> void:

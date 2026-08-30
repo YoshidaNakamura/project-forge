@@ -191,6 +191,18 @@ func validate(snapshot: Dictionary) -> Dictionary:
 	):
 		return {"ok": false, "error": "report.submitted_hypothesis must be String"}
 
+	# Pillar conclusions accumulate across chapters. Optional so saves written
+	# before the field existed still load.
+	if snapshot.has("pillars"):
+		if typeof(snapshot["pillars"]) != TYPE_ARRAY:
+			return {"ok": false, "error": "pillars must be Array"}
+		for pillar in snapshot["pillars"]:
+			if typeof(pillar) != TYPE_DICTIONARY:
+				return {"ok": false, "error": "pillars entries must be Dictionary"}
+			for field in ["chapter_id", "hypothesis"]:
+				if typeof(pillar.get(field)) != TYPE_STRING:
+					return {"ok": false, "error": "pillars.%s must be String" % field}
+
 	return {"ok": true}
 
 
