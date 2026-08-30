@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/app/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/presentation/presentation_events.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_controller.gd" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/cargo_room.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_panel.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/case_board.tscn" id="7"]
@@ -24,7 +23,7 @@ script = ExtResource("2")
 [node name="InteractionController" type="Node" parent="."]
 script = ExtResource("3")
 
-[node name="CargoRoom" parent="." instance=ExtResource("4")]
+[node name="Room" type="Node2D" parent="."]
 
 [node name="HUD" parent="." instance=ExtResource("5")]
 

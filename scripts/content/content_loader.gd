@@ -58,6 +58,15 @@ static func load_chapter(path: String) -> Dictionary:
 		if not error.is_empty():
 			return _failure(error)
 
+	# Optional: which room scene this chapter is played in. Chapters written
+	# before rooms became swappable simply omit it.
+	if parsed.has("room_scene"):
+		error = _require_type(parsed, "room_scene", TYPE_STRING, "chapter")
+		if not error.is_empty():
+			return _failure(error)
+		if not String(parsed["room_scene"]).begins_with("res://"):
+			return _failure("room_scene must be a res:// path")
+
 	error = _require_type(parsed, "duties", TYPE_ARRAY, "chapter")
 	if not error.is_empty():
 		return _failure(error)

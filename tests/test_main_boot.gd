@@ -22,7 +22,12 @@ func _test_main_scene_boots(a) -> void:
 
 	a.is_true(not main.content.is_empty(), "Main boot should load chapter content")
 	a.equals(main.chapter.action_count, 0, "Fresh Main boot should start at action_count 0")
-	a.is_true(main.get_node_or_null("CargoRoom") != null, "Main should include CargoRoom")
+	a.is_true(main.get_node_or_null("Room") != null, "Main should include a Room container")
+	a.is_true(
+		main.get_node_or_null("Room").get_child_count() > 0,
+		"Boot should spawn the chapter's room into the container"
+	)
+	a.is_true(main.player != null, "Boot should resolve the player from the spawned room")
 	a.is_true(main.get_node_or_null("HUD") != null, "Main should include HUD")
 	a.is_true(main.get_node_or_null("DialoguePanel") != null, "Main should include DialoguePanel")
 	a.is_true(main.get_node_or_null("CaseBoard") != null, "Main should include CaseBoard")

@@ -1,6 +1,7 @@
 {
   "id": "cargo_seal_breach",
   "title": "Cargo / Seal Breach",
+  "room_scene": "res://scenes/cargo_room.tscn",
   "central_question": "Who caused the seal breach, and why do the records point to Mara Vale?",
   "aha": "The 23:14 image predates the 23:19 breach record, and only a Command-chain key could authorize that move.",
   "briefing": {

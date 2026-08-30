@@ -31,8 +31,13 @@ var saves = CheckpointService.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
-# Which chapter to boot. A later chapter select only has to set this before boot().
+const CHAPTER_LIST_PATH := "res://content/chapters.json"
+
+# Which chapter to boot. Overridden by a save that names a later chapter, and
+# advanced when one is completed.
 var chapter_path := "res://content/chapter_1.json"
+var chapter_paths: Array[String] = []
+var room: Node2D = null
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -65,12 +70,16 @@ func boot() -> void:
 	captions = _load_captions()
 	_configure_looping_streams()
 
+	_load_chapter_list()
+	_resume_chapter_from_save()
+
 	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path)
 	if not loaded.get("ok", false):
 		push_error(String(loaded.get("error", "chapter load failed")))
 		return
 
 	content = loaded["value"]
+	_spawn_room()
 	chapter.configure(content["thresholds"])
 	evidence.configure(content["clues"])
 	board.configure(content["board"])
@@ -529,8 +538,8 @@ func _resolve_children() -> void:
 		presentation = get_node_or_null("PresentationEvents")
 	if interaction == null:
 		interaction = get_node_or_null("InteractionController")
-	if player == null:
-		player = get_node_or_null("CargoRoom/Player")
+	if room == null:
+		room = get_node_or_null("Room") as Node2D
 	if hud == null:
 		hud = get_node_or_null("HUD")
 	if dialogue == null:
@@ -553,3 +562,68 @@ func _resolve_children() -> void:
 		board_ready_cue = get_node_or_null("BoardReadyCue") as AudioStreamPlayer
 	if warning_cue == null:
 		warning_cue = get_node_or_null("WarningCue") as AudioStreamPlayer
+
+
+func _load_chapter_list() -> void:
+	if not chapter_paths.is_empty():
+		return
+	if not FileAccess.file_exists(CHAPTER_LIST_PATH):
+		chapter_paths = [chapter_path]
+		return
+	var file := FileAccess.open(CHAPTER_LIST_PATH, FileAccess.READ)
+	if file == null:
+		chapter_paths = [chapter_path]
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	var listed: Array[String] = []
+	if typeof(parsed) == TYPE_DICTIONARY:
+		for entry in (parsed as Dictionary).get("chapters", []):
+			if typeof(entry) == TYPE_STRING and not String(entry).is_empty():
+				listed.append(String(entry))
+	chapter_paths = listed if not listed.is_empty() else [chapter_path]
+
+
+func _resume_chapter_from_save() -> void:
+	# The save already records which chapter it belongs to, so resuming needs no
+	# extra field: find the chapter whose id matches and boot that one.
+	var existing: Dictionary = saves.peek_chapter_id()
+	var saved_id := String(existing.get("chapter_id", ""))
+	if saved_id.is_empty():
+		return
+	for path in chapter_paths:
+		var probe: Dictionary = ContentLoader.load_chapter(path)
+		if not probe.get("ok", false):
+			continue
+		if String((probe["value"] as Dictionary).get("id", "")) == saved_id:
+			chapter_path = path
+			return
+
+
+func _spawn_room() -> void:
+	_resolve_children()
+	if room == null:
+		return
+	for child in room.get_children():
+		room.remove_child(child)
+		child.queue_free()
+	var scene_path := String(content.get("room_scene", ""))
+	if scene_path.is_empty():
+		push_error("chapter %s does not name a room_scene" % str(content.get("id", "")))
+		return
+	var packed: PackedScene = load(scene_path)
+	if packed == null:
+		push_error("could not load room scene %s" % scene_path)
+		return
+	var instance: Node = packed.instantiate()
+	room.add_child(instance)
+	player = instance.get_node_or_null("Player")
+	if player == null:
+		push_error("room scene %s has no Player node" % scene_path)
+
+
+func next_chapter_path() -> String:
+	var index := chapter_paths.find(chapter_path)
+	if index < 0 or index + 1 >= chapter_paths.size():
+		return ""
+	return chapter_paths[index + 1]

@@ -66,6 +66,25 @@ func save_stable(snapshot: Dictionary) -> Dictionary:
 	return _write_atomic(current, snapshot)
 
 
+func peek_chapter_id() -> Dictionary:
+	# Reads only the chapter id from whichever save file is readable, without
+	# validating the rest - used before a chapter is configured, to decide which
+	# chapter to configure for.
+	for path in [_path_current(), _path_backup(), _path_chapter_start()]:
+		if not FileAccess.file_exists(path):
+			continue
+		var read_result: Dictionary = _read_text(path)
+		if not read_result.get("ok", false):
+			continue
+		var parsed: Variant = JSON.parse_string(read_result["text"])
+		if typeof(parsed) != TYPE_DICTIONARY:
+			continue
+		var id := String((parsed as Dictionary).get("chapter_id", ""))
+		if not id.is_empty():
+			return {"chapter_id": id}
+	return {}
+
+
 func load_with_recovery() -> Dictionary:
 	var candidates: Array = [
 		["current", _path_current()],
