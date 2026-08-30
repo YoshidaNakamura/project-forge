@@ -574,6 +574,168 @@ def tile_status_strip() -> Image.Image:
 # assets/art/tile_manifest.json is regenerated from it on every run and
 # tools/build_cargo_room.gd paints by name off that manifest. Never write a bare
 # atlas index anywhere else.
+# ---------------------------------------------------------------------------
+# Growth Ring B (Chapter 2). Same ark, same palette - hydroponics is a room on
+# the ship, not a different art style. Appended to CARGO_TILE_ORDER so existing
+# tile indices are untouched.
+# ---------------------------------------------------------------------------
+
+
+def _tray_lip(t: Image.Image) -> None:
+    """Shared tray furniture: a steel lip with a dark growing medium behind it."""
+    fill_rect(t, 1, 10, 15, 16, EDGE)
+    fill_rect(t, 2, 11, 14, 15, MID)
+    hline(t, 2, 13, 11, HI)
+    hline(t, 2, 13, 14, SHADOW)
+    rivet(t, 3, 13)
+    rivet(t, 11, 13)
+    fill_rect(t, 3, 9, 13, 11, DEEP)
+
+
+def tile_tray_healthy() -> Image.Image:
+    """Bank A as it is supposed to look: structured canopy with gaps you see through."""
+    t = new_rgba(16, 16, TRANS)
+    _tray_lip(t)
+    for x, y in ((4, 8), (7, 8), (10, 8), (5, 6), (8, 6), (11, 6), (6, 4), (9, 4)):
+        put(t, x, y, PLANT_D)
+        put(t, x, y - 1, PLANT_L)
+        put(t, x + 1, y - 1, PLANT_L)
+        put(t, x - 1, y - 1, PLANT_D)
+    for x, y in ((6, 2), (9, 2), (7, 3)):
+        put(t, x, y, PLANT_L)
+    return t
+
+
+def tile_tray_dead() -> Image.Image:
+    """Stems still standing, pith gone. No canopy - you can see straight through."""
+    t = new_rgba(16, 16, TRANS)
+    _tray_lip(t)
+    for x in (4, 6, 9, 12):
+        vline(t, x, 5, 8, WARM)
+        put(t, x, 4, PAPER)
+    # two stalks already folded flat
+    for x, y in ((7, 8), (8, 8), (9, 8), (10, 7)):
+        put(t, x, y, WARM)
+    put(t, 11, 8, PAPER)
+    return t
+
+
+def tile_tray_sg2() -> Image.Image:
+    """Bank B: solid corner to corner. No flower, no fruit, no gaps."""
+    t = new_rgba(16, 16, TRANS)
+    _tray_lip(t)
+    fill_rect(t, 2, 1, 14, 10, PLANT_D)
+    for x, y in ((5, 3), (9, 5), (7, 8)):
+        put(t, x, y, PLANT_L)
+    return t
+
+
+def tile_tray_bowed() -> Image.Image:
+    """The same stock, pushing its own tray out of true."""
+    t = tile_tray_sg2()
+    vline(t, 1, 10, 15, SHADOW)
+    put(t, 2, 15, SHADOW)
+    put(t, 3, 15, SHADOW)
+    put(t, 14, 10, HI)
+    return t
+
+
+# Root strands, drawn once and shared by the mat and the front tile. Deliberately
+# a lattice rather than a fill: the deck has to stay visible through it, or the
+# mat reads as a lawn instead of as something growing over a floor.
+_ROOT_STRANDS = (
+    (0, 2), (1, 2), (2, 3), (3, 3), (4, 4), (5, 4), (6, 5), (7, 5),
+    (8, 4), (9, 4), (10, 5), (11, 6), (12, 6), (13, 7), (14, 7), (15, 7),
+    (0, 9), (1, 10), (2, 10), (3, 11), (4, 11), (5, 10), (6, 10), (7, 11),
+    (8, 12), (9, 12), (10, 11), (11, 11), (12, 12), (13, 13), (14, 13), (15, 12),
+    (2, 6), (2, 7), (2, 8), (6, 7), (6, 8), (6, 9), (10, 7), (10, 8),
+    (13, 9), (13, 10), (13, 11), (4, 13), (4, 14), (9, 14), (9, 15), (11, 1),
+)
+_ROOT_HIGHLIGHTS = ((3, 3), (7, 5), (11, 6), (5, 10), (9, 12), (13, 13))
+
+
+def _draw_roots(t: Image.Image, x_limit: int = 16) -> None:
+    for x, y in _ROOT_STRANDS:
+        if x < x_limit:
+            put(t, x, y, PLANT_D)
+    for x, y in _ROOT_HIGHLIGHTS:
+        if x < x_limit:
+            put(t, x, y, PLANT_L)
+
+
+def tile_root_mat() -> Image.Image:
+    """Root mat lying over deck plate - the plating still shows through it."""
+    t = tile_steel_plain()
+    _draw_roots(t)
+    return t
+
+
+def tile_mat_edge() -> Image.Image:
+    """The thesis tile. Roots to the left, bare deck to the right, stopping on a
+    hard vertical line - no dither, no feathering. Tiled north to south it draws
+    the die-off front as a ruled edge across the room. Nothing spreads this
+    cleanly by accident."""
+    t = tile_steel_plain()
+    _draw_roots(t, x_limit=7)
+    vline(t, 7, 0, 15, PLANT_D)
+    for y in (2, 6, 10, 14):
+        put(t, 7, y, PLANT_L)
+    return t
+
+
+def tile_pipe_dosed_h() -> Image.Image:
+    """Bank A feed: dosed and dyed, so the solution reads amber through the glass."""
+    t = tile_pipe_h()
+    hline(t, 0, 15, 7, AMBER)
+    hline(t, 0, 15, 8, AMBER)
+    return t
+
+
+def tile_pipe_raw_v() -> Image.Image:
+    """Bank B feed: raw reclaim, undyed and cold enough to sweat."""
+    t = tile_pipe_v()
+    vline(t, 7, 0, 15, CYAN)
+    vline(t, 8, 0, 15, DIM_CYAN)
+    for y in (2, 7, 12):
+        put(t, 12, y, HI)
+    return t
+
+
+def tile_cabinet() -> Image.Image:
+    """Sample bay cabinet: heavy gasket frame, one seal light."""
+    t = new_rgba(16, 16, TRANS)
+    fill_rect(t, 1, 1, 15, 16, EDGE)
+    fill_rect(t, 2, 2, 14, 15, MID)
+    fill_rect(t, 3, 3, 13, 14, STEEL)
+    vline(t, 8, 3, 13, EDGE)
+    put(t, 11, 5, CYAN)
+    put(t, 6, 8, HI)
+    put(t, 9, 8, HI)
+    hline(t, 3, 12, 13, SHADOW)
+    return t
+
+
+def tile_tag_rack() -> Image.Image:
+    """Blank tag stock, hung at chest height."""
+    t = new_rgba(16, 16, TRANS)
+    for i, top in enumerate((2, 7, 12)):
+        fill_rect(t, 3 + i, top, 13 - i, top + 4, PAPER)
+        hline(t, 3 + i, 12 - i, top + 1, AMBER)
+        hline(t, 3 + i, 12 - i, top + 3, SHADOW)
+    return t
+
+
+def tile_plug_tray() -> Image.Image:
+    """Replant plugs. Nothing germinated in any of them."""
+    t = new_rgba(16, 16, TRANS)
+    _tray_lip(t)
+    fill_rect(t, 2, 2, 14, 10, DEEP)
+    for row in range(4):
+        for col in range(5):
+            put(t, 3 + col * 2, 3 + row * 2, WARM)
+    return t
+
+
 CARGO_TILE_ORDER = [
     ("FLOOR", tile_steel_plain),
     ("SEAM_H", tile_seam_h),
@@ -610,6 +772,18 @@ CARGO_TILE_ORDER = [
     ("FLOOR_ALT", tile_steel_plain),
     ("CRATE_ALT", tile_crate),
     ("PIPE_H_ALT", tile_pipe_h),
+    # Growth Ring B (Chapter 2)
+    ("TRAY_HEALTHY", tile_tray_healthy),
+    ("TRAY_DEAD", tile_tray_dead),
+    ("TRAY_SG2", tile_tray_sg2),
+    ("TRAY_BOWED", tile_tray_bowed),
+    ("ROOT_MAT", tile_root_mat),
+    ("MAT_EDGE", tile_mat_edge),
+    ("PIPE_DOSED_H", tile_pipe_dosed_h),
+    ("PIPE_RAW_V", tile_pipe_raw_v),
+    ("CABINET", tile_cabinet),
+    ("TAG_RACK", tile_tag_rack),
+    ("PLUG_TRAY", tile_plug_tray),
 ]
 
 

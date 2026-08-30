@@ -131,7 +131,7 @@ func boot() -> void:
 		)
 		_sync_player_controls()
 
-	_show_caption_key("cargo_ambience")
+	_show_ambience_caption()
 
 
 func _wire_signals() -> void:
@@ -404,6 +404,17 @@ func _caption_text(key: String) -> String:
 	if captions.has(key):
 		return String(captions[key])
 	return String(FALLBACK_CAPTIONS.get(key, ""))
+
+
+func _show_ambience_caption() -> void:
+	# The room the player is standing in decides what the room sounds like. Falls
+	# back to the shared caption table for chapters that do not name one.
+	var authored := String(content.get("ambience_caption", ""))
+	if authored.is_empty():
+		_show_caption_key("cargo_ambience")
+		return
+	if presentation != null:
+		presentation.caption_requested.emit(authored)
 
 
 func _show_caption_key(key: String) -> void:

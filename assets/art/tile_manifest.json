@@ -4,7 +4,7 @@
   "tile_size": 16,
   "atlas_columns": 16,
   "atlas_rows": 16,
-  "tile_count": 33,
+  "tile_count": 44,
   "tiles": {
     "BIO6": {
       "index": 18,
@@ -26,6 +26,13 @@
       "atlas_y": 0,
       "px_x": 224,
       "px_y": 0
+    },
+    "CABINET": {
+      "index": 41,
+      "atlas_x": 9,
+      "atlas_y": 2,
+      "px_x": 144,
+      "px_y": 32
     },
     "CRATE": {
       "index": 17,
@@ -76,12 +83,26 @@
       "px_x": 144,
       "px_y": 0
     },
+    "MAT_EDGE": {
+      "index": 38,
+      "atlas_x": 6,
+      "atlas_y": 2,
+      "px_x": 96,
+      "px_y": 32
+    },
     "OUTER": {
       "index": 10,
       "atlas_x": 10,
       "atlas_y": 0,
       "px_x": 160,
       "px_y": 0
+    },
+    "PIPE_DOSED_H": {
+      "index": 39,
+      "atlas_x": 7,
+      "atlas_y": 2,
+      "px_x": 112,
+      "px_y": 32
     },
     "PIPE_EL": {
       "index": 21,
@@ -104,6 +125,13 @@
       "px_x": 0,
       "px_y": 32
     },
+    "PIPE_RAW_V": {
+      "index": 40,
+      "atlas_x": 8,
+      "atlas_y": 2,
+      "px_x": 128,
+      "px_y": 32
+    },
     "PIPE_V": {
       "index": 20,
       "atlas_x": 4,
@@ -118,6 +146,13 @@
       "px_x": 128,
       "px_y": 16
     },
+    "PLUG_TRAY": {
+      "index": 43,
+      "atlas_x": 11,
+      "atlas_y": 2,
+      "px_x": 176,
+      "px_y": 32
+    },
     "RAIL_H": {
       "index": 11,
       "atlas_x": 11,
@@ -131,6 +166,13 @@
       "atlas_y": 0,
       "px_x": 192,
       "px_y": 0
+    },
+    "ROOT_MAT": {
+      "index": 37,
+      "atlas_x": 5,
+      "atlas_y": 2,
+      "px_x": 80,
+      "px_y": 32
     },
     "SEAM_H": {
       "index": 1,
@@ -160,6 +202,13 @@
       "px_x": 208,
       "px_y": 16
     },
+    "TAG_RACK": {
+      "index": 42,
+      "atlas_x": 10,
+      "atlas_y": 2,
+      "px_x": 160,
+      "px_y": 32
+    },
     "TERM_BASE": {
       "index": 15,
       "atlas_x": 15,
@@ -173,6 +222,34 @@
       "atlas_y": 1,
       "px_x": 0,
       "px_y": 16
+    },
+    "TRAY_BOWED": {
+      "index": 36,
+      "atlas_x": 4,
+      "atlas_y": 2,
+      "px_x": 64,
+      "px_y": 32
+    },
+    "TRAY_DEAD": {
+      "index": 34,
+      "atlas_x": 2,
+      "atlas_y": 2,
+      "px_x": 32,
+      "px_y": 32
+    },
+    "TRAY_HEALTHY": {
+      "index": 33,
+      "atlas_x": 1,
+      "atlas_y": 2,
+      "px_x": 16,
+      "px_y": 32
+    },
+    "TRAY_SG2": {
+      "index": 35,
+      "atlas_x": 3,
+      "atlas_y": 2,
+      "px_x": 48,
+      "px_y": 32
     },
     "VENT_A": {
       "index": 22,

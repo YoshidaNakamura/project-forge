@@ -406,5 +406,6 @@
     "body": "Bay C is sealed and your report is on the Command chain. Mara Vale is still logged as the subject of incident SB-17.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "This is the end of the current build. Thank you for playing."
-  }
+  },
+  "ambience_caption": "[Ventilation, cargo belts, and distant shift traffic]"
 }

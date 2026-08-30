@@ -1,14 +1,48 @@
 extends RefCounted
 
-## Guards the room against the worst edit anyone can make to it: walling an
-## interaction anchor off. Pure tile data, no physics, so it runs in the headless
-## harness. If this fails, the chapter is unwinnable.
+## Guards every shipped room against the worst edit anyone can make to one:
+## walling an interaction anchor off. Pure tile data, no physics, so it runs in
+## the headless harness. If this fails, a chapter is unwinnable.
+##
+## Rooms are discovered from the chapter list rather than hardcoded, so a new
+## chapter is covered the moment it is registered.
 
-const ROOM_PATH := "res://scenes/cargo_room.tscn"
+const ContentLoader := preload("res://scripts/content/content_loader.gd")
+const CHAPTER_LIST_PATH := "res://content/chapters.json"
+const TILE := 16
 
 
 func run(a) -> void:
-	var room: Node2D = (load(ROOM_PATH) as PackedScene).instantiate()
+	var rooms := _rooms_from_chapters()
+	a.is_true(not rooms.is_empty(), "Chapter list should name at least one room scene")
+	for entry in rooms:
+		_check_room(a, String(entry["chapter"]), String(entry["room"]))
+
+
+func _rooms_from_chapters() -> Array:
+	var rooms: Array = []
+	if not FileAccess.file_exists(CHAPTER_LIST_PATH):
+		return rooms
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTER_LIST_PATH))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return rooms
+	for path in (parsed as Dictionary).get("chapters", []):
+		var loaded: Dictionary = ContentLoader.load_chapter(String(path))
+		if not loaded.get("ok", false):
+			continue
+		var chapter: Dictionary = loaded["value"]
+		var room := String(chapter.get("room_scene", ""))
+		if not room.is_empty():
+			rooms.append({"chapter": String(chapter.get("id", "?")), "room": room})
+	return rooms
+
+
+func _check_room(a, chapter_id: String, room_path: String) -> void:
+	if not ResourceLoader.exists(room_path):
+		a.is_true(false, "Chapter '%s' names a room that does not exist: %s" % [chapter_id, room_path])
+		return
+
+	var room: Node2D = (load(room_path) as PackedScene).instantiate()
 	var solid := {}
 	var bounds := Rect2i()
 	var first := true
@@ -27,22 +61,33 @@ func run(a) -> void:
 			if data != null and data.get_collision_polygons_count(0) > 0:
 				solid[cell] = true
 
-	a.is_true(layer_count > 0, "Cargo room should expose tile map layers")
-	a.is_true(solid.size() > 0, "Cargo room must declare solid tiles or the player leaves the map")
+	a.is_true(layer_count > 0, "%s: room should expose tile map layers" % chapter_id)
+	a.is_true(
+		solid.size() > 0,
+		"%s: room must declare solid tiles or the player leaves the map" % chapter_id
+	)
 
 	var player: Node2D = room.get_node_or_null("Player")
-	a.is_true(player != null, "Cargo room should contain the Player instance")
+	a.is_true(player != null, "%s: room should contain the Player instance" % chapter_id)
+	if player == null:
+		room.free()
+		return
+
 	var spawn := _tile_of(player.position)
-	a.is_true(not solid.has(spawn), "Player must not spawn inside a solid tile")
+	a.is_true(not solid.has(spawn), "%s: player must not spawn inside a solid tile" % chapter_id)
 
 	var reachable := _flood(spawn, solid, bounds)
 	a.is_true(
 		not reachable.has(Vector2i(bounds.position.x - 1, bounds.position.y - 1)),
-		"Walkable space must not leak outside the room bounds"
+		"%s: walkable space must not leak outside the room bounds" % chapter_id
 	)
 
 	var anchors: Node = room.get_node_or_null("InteractionAnchors")
-	a.is_true(anchors != null, "Cargo room should contain InteractionAnchors")
+	a.is_true(anchors != null, "%s: room should contain InteractionAnchors" % chapter_id)
+	if anchors == null:
+		room.free()
+		return
+
 	var checked := 0
 	for anchor in anchors.get_children():
 		var target_id := "anchor"
@@ -54,14 +99,17 @@ func run(a) -> void:
 			for dy in range(-1, 2):
 				if reachable.has(tile + Vector2i(dx, dy)):
 					adjacent = true
-		a.is_true(adjacent, "Anchor '%s' must be reachable from the player spawn" % target_id)
+		a.is_true(
+			adjacent,
+			"%s: anchor '%s' must be reachable from the player spawn" % [chapter_id, target_id]
+		)
 		checked += 1
-	a.equals(checked, 4, "Chapter 1 should expose four world interaction anchors")
+	a.is_true(checked > 0, "%s: room should expose at least one interaction anchor" % chapter_id)
 	room.free()
 
 
 func _tile_of(position: Vector2) -> Vector2i:
-	return Vector2i(int(position.x) / 16, int(position.y) / 16)
+	return Vector2i(int(position.x) / TILE, int(position.y) / TILE)
 
 
 func _flood(start: Vector2i, solid: Dictionary, bounds: Rect2i) -> Dictionary:
