@@ -9,14 +9,25 @@ var completed_duties: Array[String] = []
 var applied_interactions: Array[String] = []
 var triggered_thresholds: Array[String] = []
 var thresholds: Array[Dictionary] = []
+var action_budget := 6
 
 
-func configure(authored_thresholds: Array) -> void:
+func configure(authored_thresholds: Array, budget: int = 6) -> void:
+	# Reconfiguring means a new chapter, so runtime state resets - the evidence,
+	# board and report models already behave this way. Without it a second
+	# chapter would inherit the first chapter's action count and flags.
 	thresholds.assign(authored_thresholds.duplicate(true))
+	if budget > 0:
+		action_budget = budget
+	action_count = 0
+	flags = {}
+	completed_duties = []
+	applied_interactions = []
+	triggered_thresholds = []
 
 
 func is_prototype_complete() -> bool:
-	return action_count == 6 and flags.has("report_submitted")
+	return action_count == action_budget and flags.has("report_submitted")
 
 
 func apply_interaction(result: InteractionResult) -> Dictionary:

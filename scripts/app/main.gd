@@ -38,6 +38,7 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 var chapter_path := "res://content/chapter_1.json"
 var chapter_paths: Array[String] = []
 var room: Node2D = null
+var _chapter_end_shown := false
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -80,7 +81,7 @@ func boot() -> void:
 
 	content = loaded["value"]
 	_spawn_room()
-	chapter.configure(content["thresholds"])
+	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
 	evidence.configure(content["clues"])
 	board.configure(content["board"])
 	report.configure(content["reports"])
@@ -229,22 +230,75 @@ func _on_dialogue_dismissed() -> void:
 	if recovery_notice != null and recovery_notice.visible:
 		recovery_notice.hide()
 	if chapter.is_prototype_complete():
-		# Terminal state. Without this the player is left walking around a finished
-		# chapter with no signal that the session is over.
+		# Dismissing the closing card either starts the next shift or, when this was
+		# the last chapter, re-presents the card so the run has a definite end.
+		if _chapter_end_shown and advance_to_next_chapter():
+			_chapter_end_shown = false
+			return
+		_chapter_end_shown = true
 		_present_chapter_end()
 		return
 	_sync_player_controls()
 
 
 func _present_chapter_end() -> void:
+	var closing: Dictionary = content.get("chapter_end", {})
+	var body := String(closing.get("body", "Your report is filed."))
+	if next_chapter_path().is_empty():
+		body += "\n\n" + String(
+			closing.get("final_line", "This is the end of the current build. Thank you for playing.")
+		)
+	else:
+		body += "\n\n" + String(
+			closing.get("continue_line", "Press ENTER to begin the next shift.")
+		)
 	if dialogue != null and dialogue.has_method("present"):
-		dialogue.present(
-			"END OF CHAPTER 1",
-			"Bay C is sealed and your report is on the Command chain.
+		dialogue.present(String(closing.get("title", "END OF SHIFT")), body)
+	_sync_player_controls()
 
-This is the end of the Project Forge prototype. Please let the facilitator know you have finished."
+
+func advance_to_next_chapter() -> bool:
+	var next_path := next_chapter_path()
+	if next_path.is_empty():
+		return false
+	var loaded: Dictionary = ContentLoader.load_chapter(next_path)
+	if not loaded.get("ok", false):
+		push_error(String(loaded.get("error", "next chapter failed to load")))
+		return false
+	chapter_path = next_path
+	content = loaded["value"]
+	_spawn_room()
+	var budget := int(content.get("action_budget", 0))
+	chapter.configure(content["thresholds"], budget)
+	evidence.configure(content["clues"])
+	board.configure(content["board"])
+	report.configure(content["reports"])
+	interaction.configure(content["interactions"])
+	if hud != null and hud.has_method("configure"):
+		hud.configure(budget, content.get("thresholds", []))
+	if board_ui != null and board_ui.has_method("configure"):
+		board_ui.configure(board, content["board"], evidence, content["clues"])
+	if report_ui != null and report_ui.has_method("configure"):
+		report_ui.configure(content["reports"], content["clues"])
+	saves.configure_chapter(
+		String(content.get("id", "")), budget, content.get("thresholds", [])
+	)
+	var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
+	if not start_save.get("ok", false):
+		push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+	_refresh_hud_from_state()
+	if board_ui != null:
+		board_ui.hide()
+	if report_ui != null:
+		report_ui.hide()
+	if dialogue != null and dialogue.has_method("present"):
+		var briefing: Dictionary = content.get("briefing", {})
+		dialogue.present(
+			String(briefing.get("speaker", "")),
+			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
 		)
 	_sync_player_controls()
+	return true
 
 
 func _post_commit_dialogue(event: Dictionary) -> Dictionary:
