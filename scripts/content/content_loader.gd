@@ -262,10 +262,16 @@ static func load_chapter(path: String) -> Dictionary:
 	if not error.is_empty():
 		return _failure(error)
 	var conclusion: Dictionary = parsed["conclusion_copy"]
-	for field in ["title", "body", "command_line", "mara_line"]:
+	for field in ["title", "body", "command_line"]:
 		error = _require_type(conclusion, field, TYPE_STRING, "conclusion_copy")
 		if not error.is_empty():
 			return _failure(error)
+	# The closing NPC line was originally named after Chapter 1's NPC. New chapters
+	# use npc_line; mara_line is still accepted so old content keeps loading.
+	var closing_key := "npc_line" if conclusion.has("npc_line") else "mara_line"
+	error = _require_type(conclusion, closing_key, TYPE_STRING, "conclusion_copy")
+	if not error.is_empty():
+		return _failure(error)
 
 	var duty_ids := _id_set(duties)
 	var clue_ids := _id_set(clues)

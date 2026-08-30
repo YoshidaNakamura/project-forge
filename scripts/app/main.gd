@@ -508,7 +508,7 @@ func _on_report_requested(hypothesis_id: String) -> void:
 			% [
 				String(conclusion.get("body", "")),
 				String(conclusion.get("command_line", "")),
-				String(conclusion.get("mara_line", "")),
+				String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
 			]
 		)
 	_sync_player_controls()
