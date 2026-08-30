@@ -1,0 +1,6 @@
+# Godot writes LF; without this every headless import rewrites the .import
+# sidecars with different line endings and git reports an empty-diff change.
+* text=auto eol=lf
+*.png binary
+*.ogg binary
+*.wav binary
