@@ -18,8 +18,8 @@ are free, so the game never punishes thinking. Escalation runs
 GREEN → AMBER (action 3) → RED (action 5).
 
 - Full intended scope: Windows/Steam, 3–5 hours, 5 chapters, 6 NPCs, 4 endings.
-- **What exists in this repo: the Chapter 1 prototype only** — one room
-  ("Cargo Bay C / Seal Breach"), one NPC, ~10–15 minutes.
+- **What exists in this repo: Chapters 1 and 2**, ~20–30 minutes end to end.
+  Ch1 "Cargo Bay C / Seal Breach"; Ch2 "Growth Ring B / Second Growth".
 - Design spec: `docs/superpowers/specs/2026-07-16-project-forge-design.md`
 - Master plan (2,840 lines): `docs/superpowers/plans/2026-07-16-project-forge-prototype.md`
 
@@ -333,6 +333,26 @@ approval of 2026-08-17.
    Within that, the content reachability validator (finding 11) and the tile
    manifest (finding 12) come first - both are cheap now and expensive later.
 
+## 6b. Authoring a new chapter
+
+1. Write `content/chapter_N.json`. Copy the shape of `chapter_2.json`; the loader
+   now takes any counts (>=1 duty, >=1 clue, >=2 interactions, >=2 reports) and
+   derives `action_budget` from the interactions that advance time.
+   **Every relation used in `board.allowed_relations` must appear in at least one
+   clue's `supports` array** - that rejection message is easy to misread.
+2. Build its room with a builder modelled on `tools/build_growth_ring.gd`, which
+   reads tile names from `tools/tile_atlas.gd`. New tiles go in
+   `CARGO_TILE_ORDER` in the Python generator - never hardcode an atlas index.
+3. Register it in `content/chapters.json`. **Nothing reaches a chapter that is
+   not registered**, including the reachability test.
+4. **After regenerating art, run the Godot import pass before rebuilding a room**
+   (`--headless --path . --editor --quit`) or the room paints from the stale
+   texture and every new tile comes out as atlas background.
+5. Run the suite. `test_room_reachability` flood-fills every registered chapter's
+   room and fails if an anchor is walled off.
+
+---
+
 ## 7. Session log
 
 - **2026-08-26 (session 1)** - Takeover assessment. Cloned the repo, reinstalled
@@ -348,3 +368,10 @@ approval of 2026-08-17.
   generalised the engine so chapters beyond the first can exist (`60117c1`).
   Installed Godot export templates and produced a working Windows build.
   Direction set with Minh: ship a tight paid game rather than the 5-chapter plan.
+- **2026-08-31 (session 4)** - Free-platform-first: itch.io, browser-playable, no
+  Steam fee until there is an audience. Added a Web export (single-threaded
+  template, no cross-origin headers needed) and verified it boots, renders and
+  takes keyboard input. Authored **Chapter 2 - Growth Ring B / Second Growth**
+  from three parallel drafts, built its room, wired chapter-to-chapter
+  progression and killed the tile-index duplication. Both chapters now play end
+  to end.
