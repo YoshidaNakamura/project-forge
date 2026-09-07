@@ -1,0 +1,176 @@
+extends RefCounted
+
+## Authored text has to fit the box that shows it.
+##
+## Nothing warns you when it does not. A Label with autowrap simply stops
+## drawing at its bottom edge, so an over-long clue body loses its last sentence
+## in the shipped build and reads as if the writer trailed off. Every clue body
+## in all three chapters was being cut off on the case board before this test
+## existed - on the one surface the game is about reading evidence on.
+##
+## So: measure every authored string against the panel that presents it, using
+## the real geometry from the scene and the real font metrics, and fail loudly
+## rather than truncating in front of a player.
+
+const CHAPTER_LIST_PATH := "res://content/chapters.json"
+
+## The header the report panel prints above the selected conclusion.
+const REPORT_HEADER := "CONCLUSION 1 OF 2  (LEFT / RIGHT to change)"
+
+# A little slack, because font metrics and the engine's own line breaking can
+# disagree by a pixel or two. Not enough to hide a lost line.
+const TOLERANCE_PX := 2.0
+
+
+func run(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	a.is_true(tree != null, "Headless runner should provide a SceneTree")
+	if tree == null:
+		return
+
+	var dialogue_box := _measure_label(tree, "res://scenes/ui/dialogue_panel.tscn", "BodyLabel")
+	var evidence_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "EvidenceText")
+	var report_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "HypothesisLabel")
+	a.is_true(dialogue_box.has("font"), "Dialogue body label should be measurable")
+	a.is_true(evidence_box.has("font"), "Case board evidence label should be measurable")
+	a.is_true(report_box.has("font"), "Report hypothesis label should be measurable")
+	if not dialogue_box.has("font") or not evidence_box.has("font") or not report_box.has("font"):
+		return
+
+	for chapter_path in _chapter_paths():
+		var chapter: Dictionary = _load_json(String(chapter_path))
+		if chapter.is_empty():
+			a.is_true(false, "Chapter should load: %s" % chapter_path)
+			continue
+		var id := String(chapter.get("id", chapter_path))
+
+		var briefing: Dictionary = chapter.get("briefing", {})
+		_check(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
+			String(briefing.get("text", "")), String(briefing.get("time_rule", "")),
+		])
+
+		for interaction in chapter.get("interactions", []):
+			var action := interaction as Dictionary
+			_check(a, dialogue_box, id, "interaction %s" % str(action.get("id", "")),
+				String(action.get("text", "")))
+
+		for threshold in chapter.get("thresholds", []):
+			var moment := threshold as Dictionary
+			_check(a, dialogue_box, id, "threshold %s" % str(moment.get("id", "")),
+				String(moment.get("npc_line", "")))
+
+		var conclusion: Dictionary = chapter.get("conclusion_copy", {})
+		_check(a, dialogue_box, id, "conclusion", "\n\n".join([
+			String(conclusion.get("body", "")),
+			String(conclusion.get("command_line", "")),
+			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
+		]))
+
+		# The closing card carries its own body plus the invitation to the next
+		# shift. The last chapter has no next shift and is measured separately.
+		var closing: Dictionary = chapter.get("chapter_end", {})
+		_check(a, dialogue_box, id, "chapter end", "%s\n\n%s" % [
+			String(closing.get("body", "")), String(closing.get("continue_line", "")),
+		])
+
+		for clue in chapter.get("clues", []):
+			var evidence := clue as Dictionary
+			_check(a, evidence_box, id, "clue %s" % str(evidence.get("id", "")),
+				String(evidence.get("body", "")))
+
+		# The report panel prints a header above whichever conclusion is
+		# selected, so the header is part of what has to fit.
+		for report in chapter.get("reports", []):
+			var hypothesis := report as Dictionary
+			_check(a, report_box, id, "report %s" % str(hypothesis.get("id", "")),
+				"%s\n\n%s" % [REPORT_HEADER, String(hypothesis.get("label", ""))])
+
+	_check_closing_run(a, dialogue_box)
+
+
+## The end of the run is a sequence of cards, not one card: the closing body,
+## then one card per conclusion the player filed, then the sign-off. Each is
+## measured on its own, at the worst case of the longest conclusion a chapter
+## offers, because that is a run a player can actually have.
+func _check_closing_run(a, box: Dictionary) -> void:
+	var paths: Array = _chapter_paths()
+	if paths.is_empty():
+		return
+	for index in paths.size():
+		var chapter: Dictionary = _load_json(String(paths[index]))
+		var longest := ""
+		for report in chapter.get("reports", []):
+			var label := String((report as Dictionary).get("label", ""))
+			if label.length() > longest.length():
+				longest = label
+		_check(a, box, String(chapter.get("id", "")), "filed conclusion card", longest)
+
+	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
+	var closing: Dictionary = last.get("chapter_end", {})
+	_check(a, box, String(last.get("id", "")), "sign-off card", "%s\n\n%s" % [
+		String(closing.get("final_line", "")), "Press R to start a new shift.",
+	])
+
+
+func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:
+	if text.is_empty():
+		return
+	var font: Font = box["font"]
+	var height: float = font.get_multiline_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, float(box["width"]), int(box["font_size"])
+	).y
+	a.is_true(
+		height <= float(box["height"]) + TOLERANCE_PX,
+		"%s: %s needs %dpx but %s gives %dpx - it will be cut off on screen" % [
+			chapter_id, what, int(height), String(box["label"]), int(box["height"]),
+		]
+	)
+
+
+func _measure_label(tree: SceneTree, scene_path: String, label_name: String) -> Dictionary:
+	var packed: PackedScene = load(scene_path)
+	if packed == null:
+		return {}
+	var panel := packed.instantiate()
+	tree.root.add_child(panel)
+	var node := panel.get_node_or_null(label_name)
+	var box: Dictionary = {}
+	if node is Control:
+		var control := node as Control
+		var font: Font = null
+		var font_size := 0
+		if control is RichTextLabel:
+			font = control.get_theme_font("normal_font")
+			font_size = control.get_theme_font_size("normal_font_size")
+		else:
+			font = control.get_theme_font("font")
+			font_size = control.get_theme_font_size("font_size")
+		if font != null:
+			box = {
+				"font": font,
+				"font_size": font_size,
+				"width": control.size.x,
+				"height": control.size.y,
+				"label": "%s/%s" % [scene_path.get_file(), label_name],
+			}
+	tree.root.remove_child(panel)
+	panel.free()
+	return box
+
+
+func _chapter_paths() -> Array:
+	var listed: Dictionary = _load_json(CHAPTER_LIST_PATH)
+	return listed.get("chapters", [])
+
+
+func _load_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed

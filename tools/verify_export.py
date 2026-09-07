@@ -78,9 +78,31 @@ def required_paths() -> list[str]:
     return list(dict.fromkeys(paths))
 
 
-def verify(pack: Path, paths: list[str]) -> bool:
+SOURCE_DIRS = ["content", "scripts", "scenes", "assets"]
+
+
+def newest_source() -> tuple[float, Path | None]:
+    """When the game last changed. A build older than this answers questions
+    about a version of the game that no longer exists - which is worse than no
+    answer, because it looks like a passing one."""
+    newest, where = 0.0, None
+    for name in SOURCE_DIRS:
+        for path in (ROOT / name).rglob("*"):
+            if not path.is_file() or path.suffix == ".import":
+                continue
+            stamp = path.stat().st_mtime
+            if stamp > newest:
+                newest, where = stamp, path
+    return newest, where
+
+
+def verify(pack: Path, paths: list[str], source_time: float, source_path) -> bool:
     if not pack.exists():
         print(f"  {pack.name}: NOT BUILT")
+        return False
+    if pack.stat().st_mtime < source_time:
+        rel = source_path.relative_to(ROOT) if source_path else "the project"
+        print(f"  {pack.name}: STALE - older than {rel}; export again before shipping")
         return False
     with tempfile.TemporaryDirectory() as tmp:
         probe = Path(tmp)
@@ -113,10 +135,11 @@ def verify(pack: Path, paths: list[str]) -> bool:
 def main() -> int:
     packs = [Path(a) for a in sys.argv[1:]] or DEFAULT_PACKS
     paths = required_paths()
+    source_time, source_path = newest_source()
     print(f"Verifying {len(paths)} required paths against {len(packs)} build(s):")
     ok = True
     for pack in packs:
-        ok = verify(pack, paths) and ok
+        ok = verify(pack, paths, source_time, source_path) and ok
     print("EXPORT_VERIFIED" if ok else "EXPORT_INCOMPLETE")
     return 0 if ok else 1
 
