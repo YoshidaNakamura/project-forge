@@ -3,10 +3,10 @@
   "title": "Cargo / Seal Breach",
   "room_scene": "res://scenes/cargo_room.tscn",
   "central_question": "Who caused the seal breach, and why do the records point to Mara Vale?",
-  "aha": "The 23:14 image predates the 23:19 breach record, and only a Command-chain key could authorize that move.",
+  "aha": "Cradle 2-4 was empty at 23:14 and seal C-17 was re-certified at 23:16, both of them before the 23:19 breach the record is built on.",
   "briefing": {
-    "speaker": "Supervisor Ilyan, recorded",
-    "text": "Night shift. Bay C is behind schedule. Verify seal C-17, reconcile the manifest, and confirm the transfer lane. Log only what you can prove. Command wants the bay cleared before wake cycle.",
+    "speaker": "Bay Supervisor Ilyan, recorded",
+    "text": "Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not re-open it. Log only what you can prove. Command wants the bay clear before wake cycle.",
     "time_rule": "Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward."
   },
   "duties": [
@@ -34,9 +34,9 @@
         "amber_alarm",
         "mara_guarded"
       ],
-      "hud_text": "ACTION 3 — Seal review escalated",
-      "caption": "[Amber klaxon: seal review escalated]",
-      "npc_line": "There. They heard you ask. Now I become the answer they wanted.",
+      "hud_text": "ACTION 3 — Bay C under seal review",
+      "caption": "[Amber klaxon: seal review declared on Bay C]",
+      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop — I have signed four, and I was not on shift for two of them, and I signed anyway, because the alternative is a hearing and a hearing costs the whole crew a rotation. This one they will want signed before wake cycle.",
       "npc_speaker": "MARA"
     },
     {
@@ -46,17 +46,17 @@
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 5 — Bay sealed; submit your report",
-      "caption": "[Bulkhead lock: Bay C sealed]",
-      "npc_line": "No more checks. Put the chain in your report before they rewrite it again.",
+      "hud_text": "ACTION 5 — Bay C sealed for incident review",
+      "caption": "[Bulkhead lock: Bay C sealed for review]",
+      "npc_line": "They have shut us in with it, so whatever you write is the only version of tonight that leaves this bay. I took something out of C-17 at 23:18 and I am not handing it to you, because the minute it is in a report it is theirs and then it is nothing. Write what is on the deck. The deck is not mine and nobody can say I put it there.",
       "npc_speaker": "MARA"
     }
   ],
   "clues": [
     {
       "id": "seal_marks",
-      "title": "Reordered seal marks",
-      "body": "C-17's outer stripe was applied after the inner hazard mark. Standard procedure applies the outer stripe first.",
+      "title": "Seal C-17, rebuilt after the fact",
+      "body": "The outer stripe runs over the inner hazard mark instead of under it, one warm run corner to corner, no cut in it and no lift. Inside, a melt line comes off cradle 2-4 and goes to the transfer lock in a single straight drag, no turn anywhere along it and no wheel marks either side. One set of boot prints crosses that line from the outer cage, stops at the empty cradle, and goes back out by the cage.",
       "source": {
         "kind": "object",
         "id": "seal_c17",
@@ -73,8 +73,8 @@
     },
     {
       "id": "manifest_override",
-      "title": "Manifest override K-Black",
-      "body": "BIO-6 changed from HOLD to TRANSFER under K-Black. Cargo staff cannot issue this override class.",
+      "title": "Countersign under the transfer line",
+      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK, and the operator field is not masked, it is blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. The block is in the open tray at his elbow, and taped to the terminal frame above it is his card of override classes: four with a desk extension in his handwriting, and K-BLACK with an extension struck through and never replaced.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -92,8 +92,8 @@
     },
     {
       "id": "camera_2314",
-      "title": "Surveillance still 23:14",
-      "body": "BIO-6 is already on Lane 2 at 23:14. Mara is visible outside the sealed lane.",
+      "title": "Cradle 2-4, empty at 23:14",
+      "body": "Still 23:14:02, Lane 2, frame integrity verified. Cradle 2-4 is empty and its retention clamps are standing open; the lane lock behind it is shut. Mara Vale is in the aisle on the far side of the boundary line with a hand cart, and the outer cage between her and the cradle is shut.",
       "source": {
         "kind": "image",
         "id": "surveillance_station",
@@ -112,8 +112,8 @@
     },
     {
       "id": "command_access",
-      "title": "Command-chain access record",
-      "body": "At 23:12, key C0-ASH authorized Lane 2. The breach incident was opened seven minutes later, at 23:19.",
+      "title": "The operator field, one level up",
+      "body": "The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was re-issued at 23:16.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -153,8 +153,8 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Log the reversed seal order?",
-      "text": "You record the reversed stripe order. The seal was rebuilt after the marked container moved."
+      "prompt": "Log the state of seal C-17 and the deck behind it?",
+      "text": "Outer stripe over the hazard mark, one run, no cut. On the deck: one straight melt line from cradle 2-4 to the transfer lock, and one set of boot prints in and out by the cage. The stripe was laid after the cradle emptied. Nothing here says by whom."
     },
     {
       "id": "reconcile_manifest",
@@ -177,8 +177,8 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Accept the cached manifest override into your shift log?",
-      "text": "MANIFEST BIO-6 | 23:10 HOLD | 23:12 TRANSFER | AUTH K-BLACK | OPERATOR MASKED"
+      "prompt": "Accept the BIO-6 transfer line into your shift log?",
+      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
     },
     {
       "id": "question_mara",
@@ -197,8 +197,8 @@
       "grant_clues": [],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Ask Mara why her badge appears in the incident record?",
-      "text": "MARA: My badge opened the outer cage at 23:18. I went in because BIO-6 was already gone. Modified badges cannot open Lane 2. They can still be printed beside an incident."
+      "prompt": "Ask Mara about the boot prints inside C-17?",
+      "text": "She is sitting on the deck with her back against the cage frame, which is where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is the only thing her crew has, and the moment it is written down it belongs to them and then it stops existing."
     },
     {
       "id": "inspect_camera",
@@ -221,8 +221,8 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Archive the 23:14 surveillance still?",
-      "text": "STILL 23:14:02 | Lane 2 | BIO-6 present | Mara Vale outside boundary | frame integrity verified"
+      "prompt": "Archive the 23:14 Lane 2 still?",
+      "text": "STILL 23:14:02 · LANE 2 · frame integrity verified. Cradle 2-4 empty, clamps standing open, lane lock shut. Mara Vale in the aisle beyond the boundary line with a hand cart, the cage between her and the cradle shut."
     },
     {
       "id": "recover_audit",
@@ -243,8 +243,8 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Recover the protected authorization cache?",
-      "text": "AUDIT CACHE | 23:12 C0-ASH authorizes Lane 2 | 23:14 BIO-6 transfer verified | 23:19 incident SB-17 opened against badge MV-04"
+      "prompt": "Recover the protected authorisation cache?",
+      "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate re-issued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here."
     },
     {
       "id": "submit_report",
@@ -263,8 +263,8 @@
       "grant_clues": [],
       "advances_time": true,
       "confirmation": "SUBMIT — TIME ADVANCES — CANNOT REVISE",
-      "prompt": "Lock this report and end the prototype?",
-      "text": "Report accepted. Command acknowledges receipt without confirming your interpretation."
+      "prompt": "Lock this report and end the shift?",
+      "text": "The shift record closes. Cargo Bay C remains open under incident SB-17."
     }
   ],
   "board": {
@@ -282,25 +282,25 @@
       {
         "id": "time_2314",
         "type": "Time",
-        "label": "23:14 transfer",
+        "label": "Cradle 2-4, empty at 23:14",
         "evidence_id": "camera_2314"
       },
       {
         "id": "seal_marks",
         "type": "Evidence",
-        "label": "Reordered seal marks",
+        "label": "Seal C-17, rebuilt after the fact",
         "evidence_id": "seal_marks"
       },
       {
         "id": "manifest_override",
         "type": "Evidence",
-        "label": "K-Black override",
+        "label": "Countersign under the transfer line",
         "evidence_id": "manifest_override"
       },
       {
         "id": "command_access",
         "type": "Evidence",
-        "label": "C0-ASH access",
+        "label": "The operator field, one level up",
         "evidence_id": "command_access"
       }
     ],
@@ -325,7 +325,7 @@
       },
       {
         "id": "motive",
-        "prompt": "Why point at Mara?",
+        "prompt": "Why was the incident written this way?",
         "accepts": [
           "Evidence"
         ],
@@ -368,7 +368,7 @@
   "reports": [
     {
       "id": "command_coverup",
-      "label": "Command moved BIO-6 before the breach record, then used Mara's later entry to conceal the transfer.",
+      "label": "BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was rebuilt and re-certified behind it; the breach filed against MV-04 at 23:19 is not what caused the transfer but the record written to cover one that had already happened.",
       "required_clues": [
         "camera_2314",
         "command_access"
@@ -382,7 +382,7 @@
     },
     {
       "id": "mara_sabotage",
-      "label": "Mara breached C-17 to move BIO-6, and Command classified the response to contain her sabotage.",
+      "label": "Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.",
       "required_clues": [
         "seal_marks",
         "manifest_override"
@@ -397,13 +397,13 @@
   ],
   "conclusion_copy": {
     "title": "Prototype conclusion",
-    "body": "Your report enters the Command chain. Bay C remains sealed. Mara watches the status light change from red to white.",
-    "command_line": "COMMAND: Survival requires controlled information. Your evidence will be weighed against mission continuity.",
-    "mara_line": "MARA: A clean record can still carry a dirty order."
+    "body": "Your report enters the Command chain. Bay C stays sealed and C-17 keeps the stripe somebody else laid. BIO-6 is signed onto the cold line at 04:40 as sublot 6-C, intake class K-BLACK, receiving ring Growth Ring B.",
+    "command_line": "COMMAND: Bay C is within programme tolerance. Incident SB-17 stands against badge MV-04 pending review, and your report has been attached to it as supporting material.",
+    "npc_line": "MARA: What I carried out of there is still not written down anywhere, and that is the only reason it still exists. Do not come looking for it."
   },
   "chapter_end": {
     "title": "END OF SHIFT ONE",
-    "body": "Bay C is sealed and your report is on the Command chain. Mara Vale is still logged as the subject of incident SB-17.",
+    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The board over the lock has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "This is the end of the current build. Thank you for playing."
   },
