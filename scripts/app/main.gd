@@ -16,6 +16,7 @@ var dialogue
 var board_ui
 var report_ui
 var recovery_notice
+var title_screen
 var cargo_ambience: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var time_advance_cue: AudioStreamPlayer
@@ -32,6 +33,8 @@ var content: Dictionary = {}
 var captions: Dictionary = {}
 
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
+const RESTART_PROMPT := "Press R to start a new shift."
+const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
 
 # Which chapter to boot. Overridden by a save that names a later chapter, and
 # advanced when one is completed.
@@ -48,6 +51,14 @@ var pillars: Array = []
 # dropped, which silently cost the game its two chapter-linking beats.
 var _dialogue_queue: Array[Dictionary] = []
 var _chapter_end_shown := false
+# The title screen is shown once per launch, not once per chapter.
+var _title_dismissed := false
+# Whether a record existed when this launch began, which is what decides
+# whether the title card can honestly offer to continue.
+var _had_save_at_boot := false
+# Set when the closing card of the last chapter is on screen, which is the
+# one place the player has nothing left to do but start again.
+var _run_complete := false
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -81,6 +92,9 @@ func boot() -> void:
 	_configure_looping_streams()
 
 	_load_chapter_list()
+	# Asked before the fresh-start save below is written, or every first launch
+	# would offer to continue a shift the player has not begun.
+	_had_save_at_boot = not String(saves.peek_chapter_id().get("chapter_id", "")).is_empty()
 	_resume_chapter_from_save()
 
 	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path)
@@ -133,15 +147,56 @@ func boot() -> void:
 		if not start_save.get("ok", false):
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
 
-	if dialogue != null and dialogue.has_method("present"):
-		var briefing: Dictionary = content.get("briefing", {})
-		dialogue.present(
-			String(briefing.get("speaker", "")),
-			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
-		)
+	if title_screen != null and not _title_dismissed:
+		title_screen.call("configure", _resume_label())
+		title_screen.show()
 		_sync_player_controls()
+	else:
+		_present_briefing()
 
 	_show_ambience_caption()
+
+
+func _present_briefing() -> void:
+	if dialogue == null or not dialogue.has_method("present"):
+		return
+	var briefing: Dictionary = content.get("briefing", {})
+	dialogue.present(
+		String(briefing.get("speaker", "")),
+		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
+	)
+	_sync_player_controls()
+
+
+## What the title card offers to continue into, or "" when there is nothing to
+## continue. Named by shift rather than by chapter title: it matches BEGIN SHIFT
+## ONE on the same card, and a chapter title long enough to reach the screen
+## edge would be worse than useless there.
+func _resume_label() -> String:
+	if not _had_save_at_boot:
+		return ""
+	var index := chapter_paths.find(chapter_path)
+	if index < 0:
+		return "YOUR SHIFT"
+	return _shift_name(index)
+
+
+func _dismiss_title() -> void:
+	_title_dismissed = true
+	if title_screen != null:
+		title_screen.hide()
+	_present_briefing()
+
+
+## Wipes the record and launches again from the first chapter. Reloading the
+## scene rather than resetting in place means nothing can survive a restart
+## that would not have survived closing the tab.
+func _restart_run() -> void:
+	if saves != null and saves.has_method("clear_saves"):
+		saves.clear_saves()
+	var tree := get_tree()
+	if tree != null:
+		tree.reload_current_scene()
 
 
 func _wire_signals() -> void:
@@ -185,16 +240,28 @@ func _wire_signals() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if title_screen != null and title_screen.visible:
+		if event.is_action_pressed("ui_accept"):
+			_dismiss_title()
+			_mark_input_handled()
+		elif _had_save_at_boot and _is_restart_key(event):
+			_restart_run()
+			_mark_input_handled()
+		return
+	if _run_complete and _is_restart_key(event):
+		_restart_run()
+		_mark_input_handled()
+		return
 	if board_ui == null:
 		return
 	if not event.is_action_pressed("open_board"):
 		return
 	if not _can_toggle_board():
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 		return
 	board_ui.visible = not board_ui.visible
 	_sync_player_controls()
-	get_viewport().set_input_as_handled()
+	_mark_input_handled()
 
 
 func _on_interaction_requested(target_id: String) -> void:
@@ -274,10 +341,8 @@ func _present_chapter_end() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get("body", "Your report is filed."))
 	if next_chapter_path().is_empty():
-		body += "\n\n" + _synthesis_text()
-		body += "\n\n" + String(
-			closing.get("final_line", "This is the end of the current build. Thank you for playing.")
-		)
+		_run_complete = true
+		_queue_synthesis_cards(closing)
 	else:
 		body += "\n\n" + String(
 			closing.get("continue_line", "Press ENTER to begin the next shift.")
@@ -287,17 +352,35 @@ func _present_chapter_end() -> void:
 	_sync_player_controls()
 
 
-## What the player concluded, in their own filed words. Deliberately does not say
-## whether any of it was right: the design resolves correctness only at the final
-## synthesis, and this build does not reach it.
-func _synthesis_text() -> String:
-	if pillars.is_empty():
-		return ""
-	var lines: Array[String] = ["ON FILE IN YOUR NAME:"]
+## What the player concluded, in their own filed words - one shift per card.
+## Deliberately does not say whether any of it was right: the design resolves
+## correctness only at a final synthesis this build does not reach.
+##
+## One card each rather than one list, because a filed conclusion is a whole
+## paragraph and three of them stacked ran off the bottom of the panel - which
+## reads exactly like not having filed them at all.
+func _queue_synthesis_cards(closing: Dictionary) -> void:
 	for index in pillars.size():
 		var pillar: Dictionary = pillars[index]
-		lines.append("%d. %s" % [index + 1, String(pillar.get("label", ""))])
-	return "\n".join(lines)
+		var label := String(pillar.get("label", ""))
+		if label.is_empty():
+			continue
+		_queue_dialogue("ON FILE IN YOUR NAME — %s" % _shift_name(index), label)
+	_queue_dialogue(
+		String(closing.get("title", "END OF SHIFT")),
+		"%s\n\n%s" % [
+			String(closing.get(
+				"final_line", "This is the end of the current build. Thank you for playing."
+			)),
+			RESTART_PROMPT,
+		]
+	)
+
+
+func _shift_name(index: int) -> String:
+	if index >= 0 and index < SHIFT_NAMES.size():
+		return SHIFT_NAMES[index]
+	return "SHIFT %d" % (index + 1)
 
 
 func advance_to_next_chapter() -> bool:
@@ -335,13 +418,7 @@ func advance_to_next_chapter() -> bool:
 		board_ui.hide()
 	if report_ui != null:
 		report_ui.hide()
-	if dialogue != null and dialogue.has_method("present"):
-		var briefing: Dictionary = content.get("briefing", {})
-		dialogue.present(
-			String(briefing.get("speaker", "")),
-			"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
-		)
-	_sync_player_controls()
+	_present_briefing()
 	return true
 
 
@@ -513,7 +590,36 @@ func _enable_stream_loop(stream: AudioStream) -> void:
 		(stream as AudioStreamOggVorbis).loop = true
 
 
+## The harness drives _unhandled_input directly, where there is no viewport to
+## tell. Matches how DialoguePanel guards the same call.
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+
+
+## The case board and the report panel cover the whole screen, and the HUD is
+## a CanvasLayer above them - it printed the action counter straight through
+## the board's title until this hid it.
+func _sync_hud_visibility() -> void:
+	# Tests substitute a plain stub for the HUD, and Main tolerates a missing
+	# one everywhere else too.
+	if hud == null or not ("visible" in hud):
+		return
+	var covered: bool = (board_ui != null and board_ui.visible) \
+		or (report_ui != null and report_ui.visible) \
+		or (title_screen != null and title_screen.visible)
+	hud.visible = not covered
+
+
+func _is_restart_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+
+
 func _is_modal_ui_open() -> bool:
+	if title_screen != null and title_screen.visible:
+		return true
 	if dialogue != null and dialogue.visible:
 		return true
 	if board_ui != null and board_ui.visible:
@@ -532,6 +638,7 @@ func _can_toggle_board() -> bool:
 
 
 func _sync_player_controls() -> void:
+	_sync_hud_visibility()
 	if player == null:
 		return
 	if "controls_enabled" in player:
@@ -710,6 +817,8 @@ func _resolve_children() -> void:
 		report_ui = get_node_or_null("ReportPanel")
 	if recovery_notice == null:
 		recovery_notice = get_node_or_null("RecoveryNotice")
+	if title_screen == null:
+		title_screen = get_node_or_null("TitleScreen")
 	if cargo_ambience == null:
 		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
 	if tension_bed == null:

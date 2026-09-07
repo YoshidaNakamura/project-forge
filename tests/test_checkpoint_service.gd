@@ -16,7 +16,7 @@ func _test_class_exists(a) -> void:
 	var service = CheckpointService.new("user://saves_test_class_exists")
 	a.is_true(service is RefCounted, "CheckpointService should exist and extend RefCounted")
 	a.equals(CheckpointService.SCHEMA_VERSION, 1, "SCHEMA_VERSION should be 1")
-	service.clear_test_files()
+	service.clear_saves()
 
 
 func _test_recovery_fixture_flow(a) -> void:
@@ -56,7 +56,7 @@ func _test_recovery_fixture_flow(a) -> void:
 		"Chapter start recovery should have action_count 0"
 	)
 
-	service.clear_test_files()
+	service.clear_saves()
 	a.is_true(not FileAccess.file_exists(current), "clear should remove current")
 	a.is_true(not FileAccess.file_exists(backup), "clear should remove backup")
 	a.is_true(not FileAccess.file_exists(chapter_start), "clear should remove chapter_start")
@@ -95,7 +95,7 @@ func _test_invalid_snapshots_rejected(a) -> void:
 		"action_count 5 with alarm+lockdown should save"
 	)
 
-	service.clear_test_files()
+	service.clear_saves()
 
 
 func _test_json_roundtrip_float_action_count(a) -> void:
@@ -117,7 +117,7 @@ func _test_json_roundtrip_float_action_count(a) -> void:
 	)
 	a.equals(int(action_count), 2, "Recovered action_count should be 2")
 
-	service.clear_test_files()
+	service.clear_saves()
 
 
 func _test_isolation_unique_root(a) -> void:
@@ -147,8 +147,8 @@ func _test_isolation_unique_root(a) -> void:
 		"iso B should stay isolated"
 	)
 
-	service_a.clear_test_files()
-	service_b.clear_test_files()
+	service_a.clear_saves()
+	service_b.clear_saves()
 	a.is_true(
 		not FileAccess.file_exists(_join(root_a, "checkpoint.json")),
 		"iso A clear should leave no current"
@@ -196,7 +196,7 @@ func _test_empty_current_blocks_backup_and_overwrite(a) -> void:
 		"recovery should return backup action_count 1, not rejected snapshot 3"
 	)
 
-	service.clear_test_files()
+	service.clear_saves()
 
 
 func _join(root: String, file_name: String) -> String:

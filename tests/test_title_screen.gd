@@ -1,0 +1,173 @@
+extends RefCounted
+
+## The title card is the front door and the only way back through it.
+##
+## Two things it must not get wrong. It must not offer to CONTINUE a shift the
+## player has never played - boot writes a fresh checkpoint of its own, so the
+## question "is there a record?" has to be asked before that write or every
+## first launch lies. And the closing card of the last chapter must offer a way
+## back to the start, because a browser player who finishes otherwise has no
+## exit that does not involve clearing site data by hand.
+
+const AUDIO_PLAYERS := [
+	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+]
+
+
+func run(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	a.is_true(tree != null, "Headless runner should provide a SceneTree")
+	if tree == null:
+		return
+	var save_root := "user://saves_test_title_%d" % Time.get_ticks_usec()
+	_test_title_gates_the_briefing(a, save_root)
+	_test_enter_starts_the_shift(a, save_root)
+	_test_final_card_offers_a_way_back(a, save_root)
+	_test_second_launch_offers_to_continue(a, save_root)
+
+
+func _test_title_gates_the_briefing(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	a.is_true(main.title_screen != null, "Main should carry a title screen")
+	if main.title_screen == null:
+		_cleanup(main, true)
+		return
+	a.equals(main.title_screen.visible, true, "A launch should open on the title card")
+	a.equals(main.dialogue.visible, false, "The briefing should wait behind the title card")
+	a.equals(
+		main._is_modal_ui_open(),
+		true,
+		"The player must not walk the room while the title card is up"
+	)
+	var prompt := main.title_screen.get_node_or_null("Root/PromptLabel") as Label
+	a.is_true(prompt != null, "The title card should have a prompt label")
+	if prompt != null:
+		a.equals(
+			prompt.text.contains("CONTINUE"),
+			false,
+			"A first launch has nothing to continue and must not claim otherwise"
+		)
+	_cleanup(main, true)
+
+
+func _test_enter_starts_the_shift(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	var accept := InputEventAction.new()
+	accept.action = "ui_accept"
+	accept.pressed = true
+	main._unhandled_input(accept)
+	a.equals(main.title_screen.visible, false, "ENTER should clear the title card")
+	a.equals(main.dialogue.visible, true, "ENTER should present the shift briefing")
+	var expected := String((main.content.get("briefing", {}) as Dictionary).get("speaker", ""))
+	a.equals(
+		main.dialogue.speaker_label.text,
+		expected,
+		"The card behind the title should be this chapter's briefing"
+	)
+	_cleanup(main, true)
+
+
+func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	a.is_true(main.chapter_paths.size() > 0, "Chapters should be registered")
+	if main.chapter_paths.is_empty():
+		_cleanup(main, true)
+		return
+	# Stand at the last chapter, where there is nothing to advance into.
+	main.chapter_path = String(main.chapter_paths[main.chapter_paths.size() - 1])
+	a.equals(main.next_chapter_path(), "", "The last chapter should have no successor")
+	main._present_chapter_end()
+	a.equals(main._run_complete, true, "The closing card of the last chapter ends the run")
+	# The end of the run is a short sequence of cards - the closing body, one per
+	# conclusion filed, then the sign-off that names the way out. Read it the way
+	# a player does, by dismissing through it.
+	var found_restart := false
+	for _step in 8:
+		if main.dialogue.body_label.text.contains(main.RESTART_PROMPT):
+			found_restart = true
+			break
+		main._on_dialogue_dismissed()
+	a.equals(
+		found_restart,
+		true,
+		"The end of the run must tell the player how to start another"
+	)
+	var restart := InputEventKey.new()
+	restart.keycode = KEY_R
+	restart.pressed = true
+	a.equals(main._is_restart_key(restart), true, "R should read as the restart key")
+	var other := InputEventKey.new()
+	other.keycode = KEY_B
+	other.pressed = true
+	a.equals(main._is_restart_key(other), false, "Only R should read as the restart key")
+	_cleanup(main, true)
+
+
+func _test_second_launch_offers_to_continue(a, save_root: String) -> void:
+	# Leave a record behind, the way closing the tab mid-shift would.
+	var first = _boot(a, save_root)
+	if first == null:
+		return
+	first._dismiss_title()
+	_cleanup(first, false)
+
+	var second = _boot(a, save_root)
+	if second == null:
+		return
+	a.equals(second._had_save_at_boot, true, "A second launch should find the first one's record")
+	a.equals(
+		second._resume_label().is_empty(),
+		false,
+		"A launch with a record should name what it is continuing"
+	)
+	var prompt := second.title_screen.get_node_or_null("Root/PromptLabel") as Label
+	if prompt != null:
+		a.equals(
+			prompt.text.contains("CONTINUE"),
+			true,
+			"A launch with a record should offer to continue it"
+		)
+		a.equals(
+			prompt.text.contains("NEW GAME"),
+			true,
+			"A launch with a record should also offer to discard it"
+		)
+	_cleanup(second, true)
+
+
+func _boot(a, save_root: String):
+	var tree := Engine.get_main_loop() as SceneTree
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	if packed == null:
+		a.is_true(false, "scenes/main.tscn should load")
+		return null
+	var main = packed.instantiate()
+	# No frame is ever processed in the headless harness, so the audio server
+	# refuses playback. Drop the players before Main enters the tree; Main
+	# already tolerates their absence.
+	for player_name in AUDIO_PLAYERS:
+		var player := main.get_node_or_null(player_name)
+		if player != null:
+			main.remove_child(player)
+			player.free()
+	main.configure_for_test(save_root)
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	return main
+
+
+func _cleanup(main, clear_saves: bool) -> void:
+	if clear_saves and main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and main.get_parent() == tree.root:
+		tree.root.remove_child(main)
+	main.free()

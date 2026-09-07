@@ -206,13 +206,19 @@ func _boot_main_for_test(a, save_root: String):
 	if main.content.is_empty():
 		main.boot()
 
+	# Every test below is about what happens once the shift has started. A real
+	# player gets there by pressing ENTER on the title card, so do the same
+	# rather than testing a state the game never actually presents.
+	if main.title_screen != null and main.title_screen.visible:
+		main._dismiss_title()
+
 	return main
 
 
 func _cleanup_main(main) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	if main.saves != null and main.saves.has_method("clear_test_files"):
-		main.saves.clear_test_files()
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
 	if tree != null and main.get_parent() == tree.root:
 		tree.root.remove_child(main)
 	main.free()

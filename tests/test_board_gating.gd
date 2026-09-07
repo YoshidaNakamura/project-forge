@@ -114,8 +114,8 @@ func _boot(a, save_root: String):
 
 
 func _cleanup(main) -> void:
-	if main.saves != null and main.saves.has_method("clear_test_files"):
-		main.saves.clear_test_files()
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null and main.get_parent() == tree.root:
 		tree.root.remove_child(main)

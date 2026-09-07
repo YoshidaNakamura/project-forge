@@ -206,7 +206,7 @@ func validate(snapshot: Dictionary) -> Dictionary:
 	return {"ok": true}
 
 
-func clear_test_files() -> void:
+func clear_saves() -> void:
 	for path in [
 		_path_current(),
 		_path_backup(),

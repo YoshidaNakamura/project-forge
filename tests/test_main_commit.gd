@@ -315,8 +315,8 @@ func _test_report_ready_requires_audit_recovered(a) -> void:
 
 
 func _cleanup(tree: SceneTree, main: Node, save_root: String) -> void:
-	if main.saves != null and main.saves.has_method("clear_test_files"):
-		main.saves.clear_test_files()
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
 	if main.get_parent() == tree.root:
 		tree.root.remove_child(main)
 	main.free()

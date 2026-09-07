@@ -94,8 +94,8 @@ func _test_boot_requests_ambience_caption(a) -> void:
 		"boot should request cargo_ambience caption once"
 	)
 
-	if main.saves != null and main.saves.has_method("clear_test_files"):
-		main.saves.clear_test_files()
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
 	if main.get_parent() == tree.root:
 		tree.root.remove_child(main)
 	main.free()
