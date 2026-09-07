@@ -72,6 +72,14 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 python tools/generate_prototype_art.py
 python tools/generate_prototype_audio.py
 & $Godot --headless --path . --script res://tools/build_cargo_room.gd
+
+# Export. The preset names are exactly these - a wrong name FAILS WITHOUT A
+# NONZERO EXIT, leaving the previous binary in place looking freshly built.
+& $Godot --headless --path . --export-release "Web" build/web/index.html
+& $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForgePrototype.exe
+
+# Then always: does the build contain what it needs, and is it current?
+.venv/Scripts/python.exe tools/verify_export.py
 ```
 
 The test runner takes **no arguments** — to run a single suite you edit the
@@ -323,16 +331,20 @@ approval of 2026-08-17.
 
 ## 6. Suggested order of work
 
-1. ~~Accusation labels, false save warning, collision, board un-place, end state,
-   CSV~~ - **done**, see 5a.
-2. Review the fixes by running the game, then commit branch
-   `fix/pre-playtest-blockers` (49 files staged, nothing committed yet).
-3. **Run the eight-participant playtest** and let the gates decide. Decide first
-   how the facilitator reads each participant's submitted hypothesis out of the
-   save, since the game deliberately never shows whether they were right.
-4. Only after the gate: the generalisation work (findings 8-13) before Chapter 2.
-   Within that, the content reachability validator (finding 11) and the tile
-   manifest (finding 12) come first - both are cheap now and expensive later.
+Everything above this line is history; this is what is actually left.
+
+1. **itch.io page assets** - cover image (630x500), three or four screenshots,
+   the short description and the "what this is" paragraph. Nothing else blocks
+   the release.
+2. **Minh creates a free itch.io account.** The only step nobody else can do.
+3. Upload `build/web/` as an HTML playable (tick "This file will be played in
+   the browser"), viewport 1280x720, and `build/windows/` as a download.
+4. After it is up: the free release IS the playtest. Watch what people actually
+   do rather than running the eight-participant session the old plan called for.
+
+The original gate - an eight-participant playtest before any new chapter - was
+answered a different way: a free browser release reaches more people, costs
+nothing, and produces the same evidence.
 
 ## 6b. Authoring a new chapter
 
@@ -353,6 +365,32 @@ approval of 2026-08-17.
    room and fails if an anchor is walled off.
 
 ---
+
+## 6b-2. Guards that will fail on you, and why they exist
+
+Run the suite before believing anything. These four bite for reasons that are
+not obvious from their names:
+
+- `test_text_fits_panels.gd` - measures every authored string against the real
+  geometry and font metrics of the panel that shows it. A Label with autowrap
+  silently stops drawing at its bottom edge, so over-long copy loses its last
+  sentence *in the shipped build only*. Every clue body in all three chapters
+  was being cut off on the case board before this existed. If it fails, either
+  shorten the copy or resize the panel - do not raise `TOLERANCE_PX`.
+- `test_room_reachability.gd` - walks every registered chapter's room. A solid
+  tile spanning the width makes the game unwinnable and looks fine in a
+  screenshot.
+- `test_board_gating.gd` - the board must not offer evidence the player has not
+  collected, in any chapter. It once handed over the answer at action 0.
+- `test_title_screen.gd` - the title must not offer to CONTINUE a shift nobody
+  has played, and the end of the run must name the way back to the start.
+
+`tools/verify_export.py` is not a test but belongs in the same habit: it loads a
+built pack into an empty project and asks the engine whether each runtime path
+resolves, and refuses a build older than the newest source file.
+**Never byte-scan a `.pck` for path strings** - converted resources are not
+stored under their source path and a naive search reports them missing. That
+produced one false alarm already.
 
 ## 6c. What a read-through of the shipped chapters found
 
@@ -414,3 +452,15 @@ so arranging the board is choosing the case rather than passing a gate.
   presentation faults above first, because a chapter built on a board that gives
   away its own answer is wasted work. Conclusions now accumulate across chapters
   and the run closes by reading them back. Three chapters play end to end.
+- **2026-09-07 (session 6)** - Rewrote **Chapter 1**, which was the weakest thing
+  in the game and the first thing anyone touches: its wrong answer refuted itself
+  at action 2, and it told the player its conclusions where chapters 2-3 hand over
+  objects. Added a **title screen and a restart path** - the game had neither, and
+  a browser player who finished had no way back short of clearing site data.
+  Then found and fixed the larger thing the title work exposed: **every clue body
+  in all three chapters was being cut off on the case board**, and the report
+  panel clipped every conclusion the player was about to sign. Panels resized,
+  the closing run split into one card per filed conclusion, and both faults are
+  now held down by `test_text_fits_panels.gd`. `verify_export.py` also refuses
+  stale builds, after it passed a Windows binary twenty minutes out of date.
+  Three commits pushed: `7de824d`, `2b6ed32`, `375e08e`.
