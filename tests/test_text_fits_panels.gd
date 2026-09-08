@@ -86,6 +86,7 @@ func run(a) -> void:
 				"%s\n\n%s" % [REPORT_HEADER, String(hypothesis.get("label", ""))])
 
 	_check_closing_run(a, dialogue_box)
+	_check_endings(a, tree, dialogue_box)
 
 
 ## The end of the run is a sequence of cards, not one card: the closing body,
@@ -110,6 +111,43 @@ func _check_closing_run(a, box: Dictionary) -> void:
 	_check(a, box, String(last.get("id", "")), "sign-off card", "%s\n\n%s" % [
 		String(closing.get("final_line", "")), "Press R to start a new shift.",
 	])
+
+
+## The end of the run is authored in its own file and shown in its own panel,
+## so it needs the same arithmetic. An ending card that loses its last sentence
+## loses the only payoff the game has.
+func _check_endings(a, tree: SceneTree, dialogue_box: Dictionary) -> void:
+	var data: Dictionary = _load_json("res://content/endings.json")
+	if data.is_empty():
+		a.is_true(false, "content/endings.json should load")
+		return
+
+	var scene := "res://scenes/ui/final_choice.tscn"
+	var body_box := _measure_label(tree, scene, "Root/Body")
+	var label_box := _measure_label(tree, scene, "Root/ChoiceLabel")
+	var detail_box := _measure_label(tree, scene, "Root/ChoiceDetail")
+	var note_box := _measure_label(tree, scene, "Root/LockedNote")
+
+	var prompt: Dictionary = data.get("prompt", {})
+	if body_box.has("font"):
+		_check(a, body_box, "endings", "prompt body", String(prompt.get("body", "")))
+	if note_box.has("font"):
+		_check(a, note_box, "endings", "locked note", String(prompt.get("locked_note", "")))
+
+	for entry in data.get("choices", []):
+		var choice: Dictionary = entry
+		var id := String(choice.get("id", ""))
+		if label_box.has("font"):
+			_check(a, label_box, "endings", "choice label %s" % id, String(choice.get("label", "")))
+		if detail_box.has("font"):
+			_check(a, detail_box, "endings", "choice detail %s" % id, String(choice.get("detail", "")))
+
+	var authored: Dictionary = data.get("endings", {})
+	for ending_id in authored.keys():
+		var cards: Array = (authored[ending_id] as Dictionary).get("cards", [])
+		for index in cards.size():
+			_check(a, dialogue_box, "endings", "%s card %d" % [str(ending_id), index + 1],
+				String(cards[index]))
 
 
 func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:

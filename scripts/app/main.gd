@@ -7,6 +7,7 @@ const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
 const ReportService := preload("res://scripts/report/report_service.gd")
 const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
+const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -19,6 +20,7 @@ var report_ui
 var recovery_notice
 var title_screen
 var pause_menu
+var final_choice
 var cargo_ambience: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var time_advance_cue: AudioStreamPlayer
@@ -34,6 +36,7 @@ var saves = CheckpointService.new()
 # Volumes live outside the checkpoint: wiping a record to start again must
 # not also undo the fact that the player turned the music down.
 var settings = SettingsService.new()
+var endings = EndingResolver.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
@@ -68,6 +71,11 @@ var _run_complete := false
 # tree, because the pause has to be observable where there is no tree to ask:
 # the headless harness runs Main outside one.
 var _paused := false
+# The ending the run resolved to, and whether the choice has been put to the
+# player yet. Both live here rather than in the panel so the closing sequence
+# reads the same on the way through and on the way round again.
+var _ending: Dictionary = {}
+var _ending_offered := false
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -107,6 +115,9 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
+	var ending_content: Dictionary = endings.load_content()
+	if not ending_content.get("ok", false):
+		push_error("endings: %s" % str(ending_content.get("error", "unknown")))
 	_configure_looping_streams()
 
 	_load_chapter_list()
@@ -151,6 +162,11 @@ func boot() -> void:
 	if recovery_notice != null:
 		recovery_notice.hide()
 	_wire_pause_menu()
+	if final_choice != null and final_choice.has_signal("choice_committed") \
+			and not final_choice.choice_committed.is_connected(_on_final_choice):
+		final_choice.choice_committed.connect(_on_final_choice)
+	if final_choice != null:
+		final_choice.close()
 
 	var recovered: Dictionary = saves.load_with_recovery()
 	if recovered.get("ok", false):
@@ -212,6 +228,8 @@ func _dismiss_title() -> void:
 ## that would not have survived closing the tab.
 func _restart_run() -> void:
 	_set_paused(false)
+	_ending = {}
+	_ending_offered = false
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
 	if is_inside_tree():
@@ -384,10 +402,18 @@ func _on_dialogue_dismissed() -> void:
 		recovery_notice.hide()
 	if chapter.is_prototype_complete():
 		# Dismissing the closing card either starts the next shift or, when this was
-		# the last chapter, re-presents the card so the run has a definite end.
+		# the last chapter, walks the player out of the run: the conclusions they
+		# filed, then the one decision the game asks them to make, then its result.
 		if _chapter_end_shown and advance_to_next_chapter():
 			_chapter_end_shown = false
 			return
+		if _chapter_end_shown and _run_complete:
+			if not _ending_offered:
+				_offer_final_choice()
+				return
+			if not _ending.is_empty():
+				_present_ending_close()
+				return
 		_chapter_end_shown = true
 		_present_chapter_end()
 		return
@@ -423,15 +449,59 @@ func _queue_synthesis_cards(closing: Dictionary) -> void:
 		if label.is_empty():
 			continue
 		_queue_dialogue("ON FILE IN YOUR NAME — %s" % _shift_name(index), label)
-	_queue_dialogue(
-		String(closing.get("title", "END OF SHIFT")),
-		"%s\n\n%s" % [
-			String(closing.get(
-				"final_line", "This is the end of the current build. Thank you for playing."
-			)),
-			RESTART_PROMPT,
-		]
-	)
+
+
+## Everything the player filed is on screen; now the game asks what they mean
+## to do about it. This is the only question the run ever puts to them.
+func _offer_final_choice() -> void:
+	_ending_offered = true
+	if final_choice == null or endings.content.is_empty():
+		# Nothing authored to offer. Close the run rather than stranding them.
+		_present_ending_close()
+		return
+	final_choice.configure(endings.prompt(), endings.choices(pillars))
+	final_choice.open()
+	_sync_player_controls()
+
+
+func _on_final_choice(choice_id: String) -> void:
+	var resolved: Dictionary = endings.resolve(pillars, choice_id)
+	if not resolved.get("ok", false):
+		push_error("ending failed to resolve: %s" % str(resolved.get("error", "unknown")))
+		_present_ending_close()
+		return
+	_ending = resolved
+	var title := String(resolved.get("title", "END OF RUN"))
+	for card in resolved.get("cards", []):
+		_queue_dialogue(title, String(card))
+	_present_next_queued()
+	_sync_player_controls()
+
+
+## The last card of the run, re-presented on every further dismissal so the
+## ending holds rather than dropping the player into a silent room.
+func _present_ending_close() -> void:
+	var closing: Dictionary = content.get("chapter_end", {})
+	var title := String(_ending.get("title", closing.get("title", "END OF SHIFT")))
+	var tail := String(closing.get(
+		"final_line", "This is the end of the current build. Thank you for playing."
+	))
+	if not _ending.is_empty():
+		tail = _closing_line()
+	if dialogue != null and dialogue.has_method("present"):
+		dialogue.present(title, "%s\n\n%s" % [tail, RESTART_PROMPT])
+	_sync_player_controls()
+
+
+## How the run is summed up, without ever having told the player which of
+## their conclusions was the wrong one. They are told how many held, which is
+## enough to know there is another run in this and not enough to skip it.
+func _closing_line() -> String:
+	var right := int(_ending.get("canonical_count", 0))
+	var filed := int(_ending.get("pillar_count", 0))
+	if filed <= 0:
+		return "The shift record closes."
+	return "Of the %d conclusions you filed, %d held." % [filed, right]
 
 
 func _shift_name(index: int) -> String:
@@ -672,6 +742,7 @@ func _sync_hud_visibility() -> void:
 	if hud == null or not ("visible" in hud):
 		return
 	var covered: bool = (pause_menu != null and pause_menu.visible) \
+		or (final_choice != null and final_choice.visible) \
 		or (board_ui != null and board_ui.visible) \
 		or (report_ui != null and report_ui.visible) \
 		or (title_screen != null and title_screen.visible)
@@ -685,6 +756,8 @@ func _is_restart_key(event: InputEvent) -> bool:
 
 func _is_modal_ui_open() -> bool:
 	if pause_menu != null and pause_menu.visible:
+		return true
+	if final_choice != null and final_choice.visible:
 		return true
 	if title_screen != null and title_screen.visible:
 		return true
@@ -897,6 +970,8 @@ func _resolve_children() -> void:
 		title_screen = get_node_or_null("TitleScreen")
 	if pause_menu == null:
 		pause_menu = get_node_or_null("PauseMenu")
+	if final_choice == null:
+		final_choice = get_node_or_null("FinalChoice")
 	if cargo_ambience == null:
 		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
 	if tension_bed == null:

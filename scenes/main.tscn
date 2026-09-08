@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/app/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/presentation/presentation_events.gd" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/recovery_notice.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_screen.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/final_choice.tscn" id="17"]
 [ext_resource type="AudioStream" path="res://assets/audio/cargo_ambience.ogg" id="10"]
 [ext_resource type="AudioStream" path="res://assets/audio/time_advance.wav" id="11"]
 [ext_resource type="AudioStream" path="res://assets/audio/clue_acquired.wav" id="12"]
@@ -40,6 +41,8 @@ script = ExtResource("3")
 [node name="TitleScreen" parent="." instance=ExtResource("15")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("16")]
+
+[node name="FinalChoice" parent="." instance=ExtResource("17")]
 
 [node name="CargoAmbience" type="AudioStreamPlayer" parent="."]
 bus = &"Ambience"

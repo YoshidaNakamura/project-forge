@@ -85,20 +85,9 @@ func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
 	a.equals(main.next_chapter_path(), "", "The last chapter should have no successor")
 	main._present_chapter_end()
 	a.equals(main._run_complete, true, "The closing card of the last chapter ends the run")
-	# The end of the run is a short sequence of cards - the closing body, one per
-	# conclusion filed, then the sign-off that names the way out. Read it the way
-	# a player does, by dismissing through it.
-	var found_restart := false
-	for _step in 8:
-		if main.dialogue.body_label.text.contains(main.RESTART_PROMPT):
-			found_restart = true
-			break
-		main._on_dialogue_dismissed()
-	a.equals(
-		found_restart,
-		true,
-		"The end of the run must tell the player how to start another"
-	)
+	# Where the run goes from here - the filed conclusions, the final choice and
+	# the ending - is walked end to end by tests/test_run_ending_flow.gd. What
+	# matters to the title card is only that R is the way back.
 	var restart := InputEventKey.new()
 	restart.keycode = KEY_R
 	restart.pressed = true
