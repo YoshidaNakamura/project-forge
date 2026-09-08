@@ -4,8 +4,29 @@
   "tile_size": 16,
   "atlas_columns": 16,
   "atlas_rows": 16,
-  "tile_count": 50,
+  "tile_count": 57,
   "tiles": {
+    "BERTH_CLOSED": {
+      "index": 51,
+      "atlas_x": 3,
+      "atlas_y": 3,
+      "px_x": 48,
+      "px_y": 48
+    },
+    "BERTH_FROST": {
+      "index": 53,
+      "atlas_x": 5,
+      "atlas_y": 3,
+      "px_x": 80,
+      "px_y": 48
+    },
+    "BERTH_OPEN": {
+      "index": 52,
+      "atlas_x": 4,
+      "atlas_y": 3,
+      "px_x": 64,
+      "px_y": 48
+    },
     "BIO6": {
       "index": 18,
       "atlas_x": 2,
@@ -33,6 +54,13 @@
       "atlas_y": 2,
       "px_x": 144,
       "px_y": 32
+    },
+    "COLD_FLOOR": {
+      "index": 50,
+      "atlas_x": 2,
+      "atlas_y": 3,
+      "px_x": 32,
+      "px_y": 48
     },
     "CONTAIN_GLASS": {
       "index": 44,
@@ -96,6 +124,13 @@
       "atlas_y": 2,
       "px_x": 240,
       "px_y": 32
+    },
+    "MANIFEST_BOARD": {
+      "index": 56,
+      "atlas_x": 8,
+      "atlas_y": 3,
+      "px_x": 128,
+      "px_y": 48
     },
     "MAT_EDGE": {
       "index": 38,
@@ -202,6 +237,13 @@
       "px_x": 192,
       "px_y": 0
     },
+    "RATION_STACK": {
+      "index": 54,
+      "atlas_x": 6,
+      "atlas_y": 3,
+      "px_x": 96,
+      "px_y": 48
+    },
     "ROOT_MAT": {
       "index": 37,
       "atlas_x": 5,
@@ -236,6 +278,13 @@
       "atlas_y": 1,
       "px_x": 208,
       "px_y": 16
+    },
+    "SUPPLY_SHELF": {
+      "index": 55,
+      "atlas_x": 7,
+      "atlas_y": 3,
+      "px_x": 112,
+      "px_y": 48
     },
     "TAG_RACK": {
       "index": 42,

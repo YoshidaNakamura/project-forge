@@ -35,6 +35,9 @@ BIO = (0xA8, 0xB0, 0x90, 255)
 SHADOW = (0x12, 0x15, 0x1C, 255)
 DIM_CYAN = (0x1A, 0x8A, 0x86, 255)
 WARM = (0x8B, 0x73, 0x55, 255)
+# Pen substrate. WARM alone made the holding-deck floor the brightest thing
+# on screen - a caramel slab louder than the hazard stripes, for a floor.
+SUB = (0x33, 0x2B, 0x21, 255)
 TRANS = (0, 0, 0, 0)
 
 PALETTE = [
@@ -760,14 +763,26 @@ def tile_contain_glass() -> Image.Image:
 
 
 def tile_pen_floor() -> Image.Image:
-    """Pen substrate. Trodden, not tended."""
-    t = new_rgba(16, 16, WARM)
-    for x, y in ((1, 2), (5, 1), (9, 3), (13, 2), (3, 6), (7, 5), (11, 7), (15, 6),
-                 (2, 10), (6, 9), (10, 11), (14, 10), (4, 14), (8, 13), (12, 15)):
-        put(t, x, y, SHADOW)
-    for x, y in ((3, 3), (8, 8), (12, 4), (5, 12), (14, 13)):
+    """Pen substrate: bedding laid in rows, walked flat, not changed often.
+
+    The first version was a flat sheet of WARM, and a block of cells became the
+    brightest area in the game - for a floor. This one sits near the ship's own
+    darkness with a warm cast and carries grain, so a wall of them reads as a
+    surface rather than as one painted rectangle.
+    """
+    t = new_rgba(16, 16, SUB)
+    # Bedding laid across the pen, broken where it has been walked through.
+    for y, gaps in ((2, (5, 6, 11)), (7, (0, 1, 9)), (12, (3, 12, 13))):
+        for x in range(16):
+            if x not in gaps:
+                put(t, x, y, SHADOW)
+    for x, y in ((1, 4), (6, 3), (10, 5), (14, 4), (3, 9), (8, 10), (12, 9),
+                 (2, 14), (7, 15), (11, 14), (15, 13)):
         put(t, x, y, DEEP)
-    for x, y in ((6, 2), (11, 9), (2, 13)):
+    # A few pale stalks, and the bio tint the trays and the pens share.
+    for x, y in ((4, 6), (13, 1), (9, 13)):
+        put(t, x, y, WARM)
+    for x, y in ((6, 8), (12, 11)):
         put(t, x, y, BIO)
     return t
 
@@ -839,6 +854,124 @@ def tile_muster_plate() -> Image.Image:
     return t
 
 
+
+# ---------------------------------------------------------------------------
+# Supply and sleep wing (Chapter 4). No new colours: this is the part of the
+# ship that is kept clean because most of the people aboard are lying in it, and
+# that reads through composition - rows, lids, counted stacks - not through a
+# different paint. Appended to CARGO_TILE_ORDER so every existing index holds.
+# ---------------------------------------------------------------------------
+
+
+def _wing_plate(t: Image.Image) -> None:
+    """The plating the whole wing is laid on: the ship's steel, swept."""
+    fill_rect(t, 0, 0, 15, 15, STEEL)
+    hline(t, 0, 15, 0, EDGE)
+    vline(t, 0, 0, 15, EDGE)
+    put(t, 15, 15, SHADOW)
+
+
+def tile_cold_floor() -> Image.Image:
+    """Sleep-wing decking. Quieter than the cargo floor, and kept that way."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    for x, y in ((4, 4), (11, 6), (6, 11), (13, 12)):
+        put(t, x, y, SHADOW)
+    rivet(t, 3, 3)
+    rivet(t, 12, 12)
+    return t
+
+
+def tile_berth_closed() -> Image.Image:
+    """An occupied berth end-on: a lid, a window frosted from the inside, and
+    one indicator that nobody awake is there to watch."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    fill_rect(t, 1, 2, 14, 13, MID)
+    hline(t, 1, 14, 2, HI)
+    hline(t, 1, 14, 13, DEEP)
+    vline(t, 1, 2, 13, HI)
+    vline(t, 14, 2, 13, DEEP)
+    fill_rect(t, 4, 5, 11, 9, GLASS)
+    hline(t, 4, 11, 5, STAR)
+    put(t, 5, 7, STAR)
+    put(t, 9, 8, STAR)
+    put(t, 12, 11, DIM_CYAN)
+    return t
+
+
+def tile_berth_open() -> Image.Image:
+    """An empty berth, lid folded back. The inside is bare and unlit."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    fill_rect(t, 1, 2, 14, 13, MID)
+    hline(t, 1, 14, 2, HI)
+    fill_rect(t, 3, 4, 12, 11, DEEP)
+    hline(t, 3, 12, 4, SHADOW)
+    vline(t, 14, 3, 12, HI)
+    vline(t, 13, 3, 12, EDGE)
+    put(t, 12, 11, SHADOW)
+    return t
+
+
+def tile_berth_frosted() -> Image.Image:
+    """A berth iced over. You cannot see who is in it, and that is the point."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    fill_rect(t, 1, 2, 14, 13, MID)
+    hline(t, 1, 14, 2, HI)
+    hline(t, 1, 14, 13, DEEP)
+    fill_rect(t, 4, 5, 11, 9, STAR)
+    for x, y in ((5, 6), (7, 5), (9, 7), (10, 6), (6, 8), (8, 9)):
+        put(t, x, y, GLASS)
+    put(t, 12, 11, SHADOW)
+    return t
+
+
+def tile_ration_stack() -> Image.Image:
+    """Ration cases stacked to a printed count, which anyone can check."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    for top in (2, 7, 12):
+        fill_rect(t, 2, top, 13, min(15, top + 3), MID)
+        hline(t, 2, 13, top, HI)
+        if top + 3 <= 15:
+            hline(t, 2, 13, top + 3, DEEP)
+        hline(t, 4, 7, top + 1, PAPER)
+    vline(t, 2, 2, 15, SHADOW)
+    return t
+
+
+def tile_supply_shelf() -> Image.Image:
+    """Open shelving. What is on it is countable, which is the whole point."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    for y in (3, 8, 13):
+        hline(t, 0, 15, y, HI)
+        hline(t, 0, 15, y + 1, SHADOW)
+    for x0 in (1, 6, 11):
+        fill_rect(t, x0, 4, x0 + 3, 7, SUIT)
+        put(t, x0 + 1, 5, PAPER)
+    for x0 in (2, 9):
+        fill_rect(t, x0, 9, x0 + 3, 12, SUIT)
+        put(t, x0 + 1, 10, PAPER)
+    return t
+
+
+def tile_manifest_board() -> Image.Image:
+    """A wall board of printed sheets, the newest pinned over the last."""
+    t = new_rgba(16, 16)
+    _wing_plate(t)
+    fill_rect(t, 1, 1, 14, 14, SUIT)
+    hline(t, 1, 14, 1, EDGE)
+    for x0, y0 in ((2, 3), (6, 2), (10, 4)):
+        fill_rect(t, x0, y0, x0 + 4, min(15, y0 + 8), PAPER)
+        for y in range(y0 + 2, min(15, y0 + 8), 2):
+            hline(t, x0 + 1, x0 + 3, y, MID)
+    put(t, 4, 3, ALARM)
+    return t
+
+
 CARGO_TILE_ORDER = [
     ("FLOOR", tile_steel_plain),
     ("SEAM_H", tile_seam_h),
@@ -894,6 +1027,14 @@ CARGO_TILE_ORDER = [
     ("LOCKER", tile_locker),
     ("WASH_GRATE", tile_wash_grate),
     ("MUSTER_PLATE", tile_muster_plate),
+    # Supply and sleep wing (Chapter 4)
+    ("COLD_FLOOR", tile_cold_floor),
+    ("BERTH_CLOSED", tile_berth_closed),
+    ("BERTH_OPEN", tile_berth_open),
+    ("BERTH_FROST", tile_berth_frosted),
+    ("RATION_STACK", tile_ration_stack),
+    ("SUPPLY_SHELF", tile_supply_shelf),
+    ("MANIFEST_BOARD", tile_manifest_board),
 ]
 
 
