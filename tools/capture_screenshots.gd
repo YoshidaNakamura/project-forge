@@ -1,0 +1,237 @@
+extends SceneTree
+
+## Store-page screenshots, taken from the running game rather than staged.
+##
+## A screenshot on a store page is a promise, so it has to come from the build
+## that ships. This boots the real Main scene, drives it through real state -
+## the same interaction calls the player's keypresses make - and saves the
+## viewport at each moment worth showing.
+##
+## Run:  godot --path . --script res://tools/capture_screenshots.gd
+## Out:  build/screenshots/*.png at the window size (1280x720)
+##
+## Not headless: the headless renderer draws nothing, so this opens a real
+## window for a few seconds and closes itself.
+
+const OUT_DIR := "res://build/screenshots"
+const SAVE_ROOT := "user://saves_screenshot_capture"
+
+# Frames to let the engine settle before each capture. Rooms fade lights in and
+# the dialogue panel sizes itself on the first frame it is visible.
+const SETTLE_FRAMES := 30
+
+var _shots: Array = []
+var _index := 0
+var _settle := 0
+var _staged := false
+var main
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	# A script main loop does not load the main scene, so the stretch settings
+	# from project.godot are never applied and the game draws at 1:1 into the
+	# top-left corner of the window. Apply them here.
+	root.content_scale_size = Vector2i(640, 360)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	_shots = [
+		{"name": "01_title", "step": "title"},
+		{"name": "02_briefing", "step": "briefing"},
+		{"name": "03_cargo_bay", "step": "room_at_seal"},
+		{"name": "04_shift_log", "step": "first_clue"},
+		{"name": "05_case_board", "step": "board_with_evidence"},
+		{"name": "06_growth_ring", "step": "chapter_two_room"},
+		{"name": "07_holding_row", "step": "chapter_three_room"},
+	]
+	_boot("res://content/chapter_1.json")
+
+
+func _process(_delta: float) -> bool:
+	if _index >= _shots.size():
+		_teardown()
+		return true
+	var shot: Dictionary = _shots[_index]
+	if not _staged:
+		_stage(String(shot["step"]))
+		_staged = true
+		_settle = 0
+		return false
+	_settle += 1
+	if _settle < SETTLE_FRAMES:
+		return false
+	_capture(String(shot["name"]))
+	_index += 1
+	_staged = false
+	return false
+
+
+# --- staging ---------------------------------------------------------------
+
+func _stage(step: String) -> void:
+	match step:
+		"title":
+			pass
+		"briefing":
+			main._dismiss_title()
+		"room_at_seal":
+			_dismiss_dialogue()
+			_stand_at("seal_c17")
+		"first_clue":
+			_commit("seal_c17")
+		"board_with_evidence":
+			_drain_dialogue()
+			for target in ["cargo_terminal", "mara", "surveillance_station", "cargo_terminal"]:
+				_commit(target)
+				_drain_dialogue()
+			if main.board_ui == null:
+				return
+			main.board_ui.show()
+			# Build a case worth looking at. An empty board is an honest picture
+			# of second zero and a useless picture of the game.
+			_place("actor", "mara")
+			_place("sequence", "time_2314")
+			_place("sequence", "seal_marks")
+			_place("motive", "command_access")
+			_add_relation(0)
+			# Leave the longest clue in the readout, since that is the panel the
+			# player spends the chapter in.
+			_focus_card("actor", "manifest_override")
+			main._sync_player_controls()
+		"chapter_two_room":
+			_teardown()
+			_boot("res://content/chapter_2.json")
+			main._dismiss_title()
+			_dismiss_dialogue()
+			_stand_at("dosing_manifold")
+		"chapter_three_room":
+			_teardown()
+			_boot("res://content/chapter_3.json")
+			main._dismiss_title()
+			_dismiss_dialogue()
+			_stand_at("cell_seven")
+
+
+func _boot(chapter_path: String) -> void:
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	main = packed.instantiate()
+	main.configure_for_test(SAVE_ROOT)
+	# Pin the chapter: a non-empty list stops _load_chapter_list from replacing
+	# it, and a cleared save stops _resume_chapter_from_save from overriding it.
+	main.saves.clear_saves()
+	var pinned: Array[String] = [chapter_path]
+	main.chapter_paths = pinned
+	main.chapter_path = chapter_path
+	root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+
+
+func _teardown() -> void:
+	if main == null:
+		return
+	if main.saves != null:
+		main.saves.clear_saves()
+	if main.get_parent() == root:
+		root.remove_child(main)
+	main.free()
+	main = null
+
+
+# --- driving the game the way a player does --------------------------------
+
+func _commit(target_id: String) -> void:
+	if not main.interaction.request_target(target_id, main.chapter.flags):
+		print("SKIP %s - not available" % target_id)
+		return
+	# A player answers the confirmation prompt: the panel dismisses itself and
+	# emits `confirmed`, and Main does everything else from there. Calling
+	# interaction.confirm() directly instead skips the shift-log line the commit
+	# is supposed to produce, which is the whole point of the screenshot.
+	if main.dialogue != null:
+		main.dialogue.dismiss()
+		main.dialogue.confirmed.emit()
+
+
+## The board is driven by its own focus/option indices rather than by synthetic
+## key events, which the polled input path does not see from a script main loop.
+func _place(slot: String, node_id: String) -> void:
+	if not _focus_card(slot, node_id):
+		return
+	main.board_ui._accept_current()
+
+
+func _focus_card(slot: String, node_id: String) -> bool:
+	var focus: int = main.board_ui.focus_order.find(slot)
+	if focus < 0:
+		print("BOARD no slot %s" % slot)
+		return false
+	main.board_ui.focus_index = focus
+	var available: Array = main.board_ui._available_nodes()
+	var index: int = available.find(node_id)
+	if index < 0:
+		print("BOARD %s not available for %s" % [node_id, slot])
+		return false
+	main.board_ui.option_index = index
+	main.board_ui._refresh()
+	return true
+
+
+func _add_relation(index: int) -> void:
+	var focus: int = main.board_ui.focus_order.find("relations")
+	if focus < 0:
+		return
+	main.board_ui.focus_index = focus
+	main.board_ui.option_index = index
+	main.board_ui._accept_current()
+
+
+func _dismiss_dialogue() -> void:
+	if main.dialogue != null and main.dialogue.visible:
+		main.dialogue.dismiss()
+		main._on_dialogue_dismissed()
+
+
+func _drain_dialogue() -> void:
+	for _step in 8:
+		if main.dialogue == null or not main.dialogue.visible:
+			return
+		_dismiss_dialogue()
+
+
+## Put the player where a player who walked there would be, so the room shot
+## shows the interaction prompt rather than an empty aisle.
+func _stand_at(target_id: String) -> void:
+	if main.player == null or main.room == null or main.room.get_child_count() == 0:
+		return
+	var anchors: Node = main.room.get_child(0).get_node_or_null("InteractionAnchors")
+	if anchors == null:
+		return
+	for anchor in anchors.get_children():
+		if not anchor.has_meta("target_id"):
+			continue
+		if String(anchor.get_meta("target_id")) != target_id:
+			continue
+		main.player.global_position = (anchor as Node2D).global_position + Vector2(0, 14)
+		print("STAND %s at %s" % [target_id, str(main.player.global_position)])
+		return
+	print("STAND %s - no anchor found" % target_id)
+
+
+# --- capture ---------------------------------------------------------------
+
+func _capture(name: String) -> void:
+	var texture := root.get_texture()
+	if texture == null:
+		push_error("no viewport texture for %s" % name)
+		return
+	var image := texture.get_image()
+	if image == null:
+		push_error("no image for %s" % name)
+		return
+	var path := "%s/%s.png" % [OUT_DIR, name]
+	var error := image.save_png(path)
+	if error != OK:
+		push_error("could not save %s: %d" % [path, error])
+		return
+	print("SHOT %s %dx%d" % [path, image.get_width(), image.get_height()])
