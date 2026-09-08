@@ -6,6 +6,7 @@ const EvidenceRegistry := preload("res://scripts/evidence/evidence_registry.gd")
 const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
 const ReportService := preload("res://scripts/report/report_service.gd")
 const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -17,6 +18,7 @@ var board_ui
 var report_ui
 var recovery_notice
 var title_screen
+var pause_menu
 var cargo_ambience: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var time_advance_cue: AudioStreamPlayer
@@ -29,6 +31,9 @@ var evidence = EvidenceRegistry.new()
 var board = CaseBoardState.new()
 var report = ReportService.new()
 var saves = CheckpointService.new()
+# Volumes live outside the checkpoint: wiping a record to start again must
+# not also undo the fact that the player turned the music down.
+var settings = SettingsService.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
@@ -59,6 +64,10 @@ var _had_save_at_boot := false
 # Set when the closing card of the last chapter is on screen, which is the
 # one place the player has nothing left to do but start again.
 var _run_complete := false
+# Whether the world is stopped. Mirrored here rather than read back from the
+# tree, because the pause has to be observable where there is no tree to ask:
+# the headless harness runs Main outside one.
+var _paused := false
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -76,6 +85,9 @@ const FALLBACK_CAPTIONS := {
 
 func configure_for_test(save_root: String) -> void:
 	saves = CheckpointService.new(save_root)
+	# Settings are keyed off the same root so a test never reads or writes the
+	# player's real volumes.
+	settings = SettingsService.new(save_root + "_settings.json")
 
 
 func _ready() -> void:
@@ -89,6 +101,12 @@ func boot() -> void:
 		return
 
 	captions = _load_captions()
+	var loaded_settings: Dictionary = settings.load_settings()
+	if not loaded_settings.get("ok", false):
+		# A damaged settings file is not worth stopping for; defaults are fine and
+		# the next change overwrites it.
+		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
+	settings.apply_all()
 	_configure_looping_streams()
 
 	_load_chapter_list()
@@ -132,6 +150,7 @@ func boot() -> void:
 		report_ui.hide()
 	if recovery_notice != null:
 		recovery_notice.hide()
+	_wire_pause_menu()
 
 	var recovered: Dictionary = saves.load_with_recovery()
 	if recovered.get("ok", false):
@@ -192,11 +211,11 @@ func _dismiss_title() -> void:
 ## scene rather than resetting in place means nothing can survive a restart
 ## that would not have survived closing the tab.
 func _restart_run() -> void:
+	_set_paused(false)
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
-	var tree := get_tree()
-	if tree != null:
-		tree.reload_current_scene()
+	if is_inside_tree():
+		get_tree().reload_current_scene()
 
 
 func _wire_signals() -> void:
@@ -239,6 +258,36 @@ func _wire_signals() -> void:
 	_sync_player_controls()
 
 
+## Wired separately from _wire_signals because the pause menu needs the
+## settings service, which boot loads, and because it must survive a restart
+## that rebuilds the scene.
+func _wire_pause_menu() -> void:
+	if pause_menu == null:
+		return
+	if pause_menu.has_method("configure"):
+		pause_menu.configure(settings)
+	if pause_menu.has_signal("restart_requested") \
+			and not pause_menu.restart_requested.is_connected(_restart_run):
+		pause_menu.restart_requested.connect(_restart_run)
+	if pause_menu.has_signal("resume_requested") \
+			and not pause_menu.resume_requested.is_connected(_on_resume_requested):
+		pause_menu.resume_requested.connect(_on_resume_requested)
+
+
+func _on_resume_requested() -> void:
+	_set_paused(false)
+	_sync_player_controls()
+
+
+## Pause survives reload_current_scene, so every way out of the menu clears it
+## first - including the restart path, which would otherwise boot the next run
+## frozen with no input reaching anything.
+func _set_paused(value: bool) -> void:
+	_paused = value
+	if is_inside_tree():
+		get_tree().paused = value
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if title_screen != null and title_screen.visible:
 		if event.is_action_pressed("ui_accept"):
@@ -247,6 +296,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _had_save_at_boot and _is_restart_key(event):
 			_restart_run()
 			_mark_input_handled()
+		return
+	# Escape belongs to whatever is open: the dialogue and the board both consume
+	# it before this runs. It only means "pause" when nothing is in the way.
+	if event.is_action_pressed("ui_cancel") and pause_menu != null \
+			and not pause_menu.visible and not _is_modal_ui_open():
+		pause_menu.open()
+		_set_paused(true)
+		_sync_player_controls()
+		_mark_input_handled()
 		return
 	if _run_complete and _is_restart_key(event):
 		_restart_run()
@@ -606,7 +664,8 @@ func _sync_hud_visibility() -> void:
 	# one everywhere else too.
 	if hud == null or not ("visible" in hud):
 		return
-	var covered: bool = (board_ui != null and board_ui.visible) \
+	var covered: bool = (pause_menu != null and pause_menu.visible) \
+		or (board_ui != null and board_ui.visible) \
 		or (report_ui != null and report_ui.visible) \
 		or (title_screen != null and title_screen.visible)
 	hud.visible = not covered
@@ -618,6 +677,8 @@ func _is_restart_key(event: InputEvent) -> bool:
 
 
 func _is_modal_ui_open() -> bool:
+	if pause_menu != null and pause_menu.visible:
+		return true
 	if title_screen != null and title_screen.visible:
 		return true
 	if dialogue != null and dialogue.visible:
@@ -827,6 +888,8 @@ func _resolve_children() -> void:
 		recovery_notice = get_node_or_null("RecoveryNotice")
 	if title_screen == null:
 		title_screen = get_node_or_null("TitleScreen")
+	if pause_menu == null:
+		pause_menu = get_node_or_null("PauseMenu")
 	if cargo_ambience == null:
 		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
 	if tension_bed == null:

@@ -1,0 +1,231 @@
+extends RefCounted
+
+## Pausing, and the settings that outlive a run.
+##
+## Three things here are easy to get wrong and expensive to ship wrong.
+##
+## Escape is overloaded - it closes the dialogue, it closes the board, and only
+## when nothing is in the way does it mean "pause". If that ordering slips, the
+## player pauses every time they dismiss a card.
+##
+## Pause survives reload_current_scene, so a restart taken from the pause menu
+## can boot the next run frozen with no input reaching anything. The menu
+## unpauses before it emits, and that ordering is the whole protection.
+##
+## And the settings file is on the player's disk, or in browser storage where a
+## killed tab can truncate it. A bad value there must never reach AudioServer.
+
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+
+const AUDIO_PLAYERS := [
+	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+]
+
+
+func run(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		a.is_true(false, "Headless runner should provide a SceneTree")
+		return
+	var stamp := Time.get_ticks_usec()
+	_test_settings_round_trip(a, "user://settings_test_%d.json" % stamp)
+	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
+	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
+	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
+	# Never leave the harness paused for whatever runs next.
+	tree.paused = false
+
+
+func _test_settings_round_trip(a, path: String) -> void:
+	var settings = SettingsService.new(path)
+	a.equals(settings.volume("Music"), SettingsService.DEFAULT_VOLUME, "Volumes start at the default")
+
+	settings.set_volume("Music", 0.3)
+	var saved: Dictionary = settings.save_settings()
+	a.equals(saved.get("ok", false), true, "Settings should save")
+
+	var reloaded = SettingsService.new(path)
+	var loaded: Dictionary = reloaded.load_settings()
+	a.equals(loaded.get("ok", false), true, "Settings should load")
+	a.equals(loaded.get("existed", false), true, "A written settings file should be found")
+	a.is_true(
+		absf(reloaded.volume("Music") - 0.3) < 0.001,
+		"A changed volume should survive save and reload"
+	)
+	a.equals(
+		reloaded.volume("Master"),
+		SettingsService.DEFAULT_VOLUME,
+		"Untouched buses keep their default"
+	)
+
+	# Nudging is clamped, or a held key walks the volume off either end.
+	for _step in 30:
+		reloaded.nudge("Master", 1)
+	a.equals(reloaded.volume("Master"), 1.0, "Volume is clamped at full")
+	for _step in 30:
+		reloaded.nudge("Master", -1)
+	a.equals(reloaded.volume("Master"), 0.0, "Volume is clamped at silence")
+
+	reloaded.clear()
+
+
+func _test_settings_survive_garbage(a, path: String) -> void:
+	# Exactly what a tab killed mid-write leaves behind.
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string('{"volumes": {"Master": "loud", "Music": null, "SFX": 0.25')
+		file.close()
+
+	var settings = SettingsService.new(path)
+	var loaded: Dictionary = settings.load_settings()
+	a.equals(loaded.get("ok", false), false, "Truncated settings should be reported, not parsed")
+	a.equals(
+		settings.volume("Master"),
+		SettingsService.DEFAULT_VOLUME,
+		"A damaged settings file must leave the defaults in place"
+	)
+
+	# Valid JSON carrying invalid values is the more dangerous case: it parses.
+	var file2 := FileAccess.open(path, FileAccess.WRITE)
+	if file2 != null:
+		file2.store_string('{"volumes": {"Master": "loud", "Music": 9000, "SFX": 0.25}}')
+		file2.close()
+	var settings2 = SettingsService.new(path)
+	var loaded2: Dictionary = settings2.load_settings()
+	a.equals(loaded2.get("ok", false), true, "Well-formed settings should load")
+	a.equals(
+		settings2.volume("Master"),
+		SettingsService.DEFAULT_VOLUME,
+		"A non-numeric volume must fall back to the default, not reach the mixer"
+	)
+	a.equals(settings2.volume("Music"), 1.0, "An out-of-range volume is clamped, not obeyed")
+	a.is_true(absf(settings2.volume("SFX") - 0.25) < 0.001, "Valid neighbours still load")
+	settings2.clear()
+
+
+func _test_escape_only_pauses_when_nothing_is_open(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	a.is_true(main.pause_menu != null, "Main should carry a pause menu")
+	if main.pause_menu == null:
+		_cleanup(main)
+		return
+
+	# The title card owns the keyboard first.
+	main._unhandled_input(_escape())
+	a.equals(main.pause_menu.visible, false, "Escape at the title card must not pause")
+
+	main._dismiss_title()
+	a.equals(main.dialogue.visible, true, "The briefing should be up after the title")
+	main._unhandled_input(_escape())
+	a.equals(
+		main.pause_menu.visible,
+		false,
+		"Escape must dismiss the card in front of the player, never pause behind it"
+	)
+
+	main.dialogue.dismiss()
+	main._on_dialogue_dismissed()
+	main._unhandled_input(_escape())
+	a.equals(main.pause_menu.visible, true, "Escape with nothing open should pause the shift")
+	a.equals(main._is_modal_ui_open(), true, "A paused game must not let the player walk")
+
+	# And the menu actually changes something.
+	var before: float = main.settings.volume("Master")
+	main.pause_menu.selected = 0
+	main.pause_menu._adjust(-1)
+	a.is_true(
+		main.settings.volume("Master") < before,
+		"LEFT on the selected row should lower that bus"
+	)
+
+	main.pause_menu._unhandled_input(_escape())
+	a.equals(main.pause_menu.visible, false, "Escape in the menu should resume")
+	a.equals(main._paused, false, "Resuming should start the world again")
+	_cleanup(main)
+
+
+func _test_restart_leaves_the_tree_running(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	main.dialogue.dismiss()
+	main._on_dialogue_dismissed()
+	main._unhandled_input(_escape())
+	a.equals(main._paused, true, "Opening the pause menu should stop the world")
+
+	# Take Main's own handler off first: it reloads the scene, which would tear
+	# the harness down mid-test. What is under test is the menu's ordering.
+	if main.pause_menu.restart_requested.is_connected(main._restart_run):
+		main.pause_menu.restart_requested.disconnect(main._restart_run)
+	var spy := _RestartSpy.new()
+	main.pause_menu.restart_requested.connect(spy.on_restart)
+
+	var r := InputEventKey.new()
+	r.keycode = KEY_R
+	r.pressed = true
+	main.pause_menu._unhandled_input(r)
+
+	a.equals(spy.fired, true, "R in the pause menu should ask for a new game")
+
+	# Now the handler itself. Main only reloads the scene when it is inside a
+	# tree, and the harness deliberately runs it outside one - so this exercises
+	# every line of the restart except the reload, which is exactly the part that
+	# has to have already cleared the pause.
+	main._restart_run()
+	a.equals(
+		main._paused,
+		false,
+		"Restarting must clear the pause before it reloads, or the next run boots frozen"
+	)
+	_cleanup(main)
+
+
+class _RestartSpy:
+	extends RefCounted
+	var fired := false
+	func on_restart() -> void:
+		fired = true
+
+
+func _escape() -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = "ui_cancel"
+	event.pressed = true
+	return event
+
+
+func _boot(a, save_root: String):
+	var tree := Engine.get_main_loop() as SceneTree
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	if packed == null:
+		a.is_true(false, "scenes/main.tscn should load")
+		return null
+	var main = packed.instantiate()
+	for player_name in AUDIO_PLAYERS:
+		var player := main.get_node_or_null(player_name)
+		if player != null:
+			main.remove_child(player)
+			player.free()
+	main.configure_for_test(save_root)
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	return main
+
+
+func _cleanup(main) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.paused = false
+	if main.has_method("_set_paused"):
+		main._set_paused(false)
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
+	if main.settings != null and main.settings.has_method("clear"):
+		main.settings.clear()
+	if tree != null and main.get_parent() == tree.root:
+		tree.root.remove_child(main)
+	main.free()

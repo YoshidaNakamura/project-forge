@@ -1,0 +1,165 @@
+extends CanvasLayer
+
+## Escape, in a game that had no escape.
+##
+## Before this there was no way to stop, no way to turn the sound down, and no
+## way to find out what the keys were once the briefing had scrolled past. Those
+## are not features a paying player asks for; they are the things whose absence
+## makes a game feel like a student project.
+##
+## A CanvasLayer above every other layer, and it processes while the tree is
+## paused - which is the whole point, since Main stops receiving input the
+## moment the pause takes hold. It asks Main to pause and resume; it does not
+## reach for the tree itself.
+
+signal resume_requested
+signal restart_requested
+
+const ROW_HEIGHT := 26
+const TRACK_WIDTH := 210
+const BAR_HEIGHT := 8
+
+const INK := Color(0.878, 0.902, 0.925)
+const DIM := Color(0.478, 0.588, 0.647)
+const AMBER := Color(0.816, 0.741, 0.514)
+const TRACK := Color(0.15, 0.19, 0.23)
+
+var settings
+var selected := 0
+
+var _rows: Array = []
+
+
+func configure(settings_service) -> void:
+	settings = settings_service
+	_build_rows()
+	_refresh()
+
+
+## Opening and closing only move the view. Whether the world is stopped is
+## Main's business - it owns the tree, it owns the player, and a menu that
+## reaches out to pause the game is a menu that cannot be tested without one.
+func open() -> void:
+	visible = true
+	selected = 0
+	_refresh()
+
+
+func close() -> void:
+	visible = false
+
+
+func _build_rows() -> void:
+	var host := get_node_or_null("Root/Rows") as Control
+	if host == null or settings == null or not _rows.is_empty():
+		return
+	# Built in code rather than authored as sixteen nodes in the scene: the rows
+	# are a function of the bus list, and two places to edit that list is one too
+	# many.
+	var buses: Array = settings.BUSES
+	for index in buses.size():
+		var entry: Dictionary = buses[index]
+		var top: int = index * ROW_HEIGHT
+
+		var name_label := Label.new()
+		name_label.text = String(entry["label"])
+		name_label.position = Vector2(28, top)
+		name_label.size = Vector2(120, 22)
+		name_label.add_theme_font_size_override("font_size", 14)
+		host.add_child(name_label)
+
+		var track := ColorRect.new()
+		track.color = TRACK
+		track.position = Vector2(156, top + 7)
+		track.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+		host.add_child(track)
+
+		var fill := ColorRect.new()
+		fill.color = AMBER
+		fill.position = Vector2(156, top + 7)
+		fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+		host.add_child(fill)
+
+		var value_label := Label.new()
+		value_label.position = Vector2(378, top)
+		value_label.size = Vector2(60, 22)
+		value_label.add_theme_font_size_override("font_size", 14)
+		host.add_child(value_label)
+
+		var cursor := Label.new()
+		cursor.text = ">"
+		cursor.position = Vector2(10, top)
+		cursor.size = Vector2(16, 22)
+		cursor.add_theme_font_size_override("font_size", 14)
+		host.add_child(cursor)
+
+		_rows.append({
+			"bus": String(entry["bus"]),
+			"name": name_label,
+			"fill": fill,
+			"value": value_label,
+			"cursor": cursor,
+		})
+
+
+func _refresh() -> void:
+	if settings == null:
+		return
+	for index in _rows.size():
+		var row: Dictionary = _rows[index]
+		var value: float = settings.volume(String(row["bus"]))
+		var chosen := index == selected
+		(row["fill"] as ColorRect).size = Vector2(maxf(1.0, TRACK_WIDTH * value), BAR_HEIGHT)
+		(row["fill"] as ColorRect).color = AMBER if chosen else DIM
+		(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
+		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
+		(row["name"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
+		(row["cursor"] as Label).visible = chosen
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or settings == null:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		close()
+		resume_requested.emit()
+		_mark_handled()
+	elif event.is_action_pressed("ui_down"):
+		selected = wrapi(selected + 1, 0, maxi(1, _rows.size()))
+		_refresh()
+		_mark_handled()
+	elif event.is_action_pressed("ui_up"):
+		selected = wrapi(selected - 1, 0, maxi(1, _rows.size()))
+		_refresh()
+		_mark_handled()
+	elif event.is_action_pressed("ui_right"):
+		_adjust(1)
+		_mark_handled()
+	elif event.is_action_pressed("ui_left"):
+		_adjust(-1)
+		_mark_handled()
+	elif _is_restart_key(event):
+		close()
+		restart_requested.emit()
+		_mark_handled()
+
+
+func _adjust(direction: int) -> void:
+	if selected < 0 or selected >= _rows.size():
+		return
+	settings.nudge(String((_rows[selected] as Dictionary)["bus"]), direction)
+	# Written on every nudge rather than on close, because the browser build can
+	# lose the tab without ever reaching a close.
+	settings.save_settings()
+	_refresh()
+
+
+func _is_restart_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+
+
+func _mark_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
