@@ -470,6 +470,14 @@ func advance_to_next_chapter() -> bool:
 	var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 	if not start_save.get("ok", false):
 		push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+	# The live checkpoint has to move to the new chapter as well, not just the
+	# chapter-start copy. Resuming reads the live one first, so without this a
+	# player who closes the tab in the gap between finishing a shift and taking
+	# their first action in the next one comes back to the shift they already
+	# finished - which is exactly where people stop playing.
+	var carry_save: Dictionary = saves.save_stable(make_snapshot())
+	if not carry_save.get("ok", false):
+		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
 	if board_ui != null:
 		board_ui.hide()
