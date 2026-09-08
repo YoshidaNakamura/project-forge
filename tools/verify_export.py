@@ -62,6 +62,9 @@ def required_paths() -> list[str]:
     paths = [
         "res://content/chapters.json",
         "res://content/copy/accessibility_captions.json",
+        # Without this the run reaches its last keypress and has no ending to
+        # give, which is the one failure the player cannot work around.
+        "res://content/endings.json",
         "res://scenes/main.tscn",
     ]
     listed = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))

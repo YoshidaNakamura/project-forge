@@ -369,6 +369,27 @@ nothing, and produces the same evidence.
 
 ---
 
+## 6b-1. Two bugs that shipped, and what they say about the tests
+
+Both were found on 2026-09-08 by audit subagents that left probe scripts in
+`tools/`, and both had survived the whole suite:
+
+- **Chapters 2 and 3 were unplayable.** Every room brings its own Player node;
+  advancing a chapter froze the old one, and the `interaction_requested`
+  connection went with it. `_wire_signals` is guarded to run once, so it could
+  not remake it. Pressing interact from Chapter 2 onward did nothing at all.
+  The suite missed it because **every test drove InteractionController
+  directly**. `tests/test_player_wiring.gd` now goes through the player's own
+  signal, in every registered chapter.
+- **Closing the tab between shifts sent you back a shift.** Advancing wrote the
+  chapter-start save but left the live checkpoint naming the finished chapter,
+  and resuming reads the live one first. Guarded by
+  `tests/test_chapter_boundary_resume.gd`.
+
+The lesson worth carrying: testing the rules is not testing the game. When a
+guard is added, ask which layer it exercises, and whether a player's keypress
+actually travels that path.
+
 ## 6b-2. Guards that will fail on you, and why they exist
 
 Run the suite before believing anything. These four bite for reasons that are
@@ -387,6 +408,10 @@ not obvious from their names:
   collected, in any chapter. It once handed over the answer at action 0.
 - `test_title_screen.gd` - the title must not offer to CONTINUE a shift nobody
   has played, and the end of the run must name the way back to the start.
+- `test_ending_resolver.gd` and `test_run_ending_flow.gd` - the payoff. Every
+  choice reaches a distinct authored ending, the good one is closed to anyone
+  who filed a wrong conclusion, and the run actually arrives at the question.
+- `test_player_wiring.gd` and `test_chapter_boundary_resume.gd` - see 6b-1.
 
 `tools/verify_export.py` is not a test but belongs in the same habit: it loads a
 built pack into an empty project and asks the engine whether each runtime path
@@ -479,3 +504,23 @@ so arranging the board is choosing the case rather than passing a gate.
   as flat next to the cargo bay and the growth ring - large unbroken tan
   blocks. It is deliberately kept off the store page. If there is art time
   later, that room is where it should go.
+- **2026-09-08 (session 7)** - Ran a six-lens adversarial audit against
+  "sellable" (36 findings, 12 survived refutation) and acted on the top of it.
+  **The run has an ending now**: `content/endings.json`, a pure
+  `scripts/core/ending_resolver.gd`, and a final-choice panel - four authored
+  choices, four endings, one good, gated on having filed every conclusion
+  correctly. Scoped to three chapters using the spec's own ids, per the logged
+  decision to ship tight rather than five chapters.
+
+  Also this session: a pause menu with volume and the controls written down;
+  pillar verdicts recorded so the resolver has inputs; the holding-deck floor
+  fixed and seven sleep-wing tiles laid in; and the two shipped bugs in 6b-1.
+
+  Still open from the audit, roughly in order: the briefings promise a
+  "pulsing bracket" marking time-advancing actions and no such marker exists;
+  there is no duty panel and refusal is silent; board completeness is
+  invisible and the board-ready cue is hardcoded to Chapter 1's report ids;
+  the tension bed leaks across chapters; a wiped save still offers CONTINUE;
+  `central_question` is never shown to the player; there is no transcript.
+  And the deepest one: action-based soft time is currently a progress bar, not
+  a resource - there is exactly one legal order and no way to overspend.
