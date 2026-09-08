@@ -746,17 +746,25 @@ func _record_pillar(hypothesis_id: String) -> void:
 		if String((existing as Dictionary).get("chapter_id", "")) == chapter_id:
 			return
 	var label := hypothesis_id
+	# Whether the filed conclusion was the canonical one. The player is never told
+	# this - the design withholds correctness until the ending resolver, which
+	# needs every pillar's verdict to decide which endings are offered at all. It
+	# is recorded at file time because the chapter that defines the hypothesis is
+	# loaded now and will not be by the time the run ends.
+	var canonical := false
 	for report_def in content.get("reports", []):
 		if typeof(report_def) != TYPE_DICTIONARY:
 			continue
 		if String(report_def.get("id", "")) == hypothesis_id:
 			label = String(report_def.get("label", hypothesis_id))
+			canonical = bool(report_def.get("is_canonical", false))
 			break
 	pillars.append({
 		"chapter_id": chapter_id,
 		"chapter_title": String(content.get("title", chapter_id)),
 		"hypothesis": hypothesis_id,
 		"label": label,
+		"is_canonical": canonical,
 	})
 
 
