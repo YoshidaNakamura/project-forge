@@ -223,8 +223,7 @@ func _wire_signals() -> void:
 		return
 	_signals_wired = true
 
-	if player != null and player.has_signal("interaction_requested"):
-		player.interaction_requested.connect(_on_interaction_requested)
+	_wire_player()
 
 	interaction.confirmation_requested.connect(_on_confirmation_requested)
 	interaction.free_text_requested.connect(_on_free_text_requested)
@@ -960,6 +959,25 @@ func _spawn_room() -> void:
 	player = instance.get_node_or_null("Player")
 	if player == null:
 		push_error("room scene %s has no Player node" % scene_path)
+		return
+	_wire_player()
+
+
+## Every room brings its own Player node, so the connection to it has to be
+## remade each time one spawns. _wire_signals cannot do this: it is guarded to
+## run exactly once, and the player it wired belonged to the previous room,
+## which has since been freed.
+##
+## Missing this made chapters 2 and 3 unplayable in the shipped build - the
+## player could walk but pressing interact did nothing, because the signal went
+## to a node that no longer existed. Every test missed it, because every test
+## drove InteractionController directly instead of going through the player.
+func _wire_player() -> void:
+	if player == null or not player.has_signal("interaction_requested"):
+		return
+	if not player.interaction_requested.is_connected(_on_interaction_requested):
+		player.interaction_requested.connect(_on_interaction_requested)
+	_sync_player_controls()
 
 
 func next_chapter_path() -> String:
