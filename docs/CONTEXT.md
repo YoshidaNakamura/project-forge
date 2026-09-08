@@ -333,12 +333,15 @@ approval of 2026-08-17.
 
 Everything above this line is history; this is what is actually left.
 
-1. **itch.io page assets** - cover image (630x500), three or four screenshots,
-   the short description and the "what this is" paragraph. Nothing else blocks
-   the release.
+1. ~~itch.io page assets~~ - **done.** Everything the page needs is in
+   `docs/store/itch-page.md`, and the assets it names are rebuilt by
+   `tools/capture_screenshots.gd`, `tools/build_cover_image.py` and
+   `tools/package_store_assets.py` into `build/store/`.
 2. **Minh creates a free itch.io account.** The only step nobody else can do.
-3. Upload `build/web/` as an HTML playable (tick "This file will be played in
-   the browser"), viewport 1280x720, and `build/windows/` as a download.
+3. Upload following the steps in `docs/store/itch-page.md` - set *Kind of
+   project* to HTML before uploading or the browser-play checkbox never
+   appears, and leave SharedArrayBuffer support OFF, since the single-threaded
+   web template exists precisely so it is not needed.
 4. After it is up: the free release IS the playtest. Watch what people actually
    do rather than running the eight-participant session the old plan called for.
 
@@ -464,3 +467,15 @@ so arranging the board is choosing the case rather than passing a gate.
   now held down by `test_text_fits_panels.gd`. `verify_export.py` also refuses
   stale builds, after it passed a Windows binary twenty minutes out of date.
   Three commits pushed: `7de824d`, `2b6ed32`, `375e08e`.
+- **2026-09-08 (session 6, continued)** - Built the store package. Screenshots
+  are taken from the running game by `tools/capture_screenshots.gd`, which drives
+  Main through real state the way a keypress does; the cover is a 3x crop of a
+  staged frame with type set on it, deliberately not generated, because the
+  procedural-asset provenance ledger is the game's legal footing if it is ever
+  sold. Page copy, tags, embed settings and upload steps are in
+  `docs/store/itch-page.md`. Commits `71b151d` and `987a9b1`.
+
+  Known weak spot, not yet addressed: the Holding Row room (chapter 3) reads
+  as flat next to the cargo bay and the growth ring - large unbroken tan
+  blocks. It is deliberately kept off the store page. If there is art time
+  later, that room is where it should go.
