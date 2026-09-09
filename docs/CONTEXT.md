@@ -607,3 +607,15 @@ so arranging the board is choosing the case rather than passing a gate.
   docs). And the target hint gained a fourth honest state: a side-channel
   excluded by the one you took says THE SHIFT MOVED PAST THIS - it used to
   claim ALREADY LOGGED, which was false. Falsified both ways.
+- **2026-09-10 (session 9)** - Clarity batch, each piece falsified. The HUD
+  state line resets to GREEN — ROUTINE in configure(), so chapter 2 stops
+  wearing chapter 1's lockdown text. The board's relations focus lists the
+  connections as built ("ON THE BOARD: Mara Vale — was at — Cargo Bay C")
+  instead of a bare count. A refused report names the gap - uncollected
+  evidence by title, short slots by count - through the board's own counting
+  rule (`case_board_state.valid_evidence_count`, the ONE owner both the gate
+  and the message call). And the REAL reload seams were probed in a windowed
+  engine with Main as current_scene: replay-digit and pause-R both survive
+  an actual reload_current_scene (chapter, pillars, unpause, endings-kept
+  all verified live). The exe embeds the game icon - confirmed by
+  extracting it back out of the binary, not by trusting the export.

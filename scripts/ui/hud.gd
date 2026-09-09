@@ -10,6 +10,11 @@ var duty_label: Label
 var action_budget := 6
 var threshold_text: Dictionary = {}
 
+## What the state line says when nothing has escalated. Without the reset
+## in configure(), chapter 2 opened still wearing chapter 1's "Bay C
+## sealed" - the one line on screen that is supposed to describe NOW.
+const ROUTINE_TEXT := "GREEN — ROUTINE"
+
 
 func _ready() -> void:
 	_resolve_nodes()
@@ -29,6 +34,8 @@ func configure(budget: int, thresholds: Array) -> void:
 	_resolve_nodes()
 	if action_label != null:
 		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
+	if state_label != null:
+		state_label.text = ROUTINE_TEXT
 
 
 func show_committed(event: Dictionary) -> void:

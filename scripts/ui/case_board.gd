@@ -215,7 +215,6 @@ func _refresh() -> void:
 		var offered := _available_relations()
 		if offered.is_empty():
 			option_label.text = "NO CONNECTIONS AVAILABLE YET"
-			evidence_text.text = ""
 		else:
 			var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
 			option_label.text = "%s  %s  %s" % [
@@ -223,7 +222,10 @@ func _refresh() -> void:
 				String(relation.get("relation", "")).replace("_", " "),
 				_node_label(String(relation.get("to", ""))),
 			]
-			evidence_text.text = ""
+		# The case as built, reviewable. Until this, a placed connection
+		# existed only as a count - reviewing your own reasoning meant
+		# remembering it.
+		evidence_text.text = _placed_relations_text()
 	else:
 		option_label.text = "OPEN REPORT"
 		evidence_text.text = ""
@@ -235,6 +237,22 @@ func _refresh() -> void:
 		placements = snap.get("placements", {})
 		relation_count = snap.get("relations", []).size()
 	placed_label.text = "%s | RELATIONS: %d" % [_placement_summary(placements), relation_count]
+
+
+func _placed_relations_text() -> String:
+	if board == null or not board.has_method("snapshot"):
+		return ""
+	var placed: Array = (board.snapshot() as Dictionary).get("relations", [])
+	if placed.is_empty():
+		return "NO CONNECTIONS MADE YET"
+	var lines: Array[String] = ["ON THE BOARD:"]
+	for relation in placed:
+		lines.append("%s — %s — %s" % [
+			_node_label(String((relation as Dictionary).get("from", ""))),
+			String((relation as Dictionary).get("relation", "")).replace("_", " "),
+			_node_label(String((relation as Dictionary).get("to", ""))),
+		])
+	return "\n".join(lines)
 
 
 ## Each slot carries its count against the chapter's authored minimum, so the

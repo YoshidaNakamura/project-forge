@@ -35,6 +35,15 @@ func run(a) -> void:
 		var id := String(main.content.get("id", ""))
 		_drain(main)
 
+		# Every shift opens on routine weather. Chapter 2's start is the exact
+		# staleness case: chapter 1 just escalated twice, and the state line
+		# used to keep wearing its lockdown text into the new room.
+		a.equals(
+			(main.hud.get_node("StateLabel") as Label).text,
+			"GREEN — ROUTINE",
+			"%s: a new shift must not wear the last shift's escalation" % id
+		)
+
 		a.equals(
 			main.should_emit_report_ready(),
 			false,
@@ -62,6 +71,32 @@ func run(a) -> void:
 			true,
 			"%s: a sufficient board must raise the ready signal" % id
 		)
+
+		# A connection, once made, can be read back - the case as built, not a
+		# count to be remembered.
+		var allowed: Array = main.content.get("board", {}).get("allowed_relations", [])
+		if not allowed.is_empty():
+			var relation: Dictionary = allowed[0]
+			a.equals(
+				main.board.add_relation(
+					String(relation.get("from", "")),
+					String(relation.get("relation", "")),
+					String(relation.get("to", ""))
+				),
+				true,
+				"%s: the first authored relation should be placeable" % id
+			)
+			main.board_ui.focus_index = main.board_ui.slot_order.size()
+			main.board_ui._refresh()
+			var listing: String = (main.board_ui.get_node("EvidenceText") as Label).text
+			a.is_true(
+				listing.contains("ON THE BOARD:"),
+				"%s: the relations focus should list what has been connected" % id
+			)
+			a.is_true(
+				listing.contains(String(relation.get("relation", "")).replace("_", " ")),
+				"%s: the listed connection should be readable in words" % id
+			)
 
 		# The question the player is answering stands over both surfaces that
 		# answer it - the board they arrange and the conclusion they sign.

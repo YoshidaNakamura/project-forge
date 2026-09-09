@@ -83,6 +83,36 @@ func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 	return true
 
 
+## How many distinct pieces of report-valid, collected evidence stand in a
+## slot. The ONE place the counting rule lives: the pass/fail check below
+## and the refusal message that names what is missing both call this, so
+## they can never disagree about what counts.
+func valid_evidence_count(slot_id: String, evidence: RefCounted) -> int:
+	if evidence == null or not evidence is EvidenceRegistryScript:
+		return 0
+	if not _placements.has(slot_id):
+		return 0
+	var counted: Dictionary = {}
+	for node_id in _placements[slot_id]:
+		if not _nodes.has(node_id):
+			continue
+		var node: Dictionary = _nodes[node_id]
+		if not node.has("evidence_id"):
+			continue
+		var evidence_id: Variant = node["evidence_id"]
+		if typeof(evidence_id) != TYPE_STRING:
+			continue
+		if counted.has(evidence_id):
+			continue
+		var record: Dictionary = evidence.get_record(evidence_id)
+		if record.is_empty():
+			continue
+		if not record.get("valid_for_report", false):
+			continue
+		counted[evidence_id] = true
+	return counted.size()
+
+
 func required_slots_filled(required: Array, evidence: RefCounted) -> bool:
 	if evidence == null or not evidence is EvidenceRegistryScript:
 		return false
@@ -92,29 +122,8 @@ func required_slots_filled(required: Array, evidence: RefCounted) -> bool:
 		var slot_id: String = required_slot
 		if not _slots.has(slot_id):
 			return false
-		if not _placements.has(slot_id) or _placements[slot_id].is_empty():
-			return false
-		var slot: Dictionary = _slots[slot_id]
-		var minimum: int = int(slot.get("minimum", 0))
-		var counted: Dictionary = {}
-		for node_id in _placements[slot_id]:
-			if not _nodes.has(node_id):
-				continue
-			var node: Dictionary = _nodes[node_id]
-			if not node.has("evidence_id"):
-				continue
-			var evidence_id: Variant = node["evidence_id"]
-			if typeof(evidence_id) != TYPE_STRING:
-				continue
-			if counted.has(evidence_id):
-				continue
-			var record: Dictionary = evidence.get_record(evidence_id)
-			if record.is_empty():
-				continue
-			if not record.get("valid_for_report", false):
-				continue
-			counted[evidence_id] = true
-		if counted.size() < minimum:
+		var minimum: int = int((_slots[slot_id] as Dictionary).get("minimum", 0))
+		if valid_evidence_count(slot_id, evidence) < maxi(1, minimum):
 			return false
 	return true
 

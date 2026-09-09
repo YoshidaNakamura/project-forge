@@ -1176,8 +1176,10 @@ func _open_report() -> void:
 func _on_report_requested(hypothesis_id: String) -> void:
 	var result: Dictionary = submit_report(hypothesis_id)
 	if not result.get("ok", false):
+		# "required clues missing" is a developer's sentence. The player gets
+		# the gap itself: which evidence is uncollected, which slot is short.
 		if dialogue != null and dialogue.has_method("present"):
-			dialogue.present("REPORT BLOCKED", String(result.get("error", "Board evidence is incomplete.")))
+			dialogue.present("REPORT BLOCKED", _refusal_text(hypothesis_id))
 		_sync_player_controls()
 		return
 	if report_ui != null:
@@ -1194,6 +1196,42 @@ func _on_report_requested(hypothesis_id: String) -> void:
 			]
 		)
 	_sync_player_controls()
+
+
+## Why the record will not take this conclusion, named so the player can go
+## and fix it. Counts through the board's own counting rule, so this message
+## and the actual gate can never disagree.
+func _refusal_text(hypothesis_id: String) -> String:
+	var definition: Dictionary = {}
+	for report_def in content.get("reports", []):
+		if String((report_def as Dictionary).get("id", "")) == hypothesis_id:
+			definition = report_def
+	if definition.is_empty():
+		return "The record will not take this conclusion."
+	var lines: Array[String] = []
+	for clue_id in definition.get("required_clues", []):
+		if evidence.get_record(String(clue_id)).is_empty():
+			lines.append("· evidence not yet collected — %s" % _clue_title(String(clue_id)))
+	for slot in content.get("board", {}).get("slots", []):
+		var slot_id := String((slot as Dictionary).get("id", ""))
+		if not (definition.get("required_slots", []) as Array).has(slot_id):
+			continue
+		var minimum := maxi(1, int((slot as Dictionary).get("minimum", 0)))
+		var have := 0
+		if board.has_method("valid_evidence_count"):
+			have = int(board.valid_evidence_count(slot_id, evidence))
+		if have < minimum:
+			lines.append("· %s holds %d of %d pieces of evidence" % [slot_id.to_upper(), have, minimum])
+	if lines.is_empty():
+		return "The record will not take this conclusion yet."
+	return "This conclusion is not ready to file:\n\n%s" % "\n".join(lines)
+
+
+func _clue_title(clue_id: String) -> String:
+	for clue in content.get("clues", []):
+		if String((clue as Dictionary).get("id", "")) == clue_id:
+			return String((clue as Dictionary).get("title", clue_id))
+	return clue_id
 
 
 func commit_interaction(result: InteractionResult) -> Dictionary:
