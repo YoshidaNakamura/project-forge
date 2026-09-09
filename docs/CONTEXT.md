@@ -516,12 +516,13 @@ so arranging the board is choosing the case rather than passing a gate.
   pillar verdicts recorded so the resolver has inputs; the holding-deck floor
   fixed and seven sleep-wing tiles laid in; and the two shipped bugs in 6b-1.
 
-  Still open from the audit, roughly in order: board completeness is
-  invisible and the board-ready cue is hardcoded to Chapter 1's report ids;
-  the tension bed leaks across chapters; a wiped save still offers CONTINUE;
-  `central_question` is never shown to the player; there is no transcript.
-  And the deepest one: action-based soft time is currently a progress bar, not
-  a resource - there is exactly one legal order and no way to overspend.
+  Still open from the audit, in order: there is no transcript - nothing the
+  game says can be read twice (finding 11); and the deepest one, action-based
+  soft time is currently a progress bar, not a resource - exactly one legal
+  order, no way to overspend (finding 6, a content redesign across all three
+  chapters, not a code fix). Chapter 4/5 remain deliberately out of scope per
+  the logged tight-game decision; the ending resolver already covers the
+  three-shift run.
 - **2026-09-09 (session 7, continued)** - The interface now keeps the
   briefing's promise: a pulsing bracket over the focused target
   (`scripts/presentation/target_marker.gd`, born and buried with each room), a
@@ -533,3 +534,15 @@ so arranging the board is choosing the case rather than passing a gate.
   Falsification lesson recorded: a break that CRASHES a test mid-run leaves
   the suite green while asserting nothing - the falsify harness now treats any
   SCRIPT ERROR as not-caught, and tests null-check before dereferencing.
+- **2026-09-09 (session 7, later)** - Closed audit findings 5, 8, 9 and 12,
+  each falsified: the board-ready cue now asks the loaded chapter instead of
+  Chapter 1's two hardcoded report ids (it was dead in chapters 2-3); the
+  board prices every slot against its minimum (ACTOR 1/1) and wears the
+  chapter's `central_question` as its title, which the report panel repeats
+  above the conclusion; the tension bed follows chapter threshold state in
+  both directions (no more Chapter 1 lockdown playing over Chapter 2's quiet
+  open, and a mid-lockdown restore gets its bed back) - the leak guard
+  asserts on the NODE, because the pure function resets with the chapter
+  whether or not the bed was told; and a total save loss is announced on the
+  recovery banner while the title demotes CONTINUE to BEGIN, with a
+  no-crying-wolf guard for genuinely fresh launches.
