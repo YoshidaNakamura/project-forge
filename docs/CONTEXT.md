@@ -619,3 +619,14 @@ so arranging the board is choosing the case rather than passing a gate.
   an actual reload_current_scene (chapter, pillars, unpause, endings-kept
   all verified live). The exe embeds the game icon - confirmed by
   extracting it back out of the binary, not by trusting the export.
+
+- 2026-09-10 (session 9, cont.): store page gains screenshot 5 - the final
+  choice screen with Redirect visibly LOCKED (pillars true/false/true,
+  "You do not have the standing to make this stick"). It sells the four
+  endings claim better than any sentence. First cut generated the shot from
+  a throwaway probe while package_store_assets demanded the file forever -
+  a fresh clone would have broken the store pipeline. Moved generation home:
+  capture_screenshots.gd now has a "final_choice_panel" step that tears down
+  Main and stages the panel standalone via EndingResolver, so every artifact
+  the packager requires is reproducible from the repo alone. Verified by
+  deleting the PNG and regenerating end-to-end (capture -> cover -> package).

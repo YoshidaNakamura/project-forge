@@ -26,6 +26,9 @@ SCREENSHOTS = [
     ("04_shift_log", "project-forge-screenshot-2-shift-log-1280x720.png"),
     ("05_case_board", "project-forge-screenshot-3-case-board-1280x720.png"),
     ("06_growth_ring", "project-forge-screenshot-4-growth-ring-1280x720.png"),
+    # The game's most distinctive screen, and the page's hook made visible:
+    # a door you can see and cannot open.
+    ("08_final_choice", "project-forge-screenshot-5-final-choice-1280x720.png"),
 ]
 
 

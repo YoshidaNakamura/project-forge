@@ -46,6 +46,7 @@ A night-shift detective game about paperwork. Three shifts, one decision, four e
 2. `project-forge-screenshot-2-shift-log-1280x720.png`
 3. `project-forge-screenshot-3-case-board-1280x720.png`
 4. `project-forge-screenshot-4-growth-ring-1280x720.png`
+5. `project-forge-screenshot-5-final-choice-1280x720.png` — the locked door; it sells the replay
 
 ---
 
@@ -126,7 +127,7 @@ Made with Godot 4.
    the browser-play checkbox will not appear.
 3. Upload `project-forge-web.zip` first and tick *This file will be played in
    the browser*, then `project-forge-windows.zip`.
-4. Set the embed options above, add the cover and the four screenshots.
+4. Set the embed options above, add the cover and the five screenshots.
 5. Save as **Draft** and open the draft link. Play the first minute in the
    browser — the title card, the briefing, one committed action — before
    touching the visibility setting.

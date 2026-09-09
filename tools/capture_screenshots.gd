@@ -13,6 +13,8 @@ extends SceneTree
 ## Not headless: the headless renderer draws nothing, so this opens a real
 ## window for a few seconds and closes itself.
 
+const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
+
 const OUT_DIR := "res://build/screenshots"
 const SAVE_ROOT := "user://saves_screenshot_capture"
 
@@ -45,6 +47,7 @@ func _initialize() -> void:
 		{"name": "07_holding_row", "step": "chapter_three_room"},
 		{"name": "08_plate_bay", "step": "plate_bay"},
 		{"name": "09_plate_ring", "step": "plate_ring"},
+		{"name": "08_final_choice", "step": "final_choice_panel"},
 	]
 	_boot("res://content/chapter_1.json")
 
@@ -100,6 +103,21 @@ func _stage(step: String) -> void:
 			# player spends the chapter in.
 			_focus_card("actor", "manifest_override")
 			main._sync_player_controls()
+		"final_choice_panel":
+			# The store's fifth screenshot: the locked door, configured the way a
+			# run with one wrong conclusion produces it. Staged from the panel
+			# alone - driving a full 40-minute run for one still is theatre.
+			_teardown()
+			var resolver = EndingResolver.new()
+			resolver.load_content()
+			var panel = load("res://scenes/ui/final_choice.tscn").instantiate()
+			root.add_child(panel)
+			var flawed := [
+				{"is_canonical": true}, {"is_canonical": false}, {"is_canonical": true},
+			]
+			panel.configure(resolver.prompt(), resolver.choices(flawed))
+			panel.index = 3
+			panel.open()
 		"plate_bay":
 			_teardown()
 			_boot("res://content/chapter_1.json")
