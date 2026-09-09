@@ -1,0 +1,63 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shift_log.gd" id="1"]
+
+[node name="ShiftLog" type="CanvasLayer"]
+visible = false
+layer = 12
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.016, 0.024, 0.035, 1)
+light_mask = 0
+
+[node name="Title" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 624.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
+theme_override_font_sizes/font_size = 14
+text = "SHIFT LOG"
+
+[node name="Rule" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 34.0
+offset_right = 624.0
+offset_bottom = 35.0
+color = Color(0.239, 0.318, 0.376, 1)
+light_mask = 0
+
+[node name="Body" type="RichTextLabel" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 624.0
+offset_bottom = 330.0
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+scroll_active = true
+
+[node name="Hint" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 336.0
+offset_right = 624.0
+offset_bottom = 356.0
+theme_override_colors/font_color = Color(0.435, 0.51, 0.549, 1)
+theme_override_font_sizes/font_size = 12
+text = "UP / DOWN scroll · L or ESC close · reading is free"
+horizontal_alignment = 1

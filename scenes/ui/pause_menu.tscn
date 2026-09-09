@@ -72,7 +72,7 @@ offset_bottom = 300.0
 theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
 theme_override_font_sizes/font_size = 13
 text = "WASD or arrow keys  move        E  interact        B  case board
-ENTER  confirm        ESC  close a panel, or pause"
+L  shift log        ENTER  confirm        ESC  close a panel, or pause"
 horizontal_alignment = 1
 
 [node name="Footer" type="Label" parent="Root"]

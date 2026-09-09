@@ -22,6 +22,7 @@ var recovery_notice
 var title_screen
 var pause_menu
 var final_choice
+var shift_log
 var cargo_ambience: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var time_advance_cue: AudioStreamPlayer
@@ -44,6 +45,9 @@ var captions: Dictionary = {}
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
 const RESTART_PROMPT := "Press R to start a new shift."
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
+# Enough for the longest authored shift several times over; a save must not
+# be able to grow without limit.
+const TRANSCRIPT_LIMIT := 200
 
 # Which chapter to boot. Overridden by a save that names a later chapter, and
 # advanced when one is completed.
@@ -82,6 +86,10 @@ var _ending_offered := false
 # points at.
 var _focused_target := ""
 var _target_marker
+# Every line the chapter has presented, in order, so the player can re-read
+# a shift instead of losing it to one reflexive keypress. Bounded, saved in
+# the checkpoint, and reset when a new shift begins.
+var _transcript: Array = []
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -219,6 +227,10 @@ func _present_briefing() -> void:
 	if dialogue == null or not dialogue.has_method("present"):
 		return
 	var briefing: Dictionary = content.get("briefing", {})
+	_log_line(
+		String(briefing.get("speaker", "")),
+		"%s" % String(briefing.get("text", ""))
+	)
 	dialogue.present(
 		String(briefing.get("speaker", "")),
 		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
@@ -349,6 +361,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_restart_run()
 			_mark_input_handled()
 		return
+	if _is_log_key(event) and shift_log != null and not shift_log.visible \
+			and not _is_modal_ui_open() and not _run_complete:
+		shift_log.configure(String(content.get("title", "")), _transcript)
+		shift_log.open()
+		if not shift_log.closed.is_connected(_sync_player_controls):
+			shift_log.closed.connect(_sync_player_controls)
+		_sync_player_controls()
+		_mark_input_handled()
+		return
 	# Escape belongs to whatever is open: the dialogue and the board both consume
 	# it before this runs. It only means "pause" when nothing is in the way.
 	if event.is_action_pressed("ui_cancel") and pause_menu != null \
@@ -385,6 +406,7 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 
 
 func _on_free_text_requested(text: String) -> void:
+	_log_line("SHIFT LOG", text)
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present("SHIFT LOG", text)
 	_sync_player_controls()
@@ -403,6 +425,10 @@ func _on_interaction_confirmed() -> void:
 			and dialogue != null
 			and dialogue.has_method("present")
 		):
+			# Presented directly rather than queued, so it logs for itself.
+			_log_line(
+				String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", ""))
+			)
 			dialogue.present(String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")))
 	_sync_player_controls()
 
@@ -415,7 +441,24 @@ func _on_dialogue_cancelled() -> void:
 func _queue_dialogue(speaker: String, body: String) -> void:
 	if body.is_empty():
 		return
+	_log_line(speaker, body)
 	_dialogue_queue.append({"speaker": speaker, "body": body})
+
+
+## The shift log's memory. Confirmation prompts are deliberately not logged -
+## they are questions, not record - and a line identical to the last one is
+## dropped, because the closing card re-presents itself to hold the screen and
+## must not fill the log doing it.
+func _log_line(speaker: String, body: String) -> void:
+	if body.is_empty():
+		return
+	if not _transcript.is_empty():
+		var last: Dictionary = _transcript[_transcript.size() - 1]
+		if String(last.get("speaker", "")) == speaker and String(last.get("body", "")) == body:
+			return
+	_transcript.append({"speaker": speaker, "body": body})
+	while _transcript.size() > TRANSCRIPT_LIMIT:
+		_transcript.pop_front()
 
 
 func _present_next_queued() -> bool:
@@ -465,6 +508,7 @@ func _present_chapter_end() -> void:
 		body += "\n\n" + String(
 			closing.get("continue_line", "Press ENTER to begin the next shift.")
 		)
+	_log_line(String(closing.get("title", "END OF SHIFT")), body)
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(closing.get("title", "END OF SHIFT")), body)
 	_sync_player_controls()
@@ -555,6 +599,7 @@ func advance_to_next_chapter() -> bool:
 		return false
 	chapter_path = next_path
 	content = loaded["value"]
+	_transcript = []
 	_apply_chapter_ambience()
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
@@ -831,6 +876,7 @@ func _sync_hud_visibility() -> void:
 		return
 	var covered: bool = (pause_menu != null and pause_menu.visible) \
 		or (final_choice != null and final_choice.visible) \
+		or (shift_log != null and shift_log.visible) \
 		or (board_ui != null and board_ui.visible) \
 		or (report_ui != null and report_ui.visible) \
 		or (title_screen != null and title_screen.visible)
@@ -842,10 +888,17 @@ func _is_restart_key(event: InputEvent) -> bool:
 	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
 
 
+func _is_log_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_L
+
+
 func _is_modal_ui_open() -> bool:
 	if pause_menu != null and pause_menu.visible:
 		return true
 	if final_choice != null and final_choice.visible:
+		return true
+	if shift_log != null and shift_log.visible:
 		return true
 	if title_screen != null and title_screen.visible:
 		return true
@@ -1096,6 +1149,7 @@ func make_snapshot() -> Dictionary:
 		"board": board.snapshot(),
 		"report": report.snapshot(),
 		"pillars": pillars.duplicate(true),
+		"transcript": _transcript.duplicate(true),
 	}
 
 
@@ -1106,6 +1160,8 @@ func _restore_snapshot(snapshot: Dictionary) -> void:
 	report.restore(snapshot.get("report", {}))
 	var restored: Array = snapshot.get("pillars", [])
 	pillars = restored.duplicate(true)
+	var remembered: Array = snapshot.get("transcript", [])
+	_transcript = remembered.duplicate(true)
 
 
 func _refresh_hud_from_state() -> void:
@@ -1151,6 +1207,8 @@ func _resolve_children() -> void:
 		pause_menu = get_node_or_null("PauseMenu")
 	if final_choice == null:
 		final_choice = get_node_or_null("FinalChoice")
+	if shift_log == null:
+		shift_log = get_node_or_null("ShiftLog")
 	if cargo_ambience == null:
 		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
 	if tension_bed == null:
