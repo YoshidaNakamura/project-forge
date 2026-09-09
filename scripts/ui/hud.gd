@@ -3,6 +3,8 @@ extends CanvasLayer
 var action_label: Label
 var state_label: Label
 var caption_label: Label
+var target_hint: Label
+var duty_label: Label
 # Chapter shape, supplied by Main from loaded content. Defaults keep the HUD
 # usable if it is shown before configure() runs.
 var action_budget := 6
@@ -46,6 +48,30 @@ func show_threshold(threshold_id: String) -> void:
 		state_label.text = String(threshold_text[threshold_id])
 
 
+## What pressing E would do, worded before the keypress instead of answered
+## with silence after it. Empty clears the line.
+func show_target_hint(text: String) -> void:
+	_resolve_nodes()
+	if target_hint != null:
+		target_hint.text = text
+
+
+## The shift's duties, ticked off as their flags land. This is the panel that
+## answers "what does the shift want from me" without opening anything.
+func show_duties(duties: Array, flags: Dictionary) -> void:
+	_resolve_nodes()
+	if duty_label == null:
+		return
+	var lines: Array[String] = []
+	for entry in duties:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var duty: Dictionary = entry
+		var done: bool = flags.has(String(duty.get("complete_flag", "")))
+		lines.append("[%s] %s" % ["x" if done else " ", String(duty.get("label", ""))])
+	duty_label.text = "\n".join(lines)
+
+
 func show_caption(text: String) -> void:
 	_resolve_nodes()
 	if caption_label == null:
@@ -55,9 +81,16 @@ func show_caption(text: String) -> void:
 
 func set_text_scale(scale: float) -> void:
 	_resolve_nodes()
-	for label in [action_label, state_label, caption_label]:
+	# Each label scales from its own authored size - the hint and the duty list
+	# are deliberately smaller than the counters, and accessibility scaling
+	# should keep that relationship, not flatten it.
+	for pair in [
+		[action_label, 16.0], [state_label, 16.0], [caption_label, 16.0],
+		[target_hint, 13.0], [duty_label, 12.0],
+	]:
+		var label: Label = pair[0]
 		if label != null:
-			label.add_theme_font_size_override("font_size", roundi(16.0 * scale))
+			label.add_theme_font_size_override("font_size", roundi(float(pair[1]) * scale))
 
 
 func _resolve_nodes() -> void:
@@ -67,3 +100,7 @@ func _resolve_nodes() -> void:
 		state_label = get_node_or_null("StateLabel") as Label
 	if caption_label == null:
 		caption_label = get_node_or_null("CaptionLabel") as Label
+	if target_hint == null:
+		target_hint = get_node_or_null("TargetHint") as Label
+	if duty_label == null:
+		duty_label = get_node_or_null("DutyLabel") as Label

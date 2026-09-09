@@ -516,11 +516,20 @@ so arranging the board is choosing the case rather than passing a gate.
   pillar verdicts recorded so the resolver has inputs; the holding-deck floor
   fixed and seven sleep-wing tiles laid in; and the two shipped bugs in 6b-1.
 
-  Still open from the audit, roughly in order: the briefings promise a
-  "pulsing bracket" marking time-advancing actions and no such marker exists;
-  there is no duty panel and refusal is silent; board completeness is
+  Still open from the audit, roughly in order: board completeness is
   invisible and the board-ready cue is hardcoded to Chapter 1's report ids;
   the tension bed leaks across chapters; a wiped save still offers CONTINUE;
   `central_question` is never shown to the player; there is no transcript.
   And the deepest one: action-based soft time is currently a progress bar, not
   a resource - there is exactly one legal order and no way to overspend.
+- **2026-09-09 (session 7, continued)** - The interface now keeps the
+  briefing's promise: a pulsing bracket over the focused target
+  (`scripts/presentation/target_marker.gd`, born and buried with each room), a
+  hint line that prices E before the keypress (COMMIT / FREE / NOT YET /
+  ALREADY LOGGED - "blocked" outranks "spent" because "nothing more here"
+  would be a lie on a half-done terminal), and a duty panel on the HUD ticking
+  off the shift. All guarded by `tests/test_target_prompt.gd`, falsified five
+  ways. Also: `build/.gdignore` keeps Godot's importer out of build artifacts.
+  Falsification lesson recorded: a break that CRASHES a test mid-run leaves
+  the suite green while asserting nothing - the falsify harness now treats any
+  SCRIPT ERROR as not-caught, and tests null-check before dereferencing.

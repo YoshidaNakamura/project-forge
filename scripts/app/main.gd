@@ -8,6 +8,7 @@ const ReportService := preload("res://scripts/report/report_service.gd")
 const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
+const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -76,6 +77,11 @@ var _paused := false
 # reads the same on the way through and on the way round again.
 var _ending: Dictionary = {}
 var _ending_offered := false
+# The target the player is standing at, and the bracket that marks it. The
+# marker is a child of the current room so it can never outlive the door it
+# points at.
+var _focused_target := ""
+var _target_marker
 var _signals_wired := false
 var _suppress_cue_captions := false
 
@@ -141,6 +147,9 @@ func boot() -> void:
 	interaction.configure(content["interactions"])
 	if hud != null and hud.has_method("configure"):
 		hud.configure(int(content.get("action_budget", 0)), content.get("thresholds", []))
+	# A fresh boot skips the restore path, and the duty panel has to be right
+	# before the first action, not after it.
+	_refresh_duty_panel()
 	saves.configure_chapter(
 		String(content.get("id", "")),
 		int(content.get("action_budget", 0)),
@@ -567,6 +576,12 @@ func _post_commit_dialogue(event: Dictionary) -> Dictionary:
 func _on_committed(event: Dictionary) -> void:
 	if hud != null and hud.has_method("show_committed"):
 		hud.show_committed(event)
+	_refresh_duty_panel()
+
+
+func _refresh_duty_panel() -> void:
+	if hud != null and hud.has_method("show_duties"):
+		hud.show_duties(content.get("duties", []), chapter.flags)
 
 
 func _on_caption_requested(text: String) -> void:
@@ -780,10 +795,95 @@ func _can_toggle_board() -> bool:
 
 func _sync_player_controls() -> void:
 	_sync_hud_visibility()
+	_refresh_target_prompt()
 	if player == null:
 		return
 	if "controls_enabled" in player:
 		player.controls_enabled = not _is_modal_ui_open()
+
+
+func _on_player_focus_changed(target_id: String) -> void:
+	_focused_target = target_id
+	_refresh_target_prompt()
+
+
+## The bracket the briefing promises, and the words under it. Both are decided
+## here rather than in the player, because only Main knows what a target costs:
+## an action that advances time pulses amber and says so, a free read holds
+## cyan, and a target with nothing available right now says why - which is the
+## answer to a keypress that used to be met with silence.
+func _refresh_target_prompt() -> void:
+	var hint := ""
+	var mode := -1
+	if not _focused_target.is_empty() and not _is_modal_ui_open() \
+			and interaction != null and not content.is_empty():
+		var state := _target_state(_focused_target)
+		match state:
+			"commit":
+				hint = "E · COMMIT — TIME ADVANCES"
+				mode = TargetMarker.Mode.COMMIT
+			"free":
+				hint = "E · READ — FREE"
+				mode = TargetMarker.Mode.FREE
+			"blocked":
+				hint = "NOT YET — SOMETHING ELSE COMES FIRST"
+				mode = TargetMarker.Mode.LOCKED
+			"spent":
+				hint = "ALREADY LOGGED — NOTHING MORE HERE"
+				mode = TargetMarker.Mode.SPENT
+	if hud != null and hud.has_method("show_target_hint"):
+		hud.show_target_hint(hint)
+	if _target_marker == null or not is_instance_valid(_target_marker):
+		return
+	if mode < 0:
+		_target_marker.clear()
+		return
+	var anchor := _anchor_position(_focused_target)
+	if anchor == Vector2.INF:
+		_target_marker.clear()
+		return
+	_target_marker.show_at(anchor, mode)
+
+
+## What pressing E at this target would do right now. "blocked" outranks
+## "spent" when a target carries several interactions, because "come back
+## later" is true and "nothing more here" would be a lie.
+func _target_state(target_id: String) -> String:
+	var blocked := false
+	var spent := false
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		if String(action.get("target", "")) != target_id:
+			continue
+		if interaction.conditions_met(action, chapter.flags):
+			return "commit" if bool(action.get("advances_time", false)) else "free"
+		var missing_requirement := false
+		for flag in action.get("requires", []):
+			if not chapter.flags.has(flag):
+				missing_requirement = true
+		if missing_requirement:
+			blocked = true
+		else:
+			spent = true
+	if blocked:
+		return "blocked"
+	if spent:
+		return "spent"
+	return ""
+
+
+## Where the target's anchor sits in the world, or Vector2.INF when the room
+## does not carry one.
+func _anchor_position(target_id: String) -> Vector2:
+	if room == null or room.get_child_count() == 0:
+		return Vector2.INF
+	var anchors: Node = room.get_child(0).get_node_or_null("InteractionAnchors")
+	if anchors == null:
+		return Vector2.INF
+	for anchor in anchors.get_children():
+		if String(anchor.get_meta("target_id", "")) == target_id and anchor is Node2D:
+			return (anchor as Node2D).global_position
+	return Vector2.INF
 
 
 func should_emit_report_ready() -> bool:
@@ -935,6 +1035,7 @@ func _refresh_hud_from_state() -> void:
 		return
 	if hud.has_method("show_committed"):
 		hud.show_committed({"action_count": chapter.action_count})
+	_refresh_duty_panel()
 	if chapter.triggered_thresholds.is_empty():
 		return
 	var latest := String(chapter.triggered_thresholds[chapter.triggered_thresholds.size() - 1])
@@ -1044,6 +1145,12 @@ func _spawn_room() -> void:
 		push_error("room scene %s has no Player node" % scene_path)
 		return
 	_wire_player()
+	_target_marker = TargetMarker.new()
+	_target_marker.name = "TargetMarker"
+	_target_marker.z_index = 50
+	_target_marker.visible = false
+	instance.add_child(_target_marker)
+	_focused_target = ""
 
 
 ## Every room brings its own Player node, so the connection to it has to be
@@ -1060,6 +1167,9 @@ func _wire_player() -> void:
 		return
 	if not player.interaction_requested.is_connected(_on_interaction_requested):
 		player.interaction_requested.connect(_on_interaction_requested)
+	if player.has_signal("focus_changed") \
+			and not player.focus_changed.is_connected(_on_player_focus_changed):
+		player.focus_changed.connect(_on_player_focus_changed)
 	_sync_player_controls()
 
 
