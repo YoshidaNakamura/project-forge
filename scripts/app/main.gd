@@ -8,6 +8,7 @@ const ReportService := preload("res://scripts/report/report_service.gd")
 const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
+const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
@@ -39,11 +40,16 @@ var saves = CheckpointService.new()
 # not also undo the fact that the player turned the music down.
 var settings = SettingsService.new()
 var endings = EndingResolver.new()
+# Endings found and the right to replay - the one piece of state that
+# outlives every wipe. See progress_service.gd for why it is not the
+# checkpoint.
+var progress = ProgressService.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
 const RESTART_PROMPT := "Press R to start a new shift."
+const REPLAY_PROMPT := "Press 1, 2 or 3 to replay from that shift, keeping what came before it."
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
@@ -110,6 +116,7 @@ func configure_for_test(save_root: String) -> void:
 	# Settings are keyed off the same root so a test never reads or writes the
 	# player's real volumes.
 	settings = SettingsService.new(save_root + "_settings.json")
+	progress = ProgressService.new(save_root + "_progress.json")
 
 
 func _ready() -> void:
@@ -132,13 +139,29 @@ func boot() -> void:
 	var ending_content: Dictionary = endings.load_content()
 	if not ending_content.get("ok", false):
 		push_error("endings: %s" % str(ending_content.get("error", "unknown")))
+	var progress_loaded: Dictionary = progress.load_progress()
+	if not progress_loaded.get("ok", false):
+		push_warning("progress: %s" % str(progress_loaded.get("error", "unknown")))
 	_configure_looping_streams()
 
 	_load_chapter_list()
-	# Asked before the fresh-start save below is written, or every first launch
-	# would offer to continue a shift the player has not begun.
-	_had_save_at_boot = not String(saves.peek_chapter_id().get("chapter_id", "")).is_empty()
-	_resume_chapter_from_save()
+	# A pending replay outranks whatever is saved: the player asked to go back
+	# to a shift, carrying only the conclusions filed before it. Straight into
+	# the briefing - they came through the front door already.
+	var replay: Dictionary = progress.consume_replay_request()
+	if not replay.is_empty():
+		var replay_index := clampi(int(replay.get("chapter_index", 0)), 0, chapter_paths.size() - 1)
+		chapter_path = chapter_paths[replay_index]
+		var inherited: Array = replay.get("pillars", [])
+		pillars = inherited.duplicate(true)
+		saves.clear_saves()
+		_had_save_at_boot = false
+		_title_dismissed = true
+	else:
+		# Asked before the fresh-start save below is written, or every first
+		# launch would offer to continue a shift the player has not begun.
+		_had_save_at_boot = not String(saves.peek_chapter_id().get("chapter_id", "")).is_empty()
+		_resume_chapter_from_save()
 
 	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path)
 	if not loaded.get("ok", false):
@@ -213,7 +236,7 @@ func boot() -> void:
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
 
 	if title_screen != null and not _title_dismissed:
-		title_screen.call("configure", _resume_label())
+		title_screen.call("configure", _resume_label(), _progress_summary())
 		title_screen.show()
 		_sync_player_controls()
 	else:
@@ -249,6 +272,16 @@ func _resume_label() -> String:
 	if index < 0:
 		return "YOUR SHIFT"
 	return _shift_name(index)
+
+
+## What the title card may say about the runs that came before this one.
+func _progress_summary() -> Dictionary:
+	return {
+		"replay_unlocked": progress.replay_unlocked(),
+		"chapter_count": chapter_paths.size(),
+		"endings_found": progress.endings_seen().size(),
+		"endings_total": (endings.content.get("endings", {}) as Dictionary).size(),
+	}
 
 
 func _dismiss_title() -> void:
@@ -360,6 +393,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _had_save_at_boot and _is_restart_key(event):
 			_restart_run()
 			_mark_input_handled()
+		elif progress.replay_unlocked() and _replay_key_index(event) >= 0:
+			_request_replay(_replay_key_index(event))
+			_mark_input_handled()
 		return
 	if _is_log_key(event) and shift_log != null and not shift_log.visible \
 			and not _is_modal_ui_open() and not _run_complete:
@@ -381,6 +417,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _run_complete and _is_restart_key(event):
 		_restart_run()
+		_mark_input_handled()
+		return
+	if _run_complete and progress.replay_unlocked() and _replay_key_index(event) >= 0:
+		_request_replay(_replay_key_index(event))
 		_mark_input_handled()
 		return
 	if board_ui == null:
@@ -550,6 +590,9 @@ func _on_final_choice(choice_id: String) -> void:
 		_present_ending_close()
 		return
 	_ending = resolved
+	# The run is on the record the moment it resolves - found endings and the
+	# right to replay must survive whatever the player does next.
+	progress.record_ending(String(resolved.get("id", "")), pillars)
 	var title := String(resolved.get("title", "END OF RUN"))
 	for card in resolved.get("cards", []):
 		_queue_dialogue(title, String(card))
@@ -567,8 +610,11 @@ func _present_ending_close() -> void:
 	))
 	if not _ending.is_empty():
 		tail = _closing_line()
+	var ways_back := RESTART_PROMPT
+	if progress.replay_unlocked() and not chapter_paths.is_empty():
+		ways_back += "\n" + REPLAY_PROMPT
 	if dialogue != null and dialogue.has_method("present"):
-		dialogue.present(title, "%s\n\n%s" % [tail, RESTART_PROMPT])
+		dialogue.present(title, "%s\n\n%s" % [tail, ways_back])
 	_sync_player_controls()
 
 
@@ -886,6 +932,30 @@ func _sync_hud_visibility() -> void:
 func _is_restart_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
 	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+
+
+## Which shift a digit key names, or -1. KEY_1 upward, one per registered
+## chapter, so a fourth chapter gets its key by existing.
+func _replay_key_index(event: InputEvent) -> int:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return -1
+	var index := int(key.keycode) - int(KEY_1)
+	if index < 0 or index >= chapter_paths.size():
+		return -1
+	return index
+
+
+## Go back to a shift, keeping only what was filed before it. The request
+## rides progress.json because the scene reload between here and the next
+## boot forgets everything in memory.
+func _request_replay(chapter_index: int) -> void:
+	_set_paused(false)
+	progress.request_replay(chapter_index)
+	if saves != null and saves.has_method("clear_saves"):
+		saves.clear_saves()
+	if is_inside_tree():
+		get_tree().reload_current_scene()
 
 
 func _is_log_key(event: InputEvent) -> bool:

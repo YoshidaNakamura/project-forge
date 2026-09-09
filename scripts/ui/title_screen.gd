@@ -18,11 +18,26 @@ const PROMPT_PATH := "Root/PromptLabel"
 const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"
 
 
-func configure(resume_label: String) -> void:
+func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	var prompt := get_node_or_null(PROMPT_PATH) as Label
 	if prompt == null:
 		return
+	var lines: Array[String] = []
 	if resume_label.is_empty():
-		prompt.text = NEW_RUN_PROMPT
+		lines.append(NEW_RUN_PROMPT)
 	else:
-		prompt.text = "ENTER — CONTINUE %s\nR — NEW GAME (erases your record)" % resume_label
+		lines.append("ENTER — CONTINUE %s" % resume_label)
+		lines.append("R — NEW GAME (erases your record)")
+	if bool(summary.get("replay_unlocked", false)):
+		var count := int(summary.get("chapter_count", 0))
+		var keys := " / ".join(range(1, count + 1).map(func(n): return str(n)))
+		lines.append("%s — REPLAY FROM THAT SHIFT" % keys)
+	prompt.text = "\n".join(lines)
+
+	# The footer trades its tagline for the tally once there is one - the
+	# count is what tells a finished player there is more here than they saw.
+	var footer := get_node_or_null("Root/FooterLabel") as Label
+	if footer != null and bool(summary.get("replay_unlocked", false)):
+		footer.text = "ENDINGS FOUND  %d of %d" % [
+			int(summary.get("endings_found", 0)), int(summary.get("endings_total", 0)),
+		]

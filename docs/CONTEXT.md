@@ -516,9 +516,9 @@ so arranging the board is choosing the case rather than passing a gate.
   pillar verdicts recorded so the resolver has inputs; the holding-deck floor
   fixed and seven sleep-wing tiles laid in; and the two shipped bugs in 6b-1.
 
-  **Every one of the audit's twelve surviving findings is now closed.**
-  Chapter 4/5 remain deliberately out of scope per the logged tight-game
-  decision; the ending resolver covers the three-shift run.
+  **Every one of the audit's twelve surviving findings is now closed**, and
+  spec section 15's Chapter Replay exists (see 2026-09-10). Chapter 4/5
+  remain deliberately out of scope per the logged tight-game decision.
 - **2026-09-09 (session 7, continued)** - The interface now keeps the
   briefing's promise: a pulsing bracket over the focused target
   (`scripts/presentation/target_marker.gd`, born and buried with each room), a
@@ -565,3 +565,15 @@ so arranging the board is choosing the case rather than passing a gate.
   guarantees safety there; the fragile chapter is ch2, where both optionals
   unlock early - re-aimed breaks produced the designed "reachable dead ends"
   failure. Know which chapter is fragile before trusting a green falsify run.
+- **2026-09-10 (session 8)** - **Chapter Replay** (spec section 15). After a
+  first ending, the title card and the closing card both offer 1/2/3: go back
+  to that shift keeping only the conclusions filed BEFORE it, replay forward,
+  reach a new ending. `scripts/app/progress_service.gd` holds what outlives
+  every wipe - endings found, the last run's record, and the one-shot replay
+  request that rides progress.json across the scene reload (memory forgets;
+  disk does not). R (new game) deliberately does NOT clear endings found.
+  The title footer trades its tagline for "ENDINGS FOUND n of 4" once one
+  exists. Guarded end to end by `tests/test_chapter_replay.gd` - wrong shift
+  two, bad ending, replay shift two, good ending, both on the record -
+  falsified five ways (inherit-too-much, never-unlock, request-survives,
+  digits-before-ending, record-dropped). All caught.

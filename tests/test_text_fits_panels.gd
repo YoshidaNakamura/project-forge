@@ -124,8 +124,10 @@ func _check_closing_run(a, box: Dictionary) -> void:
 
 	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
 	var closing: Dictionary = last.get("chapter_end", {})
-	_check(a, box, String(last.get("id", "")), "sign-off card", "%s\n\n%s" % [
-		String(closing.get("final_line", "")), "Press R to start a new shift.",
+	_check(a, box, String(last.get("id", "")), "sign-off card", "%s\n\n%s\n%s" % [
+		String(closing.get("final_line", "")),
+		"Press R to start a new shift.",
+		"Press 1, 2 or 3 to replay from that shift, keeping what came before it.",
 	])
 
 
