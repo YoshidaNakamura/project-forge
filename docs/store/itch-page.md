@@ -15,7 +15,7 @@ Project Forge
 
 **Short description / tagline** (shown under the title and in listings, 120 chars)
 ```
-A night-shift detective game about paperwork. Read the deck, arrange the evidence, file a conclusion nobody confirms.
+A night-shift detective game about paperwork. Three shifts, one decision, four endings - and only one of them good.
 ```
 
 **Classification**: Games
@@ -59,11 +59,11 @@ seal. Reconcile a manifest. Confirm a lane. Log only what you can prove.
 The trouble is that the record and the deck disagree, and the record is the one
 that gets filed.
 
-**Three shifts, about forty minutes.** No combat, no dexterity, no fail screen.
-There is no clock on the wall either — only a shift counter that moves when you
-do something that counts. Walking, reading and arranging evidence are free.
-Committing to a finding is not, and the bay changes around you as the count
-climbs.
+**Three shifts, one decision, four endings.** No combat, no dexterity, no fail
+screen. There is no clock on the wall either — only a shift counter that moves
+when you do something that counts. Walking, reading and arranging evidence are
+free. Committing to a finding is not, and each shift offers more actions than
+its budget allows, so what you spend the night on is yours to answer for.
 
 ### What you actually do
 
@@ -74,7 +74,13 @@ climbs.
   written the way it was. The board only ever offers you evidence you have
   actually collected — it will not hand you the answer.
 - **File a conclusion you can defend.** More than one conclusion fits what you
-  have found. The game will not tell you which one was right.
+  have found, and no shift will tell you whether yours was right.
+- **Then decide what to do about it.** At the end of the night the game asks
+  its one question, and answers with one of four endings. The only good one is
+  locked to a record with every conclusion correct — and it stays visibly,
+  natively shut until you have earned it.
+- **Go back for what you missed.** After your first ending, replay any shift
+  keeping what came before it. The endings you have found stay found.
 
 ### The three shifts
 
@@ -92,17 +98,18 @@ somewhere else tonight.
 ### Controls
 
 `WASD` or arrow keys to move · `E` to interact · `B` for the case board ·
-`Enter` to confirm · `Esc` to close a panel · `R` at the end to start again
+`L` for the shift log · `Enter` to confirm · `Esc` to close a panel, or pause ·
+after your first ending, `1 / 2 / 3` to replay a shift
 
 Your shift is saved as you go, so you can close the tab and come back.
 
 ### Honest notes
 
-This is the first three shifts of a longer case, and it ends the way a shift
-ends rather than the way a story does — you file what you found and the ship
-carries on. The game deliberately never tells you whether a conclusion was
-correct; that reckoning belongs to the end of the full run, which is still being
-written. If that would annoy you, it is better to know now.
+No individual shift ever tells you whether your conclusion was right — that is
+the design, not an omission. The reckoning comes once, at the end of the night,
+as consequence rather than as a score. A full run is forty minutes or so;
+seeing every ending takes more than one, and the replay keys make the second
+run shorter than the first.
 
 Every asset here is original and generated procedurally from code in the
 project's own repository — the pixel art, the room layouts, the ambience and the
