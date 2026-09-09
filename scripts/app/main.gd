@@ -198,6 +198,7 @@ func boot() -> void:
 	else:
 		_present_briefing()
 
+	_sync_tension_bed()
 	_show_ambience_caption()
 
 
@@ -533,6 +534,7 @@ func advance_to_next_chapter() -> bool:
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
 	chapter.configure(content["thresholds"], budget)
+	_sync_tension_bed()
 	evidence.configure(content["clues"])
 	board.configure(content["board"])
 	report.configure(content["reports"])
@@ -645,6 +647,42 @@ func cue_caption_key_for_clue_acquired(suppress_cue_captions: bool) -> String:
 	return "clue_acquired"
 
 
+## What the bed should be playing for the chapter's current escalation, or ""
+## for routine. Decided by how many thresholds have fired rather than by their
+## ids, so a future chapter that names its moments differently still escalates
+## low before high instead of opening on the wrong track.
+func _tension_stream_path() -> String:
+	var fired: int = chapter.triggered_thresholds.size()
+	if fired <= 0:
+		return ""
+	if fired == 1:
+		return "res://assets/audio/tension_low.ogg"
+	return "res://assets/audio/tension_high.ogg"
+
+
+## The bed follows the chapter's threshold state wherever that state came
+## from - advancing past a chapter, or a save restoring into the middle of a
+## lockdown. Stopping matters as much as starting: every chapter opens on
+## routine, and Chapter 1's escalation used to follow the player through the
+## door into Chapter 2's first quiet minutes.
+func _sync_tension_bed() -> void:
+	if tension_bed == null:
+		return
+	var path := _tension_stream_path()
+	if path.is_empty():
+		tension_bed.stop()
+		tension_bed.stream = null
+		return
+	var next_stream: AudioStream = load(path)
+	_enable_stream_loop(next_stream)
+	# load() caches, so the same path is the same resource and a no-op here.
+	if tension_bed.stream != next_stream:
+		tension_bed.stream = next_stream
+		tension_bed.play()
+	elif not tension_bed.playing:
+		tension_bed.play()
+
+
 func play_threshold_audio(threshold_id: String) -> void:
 	# Audio only. The caption is the chapter's business and is emitted by
 	# _on_threshold_changed - this used to announce "Bay C sealed" in every room.
@@ -653,11 +691,9 @@ func play_threshold_audio(threshold_id: String) -> void:
 	if tension_bed == null:
 		return
 
-	var stream_path := (
-		"res://assets/audio/tension_low.ogg"
-		if threshold_id == "alarm_state"
-		else "res://assets/audio/tension_high.ogg"
-	)
+	var stream_path := _tension_stream_path()
+	if stream_path.is_empty():
+		return
 	var next_stream: AudioStream = load(stream_path)
 	_enable_stream_loop(next_stream)
 
@@ -892,10 +928,15 @@ func should_emit_report_ready() -> bool:
 		return false
 	if interaction == null or not interaction.conditions_met(report_content, chapter.flags):
 		return false
-	return (
-		report.can_submit("command_coverup", board, evidence).get("ok", false)
-		or report.can_submit("mara_sabotage", board, evidence).get("ok", false)
-	)
+	# Asked of whatever chapter is loaded. This used to name Chapter 1's two
+	# report ids, which made the board-ready cue - the one sound that says "you
+	# have enough to file" - permanently dead in every later chapter.
+	for report_def in content.get("reports", []):
+		if typeof(report_def) != TYPE_DICTIONARY:
+			continue
+		if report.can_submit(String(report_def.get("id", "")), board, evidence).get("ok", false):
+			return true
+	return false
 
 
 func _open_report() -> void:

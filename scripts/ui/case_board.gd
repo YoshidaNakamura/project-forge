@@ -12,6 +12,7 @@ var relation_options: Array[Dictionary] = []
 # two fixed tail entries every chapter has.
 var slot_order: Array[String] = ["actor", "sequence", "motive"]
 var slot_prompts: Dictionary = {}
+var slot_minimums: Dictionary = {}
 var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "report"]
 var focus_index := 0
 var option_index := 0
@@ -26,6 +27,7 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 	relation_options.clear()
 	slot_order.clear()
 	slot_prompts.clear()
+	slot_minimums.clear()
 	for slot in schema.get("slots", []):
 		if typeof(slot) != TYPE_DICTIONARY:
 			continue
@@ -33,6 +35,7 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 		if not slot_id.is_empty():
 			slot_order.append(slot_id)
 			slot_prompts[slot_id] = String(slot.get("prompt", ""))
+			slot_minimums[slot_id] = int(slot.get("minimum", 0))
 	if not slot_order.is_empty():
 		focus_order = slot_order.duplicate()
 		focus_order.append("relations")
@@ -219,6 +222,9 @@ func _refresh() -> void:
 	placed_label.text = "%s | RELATIONS: %d" % [_placement_summary(placements), relation_count]
 
 
+## Each slot carries its count against the chapter's authored minimum, so the
+## only way to learn whether the case is complete is no longer to fire the
+## irreversible submit and see what happens.
 func _placement_summary(placements: Dictionary) -> String:
 	var parts: Array[String] = []
 	for slot_id in slot_order:
@@ -229,5 +235,11 @@ func _placement_summary(placements: Dictionary) -> String:
 				names.append(String(node_definitions[key].get("label", key)))
 			else:
 				names.append(key)
-		parts.append("%s: %s" % [slot_id.to_upper(), ", ".join(names) if not names.is_empty() else "-"])
+		var minimum: int = int(slot_minimums.get(slot_id, 0))
+		parts.append("%s %d/%d: %s" % [
+			slot_id.to_upper(),
+			names.size(),
+			minimum,
+			", ".join(names) if not names.is_empty() else "-",
+		])
 	return "  ".join(parts)
