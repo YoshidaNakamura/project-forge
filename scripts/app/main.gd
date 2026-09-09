@@ -158,6 +158,7 @@ func boot() -> void:
 
 	if board_ui != null and board_ui.has_method("configure"):
 		board_ui.configure(board, content["board"], evidence, content["clues"])
+	_share_central_question()
 
 	if report_ui != null and report_ui.has_method("configure"):
 		report_ui.configure(content["reports"], content["clues"])
@@ -184,9 +185,21 @@ func boot() -> void:
 		# Only a candidate that existed and failed is damage. A missing checkpoint on
 		# a first launch is a normal fresh start and must not alarm the player.
 		var damaged: Array = recovered.get("damaged", [])
-		if not damaged.is_empty() and recovery_notice != null:
-			recovery_notice.show()
+		if not damaged.is_empty():
+			_show_recovery_notice(
+				"The latest checkpoint was damaged. An earlier stable checkpoint was restored."
+			)
 	else:
+		# Nothing on disk could be restored. If something WAS on disk, that is a
+		# loss the player must hear about - silently starting over while the
+		# title card still promised CONTINUE read exactly like the game eating a
+		# save. And with the record gone, CONTINUE would be a lie: demote the
+		# launch to a fresh start so the front door tells the truth.
+		if _had_save_at_boot:
+			_had_save_at_boot = false
+			_show_recovery_notice(
+				"Your saved shift could not be read. This shift starts over."
+			)
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 		if not start_save.get("ok", false):
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
@@ -288,6 +301,18 @@ func _wire_signals() -> void:
 ## Wired separately from _wire_signals because the pause menu needs the
 ## settings service, which boot loads, and because it must survive a restart
 ## that rebuilds the scene.
+## The question the chapter is asking, put where the player answers it: at
+## the top of the board they arrange and above the conclusion they sign.
+## Until this, central_question lived only in the JSON - the player was
+## solving a question they had never been shown.
+func _share_central_question() -> void:
+	var question := String(content.get("central_question", ""))
+	if board_ui != null and board_ui.has_method("set_question"):
+		board_ui.set_question(question)
+	if report_ui != null and report_ui.has_method("set_question"):
+		report_ui.set_question(question)
+
+
 func _wire_pause_menu() -> void:
 	if pause_menu == null:
 		return
@@ -545,6 +570,7 @@ func advance_to_next_chapter() -> bool:
 		board_ui.configure(board, content["board"], evidence, content["clues"])
 	if report_ui != null and report_ui.has_method("configure"):
 		report_ui.configure(content["reports"], content["clues"])
+	_share_central_question()
 	saves.configure_chapter(
 		String(content.get("id", "")), budget, content.get("thresholds", [])
 	)
@@ -678,8 +704,9 @@ func _sync_tension_bed() -> void:
 	# load() caches, so the same path is the same resource and a no-op here.
 	if tension_bed.stream != next_stream:
 		tension_bed.stream = next_stream
-		tension_bed.play()
-	elif not tension_bed.playing:
+	# Playback needs a tree; the headless harness has none, and the stream
+	# assignment above is the part a restore actually has to get right.
+	if tension_bed.is_inside_tree() and not tension_bed.playing:
 		tension_bed.play()
 
 
@@ -712,6 +739,16 @@ func _caption_text(key: String) -> String:
 	if captions.has(key):
 		return String(captions[key])
 	return String(FALLBACK_CAPTIONS.get(key, ""))
+
+
+## One banner for both kinds of bad news, worded for how bad it actually is.
+func _show_recovery_notice(message: String) -> void:
+	if recovery_notice == null:
+		return
+	var label := recovery_notice.get_node_or_null("Label") as Label
+	if label != null:
+		label.text = message
+	recovery_notice.show()
 
 
 func _show_ambience_caption() -> void:

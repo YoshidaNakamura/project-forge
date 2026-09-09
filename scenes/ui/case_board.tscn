@@ -27,6 +27,7 @@ offset_left = 16.0
 offset_top = 6.0
 offset_right = 624.0
 offset_bottom = 29.0
+theme_override_font_sizes/font_size = 12
 text = "CASE BOARD — arranging evidence does not advance time"
 
 [node name="FocusLabel" type="Label" parent="."]
@@ -74,4 +75,5 @@ offset_left = 16.0
 offset_top = 335.0
 offset_right = 624.0
 offset_bottom = 358.0
-text = "LEFT/RIGHT focus  UP/DOWN card  ENTER place or remove  ESC close"
+theme_override_font_sizes/font_size = 12
+text = "LEFT/RIGHT focus · UP/DOWN card · ENTER place or remove · ESC close · time holds here"

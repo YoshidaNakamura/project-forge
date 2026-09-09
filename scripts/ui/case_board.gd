@@ -13,6 +13,7 @@ var relation_options: Array[Dictionary] = []
 var slot_order: Array[String] = ["actor", "sequence", "motive"]
 var slot_prompts: Dictionary = {}
 var slot_minimums: Dictionary = {}
+var central_question := ""
 var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "report"]
 var focus_index := 0
 var option_index := 0
@@ -66,6 +67,20 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 ## chapter. A node backed by evidence appears only once that evidence is
 ## collected; nodes with no evidence (people, places) are things the player can
 ## already see in the room, so they are always available.
+## The chapter's question becomes the board's standing header. The old title
+## line's teaching ("arranging evidence does not advance time") moves to the
+## hint row at the bottom, where the other controls already live.
+func set_question(question: String) -> void:
+	central_question = question
+	var title := get_node_or_null("Title") as Label
+	if title == null:
+		return
+	if question.is_empty():
+		title.text = "CASE BOARD"
+	else:
+		title.text = question
+
+
 func _is_available(node_id: String) -> bool:
 	if not node_definitions.has(node_id):
 		return false

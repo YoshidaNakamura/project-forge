@@ -66,6 +66,21 @@ func run(a) -> void:
 			"%s: a sufficient board must raise the ready signal" % id
 		)
 
+		# The question the player is answering stands over both surfaces that
+		# answer it - the board they arrange and the conclusion they sign.
+		var question := String(main.content.get("central_question", ""))
+		a.is_true(not question.is_empty(), "%s: the chapter should ask a question" % id)
+		a.equals(
+			(main.board_ui.get_node("Title") as Label).text,
+			question,
+			"%s: the case board should wear the chapter's question" % id
+		)
+		main.report_ui._refresh()
+		a.is_true(
+			(main.report_ui.get_node("HypothesisLabel") as Label).text.contains(question),
+			"%s: the report panel should show the question above the conclusion" % id
+		)
+
 		checked += 1
 		if not main.advance_to_next_chapter():
 			break

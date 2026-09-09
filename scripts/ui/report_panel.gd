@@ -85,12 +85,21 @@ func _selected_id() -> String:
 	return String(hypotheses[index].get("id", ""))
 
 
+var central_question := ""
+
+
+func set_question(question: String) -> void:
+	central_question = question
+	_refresh()
+
+
 func _refresh() -> void:
 	var hypothesis_label := get_node_or_null("HypothesisLabel") as Label
 	if hypothesis_label == null or hypotheses.is_empty():
 		return
 	var index := wrapi(selected_index, 0, hypotheses.size())
-	hypothesis_label.text = "CONCLUSION %d OF %d  (LEFT / RIGHT to change)
+	var question_line := "" if central_question.is_empty() else central_question + "\n\n"
+	hypothesis_label.text = question_line + "CONCLUSION %d OF %d  (LEFT / RIGHT to change)
 
 %s" % [
 		index + 1,

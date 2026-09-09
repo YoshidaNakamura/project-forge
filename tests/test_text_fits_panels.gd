@@ -31,6 +31,7 @@ func run(a) -> void:
 	var dialogue_box := _measure_label(tree, "res://scenes/ui/dialogue_panel.tscn", "BodyLabel")
 	var evidence_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "EvidenceText")
 	var report_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "HypothesisLabel")
+	var title_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "Title")
 	a.is_true(dialogue_box.has("font"), "Dialogue body label should be measurable")
 	a.is_true(evidence_box.has("font"), "Case board evidence label should be measurable")
 	a.is_true(report_box.has("font"), "Report hypothesis label should be measurable")
@@ -78,12 +79,27 @@ func run(a) -> void:
 			_check(a, evidence_box, id, "clue %s" % str(evidence.get("id", "")),
 				String(evidence.get("body", "")))
 
-		# The report panel prints a header above whichever conclusion is
-		# selected, so the header is part of what has to fit.
+		# The report panel now prints the chapter's question and a header above
+		# whichever conclusion is selected, so all three have to fit together.
+		var question := String(chapter.get("central_question", ""))
 		for report in chapter.get("reports", []):
 			var hypothesis := report as Dictionary
 			_check(a, report_box, id, "report %s" % str(hypothesis.get("id", "")),
-				"%s\n\n%s" % [REPORT_HEADER, String(hypothesis.get("label", ""))])
+				"%s\n\n%s\n\n%s" % [question, REPORT_HEADER, String(hypothesis.get("label", ""))])
+
+		# The case board wears the question as its title, which is a single
+		# unwrapped line - so every chapter's question has to hold that line.
+		if title_box.has("font"):
+			var title_font: Font = title_box["font"]
+			var width: float = title_font.get_string_size(
+				question, HORIZONTAL_ALIGNMENT_LEFT, -1, int(title_box["font_size"])
+			).x
+			a.is_true(
+				width <= float(title_box["width"]) + TOLERANCE_PX,
+				"%s: central_question needs %dpx of title but the board gives %dpx" % [
+					id, int(width), int(title_box["width"]),
+				]
+			)
 
 	_check_closing_run(a, dialogue_box)
 	_check_endings(a, tree, dialogue_box)
