@@ -77,8 +77,8 @@ its budget allows, so what you spend the night on is yours to answer for.
   have found, and no shift will tell you whether yours was right.
 - **Then decide what to do about it.** At the end of the night the game asks
   its one question, and answers with one of four endings. The only good one is
-  locked to a record with every conclusion correct — and it stays visibly,
-  natively shut until you have earned it.
+  locked to a record with every conclusion correct — a door you can see, and
+  cannot open until you have earned it.
 - **Go back for what you missed.** After your first ending, replay any shift
   keeping what came before it. The endings you have found stay found.
 
