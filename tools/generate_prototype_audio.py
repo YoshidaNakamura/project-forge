@@ -100,6 +100,20 @@ def soft_noise(n: int, color: float = 0.0) -> np.ndarray:
     return y
 
 
+def settle_rms(samples: np.ndarray, target_db: float, peak_ceiling: float = 0.45) -> np.ndarray:
+    """Scale to a target loudness with a peak safety. Ambience is a floor for
+    the score to stand on, so it is pinned by RMS - peak normalising a bed
+    makes its loudness a lottery drawn by whichever transient is tallest."""
+    rms = float(np.sqrt(np.mean(samples ** 2)))
+    if rms < 1e-9:
+        return samples
+    scaled = samples * (10.0 ** (target_db / 20.0) / rms)
+    peak = float(np.max(np.abs(scaled)))
+    if peak > peak_ceiling:
+        scaled *= peak_ceiling / peak
+    return scaled
+
+
 def normalize_peak(samples: np.ndarray, peak: float = 0.55) -> np.ndarray:
     m = float(np.max(np.abs(samples)))
     if m < 1e-9:
@@ -111,8 +125,8 @@ def cargo_ambience(duration: float = 60.0) -> np.ndarray:
     n = int(SR * duration)
     t = np.arange(n) / SR
     vent = soft_noise(n, 0.92) * 0.22
-    belt = soft_noise(n, 0.85) * 0.16
-    belt *= 0.65 + 0.35 * np.sin(2.0 * math.pi * 2.7 * t)
+    belt = soft_noise(n, 0.85) * 0.02
+    belt *= 0.85 + 0.15 * np.sin(2.0 * math.pi * 0.9 * t)
     hum_l = 0.05 * np.sin(2.0 * math.pi * 58.0 * t)
     hum_r = 0.05 * np.sin(2.0 * math.pi * 61.5 * t + 0.4)
     crowd = soft_noise(n, 0.97) * 0.04
@@ -121,7 +135,7 @@ def cargo_ambience(duration: float = 60.0) -> np.ndarray:
     right = vent * 1.05 + belt * 0.9 + hum_r + crowd * 1.1
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
-    return normalize_peak(stereo, 0.42)
+    return settle_rms(stereo, -27.0)
 
 
 def growth_ambience(duration: float = 60.0) -> np.ndarray:
@@ -161,7 +175,7 @@ def growth_ambience(duration: float = 60.0) -> np.ndarray:
     right = hum_r + flow * 0.95 + ticks * 1.05 + drips * 0.80
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
-    return normalize_peak(stereo, 0.40)
+    return settle_rms(stereo, -28.5)
 
 
 def holding_ambience(duration: float = 60.0) -> np.ndarray:
@@ -196,7 +210,7 @@ def holding_ambience(duration: float = 60.0) -> np.ndarray:
     right = fans * 0.92 + room + shutter * 1.05 + drive * 1.0
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
-    return normalize_peak(stereo, 0.38)
+    return settle_rms(stereo, -33.0)
 
 
 def tension_bed(duration: float, dense: bool) -> np.ndarray:
@@ -343,6 +357,12 @@ def main() -> int:
     print("Generating prototype audio (original offline synthesis)...")
     print("Note: LUFS targets (-20/-24) are aspirational; levels are peak-normalized placeholders.")
     for name, samples, as_ogg in jobs:
+        if name.endswith("_ambience.ogg"):
+            rms_db = 20.0 * math.log10(max(float(np.sqrt(np.mean(samples ** 2))), 1e-9))
+            # The score's own generator holds music at or under -14 dB RMS and
+            # in practice near -19; a bed within a few dB of that is not a
+            # floor, it is a rival. The founder heard exactly that.
+            assert rms_db <= -25.0, "%s: %.1f dB RMS - loud enough to fight the score" % (name, rms_db)
         out_path = AUDIO_DIR / name
         if as_ogg:
             wav_path = tmp / (Path(name).stem + ".wav")
