@@ -54,12 +54,12 @@ def main() -> int:
         print("build/web/index.html missing - export the Web preset first")
         return 1
 
-    exe = ROOT / "build" / "windows" / "ProjectForgePrototype.exe"
+    exe = ROOT / "build" / "windows" / "ProjectForge.exe"
     if exe.exists():
         with zipfile.ZipFile(STORE / "project-forge-windows.zip", "w", zipfile.ZIP_DEFLATED) as z:
             z.write(exe, exe.name)
     else:
-        print("build/windows/ProjectForgePrototype.exe missing - export it first")
+        print("build/windows/ProjectForge.exe missing - export it first")
         return 1
 
     for path in sorted(STORE.iterdir()):

@@ -127,6 +127,38 @@ func run(a) -> void:
 		"Half-spent, half-blocked wears the locked bracket"
 	)
 
+	# Take the mara side-channel; the terminal's own side-channel closes with it.
+	# The road not taken must say the shift moved past it - not ALREADY LOGGED,
+	# which is false, and not NOT YET, which promises a door that will not open.
+	main.player.interaction_requested.emit("mara")
+	main.dialogue.dismiss()
+	main.dialogue.confirmed.emit()
+	_drain(main)
+	# The second press at Mara is the side-channel itself - taking it is what
+	# closes the terminal's.
+	main.player.interaction_requested.emit("mara")
+	main.dialogue.dismiss()
+	main.dialogue.confirmed.emit()
+	_drain(main)
+	main.player.interaction_requested.emit("surveillance_station")
+	main.dialogue.dismiss()
+	main.dialogue.confirmed.emit()
+	_drain(main)
+	main.player.interaction_requested.emit("cargo_terminal")
+	main.dialogue.dismiss()
+	main.dialogue.confirmed.emit()
+	_drain(main)
+	main.player.focus_changed.emit("cargo_terminal")
+	a.is_true(
+		main.hud.target_hint.text.contains("MOVED PAST"),
+		"A side-channel excluded by the one you took says the shift moved on"
+	)
+	a.equals(
+		main._target_marker.mode,
+		TargetMarker.Mode.SPENT,
+		"A closed side-channel wears the quiet bracket"
+	)
+
 	# A free read, in the chapter that has one: cheap must look cheap.
 	main.advance_to_next_chapter()
 	main.advance_to_next_chapter()

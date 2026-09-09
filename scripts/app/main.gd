@@ -1072,6 +1072,9 @@ func _refresh_target_prompt() -> void:
 			"blocked":
 				hint = "NOT YET — SOMETHING ELSE COMES FIRST"
 				mode = TargetMarker.Mode.LOCKED
+			"closed":
+				hint = "THE SHIFT MOVED PAST THIS"
+				mode = TargetMarker.Mode.SPENT
 			"spent":
 				hint = "ALREADY LOGGED — NOTHING MORE HERE"
 				mode = TargetMarker.Mode.SPENT
@@ -1090,10 +1093,13 @@ func _refresh_target_prompt() -> void:
 
 
 ## What pressing E at this target would do right now. "blocked" outranks
-## "spent" when a target carries several interactions, because "come back
-## later" is true and "nothing more here" would be a lie.
+## everything below it because "come back later" is true there; "closed"
+## outranks "spent" because a road not taken is not a road travelled. The
+## mutually exclusive side-channels made the difference matter: the one you
+## passed over used to claim ALREADY LOGGED, which was flatly false.
 func _target_state(target_id: String) -> String:
 	var blocked := false
+	var closed := false
 	var spent := false
 	for entry in interaction.interactions.values():
 		var action: Dictionary = entry
@@ -1101,6 +1107,9 @@ func _target_state(target_id: String) -> String:
 			continue
 		if interaction.conditions_met(action, chapter.flags):
 			return "commit" if bool(action.get("advances_time", false)) else "free"
+		if String(action.get("id", "")) in chapter.applied_interactions:
+			spent = true
+			continue
 		var missing_requirement := false
 		for flag in action.get("requires", []):
 			if not chapter.flags.has(flag):
@@ -1108,9 +1117,11 @@ func _target_state(target_id: String) -> String:
 		if missing_requirement:
 			blocked = true
 		else:
-			spent = true
+			closed = true
 	if blocked:
 		return "blocked"
+	if closed:
+		return "closed"
 	if spent:
 		return "spent"
 	return ""

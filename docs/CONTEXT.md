@@ -77,7 +77,7 @@ python tools/generate_prototype_music.py   # the score; asserts its own audio me
 # Export. The preset names are exactly these - a wrong name FAILS WITHOUT A
 # NONZERO EXIT, leaving the previous binary in place looking freshly built.
 & $Godot --headless --path . --export-release "Web" build/web/index.html
-& $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForgePrototype.exe
+& $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForge.exe
 
 # Then always: does the build contain what it needs, and is it current?
 .venv/Scripts/python.exe tools/verify_export.py
@@ -595,3 +595,15 @@ so arranging the board is choosing the case rather than passing a gate.
   Founder listening review pending - files sent 2026-09-10; provenance rows
   added as review-required. If the ears say no: content `music_audio` keys
   and the finale call are the only couplings.
+- **2026-09-10 (session 8, later)** - Founder locked the score in and named a
+  loud chug over it; measurement agreed exactly (cargo bed -22dB RMS, belt
+  AM at 2.7Hz). Beds are now pinned by RMS (`settle_rms`), the belt is an
+  eighth as loud at 0.9Hz, the score stands 8dB proud, and any ambience
+  louder than -25dB RMS refuses to render. Then release identity: the game
+  stops calling itself Prototype (config/name, tab title), ships its own
+  icon (`tools/generate_icon.py` - the hazard triangle at stamp size,
+  legible at 16px), boots to a dark plate instead of the engine logo, and
+  the exe is ProjectForge.exe (all references updated - verify, packager,
+  docs). And the target hint gained a fourth honest state: a side-channel
+  excluded by the one you took says THE SHIFT MOVED PAST THIS - it used to
+  claim ALREADY LOGGED, which was false. Falsified both ways.

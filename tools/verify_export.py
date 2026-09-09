@@ -27,7 +27,7 @@ GODOT = Path(
 
 DEFAULT_PACKS = [
     ROOT / "build" / "web" / "index.pck",
-    ROOT / "build" / "windows" / "ProjectForgePrototype.exe",
+    ROOT / "build" / "windows" / "ProjectForge.exe",
 ]
 
 PROBE_PROJECT = 'config_version=5\n\n[application]\n\nconfig/name="Pack Probe"\n'

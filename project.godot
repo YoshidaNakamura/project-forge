@@ -10,12 +10,20 @@ config_version=5
 
 [application]
 
-config/name="Project Forge Prototype"
+config/name="Project Forge"
+config/icon="res://icon.png"
 run/main_scene="res://scenes/main.tscn"
 
 [audio]
 
 buses/default_bus_layout="res://default_bus_layout.tres"
+
+[application]
+
+; A dark plate instead of the engine logo: the first frame belongs to
+; the game.
+boot_splash/bg_color=Color(0.027, 0.043, 0.063, 1)
+boot_splash/show_image=false
 
 [display]
 

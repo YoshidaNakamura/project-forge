@@ -137,7 +137,7 @@ Made with Godot 4.
 ```powershell
 $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.1-stable_win64_console.exe"
 & $Godot --headless --path . --export-release "Web" build/web/index.html
-& $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForgePrototype.exe
+& $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForge.exe
 .venv/Scripts/python.exe tools/verify_export.py
 & $Godot --path . --script res://tools/capture_screenshots.gd
 .venv/Scripts/python.exe tools/build_cover_image.py
