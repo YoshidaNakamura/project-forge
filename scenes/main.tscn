@@ -52,6 +52,9 @@ bus = &"Ambience"
 stream = ExtResource("10")
 autoplay = true
 
+[node name="MusicBed" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+
 [node name="TensionBed" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 

@@ -25,6 +25,7 @@ var pause_menu
 var final_choice
 var shift_log
 var cargo_ambience: AudioStreamPlayer
+var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var time_advance_cue: AudioStreamPlayer
 var clue_cue: AudioStreamPlayer
@@ -170,6 +171,7 @@ func boot() -> void:
 
 	content = loaded["value"]
 	_apply_chapter_ambience()
+	_apply_chapter_music()
 	_spawn_room()
 	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
 	evidence.configure(content["clues"])
@@ -578,6 +580,14 @@ func _offer_final_choice() -> void:
 		# Nothing authored to offer. Close the run rather than stranding them.
 		_present_ending_close()
 		return
+	# The decision has its own piece. The tension bed stands down and the
+	# score comes back up: this moment is not an alarm, it is a question.
+	if tension_bed != null:
+		tension_bed.stop()
+		tension_bed.stream = null
+	if music_bed != null:
+		music_bed.volume_db = 0.0
+	_play_music("res://assets/audio/finale_music.ogg")
 	final_choice.configure(endings.prompt(), endings.choices(pillars))
 	final_choice.open()
 	_sync_player_controls()
@@ -647,6 +657,7 @@ func advance_to_next_chapter() -> bool:
 	content = loaded["value"]
 	_transcript = []
 	_apply_chapter_ambience()
+	_apply_chapter_music()
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
 	chapter.configure(content["thresholds"], budget)
@@ -786,6 +797,7 @@ func _sync_tension_bed() -> void:
 	if tension_bed == null:
 		return
 	var path := _tension_stream_path()
+	_sync_music_duck()
 	if path.is_empty():
 		tension_bed.stop()
 		tension_bed.stream = null
@@ -801,10 +813,22 @@ func _sync_tension_bed() -> void:
 		tension_bed.play()
 
 
+## The score ducks while the escalation speaks. They are written in different
+## keys, and layering them is the one way this quiet soundtrack could turn
+## ugly. One owner, called from every path that changes the tension state -
+## the first guard run proved the boot-and-advance path alone misses a
+## threshold firing live, mid-shift.
+func _sync_music_duck() -> void:
+	if music_bed == null:
+		return
+	music_bed.volume_db = 0.0 if _tension_stream_path().is_empty() else -60.0
+
+
 func play_threshold_audio(threshold_id: String) -> void:
 	# Audio only. The caption is the chapter's business and is emitted by
 	# _on_threshold_changed - this used to announce "Bay C sealed" in every room.
 	_play_cue(warning_cue)
+	_sync_music_duck()
 
 	if tension_bed == null:
 		return
@@ -895,6 +919,30 @@ func _apply_chapter_ambience() -> void:
 	cargo_ambience.play()
 	if tension_bed != null:
 		_enable_stream_loop(tension_bed.stream)
+
+
+## The chapter's score, applied like its ambience: named by the content,
+## tolerated when absent, never restarted when unchanged.
+func _apply_chapter_music() -> void:
+	var path := String(content.get("music_audio", ""))
+	_play_music(path)
+
+
+func _play_music(path: String) -> void:
+	if music_bed == null:
+		return
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var stream: AudioStream = load(path)
+	if stream == null:
+		return
+	_enable_stream_loop(stream)
+	if music_bed.stream != stream:
+		music_bed.stream = stream
+		if music_bed.is_inside_tree():
+			music_bed.play()
+	elif music_bed.is_inside_tree() and not music_bed.playing:
+		music_bed.play()
 
 
 func _enable_stream_loop(stream: AudioStream) -> void:
@@ -1281,6 +1329,8 @@ func _resolve_children() -> void:
 		shift_log = get_node_or_null("ShiftLog")
 	if cargo_ambience == null:
 		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
+	if music_bed == null:
+		music_bed = get_node_or_null("MusicBed") as AudioStreamPlayer
 	if tension_bed == null:
 		tension_bed = get_node_or_null("TensionBed") as AudioStreamPlayer
 	if time_advance_cue == null:

@@ -65,6 +65,7 @@ def required_paths() -> list[str]:
         # Without this the run reaches its last keypress and has no ending to
         # give, which is the one failure the player cannot work around.
         "res://content/endings.json",
+        "res://assets/audio/finale_music.ogg",
         "res://scenes/main.tscn",
     ]
     listed = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))
@@ -75,7 +76,7 @@ def required_paths() -> list[str]:
             # A chapter listed but not written is itself a finding.
             continue
         chapter = json.loads(source.read_text(encoding="utf-8"))
-        for key in ("room_scene", "ambience_audio"):
+        for key in ("room_scene", "ambience_audio", "music_audio"):
             if chapter.get(key):
                 paths.append(chapter[key])
     return list(dict.fromkeys(paths))

@@ -71,6 +71,7 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 # Regenerate assets (needs Pillow + numpy + ffmpeg), in this order:
 python tools/generate_prototype_art.py
 python tools/generate_prototype_audio.py
+python tools/generate_prototype_music.py   # the score; asserts its own audio metrics
 & $Godot --headless --path . --script res://tools/build_cargo_room.gd
 
 # Export. The preset names are exactly these - a wrong name FAILS WITHOUT A
@@ -577,3 +578,20 @@ so arranging the board is choosing the case rather than passing a gate.
   two, bad ending, replay shift two, good ending, both on the record -
   falsified five ways (inherit-too-much, never-unlock, request-survives,
   digits-before-ending, record-dropped). All caught.
+- **2026-09-10 (session 8, continued)** - **The game has a score.**
+  `tools/generate_prototype_music.py`: four pieces, procedural sine-partial
+  voices, one mode per chapter (A aeolian / D dorian / B aeolian) plus a
+  two-chord finale for the decision screen. Rendered circularly so loops are
+  seamless by construction, and the generator ASSERTS its own audio physics:
+  peak, RMS window, DC, spectral centre, high-band share, mono fold, seam -
+  and, learned the hard way, band balance: the first render put 87% of its
+  energy below 120 Hz, which laptop speakers simply do not reproduce. That
+  lesson is an assert now (low<=55%, 120-1000Hz>=40%).
+  Playback: `music_audio` per chapter (pass-through like ambience_audio),
+  MusicBed on the Music bus, the score DUCKS -60dB while the tension bed
+  speaks (different keys - one owner `_sync_music_duck`, called from the
+  live threshold path too, which the first guard run proved was missed), and
+  the final choice stops the alarm and plays the finale at full voice.
+  Founder listening review pending - files sent 2026-09-10; provenance rows
+  added as review-required. If the ears say no: content `music_audio` keys
+  and the finale call are the only couplings.
