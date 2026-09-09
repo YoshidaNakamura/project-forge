@@ -56,6 +56,11 @@ func unreviewed_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for clue_id in _records:
 		if not _records[clue_id]["reviewed"]:
+			# A clue that cannot serve a report has no board node to review it
+			# on; warning about it at submit would name a chore that cannot be
+			# done. Spec section 11 calls these decorative.
+			if not bool(_records[clue_id].get("valid_for_report", true)):
+				continue
 			ids.append(clue_id)
 	ids.sort()
 	return ids

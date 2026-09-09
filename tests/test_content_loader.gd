@@ -14,17 +14,24 @@ func run(a) -> void:
 	var chapter: Dictionary = result["value"]
 	a.equals(chapter["id"], "cargo_seal_breach", "Chapter ID should match")
 	a.equals(chapter["duties"].size(), 3, "Chapter should have exactly three duties")
-	a.equals(chapter["clues"].size(), 4, "Chapter should have exactly four clues")
-	a.equals(chapter["interactions"].size(), 6, "Chapter should have exactly six interactions")
+	# Four core clues plus two decorative side-channel clues (spec section 11).
+	a.equals(chapter["clues"].size(), 6, "Chapter should have exactly six clues")
+	# Five core actions, two mutually exclusive optionals, and the report:
+	# eight on offer against a budget of seven, so spending is a choice.
+	a.equals(chapter["interactions"].size(), 8, "Chapter should have exactly eight interactions")
 
 	var threshold_actions: Array = []
 	for threshold in chapter["thresholds"]:
 		threshold_actions.append(int(threshold["at_action"]))
-	a.equals(threshold_actions, [3, 5], "Threshold actions should be 3 and 5")
+	a.equals(threshold_actions, [3, 6], "Threshold actions should be 3 and 6")
 
 	a.equals(chapter["board"]["nodes"].size(), 6, "Board should have exactly six nodes")
 	a.equals(chapter["reports"].size(), 2, "Chapter should have exactly two reports")
-	a.equals(chapter["interactions"][5]["kind"], "report", "Sixth interaction should be a report")
+	a.equals(
+		chapter["interactions"][chapter["interactions"].size() - 1]["kind"],
+		"report",
+		"The last interaction should be the report"
+	)
 	a.is_true(
 		"contradicts" in chapter["clues"][3]["supports"],
 		"Command access clue should declare the contradicts relation"
@@ -263,6 +270,11 @@ func _test_other_chapter_shapes_load(a) -> void:
 		}
 	)
 
+	# This case is about DERIVATION, so the fixture must not carry the authored
+	# budget it inherited from chapter 1 - with it erased, the loader falls back
+	# to counting the advancing interactions.
+	chapter.erase("action_budget")
+
 	var result: Dictionary = _load_json_fixture("user://shape_check.json", chapter)
 	a.is_true(
 		result.get("ok", false),
@@ -274,7 +286,7 @@ func _test_other_chapter_shapes_load(a) -> void:
 		a.equals(loaded["reports"].size(), 3, "Three hypotheses should survive validation")
 		a.equals(
 			int(loaded.get("action_budget", 0)),
-			6,
+			8,
 			"Action budget should be derived from time-advancing interactions"
 		)
 

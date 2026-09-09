@@ -26,8 +26,13 @@ func configure(authored_thresholds: Array, budget: int = 6) -> void:
 	triggered_thresholds = []
 
 
+## The report is the exit; the budget is only the pressure. Completion used to
+## also require action_count == action_budget, which was harmless while the one
+## legal order spent exactly the budget - but the moment a chapter offers more
+## actions than it allows, a frugal player who filed early would stand in a
+## finished shift the game refused to end.
 func is_prototype_complete() -> bool:
-	return action_count == action_budget and flags.has("report_submitted")
+	return flags.has("report_submitted")
 
 
 func apply_interaction(result: InteractionResult) -> Dictionary:

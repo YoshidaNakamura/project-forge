@@ -34,8 +34,7 @@ func run(a) -> void:
 	var first_id := String(main.content.get("id", ""))
 
 	# Work the whole shift, in the order it is authored.
-	for item in main.content.get("interactions", []):
-		main.commit_interaction(InteractionResult.from_content(item))
+	_work_the_shift(main)
 	a.equals(
 		main.chapter.is_prototype_complete(),
 		true,
@@ -108,3 +107,27 @@ func _cleanup(main) -> void:
 	if main.settings != null and main.settings.has_method("clear"):
 		main.settings.clear()
 	_shutdown(main)
+
+
+## Work the shift the way the game allows it to be worked: keep taking the
+## first action whose conditions are met. Blind iteration used to apply BOTH
+## mutually exclusive optionals and overspend a budget no player can overspend,
+## which made the checkpoint validator refuse states the game cannot produce.
+func _work_the_shift(main, include_report := true) -> void:
+	for _pass in 24:
+		var moved := false
+		for item in main.content.get("interactions", []):
+			var action: Dictionary = item
+			# The free reads carry no forbids, so "conditions met" is forever
+			# true of them - done is tracked by applied_interactions.
+			if String(action.get("id", "")) in main.chapter.applied_interactions:
+				continue
+			if not include_report and String(action.get("id", "")) == "submit_report":
+				continue
+			if not main.interaction.conditions_met(action, main.chapter.flags):
+				continue
+			main.commit_interaction(InteractionResult.from_content(action))
+			moved = true
+			break
+		if not moved:
+			return

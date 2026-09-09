@@ -17,18 +17,27 @@ func run(a) -> void:
 
 	var chapter_data: Dictionary = loaded["value"]
 	var state := ChapterState.new()
-	state.configure(chapter_data["thresholds"])
+	state.configure(chapter_data["thresholds"], int(chapter_data["action_budget"]))
 	var evidence := EvidenceRegistry.new()
 	evidence.configure(chapter_data["clues"])
 	var controller := InteractionController.new()
 	controller.configure(chapter_data["interactions"])
 
+	# The core plan, by id. The chapter now offers optional side-channels
+	# between these, so position in the array stopped meaning order of play.
+	var core_plan := [
+		"log_seal", "reconcile_manifest", "question_mara",
+		"inspect_camera", "recover_audit",
+	]
 	var interactions: Array = chapter_data["interactions"]
-	for index in range(5):
-		var authored: Dictionary = interactions[index]
+	for plan_id in core_plan:
+		var authored: Dictionary = {}
+		for item in interactions:
+			if String((item as Dictionary).get("id", "")) == plan_id:
+				authored = item
 		a.is_true(
 			controller.conditions_met(authored, state.flags),
-			"interaction %s should meet conditions before apply" % authored.get("id", index)
+			"interaction %s should meet conditions before apply" % plan_id
 		)
 		var event := state.apply_interaction(InteractionResult.from_content(authored))
 		evidence.apply_committed_event(event)
@@ -44,10 +53,13 @@ func run(a) -> void:
 		["camera_2314", "command_access", "manifest_override", "seal_marks"],
 		"exactly four clues collected"
 	)
+	# The frugal run: five core actions fire only the alarm. The lockdown now
+	# sits at action six, which a player who spends nothing extra meets on the
+	# report itself - the bay seals as they file.
 	a.equals(
 		state.triggered_thresholds,
-		["alarm_state", "lockdown_state"],
-		"exactly two escalations in plan order"
+		["alarm_state"],
+		"one escalation after the frugal core"
 	)
 	a.equals(
 		state.applied_interactions,
@@ -62,8 +74,6 @@ func run(a) -> void:
 	)
 	a.is_true(state.flags.has("amber_alarm"), "alarm threshold sets amber_alarm")
 	a.is_true(state.flags.has("mara_guarded"), "alarm threshold sets mara_guarded")
-	a.is_true(state.flags.has("red_lockdown"), "lockdown threshold sets red_lockdown")
-	a.is_true(state.flags.has("report_only"), "lockdown threshold sets report_only")
 	a.is_true(state.flags.has("audit_recovered"), "audit_recovered before report step")
 
 	var board := CaseBoardState.new()
@@ -80,7 +90,10 @@ func run(a) -> void:
 		"canonical report is evidence-backed"
 	)
 
-	var report_authored: Dictionary = interactions[5]
+	var report_authored: Dictionary = {}
+	for item in interactions:
+		if String((item as Dictionary).get("id", "")) == "submit_report":
+			report_authored = item
 	a.is_true(
 		controller.conditions_met(report_authored, state.flags),
 		"submit_report should meet conditions before apply"
@@ -100,4 +113,8 @@ func run(a) -> void:
 		"six actions applied in plan order"
 	)
 	a.is_true(state.flags.has("report_submitted"), "prototype reaches one conclusion state")
-	a.is_true(state.is_prototype_complete(), "completion requires report at action six")
+	# The frugal run spends nothing extra, so the sixth spend is the report and
+	# the lockdown fires as it is filed - the bay seals on the signature.
+	a.is_true(state.flags.has("red_lockdown"), "the lockdown fires as the report is filed")
+	a.is_true(state.flags.has("report_only"), "the lockdown sets report_only")
+	a.is_true(state.is_prototype_complete(), "the filed report completes the chapter")

@@ -38,13 +38,23 @@ func run(a) -> void:
 	a.equals(main._tension_stream_path(), "", "A routine shift opens with no tension bed")
 
 	# Work chapter 1 up through its two escalations.
-	var advancing: Array = []
-	for item in main.content.get("interactions", []):
-		if bool((item as Dictionary).get("advances_time", false)) \
-				and String((item as Dictionary).get("id", "")) != "submit_report":
-			advancing.append(item)
-	for index in advancing.size():
-		main.commit_interaction(InteractionResult.from_content(advancing[index]))
+	# Spend the way the game allows spending: the first action whose
+	# conditions are met, until none are. Blind iteration applied BOTH
+	# mutually exclusive optionals and overspent a budget no player can.
+	for _pass in 12:
+		var next_action: Dictionary = {}
+		for item in main.content.get("interactions", []):
+			var action: Dictionary = item
+			if String(action.get("id", "")) == "submit_report":
+				continue
+			if not bool(action.get("advances_time", false)):
+				continue
+			if main.interaction.conditions_met(action, main.chapter.flags):
+				next_action = action
+				break
+		if next_action.is_empty():
+			break
+		main.commit_interaction(InteractionResult.from_content(next_action))
 		_drain(main)
 		var fired: int = main.chapter.triggered_thresholds.size()
 		if fired == 1:

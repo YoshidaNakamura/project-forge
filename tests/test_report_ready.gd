@@ -42,10 +42,7 @@ func run(a) -> void:
 		)
 
 		# Collect everything the shift offers, the way the chapter authors it.
-		for item in main.content.get("interactions", []):
-			if String((item as Dictionary).get("id", "")) == "submit_report":
-				continue
-			main.commit_interaction(InteractionResult.from_content(item))
+		_work_the_shift(main, false)
 		_drain(main)
 
 		# The board's summary prices every slot against its authored minimum.
@@ -152,3 +149,27 @@ func _cleanup(main) -> void:
 	if tree != null and main.get_parent() == tree.root:
 		tree.root.remove_child(main)
 	main.free()
+
+
+## Work the shift the way the game allows it to be worked: keep taking the
+## first action whose conditions are met. Blind iteration used to apply BOTH
+## mutually exclusive optionals and overspend a budget no player can overspend,
+## which made the checkpoint validator refuse states the game cannot produce.
+func _work_the_shift(main, include_report := true) -> void:
+	for _pass in 24:
+		var moved := false
+		for item in main.content.get("interactions", []):
+			var action: Dictionary = item
+			# The free reads carry no forbids, so "conditions met" is forever
+			# true of them - done is tracked by applied_interactions.
+			if String(action.get("id", "")) in main.chapter.applied_interactions:
+				continue
+			if not include_report and String(action.get("id", "")) == "submit_report":
+				continue
+			if not main.interaction.conditions_met(action, main.chapter.flags):
+				continue
+			main.commit_interaction(InteractionResult.from_content(action))
+			moved = true
+			break
+		if not moved:
+			return

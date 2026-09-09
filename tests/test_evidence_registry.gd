@@ -56,10 +56,14 @@ func _test_collection_and_review(a) -> void:
 		false,
 		"An explicit report validity false should be retained"
 	)
+	# camera_2314 was granted here with valid_for_report false, which makes it
+	# decorative (spec section 11): it has no board node, so there is nothing to
+	# review it ON, and the submit warning must not name a chore that cannot be
+	# done. Decorative clues therefore never appear in unreviewed_ids.
 	a.equals(
 		registry.unreviewed_ids(),
-		["camera_2314"],
-		"Unreviewed IDs should be sorted and current"
+		[],
+		"Decorative evidence is not awaiting review"
 	)
 
 
@@ -75,10 +79,13 @@ func _test_actual_content_defaults(a) -> void:
 			"action_count": 1,
 			"grant_clues": [clue["id"]],
 		})
+		# Core clues default to report-valid; the optional side-channel clues
+		# author themselves decorative (spec section 11). The record keeps
+		# whichever the chapter said.
 		a.equals(
 			registry.get_record(clue["id"])["valid_for_report"],
-			true,
-			"Current clue %s should default report validity to true" % clue["id"]
+			bool(clue.get("valid_for_report", true)),
+			"Clue %s should keep its authored report validity" % clue["id"]
 		)
 
 

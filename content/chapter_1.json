@@ -40,13 +40,13 @@
       "npc_speaker": "MARA"
     },
     {
-      "at_action": 5,
+      "at_action": 6,
       "id": "lockdown_state",
       "set_flags": [
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 5 — Bay C sealed for incident review",
+      "hud_text": "ACTION 6 — Bay C sealed for incident review",
       "caption": "[Bulkhead lock: Bay C sealed for review]",
       "npc_line": "They have shut us in with it, so whatever you write is the only version of tonight that leaves this bay. I took something out of C-17 at 23:18 and I am not handing it to you, because the minute it is in a report it is theirs and then it is nothing. Write what is on the deck. The deck is not mine and nobody can say I put it there.",
       "npc_speaker": "MARA"
@@ -131,6 +131,34 @@
         "sequence",
         "motive"
       ]
+    },
+    {
+      "id": "crew_ledger",
+      "title": "Four signatures, two alibis",
+      "body": "Mara has signed four stop-orders since her transfer. For two of them the berth log has her off-shift and asleep. A signature closes a stop the day it is written; a hearing stands the whole crew down for a rotation and puts every modified badge in one room with Command. The crew signs. It is cheaper, and everyone on the row can count.",
+      "source": {
+        "kind": "dialogue",
+        "id": "mara",
+        "label": "Mara Vale"
+      },
+      "node_type": "Evidence",
+      "supports": [],
+      "slots": [],
+      "valid_for_report": false
+    },
+    {
+      "id": "ilyan_receipt",
+      "title": "Three berths, moved up, free",
+      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what it cost.",
+      "source": {
+        "kind": "terminal",
+        "id": "cargo_terminal",
+        "label": "Cargo terminal"
+      },
+      "node_type": "Evidence",
+      "supports": [],
+      "slots": [],
+      "valid_for_report": false
     }
   ],
   "interactions": [
@@ -140,7 +168,8 @@
       "target": "seal_c17",
       "requires": [],
       "forbids": [
-        "seal_logged"
+        "seal_logged",
+        "report_only"
       ],
       "set": [
         "seal_logged"
@@ -164,7 +193,8 @@
         "seal_logged"
       ],
       "forbids": [
-        "manifest_checked"
+        "manifest_checked",
+        "report_only"
       ],
       "set": [
         "manifest_checked"
@@ -181,6 +211,31 @@
       "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
     },
     {
+      "id": "pull_berth_receipt",
+      "kind": "terminal",
+      "target": "cargo_terminal",
+      "requires": [
+        "audit_recovered"
+      ],
+      "forbids": [
+        "side_channel_spent",
+        "receipt_pulled",
+        "report_only"
+      ],
+      "set": [
+        "side_channel_spent",
+        "receipt_pulled"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "ilyan_receipt"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Pull the berth-transfer receipt from Ilyan's tray?",
+      "text": "BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. You put it back at the angle you found it."
+    },
+    {
       "id": "question_mara",
       "kind": "dialogue",
       "target": "mara",
@@ -188,7 +243,8 @@
         "manifest_checked"
       ],
       "forbids": [
-        "mara_questioned"
+        "mara_questioned",
+        "report_only"
       ],
       "set": [
         "mara_questioned"
@@ -201,6 +257,31 @@
       "text": "She is sitting on the deck with her back against the cage frame, which is where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is the only thing her crew has, and the moment it is written down it belongs to them and then it stops existing."
     },
     {
+      "id": "linger_mara",
+      "kind": "dialogue",
+      "target": "mara",
+      "requires": [
+        "mara_questioned"
+      ],
+      "forbids": [
+        "side_channel_spent",
+        "mara_lingered",
+        "report_only"
+      ],
+      "set": [
+        "side_channel_spent",
+        "mara_lingered"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "crew_ledger"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Stay with Mara through the next klaxon cycle?",
+      "text": "She talks to the cage frame more than to you. Four stop-orders signed in two years — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
+    },
+    {
       "id": "inspect_camera",
       "kind": "image",
       "target": "surveillance_station",
@@ -208,7 +289,8 @@
         "mara_questioned"
       ],
       "forbids": [
-        "camera_checked"
+        "camera_checked",
+        "report_only"
       ],
       "set": [
         "camera_checked"
@@ -232,7 +314,8 @@
         "camera_checked"
       ],
       "forbids": [
-        "audit_recovered"
+        "audit_recovered",
+        "report_only"
       ],
       "set": [
         "audit_recovered"
@@ -408,5 +491,6 @@
     "final_line": "This is the end of the current build. Thank you for playing."
   },
   "ambience_caption": "[Ventilation, cargo belts, and distant shift traffic]",
-  "ambience_audio": "res://assets/audio/cargo_ambience.ogg"
+  "ambience_audio": "res://assets/audio/cargo_ambience.ogg",
+  "action_budget": 7
 }

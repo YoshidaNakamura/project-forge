@@ -516,13 +516,9 @@ so arranging the board is choosing the case rather than passing a gate.
   pillar verdicts recorded so the resolver has inputs; the holding-deck floor
   fixed and seven sleep-wing tiles laid in; and the two shipped bugs in 6b-1.
 
-  Still open from the audit, in order: there is no transcript - nothing the
-  game says can be read twice (finding 11); and the deepest one, action-based
-  soft time is currently a progress bar, not a resource - exactly one legal
-  order, no way to overspend (finding 6, a content redesign across all three
-  chapters, not a code fix). Chapter 4/5 remain deliberately out of scope per
-  the logged tight-game decision; the ending resolver already covers the
-  three-shift run.
+  **Every one of the audit's twelve surviving findings is now closed.**
+  Chapter 4/5 remain deliberately out of scope per the logged tight-game
+  decision; the ending resolver covers the three-shift run.
 - **2026-09-09 (session 7, continued)** - The interface now keeps the
   briefing's promise: a pulsing bracket over the focused target
   (`scripts/presentation/target_marker.gd`, born and buried with each room), a
@@ -546,3 +542,26 @@ so arranging the board is choosing the case rather than passing a gate.
   whether or not the bed was told; and a total save loss is announced on the
   recovery banner while the title demotes CONTINUE to BEGIN, with a
   no-crying-wolf guard for genuinely fresh launches.
+- **2026-09-09 (session 7, night)** - Closed the last two audit findings.
+  The **shift log** (L): every presented line, re-readable, riding the
+  checkpoint, bounded at 200 entries, new page per chapter; confirmation
+  prompts deliberately absent. And the deep one - **time is a resource now**.
+  Every chapter offers eight advancing actions against an authored budget of
+  seven: five core, the report, and two optional side-channels that are
+  mutually exclusive through one shared flag. The lockdown threshold moved to
+  budget-minus-one and sets `report_only`, which every world action forbids -
+  so the worst legal spend is core+optional+report and the funnel can never
+  close before the core chain is complete. `tests/test_time_is_spent.gd`
+  explores EVERY legal order per chapter and proves: no reachable dead end,
+  no overspend, real scarcity, and at least two runs with different evidence.
+  Completion changed from "meter full + report" to "report filed", or a
+  frugal filer would stand in a shift that refuses to end - falsified.
+  The optional clues are decorative (spec 11, `valid_for_report: false`):
+  no board node, excluded from the unreviewed warning, re-readable in the
+  shift log. Ch2's Rask culls his own programme; ch3's Holm names the
+  unerasable store - the same store the Redirect ending uses, so the good
+  ending's mechanism is now seeded in play. Falsification note: two breaks
+  aimed at ch1 turned out genuinely harmless because the funnel alone
+  guarantees safety there; the fragile chapter is ch2, where both optionals
+  unlock early - re-aimed breaks produced the designed "reachable dead ends"
+  failure. Know which chapter is fragile before trusting a green falsify run.

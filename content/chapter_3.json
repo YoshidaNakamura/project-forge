@@ -42,13 +42,13 @@
       "npc_speaker": "HOLM"
     },
     {
-      "at_action": 4,
+      "at_action": 6,
       "id": "lockdown_state",
       "set_flags": [
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 4 — Archive access flagged; block sealed",
+      "hud_text": "ACTION 6 — Archive access flagged; block sealed",
       "caption": "[Bulkhead lock: Block G sealed for audit]",
       "npc_line": "They will re-issue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
       "npc_speaker": "HOLM"
@@ -151,6 +151,34 @@
         "authority",
         "intent"
       ]
+    },
+    {
+      "id": "holm_trail",
+      "title": "The store nobody can amend",
+      "body": "The row's archive mirrors every write to a sealed store outside the Command chain's reach. Nothing filed there can be edited, reclassified or struck through; the clearance to do so does not exist on this ship. Holm maintains it the way her predecessors did — quietly, and as a condition of the deck working at all.",
+      "source": {
+        "kind": "dialogue",
+        "id": "holm",
+        "label": "Holm"
+      },
+      "node_type": "Evidence",
+      "supports": [],
+      "slots": [],
+      "valid_for_report": false
+    },
+    {
+      "id": "cell_names",
+      "title": "Names, not numbers",
+      "body": "Inside cell seven's frame, scratched low and rubbed smooth: names in several hands, the older ones crossed out and rewritten in the crew's newer lettering. Somebody who works this row has been naming the stock, and somebody else has been keeping the names current.",
+      "source": {
+        "kind": "object",
+        "id": "cell_seven",
+        "label": "Cell seven"
+      },
+      "node_type": "Evidence",
+      "supports": [],
+      "slots": [],
+      "valid_for_report": false
     }
   ],
   "interactions": [
@@ -216,7 +244,8 @@
       "target": "transfer_terminal",
       "requires": [],
       "forbids": [
-        "rack_logged"
+        "rack_logged",
+        "report_only"
       ],
       "set": [
         "rack_logged",
@@ -241,7 +270,8 @@
         "rack_logged"
       ],
       "forbids": [
-        "clearance_logged"
+        "clearance_logged",
+        "report_only"
       ],
       "set": [
         "clearance_logged",
@@ -266,7 +296,8 @@
         "clearance_logged"
       ],
       "forbids": [
-        "row_logged"
+        "row_logged",
+        "report_only"
       ],
       "set": [
         "row_logged",
@@ -284,6 +315,31 @@
       "text": "Eleven cells agree with the board. Cell 4 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing."
     },
     {
+      "id": "read_cell_names",
+      "kind": "object",
+      "target": "cell_seven",
+      "requires": [
+        "row_logged"
+      ],
+      "forbids": [
+        "side_channel_spent",
+        "names_read",
+        "report_only"
+      ],
+      "set": [
+        "side_channel_spent",
+        "names_read"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "cell_names"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Read what is scratched inside cell seven's frame?",
+      "text": "Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. The stock in seven watches you read them. It does not make a sound."
+    },
+    {
       "id": "resolve_concordance",
       "kind": "terminal",
       "target": "archive_index",
@@ -291,7 +347,8 @@
         "row_logged"
       ],
       "forbids": [
-        "index_resolved"
+        "index_resolved",
+        "report_only"
       ],
       "set": [
         "index_resolved"
@@ -313,7 +370,8 @@
         "index_resolved"
       ],
       "forbids": [
-        "holm_questioned"
+        "holm_questioned",
+        "report_only"
       ],
       "set": [
         "holm_questioned"
@@ -326,6 +384,31 @@
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Ask Holm what kind of missing OH-0092 is?",
       "text": "She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. The ninety seconds missing off the row camera at 02:41 are hers, made to look like a fault, because a fault is the kind of missing nobody convenes over."
+    },
+    {
+      "id": "ask_holm_trail",
+      "kind": "dialogue",
+      "target": "holm",
+      "requires": [
+        "holm_questioned"
+      ],
+      "forbids": [
+        "side_channel_spent",
+        "holm_pressed",
+        "report_only"
+      ],
+      "set": [
+        "side_channel_spent",
+        "holm_pressed"
+      ],
+      "complete_duties": [],
+      "grant_clues": [
+        "holm_trail"
+      ],
+      "advances_time": true,
+      "confirmation": "COMMIT — TIME ADVANCES",
+      "prompt": "Ask Holm where records go when they cannot be amended?",
+      "text": "She taps the archive cabinet twice. Every write on this deck mirrors to a store the Command chain cannot reach into — her predecessors built it, and the clearance to erase it was never created. She says it the way you would state a fire regulation. Then she goes back to filing."
     },
     {
       "id": "submit_report",
@@ -514,5 +597,6 @@
     "body": "The holding row is logged and closed. The board over the lock has read the same thing all shift: BLOCK G — HOLDING ROW — WITHIN TOLERANCE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "That is the end of this build. Three shifts are on file in your name, and nothing has told you whether any of them was right."
-  }
+  },
+  "action_budget": 7
 }

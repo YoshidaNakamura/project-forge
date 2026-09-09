@@ -366,12 +366,26 @@ static func load_chapter(path: String) -> Dictionary:
 	# The action budget is a property of the content, not a constant: it is the
 	# number of interactions that advance time. Everything downstream (HUD, save
 	# validation, completion) reads it from here rather than hardcoding 6.
-	var action_budget := 0
+	var advancing := 0
 	for interaction in interactions:
 		if interaction.get("advances_time", false):
-			action_budget += 1
-	if action_budget < 1:
+			advancing += 1
+	if advancing < 1:
 		return _failure("Chapter needs at least one interaction that advances time")
+	# A chapter may author a budget SMALLER than what it offers - that scarcity
+	# is what makes spending an action a choice. It may not author one larger:
+	# a budget nothing can reach is a typo, not a design.
+	var action_budget := advancing
+	var authored_budget: Variant = parsed.get("action_budget", null)
+	if authored_budget != null:
+		if typeof(authored_budget) != TYPE_FLOAT and typeof(authored_budget) != TYPE_INT:
+			return _failure("action_budget must be a number")
+		if int(authored_budget) < 1 or int(authored_budget) > advancing:
+			return _failure(
+				"action_budget %d must be between 1 and the %d advancing interactions"
+				% [int(authored_budget), advancing]
+			)
+		action_budget = int(authored_budget)
 	for action_value in threshold_actions:
 		if int(action_value) > action_budget:
 			return _failure(
