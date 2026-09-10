@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/title_backdrop.png" id="ui_stars"]
+[ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="ui_stars"]
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false

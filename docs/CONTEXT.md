@@ -690,3 +690,10 @@ so arranging the board is choosing the case rather than passing a gate.
   real keys; suite green; both exports rebuilt (web 21MB); store repacked.
   Backdrop masters + processed copies in assets/art/backdrops/, provenance
   rows AI-marked (derived from project-owned renders).
+
+- 2026-09-11 (session 10, cont. 4): the title screen wears the key art -
+  tools/build_title_art.py crops the cover master's 16:9 upper region
+  (dark sky keeps the wordmark legible), blends 30% night blue, adds a
+  corner vignette; title_screen.tscn now points at title_backdrop_key.png.
+  Store cover, title and rooms are one visual family. The procedural
+  starfield (title_backdrop.png) remains generated for future window use.
