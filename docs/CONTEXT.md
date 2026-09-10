@@ -647,3 +647,22 @@ so arranging the board is choosing the case rather than passing a gate.
   ui_panel.png 9-slice steel plate on every panel backdrop (recovery notice
   still PanelContainer, unplated), title_backdrop.png starfield behind the
   title. All textures from generate_prototype_art.py, deterministic.
+
+- 2026-09-11 (session 10, cont.): the founder chose to accept AI-art risk
+  for graphics (asked explicitly; warned about the provenance shield and
+  Steam/itch policies; he picked AI-art anyway). First deliverable: store
+  key art. fal.ai was locked (exhausted balance - founder must top up at
+  fal.ai/dashboard/billing for the sprite/tileset phase), so the cover was
+  generated through the founder's own Gemini account via Chrome, from a
+  full art-director brief (subject/composition/lighting/style/palette/
+  negatives; no text - generators butcher type). Master lives at
+  assets/art/keyart/cover_master.png; tools/build_cover_ai.py patches the
+  Gemini watermark with neighbouring floor, recomposes to 630x500, and
+  sets the title in Arial Narrow Bold + Consolas (the game's type). It
+  passed the 315x250 thumbnail test. Provenance row marked AI-generated
+  and founder-approved; itch-page.md now carries a mandatory honest AI
+  disclosure section. Gemini brief (V1 cargo bay) recorded here: high
+  three-quarter overhead cargo bay at night shift, lone worker with
+  shoulder lamp lower-left in amber pool, crates/conveyors/vines, teal
+  screens, one red accent, near-black blue ambient, dense 16-bit pixel
+  clusters, upper third reserved as negative space, absolutely no text.

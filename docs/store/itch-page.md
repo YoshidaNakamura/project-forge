@@ -120,6 +120,13 @@ Made with Godot 4.
 
 ---
 
+## AI disclosure (required - do this honestly)
+
+The cover art is AI-generated (Google Gemini, art-directed brief, type set by
+hand). Gameplay art, music and sound remain original/procedural. On the itch
+edit page, under "AI generated assets", answer **Yes** and note: "Cover/key
+art is AI-generated; in-game art, music and audio are original."
+
 ## Upload steps
 
 1. Create a free account at itch.io, then **Dashboard → Create new project**.
