@@ -114,6 +114,35 @@ def settle_rms(samples: np.ndarray, target_db: float, peak_ceiling: float = 0.45
     return scaled
 
 
+def carve_band(samples: np.ndarray, lo: float = 140.0, hi: float = 700.0,
+               depth_db: float = -18.0) -> np.ndarray:
+    """Band-stop the music's register out of a bed. The score's pitches live
+    between roughly 165 and 295 Hz; an ambience drone or noise plateau parked
+    there beats against them a few hertz apart, which headphones read as a
+    buzz riding the music. Circular FFT filtering keeps loop seams seamless.
+    Applied BEFORE settle_rms so the target loudness is unchanged."""
+    gain = 10.0 ** (depth_db / 20.0)
+    n = samples.shape[0]
+    freqs = np.fft.rfftfreq(n, 1.0 / SR)
+    shape = np.ones(freqs.size)
+    lo_edge, hi_edge = lo * 0.75, hi * 1.3
+    for i, f in enumerate(freqs):
+        if lo <= f <= hi:
+            shape[i] = gain
+        elif lo_edge < f < lo:
+            x = (f - lo_edge) / (lo - lo_edge)
+            shape[i] = 1.0 + (gain - 1.0) * 0.5 * (1.0 - math.cos(math.pi * x))
+        elif hi < f < hi_edge:
+            x = (f - hi) / (hi_edge - hi)
+            shape[i] = gain + (1.0 - gain) * 0.5 * (1.0 - math.cos(math.pi * x))
+    if samples.ndim == 1:
+        return np.fft.irfft(np.fft.rfft(samples) * shape, n)
+    carved = np.empty_like(samples)
+    for channel in range(samples.shape[1]):
+        carved[:, channel] = np.fft.irfft(np.fft.rfft(samples[:, channel]) * shape, n)
+    return carved
+
+
 def normalize_peak(samples: np.ndarray, peak: float = 0.55) -> np.ndarray:
     m = float(np.max(np.abs(samples)))
     if m < 1e-9:
@@ -135,6 +164,7 @@ def cargo_ambience(duration: float = 60.0) -> np.ndarray:
     right = vent * 1.05 + belt * 0.9 + hum_r + crowd * 1.1
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
+    stereo = carve_band(stereo)
     return settle_rms(stereo, -27.0)
 
 
@@ -175,6 +205,7 @@ def growth_ambience(duration: float = 60.0) -> np.ndarray:
     right = hum_r + flow * 0.95 + ticks * 1.05 + drips * 0.80
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
+    stereo = carve_band(stereo)
     return settle_rms(stereo, -28.5)
 
 
@@ -210,6 +241,7 @@ def holding_ambience(duration: float = 60.0) -> np.ndarray:
     right = fans * 0.92 + room + shutter * 1.05 + drive * 1.0
     stereo = np.stack([left, right], axis=1)
     stereo = make_seamless(stereo, 120.0)
+    stereo = carve_band(stereo)
     return settle_rms(stereo, -33.0)
 
 
@@ -363,6 +395,13 @@ def main() -> int:
             # in practice near -19; a bed within a few dB of that is not a
             # floor, it is a rival. The founder heard exactly that.
             assert rms_db <= -25.0, "%s: %.1f dB RMS - loud enough to fight the score" % (name, rms_db)
+            mono = samples.mean(axis=1) if samples.ndim > 1 else samples
+            spectrum = np.abs(np.fft.rfft(mono)) ** 2
+            freqs = np.fft.rfftfreq(mono.size, 1.0 / SR)
+            share = float(spectrum[(freqs >= 140.0) & (freqs < 700.0)].sum() / (spectrum.sum() or 1.0))
+            # The score's pitches live in this register; a bed may only pass
+            # through it, never sit in it. See carve_band.
+            assert share <= 0.10, "%s: %.0f%% of energy in 140-700 Hz - buzzing under the score" % (name, share * 100)
         out_path = AUDIO_DIR / name
         if as_ogg:
             wav_path = tmp / (Path(name).stem + ".wav")
