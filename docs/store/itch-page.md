@@ -112,9 +112,11 @@ as consequence rather than as a score. A full run is forty minutes or so;
 seeing every ending takes more than one, and the replay keys make the second
 run shorter than the first.
 
-Every asset here is original and generated procedurally from code in the
-project's own repository — the pixel art, the room layouts, the ambience and the
-cues. Nothing is AI-generated, traced, or taken from an asset pack.
+The music, sound, UI, characters, level design and code are original and
+generated procedurally from this project's own repository. The room backdrops
+and cover art are AI-assisted: our own procedural room renders, repainted by
+an image model under an art-directed brief (disclosed below). Nothing is
+traced or taken from an asset pack.
 
 Made with Godot 4.
 
@@ -122,10 +124,13 @@ Made with Godot 4.
 
 ## AI disclosure (required - do this honestly)
 
-The cover art is AI-generated (Google Gemini, art-directed brief, type set by
-hand). Gameplay art, music and sound remain original/procedural. On the itch
-edit page, under "AI generated assets", answer **Yes** and note: "Cover/key
-art is AI-generated; in-game art, music and audio are original."
+The cover art and the three room backdrops are AI-generated (Google Gemini):
+the backdrops are repaints of this project's own procedural room renders
+under a strict keep-the-layout brief, and all title text is set by hand.
+Music, sound effects, UI, character sprites, level design and code are
+original. On the itch edit page, under "AI generated assets", answer **Yes**
+and note: "Cover and room backdrops are AI-repainted from the project's own
+renders; music, audio, UI, characters and design are original."
 
 ## Upload steps
 
