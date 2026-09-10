@@ -21,6 +21,11 @@ extends Node2D
 ## Hue of the ceiling fixtures spawned along the top wall runs - the aisle
 ## rhythm the reference leans on. Warm in the bay, colder down-ship.
 @export var fixture_color := Color(0.95, 0.70, 0.35)
+## True when the room draws a painted backdrop that already carries its own
+## darkness and lamp pools. Ambient lifts to near-white (the art IS the
+## night), baked steady pools and fixtures stop spawning, and only the
+## animated accents - flicker and breathe - keep moving over the paint.
+@export var painted_backdrop := false
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -71,6 +76,8 @@ func _ready() -> void:
 	var room := get_parent()
 	if room == null:
 		return
+	if painted_backdrop:
+		ambient = Color(0.93, 0.94, 0.97)
 	_set_ambient(room)
 	var halo_material := CanvasItemMaterial.new()
 	halo_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -126,9 +133,12 @@ func _light_layer(layer: TileMapLayer, halo_material: CanvasItemMaterial) -> voi
 			by_class[atlas].append(cell)
 		elif atlas == WALL_N:
 			wall_runs.append(cell)
-	_spawn_fixtures(layer, wall_runs, halo_material)
+	if not painted_backdrop:
+		_spawn_fixtures(layer, wall_runs, halo_material)
 	for atlas in by_class:
 		var params: Dictionary = LUMINOUS_TILES[atlas]
+		if painted_backdrop and String(params["mode"]) == STEADY:
+			continue
 		for cluster in _clusters(by_class[atlas]):
 			var center := Vector2.ZERO
 			for cell in cluster:
@@ -187,7 +197,8 @@ func _spawn(at: Vector2, params: Dictionary, spread: float, halo_material: Canva
 	var light := PointLight2D.new()
 	light.position = to_local(at) + params.get("throw", Vector2.ZERO)
 	light.color = params["color"]
-	light.energy = params["energy"] * energy_scale * POOL_ENERGY
+	var painted_damp := 0.5 if painted_backdrop else 1.0
+	light.energy = params["energy"] * energy_scale * POOL_ENERGY * painted_damp
 	light.texture = load("res://assets/art/light_cookie.png")
 	light.texture_scale = params["scale"] * spread * POOL_SCALE
 	add_child(light)
@@ -195,7 +206,7 @@ func _spawn(at: Vector2, params: Dictionary, spread: float, halo_material: Canva
 	var halo := Sprite2D.new()
 	halo.texture = load("res://assets/art/glow_soft.png")
 	halo.position = to_local(at)
-	halo.modulate = Color(params["color"], 0.30)
+	halo.modulate = Color(params["color"], 0.30 * (0.6 if painted_backdrop else 1.0))
 	halo.scale = Vector2.ONE * (0.6 * spread)
 	halo.material = halo_material
 	halo.z_index = 1

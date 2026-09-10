@@ -674,3 +674,19 @@ so arranging the board is choosing the case rather than passing a gate.
   height 26->22 so five rows fit the 112px tray - the fifth row used to
   overlap the hint line, caught by a probe screenshot before it shipped.
   Three falsifications all bite (row missing, snap leak, restyle dropped).
+
+- 2026-09-11 (session 10, cont. 3): the paintover pipeline - the founder's
+  reference quality, on the game's own layouts. Each room is rendered as a
+  bright "layout plate" (no HUD/player/marker/lights, runtime sprites
+  hidden; scratchpad render_layout_plates probe), repainted by Gemini
+  image-to-image under a strict keep-the-exact-layout brief, watermark
+  patched and resized by tools/build_backdrops.py, then drawn as a 0.5-
+  scale Backdrop Sprite2D UNDER everything. Tile layers keep cells and
+  collision, only visible=false - the level is still the level. AutoLights
+  gains painted_backdrop mode: ambient lifts to near-white (the art
+  carries the night), fixtures and steady pools stop spawning, animated
+  accents (flicker/breathe) stay at half energy. Verified: markers, signs
+  and NPCs align on the paint in all three rooms; walk audit 18/18 on
+  real keys; suite green; both exports rebuilt (web 21MB); store repacked.
+  Backdrop masters + processed copies in assets/art/backdrops/, provenance
+  rows AI-marked (derived from project-owned renders).
