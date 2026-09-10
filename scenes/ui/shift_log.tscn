@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/shift_log.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
 
 [node name="ShiftLog" type="CanvasLayer"]
 visible = false
@@ -15,12 +16,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Backdrop" type="ColorRect" parent="Root"]
+[node name="Backdrop" type="NinePatchRect" parent="Root"]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.016, 0.024, 0.035, 1)
 light_mask = 0
+texture = ExtResource("ui_plate")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
 
 [node name="Title" type="Label" parent="Root"]
 layout_mode = 0

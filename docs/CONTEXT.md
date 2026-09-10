@@ -630,3 +630,20 @@ so arranging the board is choosing the case rather than passing a gate.
   Main and stages the panel standalone via EndingResolver, so every artifact
   the packager requires is reproducible from the repo alone. Verified by
   deleting the PNG and regenerating end-to-end (capture -> cover -> package).
+
+- 2026-09-11 (session 10): the founder set a visual reference (dense pixel
+  station: near-black ambient, warm lamp pools, neon, greenery) and granted
+  full tooling; the constraint held - no AI imagery in the game, the look is
+  matched procedurally. Three fronts shipped: (1) ambience buzz fix - the
+  beds carried noise plateaus and a designed 200/201.2Hz beating hum inside
+  the score's register (165-295Hz); 140-700Hz is now band-stopped -18dB
+  before the RMS settle, with a generator assert (<=10% in that band) and
+  byte-identical tension beds proving RNG discipline. (2) AutoLights
+  (scripts/presentation/room_lighting.gd): rooms scan their own tile layers,
+  cluster luminous tiles, spawn PointLight2D + additive halo per cluster
+  (no bloom in gl_compatibility), ceiling fixtures pace the top-wall runs
+  and throw pools onto the aisle, signs become neon, the player carries a
+  helmet light. Ambients dropped to ~0.24-0.30 from 0.67-0.75. (3) UI skin:
+  ui_panel.png 9-slice steel plate on every panel backdrop (recovery notice
+  still PanelContainer, unplated), title_backdrop.png starfield behind the
+  title. All textures from generate_prototype_art.py, deterministic.

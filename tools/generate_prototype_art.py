@@ -1530,6 +1530,95 @@ def build_glow_soft() -> None:
     img.save(ART / "glow_soft.png")
 
 
+def build_ui_panel() -> None:
+    """9-slice plate for every UI panel: the reference's signage language.
+    12px margins; NinePatchRect stretches the 24px center."""
+    size = 48
+    img = new_rgba(size, size, TRANS)
+    fill = (10, 14, 24, 250)
+    edge_dark = (5, 7, 12, 255)
+    steel_hi = (52, 62, 82, 255)
+    steel_lo = (30, 37, 52, 255)
+    lit_line = (74, 96, 128, 255)
+    rivet_c = (96, 110, 136, 255)
+    for y in range(size):
+        for x in range(size):
+            border = min(x, y, size - 1 - x, size - 1 - y)
+            if border == 0:
+                put(img, x, y, edge_dark)
+            elif border == 1:
+                put(img, x, y, steel_hi if (x + y) % 11 else steel_lo)
+            elif border == 2:
+                put(img, x, y, steel_lo)
+            elif border == 3:
+                put(img, x, y, lit_line)
+            elif border == 4:
+                put(img, x, y, edge_dark)
+            else:
+                put(img, x, y, fill)
+    for cx, cy in [(5, 5), (size - 6, 5), (5, size - 6), (size - 6, size - 6)]:
+        put(img, cx, cy, rivet_c)
+        put(img, cx + 1, cy, steel_lo)
+        put(img, cx, cy + 1, steel_lo)
+    img.save(ART / "ui_panel.png")
+
+
+def build_title_backdrop() -> None:
+    """The ship's night outside the window: stars with temperature variety,
+    two faint drift bands, a scatter of asteroids low on the right - the
+    quiet version of the reference's space margin. Deterministic."""
+    import random as _random
+
+    rng = _random.Random(20260911)
+    w, h = 640, 360
+    img = new_rgba(w, h, (5, 7, 14, 255))
+    # Two soft diagonal drift bands, barely there.
+    for band_y, tint in [(90, (16, 22, 40)), (240, (20, 18, 36))]:
+        for x in range(w):
+            yc = band_y + int(28 * ((x / w) - 0.5))
+            for dy in range(-26, 27):
+                y = yc + dy
+                if 0 <= y < h:
+                    a = max(0, 22 - abs(dy)) / 22.0
+                    if a > 0 and rng.random() < 0.5:
+                        base = img.getpixel((x, y))
+                        put(img, x, y, (
+                            min(255, base[0] + int(tint[0] * a * 0.35)),
+                            min(255, base[1] + int(tint[1] * a * 0.35)),
+                            min(255, base[2] + int(tint[2] * a * 0.35)), 255))
+    # Stars: mostly dim points, a few bright with cross flares.
+    for _ in range(210):
+        x, y = rng.randrange(w), rng.randrange(h)
+        heat = rng.random()
+        if heat < 0.55:
+            c = (120, 132, 158)
+        elif heat < 0.8:
+            c = (168, 186, 214)
+        elif heat < 0.93:
+            c = (226, 234, 248)
+        else:
+            c = (240, 214, 168)
+        level = rng.choice([80, 120, 170, 230])
+        put(img, x, y, (c[0] * level // 255, c[1] * level // 255, c[2] * level // 255, 255))
+        if level >= 230 and rng.random() < 0.6:
+            flare = (c[0] * 90 // 255, c[1] * 90 // 255, c[2] * 90 // 255, 255)
+            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if 0 <= x + dx < w and 0 <= y + dy < h:
+                    put(img, x + dx, y + dy, flare)
+    # Asteroid scatter, low right, like debris pacing the ship.
+    for _ in range(7):
+        ax = rng.randrange(int(w * 0.62), w - 8)
+        ay = rng.randrange(int(h * 0.55), h - 8)
+        r = rng.choice([1, 1, 2, 2, 3])
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dx * dx + dy * dy <= r * r:
+                    shade = 46 + 14 * (1 if dx - dy < 0 else -1)
+                    put(img, ax + dx, ay + dy, (shade, shade + 4, shade + 10, 255))
+        put(img, ax - r // 2, ay - r // 2, (86, 92, 104, 255))
+    img.save(ART / "title_backdrop.png")
+
+
 def main() -> None:
     ART.mkdir(parents=True, exist_ok=True)
     build_cargo_tiles()
@@ -1541,6 +1630,8 @@ def main() -> None:
     build_creature()
     build_light_cookie()
     build_glow_soft()
+    build_ui_panel()
+    build_title_backdrop()
     # Verify exact dimensions
     expected = {
         "cargo_tiles.png": (256, 256),

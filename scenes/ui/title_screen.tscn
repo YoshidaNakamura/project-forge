@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/title_backdrop.png" id="ui_stars"]
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false
@@ -15,11 +16,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Backdrop" type="ColorRect" parent="Root"]
+[node name="Backdrop" type="TextureRect" parent="Root"]
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
-color = Color(0.027, 0.043, 0.063, 1)
+texture = ExtResource("ui_stars")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="TitleLabel" type="Label" parent="Root"]
 layout_mode = 0
