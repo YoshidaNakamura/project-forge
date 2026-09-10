@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    master = Image.open(ROOT / "assets" / "art" / "keyart" / "cover_master.png").convert("RGB")
+    master = Image.open(ROOT / "art_masters" / "cover_master.png").convert("RGB")
     width, height = master.size  # 1152x928
     crop_h = int(width * 9 / 16)
     art = master.crop((0, 0, width, crop_h)).resize((1280, 720), Image.LANCZOS)

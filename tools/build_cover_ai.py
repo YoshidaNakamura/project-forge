@@ -34,7 +34,7 @@ PATCH_SHIFT = -82
 
 def main() -> int:
     master_path = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        ROOT / "assets" / "art" / "keyart" / "cover_master.png"
+        ROOT / "art_masters" / "cover_master.png"
     )
     art = Image.open(master_path).convert("RGB")
 
