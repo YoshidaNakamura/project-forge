@@ -137,6 +137,7 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
+	_apply_text_scale()
 	var ending_content: Dictionary = endings.load_content()
 	if not ending_content.get("ok", false):
 		push_error("endings: %s" % str(ending_content.get("error", "unknown")))
@@ -365,6 +366,8 @@ func _wire_pause_menu() -> void:
 		return
 	if pause_menu.has_method("configure"):
 		pause_menu.configure(settings)
+		if not pause_menu.text_scale_changed.is_connected(_apply_text_scale):
+			pause_menu.text_scale_changed.connect(_apply_text_scale)
 	if pause_menu.has_signal("restart_requested") \
 			and not pause_menu.restart_requested.is_connected(_restart_run):
 		pause_menu.restart_requested.connect(_restart_run)
@@ -1035,6 +1038,17 @@ func _can_toggle_board() -> bool:
 	if report_ui != null and report_ui.visible:
 		return false
 	return true
+
+
+## Spec 17.3: the chosen text size reaches every surface a player reads
+## during play. Panels with their own fit logic (board, report) keep their
+## authored sizes - scaling them breaks the fit the tests guarantee.
+func _apply_text_scale() -> void:
+	var scale: float = settings.text_scale()
+	if hud != null and hud.has_method("set_text_scale"):
+		hud.set_text_scale(scale)
+	if dialogue != null and dialogue.has_method("set_text_scale"):
+		dialogue.set_text_scale(scale)
 
 
 func _sync_player_controls() -> void:

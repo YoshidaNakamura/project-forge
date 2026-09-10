@@ -38,6 +38,15 @@ func dismiss() -> void:
 	hide()
 
 
+func set_text_scale(scale: float) -> void:
+	_resolve_nodes()
+	if speaker_label != null:
+		speaker_label.add_theme_font_size_override("font_size", roundi(16.0 * scale))
+	if body_label != null:
+		body_label.add_theme_font_size_override("normal_font_size", roundi(16.0 * scale))
+		body_label.add_theme_font_size_override("bold_font_size", roundi(16.0 * scale))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return

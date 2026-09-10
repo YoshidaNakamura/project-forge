@@ -29,14 +29,40 @@ const STEP := 0.1
 # accepts but which makes a "0%" bus indistinguishable from a broken one.
 const SILENCE := 0.001
 
+## Text sizes a player can pick (spec 17.3). Steps, not a slider:each size was
+## checked against the panels, and an arbitrary 137% was not.
+const TEXT_SCALES := [1.0, 1.25, 1.5]
+
 var _path: String = DEFAULT_PATH
 var _volumes: Dictionary = {}
+var _text_scale := 1.0
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
 	_path = path
 	for entry in BUSES:
 		_volumes[String(entry["bus"])] = DEFAULT_VOLUME
+
+
+func text_scale() -> float:
+	return _text_scale
+
+
+func set_text_scale(value: float) -> void:
+	# Snap to the nearest allowed step so a stored 1.3 cannot leak in.
+	var best: float = TEXT_SCALES[0]
+	for step in TEXT_SCALES:
+		if absf(float(step) - value) < absf(best - value):
+			best = float(step)
+	_text_scale = best
+
+
+func nudge_text_scale(direction: int) -> void:
+	var index: int = TEXT_SCALES.find(_text_scale)
+	if index < 0:
+		index = 0
+	index = clampi(index + direction, 0, TEXT_SCALES.size() - 1)
+	_text_scale = float(TEXT_SCALES[index])
 
 
 func volume(bus: String) -> float:
@@ -94,11 +120,14 @@ func load_settings() -> Dictionary:
 		if not is_finite(float(value)):
 			continue
 		_volumes[bus] = clampf(float(value), 0.0, 1.0)
+	var scale: Variant = (parsed as Dictionary).get("text_scale", 1.0)
+	if (typeof(scale) == TYPE_FLOAT or typeof(scale) == TYPE_INT) and is_finite(float(scale)):
+		set_text_scale(float(scale))
 	return {"ok": true, "existed": true}
 
 
 func save_settings() -> Dictionary:
-	var payload := {"volumes": _volumes}
+	var payload := {"volumes": _volumes, "text_scale": _text_scale}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

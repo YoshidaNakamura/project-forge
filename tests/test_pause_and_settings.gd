@@ -29,6 +29,7 @@ func run(a) -> void:
 		return
 	var stamp := Time.get_ticks_usec()
 	_test_settings_round_trip(a, "user://settings_test_%d.json" % stamp)
+	_test_text_scale(a, "user://settings_text_%d.json" % stamp)
 	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
@@ -229,3 +230,74 @@ func _cleanup(main) -> void:
 	if tree != null and main.get_parent() == tree.root:
 		tree.root.remove_child(main)
 	main.free()
+
+
+## Spec 17.3: the text-size step persists, snaps, clamps, and actually
+## restyles the surfaces a player reads.
+func _test_text_scale(a, path: String) -> void:
+	var settings = SettingsService.new(path)
+	a.equals(settings.text_scale(), 1.0, "Text starts at 100%")
+
+	settings.nudge_text_scale(1)
+	a.equals(settings.text_scale(), 1.25, "One step up is 125%")
+	for _step in 10:
+		settings.nudge_text_scale(1)
+	a.equals(settings.text_scale(), 1.5, "Held right clamps at the largest step")
+	for _step in 10:
+		settings.nudge_text_scale(-1)
+	a.equals(settings.text_scale(), 1.0, "Held left clamps at 100%")
+
+	# A stored 1.3 - hand-edited or truncated - must not leak through.
+	settings.set_text_scale(1.3)
+	a.equals(settings.text_scale(), 1.25, "Off-step values snap to the nearest step")
+
+	settings.set_text_scale(1.5)
+	settings.save_settings()
+	var reloaded = SettingsService.new(path)
+	reloaded.load_settings()
+	a.equals(reloaded.text_scale(), 1.5, "The chosen size survives save and reload")
+	reloaded.clear()
+
+	# The size must reach the pixels: HUD and dialogue restyle on apply.
+	var hud_scene: PackedScene = load("res://scenes/ui/hud.tscn")
+	var hud = hud_scene.instantiate()
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.add_child(hud)
+	hud.set_text_scale(1.5)
+	var action_label: Label = hud.get_node("ActionLabel")
+	a.equals(
+		action_label.get_theme_font_size("font_size"),
+		roundi(16.0 * 1.5),
+		"HUD counters scale from their authored size"
+	)
+	tree.root.remove_child(hud)
+	hud.free()
+
+	var dialogue_scene: PackedScene = load("res://scenes/ui/dialogue_panel.tscn")
+	var dialogue = dialogue_scene.instantiate()
+	tree.root.add_child(dialogue)
+	dialogue.set_text_scale(1.25)
+	a.equals(
+		(dialogue.speaker_label as Label).get_theme_font_size("font_size"),
+		roundi(16.0 * 1.25),
+		"Dialogue speaker line scales"
+	)
+	tree.root.remove_child(dialogue)
+	dialogue.free()
+
+	# And the row a player actually lands on: last row of the pause menu,
+	# one press right, through the menu's own adjust path.
+	var menu_settings = SettingsService.new(path)
+	var menu_scene: PackedScene = load("res://scenes/ui/pause_menu.tscn")
+	var menu = menu_scene.instantiate()
+	tree.root.add_child(menu)
+	menu.configure(menu_settings)
+	var fired := [false]
+	menu.text_scale_changed.connect(func() -> void: fired[0] = true)
+	menu.selected = menu._rows.size() - 1
+	menu._adjust(1)
+	a.equals(menu_settings.text_scale(), 1.25, "The menu's last row steps the text size")
+	a.is_true(fired[0], "Changing the size announces itself so Main can restyle")
+	menu_settings.clear()
+	tree.root.remove_child(menu)
+	menu.free()

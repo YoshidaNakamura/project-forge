@@ -14,8 +14,11 @@ extends CanvasLayer
 
 signal resume_requested
 signal restart_requested
+## Fired after the text-size step changes, so Main can restyle the surfaces.
+signal text_scale_changed
 
-const ROW_HEIGHT := 26
+# 22, not 26: five rows (four buses + text size) must fit the 112px tray.
+const ROW_HEIGHT := 22
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
 
@@ -94,12 +97,60 @@ func _build_rows() -> void:
 		host.add_child(cursor)
 
 		_rows.append({
+			"kind": "bus",
 			"bus": String(entry["bus"]),
 			"name": name_label,
 			"fill": fill,
 			"value": value_label,
 			"cursor": cursor,
 		})
+	_rows.append(_build_stepper_row(host, buses.size(), "TEXT SIZE"))
+
+
+## A row for a stepped value rather than a bus: same furniture, its fill
+## drawn from the step position instead of a volume.
+func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictionary:
+	var top: int = index * ROW_HEIGHT
+
+	var name_label := Label.new()
+	name_label.text = label_text
+	name_label.position = Vector2(28, top)
+	name_label.size = Vector2(120, 22)
+	name_label.add_theme_font_size_override("font_size", 14)
+	host.add_child(name_label)
+
+	var track := ColorRect.new()
+	track.color = TRACK
+	track.position = Vector2(156, top + 7)
+	track.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+	host.add_child(track)
+
+	var fill := ColorRect.new()
+	fill.color = AMBER
+	fill.position = Vector2(156, top + 7)
+	fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+	host.add_child(fill)
+
+	var value_label := Label.new()
+	value_label.position = Vector2(378, top)
+	value_label.size = Vector2(60, 22)
+	value_label.add_theme_font_size_override("font_size", 14)
+	host.add_child(value_label)
+
+	var cursor := Label.new()
+	cursor.text = ">"
+	cursor.position = Vector2(10, top)
+	cursor.size = Vector2(16, 22)
+	cursor.add_theme_font_size_override("font_size", 14)
+	host.add_child(cursor)
+
+	return {
+		"kind": "text",
+		"name": name_label,
+		"fill": fill,
+		"value": value_label,
+		"cursor": cursor,
+	}
 
 
 func _refresh() -> void:
@@ -107,11 +158,21 @@ func _refresh() -> void:
 		return
 	for index in _rows.size():
 		var row: Dictionary = _rows[index]
-		var value: float = settings.volume(String(row["bus"]))
+		var value: float
+		if String(row.get("kind", "bus")) == "text":
+			var scales: Array = settings.TEXT_SCALES
+			var lowest: float = float(scales[0])
+			var span: float = float(scales[scales.size() - 1]) - lowest
+			value = (settings.text_scale() - lowest) / span if span > 0.0 else 1.0
+		else:
+			value = settings.volume(String(row["bus"]))
 		var chosen := index == selected
 		(row["fill"] as ColorRect).size = Vector2(maxf(1.0, TRACK_WIDTH * value), BAR_HEIGHT)
 		(row["fill"] as ColorRect).color = AMBER if chosen else DIM
-		(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
+		if String(row.get("kind", "bus")) == "text":
+			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
+		else:
+			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["name"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["cursor"] as Label).visible = chosen
@@ -147,7 +208,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _adjust(direction: int) -> void:
 	if selected < 0 or selected >= _rows.size():
 		return
-	settings.nudge(String((_rows[selected] as Dictionary)["bus"]), direction)
+	var row: Dictionary = _rows[selected]
+	if String(row.get("kind", "bus")) == "text":
+		settings.nudge_text_scale(direction)
+		text_scale_changed.emit()
+	else:
+		settings.nudge(String(row["bus"]), direction)
 	# Written on every nudge rather than on close, because the browser build can
 	# lose the tab without ever reaching a close.
 	settings.save_settings()

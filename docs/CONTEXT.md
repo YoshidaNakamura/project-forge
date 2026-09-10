@@ -666,3 +666,11 @@ so arranging the board is choosing the case rather than passing a gate.
   shoulder lamp lower-left in amber pool, crates/conveyors/vines, teal
   screens, one red accent, near-black blue ambient, dense 16-bit pixel
   clusters, upper third reserved as negative space, absolutely no text.
+
+- 2026-09-11 (session 10, cont. 2): spec 17.3 lands - a TEXT SIZE row in
+  the pause menu (100/125/150%, clamped steps, snap on load) persisted in
+  settings.json, applied to the HUD and the dialogue panel (board/report
+  keep authored sizes; their fit logic is the tested contract). Menu row
+  height 26->22 so five rows fit the 112px tray - the fifth row used to
+  overlap the hint line, caught by a probe screenshot before it shipped.
+  Three falsifications all bite (row missing, snap leak, restyle dropped).
