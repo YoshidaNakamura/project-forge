@@ -1513,6 +1513,23 @@ def build_light_cookie() -> None:
     img.save(ART / "light_cookie.png")
 
 
+def build_glow_soft() -> None:
+    """Soft additive halo for emissive surfaces. The web renderer has no bloom,
+    so screens and lamps carry their own: this disc, tinted and blended add."""
+    size = 64
+    img = new_rgba(size, size, TRANS)
+    c = size / 2.0 - 0.5
+    for y in range(size):
+        for x in range(size):
+            d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 / (size / 2.0)
+            if d <= 1.0:
+                # Quadratic core with a long tail reads as glass glow, not fog.
+                a = int(190 * max(0.0, 1.0 - d) ** 2.2)
+                if a > 0:
+                    put(img, x, y, (255, 255, 255, a))
+    img.save(ART / "glow_soft.png")
+
+
 def main() -> None:
     ART.mkdir(parents=True, exist_ok=True)
     build_cargo_tiles()
@@ -1523,6 +1540,7 @@ def main() -> None:
     build_signs()
     build_creature()
     build_light_cookie()
+    build_glow_soft()
     # Verify exact dimensions
     expected = {
         "cargo_tiles.png": (256, 256),

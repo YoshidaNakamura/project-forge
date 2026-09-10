@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/cargo_tiles.png" id="1_03wks"]
 [ext_resource type="Texture2D" path="res://assets/art/mara.png" id="2_skirf"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="3_g68rv"]
+[ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qeukt"]
 texture = ExtResource("1_03wks")
@@ -214,3 +215,8 @@ texture_scale = 0.55
 
 [node name="Player" parent="." instance=ExtResource("player_scene")]
 position = Vector2(64, 304)
+
+[node name="AutoLights" type="Node2D" parent="."]
+script = ExtResource("rl_light")
+ambient = Color(0.27, 0.33, 0.29, 1)
+fixture_color = Color(0.72, 0.84, 0.66, 1)
