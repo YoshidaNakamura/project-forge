@@ -87,6 +87,21 @@ func _ready() -> void:
 	for node in room.get_children():
 		if node is Node2D and LUMINOUS_SPRITES.has(String(node.name)):
 			_spawn(node.position, LUMINOUS_SPRITES[String(node.name)], 1.0, halo_material)
+		if node is AnimatedSprite2D and String(node.name) != "CrowdBehindGlass":
+			_ground(node)
+
+
+## Characters stand ON the floor: a soft contact shadow under each one,
+## drawn behind its parent so it never covers the sprite itself.
+func _ground(character: Node2D) -> void:
+	var shadow := Sprite2D.new()
+	shadow.name = "ContactShadow"
+	shadow.texture = load("res://assets/art/shadow_soft.png")
+	shadow.position = Vector2(0, 9)
+	shadow.modulate = Color(1, 1, 1, 0.75)
+	shadow.scale = Vector2(0.8, 0.8)
+	shadow.show_behind_parent = true
+	character.add_child(shadow)
 
 
 func _process(_delta: float) -> void:

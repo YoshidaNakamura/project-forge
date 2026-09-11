@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/worker.png" id="2_g2els"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="3_light"]
+[ext_resource type="Texture2D" path="res://assets/art/shadow_soft.png" id="4_shadow"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule"]
 radius = 5.0
@@ -39,3 +40,10 @@ color = Color(0.92, 0.95, 1, 1)
 energy = 0.5
 texture = ExtResource("3_light")
 texture_scale = 0.5
+
+[node name="ContactShadow" type="Sprite2D" parent="Sprite2D"]
+show_behind_parent = true
+position = Vector2(0, 13)
+modulate = Color(1, 1, 1, 0.75)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("4_shadow")

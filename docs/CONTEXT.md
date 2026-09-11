@@ -697,3 +697,12 @@ so arranging the board is choosing the case rather than passing a gate.
   corner vignette; title_screen.tscn now points at title_backdrop_key.png.
   Store cover, title and rooms are one visual family. The procedural
   starfield (title_backdrop.png) remains generated for future window use.
+
+- 2026-09-11 (session 11): contact shadows ground every character on the
+  painted floors - shadow_soft.png from the art generator, spawned under
+  the player (player.tscn, behind its sprite) and under each room NPC by
+  AutoLights (_ground; CrowdBehindGlass excluded - it stands behind
+  glass). Headless note for future probes: a SceneTree-script probe that
+  reads the tree during _initialize measures BEFORE deferred adds flush,
+  so AutoLights children read as zero there; windowed captures are the
+  truth for anything spawned at _ready.

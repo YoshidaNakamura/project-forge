@@ -1530,6 +1530,22 @@ def build_glow_soft() -> None:
     img.save(ART / "glow_soft.png")
 
 
+def build_shadow_soft() -> None:
+    """Contact shadow for characters: a soft dark ellipse that grounds a
+    sprite on the painted floors instead of letting it float."""
+    w, h = 32, 14
+    img = new_rgba(w, h, TRANS)
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    for y in range(h):
+        for x in range(w):
+            d = (((x - cx) / (w / 2.0)) ** 2 + ((y - cy) / (h / 2.0)) ** 2) ** 0.5
+            if d <= 1.0:
+                a = int(210 * (1.0 - d) ** 1.4)
+                if a > 0:
+                    put(img, x, y, (4, 6, 10, a))
+    img.save(ART / "shadow_soft.png")
+
+
 def build_ui_panel() -> None:
     """9-slice plate for every UI panel: the reference's signage language.
     12px margins; NinePatchRect stretches the 24px center."""
@@ -1630,6 +1646,7 @@ def main() -> None:
     build_creature()
     build_light_cookie()
     build_glow_soft()
+    build_shadow_soft()
     build_ui_panel()
     build_title_backdrop()
     # Verify exact dimensions
