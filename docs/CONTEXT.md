@@ -779,3 +779,12 @@ so arranging the board is choosing the case rather than passing a gate.
   desk layout). Pure draw layer over the untouched state machine: the
   old labels keep their text updates hidden, every board test reads
   state, suite green with zero test edits.
+
+- 2026-09-12 (session 12, cont. 5): the filing screen files. report_canvas
+  draws every authored conclusion as a full-text card (heights measured
+  per label, up to three wrapped lines), the pick bracketed amber with a
+  cursor, count top-right, question up top - no more one-paragraph
+  carousel. Same pure-look contract as the board: state machine and
+  hidden label text untouched, suite green. The store page's case-board
+  screenshot was swapped for the new card board (old row deleted, new
+  upload moved into position 3) and the page saved.

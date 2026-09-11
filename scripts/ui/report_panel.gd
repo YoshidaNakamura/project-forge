@@ -94,6 +94,9 @@ func set_question(question: String) -> void:
 
 
 func _refresh() -> void:
+	var canvas := get_node_or_null("ReportCanvas")
+	if canvas != null:
+		canvas.queue_redraw()
 	var hypothesis_label := get_node_or_null("HypothesisLabel") as Label
 	if hypothesis_label == null or hypotheses.is_empty():
 		return
