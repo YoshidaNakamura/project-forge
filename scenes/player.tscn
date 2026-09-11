@@ -9,10 +9,6 @@
 radius = 5.0
 height = 12.0
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
-atlas = ExtResource("2_g2els")
-region = Rect2(0, 0, 16, 24)
-filter_clip = true
 
 [node name="Player" type="CharacterBody2D" unique_id=1742380069]
 script = ExtResource("1")
@@ -32,7 +28,9 @@ shape = SubResource("Capsule")
 z_index = 2
 texture_filter = 1
 position = Vector2(0, -4)
-texture = SubResource("AtlasTexture_qhqgy")
+texture = ExtResource("2_g2els")
+hframes = 6
+vframes = 4
 
 [node name="HelmetLight" type="PointLight2D" parent="."]
 position = Vector2(0, -2)
@@ -47,3 +45,7 @@ position = Vector2(0, 13)
 modulate = Color(1, 1, 1, 0.75)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("4_shadow")
+
+[node name="StepPlayer" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+volume_db = -12.0

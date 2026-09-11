@@ -721,3 +721,21 @@ so arranging the board is choosing the case rather than passing a gate.
   inputs by catching the dynamically created input before its native
   click. Remaining: the founder plays the draft and flips visibility
   to Public - deliberately his hand, not automated.
+
+- 2026-09-11 (session 12): the founder rejected the draft as amateur
+  ("high-school team product"; the bar he set is a professional studio).
+  Diagnosis accepted and correct: the game had systems but no MOTION -
+  the single loudest amateur tell. First game-feel wave shipped: the
+  worker sheet's 24 frames (drawn 2026-08, never wired) now drive a
+  4-direction walk cycle with idle breathing; footsteps land on stride
+  frames (2 procedural taps, pitch-jittered); every panel arrives with a
+  120ms UiMotion.pop fade-settle and an air cue; dialogue reveals at 300
+  chars/s (accept still dismisses instantly - reveal never gates input,
+  so every test keeps its semantics); each shift fades in from black
+  (decorative, state switches first); painted rooms carry 20 drifting
+  additive dust motes; the title backdrop swells over 36s and the prompt
+  pulses. New SFX appended AFTER all existing generator jobs - the old
+  OGGs re-render byte-identical PCM (ffmpeg serial noise reverted).
+  Proven by a 101-frame GIF recorded from the real windowed game via
+  injected input (lesson: ui_accept is bound by KEYCODE - physical-only
+  Enter events sail past it; WASD is bound physical).

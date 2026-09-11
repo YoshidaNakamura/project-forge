@@ -48,6 +48,7 @@ func configure(chapter_title: String, transcript: Array) -> void:
 
 func open() -> void:
 	visible = true
+	UiMotion.pop(get_node_or_null("Root") as Control)
 	# The newest line is why the player opened this; start at the bottom the
 	# way a paper log falls open at the last page written.
 	var body := get_node_or_null("Root/Body") as RichTextLabel

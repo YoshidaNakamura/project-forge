@@ -31,6 +31,7 @@ func configure(prompt: Dictionary, offered: Array) -> void:
 
 func open() -> void:
 	visible = true
+	UiMotion.pop(get_node_or_null("Root") as Control)
 	_refresh()
 
 

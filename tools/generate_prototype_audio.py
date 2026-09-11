@@ -349,6 +349,30 @@ def warning() -> np.ndarray:
     return normalize_peak(fade_edges(out, 10.0), 0.72)
 
 
+def footstep(variant: float) -> np.ndarray:
+    """A boot on deck plate: a soft broadband tap with a fast pitch drop.
+    Quiet by design - footsteps are felt, not listened to."""
+    n = int(SR * 0.085)
+    t = np.arange(n) / SR
+    body = np.sin(2.0 * math.pi * (95.0 - 40.0 * t / t[-1]) * t * (1.0 + 0.08 * variant))
+    tap = soft_noise(n, 0.35) * 0.9
+    env = np.exp(-t * 55.0)
+    out = (body * 0.55 + tap * 0.45) * env
+    return normalize_peak(out, 0.16)
+
+
+def ui_air(rising: bool) -> np.ndarray:
+    """A short breath of air for panels arriving. Noise through a moving
+    band, 120ms, barely there."""
+    n = int(SR * 0.12)
+    t = np.arange(n) / SR
+    noise = soft_noise(n, 0.25)
+    sweep = np.linspace(0.2, 1.0, n) if rising else np.linspace(1.0, 0.25, n)
+    shaped = np.diff(np.concatenate([[0.0], noise])) * 6.0  # brighten
+    out = (noise * 0.4 + shaped * 0.6) * sweep * np.sin(np.pi * t / t[-1])
+    return normalize_peak(out, 0.14)
+
+
 def duration_of(path: Path) -> float:
     if path.suffix.lower() == ".wav":
         with wave.open(str(path), "rb") as wf:
@@ -384,6 +408,11 @@ def main() -> int:
         # Appended last so the shared RNG stream for every sound above is unchanged.
         ("growth_ambience.ogg", growth_ambience(60.0), True),
         ("holding_ambience.ogg", holding_ambience(60.0), True),
+        # Feel layer - appended last so every stream above renders unchanged.
+        ("footstep_a.wav", footstep(0.0), False),
+        ("footstep_b.wav", footstep(1.0), False),
+        ("ui_open.wav", ui_air(True), False),
+        ("ui_close.wav", ui_air(False), False),
     ]
 
     print("Generating prototype audio (original offline synthesis)...")

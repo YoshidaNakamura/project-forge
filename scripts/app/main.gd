@@ -436,6 +436,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 		return
 	board_ui.visible = not board_ui.visible
+	if board_ui.visible:
+		UiMotion.pop(board_ui)
 	_sync_player_controls()
 	_mark_input_handled()
 
@@ -1182,6 +1184,7 @@ func _open_report() -> void:
 	if should_emit_report_ready():
 		presentation.report_ready.emit()
 	report_ui.show()
+	UiMotion.pop(report_ui)
 	if board_ui != null:
 		board_ui.hide()
 	_sync_player_controls()
@@ -1442,6 +1445,23 @@ func _resume_chapter_from_save() -> void:
 			return
 
 
+## Every shift opens on a breath of black. The fade is decorative: state
+## has already switched by the time it starts, so headless flows and every
+## test see the same instant transitions they always did.
+func _fade_in_room() -> void:
+	if room == null or not is_inside_tree():
+		return
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.03, 0.05, 1.0)
+	shade.size = Vector2(640, 360)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.z_index = 50
+	room.add_child(shade)
+	var tween := shade.create_tween()
+	tween.tween_property(shade, "color:a", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(shade.queue_free)
+
+
 func _spawn_room() -> void:
 	_resolve_children()
 	if room == null:
@@ -1481,6 +1501,8 @@ func _spawn_room() -> void:
 ## player could walk but pressing interact did nothing, because the signal went
 ## to a node that no longer existed. Every test missed it, because every test
 ## drove InteractionController directly instead of going through the player.
+	_fade_in_room()
+
 func _wire_player() -> void:
 	if player == null or not player.has_signal("interaction_requested"):
 		return

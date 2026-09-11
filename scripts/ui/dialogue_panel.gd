@@ -13,6 +13,32 @@ func _ready() -> void:
 	_resolve_nodes()
 
 
+## Characters per second for the decorative text reveal. Fast enough that
+## the briefing lands in about two seconds; a dismiss skips it entirely.
+const REVEAL_SPEED := 300.0
+var _revealing := false
+var _revealed := 0.0
+
+
+func _process(delta: float) -> void:
+	if not _revealing or body_label == null:
+		return
+	_revealed += delta * REVEAL_SPEED
+	if _revealed >= body_label.get_total_character_count():
+		body_label.visible_characters = -1
+		_revealing = false
+	else:
+		body_label.visible_characters = int(_revealed)
+
+
+func _begin_reveal() -> void:
+	if body_label == null:
+		return
+	_revealed = 0.0
+	body_label.visible_characters = 0
+	_revealing = true
+
+
 func present(speaker: String, body: String) -> void:
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
@@ -21,6 +47,8 @@ func present(speaker: String, body: String) -> void:
 	body_label.text = body
 	awaiting_confirmation = false
 	show()
+	_begin_reveal()
+	UiMotion.pop(self)
 
 
 func present_confirmation(interaction: Dictionary) -> void:
@@ -31,6 +59,8 @@ func present_confirmation(interaction: Dictionary) -> void:
 	body_label.text = String(interaction.get("confirmation", ""))
 	awaiting_confirmation = true
 	show()
+	_begin_reveal()
+	UiMotion.pop(self)
 
 
 func dismiss() -> void:

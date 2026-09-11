@@ -12,19 +12,70 @@ var controls_enabled := true
 var nearby_targets: Array[String] = []
 var _focus := ""
 
+## The worker sheet is 6x4: rows face S, E, N, W; columns are idle 0-1 and
+## walk 2-5. A character that slides without stepping is the single loudest
+## amateur tell, so the sprite always plays something - a slow idle breath
+## when still, a four-frame stride when moving.
+const FACING_ROWS := {"S": 0, "E": 1, "N": 2, "W": 3}
+const WALK_FPS := 9.0
+const IDLE_FPS := 1.6
+var _facing := "S"
+var _anim_clock := 0.0
+var _last_stride := -1
+
 
 func _ready() -> void:
 	$InteractionProbe.area_entered.connect(_on_area_entered)
 	$InteractionProbe.area_exited.connect(_on_area_exited)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not controls_enabled:
 		velocity = Vector2.ZERO
+		_animate(delta, false)
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * speed
 	move_and_slide()
+	if direction.length_squared() > 0.01:
+		_facing = _facing_of(direction)
+	_animate(delta, direction.length_squared() > 0.01)
+
+
+func _facing_of(direction: Vector2) -> String:
+	if absf(direction.x) >= absf(direction.y):
+		return "E" if direction.x > 0.0 else "W"
+	return "S" if direction.y > 0.0 else "N"
+
+
+func _animate(delta: float, moving: bool) -> void:
+	var sprite := $Sprite2D as Sprite2D
+	if sprite == null:
+		return
+	_anim_clock += delta * (WALK_FPS if moving else IDLE_FPS)
+	var row: int = FACING_ROWS[_facing]
+	if moving:
+		var stride := int(_anim_clock) % 4
+		sprite.frame = row * 6 + 2 + stride
+		# A boot lands on frames 0 and 2 of the cycle - two alternating taps.
+		if stride != _last_stride and (stride == 0 or stride == 2):
+			_step(stride == 0)
+		_last_stride = stride
+	else:
+		sprite.frame = row * 6 + (int(_anim_clock) % 2)
+		_last_stride = -1
+
+
+func _step(left_foot: bool) -> void:
+	var player := get_node_or_null("StepPlayer") as AudioStreamPlayer
+	if player == null:
+		return
+	var path := "res://assets/audio/footstep_a.wav" if left_foot else "res://assets/audio/footstep_b.wav"
+	if not ResourceLoader.exists(path):
+		return
+	player.stream = load(path)
+	player.pitch_scale = randf_range(0.94, 1.06)
+	player.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:

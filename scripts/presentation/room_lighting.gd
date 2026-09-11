@@ -78,6 +78,7 @@ func _ready() -> void:
 		return
 	if painted_backdrop:
 		ambient = Color(0.93, 0.94, 0.97)
+		_drift_motes()
 	_set_ambient(room)
 	var halo_material := CanvasItemMaterial.new()
 	halo_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -122,6 +123,33 @@ func _process(_delta: float) -> void:
 		var halo: Sprite2D = entry["halo"]
 		if halo != null:
 			halo.modulate.a = entry["base_alpha"] * wobble
+
+
+## Dust in the lamplight. Twenty quiet particles drifting the room's air,
+## additive so they only ever brighten, invisible over dark floor and a
+## breath of life across every pool of light.
+func _drift_motes() -> void:
+	var motes := CPUParticles2D.new()
+	motes.name = "Motes"
+	motes.amount = 20
+	motes.lifetime = 9.0
+	motes.preprocess = 9.0
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(316, 172)
+	motes.position = Vector2(320, 180)
+	motes.direction = Vector2(1, -0.15)
+	motes.spread = 30.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = 2.0
+	motes.initial_velocity_max = 7.0
+	motes.scale_amount_min = 0.6
+	motes.scale_amount_max = 1.2
+	motes.color = Color(1.0, 0.95, 0.85, 0.10)
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	motes.material = material
+	motes.z_index = 3
+	add_child(motes)
 
 
 func _set_ambient(room: Node) -> void:

@@ -44,6 +44,7 @@ func configure(settings_service) -> void:
 ## reaches out to pause the game is a menu that cannot be tested without one.
 func open() -> void:
 	visible = true
+	UiMotion.pop(get_node_or_null("Root") as Control)
 	selected = 0
 	_refresh()
 
