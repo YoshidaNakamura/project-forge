@@ -706,3 +706,18 @@ so arranging the board is choosing the case rather than passing a gate.
   reads the tree during _initialize measures BEFORE deferred adds flush,
   so AutoLights children read as zero there; windowed captures are the
   truth for anything spawned at _ready.
+
+- 2026-09-11 (session 11, cont.): THE GAME IS ON ITCH.IO AS A DRAFT.
+  gsmstudio.itch.io/project-forge (project 4997301), staged end-to-end
+  with the founder's approval up to Draft: cover, five screenshots,
+  description, tags, genre Adventure, AI disclosure Yes/Graphics, embed
+  1280x720 + fullscreen, mobile off. Builds pushed with butler
+  (channels html + windows; html auto-flagged browser-playable; creds
+  in ~/.config/itch/butler_creds; future updates are one butler push
+  per channel). Verified live: the title screen boots inside the itch
+  embed. Form lessons: the description must be written into the
+  game[description] textarea (the redactor layer does not sync from
+  script edits), itch selects lazy-load their options, and files reach
+  inputs by catching the dynamically created input before its native
+  click. Remaining: the founder plays the draft and flips visibility
+  to Public - deliberately his hand, not automated.
