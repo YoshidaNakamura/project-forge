@@ -768,3 +768,14 @@ so arranging the board is choosing the case rather than passing a gate.
   PROGRESS SAVED toast. Lesson re-learned the hard way: never inject a
   function definition mid-function - the tail of _on_threshold_changed
   briefly lived inside _flash.
+
+- 2026-09-11 (session 12, cont. 4): the case board becomes a board.
+  board_canvas.gd draws the focus ring as five columns - placed evidence
+  as pinned cards with slot prices (n/m), the focused column bordered
+  amber and offering a sliding 3-card ghost window of what UP/DOWN
+  cycles, the pick bracketed cyan; FILE stands as its own column. The
+  lower half stays the full evidence readout (first cut starved it to
+  two lines - reading clues IS the game; reverted to the split board/
+  desk layout). Pure draw layer over the untouched state machine: the
+  old labels keep their text updates hidden, every board test reads
+  state, suite green with zero test edits.

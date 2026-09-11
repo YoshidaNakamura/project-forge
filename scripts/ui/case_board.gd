@@ -187,6 +187,9 @@ func _accept_current() -> void:
 
 
 func _refresh() -> void:
+	var canvas := get_node_or_null("BoardCanvas")
+	if canvas != null:
+		canvas.queue_redraw()
 	var focus_label := get_node_or_null("FocusLabel") as Label
 	var option_label := get_node_or_null("OptionLabel") as Label
 	var evidence_text := get_node_or_null("EvidenceText") as Label
