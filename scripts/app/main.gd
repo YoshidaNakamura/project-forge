@@ -706,6 +706,8 @@ func advance_to_next_chapter() -> bool:
 	# their first action in the next one comes back to the shift they already
 	# finished - which is exactly where people stop playing.
 	var carry_save: Dictionary = saves.save_stable(make_snapshot())
+	if hud != null and hud.has_method("show_toast"):
+		hud.show_toast("PROGRESS SAVED")
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
@@ -757,6 +759,8 @@ func _on_caption_requested(text: String) -> void:
 func _on_threshold_changed(threshold_id: String) -> void:
 	play_threshold_audio(threshold_id)
 	_punch(4.0, 0.3)
+	if hud != null and hud.has_method("severity_color"):
+		_flash(hud.severity_color(threshold_id))
 	if hud != null and hud.has_method("show_threshold"):
 		hud.show_threshold(threshold_id)
 	for threshold in content.get("thresholds", []):
@@ -777,6 +781,20 @@ func _on_threshold_changed(threshold_id: String) -> void:
 		_suppress_cue_captions = false
 		return
 	_suppress_cue_captions = false
+
+
+## One breath of the alert colour over the whole screen. Decorative.
+func _flash(color: Color) -> void:
+	if hud == null or not is_inside_tree():
+		return
+	var veil := ColorRect.new()
+	veil.color = Color(color.r, color.g, color.b, 0.20)
+	veil.size = Vector2(640, 360)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(veil)
+	var tween := veil.create_tween()
+	tween.tween_property(veil, "color:a", 0.0, 0.45)
+	tween.tween_callback(veil.queue_free)
 
 
 func _on_audio_committed(event: Dictionary) -> void:

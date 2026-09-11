@@ -15,6 +15,13 @@ var threshold_text: Dictionary = {}
 ## sealed" - the one line on screen that is supposed to describe NOW.
 const ROUTINE_TEXT := "GREEN — ROUTINE"
 
+## Escalation is a traffic light: routine green, first threshold amber, the
+## lockdown red. Severity comes from authored threshold ORDER, not keywords.
+const STATE_GREEN := Color(0.55, 0.85, 0.62)
+const STATE_AMBER := Color(0.95, 0.66, 0.23)
+const STATE_RED := Color(0.93, 0.32, 0.28)
+var _threshold_order: Array[String] = []
+
 
 func _ready() -> void:
 	_resolve_nodes()
@@ -24,6 +31,7 @@ func configure(budget: int, thresholds: Array) -> void:
 	if budget > 0:
 		action_budget = budget
 	threshold_text.clear()
+	_threshold_order.clear()
 	for threshold in thresholds:
 		if typeof(threshold) != TYPE_DICTIONARY:
 			continue
@@ -31,11 +39,13 @@ func configure(budget: int, thresholds: Array) -> void:
 		var text := String(threshold.get("hud_text", ""))
 		if not id.is_empty() and not text.is_empty():
 			threshold_text[id] = text
+			_threshold_order.append(id)
 	_resolve_nodes()
 	if action_label != null:
 		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
 	if state_label != null:
 		state_label.text = ROUTINE_TEXT
+		state_label.add_theme_color_override("font_color", STATE_GREEN)
 
 
 func show_committed(event: Dictionary) -> void:
@@ -60,6 +70,33 @@ func show_threshold(threshold_id: String) -> void:
 		return
 	if threshold_text.has(threshold_id):
 		state_label.text = String(threshold_text[threshold_id])
+		state_label.add_theme_color_override("font_color", severity_color(threshold_id))
+
+
+func severity_color(threshold_id: String) -> Color:
+	var index := _threshold_order.find(threshold_id)
+	if index <= -1:
+		return STATE_GREEN
+	return STATE_AMBER if index == 0 else STATE_RED
+
+
+## A quiet receipt in the corner: the game just saved, and says so once.
+func show_toast(text: String) -> void:
+	_resolve_nodes()
+	if caption_label == null or not is_inside_tree():
+		return
+	var toast := Label.new()
+	toast.text = text
+	toast.add_theme_font_size_override("font_size", 11)
+	toast.add_theme_color_override("font_color", Color(0.62, 0.72, 0.78))
+	toast.position = Vector2(8, 322)
+	add_child(toast)
+	toast.modulate.a = 0.0
+	var tween := toast.create_tween()
+	tween.tween_property(toast, "modulate:a", 1.0, 0.25)
+	tween.tween_interval(1.4)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(toast.queue_free)
 
 
 ## What pressing E would do, worded before the keypress instead of answered

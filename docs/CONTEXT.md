@@ -759,3 +759,12 @@ so arranging the board is choosing the case rather than passing a gate.
   established room tint (Mara plain, Rask warm-grey, Holm cool) -
   exactly how the rooms already cast these people. Ilyan stays voice-
   only by design. Probes verified both looks; suite green throughout.
+
+- 2026-09-11 (session 12, cont. 3): drama wave. The state line is a
+  traffic light (routine green, first threshold amber, lockdown red -
+  severity from authored threshold ORDER, no keyword games), thresholds
+  breathe one flash of their colour over the screen on top of the punch,
+  and the chapter-advance stable save announces itself with a quiet
+  PROGRESS SAVED toast. Lesson re-learned the hard way: never inject a
+  function definition mid-function - the tail of _on_threshold_changed
+  briefly lived inside _flash.
