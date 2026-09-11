@@ -7,6 +7,19 @@ signal dismissed
 var speaker_label: Label
 var body_label: RichTextLabel
 var awaiting_confirmation := false
+var portrait: TextureRect
+
+## The endings deserve gravity: bigger centred title in the ending's own
+## colour, slower reveal. Ceremony restyles the same panel the tests watch -
+## visibility and text semantics are untouched.
+var _ceremony := false
+var _reveal_speed := 300.0
+
+const PORTRAITS := {
+	"MARA": {"region": Rect2(66, 2, 12, 12), "tint": Color(1, 1, 1)},
+	"RASK": {"region": Rect2(66, 2, 12, 12), "tint": Color(0.84, 0.82, 0.73)},
+	"HOLM": {"region": Rect2(66, 2, 12, 12), "tint": Color(0.72, 0.78, 0.88)},
+}
 
 
 func _ready() -> void:
@@ -23,7 +36,7 @@ var _revealed := 0.0
 func _process(delta: float) -> void:
 	if not _revealing or body_label == null:
 		return
-	_revealed += delta * REVEAL_SPEED
+	_revealed += delta * _reveal_speed
 	if _revealed >= body_label.get_total_character_count():
 		body_label.visible_characters = -1
 		_revealing = false
@@ -43,6 +56,9 @@ func present(speaker: String, body: String) -> void:
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
+	if _ceremony:
+		_style_normal()
+	_sync_portrait(speaker)
 	speaker_label.text = speaker
 	body_label.text = body
 	awaiting_confirmation = false
@@ -103,8 +119,49 @@ func _mark_input_handled() -> void:
 		viewport.set_input_as_handled()
 
 
+func present_ceremony(title: String, body: String, accent: Color) -> void:
+	present(title, body)
+	_ceremony = true
+	_reveal_speed = 90.0
+	if speaker_label != null:
+		speaker_label.add_theme_font_size_override("font_size", 30)
+		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		speaker_label.add_theme_color_override("font_color", accent)
+	if portrait != null:
+		portrait.visible = false
+
+
+func _style_normal() -> void:
+	_ceremony = false
+	_reveal_speed = 300.0
+	if speaker_label != null:
+		speaker_label.remove_theme_font_size_override("font_size")
+		speaker_label.remove_theme_color_override("font_color")
+		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
+## The face beside the words. Speakers map by name; the shared silhouette
+## with per-character tint is exactly how the rooms cast these people.
+func _sync_portrait(speaker: String) -> void:
+	if portrait == null:
+		return
+	for key in PORTRAITS:
+		if speaker.to_upper().contains(key):
+			var spec: Dictionary = PORTRAITS[key]
+			var atlas := AtlasTexture.new()
+			atlas.atlas = load("res://assets/art/mara.png")
+			atlas.region = spec["region"]
+			portrait.texture = atlas
+			portrait.modulate = spec["tint"]
+			portrait.visible = true
+			return
+	portrait.visible = false
+
+
 func _resolve_nodes() -> void:
 	if speaker_label == null:
 		speaker_label = get_node_or_null("SpeakerLabel") as Label
 	if body_label == null:
 		body_label = get_node_or_null("BodyLabel") as RichTextLabel
+	if portrait == null:
+		portrait = get_node_or_null("PortraitRect") as TextureRect

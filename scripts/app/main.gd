@@ -516,7 +516,12 @@ func _present_next_queued() -> bool:
 	var next: Dictionary = _dialogue_queue.pop_front()
 	if dialogue == null or not dialogue.has_method("present"):
 		return false
-	dialogue.present(String(next.get("speaker", "")), String(next.get("body", "")))
+	if not _ending.is_empty() and dialogue.has_method("present_ceremony"):
+		dialogue.present_ceremony(
+			String(next.get("speaker", "")), String(next.get("body", "")), _ending_accent()
+		)
+	else:
+		dialogue.present(String(next.get("speaker", "")), String(next.get("body", "")))
 	_sync_player_controls()
 	return true
 
@@ -630,9 +635,18 @@ func _present_ending_close() -> void:
 	var ways_back := RESTART_PROMPT
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
 		ways_back += "\n" + REPLAY_PROMPT
-	if dialogue != null and dialogue.has_method("present"):
+	if dialogue != null and dialogue.has_method("present_ceremony"):
+		dialogue.present_ceremony(title, "%s\n\n%s" % [tail, ways_back], _ending_accent())
+	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(title, "%s\n\n%s" % [tail, ways_back])
 	_sync_player_controls()
+
+
+## Verdict colour: the one good ending closes warm; every other one rusts.
+func _ending_accent() -> Color:
+	if bool(_ending.get("is_good", false)):
+		return Color(0.38, 0.87, 0.62)
+	return Color(0.87, 0.52, 0.32)
 
 
 ## How the run is summed up, without ever having told the player which of

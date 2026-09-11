@@ -747,3 +747,15 @@ so arranging the board is choosing the case rather than passing a gate.
   their existing stinger. Board navigation ticks, placing evidence pins,
   lifting it ticks back, relations pin. Board/log/pause dismissal breathes
   out (ui_close). All decorative; suite untouched and green.
+
+- 2026-09-11 (session 12, cont. 2): presentation wave. Endings now arrive
+  as a verdict: present_ceremony() restyles the same dialogue panel the
+  tests watch - 30px centred title in the ending's colour (good ends
+  warm green, everything else rust), reveal slowed to 90 chars/s; both
+  the queued ending cards and the closing card route through it, and
+  _style_normal() restores the panel on the next ordinary line. NPC
+  lines carry a speaker portrait: a bottom-right badge cut from the
+  shared silhouette sheet (face crop 66,2,12x12) with each character's
+  established room tint (Mara plain, Rask warm-grey, Holm cool) -
+  exactly how the rooms already cast these people. Ilyan stays voice-
+  only by design. Probes verified both looks; suite green throughout.
