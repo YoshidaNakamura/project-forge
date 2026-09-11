@@ -45,6 +45,13 @@ func show_committed(event: Dictionary) -> void:
 	action_label.text = (
 		"MEANINGFUL ACTIONS %d / %d" % [int(event.get("action_count", 0)), action_budget]
 	)
+	# The number that matters lands with a pulse, not a silent swap.
+	if action_label.is_inside_tree():
+		action_label.pivot_offset = Vector2(0, action_label.size.y / 2.0)
+		action_label.scale = Vector2(1.18, 1.18)
+		var tween := action_label.create_tween()
+		tween.tween_property(action_label, "scale", Vector2.ONE, 0.22)\
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func show_threshold(threshold_id: String) -> void:

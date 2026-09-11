@@ -438,6 +438,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	board_ui.visible = not board_ui.visible
 	if board_ui.visible:
 		UiMotion.pop(board_ui)
+	else:
+		UiMotion.closed(self)
 	_sync_player_controls()
 	_mark_input_handled()
 
@@ -712,6 +714,20 @@ func _on_committed(event: Dictionary) -> void:
 	if hud != null and hud.has_method("show_committed"):
 		hud.show_committed(event)
 	_refresh_duty_panel()
+	UiMotion.cue(self, "res://assets/audio/stamp.wav", -6.0)
+	_punch(2.0, 0.14)
+
+
+## Decorative screen impact: the room container jolts and settles. Small for
+## a commit, larger for a threshold. State never waits on it.
+func _punch(strength: float, seconds: float) -> void:
+	if room == null or not is_inside_tree():
+		return
+	var tween := room.create_tween()
+	tween.tween_property(room, "position", Vector2(0, strength), seconds * 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(room, "position", Vector2.ZERO, seconds * 0.7)\
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _refresh_duty_panel() -> void:
@@ -726,6 +742,7 @@ func _on_caption_requested(text: String) -> void:
 
 func _on_threshold_changed(threshold_id: String) -> void:
 	play_threshold_audio(threshold_id)
+	_punch(4.0, 0.3)
 	if hud != null and hud.has_method("show_threshold"):
 		hud.show_threshold(threshold_id)
 	for threshold in content.get("thresholds", []):

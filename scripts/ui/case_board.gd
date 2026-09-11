@@ -121,6 +121,9 @@ func _node_label(node_id: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left") \
+			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
 	if event.is_action_pressed("ui_right"):
 		focus_index = wrapi(focus_index + 1, 0, focus_order.size())
 		option_index = 0
@@ -160,8 +163,10 @@ func _accept_current() -> void:
 		# placement is never permanent.
 		if board.has_method("is_placed") and board.is_placed(focus, node_id):
 			board.remove_node(focus, node_id)
+			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
 		else:
 			board.place_node(focus, node_id)
+			UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
 			var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
 			if not evidence_id.is_empty() and evidence != null:
 				evidence.mark_reviewed(evidence_id)
@@ -170,6 +175,7 @@ func _accept_current() -> void:
 		if offered.is_empty():
 			return
 		var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
+		UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
 		board.add_relation(
 			String(relation.get("from", "")),
 			String(relation.get("relation", "")),

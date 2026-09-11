@@ -739,3 +739,11 @@ so arranging the board is choosing the case rather than passing a gate.
   Proven by a 101-frame GIF recorded from the real windowed game via
   injected input (lesson: ui_accept is bound by KEYCODE - physical-only
   Enter events sail past it; WASD is bound physical).
+
+- 2026-09-11 (session 12, cont.): juice wave. Three cues appended RNG-safe
+  (stamp, board_tick, board_pin); UiMotion grows cue()/closed() one-shots.
+  A commit now lands: stamp cue, 2px room punch (elastic settle), HUD
+  counter pulses 1.18->1.0. Thresholds hit with a 4px punch on top of
+  their existing stinger. Board navigation ticks, placing evidence pins,
+  lifting it ticks back, relations pin. Board/log/pause dismissal breathes
+  out (ui_close). All decorative; suite untouched and green.

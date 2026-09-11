@@ -373,6 +373,32 @@ def ui_air(rising: bool) -> np.ndarray:
     return normalize_peak(out, 0.14)
 
 
+def stamp() -> np.ndarray:
+    """A commit is ink hitting paper: low thump, sharp tap, dead stop."""
+    n = int(SR * 0.16)
+    t = np.arange(n) / SR
+    thump = np.sin(2.0 * math.pi * (70.0 - 25.0 * t / t[-1]) * t) * np.exp(-t * 30.0)
+    tap = soft_noise(n, 0.2) * np.exp(-t * 160.0)
+    return normalize_peak(thump * 0.7 + tap * 0.5, 0.30)
+
+
+def board_tick() -> np.ndarray:
+    """Dry click for moving the board focus. Barely a sound."""
+    n = int(SR * 0.03)
+    t = np.arange(n) / SR
+    click = soft_noise(n, 0.15) * np.exp(-t * 300.0)
+    return normalize_peak(click, 0.10)
+
+
+def board_pin() -> np.ndarray:
+    """Evidence onto cork: a bright tap with a wooden shadow."""
+    n = int(SR * 0.09)
+    t = np.arange(n) / SR
+    bright = np.sin(2.0 * math.pi * 1900.0 * t) * np.exp(-t * 120.0)
+    wood = np.sin(2.0 * math.pi * 240.0 * t) * np.exp(-t * 70.0)
+    return normalize_peak(bright * 0.4 + wood * 0.6, 0.18)
+
+
 def duration_of(path: Path) -> float:
     if path.suffix.lower() == ".wav":
         with wave.open(str(path), "rb") as wf:
@@ -413,6 +439,9 @@ def main() -> int:
         ("footstep_b.wav", footstep(1.0), False),
         ("ui_open.wav", ui_air(True), False),
         ("ui_close.wav", ui_air(False), False),
+        ("stamp.wav", stamp(), False),
+        ("board_tick.wav", board_tick(), False),
+        ("board_pin.wav", board_pin(), False),
     ]
 
     print("Generating prototype audio (original offline synthesis)...")

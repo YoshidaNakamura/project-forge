@@ -8,6 +8,25 @@ extends RefCounted
 ## the tween, so headless tests see identical semantics.
 
 const OPEN_CUE := "res://assets/audio/ui_open.wav"
+const CLOSE_CUE := "res://assets/audio/ui_close.wav"
+
+
+## Fire-and-forget one-shot on any in-tree node. The transient player frees
+## itself; a missing file is silently nothing (headless, partial checkouts).
+static func cue(node: Node, path: String, volume_db: float = -8.0) -> void:
+	if node == null or not node.is_inside_tree() or not ResourceLoader.exists(path):
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = load(path)
+	player.bus = "SFX"
+	player.volume_db = volume_db
+	node.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+static func closed(node: Node) -> void:
+	cue(node, CLOSE_CUE, -10.0)
 
 
 static func pop(node: Control) -> void:
@@ -24,12 +43,4 @@ static func pop(node: Control) -> void:
 
 
 static func _cue(node: Node) -> void:
-	if not ResourceLoader.exists(OPEN_CUE):
-		return
-	var player := AudioStreamPlayer.new()
-	player.stream = load(OPEN_CUE)
-	player.bus = "SFX"
-	player.volume_db = -8.0
-	node.add_child(player)
-	player.finished.connect(player.queue_free)
-	player.play()
+	cue(node, OPEN_CUE, -8.0)

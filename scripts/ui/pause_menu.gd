@@ -51,6 +51,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	UiMotion.closed(self)
 
 
 func _build_rows() -> void:

@@ -58,6 +58,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	UiMotion.closed(self)
 	closed.emit()
 
 
