@@ -788,3 +788,21 @@ so arranging the board is choosing the case rather than passing a gate.
   hidden label text untouched, suite green. The store page's case-board
   screenshot was swapped for the new card board (old row deleted, new
   upload moved into position 3) and the page saved.
+
+- 2026-09-20 (session 13): tools/playtest_run.gd - the pre-publish run
+  certification. Plays one full run to the good ending and checks 17
+  milestones: title, each chapter's briefing drain, board open/close on
+  real B/ESC, the final choice, the good-ending resolve, the ceremony,
+  and the closing card that holds the screen. Runs HEADLESS by default
+  (founder asked for no game windows stealing focus; windowed runs are
+  now opt-in occasions, batched and announced - the probe skips
+  screenshots when there is no viewport texture). The build stands
+  certified 17/17. Hard-won probe lessons, encoded in the tool: the
+  dialogue panel's dismiss() is a silent hide - the dismissed signal
+  rides only the real input path, so probes must tap real keys and give
+  each tap a frame to land; a raw commit_interaction fills the dialogue
+  queue with no presenter kick (in real play the confirm dialog's
+  dismissal is that kick), so the probe kicks _on_dialogue_dismissed
+  only when the panel is hidden and the queue is loaded; and the
+  headless suite's habit of pairing dismiss() with a manual handler
+  call is a harness convention, not a game behavior.
