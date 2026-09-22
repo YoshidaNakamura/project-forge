@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="ui_stars"]
+[ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="tm1"]
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false
@@ -55,6 +56,7 @@ offset_bottom = 187.0
 color = Color(0.239, 0.318, 0.376, 1)
 
 [node name="PromptLabel" type="Label" parent="Root"]
+visible = false
 layout_mode = 0
 offset_left = 16.0
 offset_top = 208.0
@@ -75,3 +77,9 @@ theme_override_colors/font_color = Color(0.435, 0.51, 0.549, 1)
 theme_override_font_sizes/font_size = 11
 text = "Log only what you can prove."
 horizontal_alignment = 1
+
+[node name="TitleMenu" type="Control" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("tm1")

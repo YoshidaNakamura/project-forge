@@ -1,0 +1,68 @@
+extends Control
+
+## The front door's menu, drawn as a menu.
+##
+## Before this the title offered a keyboard cheat sheet - three lines of
+## "PRESS X TO". A player should be able to arrive, look at what is on offer,
+## and choose it without first reading a manual. The entries live in
+## title_screen.gd; this layer only draws them, the same card language the
+## case board and the filing screen speak.
+
+## Fixed anchors, because the scene around this layer is fixed: the rule
+## sits at y=186 and the footer starts at y=312. The menu lives strictly
+## between them and the rows shrink to fit rather than growing into either -
+## five entries (continue, new game, three replays) is the most it can hold.
+const MENU_TOP := 206.0
+const MENU_ROOM := 100.0
+const ROW_MAX := 22.0
+const ROW_MIN := 16.0
+const HINT_Y := 198.0
+const CARD_W := 300.0
+
+const INK := Color(0.88, 0.90, 0.93)
+const INK_DIM := Color(0.50, 0.57, 0.64)
+const INK_FAINT := Color(0.34, 0.40, 0.47)
+const AMBER := Color(0.95, 0.72, 0.36)
+const CARD_FILL := Color(0.09, 0.12, 0.17, 0.82)
+const CARD_EDGE := Color(0.28, 0.34, 0.43)
+
+var panel: Control
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel = get_parent()
+	while panel != null and not "entries" in panel:
+		panel = panel.get_parent()
+
+
+func _draw() -> void:
+	if panel == null or not "entries" in panel:
+		return
+	var entries: Array = panel.entries
+	if entries.is_empty():
+		return
+	var font := get_theme_default_font()
+	var row_h: float = clampf(MENU_ROOM / float(entries.size()), ROW_MIN, ROW_MAX)
+	var left := (size.x - CARD_W) / 2.0
+	# The keys still work; say so once, quietly, instead of listing them all.
+	draw_string(font, Vector2(left, HINT_Y), "UP / DOWN to choose   ENTER to confirm",
+		HORIZONTAL_ALIGNMENT_CENTER, CARD_W, 8, INK_FAINT)
+	for i in entries.size():
+		var entry: Dictionary = entries[i]
+		var chosen: bool = int(panel.selected) == i
+		var rect := Rect2(left, MENU_TOP + i * row_h, CARD_W, row_h - 3.0)
+		var baseline: float = rect.position.y + rect.size.y * 0.74
+		if chosen:
+			draw_rect(rect, CARD_FILL)
+			draw_rect(rect, AMBER, false, 1.0)
+			draw_string(font, Vector2(rect.position.x + 8.0, baseline), ">",
+				HORIZONTAL_ALIGNMENT_LEFT, 12.0, 11, AMBER)
+		var label := String(entry.get("label", ""))
+		draw_string(font, Vector2(rect.position.x + 22.0, baseline), label,
+			HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 30.0, 11, INK if chosen else INK_DIM)
+		var note := String(entry.get("note", ""))
+		if not note.is_empty():
+			draw_string(font, Vector2(rect.position.x + 8.0, baseline), note,
+				HORIZONTAL_ALIGNMENT_RIGHT, CARD_W - 16.0, 8,
+				INK_FAINT if chosen else Color(INK_FAINT, 0.7))

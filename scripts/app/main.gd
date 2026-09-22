@@ -287,6 +287,22 @@ func _progress_summary() -> Dictionary:
 	}
 
 
+## The menu and the shortcuts are the same doors. ENTER acts on whatever is
+## selected - which is the first entry until the player moves - while R and
+## the digits stay as direct routes for anyone who already knows them.
+func _activate_title_choice() -> void:
+	var entry: Dictionary = {}
+	if title_screen != null and title_screen.has_method("current"):
+		entry = title_screen.current()
+	match String(entry.get("action", "start")):
+		"restart":
+			_restart_run()
+		"replay":
+			_request_replay(int(entry.get("index", 0)))
+		_:
+			_dismiss_title()
+
+
 func _dismiss_title() -> void:
 	_title_dismissed = true
 	if title_screen != null:
@@ -392,8 +408,12 @@ func _set_paused(value: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if title_screen != null and title_screen.visible:
-		if event.is_action_pressed("ui_accept"):
-			_dismiss_title()
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			if title_screen.has_method("move"):
+				title_screen.move(-1 if event.is_action_pressed("ui_up") else 1)
+			_mark_input_handled()
+		elif event.is_action_pressed("ui_accept"):
+			_activate_title_choice()
 			_mark_input_handled()
 		elif _had_save_at_boot and _is_restart_key(event):
 			_restart_run()

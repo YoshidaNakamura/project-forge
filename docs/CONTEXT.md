@@ -806,3 +806,21 @@ so arranging the board is choosing the case rather than passing a gate.
   only when the panel is hidden and the queue is loaded; and the
   headless suite's habit of pairing dismiss() with a manual handler
   call is a harness convention, not a game behavior.
+
+- 2026-09-22 (session 14): the front door becomes a menu. The title screen
+  listed keys ("ENTER —", "R —", "1/2/3 —"); it now offers entries you move
+  through with UP/DOWN and confirm with ENTER, drawn in the same card
+  language as the board and the filing screen (title_menu.gd over
+  title_screen.gd's entries array). The shortcuts survive untouched, and
+  ENTER on an untouched menu still continues - so every older test and
+  every player habit lands where it always did. PromptLabel stays as the
+  plain-text mirror the tests assert on, built from the same entries so
+  there is one source of truth. New guard test_title_menu.gd, falsified:
+  making ENTER ignore the cursor fails "ENTER on NEW GAME starts over".
+  Two traps re-encountered: a nonexistent method (peek vs
+  peek_chapter_id) aborts a test file mid-run and the suite still says
+  PASSED - always grep SCRIPT ERROR alongside the verdict; and layout
+  bugs can be caught by arithmetic instead of eyes - the first cut grew
+  the menu upward from y=328 and would have overlapped the footer at 312,
+  proven in Python before any window opened. Founder asked for no game
+  windows during work (2026-09-20); all verification here was headless.

@@ -15,7 +15,14 @@ extends CanvasLayer
 ## room's lights, is what a front door actually needs.
 
 const PROMPT_PATH := "Root/PromptLabel"
+const MENU_PATH := "Root/TitleMenu"
 const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"
+
+## What the front door offers, in the order it offers it. One source of
+## truth: the drawn menu reads this, the prompt label mirrors it in text,
+## and Main acts on whichever entry is selected.
+var entries: Array[Dictionary] = []
+var selected := 0
 
 
 func _process(_delta: float) -> void:
@@ -32,21 +39,60 @@ func _process(_delta: float) -> void:
 		prompt.modulate.a = 0.82 + 0.18 * sin(t * 2.2)
 
 
+## Move the selection, wrapping. A tick marks the move so the menu answers
+## the key the way every other surface in the game does.
+func move(step: int) -> void:
+	if entries.is_empty():
+		return
+	selected = wrapi(selected + step, 0, entries.size())
+	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+	_redraw_menu()
+
+
+func current() -> Dictionary:
+	if entries.is_empty():
+		return {}
+	return entries[wrapi(selected, 0, entries.size())]
+
+
+func _redraw_menu() -> void:
+	var menu := get_node_or_null(MENU_PATH)
+	if menu != null:
+		menu.queue_redraw()
+
+
 func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	var prompt := get_node_or_null(PROMPT_PATH) as Label
 	if prompt == null:
 		return
-	var lines: Array[String] = []
+	entries.clear()
+	selected = 0
 	if resume_label.is_empty():
-		lines.append(NEW_RUN_PROMPT)
+		entries.append({"action": "start", "label": "BEGIN SHIFT ONE", "note": ""})
 	else:
-		lines.append("ENTER — CONTINUE %s" % resume_label)
-		lines.append("R — NEW GAME (erases your record)")
+		entries.append({"action": "start", "label": "CONTINUE %s" % resume_label, "note": ""})
+		entries.append({"action": "restart", "label": "NEW GAME", "note": "erases your record"})
 	if bool(summary.get("replay_unlocked", false)):
-		var count := int(summary.get("chapter_count", 0))
-		var keys := " / ".join(range(1, count + 1).map(func(n): return str(n)))
-		lines.append("%s — REPLAY FROM THAT SHIFT" % keys)
+		for index in int(summary.get("chapter_count", 0)):
+			entries.append({
+				"action": "replay",
+				"index": index,
+				"label": "REPLAY SHIFT %d" % (index + 1),
+				"note": "keeps what came before",
+			})
+	# The label mirrors the menu in plain text: it is what a screen reader
+	# reads, what the tests assert on, and the record of which key does what.
+	var lines: Array[String] = []
+	for entry in entries:
+		match String(entry.get("action", "")):
+			"start":
+				lines.append("ENTER — %s" % String(entry.get("label", "")))
+			"restart":
+				lines.append("R — NEW GAME (erases your record)")
+			"replay":
+				lines.append("%d — %s" % [int(entry.get("index", 0)) + 1, String(entry.get("label", ""))])
 	prompt.text = "\n".join(lines)
+	_redraw_menu()
 
 	# The footer trades its tagline for the tally once there is one - the
 	# count is what tells a finished player there is more here than they saw.
