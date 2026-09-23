@@ -70,6 +70,7 @@ func _build_rows() -> void:
 		name_label.text = String(entry["label"])
 		name_label.position = Vector2(28, top)
 		name_label.size = Vector2(120, 22)
+		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		name_label.add_theme_font_size_override("font_size", 12)
 		host.add_child(name_label)
 
@@ -77,24 +78,28 @@ func _build_rows() -> void:
 		track.color = TRACK
 		track.position = Vector2(156, top + 7)
 		track.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+		track.visible = false
 		host.add_child(track)
 
 		var fill := ColorRect.new()
 		fill.color = AMBER
 		fill.position = Vector2(156, top + 7)
 		fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+		fill.visible = false
 		host.add_child(fill)
 
 		var value_label := Label.new()
 		value_label.position = Vector2(378, top)
 		value_label.size = Vector2(60, 22)
 		value_label.add_theme_font_size_override("font_size", 12)
+		value_label.visible = false
 		host.add_child(value_label)
 
 		var cursor := Label.new()
-		cursor.text = ">"
+		cursor.text = "▸"
 		cursor.position = Vector2(10, top)
 		cursor.size = Vector2(16, 22)
+		cursor.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cursor.add_theme_font_size_override("font_size", 12)
 		host.add_child(cursor)
 
@@ -118,6 +123,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictio
 	name_label.text = label_text
 	name_label.position = Vector2(28, top)
 	name_label.size = Vector2(120, 22)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 12)
 	host.add_child(name_label)
 
@@ -125,24 +131,28 @@ func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictio
 	track.color = TRACK
 	track.position = Vector2(156, top + 7)
 	track.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+	track.visible = false
 	host.add_child(track)
 
 	var fill := ColorRect.new()
 	fill.color = AMBER
 	fill.position = Vector2(156, top + 7)
 	fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
+	fill.visible = false
 	host.add_child(fill)
 
 	var value_label := Label.new()
 	value_label.position = Vector2(378, top)
 	value_label.size = Vector2(60, 22)
 	value_label.add_theme_font_size_override("font_size", 12)
+	value_label.visible = false
 	host.add_child(value_label)
 
 	var cursor := Label.new()
-	cursor.text = ">"
+	cursor.text = "▸"
 	cursor.position = Vector2(10, top)
 	cursor.size = Vector2(16, 22)
+	cursor.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cursor.add_theme_font_size_override("font_size", 12)
 	host.add_child(cursor)
 
@@ -178,6 +188,9 @@ func _refresh() -> void:
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["name"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["cursor"] as Label).visible = chosen
+	var canvas := get_node_or_null("Root/PauseCanvas") as Control
+	if canvas != null:
+		canvas.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:

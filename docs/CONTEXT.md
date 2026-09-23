@@ -950,3 +950,13 @@ so arranging the board is choosing the case rather than passing a gate.
   project boot_splash shows it (nearest filtering), and the web preset's
   head_include restyles the loader's <progress> into a thin amber bar.
   Checked against a mock page carrying the exported CSS and splash at 40%.
+
+- 2026-09-23 (session 16, cont. 4): the pause menu speaks the instrument
+  language. pause_canvas.gd paints behind the menu's labels: volumes as
+  the HUD's ten-segment gauge (amber on the chosen row, steel otherwise,
+  OFF at zero), text size as three chips - a bar at its lowest step had
+  read as empty, as if broken - and the controls and footer as keycaps
+  beside what they do (the Controls/Footer labels keep their words,
+  hidden). Row labels vertically centred so names, meters and values
+  share a line. Patch lesson: a single-tab string replace also matches the
+  tail of the same line indented deeper - line-based edits for GDScript.
