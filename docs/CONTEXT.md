@@ -1198,3 +1198,7 @@ so arranging the board is choosing the case rather than passing a gate.
   embed backdrop (640x360 - itch draws it at natural size, centred, in a
   frame the embed's size - the mark above the centre where "Run game"
   sits). Still Draft; the founder decides Public.
+  Description (draft page) updated the same night: Controls gains "F11 for
+  full screen" and "the title menu and the dialogue answer a click too";
+  Honest notes now name the dialogue portraits as AI-assisted alongside the
+  backdrops and cover (they were added after the notes were written).
