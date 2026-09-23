@@ -1079,3 +1079,10 @@ so arranging the board is choosing the case rather than passing a gate.
   verdict, and the dialogue lift is off while an ending holds (the
   ceremony fills the screen - the lift showed a black band under the room).
   Presentation only (off with chapter_cards). Suite + RUN_CERT.
+
+- 2026-09-23 (session 16, cont. 14): the duty list is a checklist. The
+  HUD canvas draws each duty with a real box - outlined while pending,
+  filled routine-green with a pixel tick once done, the done line dimmed so
+  the eye goes to what is left. DutyLabel keeps the "[ ]/[x]" words (tests
+  read them) and is hidden; the canvas sizes by the label's font size so
+  the text-size setting still applies.

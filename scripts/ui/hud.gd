@@ -263,3 +263,6 @@ func _resolve_nodes() -> void:
 		target_hint = get_node_or_null("TargetHint") as Label
 	if duty_label == null:
 		duty_label = get_node_or_null("DutyLabel") as Label
+		# The canvas draws the checklist; the label keeps the words.
+		if duty_label != null:
+			duty_label.visible = false

@@ -15,6 +15,9 @@ const SEGMENT_OFF := Color(0.09, 0.12, 0.17)
 const SEGMENT_W := 7.0
 const SEGMENT_H := 5.0
 const SEGMENT_GAP := 2.0
+const INK := Color(0.82, 0.87, 0.91)
+const DONE := Color(0.38, 0.87, 0.62)
+const BOX := 7.0
 
 var hud: Node
 
@@ -71,17 +74,40 @@ func _draw_status(font: Font) -> void:
 	draw_rect(Rect2(plate.position.x + 9.0, plate.position.y + 20.0, 4, 4), lamp)
 
 
-## Top right: the duties, as a checklist on its own plate.
+## Top right: the duties, as a checklist - drawn boxes, a tick in the green
+## of a routine night for what is done, and the done ones stepping back so
+## the eye goes to what is left. The label keeps the words (and the tests
+## their "[x]"); this layer draws them.
 func _draw_duties(font: Font) -> void:
 	var label: Label = hud.duty_label
 	if label == null or label.text.is_empty():
 		return
-	var lines := label.text.split("\n")
+	var size := label.get_theme_font_size("font_size")
+	var entries: Array = []
 	var widest := 0.0
-	for line in lines:
-		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
-	var height := lines.size() * 12.0 + 8.0
-	_plate(Rect2(634.0 - widest - 14.0, 6, widest + 14.0, height), false)
+	for line in label.text.split("\n"):
+		var done := line.begins_with("[x]")
+		var words := line.substr(4) if line.length() > 4 else line
+		entries.append([done, words])
+		widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var line_h := float(size)
+	var inner := BOX + 5.0 + widest
+	var plate := Rect2(634.0 - inner - 14.0, 6, inner + 14.0, entries.size() * line_h + 8.0)
+	_plate(plate, false)
+	var y := plate.position.y + 4.0
+	for entry in entries:
+		var done: bool = entry[0]
+		var box := Rect2(plate.position.x + 7.0, y + (line_h - BOX) / 2.0, BOX, BOX)
+		if done:
+			draw_rect(box, DONE)
+			# The tick, on the box's own pixels.
+			for px in [Vector2(1, 3), Vector2(2, 4), Vector2(3, 3), Vector2(4, 2), Vector2(5, 1)]:
+				draw_rect(Rect2(box.position + px, Vector2.ONE), Color(0.03, 0.05, 0.07))
+		else:
+			draw_rect(box, Color(INK, 0.85), false, 1.0)
+		draw_string(font, Vector2(box.end.x + 5.0, y + line_h - 3.0), String(entry[1]),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(DIM, 0.9) if done else INK)
+		y += line_h
 
 
 ## Bottom: the key prompt chip and the fading sound caption.
