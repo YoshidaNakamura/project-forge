@@ -62,20 +62,25 @@ func _follow() -> void:
 func _draw() -> void:
 	if _source == null or _shown.is_empty():
 		return
-	var font := get_theme_default_font()
-	var font_size := _source.get_theme_font_size("font_size")
-	var ink := _source.get_theme_color("font_color")
-	var pairs := parse(_shown)
+	draw_line_of_keys(self, get_theme_default_font(), _shown, Rect2(Vector2.ZERO, size),
+		_source.get_theme_font_size("font_size"), _source.get_theme_color("font_color"))
+
+
+## Draw a hint line - in the grammar parse() reads - as keycaps, centred in
+## `rect` of `canvas`. Shared: the title menu draws its hint the same way.
+static func draw_line_of_keys(canvas: CanvasItem, font: Font, text: String, rect: Rect2,
+		font_size: int, ink: Color) -> void:
+	var pairs := parse(text)
 	for pair in pairs:
 		pair[0] = InputGlyphs.keys(pair[0])
 	var total := 0.0
 	for pair in pairs:
 		total += _pair_width(font, pair, font_size) + PAIR_GAP
 	total -= PAIR_GAP
-	var x := (size.x - total) / 2.0
-	var top := (size.y - CAP_H) / 2.0
+	var x := rect.position.x + (rect.size.x - total) / 2.0
+	var top := rect.position.y + (rect.size.y - CAP_H) / 2.0
 	for pair in pairs:
-		x = _draw_pair(font, x, top, pair, font_size, ink) + PAIR_GAP
+		x = _draw_pair(canvas, font, x, top, pair, font_size, ink) + PAIR_GAP
 
 
 ## "LEFT/RIGHT tab · ENTER to commit · time holds here" ->
@@ -118,7 +123,7 @@ static func _is_key_word(word: String) -> bool:
 	return not word.is_empty()
 
 
-func _pair_width(font: Font, pair: Array, font_size: int) -> float:
+static func _pair_width(font: Font, pair: Array, font_size: int) -> float:
 	var width := 0.0
 	for key in pair[0]:
 		width += _cap_width(font, String(key), font_size) + KEY_GAP
@@ -127,39 +132,41 @@ func _pair_width(font: Font, pair: Array, font_size: int) -> float:
 	return width + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
-func _draw_pair(font: Font, x: float, top: float, pair: Array, font_size: int, ink: Color) -> float:
+static func _draw_pair(canvas: CanvasItem, font: Font, x: float, top: float, pair: Array,
+		font_size: int, ink: Color) -> float:
 	for key in pair[0]:
-		x = _draw_cap(font, x, top, String(key), font_size) + KEY_GAP
+		x = _draw_cap(canvas, font, x, top, String(key), font_size) + KEY_GAP
 	if not (pair[0] as Array).is_empty():
 		x += WORD_GAP - KEY_GAP
 	var words := String(pair[1])
 	var tint := ink if not (pair[0] as Array).is_empty() else Color(ink, ink.a * 0.7)
-	draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
+	canvas.draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
 	return x + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
-func _cap_width(font: Font, key: String, font_size: int) -> float:
+static func _cap_width(font: Font, key: String, font_size: int) -> float:
 	if ARROWS.has(key):
 		return 13.0
 	return maxf(13.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0)
 
 
 ## A keycap: a raised face with a darker lip under it, the key on it.
-func _draw_cap(font: Font, x: float, top: float, key: String, font_size: int) -> float:
+static func _draw_cap(canvas: CanvasItem, font: Font, x: float, top: float, key: String,
+		font_size: int) -> float:
 	var width := _cap_width(font, key, font_size)
 	var face := Rect2(x, top, width, CAP_H)
-	draw_rect(Rect2(face.position + Vector2(0, 2), face.size), CAP_SHADOW)
-	draw_rect(face, CAP_FILL)
-	draw_rect(face, CAP_EDGE, false, 1.0)
+	canvas.draw_rect(Rect2(face.position + Vector2(0, 2), face.size), CAP_SHADOW)
+	canvas.draw_rect(face, CAP_FILL)
+	canvas.draw_rect(face, CAP_EDGE, false, 1.0)
 	if ARROWS.has(key):
-		_arrow(face.get_center().floor(), key)
+		_arrow(canvas, face.get_center().floor(), key)
 	else:
-		draw_string(font, Vector2(x, top + 10.0), key, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, CAP_INK)
+		canvas.draw_string(font, Vector2(x, top + 10.0), key, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, CAP_INK)
 	return x + width
 
 
 ## A three-row pixel arrow pointing the key's way.
-func _arrow(center: Vector2, key: String) -> void:
+static func _arrow(canvas: CanvasItem, center: Vector2, key: String) -> void:
 	for step in 3:
 		var reach := 2 - step
 		var bar := Rect2()
@@ -172,4 +179,4 @@ func _arrow(center: Vector2, key: String) -> void:
 				bar = Rect2(center + Vector2(-reach, 1 - step), Vector2(reach * 2 + 1, 1))
 			"DOWN":
 				bar = Rect2(center + Vector2(-reach, step - 1), Vector2(reach * 2 + 1, 1))
-		draw_rect(bar, CAP_INK)
+		canvas.draw_rect(bar, CAP_INK)

@@ -1361,3 +1361,12 @@ so arranging the board is choosing the case rather than passing a gate.
   assets/ui/cursor.png (provenance row added); input_device_watch sets it
   as the custom arrow and keeps it in its place: shown on mouse motion,
   hidden on a key press or pad button (headless untouched).
+
+- 2026-09-24 (session 16, cont. 40): the title's key hint as keycaps. It
+  was the last hint line still spelled out in words ("UP / DOWN to choose
+  ENTER or CLICK to confirm"). KeyHintRow's drawing is now static
+  (draw_line_of_keys(canvas, font, text, rect, size, ink) and its helpers
+  take the canvas), the node's _draw calls it, and TitleMenu draws
+  "UP/DOWN choose · ENTER confirm · or click" through it in its faint ink
+  (on a pad: [D-pad] choose [A] confirm, no click). Suite, RUN_CERT
+  keyboard + pad.

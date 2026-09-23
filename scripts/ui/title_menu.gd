@@ -1,5 +1,7 @@
 extends Control
 
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+
 ## The front door's menu, drawn as a menu.
 ##
 ## Before this the title offered a keyboard cheat sheet - three lines of
@@ -103,11 +105,10 @@ func _draw() -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, INK)
 	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), "credits",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
-	# The keys still work; say so once, quietly, instead of listing them all.
-	var how := "D-PAD to choose   A to confirm" if InputGlyphs.pad \
-		else "UP / DOWN to choose   ENTER or CLICK to confirm"
-	draw_string(font, Vector2(left, HINT_Y), how,
-		HORIZONTAL_ALIGNMENT_CENTER, CARD_W, 12, INK_FAINT)
+	# The keys still work; say so once, quietly, as keycaps like every other
+	# screen's - and a click works too.
+	var how := "UP/DOWN choose · ENTER confirm" + ("" if InputGlyphs.pad else " · or click")
+	KeyHintRow.draw_line_of_keys(self, font, how, Rect2(left, HINT_Y - 11.0, CARD_W, 14.0), 12, INK_FAINT)
 	for i in entries.size():
 		var entry: Dictionary = entries[i]
 		var chosen: bool = int(panel.selected) == i
