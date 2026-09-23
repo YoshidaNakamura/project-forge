@@ -32,6 +32,7 @@ func run(a) -> void:
 	var evidence_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "EvidenceText")
 	var report_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "HypothesisLabel")
 	var title_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "Title")
+	_check_board_rows(a, tree)
 	a.is_true(dialogue_box.has("font"), "Dialogue body label should be measurable")
 	a.is_true(evidence_box.has("font"), "Case board evidence label should be measurable")
 	a.is_true(report_box.has("font"), "Report hypothesis label should be measurable")
@@ -197,6 +198,35 @@ func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) 
 			chapter_id, what, int(height), String(box["label"]), int(box["height"]),
 		]
 	)
+
+
+## Every board entry's title fits its row beside its icon, in both panes:
+## the evidence list and the case as built. The canvas clips rather than
+## wraps, so an over-long title would lose its end without a sound.
+func _check_board_rows(a, tree: SceneTree) -> void:
+	var packed: PackedScene = load("res://scenes/ui/case_board.tscn")
+	var board := packed.instantiate()
+	tree.root.add_child(board)
+	var canvas := board.get_node_or_null("BoardCanvas") as Control
+	a.is_true(canvas != null, "The case board should have its canvas")
+	if canvas != null:
+		var font := canvas.get_theme_default_font()
+		var script = load("res://scripts/ui/board_canvas.gd")
+		var right: Rect2 = script.RIGHT_PANE
+		var left: Rect2 = script.LEFT_PANE
+		var list_width: float = right.size.x - 64.0 - script.ICON_STEP
+		var case_width: float = left.size.x - script.VALUE_X - script.ICON_STEP - 8.0
+		for chapter_path in _chapter_paths():
+			var chapter: Dictionary = _load_json(String(chapter_path))
+			for node in (chapter.get("board", {}) as Dictionary).get("nodes", []):
+				var label := String((node as Dictionary).get("label", ""))
+				var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+				a.is_true(width <= list_width + TOLERANCE_PX,
+					"'%s' needs %dpx on the evidence list, which gives %dpx" % [label, int(width), int(list_width)])
+				a.is_true(width <= case_width + TOLERANCE_PX,
+					"'%s' needs %dpx in the case pane, which gives %dpx" % [label, int(width), int(case_width)])
+	tree.root.remove_child(board)
+	board.free()
 
 
 func _measure_label(tree: SceneTree, scene_path: String, label_name: String) -> Dictionary:

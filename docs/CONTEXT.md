@@ -1417,3 +1417,13 @@ so arranging the board is choosing the case rather than passing a gate.
   lamp. Note: a GDScript parse error in step_dust (untyped inference)
   printed SCRIPT ERROR yet the suite reported PASSED - always grep the
   suite output for SCRIPT ERROR, as the checks here do.
+
+- 2026-09-24 (session 16, cont. 44): the case board reads as a case file.
+  tools/build_ui_icons.py draws assets/ui/evidence_icons.png - seven 10x10
+  white icons (person, place, time, object, terminal, dialogue, image) -
+  and board_canvas.icon_kind() picks one per entry: its board type, or for
+  evidence the kind of source it came from (dialogue and person sources
+  share the speech bubble). Drawn before every title in the evidence list
+  (amber on the pick, ink on the pinned, faint otherwise) and before every
+  pinned value in the case pane. test_text_fits_panels now checks every
+  board label fits beside its icon in both panes (the canvas clips).

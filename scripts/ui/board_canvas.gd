@@ -10,6 +10,11 @@ extends Control
 ## pinned ones marked. The full readout of the pick lives in EvidenceText
 ## beneath, which the fit test measures.
 ##
+## Every entry wears an icon for what kind of thing it is - a person, a
+## place, a moment, and for evidence where it came from (an object in the
+## room, a terminal, a camera still, something someone said) - so the list
+## reads as a case file, not a column of titles.
+##
 ## Pure look: case_board.gd keeps the state machine and every label's text.
 ## Redrawn once per _refresh(), never per frame.
 
@@ -33,6 +38,12 @@ const RIGHT_PANE := Rect2(320, PANE_TOP, 308, PANE_BOTTOM - PANE_TOP)
 const ROW := 13.0
 const HEADER := 17.0
 const VALUE_X := 86.0
+## tools/build_ui_icons.py: 10x10 each, white, tinted with the row's ink.
+const ICONS := preload("res://assets/ui/evidence_icons.png")
+const ICON_ORDER := ["person", "place", "time", "object", "terminal", "dialogue", "image"]
+const ICON := 10.0
+## What an icon adds to a row's text inset.
+const ICON_STEP := 14.0
 
 var panel: Control
 var _wide: Font
@@ -143,8 +154,9 @@ func _draw_case(font: Font, focus: String) -> void:
 		for node_id in pinned:
 			if y > limit:
 				break
-			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y), _title_of(String(node_id)),
-				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - 8.0, 12, INK)
+			_draw_icon(String(node_id), Vector2(LEFT_PANE.position.x + VALUE_X, y - 9.0), INK_DIM)
+			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X + ICON_STEP, y), _title_of(String(node_id)),
+				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - ICON_STEP - 8.0, 12, INK)
 			y += ROW
 	if y <= limit:
 		var made := _placed_relations().size()
@@ -187,8 +199,10 @@ func _draw_offers(font: Font, focus: String) -> void:
 			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)
 		var is_pinned: bool = node_id in pinned
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0, y), _title_of(node_id),
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0, 12,
+		_draw_icon(node_id, Vector2(RIGHT_PANE.position.x + 18.0, y - 9.0),
+			AMBER if chosen else (INK if is_pinned else INK_FAINT))
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0 + ICON_STEP, y), _title_of(node_id),
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0 - ICON_STEP, 12,
 			INK if chosen or is_pinned else INK_DIM)
 		if is_pinned:
 			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "PINNED",
@@ -302,6 +316,35 @@ func _placed_relation_keys() -> Array[String]:
 	for entry in _placed_relations():
 		keys.append(_relation_key(entry as Dictionary))
 	return keys
+
+
+## Which icon an entry wears: its board type, or for evidence the kind of
+## source it was found in.
+func icon_kind(node_id: String) -> String:
+	var node: Dictionary = panel.node_definitions.get(node_id, {})
+	match String(node.get("type", "")):
+		"Person":
+			return "person"
+		"Place":
+			return "place"
+		"Time":
+			return "time"
+	var clue: Dictionary = panel.clue_definitions.get(String(node.get("evidence_id", "")), {})
+	var source: Dictionary = clue.get("source", {})
+	match String(source.get("kind", "")):
+		"terminal":
+			return "terminal"
+		"image":
+			return "image"
+		"dialogue", "person":
+			return "dialogue"
+	return "object"
+
+
+func _draw_icon(node_id: String, at: Vector2, tint: Color) -> void:
+	var index := ICON_ORDER.find(icon_kind(node_id))
+	draw_texture_rect_region(ICONS, Rect2(at, Vector2(ICON, ICON)),
+		Rect2(float(index) * ICON, 0.0, ICON, ICON), tint)
 
 
 func _title_of(node_id: String) -> String:
