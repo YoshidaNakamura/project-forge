@@ -37,6 +37,7 @@ var _path: String = DEFAULT_PATH
 var _volumes: Dictionary = {}
 var _text_scale := 1.0
 var _fullscreen := false
+var _steady_camera := false
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -68,6 +69,16 @@ func nudge_text_scale(direction: int) -> void:
 
 func fullscreen() -> bool:
 	return _fullscreen
+
+
+## A steady camera, for players whom motion makes unwell: no establishing
+## zoom, no push on a commit, no jolt at an alarm, no lead ahead of a walk.
+func steady_camera() -> bool:
+	return _steady_camera
+
+
+func set_steady_camera(value: bool) -> void:
+	_steady_camera = value
 
 
 ## Full screen or a window. The desktop build applies it at boot; a browser
@@ -147,11 +158,17 @@ func load_settings() -> Dictionary:
 	var full: Variant = (parsed as Dictionary).get("fullscreen", false)
 	if typeof(full) == TYPE_BOOL:
 		_fullscreen = full
+	var steady: Variant = (parsed as Dictionary).get("steady_camera", false)
+	if typeof(steady) == TYPE_BOOL:
+		_steady_camera = steady
 	return {"ok": true, "existed": true}
 
 
 func save_settings() -> Dictionary:
-	var payload := {"volumes": _volumes, "text_scale": _text_scale, "fullscreen": _fullscreen}
+	var payload := {
+		"volumes": _volumes, "text_scale": _text_scale,
+		"fullscreen": _fullscreen, "steady_camera": _steady_camera,
+	}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

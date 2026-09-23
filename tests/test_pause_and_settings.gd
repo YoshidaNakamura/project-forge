@@ -32,6 +32,7 @@ func run(a) -> void:
 	_test_text_scale(a, "user://settings_text_%d.json" % stamp)
 	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
 	_test_display_mode(a, "user://settings_display_%d.json" % stamp)
+	_test_steady_camera(a, "user://settings_steady_%d.json" % stamp)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
 	# Never leave the harness paused for whatever runs next.
@@ -76,6 +77,55 @@ func _test_display_mode(a, path: String) -> void:
 	menu_settings.clear()
 	tree.root.remove_child(menu)
 	menu.free()
+
+## The steady camera is for players whom motion makes unwell. It has to
+## survive a relaunch, sit in the pause menu, and actually hold the frame:
+## a room opening under it must not zoom out, and a commit must not push.
+func _test_steady_camera(a, path: String) -> void:
+	var settings = SettingsService.new(path)
+	a.equals(settings.steady_camera(), false, "The camera moves by default")
+	settings.set_steady_camera(true)
+	settings.save_settings()
+	var reloaded = SettingsService.new(path)
+	reloaded.load_settings()
+	a.equals(reloaded.steady_camera(), true, "A steady camera survives save and reload")
+	reloaded.clear()
+
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu_settings = SettingsService.new(path)
+	var menu = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	tree.root.add_child(menu)
+	menu.configure(menu_settings)
+	var row := -1
+	for index in menu._rows.size():
+		if String(menu._rows[index].get("kind", "")) == "camera":
+			row = index
+	a.is_true(row >= 0, "The pause menu should offer a CAMERA row")
+	if row >= 0:
+		menu.selected = row
+		menu._adjust(1)
+		a.equals(menu_settings.steady_camera(), true, "RIGHT on CAMERA chooses steady")
+	a.equals(
+		String(menu._rows[menu._rows.size() - 1].get("kind", "")), "text",
+		"TEXT SIZE stays the last row"
+	)
+	menu_settings.clear()
+	tree.root.remove_child(menu)
+	menu.free()
+
+	var room := (load("res://scenes/cargo_room.tscn") as PackedScene).instantiate()
+	tree.root.add_child(room)
+	var camera = room.get_node("Camera2D")
+	if not camera.is_node_ready():
+		camera._ready()
+	camera.steady = true
+	camera.establish(1.0)
+	a.equals(camera.zoom, Vector2(camera.follow_zoom, camera.follow_zoom),
+		"A steady camera opens a room at its close frame, not the wide shot")
+	camera.punch()
+	a.equals(camera._punch, 0.0, "A steady camera does not push on a commit")
+	tree.root.remove_child(room)
+	room.free()
 
 func _test_settings_round_trip(a, path: String) -> void:
 	var settings = SettingsService.new(path)

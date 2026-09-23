@@ -52,8 +52,8 @@ func _draw() -> void:
 	var rows_host := get_parent().get_node_or_null("Rows") as Control
 	if rows_host != null:
 		_draw_rows(font, rows_host.position)
-	_draw_keys(font, 262.0, KEY_ROWS)
-	_draw_footer(font, 326.0)
+	_draw_keys(font, 280.0, KEY_ROWS)
+	_draw_footer(font, 334.0)
 
 
 func _draw_rows(font: Font, origin: Vector2) -> void:
@@ -73,6 +73,10 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 		if String(row.get("kind", "bus")) == "display":
 			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FULL SCREEN"],
 				1 if menu.settings.fullscreen() else 0)
+			continue
+		if String(row.get("kind", "bus")) == "camera":
+			_draw_chips(font, x, top + 4.0, chosen, ["MOVING", "STEADY"],
+				1 if menu.settings.steady_camera() else 0)
 			continue
 		var value: float = menu.settings.volume(String(row["bus"]))
 		var lit := int(round(value * SEGMENTS))

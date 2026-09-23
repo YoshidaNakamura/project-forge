@@ -41,6 +41,9 @@ var _establish := 1.0
 var _establish_tween: Tween
 var _punch := 0.0
 var _lead := Vector2.ZERO
+## The steady camera (a setting): no establishing zoom, no punch, no lead,
+## no closing withdrawal - it only follows.
+var steady := false
 
 
 func _ready() -> void:
@@ -58,7 +61,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if target != null and is_instance_valid(target):
 		var moving: Vector2 = target.get("velocity") if "velocity" in target else Vector2.ZERO
-		var want := moving.normalized() * LEAD if moving.length() > 1.0 else Vector2.ZERO
+		var want := moving.normalized() * LEAD if moving.length() > 1.0 and not steady else Vector2.ZERO
 		_lead = _lead.lerp(want, 1.0 - exp(-delta * 2.5))
 		_frame()
 
@@ -67,6 +70,9 @@ func _process(delta: float) -> void:
 ## film gives a new place, and the one look at the room's layout the close
 ## camera otherwise never offers. `hold` is how long the wide view stays.
 func establish(hold: float) -> void:
+	if steady:
+		snap_to_target()
+		return
 	if _establish_tween != null:
 		_establish_tween.kill()
 	_establish = 0.0
@@ -82,6 +88,8 @@ func establish(hold: float) -> void:
 ## whole room, slowly - the establishing shot run in reverse, for the end of
 ## the shift.
 func withdraw(duration: float) -> void:
+	if steady:
+		return
 	if _establish_tween != null:
 		_establish_tween.kill()
 	_establish_tween = create_tween()
@@ -91,6 +99,8 @@ func withdraw(duration: float) -> void:
 
 ## A small push in and back: the shift just moved forward. Decorative.
 func punch() -> void:
+	if steady:
+		return
 	var push := create_tween()
 	push.tween_property(self, "_punch", 1.0, 0.08).set_trans(Tween.TRANS_SINE)
 	push.tween_property(self, "_punch", 0.0, 0.32).set_trans(Tween.TRANS_SINE)

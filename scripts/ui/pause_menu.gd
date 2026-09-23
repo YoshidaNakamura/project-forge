@@ -15,6 +15,7 @@ extends CanvasLayer
 signal resume_requested
 signal restart_requested
 ## Fired after the text-size step changes, so Main can restyle the surfaces.
+signal camera_changed
 signal text_scale_changed
 
 # 22, not 26: five rows (four buses + text size) must fit the 112px tray.
@@ -112,7 +113,8 @@ func _build_rows() -> void:
 			"cursor": cursor,
 		})
 	_rows.append(_build_stepper_row(host, buses.size(), "DISPLAY", "display"))
-	_rows.append(_build_stepper_row(host, buses.size() + 1, "TEXT SIZE"))
+	_rows.append(_build_stepper_row(host, buses.size() + 1, "CAMERA", "camera"))
+	_rows.append(_build_stepper_row(host, buses.size() + 2, "TEXT SIZE"))
 
 
 ## A row for a stepped value rather than a bus: same furniture, its fill
@@ -179,6 +181,8 @@ func _refresh() -> void:
 			value = (settings.text_scale() - lowest) / span if span > 0.0 else 1.0
 		elif String(row.get("kind", "bus")) == "display":
 			value = 1.0 if settings.fullscreen() else 0.0
+		elif String(row.get("kind", "bus")) == "camera":
+			value = 1.0 if settings.steady_camera() else 0.0
 		else:
 			value = settings.volume(String(row["bus"]))
 		var chosen := index == selected
@@ -188,6 +192,8 @@ func _refresh() -> void:
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
 		elif String(row.get("kind", "bus")) == "display":
 			(row["value"] as Label).text = "FULL" if settings.fullscreen() else "WINDOW"
+		elif String(row.get("kind", "bus")) == "camera":
+			(row["value"] as Label).text = "STEADY" if settings.steady_camera() else "MOVING"
 		else:
 			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
@@ -234,6 +240,9 @@ func _adjust(direction: int) -> void:
 		text_scale_changed.emit()
 	elif String(row.get("kind", "bus")) == "display":
 		settings.set_fullscreen(direction > 0)
+	elif String(row.get("kind", "bus")) == "camera":
+		settings.set_steady_camera(direction > 0)
+		camera_changed.emit()
 	else:
 		settings.nudge(String(row["bus"]), direction)
 	# Written on every nudge rather than on close, because the browser build can

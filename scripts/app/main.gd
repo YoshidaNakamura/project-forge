@@ -302,7 +302,11 @@ func _establish_room() -> void:
 func _room_camera() -> Node:
 	if player == null or not is_instance_valid(player) or player.get_parent() == null:
 		return null
-	return player.get_parent().get_node_or_null("Camera2D")
+	var camera: Node = player.get_parent().get_node_or_null("Camera2D")
+	# Every caller gets a camera that already knows the player's setting.
+	if camera != null and "steady" in camera and settings != null:
+		camera.steady = settings.steady_camera()
+	return camera
 
 
 ## Each shift opens on its title card - number, name, the question it is
@@ -907,6 +911,8 @@ func _on_committed(event: Dictionary) -> void:
 ## a commit, larger for a threshold. State never waits on it.
 func _punch(strength: float, seconds: float) -> void:
 	if room == null or not is_inside_tree():
+		return
+	if settings != null and settings.steady_camera():
 		return
 	# The camera rides inside the room, so moving the room moved nothing on
 	# screen (and shifted the physics world under the player). The jolt goes

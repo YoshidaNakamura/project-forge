@@ -1325,3 +1325,14 @@ so arranging the board is choosing the case rather than passing a gate.
   growth ring drifts pale-green spores (30, a touch stronger), the holding
   row a thin cold dust (12). Under the light map, so they show only where
   a pool of light catches them.
+
+- 2026-09-24 (session 16, cont. 36): a steady camera. For players whom
+  motion makes unwell: settings.steady_camera (persisted; non-bool ignored)
+  and a CAMERA row in the pause menu (MOVING / STEADY chips, before TEXT
+  SIZE, which stays last; the menu's lower blocks moved down 18-22px to
+  fit seven rows). Steady: no establishing zoom (the room opens at the
+  close frame), no withdrawal at a shift's or the run's end, no push on a
+  commit, no lead ahead of a walk, no threshold jolt. Main._room_camera()
+  hands every caller a camera that already knows the setting.
+  test_pause_and_settings covers persistence, the row, and the camera
+  holding its frame (falsified: establish ignoring steady -> fails).
