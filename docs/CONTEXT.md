@@ -1110,3 +1110,9 @@ so arranging the board is choosing the case rather than passing a gate.
   confirmed by the key - a stray click must not spend the shift.
   test_main_boot encodes press-to-finish then press-to-dismiss (falsified:
   3 failures). RUN_CERT and walk audit unaffected (they re-press).
+
+- 2026-09-23 (session 16, cont. 18): the front door breathes. The title's
+  key art gets fourteen warm square-pixel motes turning up through the lamp
+  pool at its lower left (title_screen._ready, behind every word). The fine
+  grid visible on the title backdrop is in the source art itself (checked
+  against title_backdrop_key.png at 4x), not a scaling artefact.

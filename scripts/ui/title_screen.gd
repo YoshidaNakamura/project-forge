@@ -25,6 +25,40 @@ var entries: Array[Dictionary] = []
 var selected := 0
 
 
+## Dust turning in the lamplight of the key art. The first screen anyone
+## sees was a still picture that slowly breathed; a few motes drifting up
+## through the warm pool at the lower left make it a place. Square pixels,
+## on the art's own scale, behind every word on the card.
+func _ready() -> void:
+	var root := get_node_or_null("Root") as Control
+	var backdrop := get_node_or_null("Root/Backdrop")
+	if root == null or backdrop == null:
+		return
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.3, 0.75, 1.0])
+	fade.colors = PackedColorArray([
+		Color(1.0, 0.86, 0.62, 0.0), Color(1.0, 0.86, 0.62, 0.55),
+		Color(1.0, 0.86, 0.62, 0.35), Color(1.0, 0.86, 0.62, 0.0),
+	])
+	var motes := CPUParticles2D.new()
+	motes.name = "LampMotes"
+	motes.position = Vector2(118, 322)
+	motes.amount = 14
+	motes.lifetime = 7.0
+	motes.preprocess = 7.0
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(66, 34)
+	motes.direction = Vector2(0.25, -1)
+	motes.spread = 35.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = 2.0
+	motes.initial_velocity_max = 5.0
+	motes.scale_amount_min = 1.0
+	motes.scale_amount_max = 1.6
+	motes.color_ramp = fade
+	root.add_child(motes)
+	root.move_child(motes, backdrop.get_index() + 1)
+
 func _process(_delta: float) -> void:
 	if not visible:
 		return
