@@ -1573,3 +1573,12 @@ so arranging the board is choosing the case rather than passing a gate.
   (weak 0.48 / strong 0.36, 0.35 s); independent of the steady camera.
   Tests: the person case in test_player_controller, Mara in the player's
   people in test_cast_talks. RUN_CERT keyboard + pad.
+
+- 2026-09-24 (session 16, cont. 61): an icon that is the game. The amber
+  hazard triangle read as a system warning on a taskbar. tools/generate_
+  icon.py now cuts the worker's head and shoulders from the HD sprite at
+  1:1 onto a 32x32 plate (steel rim, stepped steel-blue backlight - an
+  amber one matched the hair's brown at 16 px), nearest-scales it to
+  64/128/256 and boxes it down to 16/24/48; icon.png (256, config/icon and
+  the web favicon) and icon.ico (seven sizes, the Windows exe via
+  modify_resources). Checked on dark and light taskbars at every size.
