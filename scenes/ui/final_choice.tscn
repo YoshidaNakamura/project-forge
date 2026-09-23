@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/final_choice.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="key_art"]
 [ext_resource type="Script" path="res://scripts/ui/choice_canvas.gd" id="cc1"]
+[ext_resource type="Script" path="res://scripts/ui/key_hint_row.gd" id="khr"]
 
 [node name="FinalChoice" type="CanvasLayer"]
 visible = false
@@ -131,3 +132,9 @@ offset_bottom = 352.0
 theme_override_colors/font_color = Color(0.435, 0.51, 0.549, 1)
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
+
+[node name="HintKeys" type="Control" parent="Root"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("khr")
+source_path = NodePath("../Hint")

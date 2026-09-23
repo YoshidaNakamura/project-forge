@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/case_board.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
 [ext_resource type="Script" path="res://scripts/ui/board_canvas.gd" id="bc1"]
+[ext_resource type="Script" path="res://scripts/ui/key_hint_row.gd" id="khr"]
 
 [node name="CaseBoard" type="Control"]
 visible = false
@@ -92,3 +93,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("bc1")
+
+[node name="HintKeys" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("khr")
+source_path = NodePath("../HintLabel")

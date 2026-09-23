@@ -1116,3 +1116,13 @@ so arranging the board is choosing the case rather than passing a gate.
   pool at its lower left (title_screen._ready, behind every word). The fine
   grid visible on the title backdrop is in the source art itself (checked
   against title_backdrop_key.png at 4x), not a scaling artefact.
+
+- 2026-09-23 (session 16, cont. 19): one way to say "press this". The HUD
+  and pause menu drew keycaps; the case board, shift log and final choice
+  still spelled their keys out in text. key_hint_row.gd (a HintKeys node
+  beside each hint label) reads the label's words and colour, hides it, and
+  draws the same line as keycaps - arrow keys as pixel arrows - using the
+  grammar the hints are already written in (segments by " · " or a run of
+  spaces; keys LEFT/RIGHT/UP/DOWN/ENTER/ESC/TAB/SPACE or one capital,
+  joined by "/" or "or"; a keyless segment is a quiet note).
+  test_key_hints pins the grammar on the three real hint lines.
