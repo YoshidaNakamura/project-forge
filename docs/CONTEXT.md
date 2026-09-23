@@ -1451,3 +1451,9 @@ so arranging the board is choosing the case rather than passing a gate.
   when nothing does, and walking off ends it at once. test_player_controller
   covers the columns, the hold, the release into idle, and the walk-off.
   RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 47): the CCTV still is a live feed.
+  scripts/presentation/cctv_screen.gdshader on the SurveillanceScreen: a
+  brighter scan band rolling down every 3.2 s, a faint per-row shimmer
+  re-rolled ten times a second, and the REC dot blinking a second on, a
+  second off - all on the texture's own texels.
