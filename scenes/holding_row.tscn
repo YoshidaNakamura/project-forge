@@ -85,12 +85,12 @@ size = Vector2(24, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_actcx"]
 atlas = ExtResource("2_2oq8n")
-region = Rect2(64, 0, 16, 24)
+region = Rect2(128, 0, 32, 48)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2uotc"]
 atlas = ExtResource("2_2oq8n")
-region = Rect2(0, 24, 16, 24)
+region = Rect2(0, 48, 32, 48)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_c1meq"]
@@ -114,12 +114,12 @@ animations = [{
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gfvs6"]
 atlas = ExtResource("3_geyut")
-region = Rect2(0, 0, 16, 24)
+region = Rect2(0, 0, 32, 48)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7eukv"]
 atlas = ExtResource("3_geyut")
-region = Rect2(16, 0, 16, 24)
+region = Rect2(32, 0, 32, 48)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_i1e7s"]
@@ -250,6 +250,7 @@ shape = SubResource("RectangleShape2D_je5nr")
 z_index = 2
 texture_filter = 1
 position = Vector2(296, 44)
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_c1meq")
 autoplay = "idle_s"
 
@@ -257,6 +258,7 @@ autoplay = "idle_s"
 z_index = 2
 texture_filter = 1
 position = Vector2(408, 176)
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_i1e7s")
 autoplay = "browse"
 

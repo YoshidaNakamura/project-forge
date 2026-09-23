@@ -14,15 +14,22 @@ var controls_enabled := true
 var nearby_targets: Array[String] = []
 var _focus := ""
 
-## The worker sheet is 6x4: rows face S, E, N, W; columns are idle 0-1 and
-## walk 2-5. A character that slides without stepping is the single loudest
-## amateur tell, so the sprite always plays something - a slow idle breath
-## when still, a four-frame stride when moving.
+## The worker sheet (tools/build_cast_hd.py) is 12x4 frames of 32x48, drawn
+## at the painted rooms' density and shown at half scale: rows face S, E, N,
+## W; columns 0-1 are the idle breath, 2-3 the same with the eyes shut, 4-11
+## an eight-frame stride. A character that slides without stepping is the
+## single loudest amateur tell, so the sprite always plays something - a slow
+## breath with a blink every few seconds when still, the stride when moving.
 const FACING_ROWS := {"S": 0, "E": 1, "N": 2, "W": 3}
-const WALK_FPS := 9.0
-const IDLE_FPS := 1.6
+const COLUMNS := 12
+const WALK_FIRST := 4
+const WALK_FRAMES := 8
+const WALK_FPS := 18.0
+## The idle loop as [column, seconds]: in, out, in, a blink, out.
+const IDLE_LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 var _facing := "S"
 var _anim_clock := 0.0
+var _idle_clock := 0.0
 var _last_stride := -1
 
 
@@ -54,18 +61,33 @@ func _animate(delta: float, moving: bool) -> void:
 	var sprite := $Sprite2D as Sprite2D
 	if sprite == null:
 		return
-	_anim_clock += delta * (WALK_FPS if moving else IDLE_FPS)
 	var row: int = FACING_ROWS[_facing]
 	if moving:
-		var stride := int(_anim_clock) % 4
-		sprite.frame = row * 6 + 2 + stride
-		# A boot lands on frames 0 and 2 of the cycle - two alternating taps.
-		if stride != _last_stride and (stride == 0 or stride == 2):
+		_anim_clock += delta * WALK_FPS
+		var stride := int(_anim_clock) % WALK_FRAMES
+		sprite.frame = row * COLUMNS + WALK_FIRST + stride
+		# A boot lands on frames 0 and 4 of the stride - two alternating taps.
+		if stride != _last_stride and (stride == 0 or stride == 4):
 			_step(stride == 0)
 		_last_stride = stride
+		_idle_clock = 0.0
 	else:
-		sprite.frame = row * 6 + (int(_anim_clock) % 2)
+		_idle_clock += delta
+		sprite.frame = row * COLUMNS + idle_column(_idle_clock)
 		_last_stride = -1
+
+
+## Which idle column shows `seconds` into standing still.
+static func idle_column(seconds: float) -> int:
+	var total := 0.0
+	for step in IDLE_LOOP:
+		total += float(step[1])
+	var at := fmod(seconds, total)
+	for step in IDLE_LOOP:
+		at -= float(step[1])
+		if at < 0.0:
+			return int(step[0])
+	return int(IDLE_LOOP[0][0])
 
 
 func _step(left_foot: bool) -> void:

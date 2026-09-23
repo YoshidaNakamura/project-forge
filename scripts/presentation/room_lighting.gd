@@ -169,12 +169,15 @@ func _ready() -> void:
 ## Characters stand ON the floor: a soft contact shadow under each one,
 ## drawn behind its parent so it never covers the sprite itself.
 func _ground(character: Node2D) -> void:
+	# The cast is drawn at the rooms' density and shown at half scale; the
+	# shadow is measured in world pixels, so it undoes its parent's scale.
+	var inverse := Vector2(1.0 / character.scale.x, 1.0 / character.scale.y)
 	var shadow := Sprite2D.new()
 	shadow.name = "ContactShadow"
 	shadow.texture = load("res://assets/art/shadow_soft.png")
-	shadow.position = Vector2(0, 9)
+	shadow.position = Vector2(0, 9) * inverse
 	shadow.modulate = Color(1, 1, 1, 0.75)
-	shadow.scale = Vector2(0.8, 0.8)
+	shadow.scale = Vector2(0.8, 0.8) * inverse
 	shadow.show_behind_parent = true
 	character.add_child(shadow)
 	if painted_backdrop:

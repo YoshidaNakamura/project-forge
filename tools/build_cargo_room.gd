@@ -587,8 +587,8 @@ func _make_room(tileset: TileSet) -> Node2D:
 	mara_frames.add_animation("idle_s")
 	mara_frames.set_animation_speed("idle_s", 2.0)
 	mara_frames.set_animation_loop("idle_s", true)
-	mara_frames.add_frame("idle_s", _make_atlas_tex(ART_MARA, Rect2(64, 0, 16, 24)))
-	mara_frames.add_frame("idle_s", _make_atlas_tex(ART_MARA, Rect2(0, 24, 16, 24)))
+	mara_frames.add_frame("idle_s", _make_atlas_tex(ART_MARA, Rect2(128, 0, 32, 48)))
+	mara_frames.add_frame("idle_s", _make_atlas_tex(ART_MARA, Rect2(0, 48, 32, 48)))
 	mara_sprite.sprite_frames = mara_frames
 	mara_sprite.autoplay = "idle_s"
 	root.add_child(mara_sprite)
@@ -722,7 +722,7 @@ func _ensure_player_sprite() -> Error:
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite2D"
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.texture = _make_atlas_tex(ART_WORKER, Rect2(0, 0, 16, 24))
+	sprite.texture = _make_atlas_tex(ART_WORKER, Rect2(0, 0, 32, 48))
 	sprite.position = Vector2(0, -4)
 	sprite.z_index = 2
 	player.add_child(sprite)

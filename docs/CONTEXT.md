@@ -1368,5 +1368,27 @@ so arranging the board is choosing the case rather than passing a gate.
   (draw_line_of_keys(canvas, font, text, rect, size, ink) and its helpers
   take the canvas), the node's _draw calls it, and TitleMenu draws
   "UP/DOWN choose · ENTER confirm · or click" through it in its faint ink
-  (on a pad: [D-pad] choose [A] confirm, no click). Suite, RUN_CERT
+  (on a pad the arrows stay, ENTER reads A, and
+  there is no click). Suite, RUN_CERT
   keyboard + pad.
+
+- 2026-09-24 (session 16, cont. 41): the cast at the rooms' density. The
+  painted backdrops are two texels per world pixel (scale 0.5); the cast
+  was one - chunky figures on a fine floor, the mixed-pixel tell. New
+  tools/build_cast_hd.py draws every character at 32x48, shown at scale
+  0.5 (same 16x24 world footprint): hand-authored part maps (a letter per
+  material and tone), composed by a small rig, then contact shadows (light
+  from the upper left) and a coloured outline (each edge a deep shade of
+  what it outlines). worker.png 384x192: rows S E N W, idle 0-1, blink
+  2-3, an eight-frame stride 4-11 (player_controller: WALK_FPS 18, steps
+  on 0 and 4, IDLE_LOOP breath-and-blink). mara/rask/holm.png 160x144 in
+  build_cast's layout at 2x plus blink frames in row 2, drawn from their
+  portraits (Mara's white crop and teal badge, Rask's cap, stubble, rolled
+  sleeves and apron, Holm's bun and glasses) with each portrait's rim
+  light on the upper body. creature.png 64x48: DV-4 as an animal. Rooms:
+  regions x2, sprites scale 0.5; npc_presence rebuilds every idle as one
+  breath-and-blink loop with per-frame durations and a random start;
+  room_lighting._ground undoes the parent's scale for the contact shadow.
+  generate_prototype_art.py no longer builds the cast; test_art_assets
+  checks the new sizes. Provenance rows review-required (new drawings).
+  Suite, RUN_CERT keyboard + pad, walk audit 18/18.

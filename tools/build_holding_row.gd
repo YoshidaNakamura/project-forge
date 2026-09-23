@@ -278,7 +278,7 @@ func _make_room(tileset: TileSet) -> Node2D:
 	frames.set_animation_speed("idle_s", 2.0)
 	frames.set_animation_loop("idle_s", true)
 	var tex: Texture2D = load(ART_MARA)
-	for region in [Rect2(64, 0, 16, 24), Rect2(0, 24, 16, 24)]:
+	for region in [Rect2(128, 0, 32, 48), Rect2(0, 48, 32, 48)]:
 		var atlas_tex := AtlasTexture.new()
 		atlas_tex.atlas = tex
 		atlas_tex.region = region
@@ -301,7 +301,7 @@ func _make_room(tileset: TileSet) -> Node2D:
 	creature_frames.set_animation_speed("browse", 1.6)
 	creature_frames.set_animation_loop("browse", true)
 	var creature_tex: Texture2D = load(ART_CREATURE)
-	for region in [Rect2(0, 0, 16, 24), Rect2(16, 0, 16, 24)]:
+	for region in [Rect2(0, 0, 32, 48), Rect2(32, 0, 32, 48)]:
 		var creature_atlas := AtlasTexture.new()
 		creature_atlas.atlas = creature_tex
 		creature_atlas.region = region

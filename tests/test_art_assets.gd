@@ -3,8 +3,12 @@ extends RefCounted
 
 func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/cargo_tiles.png", 256, 256)
-	_assert_png_size(a, "res://assets/art/worker.png", 96, 96)
-	_assert_png_size(a, "res://assets/art/mara.png", 80, 72)
+	# The cast is drawn at the painted rooms' density (tools/build_cast_hd.py).
+	_assert_png_size(a, "res://assets/art/worker.png", 384, 192)
+	_assert_png_size(a, "res://assets/art/mara.png", 160, 144)
+	_assert_png_size(a, "res://assets/art/rask.png", 160, 144)
+	_assert_png_size(a, "res://assets/art/holm.png", 160, 144)
+	_assert_png_size(a, "res://assets/art/creature.png", 64, 48)
 	_assert_png_size(a, "res://assets/art/crowd_strip.png", 72, 20)
 	_assert_png_size(a, "res://assets/art/signs.png", 256, 32)
 	_assert_png_size(a, "res://assets/art/surveillance.png", 320, 180)

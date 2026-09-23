@@ -1883,12 +1883,11 @@ def build_cast() -> None:
 def main() -> None:
     ART.mkdir(parents=True, exist_ok=True)
     build_cargo_tiles()
-    build_worker()
-    build_cast()
+    # The worker, the cast and DV-4 are drawn at the painted rooms' density by
+    # tools/build_cast_hd.py; the 1x drawings below are kept for reference only.
     build_crowd()
     build_surveillance()
     build_signs()
-    build_creature()
     build_light_cookie()
     build_glow_soft()
     build_shadow_soft()
@@ -1897,12 +1896,9 @@ def main() -> None:
     # Verify exact dimensions
     expected = {
         "cargo_tiles.png": (256, 256),
-        "worker.png": (96, 96),
-        "mara.png": (80, 72),
         "crowd_strip.png": (72, 20),
         "surveillance.png": (320, 180),
         "signs.png": (256, 32),
-        "creature.png": (32, 24),
     }
     for name, size in expected.items():
         im = Image.open(ART / name)
