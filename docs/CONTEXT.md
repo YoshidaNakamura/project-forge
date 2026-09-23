@@ -1052,3 +1052,10 @@ so arranging the board is choosing the case rather than passing a gate.
   the room, pixel grid, under the light map so it shows only in light). The
   room camera leads a walking player by 18px, eased (velocity-based; snaps
   clear it). Suite, RUN_CERT, walk audit 18/18.
+
+- 2026-09-23 (session 16, cont. 11): the vents breathe. room_lighting
+  _vent_steam: every VENT_A/VENT_B cell gets a five-wisp CPUParticles2D
+  (glow_soft, rising, swelling, fading; seeded per cell so no two vents
+  breathe in step), drawn at GLOW_Z over the light map at 0.2 peak alpha -
+  under the map it vanished entirely in the dark between pools. The belt
+  stays still on purpose: BIO-6 is on HOLD in the fiction.

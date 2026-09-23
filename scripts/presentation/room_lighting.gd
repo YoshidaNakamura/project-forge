@@ -70,6 +70,8 @@ const LUMINOUS_TILES := {
 }
 
 const WALL_N := Vector2i(5, 0)
+# Floor vents (VENT_A, VENT_B): each breathes a little warm air.
+const VENTS := [Vector2i(6, 1), Vector2i(7, 1)]
 # One fixture every so many tiles of a top-wall run.
 const FIXTURE_SPACING := 6
 # Broad-pool multipliers: the reference pools are wide, not pin spots.
@@ -142,6 +144,9 @@ func _ready() -> void:
 		if node is AnimatedSprite2D and String(node.name) != "CrowdBehindGlass":
 			_ground(node)
 	if painted_backdrop:
+		for layer in room.get_children():
+			if layer is TileMapLayer:
+				_vent_steam(layer)
 		for lamp in lamps:
 			_spawn_lamp(lamp)
 		_raise_emissive(room)
@@ -213,6 +218,46 @@ func _drift_motes() -> void:
 	motes.material = _add_material
 	motes.z_index = 3
 	add_child(motes)
+
+
+## Warm air off the floor vents: a few soft wisps rising and spreading as
+## they fade. Faint, and drawn over the light map: air holds a little light
+## of its own at night, so a vent breathes even in the dark between pools.
+func _vent_steam(layer: TileMapLayer) -> void:
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+	fade.colors = PackedColorArray([
+		Color(0.70, 0.76, 0.84, 0.0), Color(0.70, 0.76, 0.84, 0.2), Color(0.70, 0.76, 0.84, 0.0),
+	])
+	var swell := Curve.new()
+	swell.add_point(Vector2(0.0, 0.45))
+	swell.add_point(Vector2(1.0, 1.0))
+	for cell in layer.get_used_cells():
+		if not VENTS.has(layer.get_cell_atlas_coords(cell)):
+			continue
+		var wisps := CPUParticles2D.new()
+		wisps.name = "VentSteam"
+		wisps.texture = load("res://assets/art/glow_soft.png")
+		wisps.position = to_local(layer.to_global(layer.map_to_local(cell)))
+		wisps.amount = 5
+		wisps.lifetime = 2.6
+		wisps.preprocess = 2.6
+		# Deterministic per vent, so no two breathe in step.
+		wisps.randomness = 0.6
+		wisps.seed = (cell.x * 73856093) ^ (cell.y * 19349663)
+		wisps.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		wisps.emission_rect_extents = Vector2(5, 3)
+		wisps.direction = Vector2(0.15, -1)
+		wisps.spread = 14.0
+		wisps.gravity = Vector2.ZERO
+		wisps.initial_velocity_min = 4.0
+		wisps.initial_velocity_max = 8.0
+		wisps.scale_amount_min = 0.3
+		wisps.scale_amount_max = 0.45
+		wisps.scale_amount_curve = swell
+		wisps.color_ramp = fade
+		wisps.z_index = GLOW_Z
+		add_child(wisps)
 
 
 func _set_ambient(room: Node, color: Color) -> void:
