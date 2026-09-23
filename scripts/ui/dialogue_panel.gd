@@ -49,11 +49,14 @@ const BODY_LEFT_PLAIN := 26.0
 const BODY_LEFT_PORTRAIT := 82.0
 const BODY_RIGHT := 616.0
 
-## Ceremony: a centred card over a veiled room.
-const CEREMONY_CARD := Rect2(70, 56, 500, 252)
-const CEREMONY_BODY_INSET := 30.0
+## Ceremony: a film title card. No box - the room goes to near-black and the
+## verdict stands in the middle of it, the line beneath it centred.
+const CEREMONY_TITLE := Rect2(20, 118, 600, 40)
+const CEREMONY_BODY := Rect2(110, 176, 420, 120)
+const CEREMONY_KEY := Rect2(20, 318, 600, 12)
 
 var _veil: ColorRect
+var _rule: ColorRect
 var _backdrop: Control
 var _frame: Control
 var _key_hint: Label
@@ -187,6 +190,10 @@ func present_ceremony(title: String, body: String, accent: Color) -> void:
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		speaker_label.add_theme_color_override("font_color", accent)
 		speaker_label.add_theme_stylebox_override("normal", _no_style)
+		speaker_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+		speaker_label.add_theme_constant_override("shadow_offset_y", 3)
+	if _rule != null:
+		_rule.color = Color(accent, 0.75)
 	if portrait != null:
 		portrait.visible = false
 	_layout()
@@ -199,6 +206,8 @@ func _style_normal() -> void:
 		speaker_label.add_theme_font_size_override("font_size", roundi(12.0 * _text_scale))
 		speaker_label.add_theme_color_override("font_color", AMBER)
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		speaker_label.remove_theme_color_override("font_shadow_color")
+		speaker_label.remove_theme_constant_override("shadow_offset_y")
 		if _tab_style != null:
 			speaker_label.add_theme_stylebox_override("normal", _tab_style)
 
@@ -214,18 +223,21 @@ func _layout() -> void:
 		_frame.visible = has_face
 	if _veil != null:
 		_veil.visible = _ceremony
+	if _rule != null:
+		_rule.visible = _ceremony
+	if _backdrop != null:
+		_backdrop.visible = not _ceremony
+	body_label.horizontal_alignment = (
+		HORIZONTAL_ALIGNMENT_CENTER if _ceremony else HORIZONTAL_ALIGNMENT_LEFT
+	)
 
 	if _ceremony:
-		var card := CEREMONY_CARD
-		_place(_backdrop, card)
-		_place(speaker_label, Rect2(card.position.x, card.position.y + 18.0, card.size.x, 40.0))
-		_place(body_label, Rect2(
-			card.position.x + CEREMONY_BODY_INSET, card.position.y + 72.0,
-			card.size.x - CEREMONY_BODY_INSET * 2.0, card.size.y - 96.0
-		))
+		speaker_label.visible = true
+		_place(speaker_label, CEREMONY_TITLE)
+		_place(body_label, CEREMONY_BODY)
 		if _key_hint != null:
 			_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			_place(_key_hint, Rect2(card.position.x, card.end.y - 20.0, card.size.x, 12.0))
+			_place(_key_hint, CEREMONY_KEY)
 		return
 
 	var line := 12.0 * _text_scale
@@ -289,6 +301,8 @@ func _resolve_nodes() -> void:
 		portrait = get_node_or_null("PortraitRect") as TextureRect
 	if _veil == null:
 		_veil = get_node_or_null("Veil") as ColorRect
+	if _rule == null:
+		_rule = get_node_or_null("CeremonyRule") as ColorRect
 	if _backdrop == null:
 		_backdrop = get_node_or_null("Backdrop") as Control
 	if _frame == null:

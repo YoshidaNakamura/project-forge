@@ -1047,7 +1047,8 @@ func _sync_hud_visibility() -> void:
 		or (shift_log != null and shift_log.visible) \
 		or (board_ui != null and board_ui.visible) \
 		or (report_ui != null and report_ui.visible) \
-		or (title_screen != null and title_screen.visible)
+		or (title_screen != null and title_screen.visible) \
+		or not _ending.is_empty()
 	hud.visible = not covered
 	if hud.has_method("set_lower_band_hidden"):
 		hud.set_lower_band_hidden(dialogue != null and dialogue.visible)

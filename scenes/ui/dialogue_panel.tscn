@@ -42,7 +42,17 @@ layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
-color = Color(0.012, 0.016, 0.027, 0.82)
+color = Color(0.008, 0.01, 0.018, 0.93)
+
+[node name="CeremonyRule" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 280.0
+offset_top = 162.0
+offset_right = 360.0
+offset_bottom = 163.0
+mouse_filter = 2
+color = Color(0.95, 0.66, 0.23, 0.8)
 
 [node name="Backdrop" type="NinePatchRect" parent="."]
 layout_mode = 0
