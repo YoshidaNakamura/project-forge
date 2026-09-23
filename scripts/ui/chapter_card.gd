@@ -18,11 +18,16 @@ const HOLD := 2.4
 ## everything the card is there to hold back. Only its words fade in.
 const WORDS_IN := 0.35
 const FADE_OUT := 0.6
+## The card lifts in ordered dither: its words go first, then the black breaks
+## up cell by cell (2 interface pixels a cell) onto the room beneath.
+const DitherFade := preload("res://scripts/presentation/dither_fade.gdshader")
+const WORDS_OUT := 0.2
 const AMBER := Color(0.95, 0.72, 0.36)
 const INK := Color(0.93, 0.95, 0.97)
 const DIM := Color(0.56, 0.63, 0.70)
 
 var _root: Control
+var _black: ColorRect
 var _leaving := false
 
 
@@ -38,6 +43,7 @@ func present(shift_label: String, title: String, question: String) -> void:
 	black.size = Vector2(640, 360)
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(black)
+	_black = black
 
 	_line(shift_label, 128, 12, AMBER, true)
 	_line(title.to_upper(), 146, 24, INK, false)
@@ -93,6 +99,17 @@ func _leave(duration: float = FADE_OUT) -> void:
 		return
 	_leaving = true
 	lifted.emit()
-	var tween := create_tween()
-	tween.tween_property(_root, "modulate:a", 0.0, duration)
-	tween.tween_callback(queue_free)
+	var tween := create_tween().set_parallel(true)
+	for child in _root.get_children():
+		if child != _black:
+			tween.tween_property(child, "modulate:a", 0.0, minf(WORDS_OUT, duration))
+	if _black != null:
+		var material := ShaderMaterial.new()
+		material.shader = DitherFade
+		material.set_shader_parameter("rect_size", _black.size)
+		_black.material = material
+		tween.tween_method(func(value: float) -> void:
+			material.set_shader_parameter("progress", value), 0.0, 1.0, duration)
+	else:
+		tween.tween_property(_root, "modulate:a", 0.0, duration)
+	tween.chain().tween_callback(queue_free)

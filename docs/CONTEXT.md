@@ -1553,3 +1553,13 @@ so arranging the board is choosing the case rather than passing a gate.
   (2.61 MB) and the five screenshots recaptured with the night's changes
   (speaker-mark captions, calmer growth ring, HUD flashes), old six
   replaced, order saved, still Draft; html + windows builds pushed.
+
+- 2026-09-24 (session 16, cont. 59): transitions in ordered dither. New
+  scripts/presentation/dither_fade.gdshader (4x4 Bayer threshold against a
+  `progress` uniform, cells of `cell` pixels). The chapter card now lifts
+  in it - its words fade in 0.2 s, then the black breaks up over 0.6 s in
+  2-interface-pixel cells onto the room - and Main._fade_in_room (the room
+  arriving without a card) uses it too, in world pixels. Probed a new game
+  by wall time: card at 2.2 s, checkered dissolve at 2.56-2.88 s, room at
+  3.15 s. (The machine lost power mid-probe; the work was intact and
+  finished the next session.)

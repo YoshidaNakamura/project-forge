@@ -1,6 +1,7 @@
 extends Node
 
 const ContentLoader := preload("res://scripts/content/content_loader.gd")
+const DitherFade := preload("res://scripts/presentation/dither_fade.gdshader")
 const ChapterState := preload("res://scripts/core/chapter_state.gd")
 const EvidenceRegistry := preload("res://scripts/evidence/evidence_registry.gd")
 const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
@@ -1840,9 +1841,11 @@ func _resume_chapter_from_save() -> void:
 			return
 
 
-## Every shift opens on a breath of black. The fade is decorative: state
-## has already switched by the time it starts, so headless flows and every
-## test see the same instant transitions they always did.
+## Every shift opens on a breath of black, the room coming out of it in
+## ordered dither - the black breaking up cell by cell, as pixel art
+## dissolves - rather than a smooth fade. Decorative: state has already
+## switched by the time it starts, so headless flows and every test see the
+## same instant transitions they always did.
 func _fade_in_room() -> void:
 	if room == null or not is_inside_tree():
 		return
@@ -1851,9 +1854,13 @@ func _fade_in_room() -> void:
 	shade.size = Vector2(640, 360)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.z_index = 50
+	var material := ShaderMaterial.new()
+	material.shader = DitherFade
+	shade.material = material
 	room.add_child(shade)
 	var tween := shade.create_tween()
-	tween.tween_property(shade, "color:a", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_method(func(value: float) -> void:
+		material.set_shader_parameter("progress", value), 0.0, 1.0, 0.6)
 	tween.tween_callback(shade.queue_free)
 
 
