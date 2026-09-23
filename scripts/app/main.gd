@@ -253,6 +253,7 @@ func _present_briefing() -> void:
 	if dialogue == null or not dialogue.has_method("present"):
 		return
 	_show_chapter_card()
+	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
 	_log_line(
 		String(briefing.get("speaker", "")),
@@ -268,6 +269,23 @@ func _present_briefing() -> void:
 ## Off for tools that photograph gameplay moments right after a shift opens -
 ## the card would be the only thing in the frame.
 var chapter_cards := true
+
+
+## Each shift's room opens wide and settles on the player. With the title
+## card up, the wide view outlasts the card by a breath, then eases in.
+## Presentation only, like the card: off for the photographing tools.
+func _establish_room() -> void:
+	if not chapter_cards or not is_inside_tree():
+		return
+	var camera := _room_camera()
+	if camera != null and camera.has_method("establish"):
+		camera.establish(4.0)
+
+
+func _room_camera() -> Node:
+	if player == null or not is_instance_valid(player) or player.get_parent() == null:
+		return null
+	return player.get_parent().get_node_or_null("Camera2D")
 
 
 ## Each shift opens on its title card - number, name, the question it is
@@ -1084,9 +1102,7 @@ func _sync_hud_visibility() -> void:
 ## The room camera lifts its frame while the dialogue panel holds the bottom
 ## of the screen, so whoever is talking stands above the panel, not behind it.
 func _frame_dialogue() -> void:
-	if player == null or not is_instance_valid(player) or player.get_parent() == null:
-		return
-	var camera: Node = player.get_parent().get_node_or_null("Camera2D")
+	var camera := _room_camera()
 	if camera != null and "dialogue_open" in camera:
 		camera.dialogue_open = dialogue != null and dialogue.visible
 
@@ -1624,6 +1640,7 @@ func _spawn_room() -> void:
 	_target_marker.visible = false
 	instance.add_child(_target_marker)
 	_focused_target = ""
+	_fade_in_room()
 
 
 ## Every room brings its own Player node, so the connection to it has to be
@@ -1635,7 +1652,6 @@ func _spawn_room() -> void:
 ## player could walk but pressing interact did nothing, because the signal went
 ## to a node that no longer existed. Every test missed it, because every test
 ## drove InteractionController directly instead of going through the player.
-	_fade_in_room()
 
 func _wire_player() -> void:
 	if player == null or not player.has_signal("interaction_requested"):

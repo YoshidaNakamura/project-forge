@@ -1010,3 +1010,14 @@ so arranging the board is choosing the case rather than passing a gate.
   Verified: suite green, RUN_CERT full run to the good ending, walk audit
   18/18 on real keys, all captures viewed. Provenance: backdrop rows added,
   worker/signs rows updated, four malformed rows (stray commas) repaired.
+
+- 2026-09-23 (session 16, cont. 7): the establishing shot. The close
+  camera took away the one look at a room's layout the old full-room view
+  gave. Each shift now opens wide: room_camera.establish(hold) frames the
+  whole room at zoom 1, holds past the title card (4.0s from the briefing,
+  the card is gone at ~3.35s), then eases 2.2s onto the player. snap_to_target
+  cuts it short (tools stage by teleport). Main._establish_room is
+  presentation-only, off with chapter_cards like the card itself. Probe
+  frames at 3.6/4.6/5.4/6.8s viewed; suite, RUN_CERT, walk audit 18/18.
+  Also: _fade_in_room() had drifted under _wire_player's doc comment -
+  back at the end of _spawn_room where it runs.

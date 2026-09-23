@@ -19,6 +19,9 @@ extends Camera2D
 ## Rows of the view the dialogue panel covers, in world pixels at zoom 2:
 ## the panel's 210 of 720 screen rows.
 const PANEL_WORLD := 52.0
+## Seconds the establishing shot takes to settle from the whole room onto
+## the player.
+const ESTABLISH_EASE := 2.2
 
 var target: Node2D
 var room_size := Vector2(640, 360)
@@ -27,6 +30,10 @@ var dialogue_open := false:
 	set(value):
 		dialogue_open = value
 		_apply_limits()
+## 0 = the whole room in view, 1 = close on the player. Only an establishing
+## shot moves it.
+var _establish := 1.0
+var _establish_tween: Tween
 
 
 func _ready() -> void:
@@ -34,7 +41,6 @@ func _ready() -> void:
 	var backdrop := room.get_node_or_null("Backdrop") as Sprite2D
 	if backdrop != null and backdrop.texture != null:
 		room_size = backdrop.texture.get_size() * backdrop.scale
-	zoom = Vector2(follow_zoom, follow_zoom)
 	position_smoothing_enabled = true
 	position_smoothing_speed = ease_speed
 	_apply_limits()
@@ -44,15 +50,40 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if target != null and is_instance_valid(target):
-		global_position = _aim()
+		_frame()
+
+
+## Open on the whole room, then settle on the player - the establishing shot
+## film gives a new place, and the one look at the room's layout the close
+## camera otherwise never offers. `hold` is how long the wide view stays.
+func establish(hold: float) -> void:
+	if _establish_tween != null:
+		_establish_tween.kill()
+	_establish = 0.0
+	_frame()
+	reset_smoothing()
+	_establish_tween = create_tween()
+	_establish_tween.tween_interval(hold)
+	var settle := _establish_tween.tween_property(self, "_establish", 1.0, ESTABLISH_EASE)
+	settle.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Jump straight to the player - after a load or a teleport the frame should
-## already be there, not glide across the room to find them.
+## already be there, not glide across the room to find them. Cuts any
+## establishing shot short.
 func snap_to_target() -> void:
+	if _establish_tween != null:
+		_establish_tween.kill()
+	_establish = 1.0
 	if target != null and is_instance_valid(target):
-		global_position = _aim()
+		_frame()
 	reset_smoothing()
+
+
+func _frame() -> void:
+	var z := lerpf(1.0, follow_zoom, _establish)
+	zoom = Vector2(z, z)
+	global_position = (room_size / 2.0).lerp(_aim(), _establish)
 
 
 func _aim() -> Vector2:
