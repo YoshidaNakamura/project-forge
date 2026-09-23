@@ -1214,3 +1214,22 @@ so arranging the board is choosing the case rather than passing a gate.
   before size - an unwrapped label clamps its size up to the full line and
   the width is lost. test_title_screen: C opens, the MIT notice is there,
   ESC closes, the title stays up (falsified: C ignored).
+
+- 2026-09-24 (session 16, cont. 27): gamepad. The input map overrode
+  ui_accept/ui_cancel with keyboard-only events, which removed Godot's pad
+  defaults - a pad could not play at all. project.godot now binds: left
+  stick + D-pad to move, A interact/confirm, B back, START pause (both
+  ui_cancel), Y case board, X shift log (new `shift_log` action; the
+  keyboard's L stays a keycode check, which tests and players send), SELECT
+  new game in the pause menu and on the closing card (not on the title -
+  the menu's NEW GAME entry is there). InputGlyphs (class) names keys for
+  the device last used (Xbox layout words; WASD -> LS; one-pass line
+  rewording so ESC->B never becomes Y); input_device_watch.gd (child of
+  Main, PROCESS_MODE_ALWAYS so a paused menu updates too) calls
+  refresh_glyphs on the `input_glyphs` group when the device changes -
+  KeyHintRow, HUD canvas (prompt chip), pause canvas, title menu (hint +
+  credits cap), dialogue (confirm hint); the evidence card reads it at
+  show time. Stick drift under 0.5 does not flip the hints. X on the title
+  opens the credits. test_input_glyphs holds the words and the bindings
+  (falsified: dropping interact's pad A fails). Captures of title, room,
+  confirm and board in pad mode viewed.

@@ -35,7 +35,12 @@ var panel: Node
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(InputGlyphs.GROUP)
 	_find_panel()
+
+
+func refresh_glyphs() -> void:
+	queue_redraw()
 
 
 func _find_panel() -> void:
@@ -94,12 +99,14 @@ func _draw() -> void:
 	draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Color(0.02, 0.03, 0.05))
 	draw_rect(cap, Color(0.09, 0.11, 0.15))
 	draw_rect(cap, Color(0.40, 0.46, 0.55), false, 1.0)
-	draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), "C",
+	draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), InputGlyphs.key("C"),
 		HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, INK)
 	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), "credits",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
 	# The keys still work; say so once, quietly, instead of listing them all.
-	draw_string(font, Vector2(left, HINT_Y), "UP / DOWN to choose   ENTER or CLICK to confirm",
+	var how := "D-PAD to choose   A to confirm" if InputGlyphs.pad \
+		else "UP / DOWN to choose   ENTER or CLICK to confirm"
+	draw_string(font, Vector2(left, HINT_Y), how,
 		HORIZONTAL_ALIGNMENT_CENTER, CARD_W, 12, INK_FAINT)
 	for i in entries.size():
 		var entry: Dictionary = entries[i]

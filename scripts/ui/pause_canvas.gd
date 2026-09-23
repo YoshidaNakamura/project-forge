@@ -37,7 +37,12 @@ var menu: Node
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(InputGlyphs.GROUP)
 	menu = owner if owner != null else get_parent().get_parent()
+
+
+func refresh_glyphs() -> void:
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -136,13 +141,13 @@ func _draw_footer(font: Font, y: float) -> void:
 
 func _pair_width(font: Font, keys: Array, action: String) -> float:
 	var w := 0.0
-	for key in keys:
+	for key in InputGlyphs.keys(keys):
 		w += _cap_width(font, String(key)) + 3.0
 	return w + 5.0 + font.get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 
 
 func _pair(font: Font, x: float, y: float, keys: Array, action: String, tint: Color) -> float:
-	for key in keys:
+	for key in InputGlyphs.keys(keys):
 		x = _cap(font, x, y, String(key)) + 3.0
 	x += 5.0
 	draw_string(font, Vector2(x, y + 10.0), action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)

@@ -68,8 +68,14 @@ var _no_style := StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	add_to_group(InputGlyphs.GROUP)
 	_resolve_nodes()
 	_layout()
+
+
+func refresh_glyphs() -> void:
+	if _key_hint != null and awaiting_confirmation:
+		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
 
 
 ## Characters per second for the decorative text reveal. Fast enough that
@@ -135,7 +141,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 	body_label.add_theme_color_override("default_color", AMBER)
 	awaiting_confirmation = true
 	if _key_hint != null:
-		_key_hint.text = KEY_CONFIRM
+		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
 	_layout()
 	show()
 	_begin_reveal()

@@ -29,7 +29,12 @@ var hud: Node
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(InputGlyphs.GROUP)
 	hud = get_parent()
+
+
+func refresh_glyphs() -> void:
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -128,7 +133,7 @@ func _draw_lower_band(font: Font) -> void:
 	var words := hint.text
 	var key := ""
 	if words.begins_with("E · "):
-		key = "E"
+		key = InputGlyphs.key("E")
 		words = words.substr(4)
 	var tint := STEEL_WORDS
 	if words.contains("COMMIT"):

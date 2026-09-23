@@ -127,6 +127,9 @@ func configure_for_test(save_root: String) -> void:
 
 
 func _ready() -> void:
+	var watch := preload("res://scripts/ui/input_device_watch.gd").new()
+	watch.name = "InputDeviceWatch"
+	add_child(watch)
 	boot()
 
 
@@ -488,7 +491,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mark_input_handled()
 			return
 		var letter := event as InputEventKey
-		if letter != null and letter.pressed and not letter.echo and letter.keycode == KEY_C:
+		if (letter != null and letter.pressed and not letter.echo and letter.keycode == KEY_C) \
+				or event.is_action_pressed("shift_log"):
 			_open_credits()
 			_mark_input_handled()
 			return
@@ -533,7 +537,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_player_controls()
 		_mark_input_handled()
 		return
-	if _run_complete and _is_restart_key(event):
+	if _run_complete and (_is_restart_key(event) or _is_pad_restart(event)):
 		_restart_run()
 		_mark_input_handled()
 		return
@@ -1214,6 +1218,13 @@ func _frame_dialogue() -> void:
 		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty()
 
 
+## SELECT on a pad: a new game, where the screen offers one (the pause menu,
+## the closing card). Not on the title - the menu's NEW GAME entry is there.
+func _is_pad_restart(event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
+
+
 ## F11, or ALT+ENTER: the two keys players try for full screen.
 func _is_display_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
@@ -1253,7 +1264,9 @@ func _request_replay(chapter_index: int) -> void:
 
 func _is_log_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_L
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_L:
+		return true
+	return event.is_action_pressed("shift_log")
 
 
 func _is_modal_ui_open() -> bool:

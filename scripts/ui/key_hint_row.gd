@@ -34,6 +34,7 @@ var _shown := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(InputGlyphs.GROUP)
 	_source = get_node_or_null(source_path) as Label
 	if _source != null:
 		_source.visible = false
@@ -45,6 +46,10 @@ func _process(_delta: float) -> void:
 		return
 	if _source.text != _shown:
 		_follow()
+
+
+func refresh_glyphs() -> void:
+	queue_redraw()
 
 
 func _follow() -> void:
@@ -61,6 +66,8 @@ func _draw() -> void:
 	var font_size := _source.get_theme_font_size("font_size")
 	var ink := _source.get_theme_color("font_color")
 	var pairs := parse(_shown)
+	for pair in pairs:
+		pair[0] = InputGlyphs.keys(pair[0])
 	var total := 0.0
 	for pair in pairs:
 		total += _pair_width(font, pair, font_size) + PAIR_GAP

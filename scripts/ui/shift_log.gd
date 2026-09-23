@@ -123,7 +123,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _is_log_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_L
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_L:
+		return true
+	return event.is_action_pressed("shift_log")
 
 
 func _mark_handled() -> void:

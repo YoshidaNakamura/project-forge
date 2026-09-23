@@ -204,7 +204,7 @@ func show_evidence(title: String, source: String, slot: String = "") -> void:
 		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
 		stack.add_child(where)
 	var hint := Label.new()
-	hint.text = "B  case board" + ("  ·  %s" % slot.to_upper() if not slot.is_empty() else "")
+	hint.text = InputGlyphs.key("B") + "  case board" + ("  ·  %s" % slot.to_upper() if not slot.is_empty() else "")
 	hint.add_theme_color_override("font_color", Color(0.4, 0.46, 0.54))
 	stack.add_child(hint)
 	add_child(card)

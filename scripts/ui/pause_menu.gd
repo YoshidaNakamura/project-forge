@@ -244,7 +244,10 @@ func _adjust(direction: int) -> void:
 
 func _is_restart_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_R:
+		return true
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
 
 
 func _mark_handled() -> void:
