@@ -853,3 +853,21 @@ so arranging the board is choosing the case rather than passing a gate.
   asked for no windows; renders are unaffected), and the title menu's
   typed-owner bug shipped to the draft yesterday was caught by the first
   such render - headless tests never run _ready, so never saw it.
+
+- 2026-09-23 (session 15, cont.): speaker portraits. The 12x12 sprite-face
+  crops scaled 4x read as placeholders inside the new dialogue frame.
+  Gemini generated ONE sheet with all three (Mara Vale: late 20s, platinum
+  hair, warm brown skin, cyan badge, guarded; Rask: older hydroponics
+  worker, knit cap, green apron - the script never genders Rask, so the
+  brief asked for androgynous; Holm: 40s, severe bun, round glasses, cool
+  blue) - one sheet so the style cannot drift. tools/build_portraits.py
+  finds each frame against the sheet's white margin, cuts inside the
+  border, squares on the face, patches the watermark from the wall above
+  (the first patch source, the shoulder, left a dark seam), and stores
+  160x160 drawn at 80 - 1:1 on screen at 2x. Dialogue body now starts at
+  x=114 beside the face; text-fit test still green. Also: dialogue
+  visibility_changed now drives the HUD band directly, so any path that
+  opens the box clears the caption from under it. Note: a Gemini "share"
+  click created a public link to the portrait sheet (game art only, no
+  personal data). Deleting it is an irreversible click, so it waits for
+  the founder's yes: gemini.google.com/sharing, top row, 23 Sep 21:05.

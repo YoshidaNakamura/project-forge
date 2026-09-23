@@ -340,6 +340,10 @@ func _wire_signals() -> void:
 			dialogue.cancelled.connect(_on_dialogue_cancelled)
 		if dialogue.has_signal("dismissed"):
 			dialogue.dismissed.connect(_on_dialogue_dismissed)
+		# Whoever opens the box, the HUD's lower band must clear out from under
+		# it - not only the paths that happen to call _sync_player_controls.
+		if dialogue.has_signal("visibility_changed"):
+			dialogue.visibility_changed.connect(_sync_hud_visibility)
 
 	if board_ui != null:
 		if board_ui.has_signal("report_requested"):

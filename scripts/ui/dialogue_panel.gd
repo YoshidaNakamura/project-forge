@@ -28,11 +28,14 @@ var _ceremony := false
 var _reveal_speed := 300.0
 var _text_scale := 1.0
 
+## Speaker faces, 160px masters drawn at 80 - 1:1 with the screen at the
+## shipped 2x scale. Recorded supervisors stay voices on purpose.
 const PORTRAITS := {
-	"MARA": {"region": Rect2(66, 2, 12, 12), "tint": Color(1, 1, 1)},
-	"RASK": {"region": Rect2(66, 2, 12, 12), "tint": Color(0.84, 0.82, 0.73)},
-	"HOLM": {"region": Rect2(66, 2, 12, 12), "tint": Color(0.72, 0.78, 0.88)},
+	"MARA": "res://assets/art/portraits/mara.png",
+	"RASK": "res://assets/art/portraits/rask.png",
+	"HOLM": "res://assets/art/portraits/holm.png",
 }
+const FACE := 80.0
 
 const INK := Color(0.878, 0.902, 0.929)
 const AMBER := Color(0.95, 0.72, 0.36)
@@ -46,7 +49,7 @@ const BOX_RIGHT := 628.0
 const BOX_BOTTOM := 354.0
 const BOX_HEIGHT := 108.0
 const BODY_LEFT_PLAIN := 26.0
-const BODY_LEFT_PORTRAIT := 82.0
+const BODY_LEFT_PORTRAIT := 114.0
 const BODY_RIGHT := 616.0
 
 ## Ceremony: a film title card. No box - the room goes to near-black and the
@@ -258,8 +261,8 @@ func _layout() -> void:
 	var body_left := BODY_LEFT_PORTRAIT if has_face else BODY_LEFT_PLAIN
 	_place(body_label, Rect2(body_left, top + 10.0, BODY_RIGHT - body_left, height - 14.0))
 	if has_face:
-		_place(_frame, Rect2(23.0, top + 11.0, 50.0, 50.0))
-		_place(portrait, Rect2(24.0, top + 12.0, 48.0, 48.0))
+		_place(_frame, Rect2(21.0, top + 11.0, FACE + 2.0, FACE + 2.0))
+		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
@@ -278,13 +281,9 @@ func _sync_portrait(speaker: String) -> void:
 	if portrait == null:
 		return
 	for key in PORTRAITS:
-		if speaker.to_upper().contains(key):
-			var spec: Dictionary = PORTRAITS[key]
-			var atlas := AtlasTexture.new()
-			atlas.atlas = load("res://assets/art/mara.png")
-			atlas.region = spec["region"]
-			portrait.texture = atlas
-			portrait.modulate = spec["tint"]
+		if speaker.to_upper().contains(key) and ResourceLoader.exists(String(PORTRAITS[key])):
+			portrait.texture = load(String(PORTRAITS[key]))
+			portrait.modulate = Color.WHITE
 			portrait.visible = true
 			return
 	portrait.visible = false

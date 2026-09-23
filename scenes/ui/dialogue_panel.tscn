@@ -88,7 +88,7 @@ theme_override_styles/panel = SubResource("portrait_frame")
 
 [node name="PortraitRect" type="TextureRect" parent="."]
 visible = false
-texture_filter = 1
+texture_filter = 2
 layout_mode = 0
 offset_left = 24.0
 offset_top = 258.0
@@ -100,7 +100,7 @@ stretch_mode = 5
 [node name="BodyLabel" type="RichTextLabel" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 82.0
+offset_left = 114.0
 offset_top = 256.0
 offset_right = 616.0
 offset_bottom = 350.0
