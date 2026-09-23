@@ -1515,3 +1515,11 @@ so arranging the board is choosing the case rather than passing a gate.
   amber by each pixel's own brightness - white letters cannot take more
   white, and the dark shadow does not catch it. (Probe note: shader TIME
   is not Time.get_ticks_msec(); to catch a sweep, shorten `period`.)
+
+- 2026-09-24 (session 16, cont. 54): the cast are solid. The player walked
+  through Mara, Rask and Holm. Main._give_footprint puts a StaticBody2D
+  (circle r 5, layer 1) at each cast member's feet, in the room rather than
+  under the half-scale sprite. Walk audit 18/18 with them in place (every
+  anchor, the three people's included, still reached on real keys);
+  test_cast_talks checks Mara's footprint, its place and layer, and that
+  the crowd behind the glass gets none.

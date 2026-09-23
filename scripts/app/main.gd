@@ -1890,6 +1890,11 @@ func _spawn_room() -> void:
 	_fade_in_room()
 
 
+## Where a cast member's footprint sits: at their feet, world pixels.
+const FOOTPRINT_RADIUS := 5.0
+const FOOTPRINT_DROP := 8.0
+
+
 ## Everyone in the room who can turn to look at the player does.
 func _give_cast_presence(instance: Node) -> void:
 	for child in instance.get_children():
@@ -1904,6 +1909,22 @@ func _give_cast_presence(instance: Node) -> void:
 		presence.voice = String(sprite.name).trim_suffix("Sprite").to_upper()
 		presence.dialogue = dialogue
 		sprite.add_child(presence)
+		_give_footprint(instance, sprite)
+
+
+## A person is somewhere: a small solid circle where they stand, so the
+## player walks round them rather than through them. In the room, not under
+## the sprite - a physics body should not inherit the sprite's half scale.
+func _give_footprint(instance: Node, sprite: Node2D) -> void:
+	var body := StaticBody2D.new()
+	body.name = "%sFootprint" % sprite.name
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = FOOTPRINT_RADIUS
+	shape.shape = circle
+	body.add_child(shape)
+	body.position = sprite.position + Vector2(0, FOOTPRINT_DROP)
+	instance.add_child(body)
 
 
 ## Every room brings its own Player node, so the connection to it has to be

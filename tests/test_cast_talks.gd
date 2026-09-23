@@ -2,10 +2,34 @@ extends RefCounted
 
 ## The room's cast talk when the line on screen is theirs: Mara nods through
 ## Mara's lines, not Rask's; a short line still reads as said (TALK_MIN); a
-## question or a closed panel stops it.
+## question or a closed panel stops it. And they are solid: a footprint at
+## their feet, so the player walks round them, not through them.
 
 
 func run(a) -> void:
+	_test_talk(a)
+	_test_footprints(a)
+
+
+func _test_footprints(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var room := (load("res://scenes/cargo_room.tscn") as PackedScene).instantiate()
+	tree.root.add_child(room)
+	var main = load("res://scripts/app/main.gd").new()
+	main._give_cast_presence(room)
+	var body := room.get_node_or_null("MaraSpriteFootprint") as StaticBody2D
+	a.is_true(body != null, "Mara stands on a solid footprint: the player walks round her")
+	if body != null:
+		var sprite := room.get_node("MaraSprite") as Node2D
+		a.equals(body.position, sprite.position + Vector2(0, main.FOOTPRINT_DROP), "The footprint is at her feet")
+		a.equals(body.collision_layer, 1, "On the layer the player's body collides with")
+	a.is_true(room.get_node_or_null("CrowdBehindGlassFootprint") == null, "The crowd behind the glass needs none")
+	main.free()
+	tree.root.remove_child(room)
+	room.free()
+
+
+func _test_talk(a) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var panel = (load("res://scenes/ui/dialogue_panel.tscn") as PackedScene).instantiate()
 	tree.root.add_child(panel)
