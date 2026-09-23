@@ -1308,3 +1308,6 @@ so arranging the board is choosing the case rather than passing a gate.
   and was now drawn under it, half the triangle gone - caught in the
   capture. Icons now take EMISSIVE_Z + 1 over signs, and glints z 47 over
   both (a signal must not hide behind a sign). Suite, RUN_CERT, walk 18/18.
+  Closing card on a pad: "Press SELECT to start a new shift." and
+  PAD_REPLAY_PROMPT (the title's REPLAY SHIFT entries - a pad has no
+  digits); the fit test measures the pad sign-off too.
