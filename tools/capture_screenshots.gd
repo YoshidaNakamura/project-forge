@@ -172,6 +172,7 @@ func _boot(chapter_path: String) -> void:
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
 	main.configure_for_test(SAVE_ROOT)
+	main.chapter_cards = false
 	# Pin the chapter: a non-empty list stops _load_chapter_list from replacing
 	# it, and a cleared save stops _resume_chapter_from_save from overriding it.
 	main.saves.clear_saves()

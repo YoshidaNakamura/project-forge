@@ -2,7 +2,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_scene"]
 
 [ext_resource type="Texture2D" path="res://assets/art/cargo_tiles.png" id="1_fhkuk"]
-[ext_resource type="Texture2D" path="res://assets/art/mara.png" id="2_2oq8n"]
+[ext_resource type="Texture2D" path="res://assets/art/holm.png" id="2_2oq8n"]
 [ext_resource type="Texture2D" path="res://assets/art/creature.png" id="3_geyut"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="4_2jjab"]
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
@@ -245,7 +245,6 @@ metadata/target_id = "crew_listing"
 shape = SubResource("RectangleShape2D_je5nr")
 
 [node name="HolmSprite" type="AnimatedSprite2D" parent="." unique_id=1748568008]
-modulate = Color(0.41960785, 0.47843137, 0.54901963, 1)
 z_index = 2
 texture_filter = 1
 position = Vector2(296, 44)

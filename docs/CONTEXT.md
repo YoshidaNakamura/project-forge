@@ -883,3 +883,15 @@ so arranging the board is choosing the case rather than passing a gate.
   the card in the flow. Store page on itch now shows the new-look
   screenshots (old five + two old-UI GIFs replaced; shot 2 is the played
   Mara alarm moment).
+
+- 2026-09-23 (session 15, cont. 3): the cast became three people. Rask and
+  Holm had been Mara's sprite sheet with a modulate tint (Holm darkened to
+  45%) - one silhouette in three colours. build_cast() in the art
+  generator draws each to match their portrait: Mara (platinum tousled
+  hair, brown skin, charcoal coat, cyan badge, amber rim), Rask (knit cap,
+  grey tufts, olive shirt, stained green apron, green rim), Holm (black
+  bun, glasses glint, high black collar, blue rim). Same 80x72 layout as
+  the old mara.png so every room's SpriteFrames regions stay valid; the
+  tint lines are gone. Procedural, original. Also: Main.chapter_cards
+  switch - the capture tool turns chapter cards off, since its shots land
+  half a second into a shift and the card would be the whole frame.

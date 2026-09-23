@@ -265,11 +265,16 @@ func _present_briefing() -> void:
 	_sync_player_controls()
 
 
+## Off for tools that photograph gameplay moments right after a shift opens -
+## the card would be the only thing in the frame.
+var chapter_cards := true
+
+
 ## Each shift opens on its title card - number, name, the question it is
 ## about. Presentation only: skipped when Main is not in a live tree (the
 ## headless harness), and it never holds up the briefing it covers.
 func _show_chapter_card() -> void:
-	if not is_inside_tree():
+	if not chapter_cards or not is_inside_tree():
 		return
 	var card = load("res://scripts/ui/chapter_card.gd").new()
 	add_child(card)

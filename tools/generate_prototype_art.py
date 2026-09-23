@@ -1635,11 +1635,176 @@ def build_title_backdrop() -> None:
     img.save(ART / "title_backdrop.png")
 
 
+# --- the cast -----------------------------------------------------------------
+# Three people, drawn to match their portraits. Until 2026-09-23 Rask and Holm
+# were Mara's sheet with a tint on it - one silhouette in three colours. Each
+# sheet keeps mara.png's 80x72 layout (row 0: N0 N1 E0 E1 S0; row 1: S1 W0 W1
+# guarded-S0 guarded-S1) so the rooms' SpriteFrames regions stay valid.
+
+CAST_SPECS = {
+    "mara": {
+        "skin": (122, 74, 50, 255), "skin_lo": (94, 56, 38, 255),
+        "hair": (232, 230, 224, 255), "hair_lo": (178, 174, 168, 255),
+        "body": (42, 44, 48, 255), "body_hi": (64, 67, 74, 255), "body_lo": (28, 29, 33, 255),
+        "legs": (34, 36, 44, 255), "boots": (20, 21, 26, 255),
+        "rim": (217, 138, 58, 255), "hair_style": "tousled", "mark": "badge",
+        "mark_color": (63, 214, 208, 255),
+    },
+    "rask": {
+        "skin": (176, 128, 112, 255), "skin_lo": (138, 96, 80, 255),
+        "hair": (58, 54, 50, 255), "hair_lo": (74, 69, 64, 255),
+        "body": (90, 90, 64, 255), "body_hi": (110, 110, 80, 255), "body_lo": (66, 66, 48, 255),
+        "legs": (52, 50, 44, 255), "boots": (30, 28, 26, 255),
+        "rim": (110, 190, 100, 255), "hair_style": "cap", "mark": "apron",
+        "mark_color": (63, 122, 58, 255), "tufts": (154, 154, 150, 255),
+        "stain": (106, 74, 42, 255),
+    },
+    "holm": {
+        "skin": (216, 184, 168, 255), "skin_lo": (176, 146, 138, 255),
+        "hair": (28, 30, 36, 255), "hair_lo": (46, 50, 64, 255),
+        "body": (22, 24, 30, 255), "body_hi": (38, 42, 52, 255), "body_lo": (14, 15, 20, 255),
+        "legs": (26, 28, 36, 255), "boots": (14, 15, 20, 255),
+        "rim": (74, 138, 200, 255), "hair_style": "bun", "mark": "collar",
+        "mark_color": (122, 138, 154, 255),
+    },
+}
+
+
+def draw_cast_frame(spec: dict, facing: str, phase: int, guarded: bool = False) -> Image.Image:
+    img = new_rgba(16, 24, TRANS)
+    b = 1 if phase == 1 else 0            # idle breath: upper body drops a pixel
+    skin, skin_lo = spec["skin"], spec["skin_lo"]
+    hair, hair_lo = spec["hair"], spec["hair_lo"]
+    body, body_hi, body_lo = spec["body"], spec["body_hi"], spec["body_lo"]
+    rim = spec["rim"]
+    front = facing == "S"
+    back = facing == "N"
+    side = facing in ("E", "W")
+    flip = facing == "W"
+
+    # Legs and boots do not breathe.
+    fill_rect(img, 5, 19, 7, 22, spec["legs"])
+    fill_rect(img, 9, 19, 11, 22, spec["legs"])
+    hline(img, 5, 7, 23, spec["boots"])
+    hline(img, 9, 11, 23, spec["boots"])
+
+    # Torso with two-tone shading and a rim on the lit edge.
+    fill_rect(img, 4, 9 + b, 12, 19 + b, body)
+    fill_rect(img, 9, 10 + b, 12, 19 + b, body_lo)
+    vline(img, 4, 10 + b, 18 + b, body_hi)
+    vline(img, 3 if not flip else 12, 11 + b, 17 + b, rim)
+    # Arms, hands.
+    if not side:
+        fill_rect(img, 3, 10 + b, 4, 17 + b, body)
+        fill_rect(img, 12, 10 + b, 13, 17 + b, body_lo)
+        put(img, 3, 17 + b, skin)
+        put(img, 12, 17 + b, skin_lo)
+    else:
+        arm_x = 9 if not flip else 6
+        fill_rect(img, arm_x, 10 + b, arm_x + 1, 17 + b, body_lo)
+        put(img, arm_x, 17 + b, skin)
+
+    # What each of them wears that says who they are.
+    mark = spec["mark"]
+    if mark == "badge" and not back:
+        fill_rect(img, 7, 9 + b, 9, 10 + b, body_hi)            # coat collar
+        vline(img, 8, 11 + b, 18 + b, body_lo)                   # coat opening
+        if front:
+            put(img, 10, 13 + b, spec["mark_color"])
+            put(img, 10, 14 + b, spec["mark_color"])
+            put(img, 11, 13 + b, (200, 250, 248, 255))
+    elif mark == "apron" and not back:
+        fill_rect(img, 5, 13 + b, 11, 19 + b, spec["mark_color"])
+        vline(img, 5, 9 + b, 12 + b, spec["mark_color"])
+        vline(img, 11, 9 + b, 12 + b, spec["mark_color"])
+        put(img, 7, 15 + b, spec["stain"])
+        put(img, 9, 17 + b, spec["stain"])
+        put(img, 6, 18 + b, spec["stain"])
+    elif mark == "collar":
+        fill_rect(img, 6, 8 + b, 10, 9 + b, body_hi)            # high collar
+        if front:
+            vline(img, 8, 10 + b, 18 + b, body_hi)               # seam
+
+    # Head.
+    head_x = 5 if not side else (6 if not flip else 4)
+    fill_rect(img, head_x, 3 + b, head_x + 5, 8 + b, skin)
+    vline(img, head_x + 5, 4 + b, 8 + b, skin_lo)
+    hline(img, head_x + 1, head_x + 4, 8 + b, skin_lo)          # jaw shadow
+
+    # Hair, by style.
+    style = spec["hair_style"]
+    if style == "tousled":
+        fill_rect(img, head_x - 1, 1 + b, head_x + 6, 4 + b, hair)
+        put(img, head_x - 1, 5 + b, hair)
+        put(img, head_x + 6, 5 + b, hair_lo)
+        put(img, head_x, 0 + b, hair)
+        put(img, head_x + 4, 0 + b, hair)
+        put(img, head_x + 6, 1 + b, hair_lo)
+        if back:
+            fill_rect(img, head_x - 1, 1 + b, head_x + 6, 7 + b, hair)
+            put(img, head_x + 6, 6 + b, hair_lo)
+        elif front:
+            put(img, head_x + 1, 5 + b, hair)                    # a strand over the brow
+    elif style == "cap":
+        fill_rect(img, head_x - 1, 1 + b, head_x + 6, 4 + b, hair)
+        hline(img, head_x - 1, head_x + 6, 4 + b, hair_lo)      # cap band
+        put(img, head_x + 2, 0 + b, hair)
+        put(img, head_x + 3, 0 + b, hair)
+        put(img, head_x - 1, 5 + b, spec["tufts"])
+        put(img, head_x + 6, 5 + b, spec["tufts"])
+        if back:
+            fill_rect(img, head_x - 1, 1 + b, head_x + 6, 5 + b, hair)
+            hline(img, head_x, head_x + 5, 6 + b, spec["tufts"])
+    elif style == "bun":
+        fill_rect(img, head_x, 2 + b, head_x + 5, 4 + b, hair)
+        fill_rect(img, head_x + 1, 0 + b, head_x + 4, 1 + b, hair)
+        put(img, head_x + 2, 0 + b, hair_lo)
+        vline(img, head_x, 4 + b, 6 + b, hair)
+        vline(img, head_x + 5, 4 + b, 5 + b, hair)
+        if back:
+            fill_rect(img, head_x, 2 + b, head_x + 5, 7 + b, hair)
+            fill_rect(img, head_x + 1, 0 + b, head_x + 4, 2 + b, hair_lo)
+
+    # Face.
+    eye = (22, 22, 28, 255)
+    if front:
+        put(img, head_x + 1, 6 + b, eye)
+        put(img, head_x + 4, 6 + b, eye)
+        put(img, head_x + 2, 8 + b, skin_lo)
+        put(img, head_x + 3, 8 + b, skin_lo)
+        if style == "bun":                                       # the glasses
+            put(img, head_x + 1, 5 + b, spec["mark_color"])
+            put(img, head_x + 4, 5 + b, spec["mark_color"])
+            hline(img, head_x + 2, head_x + 3, 6 + b, spec["mark_color"])
+        if guarded:
+            fill_rect(img, 3, 12 + b, 13, 14 + b, body)          # arms crossed
+            hline(img, 4, 12, 13 + b, body_hi)
+            put(img, 3, 13 + b, skin)
+            put(img, 13, 13 + b, skin_lo)
+    elif side:
+        ex = head_x + 4 if not flip else head_x + 1
+        put(img, ex, 6 + b, eye)
+        if style == "bun":
+            put(img, ex, 5 + b, spec["mark_color"])
+    return img
+
+
+def build_cast() -> None:
+    frames = [("N", 0, False), ("N", 1, False), ("E", 0, False), ("E", 1, False), ("S", 0, False),
+              ("S", 1, False), ("W", 0, False), ("W", 1, False), ("S", 0, True), ("S", 1, True)]
+    for name, spec in CAST_SPECS.items():
+        sheet = new_rgba(80, 72, TRANS)
+        for index, (facing, phase, guarded) in enumerate(frames):
+            col, row = index % 5, index // 5
+            sheet.paste(draw_cast_frame(spec, facing, phase, guarded), (col * 16, row * 24))
+        sheet.save(ART / ("%s.png" % name))
+
+
 def main() -> None:
     ART.mkdir(parents=True, exist_ok=True)
     build_cargo_tiles()
     build_worker()
-    build_mara()
+    build_cast()
     build_crowd()
     build_surveillance()
     build_signs()
