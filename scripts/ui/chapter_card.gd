@@ -5,7 +5,7 @@ extends CanvasLayer
 ## Narrative games mark a new chapter before they start talking: the shift's
 ## number, its name, and the question it is about, held on black for a breath.
 ## The card is pure presentation - the briefing is already open underneath and
-## nothing about the chapter waits on the card. Any confirm key lifts it early
+## nothing about the chapter waits on the card. Any confirm key (or a click) lifts it early
 ## and is consumed, so a player skipping the card never skips the briefing.
 
 const HOLD := 2.4
@@ -69,7 +69,9 @@ func _line(text: String, y: float, size: int, color: Color, wide: bool) -> Label
 func _unhandled_input(event: InputEvent) -> void:
 	if _leaving or _root == null:
 		return
-	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+	var click := event as InputEventMouseButton
+	var clicked := click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+	if clicked or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_leave(0.25)
 
