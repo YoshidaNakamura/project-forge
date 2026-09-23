@@ -161,7 +161,17 @@ func set_text_scale(scale: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	var advance := event.is_action_pressed("ui_accept") or _is_click(event)
+	if advance and _revealing:
+		# The first press shows the whole line; the next one moves on. A fast
+		# reader used to lose the end of a paragraph - or confirm an action
+		# before its last words were out - to a key pressed mid-type.
+		_finish_reveal()
+		_mark_input_handled()
+		return
 	if awaiting_confirmation:
+		# Committing spends the shift: only the key does it, never a stray
+		# click on the panel.
 		if event.is_action_pressed("ui_accept"):
 			# Clear awaiting before emit so Main sync handlers see a dismissed modal.
 			dismiss()
@@ -171,11 +181,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			dismiss()
 			cancelled.emit()
 			_mark_input_handled()
-	elif event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+	elif advance or event.is_action_pressed("ui_cancel"):
 		# Free-text / briefing: dismiss without confirming an advancing action.
 		dismiss()
 		dismissed.emit()
 		_mark_input_handled()
+
+
+func _is_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+
+
+func _finish_reveal() -> void:
+	_revealing = false
+	if body_label != null:
+		body_label.visible_characters = -1
 
 
 func _mark_input_handled() -> void:

@@ -1101,3 +1101,12 @@ so arranging the board is choosing the case rather than passing a gate.
   the row under the pointer and activates it on a left click, exactly as
   ENTER. Hint reads "ENTER or CLICK to confirm". test_title_screen gains
   _test_click_starts_the_shift (falsified: click ignored -> 2 failures).
+
+- 2026-09-23 (session 16, cont. 17): read before you move on. ENTER during
+  the typewriter used to dismiss the line outright - a fast reader lost the
+  end of a paragraph, or confirmed an action before its last words were
+  out. Now the first press (or a left click) finishes the line and the next
+  one moves on. A click also advances free text, but a commit is only ever
+  confirmed by the key - a stray click must not spend the shift.
+  test_main_boot encodes press-to-finish then press-to-dismiss (falsified:
+  3 failures). RUN_CERT and walk audit unaffected (they re-press).

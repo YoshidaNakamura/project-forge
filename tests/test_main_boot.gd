@@ -156,6 +156,16 @@ func _test_free_text_dialogue_is_modal(a) -> void:
 	var accept := InputEventAction.new()
 	accept.action = "ui_accept"
 	accept.pressed = true
+	# The line is still typing (no frames run here): the first press shows it
+	# whole and keeps it up, the second moves on.
+	main.dialogue._unhandled_input(accept)
+	a.equals(dismissed_count.size(), 0, "A press mid-type should finish the line, not dismiss it")
+	a.equals(main.dialogue.visible, true, "A press mid-type should leave the line up to be read")
+	a.equals(
+		main.dialogue.body_label.visible_characters,
+		-1,
+		"A press mid-type should reveal the whole line"
+	)
 	main.dialogue._unhandled_input(accept)
 
 	a.equals(dismissed_count.size(), 1, "Free-text accept should emit dismissed once")
