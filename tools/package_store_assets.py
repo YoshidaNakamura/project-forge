@@ -23,7 +23,9 @@ STORE = ROOT / "build" / "store"
 # the mechanic, then a second room to show the game is not one corridor.
 SCREENSHOTS = [
     ("03_cargo_bay", "project-forge-screenshot-1-cargo-bay-1280x720.png"),
-    ("04_shift_log", "project-forge-screenshot-2-shift-log-1280x720.png"),
+    # The alarm lands and a face answers it: the cast, the HUD's alarm state
+    # and the dialogue frame in one shot.
+    ("10_mara_alarm", "project-forge-screenshot-2-mara-alarm-1280x720.png"),
     ("05_case_board", "project-forge-screenshot-3-case-board-1280x720.png"),
     ("06_growth_ring", "project-forge-screenshot-4-growth-ring-1280x720.png"),
     # The game's most distinctive screen, and the page's hook made visible:

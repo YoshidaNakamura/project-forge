@@ -27,6 +27,9 @@ var _index := 0
 var _settle := 0
 var _staged := false
 var main
+## A panel staged on its own (the final choice) outlives Main's teardown
+## unless it is tracked; a leftover one covered every later shot.
+var _staged_panel: Node
 
 
 func _initialize() -> void:
@@ -54,6 +57,7 @@ func _initialize() -> void:
 		{"name": "08_plate_bay", "step": "plate_bay"},
 		{"name": "09_plate_ring", "step": "plate_ring"},
 		{"name": "08_final_choice", "step": "final_choice_panel"},
+		{"name": "10_mara_alarm", "step": "mara_alarm"},
 	]
 	_boot("res://content/chapter_1.json")
 
@@ -118,12 +122,26 @@ func _stage(step: String) -> void:
 			resolver.load_content()
 			var panel = load("res://scenes/ui/final_choice.tscn").instantiate()
 			root.add_child(panel)
+			_staged_panel = panel
 			var flawed := [
 				{"is_canonical": true}, {"is_canonical": false}, {"is_canonical": true},
 			]
 			panel.configure(resolver.prompt(), resolver.choices(flawed))
 			panel.index = 3
 			panel.open()
+		"mara_alarm":
+			# Played, not staged: three real commits trip the alarm threshold,
+			# and the game queues Mara behind the third commit's log line.
+			_teardown()
+			_boot("res://content/chapter_1.json")
+			main._dismiss_title()
+			_drain_dialogue()
+			_stand_at("mara")
+			for target in ["seal_c17", "cargo_terminal", "mara"]:
+				_commit(target)
+				if target != "mara":
+					_drain_dialogue()
+			_dismiss_dialogue()
 		"plate_bay":
 			_teardown()
 			_boot("res://content/chapter_1.json")
@@ -166,6 +184,11 @@ func _boot(chapter_path: String) -> void:
 
 
 func _teardown() -> void:
+	if _staged_panel != null:
+		if _staged_panel.get_parent() == root:
+			root.remove_child(_staged_panel)
+		_staged_panel.free()
+		_staged_panel = null
 	if main == null:
 		return
 	if main.saves != null:
