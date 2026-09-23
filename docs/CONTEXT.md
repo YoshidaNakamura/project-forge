@@ -1086,3 +1086,10 @@ so arranging the board is choosing the case rather than passing a gate.
   the eye goes to what is left. DutyLabel keeps the "[ ]/[x]" words (tests
   read them) and is hidden; the canvas sizes by the label's font size so
   the text-size setting still applies.
+
+- 2026-09-23 (session 16, cont. 15): the prompt chip speaks in keys and
+  colours. The HUD canvas draws the E as a keycap (the pause menu's cap
+  style) and the words in the colour of what pressing it does - amber
+  spends time, cyan reads free, steel is "not now". TargetHint keeps the
+  words for the tests and stays hidden; set_lower_band_hidden no longer
+  re-shows it (it did, and the label ghosted over the drawn chip).

@@ -225,8 +225,8 @@ func set_lower_band_hidden(hidden: bool) -> void:
 	if lower_band_hidden == hidden:
 		return
 	lower_band_hidden = hidden
-	if target_hint != null:
-		target_hint.visible = not hidden
+	# The hint's chip is drawn by the canvas, which reads lower_band_hidden;
+	# its label stays hidden either way.
 	if caption_label != null:
 		caption_label.visible = not hidden
 	_redraw()
@@ -261,6 +261,9 @@ func _resolve_nodes() -> void:
 		caption_label = get_node_or_null("CaptionLabel") as Label
 	if target_hint == null:
 		target_hint = get_node_or_null("TargetHint") as Label
+		# The canvas draws the chip, keycap and all; the label keeps the words.
+		if target_hint != null:
+			target_hint.visible = false
 	if duty_label == null:
 		duty_label = get_node_or_null("DutyLabel") as Label
 		# The canvas draws the checklist; the label keeps the words.

@@ -18,6 +18,11 @@ const SEGMENT_GAP := 2.0
 const INK := Color(0.82, 0.87, 0.91)
 const DONE := Color(0.38, 0.87, 0.62)
 const BOX := 7.0
+const FREE_WORDS := Color(0.55, 0.88, 0.90)
+const STEEL_WORDS := Color(0.62, 0.68, 0.76)
+const CAP_FILL := Color(0.09, 0.11, 0.15)
+const CAP_EDGE := Color(0.40, 0.46, 0.55)
+const CAP_SHADOW := Color(0.02, 0.03, 0.05)
 
 var hud: Node
 
@@ -110,14 +115,42 @@ func _draw_duties(font: Font) -> void:
 		y += line_h
 
 
-## Bottom: the key prompt chip and the fading sound caption.
+## Bottom: the key prompt chip - the key drawn as a keycap, the words in the
+## colour of what pressing it would do (amber spends time, cyan reads free,
+## steel is "not now") - and the fading sound caption.
 func _draw_lower_band(font: Font) -> void:
 	if bool(hud.lower_band_hidden):
 		return
 	var hint: Label = hud.target_hint
-	if hint != null and not hint.text.is_empty():
-		var w := font.get_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
-		_plate(Rect2(320.0 - w / 2.0, 314.0, w, 17.0), false)
+	if hint == null or hint.text.is_empty():
+		return
+	var size := hint.get_theme_font_size("font_size")
+	var words := hint.text
+	var key := ""
+	if words.begins_with("E · "):
+		key = "E"
+		words = words.substr(4)
+	var tint := STEEL_WORDS
+	if words.contains("COMMIT"):
+		tint = ACCENT
+	elif words.contains("READ"):
+		tint = FREE_WORDS
+	var cap_w := 13.0 if not key.is_empty() else 0.0
+	var gap := 6.0 if not key.is_empty() else 0.0
+	var words_w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var width := cap_w + gap + words_w + 18.0
+	var plate := Rect2(320.0 - width / 2.0, 314.0, width, 17.0)
+	_plate(plate, false)
+	var x := plate.position.x + 9.0
+	if not key.is_empty():
+		var cap := Rect2(x, plate.position.y + 2.0, cap_w, 12.0)
+		draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), CAP_SHADOW)
+		draw_rect(cap, CAP_FILL)
+		draw_rect(cap, CAP_EDGE, false, 1.0)
+		draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), key,
+			HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, size, INK)
+		x += cap_w + gap
+	draw_string(font, Vector2(x, plate.position.y + 13.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
 
 func _plate(rect: Rect2, accent: bool) -> void:
