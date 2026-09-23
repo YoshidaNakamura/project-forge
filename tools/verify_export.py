@@ -6,6 +6,11 @@ there. The only trustworthy question is the one the engine answers: load the
 pack into an empty project, where none of the real project files exist to mask
 the result, and ask whether each path resolves.
 
+It also lints the art builders: the game's pixels are pixel art, so no tool
+that makes in-game art may blur or Lanczos-resample (the studio review of
+2026-09-24 traced the soft rooms to exactly that). Store and marketing images
+are photographs of the game and may.
+
 Run:  .venv/Scripts/python.exe tools/verify_export.py build/web/index.pck
       .venv/Scripts/python.exe tools/verify_export.py            # both presets
 """
@@ -136,8 +141,40 @@ def verify(pack: Path, paths: list[str], source_time: float, source_path) -> boo
     return True
 
 
+# Resampling that smears pixel art. Any in-game art builder using one fails.
+BANNED_FILTERS = ("GaussianBlur", "LANCZOS")
+# Builders exempt from the lint, and why.
+LINT_ALLOW = {
+    # Store and marketing images: downscaled photographs of the game.
+    "build_cover_ai.py": "store cover",
+    "build_cover_image.py": "store cover",
+    "build_store_banner.py": "store banner",
+    "build_trailer_gif.py": "store GIF",
+    # In-game, and on the list to be made pixel-clean (studio plan CAST-02,
+    # UI-01, TECH-01); remove each entry when its pass lands.
+    "build_portraits.py": "portraits: CAST-02",
+    "generate_icon.py": "app icon: UI-01",
+    "build_title_art.py": "title key art: TECH-01",
+}
+
+
+def lint_art_builders() -> bool:
+    ok = True
+    for tool in sorted((ROOT / "tools").glob("build_*.py")) + [ROOT / "tools" / "generate_icon.py"]:
+        if tool.name in LINT_ALLOW:
+            continue
+        text = tool.read_text(encoding="utf-8")
+        for banned in BANNED_FILTERS:
+            if banned in text:
+                print(f"LINT {tool.name}: uses {banned} - in-game art must stay on its pixel grid")
+                ok = False
+    print("ART_LINT_OK" if ok else "ART_LINT_FAILED")
+    return ok
+
+
 def main() -> int:
     packs = [Path(a) for a in sys.argv[1:]] or DEFAULT_PACKS
+    lint_ok = lint_art_builders()
     paths = required_paths()
     source_time, source_path = newest_source()
     print(f"Verifying {len(paths)} required paths against {len(packs)} build(s):")
@@ -145,7 +182,7 @@ def main() -> int:
     for pack in packs:
         ok = verify(pack, paths, source_time, source_path) and ok
     print("EXPORT_VERIFIED" if ok else "EXPORT_INCOMPLETE")
-    return 0 if ok else 1
+    return 0 if ok and lint_ok else 1
 
 
 if __name__ == "__main__":

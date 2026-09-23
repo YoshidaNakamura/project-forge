@@ -453,6 +453,47 @@ so arranging the board is choosing the case rather than passing a gate.
 
 ---
 
+## 6d. Art rules — the house style (studio review, 2026-09-24)
+
+A six-role studio review (art director, character, environment, UI, technical
+art, QA), a lead/producer debate and a creative director's plan set these.
+The plan's work items (ENV-01..05, LIGHT-01..02, CAST-01..03, TECH-01,
+BUG-01..02, UI-01) are logged in section 7 as they land.
+
+- **Two densities, on purpose.** The environment - backdrop paint, every
+  procedural overlay, light banding, dither cells, halos, contact shadows,
+  motes, steam, transition cells - sits on the 640x360 world grid, one texel
+  per world pixel (the Gemini masters' own grain is 1365/640 = 2.13 master
+  px; the tile atlas is 16 px per 16-px tile). The hero layer - the cast,
+  signs, icons - is two texels per world pixel (32x48 sprites at scale 0.5).
+  The session-16 entry that called the backdrops "two texels per world
+  pixel" was wrong. The camera and sprite visuals snap to half a world
+  pixel, which keeps both grids whole on screen. A 32-px atlas that would
+  unify the densities is a post-release option.
+- **One source of colour.** tools/palette.py: each room's steel (nine
+  steps), shared ramps (warm, hazard, foliage, glass, rust, void) and the
+  derived calm-hazard ramp; interface tokens. Value ladder: environment a
+  step below the cast, the cast below interactables and signs, emissives on
+  top; the environment shares only the darkest step (the cast's outline,
+  10,11,18) and the shadow hue with the cast.
+- **Pixel art stays pixel art.** No Gaussian blur, no Lanczos in any tool
+  that makes in-game art: verify_export.py lints tools/build_*.py and
+  generate_icon.py (ART_LINT_OK). Its allow-list names the marketing tools
+  (store images may resample) and three in-game builders still waiting for
+  their pass (portraits, icon, title art) - remove each when it lands.
+- **Judge by numbers as well as the eye.** tools/art_metrics.py: backdrops
+  at most 64 colours and 100% uniform 2x2 blocks; captures' gameplay-area
+  brightness (targets: median 35-45/255, p99 >= 200, corners <= 20).
+  tools/capture_golden.gd shoots the same poses every time (rooms whole,
+  close-ups on the cast, DV-4 and the first sign, no HUD) into
+  build/golden/<label>/; compare against build/golden/before.
+- **Layout and collision do not change in an art pass.** Depth, landmarks
+  and dressing are backdrop paint or non-colliding overlays. The one
+  batched Gemini session (3/4 re-layout, flat-lit re-rolls, key art) has
+  its prompts ready in docs/gemini_briefs.md.
+
+---
+
 ## 7. Session log
 
 - **2026-08-26 (session 1)** - Takeover assessment. Cloned the repo, reinstalled
@@ -1601,3 +1642,38 @@ so arranging the board is choosing the case rather than passing a gate.
   the hock on dark hooves, and one girth strap with its paper tag (the
   flank strap that made the cross is gone). The frames differ by the lip,
   a foot, the ear and the tail.
+
+- 2026-09-24 (session 16, cont. 64): a studio review. The founder asked for
+  the art to be judged the way a studio would, from several seats, and for
+  the pixel art to go up another level. A workflow ran six role reviewers
+  over a pack of 33 captures (build facts and constraints in its index),
+  then a lead artist and a producer took positions on all 48 issues, then
+  a creative director ruled: the sprites, signs, font and lighting code are
+  near studio grade; the rooms are not - soft AI paint (41k-87k colours)
+  under crisp sprites, a floor plan instead of a place, light everywhere
+  and so nowhere. Fourteen work items in order; the rules they set are
+  section 6d. Result JSON in the session scratchpad (studio_review.json).
+
+- 2026-09-24 (session 16, cont. 65): ENV-01, the rooms become pixel art.
+  tools/build_backdrops.py rebuilt: the masters are read per world pixel
+  (channel median of the 2-3 master pixels over each), de-lit (lightness
+  over the room's metal averaged over 56 px and divided out within
+  0.8-1.25; the colour a glow cast, averaged over 32 px, subtracted - the
+  red door, the growth ring's purple band and green bloom, the yellow
+  corner are gone), hue-pulled halfway to the nearest ramp, and locked to
+  the room's palette (tools/palette.py) in OKLab with no dither. Then, in
+  ramp steps: deck plates (one steel step per plate, dark seam and lit lip
+  top and left, corner bolts, scuffs), pens in ribbed rubber matting
+  (they were a brown brick pattern), root mats as moss (a carpet with a
+  noisy edge, hand-drawn tufts in density patches, a path worn to the
+  metal), hazard stripes stamped from the tile art (two-texel stripes the
+  paint could not hold), a hard two-tier contact shadow, stripes more than
+  16 px from an anchor moved to the calm-hazard ramp, single-texel specks
+  in the walls voted out, and deep space redrawn (dithered navy, one-texel
+  stars). Each texel becomes a 2x2 block of the unchanged 1280x720 asset.
+  Colours 63,189 / 86,887 / 40,934 -> 42 / 40 / 38; 2x2 uniform 17-26% ->
+  100% (asserted in the builder and by tools/art_metrics.py). New:
+  tools/palette.py, tools/art_metrics.py, tools/capture_golden.gd, the
+  pixel-art lint in verify_export.py, docs/gemini_briefs.md. Moss arrived
+  early (plan ENV-04 step 2): locking the mats without it made them static.
+  Suite green; RUN_CERT keyboard + pad, walk audit 18/18.
