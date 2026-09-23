@@ -1126,3 +1126,13 @@ so arranging the board is choosing the case rather than passing a gate.
   spaces; keys LEFT/RIGHT/UP/DOWN/ENTER/ESC/TAB/SPACE or one capital,
   joined by "/" or "or"; a keyless segment is a quiet note).
   test_key_hints pins the grammar on the three real hint lines.
+
+- 2026-09-23 (session 16, cont. 20): the filing screen. The Submit was a
+  decorative Button on the left half of the screen with "ENTER to SUBMIT"
+  in plain text (nothing connected to it - a click did nothing). It is now
+  a Label read by a HintKeys row on a full-width amber plate the report
+  canvas draws: [ENTER] SUBMIT - TIME ADVANCES - CANNOT REVISE. The
+  conclusions stand in a column, so UP/DOWN now move through them as well
+  as LEFT/RIGHT (labelled beside "1 of 2"); test_report_keys pins it
+  (falsified). report_panel's handled-marking is guarded like the
+  dialogue's (a panel outside the tree raised SCRIPT ERRORs).

@@ -23,6 +23,13 @@ func _draw() -> void:
 	if panel == null or not "hypotheses" in panel:
 		return
 	var font := get_theme_default_font()
+	# The filing bar: full width, lit edge - the one irreversible press on
+	# this screen gets the plate the keycap row sits on.
+	var submit := (panel as Node).get_node_or_null("Submit") as Control
+	if submit != null:
+		var bar := Rect2(submit.position, submit.size)
+		draw_rect(bar, CARD_FILL)
+		draw_rect(bar, AMBER, false, 1.0)
 	var y := 26.0
 	if not String(panel.central_question).is_empty():
 		draw_string(font, Vector2(16, y), String(panel.central_question),
@@ -33,7 +40,7 @@ func _draw() -> void:
 		return
 	draw_string(font, Vector2(16, y), "FILE ONE CONCLUSION",
 		HORIZONTAL_ALIGNMENT_LEFT, 400, 12, AMBER)
-	draw_string(font, Vector2(16, y), "%d of %d" % [
+	draw_string(font, Vector2(16, y), "%d of %d   UP / DOWN to choose" % [
 		wrapi(panel.selected_index, 0, count) + 1, count,
 	], HORIZONTAL_ALIGNMENT_RIGHT, 608, 12, INK_DIM)
 	y += 8.0

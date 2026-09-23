@@ -62,21 +62,29 @@ func show_review_warning(unreviewed: Array) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_left"):
+	# The conclusions stand in a column, so UP/DOWN move through them too -
+	# a player who sees a stack presses the vertical keys first.
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_up"):
 		selected_index = wrapi(selected_index - 1, 0, hypotheses.size())
 		_refresh()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_right"):
+		_mark_input_handled()
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):
 		selected_index = wrapi(selected_index + 1, 0, hypotheses.size())
 		_refresh()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_accept"):
 		submit_requested.emit(_selected_id())
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		hide()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 
 func _selected_id() -> String:
 	if hypotheses.is_empty():
