@@ -253,6 +253,7 @@ position = Vector2(296, 44)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_c1meq")
 autoplay = "idle_s"
+metadata/key_energy = 0.15
 
 [node name="DV4" type="AnimatedSprite2D" parent="." unique_id=1247157010]
 z_index = 2
@@ -278,9 +279,9 @@ texture = ExtResource("4_2jjab")
 texture_scale = 0.65
 
 [node name="AlcoveLight" type="PointLight2D" parent="." unique_id=616711779]
-position = Vector2(288, 48)
+position = Vector2(284, 34)
 color = Color(0.15686275, 0.84313726, 0.8156863, 1)
-energy = 0.4
+energy = 0.28
 texture = ExtResource("4_2jjab")
 texture_scale = 0.55
 

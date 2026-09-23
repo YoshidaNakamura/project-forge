@@ -1427,3 +1427,16 @@ so arranging the board is choosing the case rather than passing a gate.
   (amber on the pick, ink on the pinned, faint otherwise) and before every
   pinned value in the case pane. test_text_fits_panels now checks every
   board label fits beside its icon in both panes (the canvas clips).
+
+- 2026-09-24 (session 16, cont. 45): highlights roll off instead of
+  clipping. Holm read as a white mask: the light map lifts paint up to 2x,
+  and a pale face in the alcove's light (and the player's chest lamp, when
+  you walk up to talk) went past 1.0 in every channel. light_map.gdshader
+  now has a shoulder (uniform, 0.8): past it the brightest channel rolls
+  off toward 1.0 and all three are scaled by the same factor, so a lit
+  face or lamp pool keeps its hue instead of bleaching (probed: her face
+  (255,255,250) before, skin-toned after; the bay's painted indicator
+  lamps now show green/amber/red instead of white). Holm's skin base
+  deepened (178,136,120), her lenses darker; the alcove light eased (0.28,
+  lifted to y 34); room_lighting._ground honours a per-character
+  metadata/key_energy (Holm 0.15).

@@ -143,13 +143,15 @@ CAST = {
     # Holm: black hair drawn into a bun, round glasses, a black high-collared
     # uniform with steel tabs.
     "holm": {
-        "skin": ramp((222, 194, 178)),
+        # Pale, but not paper: under the holding row's key light a lighter
+        # base and the glasses' shine blew her face out to a white mask.
+        "skin": ramp((178, 136, 120)),
         "hair": ramp((34, 36, 46), 0.02),
         "top": ramp((40, 42, 52), 0.02),
         "pants": ramp((32, 34, 44), 0.02),
         "boots": ramp((20, 20, 26), 0.02),
         "accent": fixed((66, 76, 88), (94, 106, 120), (126, 140, 156), (166, 180, 194), (206, 216, 228)),
-        "glow": fixed((70, 80, 92), (104, 118, 132), (156, 174, 190), (200, 214, 226), (238, 246, 252)),
+        "glow": fixed((40, 46, 58), (58, 68, 82), (96, 112, 130), (160, 176, 194), (214, 226, 238)),
         "belt": fixed((16, 17, 22), (24, 26, 32), (34, 36, 44), (90, 96, 106), (160, 166, 176)),
         "eye": fixed((10, 10, 14), (14, 14, 18), (20, 20, 26), (40, 40, 50), (60, 60, 70)),
         "white": fixed((150, 150, 150), (180, 180, 180), (214, 214, 206), (230, 230, 224), (244, 244, 240)),

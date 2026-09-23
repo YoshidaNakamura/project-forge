@@ -185,7 +185,9 @@ func _ground(character: Node2D) -> void:
 		key.name = "KeyLight"
 		key.texture = load("res://assets/art/light_cookie.png")
 		key.color = KEY_LIGHT["color"]
-		key.energy = KEY_LIGHT["energy"]
+		# A character already standing in a lamp's pool can ask for less:
+		# a pale face under both reads as a white mask.
+		key.energy = float(character.get_meta("key_energy", KEY_LIGHT["energy"]))
 		key.texture_scale = KEY_LIGHT["scale"]
 		character.add_child(key)
 
