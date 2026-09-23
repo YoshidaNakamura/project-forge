@@ -295,6 +295,8 @@ position = Vector2(80, 320)
 [node name="AutoLights" type="Node2D" parent="."]
 script = ExtResource("rl_light")
 painted_backdrop = true
+mote_color = Color(0.72, 0.84, 1, 0.1)
+mote_amount = 12
 ambient = Color(0.23, 0.26, 0.36, 1)
 energy_scale = 2.0
 fixture_color = Color(0.62, 0.72, 0.90, 1)

@@ -1319,3 +1319,9 @@ so arranging the board is choosing the case rather than passing a gate.
   closing-card check accepts "Press SELECT". RUN_CERT PASSED on the pad
   and on the keyboard: all three shifts, the board, the report, the final
   choice and the good ending, driven by pad input end to end.
+
+- 2026-09-24 (session 16, cont. 35): each room's air. room_lighting gains
+  mote_color/mote_amount exports: the bay keeps its warm dust (20), the
+  growth ring drifts pale-green spores (30, a touch stronger), the holding
+  row a thin cold dust (12). Under the light map, so they show only where
+  a pool of light catches them.

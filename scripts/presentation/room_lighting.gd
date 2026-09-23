@@ -44,6 +44,11 @@ extends Node2D
 ## art's spotlight, wherever the backdrop says a lamp hangs. Painted rooms
 ## without lamps fall back to fixtures along the top wall.
 @export var lamps := PackedVector2Array()
+## What hangs in this room's air: warm dust in the bay, spores over the
+## growth decks, a thin cold dust in the holding row. Colour (alpha is the
+## motes' strength) and how many.
+@export var mote_color := Color(1.0, 0.95, 0.85, 0.14)
+@export var mote_amount := 20
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -221,7 +226,7 @@ func _process(_delta: float) -> void:
 func _drift_motes() -> void:
 	var motes := CPUParticles2D.new()
 	motes.name = "Motes"
-	motes.amount = 20
+	motes.amount = mote_amount
 	motes.lifetime = 9.0
 	motes.preprocess = 9.0
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -234,7 +239,7 @@ func _drift_motes() -> void:
 	motes.initial_velocity_max = 7.0
 	motes.scale_amount_min = 0.6
 	motes.scale_amount_max = 1.2
-	motes.color = Color(1.0, 0.95, 0.85, 0.14)
+	motes.color = mote_color
 	motes.material = _add_material
 	motes.z_index = 3
 	add_child(motes)
