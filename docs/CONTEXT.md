@@ -1298,3 +1298,13 @@ so arranging the board is choosing the case rather than passing a gate.
   accent (alpha > 0 presents a ceremony); the synthesis cards are now
   "ON FILE - SHIFT n" in RECORD_ACCENT steel. The fit test measures the
   filed-conclusion cards against the ceremony column too; all fit.
+
+- 2026-09-24 (session 16, cont. 33): depth. The player was always drawn
+  over the cast (tree order): standing north of Mara, their boots covered
+  her head. The three room roots now have y_sort_enabled; a person further
+  south stands in front (origins differ from feet by 4px between the
+  player and the cast sheets - a small bias, accepted). Y-sorting exposed
+  an ordering the tree had hidden: IconWarn sits a little above SignSeal
+  and was now drawn under it, half the triangle gone - caught in the
+  capture. Icons now take EMISSIVE_Z + 1 over signs, and glints z 47 over
+  both (a signal must not hide behind a sign). Suite, RUN_CERT, walk 18/18.

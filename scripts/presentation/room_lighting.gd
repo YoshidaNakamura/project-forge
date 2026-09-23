@@ -487,7 +487,11 @@ func _raise_emissive(room: Node) -> void:
 		for prefix in EMISSIVE_PREFIXES:
 			emissive = emissive or name_text.begins_with(prefix)
 		if emissive:
-			(node as CanvasItem).z_index = EMISSIVE_Z
+			# Floating icons sit over the signs they annotate: the room sorts
+			# its children by y, and an icon placed a little above its sign
+			# would otherwise be drawn first, under it.
+			var over := 1 if name_text.begins_with("Icon") else 0
+			(node as CanvasItem).z_index = EMISSIVE_Z + over
 
 
 func _light_layer(layer: TileMapLayer) -> void:

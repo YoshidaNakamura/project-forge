@@ -116,6 +116,7 @@ animations = [{
 }]
 
 [node name="GrowthRing" type="Node2D" unique_id=105755265]
+y_sort_enabled = true
 
 [node name="Backdrop" type="Sprite2D" parent="."]
 z_index = -10

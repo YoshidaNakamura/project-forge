@@ -142,6 +142,7 @@ animations = [{
 }]
 
 [node name="HoldingRow" type="Node2D" unique_id=400286822]
+y_sort_enabled = true
 
 [node name="Backdrop" type="Sprite2D" parent="."]
 z_index = -10

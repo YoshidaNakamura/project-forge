@@ -202,6 +202,7 @@ region = Rect2(208, 16, 16, 16)
 filter_clip = true
 
 [node name="CargoRoom" type="Node2D" unique_id=1895180338]
+y_sort_enabled = true
 
 [node name="Backdrop" type="Sprite2D" parent="."]
 z_index = -10

@@ -10,8 +10,8 @@ extends Node2D
 ## where something must come first. Spent things go dark. The bracket takes
 ## over when the player is close, so the glint steps aside for it.
 ##
-## Drawn on the art's pixel grid, above the light map: it is a signal, and a
-## signal in a dark room should not need a lamp to be seen.
+## Drawn on the art's pixel grid, above the light map and the signs: it is a
+## signal, and a signal in a dark room should not need a lamp to be seen.
 
 enum Kind { NONE, COMMIT, FREE, LOCKED }
 
@@ -34,7 +34,7 @@ var _phase := 0.0
 
 
 func _ready() -> void:
-	z_index = 44
+	z_index = 47  # over signs (45) and icons (46): a signal must not hide behind one
 	visible = kind != Kind.NONE
 	# Deterministic per position, so neighbouring glints never twinkle in step.
 	_phase = fposmod(position.x * 0.071 + position.y * 0.113, CYCLE)
