@@ -869,8 +869,8 @@ so arranging the board is choosing the case rather than passing a gate.
   visibility_changed now drives the HUD band directly, so any path that
   opens the box clears the caption from under it. Note: a Gemini "share"
   click created a public link to the portrait sheet (game art only, no
-  personal data). Deleting it is an irreversible click, so it waits for
-  the founder's yes: gemini.google.com/sharing, top row, 23 Sep 21:05.
+  personal data). Deleted 2026-09-23 on the founder's yes; his three older
+  links on that page were left alone.
 
 - 2026-09-23 (session 15, cont. 2): each shift opens on a chapter card -
   SHIFT n (amber, tracked), the chapter title at 2x, an amber hairline,
