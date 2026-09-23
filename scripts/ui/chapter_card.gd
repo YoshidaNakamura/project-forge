@@ -5,8 +5,9 @@ extends CanvasLayer
 ## Narrative games mark a new chapter before they start talking: the shift's
 ## number, its name, and the question it is about, held on black for a breath.
 ## The card is pure presentation - the briefing is already open underneath and
-## nothing about the chapter waits on the card. Any confirm key (or a click) lifts it early
-## and is consumed, so a player skipping the card never skips the briefing.
+## nothing about the chapter waits on the card. Any confirm key or a click
+## lifts it early and is consumed, so a player skipping the card never skips
+## the briefing.
 
 const HOLD := 2.4
 const FADE_IN := 0.35
