@@ -80,6 +80,8 @@ var _title_dismissed := false
 # Whether a record existed when this launch began, which is what decides
 # whether the title card can honestly offer to continue.
 var _had_save_at_boot := false
+## The first-shift controls strip is offered once per launch, to a fresh run.
+var _controls_offered := false
 # Set when the closing card of the last chapter is on screen, which is the
 # one place the player has nothing left to do but start again.
 var _run_complete := false
@@ -646,6 +648,7 @@ func _present_next_queued() -> bool:
 func _on_dialogue_dismissed() -> void:
 	if _present_next_queued():
 		return
+	_offer_controls()
 	# The recovery banner has no control of its own; clearing the briefing clears it.
 	if recovery_notice != null and recovery_notice.visible:
 		recovery_notice.hide()
@@ -763,6 +766,20 @@ func _present_ending_close() -> void:
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(title, "%s\n\n%s" % [tail, ways_back])
 	_sync_player_controls()
+
+
+## A fresh run's first shift, once the briefing is read: the keys, along the
+## bottom, for a while. Not for a player who is continuing a record.
+func _offer_controls() -> void:
+	if _controls_offered or _had_save_at_boot or not is_inside_tree() or chapter == null:
+		return
+	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
+		return
+	if dialogue != null and dialogue.visible:
+		return
+	_controls_offered = true
+	if hud != null and hud.has_method("show_controls"):
+		hud.show_controls(25.0)
 
 
 ## The run is over: the camera draws back to the whole room behind the

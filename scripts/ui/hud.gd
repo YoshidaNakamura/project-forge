@@ -14,6 +14,8 @@ var action_count := 0
 ## True while a dialogue owns the bottom of the screen: the key chip and the
 ## caption would sit under the box, so they stand down until it closes.
 var lower_band_hidden := false
+## Until when (ticks, ms) the first-shift controls strip shows. 0 = never.
+var controls_until_msec := 0
 var _caption_tween: Tween
 var _current_state_color := Color(0.55, 0.85, 0.62)
 
@@ -234,6 +236,22 @@ func set_lower_band_hidden(hidden: bool) -> void:
 	if caption_label != null:
 		caption_label.visible = not hidden
 	_redraw()
+
+
+## A first-time player's reminder of the keys, along the bottom, for a while.
+## Most itch players skip the briefing's text; the strip is the part of it
+## they need. The canvas draws it (keycaps, in the pad's words on a pad).
+func show_controls(seconds: float) -> void:
+	controls_until_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
+	_redraw()
+
+
+## 1 while the strip holds, easing to 0 over its last second.
+func controls_alpha() -> float:
+	var left := controls_until_msec - Time.get_ticks_msec()
+	if left <= 0:
+		return 0.0
+	return clampf(float(left) / 1000.0, 0.0, 1.0)
 
 
 func _redraw() -> void:

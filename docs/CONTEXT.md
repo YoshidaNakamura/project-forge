@@ -1277,3 +1277,15 @@ so arranging the board is choosing the case rather than passing a gate.
   (called on every advance) now frees a lingering evidence card, and
   advance_to_next_chapter shows the new room's ambience caption, so each
   shift opens on the sound of its own deck.
+
+- 2026-09-24 (session 16, cont. 31): the keys, for a first-time player.
+  Most itch players skip the briefing's text. On a fresh run (not a
+  continue), once shift one's briefing is dismissed, the HUD shows a
+  controls strip where the prompt chip sits - [W][A][S][D] move, [E]
+  interact, [B] case board, [L] shift log, [ESC] pause - as keycaps in the
+  pad's words on a pad (START for pause), for 25s, fading over the last
+  second; the prompt chip takes the spot whenever there is something to
+  press at. Presentation only (Main._offer_controls needs a live tree).
+  Probe note: tools that add Main in _initialize and then call boot() boot
+  twice, and the second boot sees the first one's chapter_start save as a
+  record (_had_save_at_boot) - a harness artefact, not a game path.

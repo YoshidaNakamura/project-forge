@@ -37,6 +37,11 @@ func refresh_glyphs() -> void:
 	queue_redraw()
 
 
+func _process(_delta: float) -> void:
+	if hud != null and hud.has_method("controls_alpha") and hud.controls_alpha() > 0.0:
+		queue_redraw()
+
+
 func _draw() -> void:
 	if hud == null or not "action_budget" in hud:
 		return
@@ -128,6 +133,8 @@ func _draw_lower_band(font: Font) -> void:
 		return
 	var hint: Label = hud.target_hint
 	if hint == null or hint.text.is_empty():
+		if hud.has_method("controls_alpha") and hud.controls_alpha() > 0.0:
+			_draw_controls_strip(font, hud.controls_alpha())
 		return
 	var size := hint.get_theme_font_size("font_size")
 	var words := hint.text
@@ -156,6 +163,51 @@ func _draw_lower_band(font: Font) -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, size, INK)
 		x += cap_w + gap
 	draw_string(font, Vector2(x, plate.position.y + 13.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
+
+
+## The first shift's reminder of the keys: keycaps beside what they do, on a
+## plate where the prompt chip sits (the chip takes the spot when there is
+## something to press E at).
+func _draw_controls_strip(font: Font, alpha: float) -> void:
+	var pairs := [
+		[InputGlyphs.keys(["W", "A", "S", "D"]), "move"],
+		[InputGlyphs.keys(["E"]), "interact"],
+		[InputGlyphs.keys(["B"]), "case board"],
+		[InputGlyphs.keys(["L"]), "shift log"],
+		[["START"] if InputGlyphs.pad else ["ESC"], "pause"],
+	]
+	var widths: Array = []
+	var total := 0.0
+	for pair in pairs:
+		var w := 0.0
+		for key in pair[0]:
+			w += _strip_cap_width(font, String(key)) + 2.0
+		w += 3.0 + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		widths.append(w)
+		total += w
+	total += 12.0 * (pairs.size() - 1)
+	var plate := Rect2(320.0 - total / 2.0 - 9.0, 314.0, total + 18.0, 17.0)
+	draw_rect(plate, Color(PLATE, PLATE.a * alpha))
+	draw_rect(plate, Color(PLATE_EDGE, PLATE_EDGE.a * alpha), false, 1.0)
+	var x := plate.position.x + 9.0
+	for index in pairs.size():
+		var pair: Array = pairs[index]
+		for key in pair[0]:
+			var cap := Rect2(x, plate.position.y + 2.0, _strip_cap_width(font, String(key)), 12.0)
+			draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Color(CAP_SHADOW, alpha))
+			draw_rect(cap, Color(CAP_FILL, alpha))
+			draw_rect(cap, Color(CAP_EDGE, alpha), false, 1.0)
+			draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), String(key),
+				HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, Color(INK, alpha))
+			x = cap.end.x + 2.0
+		x += 3.0
+		draw_string(font, Vector2(x, plate.position.y + 13.0), String(pair[1]),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(STEEL_WORDS, alpha))
+		x += font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
+
+
+func _strip_cap_width(font: Font, key: String) -> float:
+	return maxf(12.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 
 
 func _plate(rect: Rect2, accent: bool) -> void:
