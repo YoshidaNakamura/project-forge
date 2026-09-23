@@ -151,10 +151,13 @@ func _stage(step: String) -> void:
 			_drain_dialogue()
 			main.shift_log.configure(String(main.content.get("title", "")), main._transcript)
 			main.shift_log.open()
+			# As the L key does: the HUD steps out from under the log.
+			main._sync_player_controls()
 		"report_panel":
 			main.shift_log.close()
 			if main.report_ui != null:
 				main.report_ui.show()
+			main._sync_player_controls()
 		"plate_bay":
 			_teardown()
 			_boot("res://content/chapter_1.json")
