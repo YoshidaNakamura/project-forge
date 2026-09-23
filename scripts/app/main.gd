@@ -317,6 +317,12 @@ func _show_chapter_card() -> void:
 		return
 	var card = load("res://scripts/ui/chapter_card.gd").new()
 	add_child(card)
+	# The briefing is already open under the card; it is read out as the card
+	# lifts, so its first words (and the recording's waveform) are seen.
+	card.lifted.connect(func() -> void:
+		if dialogue != null and dialogue.has_method("restart_reveal"):
+			dialogue.restart_reveal()
+	)
 	card.present(
 		_shift_name(chapter_paths.find(chapter_path)),
 		String(content.get("title", "")),

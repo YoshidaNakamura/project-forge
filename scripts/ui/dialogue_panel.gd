@@ -152,6 +152,13 @@ func present_confirmation(interaction: Dictionary) -> void:
 	UiMotion.pop(self)
 
 
+## Start the line's reveal again from its first character - for a line that
+## was presented under a title card and should be read out as the card lifts.
+func restart_reveal() -> void:
+	if visible and body_label != null:
+		_begin_reveal()
+
+
 func dismiss() -> void:
 	awaiting_confirmation = false
 	hide()

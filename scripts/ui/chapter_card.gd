@@ -9,8 +9,14 @@ extends CanvasLayer
 ## lifts it early and is consumed, so a player skipping the card never skips
 ## the briefing.
 
+## Emitted as the card starts to lift - the briefing under it begins then.
+signal lifted
+
 const HOLD := 2.4
-const FADE_IN := 0.35
+## The card cuts in, black at once: fading the whole card in let the room,
+## the HUD and the briefing show through for its first frames - a flash of
+## everything the card is there to hold back. Only its words fade in.
+const WORDS_IN := 0.35
 const FADE_OUT := 0.6
 const AMBER := Color(0.95, 0.72, 0.36)
 const INK := Color(0.93, 0.95, 0.97)
@@ -45,9 +51,13 @@ func present(shift_label: String, title: String, question: String) -> void:
 	ask.position.x = 130
 	ask.size = Vector2(380, 40)
 
-	_root.modulate.a = 0.0
+	_root.modulate.a = 1.0
+	for child in _root.get_children():
+		if child is Label or (child is ColorRect and child != black):
+			(child as CanvasItem).modulate.a = 0.0
+			var words := create_tween()
+			words.tween_property(child, "modulate:a", 1.0, WORDS_IN)
 	var tween := create_tween()
-	tween.tween_property(_root, "modulate:a", 1.0, FADE_IN)
 	tween.tween_interval(HOLD)
 	tween.tween_callback(_leave)
 
@@ -82,6 +92,7 @@ func _leave(duration: float = FADE_OUT) -> void:
 	if _leaving:
 		return
 	_leaving = true
+	lifted.emit()
 	var tween := create_tween()
 	tween.tween_property(_root, "modulate:a", 0.0, duration)
 	tween.tween_callback(queue_free)

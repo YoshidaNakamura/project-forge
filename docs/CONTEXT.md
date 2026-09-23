@@ -1336,3 +1336,13 @@ so arranging the board is choosing the case rather than passing a gate.
   hands every caller a camera that already knows the setting.
   test_pause_and_settings covers persistence, the row, and the camera
   holding its frame (falsified: establish ignoring steady -> fails).
+
+- 2026-09-24 (session 16, cont. 37): the chapter card cuts in. Frame-by-
+  frame the card's 0.35s fade-in showed the room, the HUD and the briefing
+  through it for its first frames. The card is now black at once and only
+  its words fade in (WORDS_IN). And the briefing, opened under the card,
+  used to finish typing while hidden: the card now emits `lifted` as it
+  starts to leave and Main restarts the briefing's reveal
+  (dialogue.restart_reveal), so the recorded voice is "heard" - REC lit,
+  waveform moving - as the establishing shot opens (probed by wall clock:
+  59 chars at 2.62s, 172 at 3.00s, speaking).
