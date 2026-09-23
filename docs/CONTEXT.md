@@ -1233,3 +1233,8 @@ so arranging the board is choosing the case rather than passing a gate.
   opens the credits. test_input_glyphs holds the words and the bindings
   (falsified: dropping interact's pad A fails). Captures of title, room,
   confirm and board in pad mode viewed.
+  Store (draft) the same night: Metadata > Classification now says inputs
+  Keyboard / Gamepad (any) / Xbox controller, average session "About a
+  half-hour" (it said "A few seconds"), language English, accessibility
+  Subtitles (the sound captions; no rebinding, so not "Configurable
+  controls"). The description gains a gamepad paragraph.
