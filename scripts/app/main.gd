@@ -1620,10 +1620,12 @@ func _show_evidence_card(clue_id: String) -> void:
 		if String(clue.get("id", "")) != clue_id:
 			continue
 		var slots: Array = clue.get("slots", [])
+		var source: Dictionary = clue.get("source", {})
 		hud.show_evidence(
 			String(clue.get("title", clue_id)),
-			String((clue.get("source", {}) as Dictionary).get("label", "")),
-			String(slots[0]) if not slots.is_empty() else ""
+			String(source.get("label", "")),
+			String(slots[0]) if not slots.is_empty() else "",
+			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", "")))
 		)
 		return
 

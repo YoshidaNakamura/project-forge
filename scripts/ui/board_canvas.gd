@@ -38,10 +38,8 @@ const RIGHT_PANE := Rect2(320, PANE_TOP, 308, PANE_BOTTOM - PANE_TOP)
 const ROW := 13.0
 const HEADER := 17.0
 const VALUE_X := 86.0
-## tools/build_ui_icons.py: 10x10 each, white, tinted with the row's ink.
-const ICONS := preload("res://assets/ui/evidence_icons.png")
-const ICON_ORDER := ["person", "place", "time", "object", "terminal", "dialogue", "image"]
-const ICON := 10.0
+## EvidenceIcon's sheet: 10x10 each, white, tinted with the row's ink.
+const ICON := EvidenceIcon.SIZE
 ## What an icon adds to a row's text inset.
 const ICON_STEP := 14.0
 
@@ -322,29 +320,14 @@ func _placed_relation_keys() -> Array[String]:
 ## source it was found in.
 func icon_kind(node_id: String) -> String:
 	var node: Dictionary = panel.node_definitions.get(node_id, {})
-	match String(node.get("type", "")):
-		"Person":
-			return "person"
-		"Place":
-			return "place"
-		"Time":
-			return "time"
 	var clue: Dictionary = panel.clue_definitions.get(String(node.get("evidence_id", "")), {})
 	var source: Dictionary = clue.get("source", {})
-	match String(source.get("kind", "")):
-		"terminal":
-			return "terminal"
-		"image":
-			return "image"
-		"dialogue", "person":
-			return "dialogue"
-	return "object"
+	return EvidenceIcon.kind_for(String(node.get("type", "")), String(source.get("kind", "")))
 
 
 func _draw_icon(node_id: String, at: Vector2, tint: Color) -> void:
-	var index := ICON_ORDER.find(icon_kind(node_id))
-	draw_texture_rect_region(ICONS, Rect2(at, Vector2(ICON, ICON)),
-		Rect2(float(index) * ICON, 0.0, ICON, ICON), tint)
+	draw_texture_rect_region(EvidenceIcon.SHEET, Rect2(at, Vector2(ICON, ICON)),
+		EvidenceIcon.region(icon_kind(node_id)), tint)
 
 
 func _title_of(node_id: String) -> String:

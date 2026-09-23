@@ -1498,3 +1498,12 @@ so arranging the board is choosing the case rather than passing a gate.
   centred text's left edge - a child of the label, so it fades with it.
   The authored captions (and the accessibility contract) keep their
   brackets.
+
+- 2026-09-24 (session 16, cont. 52): the evidence card speaks the board's
+  language. New scripts/ui/evidence_icon.gd (class EvidenceIcon): the icon
+  sheet, its order, kind_for(node_type, source_kind) and texture(kind) -
+  board_canvas now asks it, and hud.show_evidence takes a kind: the card
+  puts the found thing's icon (amber) before its title. Its hint line is
+  keycaps like every other hint ([B] case board  SEQUENCE; Y on a pad),
+  drawn by KeyHintRow.draw_line_of_keys into a control sized by the new
+  KeyHintRow.line_width and kept at its own width at the left.

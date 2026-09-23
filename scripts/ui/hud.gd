@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+
 var action_label: Label
 var state_label: Label
 var caption_label: Label
@@ -203,7 +205,7 @@ func _mark_caption(sound: bool) -> void:
 ## clue arriving mid-hold replaces the first rather than stacking.
 var _evidence_card: Control
 
-func show_evidence(title: String, source: String, slot: String = "") -> void:
+func show_evidence(title: String, source: String, slot: String = "", kind: String = "") -> void:
 	if not is_inside_tree() or title.is_empty():
 		return
 	if _evidence_card != null and is_instance_valid(_evidence_card):
@@ -234,16 +236,31 @@ func show_evidence(title: String, source: String, slot: String = "") -> void:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.custom_minimum_size = Vector2(186, 0)
 	name_label.add_theme_color_override("font_color", Color(0.93, 0.95, 0.97))
-	stack.add_child(name_label)
+	if kind.is_empty():
+		stack.add_child(name_label)
+	else:
+		# The board's icon for what was found, so the card and the board
+		# speak the same language.
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 5)
+		var icon := TextureRect.new()
+		icon.texture = EvidenceIcon.texture(kind)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		icon.custom_minimum_size = Vector2(EvidenceIcon.SIZE, 13)
+		icon.self_modulate = Color(0.95, 0.72, 0.36)
+		line.add_child(icon)
+		line.add_child(name_label)
+		stack.add_child(line)
 	if not source.is_empty():
 		var where := Label.new()
 		where.text = "from %s" % source
 		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
 		stack.add_child(where)
-	var hint := Label.new()
-	hint.text = InputGlyphs.key("B") + "  case board" + ("  ·  %s" % slot.to_upper() if not slot.is_empty() else "")
-	hint.add_theme_color_override("font_color", Color(0.4, 0.46, 0.54))
-	stack.add_child(hint)
+	# The way to the board, as keycaps like every other hint in the game.
+	var hint_text := "B case board" + (" · %s" % slot.to_upper() if not slot.is_empty() else "")
+	stack.add_child(_key_line(hint_text, Color(0.4, 0.46, 0.54), name_label.get_theme_font("font")))
 	add_child(card)
 	_evidence_card = card
 	card.reset_size()
@@ -254,6 +271,21 @@ func show_evidence(title: String, source: String, slot: String = "") -> void:
 	tween.tween_interval(3.0)
 	tween.tween_property(card, "position:x", 648.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(card.queue_free)
+
+
+## A hint line drawn as keycaps, left-aligned: sized to what it draws.
+func _key_line(text: String, ink: Color, font: Font) -> Control:
+	var line := Control.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size = Vector2(ceilf(KeyHintRow.line_width(font, text, 12)), 14)
+	# Its own width at the left: a container would stretch it and the line
+	# draws centred in whatever it is given.
+	line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	line.draw.connect(func() -> void:
+		KeyHintRow.draw_line_of_keys(line, font, text, Rect2(Vector2.ZERO, line.size), 12, ink)
+	)
+	line.set_meta("hint_text", text)
+	return line
 
 
 ## Main calls this whenever a dialogue opens or closes.

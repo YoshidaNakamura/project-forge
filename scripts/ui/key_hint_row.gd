@@ -66,6 +66,17 @@ func _draw() -> void:
 		_source.get_theme_font_size("font_size"), _source.get_theme_color("font_color"))
 
 
+## How wide draw_line_of_keys draws `text`, for a caller laying it out
+## left-aligned (the evidence card).
+static func line_width(font: Font, text: String, font_size: int) -> float:
+	var pairs := parse(text)
+	var total := 0.0
+	for pair in pairs:
+		pair[0] = InputGlyphs.keys(pair[0])
+		total += _pair_width(font, pair, font_size) + PAIR_GAP
+	return maxf(0.0, total - PAIR_GAP)
+
+
 ## Draw a hint line - in the grammar parse() reads - as keycaps, centred in
 ## `rect` of `canvas`. Shared: the title menu draws its hint the same way.
 static func draw_line_of_keys(canvas: CanvasItem, font: Font, text: String, rect: Rect2,
