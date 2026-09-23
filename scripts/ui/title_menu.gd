@@ -26,7 +26,9 @@ const AMBER := Color(0.95, 0.72, 0.36)
 const CARD_FILL := Color(0.09, 0.12, 0.17, 0.82)
 const CARD_EDGE := Color(0.28, 0.34, 0.43)
 
-var panel: Control
+## Untyped Node: the owner of `entries` is the TitleScreen CanvasLayer, not a
+## Control - a typed Control here fails at _ready and the menu never draws.
+var panel: Node
 
 
 func _ready() -> void:
