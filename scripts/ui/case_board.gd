@@ -140,26 +140,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		focus_index = wrapi(focus_index + 1, 0, focus_order.size())
 		option_index = 0
 		_refresh()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_left"):
 		focus_index = wrapi(focus_index - 1, 0, focus_order.size())
 		option_index = 0
 		_refresh()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_down"):
 		option_index += 1
 		_refresh()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_up"):
 		option_index -= 1
 		_refresh()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_accept"):
 		_accept_current()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		hide()
-		get_viewport().set_input_as_handled()
+		_mark_input_handled()
 
 
 func _accept_current() -> void:
@@ -297,3 +297,9 @@ func _placement_summary(placements: Dictionary) -> String:
 			", ".join(names) if not names.is_empty() else "-",
 		])
 	return "  ".join(parts)
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()

@@ -73,7 +73,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	var clicked := click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
 	if clicked or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
+		var viewport := get_viewport()
+		if viewport != null:
+			viewport.set_input_as_handled()
 		_leave(0.25)
 
 
