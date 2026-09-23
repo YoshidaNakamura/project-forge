@@ -259,6 +259,7 @@ func _test_text_scale(a, path: String) -> void:
 	reloaded.clear()
 
 	# The size must reach the pixels: HUD and dialogue restyle on apply.
+	# Authored body size is 12 - Forge Pixel's native line, crisp at 1x.
 	var hud_scene: PackedScene = load("res://scenes/ui/hud.tscn")
 	var hud = hud_scene.instantiate()
 	var tree := Engine.get_main_loop() as SceneTree
@@ -267,7 +268,7 @@ func _test_text_scale(a, path: String) -> void:
 	var action_label: Label = hud.get_node("ActionLabel")
 	a.equals(
 		action_label.get_theme_font_size("font_size"),
-		roundi(16.0 * 1.5),
+		roundi(12.0 * 1.5),
 		"HUD counters scale from their authored size"
 	)
 	tree.root.remove_child(hud)
@@ -279,7 +280,7 @@ func _test_text_scale(a, path: String) -> void:
 	dialogue.set_text_scale(1.25)
 	a.equals(
 		(dialogue.speaker_label as Label).get_theme_font_size("font_size"),
-		roundi(16.0 * 1.25),
+		roundi(12.0 * 1.25),
 		"Dialogue speaker line scales"
 	)
 	tree.root.remove_child(dialogue)

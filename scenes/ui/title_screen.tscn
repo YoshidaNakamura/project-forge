@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="ui_stars"]
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="tm1"]
+[ext_resource type="FontVariation" path="res://assets/fonts/forge_pixel_wide.tres" id="wide"]
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false
@@ -28,32 +29,39 @@ stretch_mode = 6
 [node name="TitleLabel" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 96.0
+offset_top = 80.0
 offset_right = 624.0
-offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
-theme_override_font_sizes/font_size = 34
+offset_bottom = 128.0
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.95)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 48
 text = "PROJECT FORGE"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 144.0
+offset_top = 134.0
 offset_right = 624.0
-offset_bottom = 164.0
-theme_override_colors/font_color = Color(0.478, 0.588, 0.647, 1)
-theme_override_font_sizes/font_size = 13
+offset_bottom = 146.0
+theme_override_colors/font_color = Color(0.95, 0.72, 0.36, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("wide")
+theme_override_font_sizes/font_size = 12
 text = "A DUTY ROUTE MYSTERY"
 horizontal_alignment = 1
 
 [node name="Rule" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 224.0
-offset_top = 186.0
-offset_right = 416.0
-offset_bottom = 187.0
-color = Color(0.239, 0.318, 0.376, 1)
+offset_left = 272.0
+offset_top = 158.0
+offset_right = 368.0
+offset_bottom = 159.0
+color = Color(0.36, 0.33, 0.28, 1)
 
 [node name="PromptLabel" type="Label" parent="Root"]
 visible = false
@@ -63,7 +71,7 @@ offset_top = 208.0
 offset_right = 624.0
 offset_bottom = 284.0
 theme_override_colors/font_color = Color(0.816, 0.741, 0.514, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "ENTER — BEGIN SHIFT ONE"
 horizontal_alignment = 1
 
@@ -73,8 +81,11 @@ offset_left = 16.0
 offset_top = 312.0
 offset_right = 624.0
 offset_bottom = 332.0
-theme_override_colors/font_color = Color(0.435, 0.51, 0.549, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.52, 0.58, 0.64, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.9)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
 text = "Log only what you can prove."
 horizontal_alignment = 1
 

@@ -34,7 +34,7 @@ offset_top = 8.0
 offset_right = 624.0
 offset_bottom = 30.0
 theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "SHIFT LOG"
 
 [node name="Rule" type="ColorRect" parent="Root"]
@@ -52,7 +52,7 @@ offset_left = 16.0
 offset_top = 42.0
 offset_right = 624.0
 offset_bottom = 330.0
-theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/normal_font_size = 12
 bbcode_enabled = true
 scroll_active = true
 

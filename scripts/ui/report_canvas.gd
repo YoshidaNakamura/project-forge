@@ -32,10 +32,10 @@ func _draw() -> void:
 	if count == 0:
 		return
 	draw_string(font, Vector2(16, y), "FILE ONE CONCLUSION",
-		HORIZONTAL_ALIGNMENT_LEFT, 400, 10, AMBER)
+		HORIZONTAL_ALIGNMENT_LEFT, 400, 12, AMBER)
 	draw_string(font, Vector2(16, y), "%d of %d" % [
 		wrapi(panel.selected_index, 0, count) + 1, count,
-	], HORIZONTAL_ALIGNMENT_RIGHT, 608, 10, INK_DIM)
+	], HORIZONTAL_ALIGNMENT_RIGHT, 608, 12, INK_DIM)
 	y += 8.0
 	var pick := wrapi(panel.selected_index, 0, count)
 	for i in count:
@@ -50,7 +50,7 @@ func _draw() -> void:
 		draw_rect(rect, AMBER if chosen else EDGE, false, 2.0 if chosen else 1.0)
 		if chosen:
 			draw_string(font, Vector2(rect.position.x + 8, y + 24), ">",
-				HORIZONTAL_ALIGNMENT_LEFT, 12, 13, AMBER)
+				HORIZONTAL_ALIGNMENT_LEFT, 12, 12, AMBER)
 		draw_multiline_string(font, Vector2(rect.position.x + 24, y + 22), text,
 			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 36.0, 12, 3,
 			INK if chosen else INK_DIM)

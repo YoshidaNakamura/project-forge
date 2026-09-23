@@ -76,7 +76,7 @@ offset_top = 179.0
 offset_right = 616.0
 offset_bottom = 333.0
 autowrap_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 
 [node name="HintLabel" type="Label" parent="."]
 layout_mode = 0

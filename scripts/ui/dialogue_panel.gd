@@ -1,5 +1,17 @@
 extends Control
 
+## Where the game talks.
+##
+## A compact box along the bottom third, the way the room stays in view while
+## someone speaks: an amber name tab riding the box's top edge, a framed face
+## on the left when the speaker has one, a reading column sized for the eye,
+## and a blinking mark that says the line is finished. Endings leave the box
+## behind entirely - the room drops under a veil and the verdict takes the
+## middle of the screen.
+##
+## Every mode restyles the same four nodes the tests watch. Visibility and
+## text semantics never change with the look.
+
 signal confirmed
 signal cancelled
 signal dismissed
@@ -14,6 +26,7 @@ var portrait: TextureRect
 ## visibility and text semantics are untouched.
 var _ceremony := false
 var _reveal_speed := 300.0
+var _text_scale := 1.0
 
 const PORTRAITS := {
 	"MARA": {"region": Rect2(66, 2, 12, 12), "tint": Color(1, 1, 1)},
@@ -21,9 +34,36 @@ const PORTRAITS := {
 	"HOLM": {"region": Rect2(66, 2, 12, 12), "tint": Color(0.72, 0.78, 0.88)},
 }
 
+const INK := Color(0.878, 0.902, 0.929)
+const AMBER := Color(0.95, 0.72, 0.36)
+const KEY_CONTINUE := "▼"
+const KEY_CONFIRM := "ENTER  commit    ESC  back"
+
+## Box geometry at text scale 1.0, in the 640x360 frame. The box grows upward
+## with the accessibility text size so larger text never loses its last line.
+const BOX_LEFT := 12.0
+const BOX_RIGHT := 628.0
+const BOX_BOTTOM := 354.0
+const BOX_HEIGHT := 108.0
+const BODY_LEFT_PLAIN := 26.0
+const BODY_LEFT_PORTRAIT := 82.0
+const BODY_RIGHT := 616.0
+
+## Ceremony: a centred card over a veiled room.
+const CEREMONY_CARD := Rect2(70, 56, 500, 252)
+const CEREMONY_BODY_INSET := 30.0
+
+var _veil: ColorRect
+var _backdrop: Control
+var _frame: Control
+var _key_hint: Label
+var _tab_style: StyleBox
+var _no_style := StyleBoxEmpty.new()
+
 
 func _ready() -> void:
 	_resolve_nodes()
+	_layout()
 
 
 ## Characters per second for the decorative text reveal. Fast enough that
@@ -34,6 +74,11 @@ var _revealed := 0.0
 
 
 func _process(delta: float) -> void:
+	if _key_hint != null and visible:
+		# The mark only appears once the line is fully out, then breathes.
+		var done := not _revealing
+		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
+		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation else 1.0
 	if not _revealing or body_label == null:
 		return
 	_revealed += delta * _reveal_speed
@@ -61,7 +106,11 @@ func present(speaker: String, body: String) -> void:
 	_sync_portrait(speaker)
 	speaker_label.text = speaker
 	body_label.text = body
+	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = false
+	if _key_hint != null:
+		_key_hint.text = KEY_CONTINUE
+	_layout()
 	show()
 	_begin_reveal()
 	UiMotion.pop(self)
@@ -71,9 +120,17 @@ func present_confirmation(interaction: Dictionary) -> void:
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
+	if _ceremony:
+		_style_normal()
+	_sync_portrait("")
 	speaker_label.text = String(interaction.get("prompt", ""))
 	body_label.text = String(interaction.get("confirmation", ""))
+	# The price of the action reads as a warning, not as narration.
+	body_label.add_theme_color_override("default_color", AMBER)
 	awaiting_confirmation = true
+	if _key_hint != null:
+		_key_hint.text = KEY_CONFIRM
+	_layout()
 	show()
 	_begin_reveal()
 	UiMotion.pop(self)
@@ -86,11 +143,13 @@ func dismiss() -> void:
 
 func set_text_scale(scale: float) -> void:
 	_resolve_nodes()
+	_text_scale = maxf(scale, 1.0)
 	if speaker_label != null:
-		speaker_label.add_theme_font_size_override("font_size", roundi(16.0 * scale))
+		speaker_label.add_theme_font_size_override("font_size", roundi(12.0 * scale))
 	if body_label != null:
-		body_label.add_theme_font_size_override("normal_font_size", roundi(16.0 * scale))
-		body_label.add_theme_font_size_override("bold_font_size", roundi(16.0 * scale))
+		body_label.add_theme_font_size_override("normal_font_size", roundi(12.0 * scale))
+		body_label.add_theme_font_size_override("bold_font_size", roundi(12.0 * scale))
+	_layout()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -124,20 +183,81 @@ func present_ceremony(title: String, body: String, accent: Color) -> void:
 	_ceremony = true
 	_reveal_speed = 90.0
 	if speaker_label != null:
-		speaker_label.add_theme_font_size_override("font_size", 30)
+		speaker_label.add_theme_font_size_override("font_size", 36)
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		speaker_label.add_theme_color_override("font_color", accent)
+		speaker_label.add_theme_stylebox_override("normal", _no_style)
 	if portrait != null:
 		portrait.visible = false
+	_layout()
 
 
 func _style_normal() -> void:
 	_ceremony = false
 	_reveal_speed = 300.0
 	if speaker_label != null:
-		speaker_label.remove_theme_font_size_override("font_size")
-		speaker_label.remove_theme_color_override("font_color")
+		speaker_label.add_theme_font_size_override("font_size", roundi(12.0 * _text_scale))
+		speaker_label.add_theme_color_override("font_color", AMBER)
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if _tab_style != null:
+			speaker_label.add_theme_stylebox_override("normal", _tab_style)
+
+
+## Place every piece for the current mode. Called on each present and on any
+## text-size change; cheap, so it never needs to be clever about when.
+func _layout() -> void:
+	_resolve_nodes()
+	if speaker_label == null or body_label == null:
+		return
+	var has_face: bool = portrait != null and portrait.visible and not _ceremony
+	if _frame != null:
+		_frame.visible = has_face
+	if _veil != null:
+		_veil.visible = _ceremony
+
+	if _ceremony:
+		var card := CEREMONY_CARD
+		_place(_backdrop, card)
+		_place(speaker_label, Rect2(card.position.x, card.position.y + 18.0, card.size.x, 40.0))
+		_place(body_label, Rect2(
+			card.position.x + CEREMONY_BODY_INSET, card.position.y + 72.0,
+			card.size.x - CEREMONY_BODY_INSET * 2.0, card.size.y - 96.0
+		))
+		if _key_hint != null:
+			_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_place(_key_hint, Rect2(card.position.x, card.end.y - 20.0, card.size.x, 12.0))
+		return
+
+	var line := 12.0 * _text_scale
+	var height := BOX_HEIGHT + (_text_scale - 1.0) * 96.0
+	var top := BOX_BOTTOM - height
+	_place(_backdrop, Rect2(BOX_LEFT, top, BOX_RIGHT - BOX_LEFT, height))
+
+	# The name tab hugs its text and sits on the box's top edge.
+	var font := speaker_label.get_theme_font("font")
+	var size := speaker_label.get_theme_font_size("font_size")
+	var text_w := 0.0
+	if font != null and not speaker_label.text.is_empty():
+		text_w = font.get_string_size(speaker_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var tab_w := minf(text_w + 14.0, BOX_RIGHT - BOX_LEFT - 20.0)
+	speaker_label.visible = not speaker_label.text.is_empty()
+	_place(speaker_label, Rect2(BOX_LEFT + 10.0, top - line - 3.0, tab_w, line + 4.0))
+
+	var body_left := BODY_LEFT_PORTRAIT if has_face else BODY_LEFT_PLAIN
+	_place(body_label, Rect2(body_left, top + 10.0, BODY_RIGHT - body_left, height - 14.0))
+	if has_face:
+		_place(_frame, Rect2(23.0, top + 11.0, 50.0, 50.0))
+		_place(portrait, Rect2(24.0, top + 12.0, 48.0, 48.0))
+	if _key_hint != null:
+		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
+
+
+func _place(node: Control, rect: Rect2) -> void:
+	if node == null:
+		return
+	node.position = rect.position
+	node.size = rect.size
 
 
 ## The face beside the words. Speakers map by name; the shared silhouette
@@ -161,7 +281,17 @@ func _sync_portrait(speaker: String) -> void:
 func _resolve_nodes() -> void:
 	if speaker_label == null:
 		speaker_label = get_node_or_null("SpeakerLabel") as Label
+		if speaker_label != null:
+			_tab_style = speaker_label.get_theme_stylebox("normal")
 	if body_label == null:
 		body_label = get_node_or_null("BodyLabel") as RichTextLabel
 	if portrait == null:
 		portrait = get_node_or_null("PortraitRect") as TextureRect
+	if _veil == null:
+		_veil = get_node_or_null("Veil") as ColorRect
+	if _backdrop == null:
+		_backdrop = get_node_or_null("Backdrop") as Control
+	if _frame == null:
+		_frame = get_node_or_null("PortraitFrame") as Control
+	if _key_hint == null:
+		_key_hint = get_node_or_null("KeyHint") as Label

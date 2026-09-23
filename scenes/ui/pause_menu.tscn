@@ -35,7 +35,7 @@ offset_top = 26.0
 offset_right = 624.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "SHIFT PAUSED"
 horizontal_alignment = 1
 
@@ -75,7 +75,7 @@ offset_top = 254.0
 offset_right = 624.0
 offset_bottom = 300.0
 theme_override_colors/font_color = Color(0.878, 0.902, 0.925, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "WASD or arrow keys  move        E  interact        B  case board
 L  shift log        ENTER  confirm        ESC  close a panel, or pause"
 horizontal_alignment = 1
@@ -87,6 +87,6 @@ offset_top = 320.0
 offset_right = 624.0
 offset_bottom = 340.0
 theme_override_colors/font_color = Color(0.816, 0.741, 0.514, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "ESC  resume shift          R  new game (erases your record)"
 horizontal_alignment = 1

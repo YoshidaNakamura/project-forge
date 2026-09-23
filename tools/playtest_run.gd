@@ -27,6 +27,12 @@ var _walkout := 0
 
 
 func _initialize() -> void:
+	# Parked in the screen's far corner with no focus: renders fully, stays out
+	# of the way of whoever is working at this machine (founder's request).
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	DisplayServer.window_set_position(
+		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
+	)
 	root.content_scale_size = Vector2i(640, 360)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP

@@ -1049,6 +1049,8 @@ func _sync_hud_visibility() -> void:
 		or (report_ui != null and report_ui.visible) \
 		or (title_screen != null and title_screen.visible)
 	hud.visible = not covered
+	if hud.has_method("set_lower_band_hidden"):
+		hud.set_lower_band_hidden(dialogue != null and dialogue.visible)
 
 
 func _is_restart_key(event: InputEvent) -> bool:

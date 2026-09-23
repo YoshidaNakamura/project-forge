@@ -61,13 +61,13 @@ func _draw_column(font: Font, index: int, rect: Rect2) -> void:
 	var heading := focus_id.to_upper()
 	if focus_id == "report":
 		heading = "FILE"
-	draw_string(font, Vector2(x, y), heading, HORIZONTAL_ALIGNMENT_LEFT, inner, 10,
+	draw_string(font, Vector2(x, y), heading, HORIZONTAL_ALIGNMENT_LEFT, inner, 12,
 		AMBER if focused else INK_DIM)
 	var minimum := int(panel.slot_minimums.get(focus_id, 0)) if "slot_minimums" in panel else 0
 	var placed := _placed_in(focus_id)
 	if minimum > 0:
 		var price := "%d/%d" % [placed.size(), minimum]
-		draw_string(font, Vector2(x, y), price, HORIZONTAL_ALIGNMENT_RIGHT, inner, 10,
+		draw_string(font, Vector2(x, y), price, HORIZONTAL_ALIGNMENT_RIGHT, inner, 12,
 			INK if placed.size() >= minimum else INK_DIM)
 	y += 5.0
 	draw_line(Vector2(x, y), Vector2(x + inner, y), EDGE, 1.0)
@@ -77,7 +77,7 @@ func _draw_column(font: Font, index: int, rect: Rect2) -> void:
 	if focus_id == "report":
 		y = _draw_card(font, x, y, inner, "FILE THE REPORT", focused, true)
 		draw_string(font, Vector2(x, y + 10.0), "when the slots hold",
-			HORIZONTAL_ALIGNMENT_LEFT, inner, 8, INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, inner, 12, INK_FAINT)
 		return
 	if focus_id == "relations":
 		for relation in _placed_relations():
@@ -89,7 +89,7 @@ func _draw_column(font: Font, index: int, rect: Rect2) -> void:
 		draw_rect(Rect2(x, y, inner, CARD_H), Color(0, 0, 0, 0))
 		draw_rect(Rect2(x, y, inner, CARD_H), INK_FAINT, false, 1.0)
 		draw_string(font, Vector2(x + 4.0, y + 14.0), "empty",
-			HORIZONTAL_ALIGNMENT_LEFT, inner - 8.0, 9, INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, inner - 8.0, 12, INK_FAINT)
 		y += CARD_H + 4.0
 
 	# The focused column also offers what could go here next.
@@ -101,7 +101,7 @@ func _draw_column(font: Font, index: int, rect: Rect2) -> void:
 	var options := _options_for(focus_id)
 	if options.is_empty():
 		draw_string(font, Vector2(x, y + 8.0), "nothing to add",
-			HORIZONTAL_ALIGNMENT_LEFT, inner, 8, INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, inner, 12, INK_FAINT)
 		return
 	var pick := wrapi(panel.option_index, 0, options.size())
 	var first := clampi(pick - 2, 0, maxi(0, options.size() - GHOST_LIMIT))
@@ -121,7 +121,7 @@ func _draw_card(font: Font, x: float, y: float, w: float, text: String, bright: 
 	if pinned:
 		draw_circle(Vector2(x + 4.0, y + 4.0), 1.6, AMBER)
 	draw_string(font, Vector2(x + 8.0, y + 14.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 9, INK)
+		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 12, INK)
 	return y + CARD_H + 4.0
 
 
@@ -132,7 +132,7 @@ func _draw_ghost(font: Font, x: float, y: float, w: float, text: String, chosen:
 	else:
 		draw_rect(Rect2(x, y, w, CARD_H), Color(CARD_EDGE, 0.5), false, 1.0)
 	draw_string(font, Vector2(x + 8.0, y + 14.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 9, CYAN if chosen else INK_DIM)
+		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 12, CYAN if chosen else INK_DIM)
 	return y + CARD_H + 4.0
 
 

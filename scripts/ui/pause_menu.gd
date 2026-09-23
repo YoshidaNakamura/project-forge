@@ -70,7 +70,7 @@ func _build_rows() -> void:
 		name_label.text = String(entry["label"])
 		name_label.position = Vector2(28, top)
 		name_label.size = Vector2(120, 22)
-		name_label.add_theme_font_size_override("font_size", 14)
+		name_label.add_theme_font_size_override("font_size", 12)
 		host.add_child(name_label)
 
 		var track := ColorRect.new()
@@ -88,14 +88,14 @@ func _build_rows() -> void:
 		var value_label := Label.new()
 		value_label.position = Vector2(378, top)
 		value_label.size = Vector2(60, 22)
-		value_label.add_theme_font_size_override("font_size", 14)
+		value_label.add_theme_font_size_override("font_size", 12)
 		host.add_child(value_label)
 
 		var cursor := Label.new()
 		cursor.text = ">"
 		cursor.position = Vector2(10, top)
 		cursor.size = Vector2(16, 22)
-		cursor.add_theme_font_size_override("font_size", 14)
+		cursor.add_theme_font_size_override("font_size", 12)
 		host.add_child(cursor)
 
 		_rows.append({
@@ -118,7 +118,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictio
 	name_label.text = label_text
 	name_label.position = Vector2(28, top)
 	name_label.size = Vector2(120, 22)
-	name_label.add_theme_font_size_override("font_size", 14)
+	name_label.add_theme_font_size_override("font_size", 12)
 	host.add_child(name_label)
 
 	var track := ColorRect.new()
@@ -136,14 +136,14 @@ func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictio
 	var value_label := Label.new()
 	value_label.position = Vector2(378, top)
 	value_label.size = Vector2(60, 22)
-	value_label.add_theme_font_size_override("font_size", 14)
+	value_label.add_theme_font_size_override("font_size", 12)
 	host.add_child(value_label)
 
 	var cursor := Label.new()
 	cursor.text = ">"
 	cursor.position = Vector2(10, top)
 	cursor.size = Vector2(16, 22)
-	cursor.add_theme_font_size_override("font_size", 14)
+	cursor.add_theme_font_size_override("font_size", 12)
 	host.add_child(cursor)
 
 	return {

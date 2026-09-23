@@ -824,3 +824,32 @@ so arranging the board is choosing the case rather than passing a gate.
   the menu upward from y=328 and would have overlapped the footer at 312,
   proven in Python before any window opened. Founder asked for no game
   windows during work (2026-09-20); all verification here was headless.
+
+- 2026-09-23 (session 15, Opus 5.5): the founder's third "high-school team"
+  verdict read as a signal that the polish waves were aimed wrong. Root
+  cause found: the game had NO font and NO theme - every label was the
+  engine's default web sans, sized 12-34 in a 640x360 frame, i.e. doubled
+  on screen. Fixed at the root:
+  * Forge Pixel (tools/generate_pixel_font.py): an original proportional
+    pixel face, 7px caps, slashed zero, wide em dash, interface marks;
+    BMFont out, global theme assets/ui/forge_theme.tres, every size in the
+    game snapped to the face's grid (12 body / 24 heading / 36 verdict /
+    48 logo) - 42 sites. Specimen reviewed as an image, no window.
+  * Dialogue: from a 75%-of-screen void to a compact bottom box - amber
+    name tab riding the edge, framed portrait, reading column, blinking
+    continue mark, confirmation price in amber with key hints; endings
+    leave the box for a centred card over a veiled room. Box grows upward
+    with the accessibility text size. text_fits_panels still measures
+    every authored line against the real geometry: all fit.
+  * HUD: labels keep their words (tests read them); hud_canvas.gd draws
+    the instrument panel - accent-barred status plate with a 7-segment
+    action gauge (spent segments take the alarm colour), status lamp,
+    duty checklist plate, framed key chip; captions fade after 4s; the
+    lower band stands down under any dialogue.
+  * Title: shadowed pixel logotype, tracked amber subtitle
+    (FontVariation spacing_glyph), hairline, menu on a legibility plate.
+  Two process fixes that matter as much: capture tools now park their
+  window at the screen's far corner with WINDOW_FLAG_NO_FOCUS (founder
+  asked for no windows; renders are unaffected), and the title menu's
+  typed-owner bug shipped to the draft yesterday was caught by the first
+  such render - headless tests never run _ready, so never saw it.

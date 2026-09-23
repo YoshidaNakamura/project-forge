@@ -30,6 +30,12 @@ var main
 
 
 func _initialize() -> void:
+	# Parked in the screen's far corner with no focus: renders fully, stays out
+	# of the way of whoever is working at this machine (founder's request).
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	DisplayServer.window_set_position(
+		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
+	)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	# A script main loop does not load the main scene, so the stretch settings
 	# from project.godot are never applied and the game draws at 1:1 into the

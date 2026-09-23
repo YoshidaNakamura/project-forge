@@ -9,6 +9,13 @@ var duty_label: Label
 # usable if it is shown before configure() runs.
 var action_budget := 6
 var threshold_text: Dictionary = {}
+## Spent actions this shift, for the gauge. The label keeps the words.
+var action_count := 0
+## True while a dialogue owns the bottom of the screen: the key chip and the
+## caption would sit under the box, so they stand down until it closes.
+var lower_band_hidden := false
+var _caption_tween: Tween
+var _current_state_color := Color(0.55, 0.85, 0.62)
 
 ## What the state line says when nothing has escalated. Without the reset
 ## in configure(), chapter 2 opened still wearing chapter 1's "Bay C
@@ -41,27 +48,32 @@ func configure(budget: int, thresholds: Array) -> void:
 			threshold_text[id] = text
 			_threshold_order.append(id)
 	_resolve_nodes()
+	action_count = 0
+	_current_state_color = STATE_GREEN
 	if action_label != null:
 		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
 	if state_label != null:
 		state_label.text = ROUTINE_TEXT
 		state_label.add_theme_color_override("font_color", STATE_GREEN)
+	_redraw()
 
 
 func show_committed(event: Dictionary) -> void:
 	_resolve_nodes()
 	if action_label == null:
 		return
+	action_count = int(event.get("action_count", 0))
 	action_label.text = (
-		"MEANINGFUL ACTIONS %d / %d" % [int(event.get("action_count", 0)), action_budget]
+		"MEANINGFUL ACTIONS %d / %d" % [action_count, action_budget]
 	)
-	# The number that matters lands with a pulse, not a silent swap.
-	if action_label.is_inside_tree():
-		action_label.pivot_offset = Vector2(0, action_label.size.y / 2.0)
-		action_label.scale = Vector2(1.18, 1.18)
-		var tween := action_label.create_tween()
-		tween.tween_property(action_label, "scale", Vector2.ONE, 0.22)\
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_redraw()
+	# The gauge lands with a pulse, not a silent swap.
+	var canvas := get_node_or_null("HudCanvas") as Control
+	if canvas != null and canvas.is_inside_tree():
+		canvas.modulate = Color(1.6, 1.4, 1.1)
+		var tween := canvas.create_tween()
+		tween.tween_property(canvas, "modulate", Color.WHITE, 0.35)\
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func show_threshold(threshold_id: String) -> void:
@@ -70,7 +82,14 @@ func show_threshold(threshold_id: String) -> void:
 		return
 	if threshold_text.has(threshold_id):
 		state_label.text = String(threshold_text[threshold_id])
-		state_label.add_theme_color_override("font_color", severity_color(threshold_id))
+		_current_state_color = severity_color(threshold_id)
+		state_label.add_theme_color_override("font_color", _current_state_color)
+	_redraw()
+
+
+## The colour of the moment: what the status lamp and the spent gauge wear.
+func state_color() -> Color:
+	return _current_state_color
 
 
 func severity_color(threshold_id: String) -> Color:
@@ -87,9 +106,10 @@ func show_toast(text: String) -> void:
 		return
 	var toast := Label.new()
 	toast.text = text
-	toast.add_theme_font_size_override("font_size", 11)
+	toast.add_theme_font_size_override("font_size", 12)
 	toast.add_theme_color_override("font_color", Color(0.62, 0.72, 0.78))
-	toast.position = Vector2(8, 322)
+	# Under the status plate, clear of the key chip at the bottom.
+	toast.position = Vector2(10, 44)
 	add_child(toast)
 	toast.modulate.a = 0.0
 	var tween := toast.create_tween()
@@ -105,6 +125,7 @@ func show_target_hint(text: String) -> void:
 	_resolve_nodes()
 	if target_hint != null:
 		target_hint.text = text
+	_redraw()
 
 
 ## The shift's duties, ticked off as their flags land. This is the panel that
@@ -121,6 +142,7 @@ func show_duties(duties: Array, flags: Dictionary) -> void:
 		var done: bool = flags.has(String(duty.get("complete_flag", "")))
 		lines.append("[%s] %s" % ["x" if done else " ", String(duty.get("label", ""))])
 	duty_label.text = "\n".join(lines)
+	_redraw()
 
 
 func show_caption(text: String) -> void:
@@ -128,6 +150,33 @@ func show_caption(text: String) -> void:
 	if caption_label == null:
 		return
 	caption_label.text = text
+	# A caption is a subtitle, not a sign: it arrives, holds, and goes.
+	if caption_label.is_inside_tree() and not text.is_empty():
+		if _caption_tween != null and _caption_tween.is_valid():
+			_caption_tween.kill()
+		caption_label.modulate.a = 1.0
+		_caption_tween = caption_label.create_tween()
+		_caption_tween.tween_interval(4.0)
+		_caption_tween.tween_property(caption_label, "modulate:a", 0.0, 0.8)
+
+
+## Main calls this whenever a dialogue opens or closes.
+func set_lower_band_hidden(hidden: bool) -> void:
+	_resolve_nodes()
+	if lower_band_hidden == hidden:
+		return
+	lower_band_hidden = hidden
+	if target_hint != null:
+		target_hint.visible = not hidden
+	if caption_label != null:
+		caption_label.visible = not hidden
+	_redraw()
+
+
+func _redraw() -> void:
+	var canvas := get_node_or_null("HudCanvas") as Control
+	if canvas != null:
+		canvas.queue_redraw()
 
 
 func set_text_scale(scale: float) -> void:
@@ -136,8 +185,8 @@ func set_text_scale(scale: float) -> void:
 	# are deliberately smaller than the counters, and accessibility scaling
 	# should keep that relationship, not flatten it.
 	for pair in [
-		[action_label, 16.0], [state_label, 16.0], [caption_label, 16.0],
-		[target_hint, 13.0], [duty_label, 12.0],
+		[action_label, 12.0], [state_label, 12.0], [caption_label, 12.0],
+		[target_hint, 12.0], [duty_label, 12.0],
 	]:
 		var label: Label = pair[0]
 		if label != null:
