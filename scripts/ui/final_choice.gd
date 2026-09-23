@@ -70,6 +70,10 @@ func _refresh() -> void:
 	if hint != null:
 		hint.add_theme_color_override("font_color", DIM if not is_locked else LOCKED)
 
+	var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
+	if canvas != null:
+		canvas.queue_redraw()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or choices.is_empty():

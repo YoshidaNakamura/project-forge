@@ -960,3 +960,13 @@ so arranging the board is choosing the case rather than passing a gate.
   hidden). Row labels vertically centred so names, meters and values
   share a line. Patch lesson: a single-tab string replace also matches the
   tail of the same line indented deeper - line-based edits for GDScript.
+
+- 2026-09-23 (session 16, cont. 5): the four doors, all in view. The final
+  choice was a carousel of one - the locked door was only discovered by
+  scrolling onto it, which undercut the design note in final_choice.gd
+  itself ("a door the player can see and cannot open"). choice_canvas.gd
+  now stands every option in a row of numbered cards: the pick raised and
+  lit with a notch pointing at the detail beneath, the gated option in
+  rust with a drawn padlock and a LOCKED tag. The existing labels read the
+  pick out in full below the row (Counter and Rule retired from view);
+  test_text_fits_panels re-measured the moved labels and passes.
