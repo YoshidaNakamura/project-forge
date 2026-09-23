@@ -1354,3 +1354,10 @@ so arranging the board is choosing the case rather than passing a gate.
   "[ESC] back" only, and R does not start a new game there (the title's
   own NEW GAME does). test_title_menu updated to the new entry counts and
   walks SETTINGS open and closed from the menu. RUN_CERT keyboard + pad.
+
+- 2026-09-24 (session 16, cont. 39): the pointer. The OS arrow over the
+  game read as a window left open on it. tools/build_cursor.py draws a
+  12x12 arrow on the art grid at 2x (ink fill, dark outline, amber tip) ->
+  assets/ui/cursor.png (provenance row added); input_device_watch sets it
+  as the custom arrow and keeps it in its place: shown on mouse motion,
+  hidden on a key press or pad button (headless untouched).
