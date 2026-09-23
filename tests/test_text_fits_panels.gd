@@ -129,7 +129,7 @@ func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 			var label := String((report as Dictionary).get("label", ""))
 			if label.length() > longest.length():
 				longest = label
-		_check(a, box, String(chapter.get("id", "")), "filed conclusion card", longest)
+		_check(a, ceremony_box, String(chapter.get("id", "")), "filed conclusion card", longest)
 
 	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
 	var closing: Dictionary = last.get("chapter_end", {})

@@ -1289,3 +1289,12 @@ so arranging the board is choosing the case rather than passing a gate.
   Probe note: tools that add Main in _initialize and then call boot() boot
   twice, and the second boot sees the first one's chapter_start save as a
   record (_had_save_at_boot) - a harness artefact, not a game path.
+
+- 2026-09-24 (session 16, cont. 32): the run's closing sequence is one
+  ceremony end to end. Between the last shift's closing card and the final
+  question, the filed conclusions ("ON FILE IN YOUR NAME - SHIFT ONE") were
+  plain dialogue boxes over the withdrawn room - two ceremonies with a
+  panel of body text between them. _queue_dialogue takes an optional
+  accent (alpha > 0 presents a ceremony); the synthesis cards are now
+  "ON FILE - SHIFT n" in RECORD_ACCENT steel. The fit test measures the
+  filed-conclusion cards against the ceremony column too; all fit.

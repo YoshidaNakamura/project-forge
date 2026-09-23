@@ -606,11 +606,12 @@ func _on_dialogue_cancelled() -> void:
 	_sync_player_controls()
 
 
-func _queue_dialogue(speaker: String, body: String) -> void:
+## `accent` (any alpha > 0) presents the card as a ceremony in that colour.
+func _queue_dialogue(speaker: String, body: String, accent := Color(0, 0, 0, 0)) -> void:
 	if body.is_empty():
 		return
 	_log_line(speaker, body)
-	_dialogue_queue.append({"speaker": speaker, "body": body})
+	_dialogue_queue.append({"speaker": speaker, "body": body, "accent": accent})
 
 
 ## The shift log's memory. Confirmation prompts are deliberately not logged -
@@ -635,10 +636,13 @@ func _present_next_queued() -> bool:
 	var next: Dictionary = _dialogue_queue.pop_front()
 	if dialogue == null or not dialogue.has_method("present"):
 		return false
+	var accent: Color = next.get("accent", Color(0, 0, 0, 0))
 	if not _ending.is_empty() and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(
 			String(next.get("speaker", "")), String(next.get("body", "")), _ending_accent()
 		)
+	elif accent.a > 0.0 and dialogue.has_method("present_ceremony"):
+		dialogue.present_ceremony(String(next.get("speaker", "")), String(next.get("body", "")), accent)
 	else:
 		dialogue.present(String(next.get("speaker", "")), String(next.get("body", "")))
 	_sync_player_controls()
@@ -706,7 +710,10 @@ func _queue_synthesis_cards(closing: Dictionary) -> void:
 		var label := String(pillar.get("label", ""))
 		if label.is_empty():
 			continue
-		_queue_dialogue("ON FILE IN YOUR NAME — %s" % _shift_name(index), label)
+		# Between the last shift's closing card and the final question the run
+		# stays a ceremony: each filed conclusion takes the screen in steel, the
+		# colour of a record, before the game asks what to do about them.
+		_queue_dialogue("ON FILE — %s" % _shift_name(index), label, RECORD_ACCENT)
 
 
 ## Everything the player filed is on screen; now the game asks what they mean
@@ -794,6 +801,8 @@ func _withdraw_camera() -> void:
 
 ## A shift's closing card: amber, the colour of time spent - neither verdict.
 const SHIFT_END_ACCENT := Color(0.95, 0.72, 0.36)
+## A filed conclusion, read back at the end of the run: steel, a record.
+const RECORD_ACCENT := Color(0.62, 0.72, 0.84)
 
 
 ## Verdict colour: the one good ending closes warm; every other one rusts.
