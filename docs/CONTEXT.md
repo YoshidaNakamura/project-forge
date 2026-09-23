@@ -941,3 +941,12 @@ so arranging the board is choosing the case rather than passing a gate.
   clue replaces rather than stacks. The sound caption stays (it describes
   a sound, for players who cannot hear it). Headless-safe: the HUD stub
   in tests has no show_evidence and Main checks.
+
+- 2026-09-23 (session 16, cont. 3): the first frame on itch is the game's.
+  The web build takes seconds to arrive and those seconds were a browser's
+  default grey progress bar on black. tools/build_boot_splash.py renders
+  the logotype in Forge Pixel (4x, drop shadow), the tracked amber
+  subtitle and a quiet "the night shift is loading" onto the night navy;
+  project boot_splash shows it (nearest filtering), and the web preset's
+  head_include restyles the loader's <progress> into a thin amber bar.
+  Checked against a mock page carrying the exported CSS and splash at 40%.
