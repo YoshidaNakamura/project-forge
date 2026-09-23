@@ -87,6 +87,12 @@ func _test_reach(a) -> void:
 	player._physics_process(0.1)
 	a.is_true(not player.is_reaching(), "Controls back and past the minimum, the reach ends")
 	a.is_true(sprite.frame % player.COLUMNS < player.WALK_FIRST, "The reach ends into the idle")
+	# A person is talked to, not handled: E at them starts no reach.
+	player.people.append("mara")
+	player.nearby_targets.insert(0, "mara")
+	player._unhandled_input(interact)
+	a.is_true(not player.is_reaching(), "E at a person turns to talk: no reach")
+	player.nearby_targets.erase("mara")
 	player._unhandled_input(interact)
 	# Mid-stride, so the first step of the walk-off does not try to play a
 	# footstep outside a running tree.

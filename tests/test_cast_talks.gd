@@ -39,6 +39,9 @@ func _test_footprints(a) -> void:
 		a.equals(body.position, sprite.position + Vector2(0, main.FOOTPRINT_DROP), "The footprint is at her feet")
 		a.equals(body.collision_layer, 1, "On the layer the player's body collides with")
 	a.is_true(room.get_node_or_null("CrowdBehindGlassFootprint") == null, "The crowd behind the glass needs none")
+	var player = room.get_node_or_null("Player")
+	a.is_true(player != null and "mara" in player.people,
+		"The worker knows Mara is a person: E at her is a conversation, not a reach")
 	main.free()
 	tree.root.remove_child(room)
 	room.free()

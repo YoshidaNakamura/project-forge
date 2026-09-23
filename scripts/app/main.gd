@@ -934,6 +934,7 @@ func _on_committed(event: Dictionary) -> void:
 func _punch(strength: float, seconds: float) -> void:
 	if room == null or not is_inside_tree():
 		return
+	_rumble(strength, seconds)
 	if settings != null and settings.steady_camera():
 		return
 	# The camera rides inside the room, so moving the room moved nothing on
@@ -952,6 +953,17 @@ func _punch(strength: float, seconds: float) -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(room, "position", Vector2.ZERO, seconds * 0.7)\
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## On a pad the impact is felt too: a light buzz for a commit, a heavier
+## thud for an alarm. Only while the player is actually holding a pad.
+func _rumble(strength: float, seconds: float) -> void:
+	if not InputGlyphs.pad:
+		return
+	var weak := clampf(strength * 0.12, 0.0, 1.0)
+	var strong := clampf((strength - 2.0) * 0.18, 0.0, 1.0)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, weak, strong, seconds + 0.05)
 
 
 func _refresh_duty_panel() -> void:
@@ -1917,6 +1929,12 @@ func _give_cast_presence(instance: Node) -> void:
 		presence.dialogue = dialogue
 		sprite.add_child(presence)
 		_give_footprint(instance, sprite)
+		# Their anchor answers to the same name: "mara" for MaraSprite.
+		var player := instance.get_node_or_null("Player")
+		if player != null and "people" in player:
+			var person := presence.voice.to_lower()
+			if not person in player.people:
+				player.people.append(person)
 
 
 ## A person is somewhere: a small solid circle where they stand, so the

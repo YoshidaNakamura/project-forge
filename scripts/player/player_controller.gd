@@ -12,6 +12,10 @@ const StepDust := preload("res://scripts/presentation/step_dust.gd")
 @export var speed := 96.0
 var controls_enabled := true
 var nearby_targets: Array[String] = []
+## Targets that are people (Main fills it from the room's cast): E at a
+## person turns the worker to them to talk - hands stay down; a reach is for
+## things.
+var people: Array[String] = []
 var _focus := ""
 
 ## The worker sheet (tools/build_cast_hd.py) is 14x4 frames of 32x48, drawn
@@ -166,7 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact") and not nearby_targets.is_empty():
 		_face_target(nearby_targets[0])
-		_reach = 0.0
+		_reach = -1.0 if nearby_targets[0] in people else 0.0
 		interaction_requested.emit(nearby_targets[0])
 
 

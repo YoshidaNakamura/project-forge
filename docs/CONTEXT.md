@@ -1563,3 +1563,13 @@ so arranging the board is choosing the case rather than passing a gate.
   by wall time: card at 2.2 s, checkered dissolve at 2.56-2.88 s, room at
   3.15 s. (The machine lost power mid-probe; the work was intact and
   finished the next session.)
+
+- 2026-09-24 (session 16, cont. 60): people are talked to, things are
+  handled; impacts are felt. PlayerController.people (filled by Main from
+  the room's cast - their anchors share the voice name, "mara") - E at a
+  person turns the worker to them with the hands down; the reach is for
+  things. Main._rumble on every _punch while a pad is in hand: a light
+  buzz for a commit (weak 0.24, 0.19 s), a heavier thud for an alarm
+  (weak 0.48 / strong 0.36, 0.35 s); independent of the steady camera.
+  Tests: the person case in test_player_controller, Mara in the player's
+  people in test_cast_talks. RUN_CERT keyboard + pad.
