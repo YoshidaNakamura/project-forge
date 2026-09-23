@@ -22,6 +22,8 @@ const PANEL_WORLD := 52.0
 ## Seconds the establishing shot takes to settle from the whole room onto
 ## the player.
 const ESTABLISH_EASE := 2.2
+## How far a punch pushes the zoom in, as a fraction of it.
+const PUNCH := 0.035
 
 var target: Node2D
 var room_size := Vector2(640, 360)
@@ -34,6 +36,7 @@ var dialogue_open := false:
 ## shot moves it.
 var _establish := 1.0
 var _establish_tween: Tween
+var _punch := 0.0
 
 
 func _ready() -> void:
@@ -68,6 +71,13 @@ func establish(hold: float) -> void:
 	settle.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
+## A small push in and back: the shift just moved forward. Decorative.
+func punch() -> void:
+	var push := create_tween()
+	push.tween_property(self, "_punch", 1.0, 0.08).set_trans(Tween.TRANS_SINE)
+	push.tween_property(self, "_punch", 0.0, 0.32).set_trans(Tween.TRANS_SINE)
+
+
 ## Jump straight to the player - after a load or a teleport the frame should
 ## already be there, not glide across the room to find them. Cuts any
 ## establishing shot short.
@@ -81,7 +91,7 @@ func snap_to_target() -> void:
 
 
 func _frame() -> void:
-	var z := lerpf(1.0, follow_zoom, _establish)
+	var z := lerpf(1.0, follow_zoom, _establish) * (1.0 + PUNCH * _punch)
 	zoom = Vector2(z, z)
 	global_position = (room_size / 2.0).lerp(_aim(), _establish)
 

@@ -10,6 +10,7 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
+const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -846,6 +847,20 @@ func _on_threshold_changed(threshold_id: String) -> void:
 	_suppress_cue_captions = false
 
 
+## Where the shift just moved forward, the room answers: a ring off the
+## object the player committed to, and a small push of the camera. The marker
+## still stands on that object. Decorative - the commit already happened.
+func _time_pulse() -> void:
+	if not is_inside_tree() or _target_marker == null or not is_instance_valid(_target_marker):
+		return
+	var ring := TimePulse.new()
+	ring.position = _target_marker.position.round()
+	_target_marker.get_parent().add_child(ring)
+	var camera := _room_camera()
+	if camera != null and camera.has_method("punch"):
+		camera.punch()
+
+
 ## One breath of the alert colour over the whole screen. Decorative.
 func _flash(color: Color) -> void:
 	if hud == null or not is_inside_tree():
@@ -863,6 +878,8 @@ func _flash(color: Color) -> void:
 func _on_audio_committed(event: Dictionary) -> void:
 	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
 	_play_cue(time_advance_cue)
+	if bool(event.get("advances_time", false)):
+		_time_pulse()
 	var caption_key := cue_caption_key_for_committed(event)
 	if not caption_key.is_empty():
 		_show_caption_key(caption_key)

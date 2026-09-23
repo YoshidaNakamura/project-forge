@@ -1021,3 +1021,18 @@ so arranging the board is choosing the case rather than passing a gate.
   frames at 3.6/4.6/5.4/6.8s viewed; suite, RUN_CERT, walk audit 18/18.
   Also: _fade_in_room() had drifted under _wire_player's doc comment -
   back at the end of _spawn_room where it runs.
+
+- 2026-09-23 (session 16, cont. 8): the void, and the verb.
+  The void: the repaint drew the starfield tiles as a dense scatter of
+  bright specks - under the cargo lamps it read as gravel, right where the
+  eye lands first. build_backdrops.py now paints deep space into STAR cells
+  and into the panes of WINDOW cells (atlas-dark pixels, eroded a pixel off
+  the frame): navy fall-off, sparse stars in three temperatures, the
+  brightest with a faint cross. Frames keep their paint; still bit-for-bit
+  deterministic.
+  The verb: committing - the one irreversible act, the shift moving on -
+  was answered only by a sound and a counter. time_pulse.gd runs two amber
+  rings off the committed object on the art's own pixel grid (z 46, above
+  the light map) and room_camera.punch() pushes the zoom 3.5% in and back.
+  Only when the event advances time: chapter_state's event now carries
+  advances_time (additive field). Probe frames viewed; suite + RUN_CERT.

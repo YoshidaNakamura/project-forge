@@ -17,6 +17,12 @@ that stands on the floor. Objects, walls and markings keep their paint. The
 tile atlas's alpha decides pixel by pixel what an object covers, so the
 floor showing between a pipe's brackets is calmed too.
 
+And the void. The repaint read the starfield tiles as a dense scatter of
+bright specks - under the lamps it looked like gravel, right where the eye
+lands first. Open starfield cells and the panes of the window tiles now
+show deep space: a dark navy fall-off with sparse stars of a few sizes and
+temperatures. Window frames keep their paint.
+
 Run: .venv/Scripts/python.exe tools/build_backdrops.py [raw_dir]
 """
 from __future__ import annotations
@@ -70,6 +76,13 @@ FLAT = {
     (5, 2), (6, 2),  # root mats: grown, not laid - the paint's foliage stays
     (0, 3), (1, 3),  # wash grate, muster plate
 }
+
+# Starfield cells show only space; window cells show it through their panes
+# (the atlas tile's dark pixels), keeping the frame.
+SPACE = {(12, 1)}
+WINDOW = {(11, 1)}
+PANE_LUMA = 60  # atlas pixels darker than this are glass, not frame
+STAR_DENSITY = 1.0 / 150.0  # stars per backdrop pixel
 
 FLOOR_TONE = 0.9  # the deck sits a little under the paint's own value
 SHADOW_OFFSET = (5, 7)  # down-right, backdrop pixels
@@ -188,9 +201,52 @@ def contact_shadow(casters: np.ndarray) -> np.ndarray:
     return np.asarray(img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))).astype(np.float32) / 255.0
 
 
+def space_mask(scene: str, size: tuple[int, int], atlas: np.ndarray) -> np.ndarray:
+    """Where the backdrop looks out into space: whole starfield cells, and
+    the panes (dark atlas pixels, shrunk a pixel off the frame) of windows."""
+    w, h = size
+    mask = np.zeros((h, w), bool)
+    tscn = ROOT / "scenes" / ("%s.tscn" % scene)
+    for (x, y), (_src, ax, ay, _alt) in room_tilemap.read_layer(tscn, "FloorAndWalls").items():
+        if y * CELL >= h or x * CELL >= w:
+            continue
+        box = (slice(y * CELL, (y + 1) * CELL), slice(x * CELL, (x + 1) * CELL))
+        if (ax, ay) in SPACE:
+            mask[box] = True
+        elif (ax, ay) in WINDOW:
+            tile = atlas[ay * TILE:(ay + 1) * TILE, ax * TILE:(ax + 1) * TILE, :3].astype(np.float32)
+            pane = tile.mean(axis=-1) < PANE_LUMA
+            mask[box] |= np.kron(pane, np.ones((SCALE, SCALE), bool))
+    shrunk = Image.fromarray(mask.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))
+    return np.asarray(shrunk) >= 128
+
+
+def deep_space(size: tuple[int, int], seed: int) -> np.ndarray:
+    """Dark navy falling off toward the bottom, and sparse stars: most dim
+    single points, a few bright, the brightest with a faint cross."""
+    w, h = size
+    rng = np.random.RandomState(seed)
+    fall = np.linspace(1.0, 0.0, h, dtype=np.float32)[:, None, None]
+    sky = np.array([6.0, 8.0, 15.0], np.float32) + np.array([5.0, 6.0, 11.0], np.float32) * fall
+    sky = np.broadcast_to(sky, (h, w, 3)).copy()
+    count = int(w * h * STAR_DENSITY)
+    xs, ys = rng.randint(1, w - 1, count), rng.randint(1, h - 1, count)
+    level = rng.choice([55.0, 85.0, 130.0, 200.0], count, p=[0.5, 0.28, 0.15, 0.07])
+    temps = np.array([[0.80, 0.86, 1.00], [0.94, 0.96, 1.00], [1.00, 0.93, 0.80]], np.float32)
+    tint = temps[rng.randint(0, 3, count)]
+    sky[ys, xs] = np.maximum(sky[ys, xs], tint * level[:, None])
+    bright = level >= 200.0
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        sky[ys[bright] + dy, xs[bright] + dx] = np.maximum(
+            sky[ys[bright] + dy, xs[bright] + dx], tint[bright] * 70.0)
+    return sky
+
+
 def calm_floors(art_img: Image.Image, scene: str, layers: list[str], atlas: np.ndarray, seed: int) -> Image.Image:
     art = np.asarray(art_img).astype(np.float32)
     h, w = art.shape[:2]
+    space = space_mask(scene, (w, h), atlas)
+    art = np.where(space[..., None], deep_space((w, h), seed + 100), art)
     floor, panel, casters = masks(scene, layers, (w, h), atlas)
     deck = floor_field(art, floor) * FLOOR_TONE * deck_shading(panel, seed)[..., None]
     deck *= (1.0 - SHADOW_STRENGTH * contact_shadow(casters))[..., None]

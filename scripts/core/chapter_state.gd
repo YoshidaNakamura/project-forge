@@ -149,6 +149,7 @@ func _event(result: InteractionResult, error: String, threshold_id: String) -> D
 	return {
 		"error": error,
 		"interaction_id": result.interaction_id,
+		"advances_time": result.advances_time,
 		"action_count": action_count,
 		"set_flags": result.set_flags.duplicate(),
 		"complete_duties": result.complete_duties.duplicate(),
