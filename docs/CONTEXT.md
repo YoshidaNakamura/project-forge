@@ -895,3 +895,11 @@ so arranging the board is choosing the case rather than passing a gate.
   tint lines are gone. Procedural, original. Also: Main.chapter_cards
   switch - the capture tool turns chapter cards off, since its shots land
   half a second into a shift and the card would be the whole frame.
+
+- 2026-09-23 (session 15, cont. 4): the player got a readable silhouette -
+  hi-vis amber bands at chest, waist, arms and shins (the one colour on
+  the deck that is always the player's), helmet lamp and visor, two-tone
+  suit, arms swinging against the stride; same 96x96 sheet layout, so the
+  walk animation wiring is untouched. The final choice sits over the key
+  art (translucent plate), so title, cover and the decision share one
+  night. Suite, run certification and walk audit green.

@@ -1123,53 +1123,72 @@ def build_cargo_tiles() -> None:
 
 
 def draw_worker_frame(facing: str, frame: str, phase: int) -> Image.Image:
-    """16x24 darker industrial worker: helmeted suit, small cyan ID."""
+    """16x24 night-shift worker. Helmet with a lamp and a visor, a dark
+    suit shaded in two tones, and hi-vis bands - the one colour on the deck
+    that is always the player's, so they never sink into a dark floor."""
     img = new_rgba(16, 24, TRANS)
+    suit = (40, 44, 54, 255)
+    suit_lo = (26, 29, 36, 255)
+    suit_hi = (62, 68, 82, 255)
+    band = (240, 168, 58, 255)
+    band_lo = (178, 116, 38, 255)
+    visor = (120, 196, 214, 255)
+    lamp = (255, 240, 196, 255)
     bob = 0
     if frame == "walk":
         bob = 0 if phase % 2 == 0 else 1
-    # Dark suit (no light inner fill — reads industrial)
-    fill_rect(img, 5, 7 + bob, 11, 17 + bob, SUIT)
-    hline(img, 5, 10, 7 + bob, EDGE)
-    # Small consistent cyan ID tab (2x2, same chest cell on every facing)
-    put(img, 7, 11 + bob, CYAN)
-    put(img, 8, 11 + bob, CYAN)
-    put(img, 7, 12 + bob, DIM_CYAN)
-    put(img, 8, 12 + bob, DIM_CYAN)
-    # Helmet dome — SUIT/DEEP, not a warm face with a band
-    fill_rect(img, 5, 1 + bob, 11, 7 + bob, SUIT)
-    fill_rect(img, 6, 2 + bob, 10, 6 + bob, DEEP)
-    hline(img, 5, 10, 1 + bob, EDGE)
-    hline(img, 5, 10, 6 + bob, EDGE)
-    if facing == "S":
-        hline(img, 6, 9, 4 + bob, GLASS)
-        fill_rect(img, 3, 8 + bob, 5, 15 + bob, SUIT)
-        fill_rect(img, 11, 8 + bob, 13, 15 + bob, SUIT)
-    elif facing == "N":
-        fill_rect(img, 6, 2 + bob, 10, 6 + bob, SUIT)
-        hline(img, 6, 9, 2 + bob, HI)
-        fill_rect(img, 3, 8 + bob, 5, 15 + bob, SUIT)
-        fill_rect(img, 11, 8 + bob, 13, 15 + bob, SUIT)
-    elif facing == "E":
-        fill_rect(img, 9, 8 + bob, 14, 14 + bob, SUIT)
-        vline(img, 9, 3 + bob, 5 + bob, GLASS)
-        put(img, 10, 4 + bob, HI)
-    else:  # W
-        fill_rect(img, 2, 8 + bob, 7, 14 + bob, SUIT)
-        vline(img, 6, 3 + bob, 5 + bob, GLASS)
-        put(img, 5, 4 + bob, HI)
+    side = facing in ("E", "W")
+    flip = facing == "W"
+
+    # Legs first: stride by phase, hi-vis band at the shin, boots.
     lx, rx = 6, 9
     if frame == "walk":
-        if phase in (0, 1):
-            lx, rx = 5, 10
-        elif phase == 2:
-            lx, rx = 6, 9
-        else:
-            lx, rx = 7, 8
-    fill_rect(img, lx, 16 + bob, lx + 2, 23, SUIT)
-    fill_rect(img, rx, 16 + bob, rx + 2, 23, SUIT)
-    fill_rect(img, lx, 21, lx + 2, 23, SHADOW)
-    fill_rect(img, rx, 21, rx + 2, 23, SHADOW)
+        lx, rx = [(5, 10), (6, 9), (7, 8), (6, 9)][phase]
+    for x in (lx, rx):
+        fill_rect(img, x, 16 + bob, x + 2, 22, suit_lo if x == rx else suit)
+        hline(img, x, x + 2, 19, band if x == lx else band_lo)
+        hline(img, x, x + 2, 23, SHADOW)
+
+    # Torso: two tones, lit edge, two reflective bands.
+    fill_rect(img, 5, 7 + bob, 11, 16 + bob, suit)
+    fill_rect(img, 9, 8 + bob, 11, 16 + bob, suit_lo)
+    vline(img, 5, 8 + bob, 15 + bob, suit_hi)
+    for row in (10, 14):
+        hline(img, 5, 8, row + bob, band)
+        hline(img, 9, 11, row + bob, band_lo)
+
+    # Arms swing against the stride.
+    swing = 0
+    if frame == "walk":
+        swing = [1, 0, -1, 0][phase]
+    if not side:
+        fill_rect(img, 3, 8 + bob + swing, 4, 14 + bob + swing, suit)
+        fill_rect(img, 12, 8 + bob - swing, 13, 14 + bob - swing, suit_lo)
+        hline(img, 3, 4, 12 + bob + swing, band)
+        hline(img, 12, 13, 12 + bob - swing, band_lo)
+    else:
+        ax = 8 if not flip else 7
+        fill_rect(img, ax, 8 + bob + swing, ax + 1, 14 + bob + swing, suit_lo)
+        hline(img, ax, ax + 1, 12 + bob + swing, band_lo)
+
+    # Helmet: dome, rim, visor, and the lamp the game lights the room with.
+    fill_rect(img, 5, 1 + bob, 11, 7 + bob, suit)
+    fill_rect(img, 9, 2 + bob, 11, 7 + bob, suit_lo)
+    hline(img, 6, 10, 0 + bob, suit_hi)
+    hline(img, 5, 11, 6 + bob, EDGE)
+    if facing == "S":
+        hline(img, 6, 10, 4 + bob, visor)
+        put(img, 6, 4 + bob, (220, 244, 250, 255))
+        put(img, 8, 1 + bob, lamp)
+    elif facing == "N":
+        hline(img, 6, 10, 2 + bob, suit_hi)
+        put(img, 8, 5 + bob, band_lo)
+    elif facing == "E":
+        vline(img, 10, 3 + bob, 5 + bob, visor)
+        put(img, 11, 2 + bob, lamp)
+    else:
+        vline(img, 6, 3 + bob, 5 + bob, visor)
+        put(img, 5, 2 + bob, lamp)
     return img
 
 

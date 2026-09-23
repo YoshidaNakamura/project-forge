@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/final_choice.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
+[ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="key_art"]
 
 [node name="FinalChoice" type="CanvasLayer"]
 visible = false
@@ -16,7 +17,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="KeyArt" type="TextureRect" parent="Root"]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+texture = ExtResource("key_art")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="Backdrop" type="NinePatchRect" parent="Root"]
+self_modulate = Color(1, 1, 1, 0.86)
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
