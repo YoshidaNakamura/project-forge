@@ -252,6 +252,7 @@ func boot() -> void:
 func _present_briefing() -> void:
 	if dialogue == null or not dialogue.has_method("present"):
 		return
+	_show_chapter_card()
 	var briefing: Dictionary = content.get("briefing", {})
 	_log_line(
 		String(briefing.get("speaker", "")),
@@ -262,6 +263,21 @@ func _present_briefing() -> void:
 		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
 	)
 	_sync_player_controls()
+
+
+## Each shift opens on its title card - number, name, the question it is
+## about. Presentation only: skipped when Main is not in a live tree (the
+## headless harness), and it never holds up the briefing it covers.
+func _show_chapter_card() -> void:
+	if not is_inside_tree():
+		return
+	var card = load("res://scripts/ui/chapter_card.gd").new()
+	add_child(card)
+	card.present(
+		_shift_name(chapter_paths.find(chapter_path)),
+		String(content.get("title", "")),
+		String(content.get("central_question", ""))
+	)
 
 
 ## What the title card offers to continue into, or "" when there is nothing to

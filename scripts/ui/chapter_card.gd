@@ -1,0 +1,83 @@
+extends CanvasLayer
+
+## Each shift opens on a title card.
+##
+## Narrative games mark a new chapter before they start talking: the shift's
+## number, its name, and the question it is about, held on black for a breath.
+## The card is pure presentation - the briefing is already open underneath and
+## nothing about the chapter waits on the card. Any confirm key lifts it early
+## and is consumed, so a player skipping the card never skips the briefing.
+
+const HOLD := 2.4
+const FADE_IN := 0.35
+const FADE_OUT := 0.6
+const AMBER := Color(0.95, 0.72, 0.36)
+const INK := Color(0.93, 0.95, 0.97)
+const DIM := Color(0.56, 0.63, 0.70)
+
+var _root: Control
+var _leaving := false
+
+
+func present(shift_label: String, title: String, question: String) -> void:
+	layer = 30
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.size = Vector2(640, 360)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+
+	var black := ColorRect.new()
+	black.color = Color(0.008, 0.01, 0.018, 1.0)
+	black.size = Vector2(640, 360)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(black)
+
+	_line(shift_label, 128, 12, AMBER, true)
+	_line(title.to_upper(), 146, 24, INK, false)
+	var rule := ColorRect.new()
+	rule.color = Color(AMBER, 0.7)
+	rule.position = Vector2(290, 182)
+	rule.size = Vector2(60, 1)
+	_root.add_child(rule)
+	var ask := _line(question, 194, 12, DIM, false)
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ask.position.x = 130
+	ask.size = Vector2(380, 40)
+
+	_root.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_root, "modulate:a", 1.0, FADE_IN)
+	tween.tween_interval(HOLD)
+	tween.tween_callback(_leave)
+
+
+func _line(text: String, y: float, size: int, color: Color, wide: bool) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(20, y)
+	label.size = Vector2(600, size + 2)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	if wide and ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		label.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
+	_root.add_child(label)
+	return label
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _leaving or _root == null:
+		return
+	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_leave(0.25)
+
+
+func _leave(duration: float = FADE_OUT) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	var tween := create_tween()
+	tween.tween_property(_root, "modulate:a", 0.0, duration)
+	tween.tween_callback(queue_free)

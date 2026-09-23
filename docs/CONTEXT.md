@@ -871,3 +871,15 @@ so arranging the board is choosing the case rather than passing a gate.
   click created a public link to the portrait sheet (game art only, no
   personal data). Deleting it is an irreversible click, so it waits for
   the founder's yes: gemini.google.com/sharing, top row, 23 Sep 21:05.
+
+- 2026-09-23 (session 15, cont. 2): each shift opens on a chapter card -
+  SHIFT n (amber, tracked), the chapter title at 2x, an amber hairline,
+  and the central question, held on black ~2.4s then faded
+  (scripts/ui/chapter_card.gd, spawned from _present_briefing). Pure
+  presentation: skipped when Main is not in a live tree (headless tests
+  see no change), the briefing is already open beneath it, and a confirm
+  key lifts the card early AND is consumed, so skipping the card never
+  skips the briefing. Suite, run certification and walk audit green with
+  the card in the flow. Store page on itch now shows the new-look
+  screenshots (old five + two old-UI GIFs replaced; shot 2 is the played
+  Mara alarm moment).
