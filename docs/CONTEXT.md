@@ -1548,3 +1548,8 @@ so arranging the board is choosing the case rather than passing a gate.
   by hud_canvas while lit). A duty that loads already ticked (a restored
   save, a new shift's first look) does not flash. Probed a moment after
   committing the seal: pip and row lit.
+
+- 2026-09-24 (session 16, cont. 58): the itch draft refreshed again - GIF
+  (2.61 MB) and the five screenshots recaptured with the night's changes
+  (speaker-mark captions, calmer growth ring, HUD flashes), old six
+  replaced, order saved, still Draft; html + windows builds pushed.
