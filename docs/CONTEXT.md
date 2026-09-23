@@ -1168,3 +1168,16 @@ so arranging the board is choosing the case rather than passing a gate.
   row); F11 or ALT+ENTER toggles anywhere Main hears input. The pause rows
   hint is a HintKeys keycap row too. test_pause_and_settings covers the
   round trip, garbage, and the row (falsified: not persisted -> fails).
+
+- 2026-09-24 (session 16, cont. 24): a moving picture for the store.
+  tools/capture_trailer.gd plays (not stages) an 8.5s timeline in the real
+  Main - establishing shot from the whole bay, a walk to Seal C-17, the
+  commit with its ring, the evidence card and the shift log - capturing
+  every sixth physics frame into memory (writing PNGs mid-run stalled the
+  loop and duplicated half the frames; caught by the GIF writer merging
+  them). tools/build_trailer_gif.py drops the black fade-in frames and
+  writes build/store/project-forge-gameplay-640x360.gif: the game's own
+  640x360 (an exact half of the capture, pixel text stays crisp), 10 fps,
+  one 128-colour palette for the clip, no dithering - 84 frames, 4.9 MB
+  (800x450/15fps was 11 MB: a camera moving in every frame compresses
+  badly).
