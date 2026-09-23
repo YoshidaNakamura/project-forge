@@ -848,6 +848,9 @@ func advance_to_next_chapter() -> bool:
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
+	# The new room's own sound, captioned - the last shift's last cue caption
+	# would otherwise still be fading out over the new deck.
+	_show_ambience_caption()
 	if board_ui != null:
 		board_ui.hide()
 	if report_ui != null:

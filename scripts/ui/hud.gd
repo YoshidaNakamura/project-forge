@@ -35,6 +35,10 @@ func _ready() -> void:
 
 
 func configure(budget: int, thresholds: Array) -> void:
+	# A new shift: evidence from the last one must not slide on into this room.
+	if _evidence_card != null and is_instance_valid(_evidence_card):
+		_evidence_card.queue_free()
+		_evidence_card = null
 	if budget > 0:
 		action_budget = budget
 	threshold_text.clear()

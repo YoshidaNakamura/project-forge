@@ -1269,3 +1269,11 @@ so arranging the board is choosing the case rather than passing a gate.
   envelope) while the line is still revealing and lies flat once it is out;
   "AUDIO LOG" beneath. The dialogue shows it for any speaker whose tag ends
   "recorded" (all three briefings), keeping the body's portrait layout.
+
+- 2026-09-24 (session 16, cont. 30): nothing from the last shift leaks
+  into the next. The run cert's first frame of shift two showed shift
+  one's NEW EVIDENCE card (the report commit's clue, sliding for 3s) and
+  its "[Shift marker...]" cue caption over the growth ring. hud.configure
+  (called on every advance) now frees a lingering evidence card, and
+  advance_to_next_chapter shows the new room's ambience caption, so each
+  shift opens on the sound of its own deck.
