@@ -84,6 +84,13 @@ WINDOW = {(11, 1)}
 PANE_LUMA = 60  # atlas pixels darker than this are glass, not frame
 STAR_DENSITY = 1.0 / 150.0  # stars per backdrop pixel
 
+# Root mats keep their seedlings but at half the contrast: the paint's dots
+# pulled halfway toward the mat's own smooth field. Anything big enough to be
+# a plant (a blob that survives an opening of this size) keeps full paint.
+MATS = {(5, 2), (6, 2)}
+MAT_SOFTEN = 0.5
+MAT_KEEP_OPEN = 5
+
 FLOOR_TONE = 0.9  # the deck sits a little under the paint's own value
 SHADOW_OFFSET = (5, 7)  # down-right, backdrop pixels
 SHADOW_BLUR = 5
@@ -242,11 +249,32 @@ def deep_space(size: tuple[int, int], seed: int) -> np.ndarray:
     return sky
 
 
+def soften_mats(art: np.ndarray, scene: str, size: tuple[int, int]) -> np.ndarray:
+    """Half the contrast of a root mat's seedling dots, plants untouched."""
+    w, h = size
+    mat = np.zeros((h, w), bool)
+    tscn = ROOT / "scenes" / ("%s.tscn" % scene)
+    for (x, y), (_src, ax, ay, _alt) in room_tilemap.read_layer(tscn, "FloorAndWalls").items():
+        if (ax, ay) in MATS and y * CELL < h and x * CELL < w:
+            mat[y * CELL:(y + 1) * CELL, x * CELL:(x + 1) * CELL] = True
+    if not mat.any():
+        return art
+    field = floor_field(art, mat)
+    loud = mat & (np.abs(art - field).sum(axis=-1) >= OUTLIER)
+    loud_img = Image.fromarray(loud.astype(np.uint8) * 255)
+    plants = loud_img.filter(ImageFilter.MinFilter(MAT_KEEP_OPEN)).filter(ImageFilter.MaxFilter(MAT_KEEP_OPEN + 4))
+    keep = np.asarray(plants) >= 128
+    soft = mat & ~keep
+    blended = art * (1.0 - MAT_SOFTEN) + field * MAT_SOFTEN
+    return np.where(soft[..., None], blended, art)
+
+
 def calm_floors(art_img: Image.Image, scene: str, layers: list[str], atlas: np.ndarray, seed: int) -> Image.Image:
     art = np.asarray(art_img).astype(np.float32)
     h, w = art.shape[:2]
     space = space_mask(scene, (w, h), atlas)
     art = np.where(space[..., None], deep_space((w, h), seed + 100), art)
+    art = soften_mats(art, scene, (w, h))
     floor, panel, casters = masks(scene, layers, (w, h), atlas)
     deck = floor_field(art, floor) * FLOOR_TONE * deck_shading(panel, seed)[..., None]
     deck *= (1.0 - SHADOW_STRENGTH * contact_shadow(casters))[..., None]

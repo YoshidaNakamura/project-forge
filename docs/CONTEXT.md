@@ -1136,3 +1136,9 @@ so arranging the board is choosing the case rather than passing a gate.
   as LEFT/RIGHT (labelled beside "1 of 2"); test_report_keys pins it
   (falsified). report_panel's handled-marking is guarded like the
   dialogue's (a panel outside the tree raised SCRIPT ERRORs).
+
+- 2026-09-23 (session 16, cont. 21): the root mats, gently. Growth ring's
+  mats were the last loud floor: seedling dots at full contrast. The floor
+  pass now pulls mat pixels halfway toward the mat's own smooth field
+  (MAT_SOFTEN 0.5), keeping full paint wherever an outlier blob survives a
+  5px opening - the painted shrubs. Still bit-for-bit deterministic.
