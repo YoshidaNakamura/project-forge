@@ -1507,3 +1507,11 @@ so arranging the board is choosing the case rather than passing a gate.
   keycaps like every other hint ([B] case board  SEQUENCE; Y on a pad),
   drawn by KeyHintRow.draw_line_of_keys into a control sized by the new
   KeyHintRow.line_width and kept at its own width at the left.
+
+- 2026-09-24 (session 16, cont. 53): a glint across the wordmark.
+  scripts/ui/title_shine.gdshader on the title's PROJECT FORGE: every 7 s a
+  slanted two-step band crosses the letters in 0.9 s on the 640x360 canvas
+  grid (pixel art at any window scale), tinting them toward the game's
+  amber by each pixel's own brightness - white letters cannot take more
+  white, and the dark shadow does not catch it. (Probe note: shader TIME
+  is not Time.get_ticks_msec(); to catch a sweep, shorten `period`.)

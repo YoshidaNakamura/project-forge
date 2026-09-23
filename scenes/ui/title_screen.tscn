@@ -1,9 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="ui_stars"]
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="tm1"]
 [ext_resource type="FontVariation" path="res://assets/fonts/forge_pixel_wide.tres" id="wide"]
+[ext_resource type="Shader" path="res://scripts/ui/title_shine.gdshader" id="shine"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shine"]
+shader = ExtResource("shine")
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false
@@ -27,6 +31,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="TitleLabel" type="Label" parent="Root"]
+material = SubResource("ShaderMaterial_shine")
 layout_mode = 0
 offset_left = 16.0
 offset_top = 80.0
