@@ -78,6 +78,17 @@ func establish(hold: float) -> void:
 	settle.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
+## The closing shot: the frame lets go of the player and draws back to the
+## whole room, slowly - the establishing shot run in reverse, for the end of
+## the shift.
+func withdraw(duration: float) -> void:
+	if _establish_tween != null:
+		_establish_tween.kill()
+	_establish_tween = create_tween()
+	var leave := _establish_tween.tween_property(self, "_establish", 0.0, duration)
+	leave.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 ## A small push in and back: the shift just moved forward. Decorative.
 func punch() -> void:
 	var push := create_tween()

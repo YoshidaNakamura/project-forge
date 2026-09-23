@@ -680,6 +680,7 @@ func _on_final_choice(choice_id: String) -> void:
 		_present_ending_close()
 		return
 	_ending = resolved
+	_withdraw_camera()
 	# The run is on the record the moment it resolves - found endings and the
 	# right to replay must survive whatever the player does next.
 	progress.record_ending(String(resolved.get("id", "")), pillars)
@@ -708,6 +709,16 @@ func _present_ending_close() -> void:
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(title, "%s\n\n%s" % [tail, ways_back])
 	_sync_player_controls()
+
+
+## The run is over: the camera draws back to the whole room behind the
+## ending's veil. Presentation only, like the establishing shot.
+func _withdraw_camera() -> void:
+	if not chapter_cards or not is_inside_tree():
+		return
+	var camera := _room_camera()
+	if camera != null and camera.has_method("withdraw"):
+		camera.withdraw(7.0)
 
 
 ## Verdict colour: the one good ending closes warm; every other one rusts.
@@ -1125,7 +1136,8 @@ func _sync_hud_visibility() -> void:
 func _frame_dialogue() -> void:
 	var camera := _room_camera()
 	if camera != null and "dialogue_open" in camera:
-		camera.dialogue_open = dialogue != null and dialogue.visible
+		# The ending's ceremony fills the screen; nothing to lift the frame over.
+		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty()
 
 
 func _is_restart_key(event: InputEvent) -> bool:

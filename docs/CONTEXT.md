@@ -1071,3 +1071,11 @@ so arranging the board is choosing the case rather than passing a gate.
   bracket; anchors the room already marks with an Icon* sprite get none.
   Pixel grid, z 44 over the light map, phase seeded by position. Probe:
   nine glints in holding row with the right states. RUN_CERT, walk 18/18.
+
+- 2026-09-23 (session 16, cont. 13): the closing shot. When the run
+  resolves, room_camera.withdraw(7.0) eases the frame back to the whole
+  room (the establishing shot in reverse) behind the ending ceremony; the
+  ceremony veil is 0.84 (was 0.93) so the room reads faintly behind the
+  verdict, and the dialogue lift is off while an ending holds (the
+  ceremony fills the screen - the lift showed a black band under the room).
+  Presentation only (off with chapter_cards). Suite + RUN_CERT.
