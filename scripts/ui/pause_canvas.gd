@@ -65,6 +65,10 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 		if String(row.get("kind", "bus")) == "text":
 			_draw_steps(font, x, top + 4.0, chosen)
 			continue
+		if String(row.get("kind", "bus")) == "display":
+			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FULL SCREEN"],
+				1 if menu.settings.fullscreen() else 0)
+			continue
 		var value: float = menu.settings.volume(String(row["bus"]))
 		var lit := int(round(value * SEGMENTS))
 		var seg_w := (METER_W - (SEGMENTS - 1) * 2.0) / SEGMENTS
@@ -83,17 +87,27 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 func _draw_steps(font: Font, x: float, top: float, chosen: bool) -> void:
 	var steps: Array = menu.settings.TEXT_SCALES
 	var current: float = menu.settings.text_scale()
-	var chip_w := (METER_W - (steps.size() - 1) * 6.0) / steps.size()
+	var labels: Array = []
+	var active := 0
 	for i in steps.size():
-		var step := float(steps[i])
-		var on := is_equal_approx(step, current)
+		labels.append("%d%%" % int(round(float(steps[i]) * 100.0)))
+		if is_equal_approx(float(steps[i]), current):
+			active = i
+	_draw_chips(font, x, top, chosen, labels, active)
+
+
+## A row of mutually exclusive choices as chips, the active one lit.
+func _draw_chips(font: Font, x: float, top: float, chosen: bool, labels: Array, active: int) -> void:
+	var chip_w := (METER_W - (labels.size() - 1) * 6.0) / labels.size()
+	for i in labels.size():
+		var on := i == active
 		var chip := Rect2(x + i * (chip_w + 6.0), top, chip_w, 14.0)
 		if on:
 			draw_rect(chip, AMBER if chosen else STEEL)
 		else:
 			draw_rect(chip, SEG_OFF)
 			draw_rect(chip, Color(FAINT, 0.8), false, 1.0)
-		draw_string(font, Vector2(chip.position.x, chip.position.y + 11.0), "%d%%" % int(round(step * 100.0)),
+		draw_string(font, Vector2(chip.position.x, chip.position.y + 11.0), String(labels[i]),
 			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 12,
 			Color(0.07, 0.06, 0.05) if on else DIM)
 

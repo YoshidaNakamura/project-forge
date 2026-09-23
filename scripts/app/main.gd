@@ -142,6 +142,9 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
+	# A browser only gives the page the screen from inside a keypress or click.
+	if not OS.has_feature("web"):
+		settings.apply_display()
 	_apply_text_scale()
 	var ending_content: Dictionary = endings.load_content()
 	if not ending_content.get("ok", false):
@@ -455,6 +458,11 @@ func _set_paused(value: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_display_key(event) and settings != null:
+		settings.set_fullscreen(not settings.fullscreen())
+		settings.save_settings()
+		_mark_input_handled()
+		return
 	if title_screen != null and title_screen.visible:
 		var mouse := event as InputEventMouse
 		if mouse != null and title_screen.has_method("row_at"):
@@ -1177,6 +1185,14 @@ func _frame_dialogue() -> void:
 	if camera != null and "dialogue_open" in camera:
 		# The ending's ceremony fills the screen; nothing to lift the frame over.
 		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty()
+
+
+## F11, or ALT+ENTER: the two keys players try for full screen.
+func _is_display_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return false
+	return key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed)
 
 
 func _is_restart_key(event: InputEvent) -> bool:

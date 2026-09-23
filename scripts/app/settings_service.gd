@@ -36,6 +36,7 @@ const TEXT_SCALES := [1.0, 1.25, 1.5]
 var _path: String = DEFAULT_PATH
 var _volumes: Dictionary = {}
 var _text_scale := 1.0
+var _fullscreen := false
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -63,6 +64,26 @@ func nudge_text_scale(direction: int) -> void:
 		index = 0
 	index = clampi(index + direction, 0, TEXT_SCALES.size() - 1)
 	_text_scale = float(TEXT_SCALES[index])
+
+
+func fullscreen() -> bool:
+	return _fullscreen
+
+
+## Full screen or a window. The desktop build applies it at boot; a browser
+## only lets a page take the screen from inside a keypress or a click, so there
+## it is applied when the player asks for it, never at load.
+func set_fullscreen(value: bool) -> void:
+	_fullscreen = value
+	apply_display()
+
+
+func apply_display() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if _fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != mode:
+		DisplayServer.window_set_mode(mode)
 
 
 func volume(bus: String) -> float:
@@ -123,11 +144,14 @@ func load_settings() -> Dictionary:
 	var scale: Variant = (parsed as Dictionary).get("text_scale", 1.0)
 	if (typeof(scale) == TYPE_FLOAT or typeof(scale) == TYPE_INT) and is_finite(float(scale)):
 		set_text_scale(float(scale))
+	var full: Variant = (parsed as Dictionary).get("fullscreen", false)
+	if typeof(full) == TYPE_BOOL:
+		_fullscreen = full
 	return {"ok": true, "existed": true}
 
 
 func save_settings() -> Dictionary:
-	var payload := {"volumes": _volumes, "text_scale": _text_scale}
+	var payload := {"volumes": _volumes, "text_scale": _text_scale, "fullscreen": _fullscreen}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:

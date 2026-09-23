@@ -1157,3 +1157,14 @@ so arranging the board is choosing the case rather than passing a gate.
   camera - so it moved nothing on screen and shifted physics under the
   player; it now tweens the camera's offset. chapter_card no longer sets a
   size on a full-rect root (an anchor warning in every run).
+
+- 2026-09-24 (session 16, cont. 23): full screen. There was no way to take
+  the screen in the Windows build. settings_service gains fullscreen
+  (persisted in settings.json; a non-bool value is ignored) and
+  apply_display (skipped headless); Main applies it at boot on desktop only
+  - a browser gives the page the screen only from inside a keypress or a
+  click. The pause menu gains a DISPLAY row (WINDOW / FULL SCREEN chips,
+  pause_canvas._draw_chips now shared with TEXT SIZE, which stays the last
+  row); F11 or ALT+ENTER toggles anywhere Main hears input. The pause rows
+  hint is a HintKeys keycap row too. test_pause_and_settings covers the
+  round trip, garbage, and the row (falsified: not persisted -> fails).

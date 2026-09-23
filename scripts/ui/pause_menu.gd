@@ -111,12 +111,13 @@ func _build_rows() -> void:
 			"value": value_label,
 			"cursor": cursor,
 		})
-	_rows.append(_build_stepper_row(host, buses.size(), "TEXT SIZE"))
+	_rows.append(_build_stepper_row(host, buses.size(), "DISPLAY", "display"))
+	_rows.append(_build_stepper_row(host, buses.size() + 1, "TEXT SIZE"))
 
 
 ## A row for a stepped value rather than a bus: same furniture, its fill
 ## drawn from the step position instead of a volume.
-func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictionary:
+func _build_stepper_row(host: Control, index: int, label_text: String, kind := "text") -> Dictionary:
 	var top: int = index * ROW_HEIGHT
 
 	var name_label := Label.new()
@@ -157,7 +158,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String) -> Dictio
 	host.add_child(cursor)
 
 	return {
-		"kind": "text",
+		"kind": kind,
 		"name": name_label,
 		"fill": fill,
 		"value": value_label,
@@ -176,6 +177,8 @@ func _refresh() -> void:
 			var lowest: float = float(scales[0])
 			var span: float = float(scales[scales.size() - 1]) - lowest
 			value = (settings.text_scale() - lowest) / span if span > 0.0 else 1.0
+		elif String(row.get("kind", "bus")) == "display":
+			value = 1.0 if settings.fullscreen() else 0.0
 		else:
 			value = settings.volume(String(row["bus"]))
 		var chosen := index == selected
@@ -183,6 +186,8 @@ func _refresh() -> void:
 		(row["fill"] as ColorRect).color = AMBER if chosen else DIM
 		if String(row.get("kind", "bus")) == "text":
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
+		elif String(row.get("kind", "bus")) == "display":
+			(row["value"] as Label).text = "FULL" if settings.fullscreen() else "WINDOW"
 		else:
 			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
@@ -227,6 +232,8 @@ func _adjust(direction: int) -> void:
 	if String(row.get("kind", "bus")) == "text":
 		settings.nudge_text_scale(direction)
 		text_scale_changed.emit()
+	elif String(row.get("kind", "bus")) == "display":
+		settings.set_fullscreen(direction > 0)
 	else:
 		settings.nudge(String(row["bus"]), direction)
 	# Written on every nudge rather than on close, because the browser build can

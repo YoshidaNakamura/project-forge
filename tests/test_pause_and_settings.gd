@@ -31,11 +31,51 @@ func run(a) -> void:
 	_test_settings_round_trip(a, "user://settings_test_%d.json" % stamp)
 	_test_text_scale(a, "user://settings_text_%d.json" % stamp)
 	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
+	_test_display_mode(a, "user://settings_display_%d.json" % stamp)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
 	# Never leave the harness paused for whatever runs next.
 	tree.paused = false
 
+
+## Full screen is a setting like any other: it outlives a run, a value that is
+## not a bool never reaches the display server, and the pause menu's DISPLAY
+## row sets it (the headless harness has no window; applying is skipped there).
+func _test_display_mode(a, path: String) -> void:
+	var settings = SettingsService.new(path)
+	a.equals(settings.fullscreen(), false, "A first launch opens in a window")
+	settings.set_fullscreen(true)
+	settings.save_settings()
+	var reloaded = SettingsService.new(path)
+	reloaded.load_settings()
+	a.equals(reloaded.fullscreen(), true, "Full screen survives save and reload")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('{"volumes": {}, "fullscreen": "yes"}')
+	file.close()
+	var garbled = SettingsService.new(path)
+	garbled.load_settings()
+	a.equals(garbled.fullscreen(), false, "A non-bool display value is ignored")
+	garbled.clear()
+
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu_settings = SettingsService.new(path)
+	var menu = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	tree.root.add_child(menu)
+	menu.configure(menu_settings)
+	var display_row := -1
+	for index in menu._rows.size():
+		if String(menu._rows[index].get("kind", "")) == "display":
+			display_row = index
+	a.is_true(display_row >= 0, "The pause menu should offer a DISPLAY row")
+	if display_row >= 0:
+		menu.selected = display_row
+		menu._adjust(1)
+		a.equals(menu_settings.fullscreen(), true, "RIGHT on DISPLAY chooses full screen")
+		menu._adjust(-1)
+		a.equals(menu_settings.fullscreen(), false, "LEFT on DISPLAY goes back to a window")
+	menu_settings.clear()
+	tree.root.remove_child(menu)
+	menu.free()
 
 func _test_settings_round_trip(a, path: String) -> void:
 	var settings = SettingsService.new(path)
