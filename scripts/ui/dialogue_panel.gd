@@ -62,6 +62,8 @@ var _veil: ColorRect
 var _rule: ColorRect
 var _backdrop: Control
 var _frame: Control
+## The recorded briefings' face: a scope and a waveform in the portrait slot.
+var _recording: Control
 var _key_hint: Label
 var _tab_style: StyleBox
 var _no_style := StyleBoxEmpty.new()
@@ -86,6 +88,8 @@ var _revealed := 0.0
 
 
 func _process(delta: float) -> void:
+	if _recording != null and _recording.visible:
+		_recording.speaking = _revealing and visible
 	if _key_hint != null and visible:
 		# The mark only appears once the line is fully out, then breathes.
 		var done := not _revealing
@@ -295,6 +299,8 @@ func _layout() -> void:
 	if has_face:
 		_place(_frame, Rect2(21.0, top + 11.0, FACE + 2.0, FACE + 2.0))
 		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
+		if _recording != null:
+			_place(_recording, Rect2(22.0, top + 12.0, FACE, FACE))
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
@@ -311,6 +317,14 @@ func _place(node: Control, rect: Rect2) -> void:
 ## with per-character tint is exactly how the rooms cast these people.
 func _sync_portrait(speaker: String) -> void:
 	if portrait == null:
+		return
+	# A recorded voice has no face in the room; it gets a recording's face.
+	var recorded := speaker.to_lower().ends_with("recorded")
+	if _recording != null:
+		_recording.visible = recorded
+	if recorded:
+		portrait.texture = null
+		portrait.visible = true
 		return
 	for key in PORTRAITS:
 		if speaker.to_upper().contains(key) and ResourceLoader.exists(String(PORTRAITS[key])):
@@ -340,3 +354,9 @@ func _resolve_nodes() -> void:
 		_frame = get_node_or_null("PortraitFrame") as Control
 	if _key_hint == null:
 		_key_hint = get_node_or_null("KeyHint") as Label
+	if _recording == null and portrait != null:
+		_recording = preload("res://scripts/ui/recording_face.gd").new()
+		_recording.name = "RecordingFace"
+		_recording.visible = false
+		add_child(_recording)
+		move_child(_recording, portrait.get_index() + 1)

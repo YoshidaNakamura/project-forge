@@ -1259,3 +1259,13 @@ so arranging the board is choosing the case rather than passing a gate.
   ceremony's 420x120 column - a card could pass and still lose its last
   line. The test now measures them (and the new shift-end cards) against
   CEREMONY_BODY, read from dialogue_panel.gd; all fit.
+
+- 2026-09-24 (session 16, cont. 29): the recorded briefings get a face.
+  Every shift opens on a supervisor's recording, and its portrait slot
+  stood empty - the one speaker without a face read as a missing asset.
+  recording_face.gd draws a recording's face in the portrait frame: a
+  faint scope grid, a REC lamp blinking once a second, and a 13-bar amber
+  waveform that moves (two incommensurate swings per bar, a centre-weighted
+  envelope) while the line is still revealing and lies flat once it is out;
+  "AUDIO LOG" beneath. The dialogue shows it for any speaker whose tag ends
+  "recorded" (all three briefings), keeping the body's portrait layout.
