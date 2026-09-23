@@ -1167,48 +1167,72 @@ def _ellipse(cx: float, cy: float, rx: float, ry: float):
 
 
 def dv4_frame(phase: int) -> Image.Image:
-    """DV-4 in profile, head to the left, carried low and forward. Barrel-
-    bodied - most of it is fermentation gut - on four short legs, one shifted
-    so it stands rather than being placed. Between the two frames only the
-    working lip and that one foot move."""
+    """DV-4 in profile, head to the left, carried low and forward: an animal,
+    not a machine. Barrel-bodied - most of it is fermentation gut - with a
+    sagging belly and a mottled hide, a thick neck sloping down to a long
+    head with a rounded snout and the pale working lip, a small ear, a
+    short tail; four thick legs that bend at the knee, on dark hooves. One
+    standard-issue girth strap with its paper tag. Between the two frames
+    the lip works, a foot shifts, the ear twitches and the tail sways."""
     c = Canvas()
-    legs = [(10, 0), (15, 0), (21, 0), (26, 0)]
     shifted = 1 if phase == 0 else 2
-    for index, (lx, _) in enumerate(legs):
+    # Far legs first (darker), then the near ones over them.
+    legs = [(14, False, True), (27, True, True), (10, False, False), (23, True, False)]
+    for index, (lx, hind, far) in enumerate(legs):
         lift = 1 if index == shifted else 0
-        far = index in (1, 3)
+        shade = -1 if far else 0
         pixels = []
-        for y in range(31, 44 - lift):
-            for x in range(lx, lx + 3):
-                t = 1 if x == lx else (-1 if x == lx + 2 else 0)
-                pixels.append((x, y, t - (1 if far else 0)))
+        for y in range(32, 44 - lift):
+            # Hind legs bend back at the hock, front legs stand straight.
+            x0 = lx + (1 if hind and y >= 39 else 0)
+            for x in range(x0, x0 + 3):
+                t = 1 if x == x0 else (-1 if x == x0 + 2 else 0)
+                pixels.append((x, y, t + shade))
         c.stamp_pixels(pixels, "pants", 0)
-        c.stamp_pixels([(x, 44 - lift, 0) for x in range(lx - 1, lx + 3)] +
-                       [(x, 45 - lift, -1) for x in range(lx - 1, lx + 3)], "boots", 0)
-    # The barrel.
-    c.stamp_pixels(_ellipse(19.5, 26.0, 11.5, 8.5), "top", 0)
-    # Neck dropping forward into the flat head.
+        hx = lx + (1 if hind else 0)
+        c.stamp_pixels([(x, 44 - lift, 0 + shade) for x in range(hx - 1, hx + 3)] +
+                       [(x, 45 - lift, -1 + shade) for x in range(hx - 1, hx + 3)], "boots", 0)
+    # The tail, hanging off the rump, swaying a texel between frames.
+    sway = phase
+    tail = [(30, 25, 0), (31, 26, 0), (31, 27, -1), (31 - sway, 28, -1), (31 - sway, 29, -1),
+            (30 - sway, 30, -1), (31 - sway, 30, -2)]
+    c.stamp_pixels(tail, "top", 0)
+    # The barrel and its sagging belly.
+    c.stamp_pixels(_ellipse(19.5, 26.5, 11.0, 7.5), "top", 0)
+    c.stamp_pixels(_ellipse(18.5, 30.5, 8.5, 4.5), "top", -1)
+    # A thick neck sloping down into the head.
     neck = []
-    for y in range(22, 33):
-        for x in range(6, 12):
-            if x - 6 >= (y - 22) * 0.35 - 1 and y >= 22 + (11 - x) * 0.4:
-                neck.append((x, y, 0 if y < 28 else -1))
+    for y in range(21, 35):
+        for x in range(4, 13):
+            front = 12 - (y - 21) * 0.62
+            back = 12.5 - (y - 21) * 0.1
+            if front <= x <= back and x >= 4:
+                neck.append((x, y, 1 if y < 24 else (0 if y < 31 else -1)))
     c.stamp_pixels(neck, "top", 0)
-    c.stamp_pixels(_ellipse(6.0, 33.0, 5.5, 4.0), "top", 0)
-    # The working lip - the only part that moves between frames.
+    # The long head, the rounded snout, the working lip.
+    c.stamp_pixels(_ellipse(6.0, 33.0, 5.0, 3.6), "top", 0)
+    c.stamp_pixels(_ellipse(2.2, 34.6, 2.4, 2.0), "top", 0)
     lip_y = 36 + phase
-    c.stamp_pixels([(x, lip_y, 0) for x in range(0, 5)] + [(x, lip_y + 1, -1) for x in range(1, 4)],
+    c.stamp_pixels([(x, lip_y, 0) for x in range(0, 4)] + [(x, lip_y + 1, -1) for x in range(1, 3)],
                    "white", 0)
+    # The ear: a small rounded point behind the eye, twitching on frame two.
+    tw = phase
+    c.stamp_pixels([(8, 29 - tw, 0), (9, 29 - tw, -1), (8, 28 - tw, 1), (9, 30, -1), (8, 30, 0)], "top", 0)
     # One small recessed eye, the flat grey-yellow every MV card holder has.
-    c.stamp_pixels([(4, 31, 0), (4, 32, -1)], "glow", 0)
-    # The harness: a girth strap round the barrel, a strap along the flank,
-    # and the paper tag.
-    girth = [(x, y, 0 if y < 28 else -1) for (x, y, _) in _ellipse(19.5, 26.0, 11.5, 8.5)
-             if x in (16, 17)]
+    c.stamp_pixels([(4, 32, 0), (4, 33, -1)], "glow", 0)
+    # A nostril on the snout.
+    c.stamp_pixels([(1, 34, -2)], "top", 0)
+    # A mottled hide: darker patches along the flank.
+    for (mx, my) in ((14, 23), (15, 23), (21, 22), (25, 25), (26, 25), (19, 28), (12, 27), (23, 29)):
+        c.stamp_pixels([(mx, my, -2)], "top", 0)
+    # The spine's highlight.
+    c.stamp_pixels([(x, 19 if 14 <= x <= 25 else 20, 2) for x in range(12, 28)], "top", 0)
+    # The harness: one girth strap behind the forelegs, and the paper tag.
+    girth = [(x, y, 0 if y < 28 else -1) for (x, y, _) in _ellipse(19.5, 26.5, 11.0, 7.5)
+             if x in (15, 16)]
+    girth += [(x, y, -1) for (x, y, _) in _ellipse(18.5, 30.5, 8.5, 4.5) if x in (15, 16) and y > 33]
     c.stamp_pixels(girth, "accent", 0)
-    flank = [(x, y, 0) for (x, y, _) in _ellipse(19.5, 26.0, 11.5, 8.5) if y in (22, 23) and x >= 12]
-    c.stamp_pixels(flank, "accent", 0)
-    c.stamp_pixels([(18, 24, 0), (19, 24, 1), (18, 25, -1), (19, 25, 0)], "belt", 0)
+    c.stamp_pixels([(16, 29, 1), (17, 29, 1), (16, 30, 0), (17, 30, 0), (17, 31, -1)], "belt", 0)
     c.contact_shadows()
     return c.render(CAST["dv4"])
 

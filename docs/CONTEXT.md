@@ -1592,3 +1592,12 @@ so arranging the board is choosing the case rather than passing a gate.
   "n/7 after this". Main passes spent/budget with the question (a copy of
   the interaction data). test_key_hints covers the confirmation line's
   parse and when the keycaps and the gauge show.
+
+- 2026-09-24 (session 16, cont. 63): DV-4 reads as an animal. Its 2x
+  redraw still looked like a machine - a grey barrel under an amber cross.
+  dv4_frame now draws a sagging belly, a mottled hide and a spine
+  highlight, a thick neck into the low head, a rounded snout with a
+  nostril over the working lip, a small ear, a short tail, legs bending at
+  the hock on dark hooves, and one girth strap with its paper tag (the
+  flank strap that made the cross is gone). The frames differ by the lip,
+  a foot, the ear and the tail.
