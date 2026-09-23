@@ -11,6 +11,7 @@ const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
+const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -1657,7 +1658,21 @@ func _spawn_room() -> void:
 	_target_marker.visible = false
 	instance.add_child(_target_marker)
 	_focused_target = ""
+	_give_cast_presence(instance)
 	_fade_in_room()
+
+
+## Everyone in the room who can turn to look at the player does.
+func _give_cast_presence(instance: Node) -> void:
+	for child in instance.get_children():
+		var sprite := child as AnimatedSprite2D
+		if sprite == null or sprite.sprite_frames == null:
+			continue
+		if not sprite.sprite_frames.has_animation("idle_s"):
+			continue
+		var presence := NpcPresence.new()
+		presence.name = "Presence"
+		sprite.add_child(presence)
 
 
 ## Every room brings its own Player node, so the connection to it has to be

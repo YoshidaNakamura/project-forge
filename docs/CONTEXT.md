@@ -1036,3 +1036,13 @@ so arranging the board is choosing the case rather than passing a gate.
   the light map) and room_camera.punch() pushes the zoom 3.5% in and back.
   Only when the event advances time: chapter_state's event now carries
   advances_time (additive field). Probe frames viewed; suite + RUN_CERT.
+
+- 2026-09-23 (session 16, cont. 9): the cast notices you. At the close
+  camera the NPCs read as cardboard - facing the lens whatever the player
+  did. npc_presence.gd (attached by Main._give_cast_presence to every room
+  sprite with an authored idle_s from an 80x72 cast sheet) builds idle_n/e/w
+  from the same sheet - the directions build_cast always drew and the rooms
+  never used - and turns the person toward the player within 56px, back to
+  south when they leave, after a 0.18s settle so nobody twitches. DV-4 and
+  the crowd are untouched. Probe: Mara idle_w/e/n/s at four sides, idle_s
+  out of range.
