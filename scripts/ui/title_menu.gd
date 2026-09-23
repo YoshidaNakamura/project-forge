@@ -44,6 +44,16 @@ func _find_panel() -> void:
 		panel = panel.get_parent()
 
 
+## Where the credits hint sits: the screen's lower right corner, out of the
+## menu's way. A click there opens the credits, as C does.
+const CREDITS_HINT := Rect2(560, 338, 72, 16)
+
+
+func credits_hint_at(point: Vector2) -> bool:
+	var local := point - (global_position if is_inside_tree() else position)
+	return CREDITS_HINT.has_point(local)
+
+
 ## Which entry a point in the title layer's coordinates is over, or -1. The
 ## same geometry _draw lays out: a web player's first move is a click, and a
 ## menu that ignores it reads as broken.
@@ -79,6 +89,15 @@ func _draw() -> void:
 	# A quiet plate under the whole menu: the art behind is busy, the choices
 	# must not have to compete with it.
 	draw_rect(Rect2(left - 12.0, MENU_TOP - 8.0, CARD_W + 24.0, entries.size() * row_h + 13.0), PLATE)
+	# The credits: a keycap and a word, quiet in the corner.
+	var cap := Rect2(CREDITS_HINT.position + Vector2(4, 2), Vector2(13, 12))
+	draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Color(0.02, 0.03, 0.05))
+	draw_rect(cap, Color(0.09, 0.11, 0.15))
+	draw_rect(cap, Color(0.40, 0.46, 0.55), false, 1.0)
+	draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), "C",
+		HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, INK)
+	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), "credits",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
 	# The keys still work; say so once, quietly, instead of listing them all.
 	draw_string(font, Vector2(left, HINT_Y), "UP / DOWN to choose   ENTER or CLICK to confirm",
 		HORIZONTAL_ALIGNMENT_CENTER, CARD_W, 12, INK_FAINT)

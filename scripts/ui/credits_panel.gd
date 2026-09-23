@@ -1,0 +1,119 @@
+extends CanvasLayer
+
+## Who made this, with what, and under which licence.
+##
+## A studio release closes the loop on its own making: the game's name and
+## maker, what was made for it, what was AI-assisted (the store page says so;
+## the game should too), and the engine it stands on. Godot is MIT-licensed,
+## and the MIT licence asks that its notice travel with every copy - so the
+## notice here is the engine's own, read from Engine.get_license_text() rather
+## than pasted in, and cannot drift from the build it ships in.
+##
+## Opened from the title with C (or a click on its hint); any of ESC, ENTER,
+## C or a click closes it.
+
+signal closed
+
+const INK := Color(0.88, 0.90, 0.93)
+const DIM := Color(0.56, 0.63, 0.70)
+const FAINT := Color(0.40, 0.46, 0.54)
+const AMBER := Color(0.95, 0.72, 0.36)
+const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
+
+const MADE_FOR := "Music, sound, type, interface, characters, rooms and code: made for this game."
+const ASSISTED := "AI-assisted: the room backdrops (our own room renders, repainted), the dialogue portraits and the cover, from our own briefs."
+
+var _root: Control
+
+
+func _ready() -> void:
+	layer = 26
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	var shade := ColorRect.new()
+	shade.color = NIGHT
+	shade.size = Vector2(640, 360)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(shade)
+
+	_line("PROJECT FORGE", Vector2(0, 22), 24, INK, 640, HORIZONTAL_ALIGNMENT_CENTER)
+	_line("A GSMSTUDIO GAME", Vector2(0, 52), 12, AMBER, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_wrapped(MADE_FOR, Vector2(64, 76), 512, DIM)
+	_wrapped(ASSISTED, Vector2(64, 96), 512, DIM)
+	_line("MADE WITH THE GODOT ENGINE", Vector2(0, 144), 12, AMBER, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+
+	var notice := RichTextLabel.new()
+	notice.name = "LicenseNotice"
+	# The notice keeps its own line breaks (about 80 characters); a column
+	# that wide, centred, reads as a document rather than a ragged edge.
+	notice.position = Vector2(138, 164)
+	notice.size = Vector2(368, 156)
+	notice.scroll_active = true
+	notice.bbcode_enabled = false
+	notice.add_theme_font_size_override("normal_font_size", 12)
+	notice.add_theme_color_override("default_color", FAINT)
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.text = Engine.get_license_text()
+	_root.add_child(notice)
+
+	var hint := _line("ESC back", Vector2(0, 330), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
+	hint.name = "Hint"
+	var keys := preload("res://scripts/ui/key_hint_row.gd").new()
+	keys.name = "HintKeys"
+	keys.source_path = NodePath("../Hint")
+	_root.add_child(keys)
+
+
+## The engine's licence as shown - the tests hold the screen to it.
+func license_text() -> String:
+	if _root == null:
+		return ""
+	var notice := _root.get_node_or_null("LicenseNotice") as RichTextLabel
+	return notice.text if notice != null else ""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	var key := event as InputEventKey
+	var leave := (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) \
+		or event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept") \
+		or (key != null and key.pressed and not key.echo and key.keycode == KEY_C)
+	if not leave:
+		return
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+	closed.emit()
+	queue_free()
+
+
+func _line(text: String, at: Vector2, size: int, color: Color, width: float,
+		align: HorizontalAlignment, wide := false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = at
+	label.size = Vector2(width, size + 4)
+	label.horizontal_alignment = align
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	if wide and ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		label.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
+	_root.add_child(label)
+	return label
+
+
+func _wrapped(text: String, at: Vector2, width: float, color: Color) -> void:
+	var label := Label.new()
+	# Wrap before sizing: an unwrapped label clamps its size up to the full
+	# line, and the width set here would be lost to it.
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = text
+	label.position = at
+	label.size = Vector2(width, 28)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", color)
+	_root.add_child(label)

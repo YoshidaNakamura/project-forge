@@ -83,6 +83,12 @@ func move(step: int) -> void:
 	_redraw_menu()
 
 
+## Whether a point is on the credits hint in the corner.
+func credits_hint_at(point: Vector2) -> bool:
+	var menu := get_node_or_null(MENU_PATH)
+	return menu != null and menu.has_method("credits_hint_at") and bool(menu.credits_hint_at(point))
+
+
 ## The entry under a point, or -1 (the drawn menu knows its own rows).
 func row_at(point: Vector2) -> int:
 	var menu := get_node_or_null(MENU_PATH)

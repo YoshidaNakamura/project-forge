@@ -1202,3 +1202,15 @@ so arranging the board is choosing the case rather than passing a gate.
   full screen" and "the title menu and the dialogue answer a click too";
   Honest notes now name the dialogue portraits as AI-assisted alongside the
   backdrops and cover (they were added after the notes were written).
+
+- 2026-09-24 (session 16, cont. 26): credits, and the engine's licence.
+  Godot is MIT: its notice must travel with every copy, and the game had
+  no credits at all. credits_panel.gd (C on the title, or a click on the
+  "C credits" keycap drawn in the title's lower right) shows the game and
+  maker, what was made for it, what was AI-assisted (the store page says
+  so; now the game does too), and Engine.get_license_text() in a centred
+  scrolling column - the engine's own text, so it cannot drift from the
+  build. ESC/ENTER/C/click close it. Label lesson: set autowrap_mode
+  before size - an unwrapped label clamps its size up to the full line and
+  the width is lost. test_title_screen: C opens, the MIT notice is there,
+  ESC closes, the title stays up (falsified: C ignored).

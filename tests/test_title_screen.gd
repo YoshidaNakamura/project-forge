@@ -23,6 +23,7 @@ func run(a) -> void:
 	_test_title_gates_the_briefing(a, save_root)
 	_test_enter_starts_the_shift(a, save_root)
 	_test_click_starts_the_shift(a, save_root)
+	_test_credits_open_and_close(a, save_root)
 	_test_final_card_offers_a_way_back(a, save_root)
 	_test_second_launch_offers_to_continue(a, save_root)
 
@@ -100,6 +101,34 @@ func _test_click_starts_the_shift(a, save_root: String) -> void:
 	main._unhandled_input(click)
 	a.equals(main.title_screen.visible, false, "A click on BEGIN should clear the title card")
 	a.equals(main.dialogue.visible, true, "A click on BEGIN should present the briefing")
+	_cleanup(main, true)
+
+## The credits carry the engine's own MIT notice - the licence asks that it
+## travel with every copy - and step aside again without touching the title.
+func _test_credits_open_and_close(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	var c_key := InputEventKey.new()
+	c_key.keycode = KEY_C
+	c_key.pressed = true
+	main._unhandled_input(c_key)
+	var credits = main._credits
+	a.is_true(credits != null and is_instance_valid(credits), "C on the title should open the credits")
+	if credits != null and is_instance_valid(credits):
+		if not credits.is_node_ready():
+			credits._ready()
+		var notice: String = credits.license_text()
+		a.is_true(
+			notice.contains("Godot Engine") and notice.contains("Permission is hereby granted"),
+			"The credits should show the engine's MIT notice"
+		)
+		var back := InputEventAction.new()
+		back.action = "ui_cancel"
+		back.pressed = true
+		credits._unhandled_input(back)
+		a.is_true(credits.is_queued_for_deletion(), "ESC should close the credits")
+	a.equals(main.title_screen.visible, true, "Closing the credits should leave the title up")
 	_cleanup(main, true)
 
 func _test_final_card_offers_a_way_back(a, save_root: String) -> void:

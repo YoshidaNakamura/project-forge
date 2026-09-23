@@ -13,6 +13,7 @@ const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
 const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
+const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -350,6 +351,19 @@ func _activate_title_choice() -> void:
 			_dismiss_title()
 
 
+## The credits, over the title. Main keeps a handle only so a second C does
+## not stack a second panel; the panel frees itself when closed.
+var _credits: Node
+
+
+func _open_credits() -> void:
+	if _credits != null and is_instance_valid(_credits):
+		return
+	_credits = CreditsPanel.new()
+	_credits.name = "Credits"
+	add_child(_credits)
+
+
 func _dismiss_title() -> void:
 	_title_dismissed = true
 	if title_screen != null:
@@ -464,7 +478,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 		return
 	if title_screen != null and title_screen.visible:
+		if _credits != null and is_instance_valid(_credits):
+			return
 		var mouse := event as InputEventMouse
+		var tap := event as InputEventMouseButton
+		if tap != null and tap.pressed and tap.button_index == MOUSE_BUTTON_LEFT \
+				and title_screen.has_method("credits_hint_at") and title_screen.credits_hint_at(tap.position):
+			_open_credits()
+			_mark_input_handled()
+			return
+		var letter := event as InputEventKey
+		if letter != null and letter.pressed and not letter.echo and letter.keycode == KEY_C:
+			_open_credits()
+			_mark_input_handled()
+			return
 		if mouse != null and title_screen.has_method("row_at"):
 			var row: int = title_screen.row_at(mouse.position)
 			if row >= 0:
