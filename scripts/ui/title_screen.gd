@@ -49,6 +49,23 @@ func move(step: int) -> void:
 	_redraw_menu()
 
 
+## The entry under a point, or -1 (the drawn menu knows its own rows).
+func row_at(point: Vector2) -> int:
+	var menu := get_node_or_null(MENU_PATH)
+	if menu == null or not menu.has_method("row_at"):
+		return -1
+	return int(menu.row_at(point))
+
+
+## Point at an entry - the mouse's way of moving the selection.
+func select(index: int) -> void:
+	if entries.is_empty() or index == selected:
+		return
+	selected = wrapi(index, 0, entries.size())
+	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+	_redraw_menu()
+
+
 func current() -> Dictionary:
 	if entries.is_empty():
 		return {}

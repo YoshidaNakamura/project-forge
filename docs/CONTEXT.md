@@ -1093,3 +1093,11 @@ so arranging the board is choosing the case rather than passing a gate.
   spends time, cyan reads free, steel is "not now". TargetHint keeps the
   words for the tests and stays hidden; set_lower_band_hidden no longer
   re-shows it (it did, and the label ghosted over the drawn chip).
+
+- 2026-09-23 (session 16, cont. 16): the title answers the mouse. On itch
+  a player's first move is a click, and a menu that ignored it read as
+  broken. title_menu.row_at (the same geometry _draw lays out, robust before
+  the first layout pass) + title_screen.select; Main's title branch selects
+  the row under the pointer and activates it on a left click, exactly as
+  ENTER. Hint reads "ENTER or CLICK to confirm". test_title_screen gains
+  _test_click_starts_the_shift (falsified: click ignored -> 2 failures).

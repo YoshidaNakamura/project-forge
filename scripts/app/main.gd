@@ -456,6 +456,16 @@ func _set_paused(value: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if title_screen != null and title_screen.visible:
+		var mouse := event as InputEventMouse
+		if mouse != null and title_screen.has_method("row_at"):
+			var row: int = title_screen.row_at(mouse.position)
+			if row >= 0:
+				title_screen.select(row)
+				var click := mouse as InputEventMouseButton
+				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+					_activate_title_choice()
+				_mark_input_handled()
+			return
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			if title_screen.has_method("move"):
 				title_screen.move(-1 if event.is_action_pressed("ui_up") else 1)

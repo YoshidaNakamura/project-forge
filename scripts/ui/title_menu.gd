@@ -35,9 +35,36 @@ var panel: Node
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_find_panel()
+
+
+func _find_panel() -> void:
 	panel = get_parent()
 	while panel != null and not "entries" in panel:
 		panel = panel.get_parent()
+
+
+## Which entry a point in the title layer's coordinates is over, or -1. The
+## same geometry _draw lays out: a web player's first move is a click, and a
+## menu that ignores it reads as broken.
+func row_at(point: Vector2) -> int:
+	if panel == null:
+		_find_panel()
+	if panel == null or not "entries" in panel:
+		return -1
+	var entries: Array = panel.entries
+	if entries.is_empty():
+		return -1
+	var row_h: float = clampf(MENU_ROOM / float(entries.size()), ROW_MIN, ROW_MAX)
+	# Before the first layout pass (a headless harness) the rect is empty; the
+	# menu is authored full-screen on the 640-wide canvas.
+	var width := size.x if size.x > 0.0 else 640.0
+	var left := (width - CARD_W) / 2.0
+	var local := point - (global_position if is_inside_tree() else position)
+	for i in entries.size():
+		if Rect2(left, MENU_TOP + i * row_h, CARD_W, row_h - 3.0).has_point(local):
+			return i
+	return -1
 
 
 func _draw() -> void:
@@ -53,7 +80,7 @@ func _draw() -> void:
 	# must not have to compete with it.
 	draw_rect(Rect2(left - 12.0, MENU_TOP - 8.0, CARD_W + 24.0, entries.size() * row_h + 13.0), PLATE)
 	# The keys still work; say so once, quietly, instead of listing them all.
-	draw_string(font, Vector2(left, HINT_Y), "UP / DOWN to choose   ENTER to confirm",
+	draw_string(font, Vector2(left, HINT_Y), "UP / DOWN to choose   ENTER or CLICK to confirm",
 		HORIZONTAL_ALIGNMENT_CENTER, CARD_W, 12, INK_FAINT)
 	for i in entries.size():
 		var entry: Dictionary = entries[i]

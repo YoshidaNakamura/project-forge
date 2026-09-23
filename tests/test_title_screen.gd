@@ -22,6 +22,7 @@ func run(a) -> void:
 	var save_root := "user://saves_test_title_%d" % Time.get_ticks_usec()
 	_test_title_gates_the_briefing(a, save_root)
 	_test_enter_starts_the_shift(a, save_root)
+	_test_click_starts_the_shift(a, save_root)
 	_test_final_card_offers_a_way_back(a, save_root)
 	_test_second_launch_offers_to_continue(a, save_root)
 
@@ -70,6 +71,36 @@ func _test_enter_starts_the_shift(a, save_root: String) -> void:
 	)
 	_cleanup(main, true)
 
+
+## A web player's first move on a menu is a click. The drawn rows answer the
+## pointer: hovering an entry selects it, and a left click there acts on it
+## exactly as ENTER would.
+func _test_click_starts_the_shift(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	var menu := main.title_screen.get_node_or_null("Root/TitleMenu") as Control
+	a.is_true(menu != null, "The title should draw its menu")
+	if menu == null:
+		_cleanup(main, true)
+		return
+	# The first row's middle, in the title layer's coordinates: the menu is
+	# authored full-screen on the 640x360 canvas, its first row at y 180.
+	var first := Vector2(320, 190)
+	a.equals(int(main.title_screen.row_at(first)), 0, "The first row should be under its own middle")
+	a.equals(
+		int(main.title_screen.row_at(Vector2(4, 4))),
+		-1,
+		"A corner of the screen is not a menu row"
+	)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = first
+	main._unhandled_input(click)
+	a.equals(main.title_screen.visible, false, "A click on BEGIN should clear the title card")
+	a.equals(main.dialogue.visible, true, "A click on BEGIN should present the briefing")
+	_cleanup(main, true)
 
 func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
 	var main = _boot(a, save_root)
