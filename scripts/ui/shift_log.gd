@@ -15,6 +15,20 @@ signal closed
 const SPEAKER_COLOR := "6f96ab"
 const BODY_COLOR := "e0e6ec"
 
+## Who is speaking decides how the entry looks: the player's own record in
+## amber, recorded supervisors in cold blue-grey, the cast with their faces
+## and their portrait colours, closing cards dim. One glance down the log
+## says who said what.
+const CAST := {
+	"MARA": {"color": "e8a456", "face": "res://assets/art/portraits/mara_thumb.png"},
+	"RASK": {"color": "86cf6e", "face": "res://assets/art/portraits/rask_thumb.png"},
+	"HOLM": {"color": "6fa6dd", "face": "res://assets/art/portraits/holm_thumb.png"},
+}
+const OWN_COLOR := "f2b85c"
+const RECORDED_COLOR := "7f9db3"
+const QUIET_COLOR := "59667a"
+const WIDE_FONT := "res://assets/fonts/forge_pixel_wide.tres"
+
 var entries: Array = []
 
 
@@ -26,7 +40,7 @@ func configure(chapter_title: String, transcript: Array) -> void:
 	var body := get_node_or_null("Root/Body") as RichTextLabel
 	if body == null:
 		return
-	var lines: Array[String] = []
+	var blocks: Array[String] = []
 	for entry in transcript:
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
@@ -34,16 +48,40 @@ func configure(chapter_title: String, transcript: Array) -> void:
 		var text := String((entry as Dictionary).get("body", ""))
 		if text.is_empty():
 			continue
-		if speaker.is_empty():
-			lines.append("[color=#%s]%s[/color]" % [BODY_COLOR, text])
-		else:
-			lines.append("[color=#%s]%s[/color]\n[color=#%s]%s[/color]" % [
-				SPEAKER_COLOR, speaker, BODY_COLOR, text,
-			])
-	if lines.is_empty():
+		blocks.append(_entry(speaker, text))
+	if blocks.is_empty():
 		body.text = "[color=#%s]Nothing has been said this shift.[/color]" % SPEAKER_COLOR
 	else:
-		body.text = "\n\n".join(lines)
+		body.text = "
+
+".join(blocks)
+
+
+## One entry: a marker (a face for the cast), the speaker in tracked caps, and
+## the words indented under it. The raw words stay intact - the log is a
+## record, and the tests read it as one.
+func _entry(speaker: String, text: String) -> String:
+	var body := "[indent][color=#%s]%s[/color][/indent]" % [BODY_COLOR, text]
+	if speaker.is_empty():
+		return body
+	var head := speaker.to_upper()
+	var color := QUIET_COLOR
+	var marker := "·"
+	for key in CAST:
+		if head.contains(key):
+			var spec: Dictionary = CAST[key]
+			color = String(spec["color"])
+			marker = "[img=24x24]%s[/img]" % String(spec["face"]) if ResourceLoader.exists(String(spec["face"])) else "▸"
+			break
+	if head == "SHIFT LOG":
+		color = OWN_COLOR
+		marker = "▸"
+	elif head.contains("RECORDED"):
+		color = RECORDED_COLOR
+		marker = "·"
+	var name := "[font=%s]%s[/font]" % [WIDE_FONT, head] if ResourceLoader.exists(WIDE_FONT) else head
+	return "[color=#%s]%s  %s[/color]
+%s" % [color, marker, name, body]
 
 
 func open() -> void:

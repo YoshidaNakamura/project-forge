@@ -22,6 +22,7 @@ MASTER = ROOT / "art_masters" / "portraits_master.png"
 OUT = ROOT / "assets" / "art" / "portraits"
 NAMES = ["mara", "rask", "holm"]
 SIZE = 160
+THUMB = 24
 BORDER_INSET = 16   # the drawn steel frame, measured on the sheet
 
 
@@ -79,7 +80,12 @@ def main() -> int:
         square = inner.crop((left, 0, left + side, side))
         out = OUT / ("%s.png" % NAMES[index])
         square.resize((SIZE, SIZE), Image.LANCZOS).save(out)
-        print("wrote %s from frame x %d..%d y %d..%d" % (out.name, x0, x1, y0, y1))
+        # The shift log's inline face: small enough to sit beside a name,
+        # downsampled well here so it can be drawn 1:1 with nearest filtering
+        # next to the pixel font without either going soft.
+        thumb = OUT / ("%s_thumb.png" % NAMES[index])
+        square.resize((THUMB, THUMB), Image.LANCZOS).save(thumb)
+        print("wrote %s + %s from frame x %d..%d y %d..%d" % (out.name, thumb.name, x0, x1, y0, y1))
     return 0
 
 

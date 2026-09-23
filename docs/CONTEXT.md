@@ -921,3 +921,14 @@ so arranging the board is choosing the case rather than passing a gate.
   guard "an authored verb id must not leak into the readout", falsified
   (raw ids fail all three chapters). Key hint now names what the keys do:
   tab / evidence / pin or unpin.
+
+- 2026-09-23 (session 16, cont.): the shift log reads as a dossier. Each
+  entry: a marker, the speaker in tracked caps, the words indented under
+  it. Who speaks sets the look - the player's own record in amber with a
+  pointer, recorded supervisors in cold blue-grey, the cast with an inline
+  24px face (build_portraits.py now also writes *_thumb.png, downsampled
+  there so it draws 1:1 beside the pixel font without softening either)
+  and their portrait colour. Raw words untouched: test_shift_log reads the
+  body text and stays green. Probe lesson: commit_interaction() skips the
+  confirmation path that writes the log - drive probes through
+  request_target + confirmed, as the capture tool does.
