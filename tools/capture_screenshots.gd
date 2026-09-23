@@ -73,6 +73,8 @@ func _process(_delta: float) -> bool:
 		_settle = 0
 		return false
 	_settle += 1
+	if _settle == SETTLE_FRAMES - 6:
+		_snap_camera()
 	if _settle < SETTLE_FRAMES:
 		return false
 	_capture(String(shot["name"]))
@@ -291,6 +293,18 @@ func _stand_at(target_id: String) -> void:
 
 
 # --- capture ---------------------------------------------------------------
+
+## The room camera eases after the player; a shot staged by teleport would
+## catch it mid-glide. Snap it a few frames before the capture.
+func _snap_camera() -> void:
+	if main == null or not is_instance_valid(main) or main.player == null:
+		return
+	if not is_instance_valid(main.player) or main.player.get_parent() == null:
+		return
+	var camera: Node = main.player.get_parent().get_node_or_null("Camera2D")
+	if camera != null and camera.has_method("snap_to_target"):
+		camera.snap_to_target()
+
 
 func _capture(name: String) -> void:
 	var texture := root.get_texture()

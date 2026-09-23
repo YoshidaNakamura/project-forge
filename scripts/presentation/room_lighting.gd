@@ -10,22 +10,40 @@ extends Node2D
 ## plus an additive halo sprite (the web renderer has no bloom to lean on).
 ## Named sprites - signs, screens, lamps - get accents the same way.
 ##
+## Painted rooms light through a light map. The painted backdrop is a single
+## canvas item the size of the room, and the engine applies at most fifteen
+## lights to any one item - past that, pools silently vanish. So a painted
+## room draws its night into a room-sized SubViewport instead: cleared to the
+## ambient colour, every PointLight2D in the room (the scene's, the ones
+## spawned here, the player's own) mirrored into it as an additive sprite each
+## frame, and the result multiplied over the room (with a lens vignette)
+## through light_map.gdshader - stored at 1/MAP_GAIN and scaled back up, so a
+## lamp can lift the paint above its own brightness instead of only sparing
+## it from the dark. The lights keep their nodes, animation and owners; only
+## the drawing moves.
+## Everything that should glow rather than be lit - signs, icons, halos, light
+## cones, the target bracket - sits above the map and stays at full strength.
+##
 ## Coordinates in LUMINOUS_TILES are atlas coords from tile_manifest.json;
 ## re-check them after regenerating the atlas with a changed tile order.
 
-## Ambient darkness for this room. The mock sits around a quarter brightness
-## with a blue cast; rooms override for mood (growth greener, holding colder).
+## Ambient darkness for this room: the colour the night is cleared to. The
+## mock sits around a quarter brightness with a blue cast; rooms override for
+## mood (growth greener, holding colder).
 @export var ambient := Color(0.30, 0.33, 0.40)
 ## Scales every generated light's energy at once, for room-level balance.
 @export var energy_scale := 1.0
 ## Hue of the ceiling fixtures spawned along the top wall runs - the aisle
 ## rhythm the reference leans on. Warm in the bay, colder down-ship.
 @export var fixture_color := Color(0.95, 0.70, 0.35)
-## True when the room draws a painted backdrop that already carries its own
-## darkness and lamp pools. Ambient lifts to near-white (the art IS the
-## night), baked steady pools and fixtures stop spawning, and only the
-## animated accents - flicker and breathe - keep moving over the paint.
+## True when the room draws a painted backdrop: the room lights through the
+## light map described above.
 @export var painted_backdrop := false
+## Ceiling lamps the paint shows, in room coordinates. Each throws a pool onto
+## the floor below it and a faint cone through the air between - the cover
+## art's spotlight, wherever the backdrop says a lamp hangs. Painted rooms
+## without lamps fall back to fixtures along the top wall.
+@export var lamps := PackedVector2Array()
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -62,34 +80,73 @@ const POOL_ENERGY := 1.1
 const LUMINOUS_SPRITES := {
 	"SignSeal": {"color": Color(0.35, 0.87, 0.62), "energy": 0.45, "scale": 0.55, "mode": STEADY},
 	"SignAudit": {"color": Color(0.16, 0.84, 0.82), "energy": 0.45, "scale": 0.55, "mode": STEADY},
-	"SignCargo": {"color": Color(0.95, 0.66, 0.23), "energy": 0.42, "scale": 0.55, "mode": STEADY},
 	"SignExit": {"color": Color(0.93, 0.30, 0.26), "energy": 0.48, "scale": 0.55, "mode": FLICKER},
 	"SurveillanceScreen": {"color": Color(0.16, 0.84, 0.82), "energy": 0.50, "scale": 0.70, "mode": FLICKER},
 	"StatusLamp": {"color": Color(0.95, 0.66, 0.23), "energy": 0.40, "scale": 0.40, "mode": FLICKER},
 	"CrowdBehindGlass": {"color": Color(0.90, 0.72, 0.46), "energy": 0.26, "scale": 0.65, "mode": STEADY},
 }
 
-var _animated: Array = []  # {light, halo, base_energy, base_alpha, mode, phase}
+# Light-map layering, in the room's z space. The map multiplies everything
+# drawn below it; glow and emissive surfaces draw above it, unlit and unfaded.
+# The target bracket (z 50) and the room fade (z 50) sit above all of it.
+const MAP_Z := 40
+const GLOW_Z := 41
+const EMISSIVE_Z := 45
+# Sprites that are light sources rather than lit surfaces: they keep their
+# full colour in the dark. Backlit wall signs, screens and floating icons -
+# not SignCargo, which is paint on the deck and is lit like the deck.
+const EMISSIVE_PREFIXES := ["Icon"]
+const EMISSIVE_NAMES := ["SignSeal", "SignAudit", "SignExit", "SurveillanceScreen", "StatusLamp"]
+# Headroom in the map: light can raise the paint to this many times its own
+# brightness. The map stores everything divided by it.
+const MAP_GAIN := 2.0
+# How dark the frame's corners fall, as a multiplier (light_map.gdshader).
+const VIGNETTE_CORNER := 0.52
+# A painted lamp's pool: thrown down from the fixture onto the floor, flattened
+# into the floor's perspective, with a cone of lit air between.
+const LAMP_THROW := 42.0
+const LAMP_ENERGY := 0.9
+const LAMP_SCALE := 1.25
+const LAMP_SQUASH := Vector2(1.55, 0.95)
+const CONE_ALPHA := 0.10
+# Every character carries a little of their own light in a painted room, so a
+# suspect never disappears into the dark between two pools.
+const KEY_LIGHT := {"color": Color(0.96, 0.90, 0.80), "energy": 0.45, "scale": 0.6}
+
+var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
+var _map: SubViewport
+var _mirrors: Array = []  # {light: PointLight2D, sprite: Sprite2D, boost: float}
+var _add_material: CanvasItemMaterial
+var _cone: Texture2D
 
 
 func _ready() -> void:
 	var room := get_parent()
 	if room == null:
 		return
+	_add_material = CanvasItemMaterial.new()
+	_add_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	if painted_backdrop:
-		ambient = Color(0.93, 0.94, 0.97)
+		# The map carries the night; the canvas itself stays untinted.
+		_set_ambient(room, Color.WHITE)
+		_build_light_map(room)
 		_drift_motes()
-	_set_ambient(room)
-	var halo_material := CanvasItemMaterial.new()
-	halo_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	else:
+		_set_ambient(room, ambient)
 	for layer in room.get_children():
 		if layer is TileMapLayer:
-			_light_layer(layer, halo_material)
+			_light_layer(layer)
 	for node in room.get_children():
 		if node is Node2D and LUMINOUS_SPRITES.has(String(node.name)):
-			_spawn(node.position, LUMINOUS_SPRITES[String(node.name)], 1.0, halo_material)
+			_spawn(node.position, LUMINOUS_SPRITES[String(node.name)], 1.0)
 		if node is AnimatedSprite2D and String(node.name) != "CrowdBehindGlass":
 			_ground(node)
+	if painted_backdrop:
+		for lamp in lamps:
+			_spawn_lamp(lamp)
+		_raise_emissive(room)
+		_mirror_lights(room)
+		_sync_mirrors()
 
 
 ## Characters stand ON the floor: a soft contact shadow under each one,
@@ -103,6 +160,14 @@ func _ground(character: Node2D) -> void:
 	shadow.scale = Vector2(0.8, 0.8)
 	shadow.show_behind_parent = true
 	character.add_child(shadow)
+	if painted_backdrop:
+		var key := PointLight2D.new()
+		key.name = "KeyLight"
+		key.texture = load("res://assets/art/light_cookie.png")
+		key.color = KEY_LIGHT["color"]
+		key.energy = KEY_LIGHT["energy"]
+		key.texture_scale = KEY_LIGHT["scale"]
+		character.add_child(key)
 
 
 func _process(_delta: float) -> void:
@@ -120,14 +185,14 @@ func _process(_delta: float) -> void:
 				wobble = 0.88 + 0.12 * sin(t * 1.4 + entry["phase"])
 		var light: PointLight2D = entry["light"]
 		light.energy = entry["base_energy"] * wobble
-		var halo: Sprite2D = entry["halo"]
-		if halo != null:
-			halo.modulate.a = entry["base_alpha"] * wobble
+		for glow in entry["glows"]:
+			(glow[0] as Sprite2D).modulate.a = float(glow[1]) * wobble
+	_sync_mirrors()
 
 
 ## Dust in the lamplight. Twenty quiet particles drifting the room's air,
-## additive so they only ever brighten, invisible over dark floor and a
-## breath of life across every pool of light.
+## additive so they only ever brighten; under the light map they vanish over
+## dark floor and show only where a pool of light catches them.
 func _drift_motes() -> void:
 	var motes := CPUParticles2D.new()
 	motes.name = "Motes"
@@ -144,26 +209,169 @@ func _drift_motes() -> void:
 	motes.initial_velocity_max = 7.0
 	motes.scale_amount_min = 0.6
 	motes.scale_amount_max = 1.2
-	motes.color = Color(1.0, 0.95, 0.85, 0.10)
-	var material := CanvasItemMaterial.new()
-	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	motes.material = material
+	motes.color = Color(1.0, 0.95, 0.85, 0.14)
+	motes.material = _add_material
 	motes.z_index = 3
 	add_child(motes)
 
 
-func _set_ambient(room: Node) -> void:
+func _set_ambient(room: Node, color: Color) -> void:
 	for child in room.get_children():
 		if child is CanvasModulate:
-			(child as CanvasModulate).color = ambient
+			(child as CanvasModulate).color = color
 			return
 	var modulate := CanvasModulate.new()
 	modulate.name = "AmbientDark"
-	modulate.color = ambient
+	modulate.color = color
 	add_child(modulate)
 
 
-func _light_layer(layer: TileMapLayer, halo_material: CanvasItemMaterial) -> void:
+## The night as a texture: a room-sized viewport cleared to the ambient colour,
+## lights added into it, and the whole of it multiplied over the room from z
+## MAP_Z by light_map.gdshader, which also darkens the frame's corners.
+func _build_light_map(room: Node) -> void:
+	var size := Vector2(640, 360)
+	var backdrop := room.get_node_or_null("Backdrop") as Sprite2D
+	if backdrop != null and backdrop.texture != null:
+		size = backdrop.texture.get_size() * backdrop.scale
+	_map = SubViewport.new()
+	_map.name = "LightMapViewport"
+	_map.size = Vector2i(size)
+	_map.disable_3d = true
+	_map.transparent_bg = false
+	_map.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_map.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	add_child(_map)
+
+	var night := ColorRect.new()
+	night.name = "Night"
+	night.color = Color(ambient.r / MAP_GAIN, ambient.g / MAP_GAIN, ambient.b / MAP_GAIN)
+	night.size = size
+	_map.add_child(night)
+
+	var overlay := Sprite2D.new()
+	overlay.name = "LightMap"
+	overlay.texture = _map.get_texture()
+	overlay.centered = false
+	overlay.z_index = MAP_Z
+	overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var apply := ShaderMaterial.new()
+	apply.shader = load("res://scripts/presentation/light_map.gdshader")
+	apply.set_shader_parameter("gain", MAP_GAIN)
+	apply.set_shader_parameter("vignette_corner", VIGNETTE_CORNER)
+	overlay.material = apply
+	add_child(overlay)
+
+
+## Every PointLight2D in the room moves its drawing into the map: its item
+## cull mask goes to zero so the engine stops applying it to the canvas, and a
+## sprite in the map follows it every frame - position, colour, energy,
+## visibility - so animation and moving owners (the player) just work.
+func _mirror_lights(node: Node) -> void:
+	for child in node.get_children():
+		if child == _map:
+			continue
+		if child is PointLight2D:
+			var light := child as PointLight2D
+			light.range_item_cull_mask = 0
+			var sprite := Sprite2D.new()
+			sprite.texture = light.texture
+			sprite.material = _add_material
+			_map.add_child(sprite)
+			# The room's own authored lights balance with the spawned ones
+			# (which already carry energy_scale); a character's light is
+			# tuned where the character is.
+			var boost := energy_scale if light.get_parent() == get_parent() else 1.0
+			_mirrors.append({"light": light, "sprite": sprite, "boost": boost})
+		_mirror_lights(child)
+
+
+func _sync_mirrors() -> void:
+	for entry in _mirrors:
+		var sprite: Sprite2D = entry["sprite"]
+		var light: PointLight2D = entry["light"]
+		if not is_instance_valid(light):
+			sprite.visible = false
+			continue
+		sprite.visible = light.enabled and light.is_visible_in_tree()
+		sprite.position = to_local(light.global_position) + light.offset
+		var squash: Vector2 = light.get_meta("map_squash", Vector2.ONE)
+		sprite.scale = squash * light.texture_scale
+		var lit := light.color * (light.energy * float(entry["boost"]) / MAP_GAIN)
+		sprite.modulate = Color(lit.r, lit.g, lit.b, 1.0)
+
+
+## A painted ceiling lamp: the pool on the floor below, a halo at the fixture,
+## and a cone of lit air joining them. Every third lamp is a tired one.
+func _spawn_lamp(at: Vector2) -> void:
+	var mode: String = FLICKER if int(at.x / 16.0) % 3 == 1 else STEADY
+	var light := PointLight2D.new()
+	light.name = "LampPool"
+	light.position = to_local(at) + Vector2(0, LAMP_THROW)
+	light.color = fixture_color
+	light.energy = LAMP_ENERGY * energy_scale
+	light.texture = load("res://assets/art/light_cookie.png")
+	light.texture_scale = LAMP_SCALE
+	light.set_meta("map_squash", LAMP_SQUASH)
+	add_child(light)
+
+	var halo := _glow(at, fixture_color, 0.34, 0.45)
+	if _cone == null:
+		_cone = _cone_texture()
+	var cone := Sprite2D.new()
+	cone.name = "LampCone"
+	cone.texture = _cone
+	cone.centered = false
+	cone.offset = Vector2(-_cone.get_width() / 2.0, 0)
+	cone.position = to_local(at) + Vector2(0, 3)
+	cone.scale = Vector2(1.9, (LAMP_THROW + 20.0) / _cone.get_height())
+	cone.modulate = Color(fixture_color, CONE_ALPHA)
+	cone.material = _add_material
+	cone.z_index = GLOW_Z
+	add_child(cone)
+	var floor_glow := _glow(at + Vector2(0, LAMP_THROW), fixture_color, 0.10, 1.6)
+	floor_glow.scale = Vector2(1.6 * LAMP_SQUASH.x, 1.6 * LAMP_SQUASH.y)
+	_animated.append({
+		"light": light,
+		"glows": [[halo, halo.modulate.a], [cone, cone.modulate.a], [floor_glow, floor_glow.modulate.a]],
+		"base_energy": light.energy,
+		"mode": mode,
+		"phase": fposmod(at.x * 0.37 + at.y * 0.61, TAU),
+	})
+
+
+## A soft wedge of lit air: narrow at the fixture, wide at the floor, fading
+## as it falls. Built once per room from pixels, shared by every lamp.
+func _cone_texture() -> Texture2D:
+	var w := 48
+	var h := 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var t := float(y) / float(h - 1)
+		var half := lerpf(2.5, float(w) / 2.0, t)
+		for x in w:
+			var d := absf(float(x) + 0.5 - float(w) / 2.0) / half
+			var edge := clampf(1.0 - d, 0.0, 1.0)
+			var a := smoothstep(0.0, 0.5, edge) * pow(1.0 - t, 1.2) * smoothstep(0.0, 0.1, t)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+
+## Signs, icons and screens are light sources: above the map they keep their
+## full colour, so the dark reads as dark around them rather than on them.
+func _raise_emissive(room: Node) -> void:
+	for node in room.get_children():
+		if not node is CanvasItem:
+			continue
+		var name_text := String(node.name)
+		var emissive := EMISSIVE_NAMES.has(name_text)
+		for prefix in EMISSIVE_PREFIXES:
+			emissive = emissive or name_text.begins_with(prefix)
+		if emissive:
+			(node as CanvasItem).z_index = EMISSIVE_Z
+
+
+func _light_layer(layer: TileMapLayer) -> void:
 	# Collect luminous cells per class, then cluster 4-adjacent runs so a row
 	# of trays becomes one wide pool instead of a picket line of lights.
 	var by_class := {}
@@ -176,24 +384,22 @@ func _light_layer(layer: TileMapLayer, halo_material: CanvasItemMaterial) -> voi
 			by_class[atlas].append(cell)
 		elif atlas == WALL_N:
 			wall_runs.append(cell)
-	if not painted_backdrop:
-		_spawn_fixtures(layer, wall_runs, halo_material)
+	if not painted_backdrop or lamps.is_empty():
+		_spawn_fixtures(layer, wall_runs)
 	for atlas in by_class:
 		var params: Dictionary = LUMINOUS_TILES[atlas]
-		if painted_backdrop and String(params["mode"]) == STEADY:
-			continue
 		for cluster in _clusters(by_class[atlas]):
 			var center := Vector2.ZERO
 			for cell in cluster:
 				center += layer.map_to_local(cell)
 			center /= cluster.size()
 			var spread: float = 1.0 + 0.35 * sqrt(float(cluster.size()) - 1.0)
-			_spawn(layer.to_global(center), params, spread, halo_material)
+			_spawn(layer.to_global(center), params, spread)
 
 
 ## Ceiling strips along the top wall: one warm pool every few tiles, throwing
 ## light DOWN into the aisle so the floor plating stays readable in the dark.
-func _spawn_fixtures(layer: TileMapLayer, cells: Array, halo_material: CanvasItemMaterial) -> void:
+func _spawn_fixtures(layer: TileMapLayer, cells: Array) -> void:
 	for cluster in _clusters(cells):
 		var xs: Array = []
 		for cell in cluster:
@@ -211,7 +417,7 @@ func _spawn_fixtures(layer: TileMapLayer, cells: Array, halo_material: CanvasIte
 			_spawn(lamp, {
 				"name": "fixture", "color": fixture_color,
 				"energy": 0.46, "scale": 0.95, "mode": mode, "throw": Vector2(0, 38),
-			}, 1.0, halo_material)
+			}, 1.0)
 
 
 func _clusters(cells: Array) -> Array:
@@ -236,32 +442,36 @@ func _clusters(cells: Array) -> Array:
 	return out
 
 
-func _spawn(at: Vector2, params: Dictionary, spread: float, halo_material: CanvasItemMaterial) -> void:
+func _spawn(at: Vector2, params: Dictionary, spread: float) -> void:
 	var light := PointLight2D.new()
 	light.position = to_local(at) + params.get("throw", Vector2.ZERO)
 	light.color = params["color"]
-	var painted_damp := 0.5 if painted_backdrop else 1.0
-	light.energy = params["energy"] * energy_scale * POOL_ENERGY * painted_damp
+	light.energy = params["energy"] * energy_scale * POOL_ENERGY
 	light.texture = load("res://assets/art/light_cookie.png")
 	light.texture_scale = params["scale"] * spread * POOL_SCALE
 	add_child(light)
 
-	var halo := Sprite2D.new()
-	halo.texture = load("res://assets/art/glow_soft.png")
-	halo.position = to_local(at)
-	halo.modulate = Color(params["color"], 0.30 * (0.6 if painted_backdrop else 1.0))
-	halo.scale = Vector2.ONE * (0.6 * spread)
-	halo.material = halo_material
-	halo.z_index = 1
-	add_child(halo)
-
+	var halo := _glow(at, params["color"], 0.30 if not painted_backdrop else 0.20, 0.6 * spread)
 	if params["mode"] != STEADY:
 		_animated.append({
 			"light": light,
-			"halo": halo,
+			"glows": [[halo, halo.modulate.a]],
 			"base_energy": light.energy,
-			"base_alpha": halo.modulate.a,
 			"mode": params["mode"],
 			# Deterministic per-position phase: no RNG, no per-run variance.
 			"phase": fposmod(at.x * 0.37 + at.y * 0.61, TAU),
 		})
+
+
+## An additive halo: the web renderer has no bloom, so light sources glow by
+## drawing their own. Painted rooms draw it above the map, unfaded.
+func _glow(at: Vector2, color: Color, alpha: float, size: float) -> Sprite2D:
+	var halo := Sprite2D.new()
+	halo.texture = load("res://assets/art/glow_soft.png")
+	halo.position = to_local(at)
+	halo.modulate = Color(color, alpha)
+	halo.scale = Vector2.ONE * size
+	halo.material = _add_material
+	halo.z_index = GLOW_Z if painted_backdrop else 1
+	add_child(halo)
+	return halo

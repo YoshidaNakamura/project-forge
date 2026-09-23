@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/signs.png" id="4_drxmx"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="5_we68i"]
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
+[ext_resource type="Script" path="res://scripts/presentation/room_camera.gd" id="rc_cam"]
 [ext_resource type="Texture2D" path="res://assets/art/backdrops/cargo_backdrop.png" id="bd_paint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hcppm"]
@@ -287,7 +288,7 @@ scale = Vector2(0.2, 0.2)
 texture = ExtResource("3_x1lla")
 
 [node name="SignCargo" type="Sprite2D" parent="." unique_id=2109384778]
-z_index = 3
+z_index = 1
 texture_filter = 1
 position = Vector2(80, 300)
 texture = SubResource("AtlasTexture_h7f6t")
@@ -347,6 +348,7 @@ texture = SubResource("AtlasTexture_i3d25")
 
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1560052826]
+script = ExtResource("rc_cam")
 position = Vector2(320, 180)
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=374239106]
@@ -379,4 +381,6 @@ position = Vector2(64, 288)
 [node name="AutoLights" type="Node2D" parent="."]
 script = ExtResource("rl_light")
 painted_backdrop = true
-ambient = Color(0.30, 0.33, 0.40, 1)
+ambient = Color(0.25, 0.28, 0.37, 1)
+energy_scale = 2.0
+lamps = PackedVector2Array(136, 26, 232, 26, 328, 26, 440, 26, 520, 26)

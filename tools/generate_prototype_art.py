@@ -1122,73 +1122,114 @@ def build_cargo_tiles() -> None:
     write_tile_manifest()
 
 
+PLAYER = {
+    "skin": (190, 136, 104, 255), "skin_lo": (150, 102, 78, 255),
+    "hair": (48, 36, 32, 255), "hair_lo": (78, 60, 50, 255),
+    "body": (48, 60, 78, 255), "body_hi": (74, 90, 112, 255), "body_lo": (32, 40, 54, 255),
+    "legs": (38, 42, 54, 255), "legs_lo": (27, 30, 40, 255), "boots": (18, 20, 26, 255),
+    "band": (242, 170, 60, 255), "band_lo": (184, 120, 42, 255),
+    "lamp": (120, 226, 238, 255), "core": (236, 255, 255, 255),
+    "rim": (226, 158, 76, 255), "eye": (22, 22, 28, 255),
+}
+
+
 def draw_worker_frame(facing: str, frame: str, phase: int) -> Image.Image:
-    """16x24 night-shift worker. Helmet with a lamp and a visor, a dark
-    suit shaded in two tones, and hi-vis bands - the one colour on the deck
-    that is always the player's, so they never sink into a dark floor."""
+    """16x24 night-shift auditor, drawn in the cast's hand (build_cast): a
+    person first - short dark hair, a face, shoulders - in a slate work
+    jacket. Amber reflective bands high on the arms (and across the back) are
+    the player's colour, the one the eye finds on any floor; the cyan chest
+    lamp is the cover art's light, and the room's lighting follows it.
+
+    Until 2026-09-23 this was a full helmet over a banded suit: at the new
+    close camera it read as a striped bollard, not a person."""
+    p = PLAYER
+    if facing == "W":
+        return draw_worker_frame("E", frame, phase).transpose(Image.FLIP_LEFT_RIGHT)
     img = new_rgba(16, 24, TRANS)
-    suit = (40, 44, 54, 255)
-    suit_lo = (26, 29, 36, 255)
-    suit_hi = (62, 68, 82, 255)
-    band = (240, 168, 58, 255)
-    band_lo = (178, 116, 38, 255)
-    visor = (120, 196, 214, 255)
-    lamp = (255, 240, 196, 255)
-    bob = 0
-    if frame == "walk":
-        bob = 0 if phase % 2 == 0 else 1
-    side = facing in ("E", "W")
-    flip = facing == "W"
+    walk = frame == "walk"
+    # Passing frames of the stride and the second idle frame dip a pixel.
+    b = 1 if (walk and phase in (1, 3)) or (not walk and phase == 1) else 0
+    front, back, side = facing == "S", facing == "N", facing == "E"
 
-    # Legs first: stride by phase, hi-vis band at the shin, boots.
-    lx, rx = 6, 9
-    if frame == "walk":
-        lx, rx = [(5, 10), (6, 9), (7, 8), (6, 9)][phase]
-    for x in (lx, rx):
-        fill_rect(img, x, 16 + bob, x + 2, 22, suit_lo if x == rx else suit)
-        hline(img, x, x + 2, 19, band if x == lx else band_lo)
-        hline(img, x, x + 2, 23, SHADOW)
-
-    # Torso: two tones, lit edge, two reflective bands.
-    fill_rect(img, 5, 7 + bob, 11, 16 + bob, suit)
-    fill_rect(img, 9, 8 + bob, 11, 16 + bob, suit_lo)
-    vline(img, 5, 8 + bob, 15 + bob, suit_hi)
-    for row in (10, 14):
-        hline(img, 5, 8, row + bob, band)
-        hline(img, 9, 11, row + bob, band_lo)
-
-    # Arms swing against the stride.
-    swing = 0
-    if frame == "walk":
-        swing = [1, 0, -1, 0][phase]
-    if not side:
-        fill_rect(img, 3, 8 + bob + swing, 4, 14 + bob + swing, suit)
-        fill_rect(img, 12, 8 + bob - swing, 13, 14 + bob - swing, suit_lo)
-        hline(img, 3, 4, 12 + bob + swing, band)
-        hline(img, 12, 13, 12 + bob - swing, band_lo)
+    # Legs and boots.
+    if side:
+        spread = [2, 0, -2, 0][phase] if walk else 0
+        back_x, front_x = 6 - spread, 7 + spread
+        fill_rect(img, back_x, 18, back_x + 3, 23, p["legs_lo"])
+        hline(img, back_x, back_x + 2, 23, p["boots"])
+        fill_rect(img, front_x, 18, front_x + 3, 23, p["legs"])
+        hline(img, front_x, front_x + 3, 23, p["boots"])
     else:
-        ax = 8 if not flip else 7
-        fill_rect(img, ax, 8 + bob + swing, ax + 1, 14 + bob + swing, suit_lo)
-        hline(img, ax, ax + 1, 12 + bob + swing, band_lo)
+        lift = [1, 0, -1, 0][phase] if walk else 0
+        left_end = 23 - (1 if lift > 0 else 0)
+        right_end = 23 - (1 if lift < 0 else 0)
+        fill_rect(img, 5, 18, 8, left_end, p["legs"])
+        fill_rect(img, 8, 18, 11, right_end, p["legs_lo"])
+        vline(img, 8, 18, min(left_end, right_end) - 1, p["boots"])  # the gap between the legs
+        hline(img, 5, 7, left_end, p["boots"])
+        hline(img, 8, 10, right_end, p["boots"])
 
-    # Helmet: dome, rim, visor, and the lamp the game lights the room with.
-    fill_rect(img, 5, 1 + bob, 11, 7 + bob, suit)
-    fill_rect(img, 9, 2 + bob, 11, 7 + bob, suit_lo)
-    hline(img, 6, 10, 0 + bob, suit_hi)
-    hline(img, 5, 11, 6 + bob, EDGE)
-    if facing == "S":
-        hline(img, 6, 10, 4 + bob, visor)
-        put(img, 6, 4 + bob, (220, 244, 250, 255))
-        put(img, 8, 1 + bob, lamp)
-    elif facing == "N":
-        hline(img, 6, 10, 2 + bob, suit_hi)
-        put(img, 8, 5 + bob, band_lo)
-    elif facing == "E":
-        vline(img, 10, 3 + bob, 5 + bob, visor)
-        put(img, 11, 2 + bob, lamp)
+    # Torso: the jacket in two tones, a lit edge, a belt.
+    fill_rect(img, 4, 9 + b, 12, 18 + b, p["body"])
+    fill_rect(img, 9, 10 + b, 12, 18 + b, p["body_lo"])
+    vline(img, 4, 10 + b, 17 + b, p["body_hi"])
+    hline(img, 4, 11, 17 + b, p["legs_lo"])
+    if front:
+        vline(img, 8, 11 + b, 16 + b, p["body_lo"])          # zip
+        fill_rect(img, 6, 9 + b, 11, 10 + b, p["body_hi"])    # collar
+        put(img, 10, 12 + b, p["lamp"])                       # chest lamp
+        put(img, 10, 13 + b, p["lamp"])
+        put(img, 11, 12 + b, p["core"])
+    elif back:
+        hline(img, 4, 11, 13 + b, p["band"])                  # reflective back band
+        hline(img, 9, 11, 13 + b, p["band_lo"])
     else:
-        vline(img, 6, 3 + bob, 5 + bob, visor)
-        put(img, 5, 2 + bob, lamp)
+        put(img, 11, 12 + b, p["lamp"])
+        put(img, 11, 13 + b, p["core"])
+
+    # Arms, amber bands high on each, swinging against the stride.
+    swing = [1, 0, -1, 0][phase] if walk else 0
+    if side:
+        ax = 7 - swing
+        fill_rect(img, ax, 10 + b, ax + 2, 17 + b, p["body_lo"])
+        hline(img, ax, ax + 1, 11 + b, p["band"])
+        put(img, ax, 17 + b, p["skin"])
+        put(img, ax + 1, 17 + b, p["skin_lo"])
+        vline(img, 12, 11 + b, 16 + b, p["rim"])
+    else:
+        fill_rect(img, 2, 10 + b + swing, 4, 17 + b + swing, p["body"])
+        fill_rect(img, 12, 10 + b - swing, 14, 17 + b - swing, p["body_lo"])
+        hline(img, 2, 3, 11 + b + swing, p["band"])
+        hline(img, 12, 13, 11 + b - swing, p["band_lo"])
+        put(img, 2, 17 + b + swing, p["skin"])
+        put(img, 3, 17 + b + swing, p["skin"])
+        put(img, 12, 17 + b - swing, p["skin_lo"])
+        put(img, 13, 17 + b - swing, p["skin_lo"])
+        vline(img, 1, 11 + b + swing, 16 + b + swing, p["rim"])
+
+    # Head, a short crop, the face.
+    hx = 5 if not side else 6
+    fill_rect(img, hx, 3 + b, hx + 6, 9 + b, p["skin"])
+    vline(img, hx + 5, 4 + b, 8 + b, p["skin_lo"])
+    hline(img, hx + 1, hx + 4, 8 + b, p["skin_lo"])
+    fill_rect(img, hx - 1, 1 + b, hx + 7, 4 + b, p["hair"])
+    hline(img, hx, hx + 5, 0 + b, p["hair"])
+    put(img, hx + 6, 2 + b, p["hair_lo"])
+    put(img, hx + 1, 1 + b, p["hair_lo"])
+    if back:
+        fill_rect(img, hx - 1, 1 + b, hx + 7, 8 + b, p["hair"])
+        hline(img, hx, hx + 5, 8 + b, p["skin_lo"])              # nape
+        put(img, hx + 5, 3 + b, p["hair_lo"])
+    elif front:
+        put(img, hx - 1, 4 + b, p["hair"])
+        put(img, hx + 6, 4 + b, p["hair"])
+        put(img, hx + 1, 5 + b, p["eye"])
+        put(img, hx + 4, 5 + b, p["eye"])
+        put(img, hx + 2, 7 + b, p["skin_lo"])
+    else:
+        fill_rect(img, hx - 1, 1 + b, hx + 2, 7 + b, p["hair"])  # back of the head
+        put(img, hx + 4, 5 + b, p["eye"])
+        put(img, hx + 6, 6 + b, p["skin"])                       # nose
     return img
 
 
@@ -1198,13 +1239,7 @@ def build_worker() -> None:
     for row, facing in enumerate(dirs):
         frames = [("idle", 0), ("idle", 1), ("walk", 0), ("walk", 1), ("walk", 2), ("walk", 3)]
         for col, (kind, phase) in enumerate(frames):
-            fr = draw_worker_frame(facing, kind, phase)
-            # idle1: slight bob
-            if kind == "idle" and phase == 1:
-                shifted = new_rgba(16, 24, TRANS)
-                shifted.paste(fr, (0, -1))
-                fr = shifted
-            sheet.paste(fr, (col * 16, row * 24))
+            sheet.paste(draw_worker_frame(facing, kind, phase), (col * 16, row * 24))
     sheet.save(ART / "worker.png")
 
 
@@ -1457,21 +1492,47 @@ def blit_sign(img: Image.Image, text: str, ox: int, oy: int, color) -> None:
         x += 4
 
 
+def backlit_sign(img: Image.Image, x0: int, x1: int, text: str, tx: int, color) -> None:
+    """A wall sign that is a light: black outline, bevelled frame, a dark
+    well and the lettering lit from behind - a glow line bleeding under the
+    top of the frame, two screws. x1 is exclusive; rows 4..27 as before."""
+    y0, y1 = 4, 28
+    fill_rect(img, x0, y0, x1, y1, VOID)
+    fill_rect(img, x0 + 1, y0 + 1, x1 - 1, y1 - 1, MID)
+    hline(img, x0 + 1, x1 - 2, y0 + 1, HI)
+    vline(img, x0 + 1, y0 + 1, y1 - 2, HI)
+    fill_rect(img, x0 + 3, y0 + 3, x1 - 3, y1 - 3, DEEP)
+    glow = (color[0] // 3, color[1] // 3, color[2] // 3, 255)
+    hline(img, x0 + 3, x1 - 4, y0 + 3, glow)
+    put(img, x0 + 2, y0 + 2, VOID)
+    put(img, x1 - 3, y0 + 2, VOID)
+    blit_sign(img, text, tx, 13, color)
+
+
+def stencil_sign(img: Image.Image, x0: int, x1: int, text: str, tx: int, color) -> None:
+    """A bay name painted on the deck: stencilled letters inside a painted
+    frame, transparent between, so the floor shows through and people walk
+    over it rather than behind it."""
+    y0, y1 = 6, 26
+    worn = (color[0] * 3 // 4, color[1] * 3 // 4, color[2] * 3 // 4, 220)
+    for x in range(x0, x1):
+        if x % 7 != 3:  # the stencil's bridges break the painted line
+            put(img, x, y0, worn)
+            put(img, x, y1 - 1, worn)
+    for y in range(y0, y1):
+        if y % 7 != 3:
+            put(img, x0, y, worn)
+            put(img, x1 - 1, y, worn)
+    blit_sign(img, text, tx, 13, (color[0], color[1], color[2], 230))
+
+
 def build_signs() -> None:
-    img = new_rgba(256, 32, STEEL)
-    # CARGO C
-    fill_rect(img, 2, 4, 54, 28, EDGE)
-    blit_sign(img, "CARGO C", 6, 13, PAPER)
-    # SEAL C-17 — dark well so cyan glyphs read clearly
-    fill_rect(img, 58, 4, 118, 28, EDGE)
-    fill_rect(img, 60, 6, 116, 26, DEEP)
-    blit_sign(img, "SEAL C-17", 64, 13, CYAN)
-    # AUDIT
-    fill_rect(img, 122, 4, 162, 28, EDGE)
-    blit_sign(img, "AUDIT", 128, 13, AMBER)
-    # EXIT
-    fill_rect(img, 166, 4, 198, 28, EDGE)
-    blit_sign(img, "EXIT", 172, 13, ALARM)
+    # Transparent between signs: each one is its own shape, not a steel slab.
+    img = new_rgba(256, 32, TRANS)
+    stencil_sign(img, 2, 54, "CARGO C", 6, AMBER)
+    backlit_sign(img, 58, 118, "SEAL C-17", 64, CYAN)
+    backlit_sign(img, 122, 162, "AUDIT", 128, AMBER)
+    backlit_sign(img, 166, 198, "EXIT", 172, ALARM)
     # terminal glyph: bezel + screen + stand
     fill_rect(img, 204, 6, 218, 20, EDGE)
     fill_rect(img, 206, 8, 216, 16, VOID)

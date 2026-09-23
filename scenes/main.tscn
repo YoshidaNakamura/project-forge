@@ -31,13 +31,16 @@ script = ExtResource("3")
 
 [node name="HUD" parent="." instance=ExtResource("5")]
 
-[node name="DialoguePanel" parent="." instance=ExtResource("6")]
+[node name="Panels" type="CanvasLayer" parent="."]
+layer = 2
 
-[node name="CaseBoard" parent="." instance=ExtResource("7")]
+[node name="DialoguePanel" parent="Panels" instance=ExtResource("6")]
 
-[node name="ReportPanel" parent="." instance=ExtResource("8")]
+[node name="CaseBoard" parent="Panels" instance=ExtResource("7")]
 
-[node name="RecoveryNotice" parent="." instance=ExtResource("9")]
+[node name="ReportPanel" parent="Panels" instance=ExtResource("8")]
+
+[node name="RecoveryNotice" parent="Panels" instance=ExtResource("9")]
 
 [node name="TitleScreen" parent="." instance=ExtResource("15")]
 

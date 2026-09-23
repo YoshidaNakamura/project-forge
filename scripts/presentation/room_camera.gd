@@ -1,0 +1,68 @@
+extends Camera2D
+
+## Frames the player the way pixel-art games do: close, and following.
+##
+## Every room used to sit whole on screen - forty tiles across, a person
+## twenty-four pixels tall at 720p. That is how a prototype looks: a diorama
+## seen from across the room. Pixel-art games frame the character at four
+## screen pixels to the art pixel and let the room unfold as they walk. The
+## camera follows with a short ease, never shows past the room's edge, and
+## lifts the frame while a conversation holds the bottom of the screen, so
+## the speakers stand above the panel rather than behind it.
+
+## Zoom on the 640x360 world: 2 puts a quarter of the room in view at four
+## screen pixels per art pixel (1280x720). Whole numbers keep pixels square.
+@export var follow_zoom := 2.0
+## How fast the frame catches the player; higher is tighter.
+@export var ease_speed := 7.0
+
+## Rows of the view the dialogue panel covers, in world pixels at zoom 2:
+## the panel's 210 of 720 screen rows.
+const PANEL_WORLD := 52.0
+
+var target: Node2D
+var room_size := Vector2(640, 360)
+## Set by Main while the dialogue panel is up.
+var dialogue_open := false:
+	set(value):
+		dialogue_open = value
+		_apply_limits()
+
+
+func _ready() -> void:
+	var room := get_parent()
+	var backdrop := room.get_node_or_null("Backdrop") as Sprite2D
+	if backdrop != null and backdrop.texture != null:
+		room_size = backdrop.texture.get_size() * backdrop.scale
+	zoom = Vector2(follow_zoom, follow_zoom)
+	position_smoothing_enabled = true
+	position_smoothing_speed = ease_speed
+	_apply_limits()
+	target = room.get_node_or_null("Player") as Node2D
+	snap_to_target()
+
+
+func _process(_delta: float) -> void:
+	if target != null and is_instance_valid(target):
+		global_position = _aim()
+
+
+## Jump straight to the player - after a load or a teleport the frame should
+## already be there, not glide across the room to find them.
+func snap_to_target() -> void:
+	if target != null and is_instance_valid(target):
+		global_position = _aim()
+	reset_smoothing()
+
+
+func _aim() -> Vector2:
+	var lift := PANEL_WORLD / 2.0 if dialogue_open else 0.0
+	return target.global_position + Vector2(0, lift)
+
+
+func _apply_limits() -> void:
+	limit_left = 0
+	limit_top = 0
+	limit_right = int(room_size.x)
+	# Under the panel the view may run past the floor: the panel covers it.
+	limit_bottom = int(room_size.y + (PANEL_WORLD if dialogue_open else 0.0))

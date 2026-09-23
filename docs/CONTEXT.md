@@ -970,3 +970,43 @@ so arranging the board is choosing the case rather than passing a gate.
   rust with a drawn padlock and a LOCKED tag. The existing labels read the
   pick out in full below the row (Counter and Rule retired from view);
   test_text_fits_panels re-measured the moved labels and passes.
+
+- 2026-09-23 (session 16, cont. 6): THE ROOMS, AT LAST. The UI had been
+  rebuilt screen by screen while the room - what the player looks at nine
+  tenths of the time - still read as a prototype: the whole room on screen
+  at once (a person 24px tall at 720p), a perforated deck on every floor
+  cell (noise, no floor, no objects), flat even light. Five changes:
+  1. room_camera.gd on every room's Camera2D: zoom 2 (four screen pixels
+     per art pixel, whole-number scaling), eased follow, clamped to the
+     room, lifted while the dialogue panel is up so speakers stand above
+     it. Main._frame_dialogue sets it from the dialogue's visibility.
+  2. The screen-space panels (Dialogue, CaseBoard, Report, RecoveryNotice)
+     moved onto a Panels CanvasLayer (layer 2): as plain Controls in the
+     default canvas they rode the camera (the dialogue drew at 2x off the
+     screen edge - caught by the capture, now guarded in test_main_boot,
+     falsified). Main resolves them via _panel(), tolerant of test stubs.
+  3. Light map (room_lighting.gd painted mode + light_map.gdshader): a
+     room-sized SubViewport cleared to the ambient night, every
+     PointLight2D in the room mirrored into it as an additive sprite each
+     frame (engine cull mask zeroed), multiplied over the room from z 40 at
+     2x headroom so lamps lift the paint above its own value; screen-space
+     vignette in the same shader. Emissive things (backlit signs, icons,
+     halos, lamp cones) sit above at z 41-45. Why not CanvasModulate +
+     lights: the painted backdrop is ONE canvas item, and an item takes at
+     most ~15 lights - the cargo room spawns 46. Painted lamps now pool:
+     `lamps` export (cargo: five fixtures found by blob detection).
+  4. build_backdrops.py floor pass: floor cells from the rooms' own tile
+     layers (object pixels by atlas alpha, dilated) rebuilt as bevelled
+     deck plates over an outlier-rejected smooth field of the paint's
+     light, contact shadows cast down-right by everything standing on the
+     floor. Root mats keep their paint. Deterministic (seeded grain;
+     rebuilt twice, identical md5). Masters reproduce the old assets
+     bit-for-bit, so the pipeline runs from art_masters/ again.
+  5. The player redrawn in the cast's hand (short dark hair, a face, slate
+     jacket, amber arm bands, the cover's cyan chest lamp) - the helmeted
+     banded figure read as a striped post at the new camera. Signs redrawn
+     as backlit panels (SEAL C-17 / AUDIT / EXIT, emissive) and CARGO C as a
+     stencil on the deck (z 1, walked over). Clear colour now night navy.
+  Verified: suite green, RUN_CERT full run to the good ending, walk audit
+  18/18 on real keys, all captures viewed. Provenance: backdrop rows added,
+  worker/signs rows updated, four malformed rows (stray commas) repaired.

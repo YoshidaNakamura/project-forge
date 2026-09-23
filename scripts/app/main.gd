@@ -1064,6 +1064,7 @@ func _mark_input_handled() -> void:
 ## a CanvasLayer above them - it printed the action counter straight through
 ## the board's title until this hid it.
 func _sync_hud_visibility() -> void:
+	_frame_dialogue()
 	# Tests substitute a plain stub for the HUD, and Main tolerates a missing
 	# one everywhere else too.
 	if hud == null or not ("visible" in hud):
@@ -1078,6 +1079,16 @@ func _sync_hud_visibility() -> void:
 	hud.visible = not covered
 	if hud.has_method("set_lower_band_hidden"):
 		hud.set_lower_band_hidden(dialogue != null and dialogue.visible)
+
+
+## The room camera lifts its frame while the dialogue panel holds the bottom
+## of the screen, so whoever is talking stands above the panel, not behind it.
+func _frame_dialogue() -> void:
+	if player == null or not is_instance_valid(player) or player.get_parent() == null:
+		return
+	var camera: Node = player.get_parent().get_node_or_null("Camera2D")
+	if camera != null and "dialogue_open" in camera:
+		camera.dialogue_open = dialogue != null and dialogue.visible
 
 
 func _is_restart_key(event: InputEvent) -> bool:
@@ -1482,6 +1493,15 @@ func _find_interaction(interaction_id: String) -> Dictionary:
 	return {}
 
 
+## The screen-space panels live on the Panels layer. The room camera moves
+## and zooms the default canvas; a Control left there would ride along with
+## the room (and sit under its light map). A test that hands Main a panel of
+## its own may still parent it directly.
+func _panel(node_name: String) -> Node:
+	var found := get_node_or_null("Panels/%s" % node_name)
+	return found if found != null else get_node_or_null(node_name)
+
+
 func _resolve_children() -> void:
 	if presentation == null:
 		presentation = get_node_or_null("PresentationEvents")
@@ -1492,13 +1512,13 @@ func _resolve_children() -> void:
 	if hud == null:
 		hud = get_node_or_null("HUD")
 	if dialogue == null:
-		dialogue = get_node_or_null("DialoguePanel")
+		dialogue = _panel("DialoguePanel")
 	if board_ui == null:
-		board_ui = get_node_or_null("CaseBoard")
+		board_ui = _panel("CaseBoard")
 	if report_ui == null:
-		report_ui = get_node_or_null("ReportPanel")
+		report_ui = _panel("ReportPanel")
 	if recovery_notice == null:
-		recovery_notice = get_node_or_null("RecoveryNotice")
+		recovery_notice = _panel("RecoveryNotice")
 	if title_screen == null:
 		title_screen = get_node_or_null("TitleScreen")
 	if pause_menu == null:

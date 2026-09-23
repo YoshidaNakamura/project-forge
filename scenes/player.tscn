@@ -32,12 +32,12 @@ texture = ExtResource("2_g2els")
 hframes = 6
 vframes = 4
 
-[node name="HelmetLight" type="PointLight2D" parent="."]
+[node name="ChestLamp" type="PointLight2D" parent="."]
 position = Vector2(0, -2)
-color = Color(0.92, 0.95, 1, 1)
-energy = 0.5
+color = Color(1, 0.92, 0.8, 1)
+energy = 1.1
 texture = ExtResource("3_light")
-texture_scale = 0.5
+texture_scale = 1.2
 
 [node name="ContactShadow" type="Sprite2D" parent="Sprite2D"]
 show_behind_parent = true

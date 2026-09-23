@@ -29,9 +29,17 @@ func _test_main_scene_boots(a) -> void:
 	)
 	a.is_true(main.player != null, "Boot should resolve the player from the spawned room")
 	a.is_true(main.get_node_or_null("HUD") != null, "Main should include HUD")
-	a.is_true(main.get_node_or_null("DialoguePanel") != null, "Main should include DialoguePanel")
-	a.is_true(main.get_node_or_null("CaseBoard") != null, "Main should include CaseBoard")
-	a.is_true(main.get_node_or_null("ReportPanel") != null, "Main should include ReportPanel")
+	a.is_true(main.get_node_or_null("Panels/DialoguePanel") != null, "Main should include DialoguePanel")
+	a.is_true(main.get_node_or_null("Panels/CaseBoard") != null, "Main should include CaseBoard")
+	a.is_true(main.get_node_or_null("Panels/ReportPanel") != null, "Main should include ReportPanel")
+	# The room camera zooms and moves the default canvas. A panel left in it
+	# rode along - the dialogue drew at twice its size, off the screen's edge.
+	for panel_name in ["DialoguePanel", "CaseBoard", "ReportPanel", "RecoveryNotice"]:
+		var panel: Node = main.get_node_or_null("Panels/%s" % panel_name)
+		a.is_true(
+			panel != null and panel.get_parent() is CanvasLayer,
+			"%s must draw on a CanvasLayer, out of the room camera's reach" % panel_name
+		)
 	a.is_true(
 		FileAccess.file_exists("%s/chapter_start.json" % save_root),
 		"Main boot should write chapter_start under injected save root"

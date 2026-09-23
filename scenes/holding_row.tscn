@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/creature.png" id="3_geyut"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="4_2jjab"]
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
+[ext_resource type="Script" path="res://scripts/presentation/room_camera.gd" id="rc_cam"]
 [ext_resource type="Texture2D" path="res://assets/art/backdrops/holding_backdrop.png" id="bd_paint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3hpij"]
@@ -260,6 +261,7 @@ autoplay = "browse"
 
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1327469339]
+script = ExtResource("rc_cam")
 position = Vector2(320, 180)
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=1610703967]
@@ -292,5 +294,6 @@ position = Vector2(80, 320)
 [node name="AutoLights" type="Node2D" parent="."]
 script = ExtResource("rl_light")
 painted_backdrop = true
-ambient = Color(0.24, 0.28, 0.36, 1)
+ambient = Color(0.23, 0.26, 0.36, 1)
+energy_scale = 2.0
 fixture_color = Color(0.62, 0.72, 0.90, 1)
