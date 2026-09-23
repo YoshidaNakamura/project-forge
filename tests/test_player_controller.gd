@@ -5,6 +5,7 @@ const PlayerControllerScript := preload("res://scripts/player/player_controller.
 
 func run(a) -> void:
 	_test_controls_enabled_flag(a)
+	_test_reach(a)
 
 
 func _test_controls_enabled_flag(a) -> void:
@@ -42,4 +43,36 @@ func _test_controls_enabled_flag(a) -> void:
 	player._unhandled_input(interact)
 	a.equals(emitted, ["seal_c17"], "Enabled controls should emit interact for nearby target")
 
+	player.free()
+
+
+## E at something turns the worker to it and puts their hands to it; the reach
+## holds while what E opened holds the controls, ends into the idle once they
+## are back, and walking off ends it at once.
+func _test_reach(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var player = (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	tree.root.add_child(player)
+	var sprite := player.get_node("Sprite2D") as Sprite2D
+	a.equals(sprite.hframes, player.COLUMNS, "The sprite's columns match the controller's sheet")
+	player.nearby_targets.append("seal_c17")
+	var interact := InputEventAction.new()
+	interact.action = "interact"
+	interact.pressed = true
+	player._unhandled_input(interact)
+	a.is_true(player.is_reaching(), "E at something starts a reach")
+	player.controls_enabled = false
+	player._physics_process(1.0)
+	a.is_true(sprite.frame % player.COLUMNS >= player.REACH_FIRST,
+		"While a dialogue holds the worker, the hands stay at the work")
+	player.controls_enabled = true
+	player._physics_process(0.1)
+	a.is_true(not player.is_reaching(), "Controls back and past the minimum, the reach ends")
+	a.is_true(sprite.frame % player.COLUMNS < player.WALK_FIRST, "The reach ends into the idle")
+	player._unhandled_input(interact)
+	Input.action_press("move_right")
+	player._physics_process(0.016)
+	Input.action_release("move_right")
+	a.is_true(not player.is_reaching(), "Walking off ends a reach at once")
+	tree.root.remove_child(player)
 	player.free()

@@ -14,23 +14,31 @@ var controls_enabled := true
 var nearby_targets: Array[String] = []
 var _focus := ""
 
-## The worker sheet (tools/build_cast_hd.py) is 12x4 frames of 32x48, drawn
+## The worker sheet (tools/build_cast_hd.py) is 14x4 frames of 32x48, drawn
 ## at the painted rooms' density and shown at half scale: rows face S, E, N,
 ## W; columns 0-1 are the idle breath, 2-3 the same with the eyes shut, 4-11
-## an eight-frame stride. A character that slides without stepping is the
-## single loudest amateur tell, so the sprite always plays something - a slow
-## breath with a blink every few seconds when still, the stride when moving.
+## an eight-frame stride, 12-13 a reach. A character that slides without
+## stepping is the single loudest amateur tell, so the sprite always plays
+## something - a slow breath with a blink every few seconds when still, the
+## stride when moving - and pressing E at something turns the worker to it
+## and puts their hands to it for as long as what it opened stays open.
 const FACING_ROWS := {"S": 0, "E": 1, "N": 2, "W": 3}
-const COLUMNS := 12
+const COLUMNS := 14
 const WALK_FIRST := 4
 const WALK_FRAMES := 8
 const WALK_FPS := 18.0
+const REACH_FIRST := 12
+const REACH_FPS := 2.5
+## A reach lasts at least this long, even when E opened nothing that holds.
+const REACH_MIN := 0.5
 ## The idle loop as [column, seconds]: in, out, in, a blink, out.
 const IDLE_LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 var _facing := "S"
 var _anim_clock := 0.0
 var _idle_clock := 0.0
 var _last_stride := -1
+## Seconds into a reach; below zero when not reaching.
+var _reach := -1.0
 
 
 func _ready() -> void:
@@ -48,6 +56,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if direction.length_squared() > 0.01:
 		_facing = _facing_of(direction)
+		_reach = -1.0
 	_animate(delta, direction.length_squared() > 0.01)
 
 
@@ -62,6 +71,15 @@ func _animate(delta: float, moving: bool) -> void:
 	if sprite == null:
 		return
 	var row: int = FACING_ROWS[_facing]
+	if _reach >= 0.0 and not moving:
+		_reach += delta
+		if controls_enabled and _reach >= REACH_MIN:
+			_reach = -1.0
+			_idle_clock = 0.0
+		else:
+			sprite.frame = row * COLUMNS + REACH_FIRST + (int(_reach * REACH_FPS) % 2)
+			_last_stride = -1
+			return
 	if moving:
 		_anim_clock += delta * WALK_FPS
 		var stride := int(_anim_clock) % WALK_FRAMES
@@ -117,7 +135,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled:
 		return
 	if event.is_action_pressed("interact") and not nearby_targets.is_empty():
+		_face_target(nearby_targets[0])
+		_reach = 0.0
 		interaction_requested.emit(nearby_targets[0])
+
+
+## Whether the worker is reaching for something right now.
+func is_reaching() -> bool:
+	return _reach >= 0.0
+
+
+## Turn to what E is about to act on, so the hands go to it.
+func _face_target(target_id: String) -> void:
+	var probe := get_node_or_null("InteractionProbe") as Area2D
+	if probe == null:
+		return
+	for area in probe.get_overlapping_areas():
+		if String(area.get_meta("target_id", "")) == target_id:
+			var to := area.global_position - global_position
+			if to.length_squared() > 1.0:
+				_facing = _facing_of(to)
+			return
 
 
 func _on_area_entered(area: Area2D) -> void:

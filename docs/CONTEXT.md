@@ -1440,3 +1440,14 @@ so arranging the board is choosing the case rather than passing a gate.
   deepened (178,136,120), her lenses darker; the alcove light eased (0.28,
   lifted to y 34); room_lighting._ground honours a per-character
   metadata/key_energy (Holm 0.15).
+
+- 2026-09-24 (session 16, cont. 46): hands to the work. E at something
+  turns the worker to it (the probe's overlapping area gives the target's
+  side) and plays a two-frame reach - worker.png is now 448x192 with
+  columns 12-13: from behind the elbows lift to a wall panel, in profile
+  the near arm reaches forward, from the front the forearms fold to the
+  hands at the work. The reach holds while what E opened holds the
+  controls (the log line, a commit prompt), lasts at least REACH_MIN 0.5 s
+  when nothing does, and walking off ends it at once. test_player_controller
+  covers the columns, the hold, the release into idle, and the walk-off.
+  RUN_CERT keyboard + pad, walk audit 18/18.

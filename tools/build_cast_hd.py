@@ -14,8 +14,8 @@ hand: a one-texel shadow where a part overlaps another (light from the upper
 left), and a coloured outline, each edge in a deep shade of what it outlines.
 
 Run: .venv/Scripts/python.exe tools/build_cast_hd.py [--preview DIR]
-Out: assets/art/worker.png  384x192, rows S E N W; columns idle 0-1, idle
-                            blink 2-3, walk 4-11
+Out: assets/art/worker.png  448x192, rows S E N W; columns idle 0-1, idle
+                            blink 2-3, walk 4-11, reach 12-13
      assets/art/{mara,rask,holm}.png  160x144, build_cast's 80x72 layout at 2x
                             (row 0: N0 N1 E0 E1 S0; row 1: S1 W0 W1 gS0 gS1;
                             row 2: blinks S0 S1 E0 W0 N0)
@@ -304,6 +304,17 @@ W_LEG_S_R = part([
     "bbbbvv",
 ])
 
+# Reaching: working at something in front - the upper arms only, and from
+# the front the forearms across the body with both hands at the work.
+W_ARM_S_L_BENT = part(["..jI", ".jII", "jIIJ", "IIJJ", "YAAa", "AAaa", "IJJj", "jJJj"])
+W_ARM_S_R_BENT = part(["Ij..", "JJj.", "JJjj", "JJjj", "AAax", "Aaax", "JJjk", "Jjjk"])
+W_FOREARMS_S = part([
+    ".IIIIIIJLSSsjjjjj..",
+    "jJJJJJjjSSSsJJjjjk.",
+    ".jjjjjjjzsszjjjjk..",
+])
+
+
 # Belt on the trousers below the jacket's hem, over the legs' top rows.
 W_HIPS_S = part([
     ".TTTTTTUTTTTt.",
@@ -488,6 +499,8 @@ def worker_frame(facing: str, kind: str, phase: int, blink: bool = False) -> Ima
     if facing == "W":
         return worker_frame("E", kind, phase, blink).transpose(Image.FLIP_LEFT_RIGHT)
     c = Canvas()
+    if kind == "reach":
+        return _worker_reach(facing, phase)
     walk = kind == "walk"
     bob = [0, 1, 0, -1, 0, 1, 0, -1][phase] if walk else [0, 1][phase]
     if facing in ("S", "N"):
@@ -524,6 +537,38 @@ def worker_frame(facing: str, kind: str, phase: int, blink: bool = False) -> Ima
         head = _blink(W_HEAD_E) if blink else W_HEAD_E
         c.stamp(head, 9, 2 + bob)
         _arm_side(c, 15, 18 + bob, swing, far_side=False)
+    c.contact_shadows()
+    return c.render(CAST["worker"])
+
+
+def _worker_reach(facing: str, phase: int) -> Image.Image:
+    """Working at something in front: at a panel on the wall (north), a
+    terminal or a seal (east/west), something at the waist (south). Two
+    frames that differ by a hand's texel - fiddling, not frozen."""
+    c = Canvas()
+    if facing in ("S", "N"):
+        c.stamp(W_LEG_S_L, 9, 30)
+        c.stamp(W_LEG_S_R, 17, 30)
+        c.stamp(W_HIPS_S if facing == "S" else W_HIPS_N, 9, 30)
+        c.stamp(W_TORSO_S if facing == "S" else W_TORSO_N, 9, 15)
+        if facing == "S":
+            c.stamp(W_ARM_S_L_BENT, 5, 17)
+            c.stamp(W_ARM_S_R_BENT, 23, 17)
+            c.stamp(W_FOREARMS_S, 7, 24 - phase)
+        else:
+            # From behind, the elbows lift out and the hands are at the panel,
+            # hidden by the body; one elbow works a texel against the other.
+            c.stamp(mirror(W_ARM_S_R_BENT), 4, 16 - phase)
+            c.stamp(mirror(W_ARM_S_L_BENT), 24, 16 - (1 - phase))
+        c.stamp(W_HEAD_S if facing == "S" else W_HEAD_N, 9, 2 - (1 if facing == "N" else 0))
+    else:
+        _arm_side(c, 15, 18, 2.0 + 0.2 * phase, far_side=True)
+        _leg_side(c, 14, 31, (-3, 0), far_side=True)
+        _leg_side(c, 15, 31, (2, 0), far_side=False)
+        c.stamp(W_HIPS_E, 9, 30)
+        c.stamp(W_TORSO_E, 9, 15)
+        c.stamp(W_HEAD_E, 9, 2)
+        _arm_side(c, 15, 18, 2.3 - 0.2 * phase, far_side=False)
     c.contact_shadows()
     return c.render(CAST["worker"])
 
@@ -1090,11 +1135,12 @@ def npc_sheet(name: str) -> Image.Image:
 # ---------------------------------------------------------------------------
 
 def worker_sheet() -> Image.Image:
-    sheet = Image.new("RGBA", (FW * 12, FH * 4), CLEAR)
+    sheet = Image.new("RGBA", (FW * 14, FH * 4), CLEAR)
     for row, facing in enumerate(("S", "E", "N", "W")):
         frames = [worker_frame(facing, "idle", 0), worker_frame(facing, "idle", 1),
                   worker_frame(facing, "idle", 0, True), worker_frame(facing, "idle", 1, True)]
         frames += [worker_frame(facing, "walk", p) for p in range(8)]
+        frames += [worker_frame(facing, "reach", p) for p in range(2)]
         for col, im in enumerate(frames):
             sheet.alpha_composite(im, (col * FW, row * FH))
     return sheet
