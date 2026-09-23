@@ -93,9 +93,14 @@ func run(a) -> void:
 				listing.contains("ON THE BOARD:"),
 				"%s: the relations focus should list what has been connected" % id
 			)
+			var verb := String(relation.get("relation", ""))
 			a.is_true(
-				listing.contains(String(relation.get("relation", "")).replace("_", " ")),
+				listing.contains(main.board_ui.verb_words(verb)),
 				"%s: the listed connection should be readable in words" % id
+			)
+			a.is_true(
+				not verb.contains("_") or not listing.contains(verb),
+				"%s: an authored verb id must not leak into the readout" % id
 			)
 
 		# The question the player is answering stands over both surfaces that

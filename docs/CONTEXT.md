@@ -903,3 +903,21 @@ so arranging the board is choosing the case rather than passing a gate.
   walk animation wiring is untouched. The final choice sits over the key
   art (translucent plate), so title, cover and the decision share one
   night. Suite, run certification and walk audit green.
+
+- 2026-09-23 (session 16): the case board redrawn as a desk. The five-column
+  layout truncated every card at the new font ("Cradle 2-4, empty at",
+  "Mara Val — Cargo Ba") - the core mechanic's screen could not show what
+  was on it. Now: tabs across the top, one per focus, each slot with its
+  price (green once it holds); the focused slot's authored prompt under
+  them (slot_prompts existed all along and were never drawn); left pane
+  THE CASE - every slot and its pins in full; right pane the offers -
+  EVIDENCE (pick marked, PINNED tags), CONNECTIONS (two-line entries, MADE
+  tags), FILE (per-slot readiness, holds/short, and a call that says
+  what ENTER will do). EvidenceText moved 179 -> 208 to make room; the
+  worst readout (all six links placed) is 7 lines, the box holds 8, and
+  text_fits_panels agrees. Relation verbs got ONE owner,
+  case_board.verb_words() ("before / after", "moved / accessed", "was
+  at") - the canvas, the readout and test_report_ready all ask it; new
+  guard "an authored verb id must not leak into the readout", falsified
+  (raw ids fail all three chapters). Key hint now names what the keys do:
+  tab / evidence / pin or unpin.

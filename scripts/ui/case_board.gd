@@ -18,6 +18,18 @@ var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "r
 var focus_index := 0
 var option_index := 0
 
+## Authored relation verbs are ids. This is the one place they become words:
+## the board's panes, the readout and the tests all ask here.
+const VERB_WORDS := {
+	"occurred_before_after": "before / after",
+	"moved_accessed": "moved / accessed",
+	"was_at": "was at",
+}
+
+
+func verb_words(id: String) -> String:
+	return String(VERB_WORDS.get(id, id.replace("_", " ")))
+
 
 func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 	board = model
@@ -228,7 +240,7 @@ func _refresh() -> void:
 			var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
 			option_label.text = "%s  %s  %s" % [
 				_node_label(String(relation.get("from", ""))),
-				String(relation.get("relation", "")).replace("_", " "),
+				verb_words(String(relation.get("relation", ""))),
 				_node_label(String(relation.get("to", ""))),
 			]
 		# The case as built, reviewable. Until this, a placed connection
@@ -258,7 +270,7 @@ func _placed_relations_text() -> String:
 	for relation in placed:
 		lines.append("%s — %s — %s" % [
 			_node_label(String((relation as Dictionary).get("from", ""))),
-			String((relation as Dictionary).get("relation", "")).replace("_", " "),
+			verb_words(String((relation as Dictionary).get("relation", ""))),
 			_node_label(String((relation as Dictionary).get("to", ""))),
 		])
 	return "\n".join(lines)

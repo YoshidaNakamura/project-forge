@@ -1,35 +1,48 @@
 extends Control
 
-## The case board, drawn as a board.
+## The case board, drawn as a desk: tabs, the case as built, the evidence.
 ##
-## The logic panel (case_board.gd) keeps its whole state machine and its
-## text labels - tests read those. This layer only LOOKS: five columns for
-## the focus ring, placed evidence as pinned cards, available options as
-## ghost cards under the focused column, the current pick bracketed. Redrawn
-## once per _refresh(), never per frame.
+## Across the top, one tab per thing the board asks for - each slot with its
+## price (n of the minimum, green once it holds), the connections, the file.
+## LEFT/RIGHT moves between tabs, and under them the tab's own question. Left
+## pane: the case as it stands, every slot and what is pinned to it, in full.
+## Right pane: what could go in the focused tab, the current pick marked, the
+## pinned ones marked. The full readout of the pick lives in EvidenceText
+## beneath, which the fit test measures.
+##
+## Pure look: case_board.gd keeps the state machine and every label's text.
+## Redrawn once per _refresh(), never per frame.
 
-const COL_TOP := 34.0
-const COL_HEIGHT := 138.0
-const CARD_H := 20.0
-const GHOST_LIMIT := 3
+const INK := Color(0.878, 0.902, 0.929)
+const INK_DIM := Color(0.56, 0.62, 0.69)
+const INK_FAINT := Color(0.34, 0.40, 0.47)
+const AMBER := Color(0.95, 0.72, 0.36)
+const GREEN := Color(0.55, 0.85, 0.62)
+const PANE_FILL := Color(0.035, 0.05, 0.08, 0.92)
+const PANE_EDGE := Color(0.20, 0.25, 0.33)
+const PICK_FILL := Color(0.14, 0.11, 0.07)
+const TAB_FILL := Color(0.05, 0.07, 0.11)
 
-const INK_DIM := Color(0.45, 0.52, 0.60)
-const INK := Color(0.82, 0.87, 0.91)
-const INK_FAINT := Color(0.30, 0.36, 0.44)
-const AMBER := Color(0.95, 0.66, 0.23)
-const CYAN := Color(0.16, 0.84, 0.82)
-const COL_FILL := Color(0.045, 0.065, 0.105)
-const COL_FILL_FOCUS := Color(0.075, 0.10, 0.15)
-const EDGE := Color(0.20, 0.25, 0.33)
-const CARD_FILL := Color(0.115, 0.15, 0.215)
-const CARD_EDGE := Color(0.30, 0.37, 0.48)
+const TABS_Y := 26.0
+const TAB_H := 15.0
+const PROMPT_Y := 53.0
+const PANE_TOP := 62.0
+const PANE_BOTTOM := 200.0
+const LEFT_PANE := Rect2(12, PANE_TOP, 300, PANE_BOTTOM - PANE_TOP)
+const RIGHT_PANE := Rect2(320, PANE_TOP, 308, PANE_BOTTOM - PANE_TOP)
+const ROW := 13.0
+const HEADER := 17.0
+const VALUE_X := 86.0
 
 var panel: Control
+var _wide: Font
 
 
 func _ready() -> void:
 	panel = get_parent() as Control
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		_wide = load("res://assets/fonts/forge_pixel_wide.tres")
 
 
 func _draw() -> void:
@@ -39,101 +52,232 @@ func _draw() -> void:
 	if order.is_empty():
 		return
 	var font := get_theme_default_font()
-	var count := order.size()
-	var gap := 8.0
-	var width := (size.x - 24.0 - gap * (count - 1)) / count
-	for i in count:
-		_draw_column(font, i, Rect2(12.0 + i * (width + gap), COL_TOP, width, COL_HEIGHT))
-	draw_line(Vector2(12, COL_TOP + COL_HEIGHT + 6.0), Vector2(size.x - 12, COL_TOP + COL_HEIGHT + 6.0), EDGE, 1.0)
+	var focus := String(order[wrapi(int(panel.focus_index), 0, order.size())])
+	_draw_tabs(font, order, focus)
+	_draw_prompt(font, focus)
+	_draw_case(font, focus)
+	_draw_offers(font, focus)
+	draw_line(Vector2(12, 204), Vector2(628, 204), PANE_EDGE, 1.0)
 
 
-func _draw_column(font: Font, index: int, rect: Rect2) -> void:
-	var focus_id := String(panel.focus_order[index])
-	var focused: bool = panel.focus_index == index
-	draw_rect(rect, COL_FILL_FOCUS if focused else COL_FILL)
-	draw_rect(rect, AMBER if focused else EDGE, false, 2.0 if focused else 1.0)
+# --- tabs -------------------------------------------------------------------
 
-	var x := rect.position.x + 6.0
-	var y := rect.position.y + 14.0
-	var inner := rect.size.x - 12.0
+func _draw_tabs(font: Font, order: Array, focus: String) -> void:
+	var x := 12.0
+	for entry in order:
+		var id := String(entry)
+		var name := _tab_name(id)
+		var price := _tab_price(id)
+		var name_w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var price_w := 0.0 if price.is_empty() else font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0
+		var rect := Rect2(x, TABS_Y, name_w + price_w + 14.0, TAB_H)
+		var on := id == focus
+		draw_rect(rect, PICK_FILL if on else TAB_FILL)
+		draw_rect(rect, AMBER if on else PANE_EDGE, false, 1.0)
+		var base := rect.position.y + 11.0
+		draw_string(font, Vector2(rect.position.x + 7.0, base), name,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER if on else INK_DIM)
+		if not price.is_empty():
+			draw_string(font, Vector2(rect.position.x + 7.0 + name_w + 6.0, base), price,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, _price_color(id))
+		x += rect.size.x + 5.0
 
-	# Heading: the slot's name, and its price where it has one.
-	var heading := focus_id.to_upper()
-	if focus_id == "report":
-		heading = "FILE"
-	draw_string(font, Vector2(x, y), heading, HORIZONTAL_ALIGNMENT_LEFT, inner, 12,
-		AMBER if focused else INK_DIM)
-	var minimum := int(panel.slot_minimums.get(focus_id, 0)) if "slot_minimums" in panel else 0
-	var placed := _placed_in(focus_id)
-	if minimum > 0:
-		var price := "%d/%d" % [placed.size(), minimum]
-		draw_string(font, Vector2(x, y), price, HORIZONTAL_ALIGNMENT_RIGHT, inner, 12,
-			INK if placed.size() >= minimum else INK_DIM)
-	y += 5.0
-	draw_line(Vector2(x, y), Vector2(x + inner, y), EDGE, 1.0)
-	y += 6.0
 
-	# Placed cards - the case as built.
-	if focus_id == "report":
-		y = _draw_card(font, x, y, inner, "FILE THE REPORT", focused, true)
-		draw_string(font, Vector2(x, y + 10.0), "when the slots hold",
-			HORIZONTAL_ALIGNMENT_LEFT, inner, 12, INK_FAINT)
+func _tab_name(id: String) -> String:
+	match id:
+		"report":
+			return "FILE"
+		"relations":
+			return "CONNECTIONS"
+	return id.to_upper()
+
+
+func _tab_price(id: String) -> String:
+	if id == "relations":
+		return str(_placed_relations().size())
+	if id == "report":
+		return ""
+	var minimum := int(panel.slot_minimums.get(id, 0))
+	if minimum <= 0:
+		return ""
+	return "%d/%d" % [_placed_in(id).size(), minimum]
+
+
+func _price_color(id: String) -> Color:
+	if id == "relations":
+		return INK if _placed_relations().size() > 0 else INK_FAINT
+	var minimum := int(panel.slot_minimums.get(id, 0))
+	return GREEN if _placed_in(id).size() >= minimum else INK_FAINT
+
+
+func _draw_prompt(font: Font, focus: String) -> void:
+	var text := String(panel.slot_prompts.get(focus, ""))
+	if focus == "relations":
+		text = "How do the pieces connect?"
+	elif focus == "report":
+		text = "File when every slot holds. A filed report cannot be revised."
+	draw_string(font, Vector2(12, PROMPT_Y), text, HORIZONTAL_ALIGNMENT_LEFT, 616, 12, INK_DIM)
+
+
+# --- left: the case as built ------------------------------------------------
+
+func _draw_case(font: Font, focus: String) -> void:
+	_pane(LEFT_PANE)
+	var y := _pane_header(LEFT_PANE, "THE CASE")
+	var limit := LEFT_PANE.end.y - 4.0
+	for slot in panel.slot_order:
+		var id := String(slot)
+		if y > limit:
+			break
+		var on := id == focus
+		if on:
+			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), id.to_upper(),
+			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, AMBER if on else INK_FAINT)
+		var pinned := _placed_in(id)
+		if pinned.is_empty():
+			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y), "—",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
+			y += ROW
+			continue
+		for node_id in pinned:
+			if y > limit:
+				break
+			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y), _title_of(String(node_id)),
+				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - 8.0, 12, INK)
+			y += ROW
+	if y <= limit:
+		var made := _placed_relations().size()
+		var on := focus == "relations"
+		if on:
+			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), "LINKS",
+			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, AMBER if on else INK_FAINT)
+		draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y),
+			"%d made" % made if made > 0 else "—",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK if made > 0 else INK_FAINT)
+
+
+# --- right: what could go in the focused tab ---------------------------------
+
+func _draw_offers(font: Font, focus: String) -> void:
+	_pane(RIGHT_PANE)
+	if focus == "report":
+		_draw_file(font)
 		return
-	if focus_id == "relations":
-		for relation in _placed_relations():
-			y = _draw_card(font, x, y, inner, relation, false, true)
-	else:
-		for node_id in placed:
-			y = _draw_card(font, x, y, inner, _title_of(String(node_id)), false, true)
-	if placed.is_empty() and focus_id != "relations":
-		draw_rect(Rect2(x, y, inner, CARD_H), Color(0, 0, 0, 0))
-		draw_rect(Rect2(x, y, inner, CARD_H), INK_FAINT, false, 1.0)
-		draw_string(font, Vector2(x + 4.0, y + 14.0), "empty",
-			HORIZONTAL_ALIGNMENT_LEFT, inner - 8.0, 12, INK_FAINT)
-		y += CARD_H + 4.0
-
-	# The focused column also offers what could go here next.
-	if not focused:
+	if focus == "relations":
+		_draw_relation_offers(font)
 		return
-	y += 4.0
-	draw_line(Vector2(x, y), Vector2(x + inner, y), Color(EDGE, 0.6), 1.0)
-	y += 8.0
-	var options := _options_for(focus_id)
+	var y := _pane_header(RIGHT_PANE, "EVIDENCE")
+	var options: Array = panel._available_nodes()
 	if options.is_empty():
-		draw_string(font, Vector2(x, y + 8.0), "nothing to add",
-			HORIZONTAL_ALIGNMENT_LEFT, inner, 12, INK_FAINT)
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), "Nothing gathered yet.",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
 		return
-	var pick := wrapi(panel.option_index, 0, options.size())
-	var first := clampi(pick - 2, 0, maxi(0, options.size() - GHOST_LIMIT))
-	for offset in mini(GHOST_LIMIT, options.size()):
-		var i := first + offset
-		if i >= options.size():
-			break
+	var pick := wrapi(int(panel.option_index), 0, options.size())
+	var fits := maxi(1, int((RIGHT_PANE.end.y - y + 10.0) / ROW))
+	var first := clampi(pick - fits / 2, 0, maxi(0, options.size() - fits))
+	var pinned := _placed_in(focus)
+	for i in range(first, mini(options.size(), first + fits)):
+		var node_id := String(options[i])
 		var chosen := i == pick
-		if rect.position.y + COL_HEIGHT - y < CARD_H:
-			break
-		y = _draw_ghost(font, x, y, inner, String(options[i]), chosen)
+		if chosen:
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW), PICK_FILL)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)
+		var is_pinned: bool = node_id in pinned
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0, y), _title_of(node_id),
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0, 12,
+			INK if chosen or is_pinned else INK_DIM)
+		if is_pinned:
+			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "PINNED",
+				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, AMBER)
+		y += ROW
+	if first + fits < options.size():
+		_more_mark(font, RIGHT_PANE)
 
 
-func _draw_card(font: Font, x: float, y: float, w: float, text: String, bright: bool, pinned: bool) -> float:
-	draw_rect(Rect2(x, y, w, CARD_H), CARD_FILL)
-	draw_rect(Rect2(x, y, w, CARD_H), AMBER if bright else CARD_EDGE, false, 1.0)
-	if pinned:
-		draw_circle(Vector2(x + 4.0, y + 4.0), 1.6, AMBER)
-	draw_string(font, Vector2(x + 8.0, y + 14.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 12, INK)
-	return y + CARD_H + 4.0
+func _draw_relation_offers(font: Font) -> void:
+	var y := _pane_header(RIGHT_PANE, "CONNECTIONS")
+	var options: Array = panel._available_relations()
+	if options.is_empty():
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), "Gather both ends of a link first.",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
+		return
+	var pick := wrapi(int(panel.option_index), 0, options.size())
+	var fits := maxi(1, int((RIGHT_PANE.end.y - y + 10.0) / (ROW * 2.0)))
+	var first := clampi(pick - fits / 2, 0, maxi(0, options.size() - fits))
+	var made := _placed_relation_keys()
+	for i in range(first, mini(options.size(), first + fits)):
+		var relation: Dictionary = options[i]
+		var chosen := i == pick
+		if chosen:
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW * 2.0), PICK_FILL)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, 2, ROW * 2.0), AMBER)
+			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)
+		var tint := INK if chosen else INK_DIM
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0, y), _title_of(String(relation.get("from", ""))),
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0, 12, tint)
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 26.0, y + ROW),
+			"%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))],
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 34.0, 12, AMBER if chosen else INK_FAINT)
+		if _relation_key(relation) in made:
+			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "MADE",
+				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, AMBER)
+		y += ROW * 2.0
+	if first + fits < options.size():
+		_more_mark(font, RIGHT_PANE)
 
 
-func _draw_ghost(font: Font, x: float, y: float, w: float, text: String, chosen: bool) -> float:
-	if chosen:
-		draw_rect(Rect2(x, y, w, CARD_H), Color(CYAN, 0.12))
-		draw_rect(Rect2(x, y, w, CARD_H), CYAN, false, 1.0)
-	else:
-		draw_rect(Rect2(x, y, w, CARD_H), Color(CARD_EDGE, 0.5), false, 1.0)
-	draw_string(font, Vector2(x + 8.0, y + 14.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, w - 12.0, 12, CYAN if chosen else INK_DIM)
-	return y + CARD_H + 4.0
+func _draw_file(font: Font) -> void:
+	var y := _pane_header(RIGHT_PANE, "FILE THE REPORT")
+	var ready := true
+	for slot in panel.slot_order:
+		var id := String(slot)
+		var minimum := int(panel.slot_minimums.get(id, 0))
+		var have := _placed_in(id).size()
+		var holds := have >= minimum
+		ready = ready and holds
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), id.to_upper(),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
+		draw_string(font, Vector2(RIGHT_PANE.position.x + VALUE_X, y),
+			"%d / %d  %s" % [have, minimum, "holds" if holds else "short"],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else AMBER)
+		y += ROW
+	y += 6.0
+	var call := "ENTER  open the report" if ready else "ENTER  review - it cannot be filed yet"
+	var box := Rect2(RIGHT_PANE.position.x + 8.0, y - 10.0, RIGHT_PANE.size.x - 16.0, 17.0)
+	draw_rect(box, PICK_FILL)
+	draw_rect(box, AMBER if ready else PANE_EDGE, false, 1.0)
+	draw_string(font, Vector2(box.position.x, y + 1.0), call,
+		HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 12, AMBER if ready else INK_DIM)
+
+
+# --- furniture ----------------------------------------------------------------
+
+func _pane(rect: Rect2) -> void:
+	draw_rect(rect, PANE_FILL)
+	draw_rect(rect, PANE_EDGE, false, 1.0)
+
+
+func _pane_header(rect: Rect2, text: String) -> float:
+	var font: Font = _wide if _wide != null else get_theme_default_font()
+	draw_string(font, Vector2(rect.position.x + 9.0, rect.position.y + 12.0), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
+	draw_line(Vector2(rect.position.x + 8.0, rect.position.y + 16.0),
+		Vector2(rect.end.x - 8.0, rect.position.y + 16.0), Color(PANE_EDGE, 0.7), 1.0)
+	return rect.position.y + HEADER + 11.0
+
+
+func _more_mark(font: Font, rect: Rect2) -> void:
+	draw_string(font, Vector2(rect.position.x, rect.end.y - 2.0), "▼",
+		HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 8.0, 12, INK_FAINT)
+
+
+func _verb(id: String) -> String:
+	return String(panel.verb_words(id)) if panel.has_method("verb_words") else id
 
 
 func _placed_in(slot_id: String) -> Array:
@@ -143,35 +287,23 @@ func _placed_in(slot_id: String) -> Array:
 	return placements.get(slot_id, [])
 
 
-func _placed_relations() -> Array[String]:
-	var out: Array[String] = []
-	if panel.board == null:
-		return out
-	for entry in (panel.board.snapshot() as Dictionary).get("relations", []):
-		var relation: Dictionary = entry
-		out.append("%s — %s" % [
-			_title_of(String(relation.get("from", ""))).left(8),
-			_title_of(String(relation.get("to", ""))).left(8),
-		])
-	return out
+func _placed_relations() -> Array:
+	if panel.board == null or not panel.board.has_method("snapshot"):
+		return []
+	return (panel.board.snapshot() as Dictionary).get("relations", [])
 
 
-func _options_for(focus_id: String) -> Array[String]:
-	var out: Array[String] = []
-	if focus_id == "relations":
-		for entry in panel._available_relations():
-			var relation: Dictionary = entry
-			out.append("%s > %s" % [
-				_title_of(String(relation.get("from", ""))).left(9),
-				_title_of(String(relation.get("to", ""))).left(9),
-			])
-	elif focus_id != "report":
-		for node_id in panel._available_nodes():
-			out.append(_title_of(String(node_id)))
-	return out
+func _relation_key(relation: Dictionary) -> String:
+	return "%s|%s|%s" % [relation.get("from", ""), relation.get("relation", ""), relation.get("to", "")]
+
+
+func _placed_relation_keys() -> Array[String]:
+	var keys: Array[String] = []
+	for entry in _placed_relations():
+		keys.append(_relation_key(entry as Dictionary))
+	return keys
 
 
 func _title_of(node_id: String) -> String:
 	var definition: Dictionary = panel.node_definitions.get(node_id, {})
-	var title := String(definition.get("label", definition.get("title", node_id)))
-	return title
+	return String(definition.get("label", definition.get("title", node_id)))

@@ -72,7 +72,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 16.0
-offset_top = 179.0
+offset_top = 208.0
 offset_right = 616.0
 offset_bottom = 333.0
 autowrap_mode = 2
@@ -85,7 +85,7 @@ offset_top = 335.0
 offset_right = 624.0
 offset_bottom = 358.0
 theme_override_font_sizes/font_size = 12
-text = "LEFT/RIGHT focus · UP/DOWN card · ENTER place or remove · ESC close · time holds here"
+text = "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · time holds here"
 
 [node name="BoardCanvas" type="Control" parent="."]
 anchors_preset = 15
