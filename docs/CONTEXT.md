@@ -1186,3 +1186,15 @@ so arranging the board is choosing the case rather than passing a gate.
   the clip is now the walk to the seal, the commit and its aftermath
   (capture from 0.6s, after the room's fade): 61 frames, 2.48 MB, and
   build_trailer_gif.py fails the build if it ever comes out over 3 MB.
+
+- 2026-09-24 (session 16, cont. 25): the store page wears the game. The
+  draft page was itch's default white theme with a grey box behind "Run
+  game". Theme (draft, via the page's Edit theme): BG #05080d, BG2 #0c121b,
+  text #d4dbe3, links/headers/buttons amber #f2b85c, header font Pixel,
+  body Lato medium, screenshots in the sidebar - with the gameplay GIF
+  first (itch saves screenshot order only on the form's Save; a move-up
+  alone does not persist). tools/build_store_banner.py writes the banner
+  (960x240: the logotype at 6x over a darkened band of the key art) and the
+  embed backdrop (640x360 - itch draws it at natural size, centred, in a
+  frame the embed's size - the mark above the centre where "Run game"
+  sits). Still Draft; the founder decides Public.
