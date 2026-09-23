@@ -58,6 +58,8 @@ func _initialize() -> void:
 		{"name": "09_plate_ring", "step": "plate_ring"},
 		{"name": "08_final_choice", "step": "final_choice_panel"},
 		{"name": "10_mara_alarm", "step": "mara_alarm"},
+		{"name": "11_shift_log_panel", "step": "shift_log_panel"},
+		{"name": "12_report_panel", "step": "report_panel"},
 	]
 	_boot("res://content/chapter_1.json")
 
@@ -144,6 +146,15 @@ func _stage(step: String) -> void:
 				if target != "mara":
 					_drain_dialogue()
 			_dismiss_dialogue()
+		"shift_log_panel":
+			# The log after the alarm: the recorded briefing, the finds, Mara.
+			_drain_dialogue()
+			main.shift_log.configure(String(main.content.get("title", "")), main._transcript)
+			main.shift_log.open()
+		"report_panel":
+			main.shift_log.close()
+			if main.report_ui != null:
+				main.report_ui.show()
 		"plate_bay":
 			_teardown()
 			_boot("res://content/chapter_1.json")

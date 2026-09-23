@@ -1531,3 +1531,11 @@ so arranging the board is choosing the case rather than passing a gate.
   glances aside for 1.4 s and back; moving, a reach, or an open panel
   resets the wait. Tests: test_cast_talks._test_glances,
   test_player_controller._test_glance.
+
+- 2026-09-24 (session 16, cont. 56): the shift log on a shade. Its plate's
+  see-through middle showed the HUD - the checklist and a sliding evidence
+  card - through the transcript: two texts read at once. shift_log.tscn
+  now has a Shade ColorRect (near-black, 0.9) under the plate, as the
+  settings over the title have. capture_screenshots gains two steps -
+  11_shift_log_panel (the log after Mara's alarm) and 12_report_panel -
+  so both screens are reviewed with the rest.
