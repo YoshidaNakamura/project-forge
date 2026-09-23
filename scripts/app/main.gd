@@ -55,6 +55,9 @@ var captions: Dictionary = {}
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
 const RESTART_PROMPT := "Press R to start a new shift."
 const REPLAY_PROMPT := "Press 1, 2 or 3 to replay from that shift, keeping what came before it."
+## A pad has no digits: SELECT starts a new shift, and the title it returns to
+## lists a REPLAY entry per shift.
+const PAD_REPLAY_PROMPT := "Then pick a REPLAY SHIFT on the title, keeping what came before it."
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
@@ -765,9 +768,9 @@ func _present_ending_close() -> void:
 	))
 	if not _ending.is_empty():
 		tail = _closing_line()
-	var ways_back := RESTART_PROMPT
+	var ways_back := InputGlyphs.line(RESTART_PROMPT)
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
-		ways_back += "\n" + REPLAY_PROMPT
+		ways_back += "\n" + (PAD_REPLAY_PROMPT if InputGlyphs.pad else REPLAY_PROMPT)
 	if dialogue != null and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(title, "%s\n\n%s" % [tail, ways_back], _ending_accent())
 	elif dialogue != null and dialogue.has_method("present"):

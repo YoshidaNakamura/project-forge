@@ -138,6 +138,13 @@ func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 		"Press R to start a new shift.",
 		"Press 1, 2 or 3 to replay from that shift, keeping what came before it.",
 	])
+	# The same card on a pad: SELECT for R, and the title's REPLAY entries.
+	var main_script = load("res://scripts/app/main.gd")
+	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card (pad)", "%s\n\n%s\n%s" % [
+		String(closing.get("final_line", "")),
+		"Press SELECT to start a new shift.",
+		String(main_script.PAD_REPLAY_PROMPT),
+	])
 
 
 ## The end of the run is authored in its own file and shown in its own panel,
