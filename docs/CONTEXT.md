@@ -1181,3 +1181,8 @@ so arranging the board is choosing the case rather than passing a gate.
   one 128-colour palette for the clip, no dithering - 84 frames, 4.9 MB
   (800x450/15fps was 11 MB: a camera moving in every frame compresses
   badly).
+  Follow-up the same night: itch.io refuses screenshots over 3 MB. The
+  establishing shot moves the whole frame every frame and could not fit, so
+  the clip is now the walk to the seal, the commit and its aftermath
+  (capture from 0.6s, after the room's fade): 61 frames, 2.48 MB, and
+  build_trailer_gif.py fails the build if it ever comes out over 3 MB.

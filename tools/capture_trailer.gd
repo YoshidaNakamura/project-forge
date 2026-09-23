@@ -2,9 +2,10 @@ extends SceneTree
 
 ## Frames for the store page's moving picture, played rather than staged.
 ##
-## A still cannot show what the room does: the establishing shot opening on
-## the whole bay and settling on the player, the lamps, a walk to the seal,
-## the ring that answers a commit and the evidence card sliding in. This boots
+## A still cannot show what the room does: the lamplight, a walk to the
+## seal, the ring that answers a commit and the evidence card sliding in, the
+## log line typing out. (The establishing shot moves the whole frame every
+## frame; it cost more of itch's 3 MB screenshot limit than it earned.) This boots
 ## the real Main, drives real input on a fixed timeline, and saves every
 ## sixth frame (10 fps) for tools/build_trailer_gif.py to assemble.
 ##
@@ -19,12 +20,14 @@ const SAVE_ROOT := "user://saves_trailer_capture"
 const CAPTURE_EVERY := 6  # 60 fps / 6 = 10 fps: a GIF of a moving camera cannot afford more
 const WALK_FROM := Vector2(240, 138)
 
-## The timeline, in physics frames at 60 per second.
-const T_WALK_LEFT := 180   # 3.0 s - the establishing shot has settled
-const T_WALK_UP := 267     # 4.45 s - at the seal's column
-const T_STOP := 276        # 4.6 s - under the seal
-const T_COMMIT := 312      # 5.2 s
-const T_END := 510         # 8.5 s
+## The timeline, in physics frames at 60 per second. Capture starts once the
+## room's half-second fade from black is over.
+const T_CAPTURE := 36      # 0.6 s
+const T_WALK_LEFT := 48    # 0.8 s
+const T_WALK_UP := 135     # 2.25 s - at the seal's column
+const T_STOP := 144        # 2.4 s - under the seal
+const T_COMMIT := 180      # 3.0 s
+const T_END := 396         # 6.6 s
 
 var main
 var _frame := 0
@@ -71,7 +74,7 @@ func _physics_process(_delta: float) -> bool:
 					main._on_dialogue_dismissed()
 			main.player.global_position = WALK_FROM
 			var camera: Node = main.player.get_parent().get_node("Camera2D")
-			camera.establish(0.8)
+			camera.snap_to_target()
 		T_WALK_LEFT:
 			Input.action_press("move_left")
 		T_WALK_UP:
@@ -83,7 +86,7 @@ func _physics_process(_delta: float) -> bool:
 			if main.interaction.request_target("seal_c17", main.chapter.flags):
 				main.dialogue.dismiss()
 				main.dialogue.confirmed.emit()
-	if _frame >= 2 and _frame % CAPTURE_EVERY == 0:
+	if _frame >= T_CAPTURE and _frame % CAPTURE_EVERY == 0:
 		_images.append(root.get_texture().get_image())
 	if _frame >= T_END:
 		for index in _images.size():

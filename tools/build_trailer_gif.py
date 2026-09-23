@@ -1,14 +1,14 @@
 """Assemble the store page's moving picture from tools/capture_trailer.gd.
 
 itch.io plays an animated GIF in the screenshot row, and a still cannot show
-what the room does - the establishing shot, the lamplight, a walk, the ring
-that answers a commit. The frames are captured at 1280x720; the GIF is the
+what the room does - the lamplight, a walk, the ring that answers a commit,
+the evidence card and the log line. The frames are captured at 1280x720; the GIF is the
 game's own 640x360 (an exact half, so the pixel text stays crisp) at 10 fps,
 quantised against one 128-colour palette drawn from frames across the whole
 clip, so colours do not crawl from frame to frame. No dithering: dither
-noise on dark pixel art reads as grain, and costs size. A camera that moves
-in every frame compresses badly; these are the settings that keep the clip
-near 5 MB.
+noise on dark pixel art reads as grain, and costs size. itch.io refuses
+screenshots over 3 MB, and a camera that moves in every frame compresses
+badly - the clip is six seconds, and the build stops if it comes out over.
 
 Run after the capture:
     .venv/Scripts/python.exe tools/build_trailer_gif.py
@@ -27,6 +27,7 @@ OUT = ROOT / "build" / "store" / "project-forge-gameplay-640x360.gif"
 SIZE = (640, 360)
 FPS = 10
 COLORS = 128
+LIMIT_MB = 3.0
 HOLD_LAST = 1.2  # seconds the final frame holds before the loop
 
 
@@ -54,7 +55,11 @@ def main() -> int:
     indexed[0].save(
         OUT, save_all=True, append_images=indexed[1:], duration=durations, loop=0, optimize=True,
     )
-    print("wrote %s (%d frames, %.1f MB)" % (OUT, len(indexed), OUT.stat().st_size / 1e6))
+    megabytes = OUT.stat().st_size / 1e6
+    print("wrote %s (%d frames, %.2f MB)" % (OUT, len(indexed), megabytes))
+    if megabytes > LIMIT_MB:
+        print("over itch.io's %.0f MB screenshot limit - shorten the clip" % LIMIT_MB)
+        return 1
     return 0
 
 
