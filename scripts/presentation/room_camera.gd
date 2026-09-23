@@ -24,6 +24,9 @@ const PANEL_WORLD := 52.0
 const ESTABLISH_EASE := 2.2
 ## How far a punch pushes the zoom in, as a fraction of it.
 const PUNCH := 0.035
+## How far ahead of a walking player the frame leads, in world pixels: a
+## little more of where they are going, a little less of where they were.
+const LEAD := 18.0
 
 var target: Node2D
 var room_size := Vector2(640, 360)
@@ -37,6 +40,7 @@ var dialogue_open := false:
 var _establish := 1.0
 var _establish_tween: Tween
 var _punch := 0.0
+var _lead := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -51,8 +55,11 @@ func _ready() -> void:
 	snap_to_target()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if target != null and is_instance_valid(target):
+		var moving: Vector2 = target.get("velocity") if "velocity" in target else Vector2.ZERO
+		var want := moving.normalized() * LEAD if moving.length() > 1.0 else Vector2.ZERO
+		_lead = _lead.lerp(want, 1.0 - exp(-delta * 2.5))
 		_frame()
 
 
@@ -85,6 +92,7 @@ func snap_to_target() -> void:
 	if _establish_tween != null:
 		_establish_tween.kill()
 	_establish = 1.0
+	_lead = Vector2.ZERO
 	if target != null and is_instance_valid(target):
 		_frame()
 	reset_smoothing()
@@ -98,7 +106,7 @@ func _frame() -> void:
 
 func _aim() -> Vector2:
 	var lift := PANEL_WORLD / 2.0 if dialogue_open else 0.0
-	return target.global_position + Vector2(0, lift)
+	return target.global_position + Vector2(0, lift) + _lead
 
 
 func _apply_limits() -> void:

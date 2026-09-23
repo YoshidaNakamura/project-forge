@@ -7,6 +7,8 @@ signal interaction_requested(target_id: String)
 ## knows where things are but not what they cost.
 signal focus_changed(target_id: String)
 
+const StepDust := preload("res://scripts/presentation/step_dust.gd")
+
 @export var speed := 96.0
 var controls_enabled := true
 var nearby_targets: Array[String] = []
@@ -67,6 +69,7 @@ func _animate(delta: float, moving: bool) -> void:
 
 
 func _step(left_foot: bool) -> void:
+	_scuff(left_foot)
 	var player := get_node_or_null("StepPlayer") as AudioStreamPlayer
 	if player == null:
 		return
@@ -76,6 +79,16 @@ func _step(left_foot: bool) -> void:
 	player.stream = load(path)
 	player.pitch_scale = randf_range(0.94, 1.06)
 	player.play()
+
+
+## Dust where the boot landed - left in the room, not carried along.
+func _scuff(left_foot: bool) -> void:
+	var room := get_parent() as Node2D
+	if room == null or not is_inside_tree():
+		return
+	var dust := StepDust.new()
+	dust.position = room.to_local(global_position + Vector2(-2.0 if left_foot else 2.0, 8.0)).round()
+	room.add_child(dust)
 
 
 func _unhandled_input(event: InputEvent) -> void:

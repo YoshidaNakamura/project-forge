@@ -1046,3 +1046,9 @@ so arranging the board is choosing the case rather than passing a gate.
   south when they leave, after a 0.18s settle so nobody twitches. DV-4 and
   the crowd are untouched. Probe: Mara idle_w/e/n/s at four sides, idle_s
   out of range.
+
+- 2026-09-23 (session 16, cont. 10): small motion. step_dust.gd - three
+  specks off the heel where a boot lands (player_controller._scuff, left in
+  the room, pixel grid, under the light map so it shows only in light). The
+  room camera leads a walking player by 18px, eased (velocity-based; snaps
+  clear it). Suite, RUN_CERT, walk audit 18/18.
