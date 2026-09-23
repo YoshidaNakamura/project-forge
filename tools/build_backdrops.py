@@ -88,7 +88,7 @@ STAR_DENSITY = 1.0 / 150.0  # stars per backdrop pixel
 # pulled halfway toward the mat's own smooth field. Anything big enough to be
 # a plant (a blob that survives an opening of this size) keeps full paint.
 MATS = {(5, 2), (6, 2)}
-MAT_SOFTEN = 0.5
+MAT_SOFTEN = 0.72
 MAT_KEEP_OPEN = 5
 
 FLOOR_TONE = 0.9  # the deck sits a little under the paint's own value

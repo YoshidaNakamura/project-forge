@@ -1482,3 +1482,11 @@ so arranging the board is choosing the case rather than passing a gate.
   final choice - all with the new cast and signs; order saved; still Draft.
   Builds pushed (html/windows). test_player_controller's walk-off no longer
   plays a footstep outside a running tree.
+
+- 2026-09-24 (session 16, cont. 50): the growth ring's root mats calmer -
+  MAT_SOFTEN 0.5 -> 0.72 in build_backdrops (the seedling dots pulled
+  further toward the mat's own field; plants untouched). At the close
+  camera the floor was the loudest thing in the room. (Tried and reverted
+  the same night: re-cutting the mats' painted plant clumps as pixel-art
+  bushes - the clumps are small and the detector found mostly one core and
+  a pipe; not worth its complexity.)
