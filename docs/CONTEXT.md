@@ -1238,3 +1238,11 @@ so arranging the board is choosing the case rather than passing a gate.
   half-hour" (it said "A few seconds"), language English, accessibility
   Subtitles (the sound captions; no rebinding, so not "Configurable
   controls"). The description gains a gamepad paragraph.
+  Embed and banner, later that night: the embed was 640x360 (the log said
+  1280x720 - it had drifted). 640 on the page is the game at 1x and small;
+  960 would be a 1.5x scale and the 1px Forge Pixel type would render
+  uneven. 1280x720 is the exact 2x, and itch widens the page column to fit
+  it - but it TILES the embed backdrop, so the backdrop is now 1280x720
+  (logotype 8x) and the banner 1280x320 to match the wider column.
+  Tool runs note: windowed tools play audio; while the founder sleeps,
+  run them with --audio-driver Dummy.
