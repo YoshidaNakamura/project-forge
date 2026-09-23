@@ -1540,3 +1540,11 @@ so arranging the board is choosing the case rather than passing a gate.
   was still busy enough to fight the text. capture_screenshots gains two steps -
   11_shift_log_panel (the log after Mara's alarm) and 12_report_panel -
   so both screens are reviewed with the rest.
+
+- 2026-09-24 (session 16, cont. 57): the HUD marks what just changed. The
+  pip a commit spends lights white-hot and cools to the gauge's colour; a
+  duty ticked since the last look lights its row in the done green and
+  fades - both over 0.7 s (hud.pip_flash_msec, hud.duty_flash_msec, drawn
+  by hud_canvas while lit). A duty that loads already ticked (a restored
+  save, a new shift's first look) does not flash. Probed a moment after
+  committing the seal: pip and row lit.

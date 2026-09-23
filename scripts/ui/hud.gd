@@ -20,6 +20,13 @@ var lower_band_hidden := false
 var controls_until_msec := 0
 var _caption_tween: Tween
 var _current_state_color := Color(0.55, 0.85, 0.62)
+## When the newest pip was spent and when each duty was ticked (ticks, ms):
+## the canvas lights them for a moment, so the change is seen, not just there.
+var pip_flash_msec := -100000
+var duty_flash_msec := {}
+## The duties' last state, so a tick can be told from a load.
+var _duty_done := {}
+var _duties_seen := false
 
 ## What the state line says when nothing has escalated. Without the reset
 ## in configure(), chapter 2 opened still wearing chapter 1's "Bay C
@@ -58,6 +65,9 @@ func configure(budget: int, thresholds: Array) -> void:
 	_resolve_nodes()
 	action_count = 0
 	_current_state_color = STATE_GREEN
+	_duty_done.clear()
+	duty_flash_msec.clear()
+	_duties_seen = false
 	if action_label != null:
 		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
 	if state_label != null:
@@ -70,7 +80,10 @@ func show_committed(event: Dictionary) -> void:
 	_resolve_nodes()
 	if action_label == null:
 		return
-	action_count = int(event.get("action_count", 0))
+	var spent := int(event.get("action_count", 0))
+	if spent > action_count:
+		pip_flash_msec = Time.get_ticks_msec()
+	action_count = spent
 	action_label.text = (
 		"MEANINGFUL ACTIONS %d / %d" % [action_count, action_budget]
 	)
@@ -148,7 +161,14 @@ func show_duties(duties: Array, flags: Dictionary) -> void:
 			continue
 		var duty: Dictionary = entry
 		var done: bool = flags.has(String(duty.get("complete_flag", "")))
-		lines.append("[%s] %s" % ["x" if done else " ", String(duty.get("label", ""))])
+		var label := String(duty.get("label", ""))
+		# A duty ticked since the last look lights up; one that loaded ticked
+		# (a restored save, a new shift's first look) does not.
+		if done and _duties_seen and not bool(_duty_done.get(label, false)):
+			duty_flash_msec[label] = Time.get_ticks_msec()
+		_duty_done[label] = done
+		lines.append("[%s] %s" % ["x" if done else " ", label])
+	_duties_seen = true
 	duty_label.text = "\n".join(lines)
 	_redraw()
 

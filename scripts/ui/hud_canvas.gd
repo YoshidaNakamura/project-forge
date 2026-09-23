@@ -23,6 +23,8 @@ const STEEL_WORDS := Color(0.62, 0.68, 0.76)
 const CAP_FILL := Color(0.09, 0.11, 0.15)
 const CAP_EDGE := Color(0.40, 0.46, 0.55)
 const CAP_SHADOW := Color(0.02, 0.03, 0.05)
+## How long a newly spent pip or a newly ticked duty stays lit.
+const FLASH_MS := 700.0
 
 var hud: Node
 
@@ -38,8 +40,26 @@ func refresh_glyphs() -> void:
 
 
 func _process(_delta: float) -> void:
-	if hud != null and hud.has_method("controls_alpha") and hud.controls_alpha() > 0.0:
+	if hud == null:
+		return
+	if hud.has_method("controls_alpha") and hud.controls_alpha() > 0.0:
 		queue_redraw()
+	elif _flash(int(hud.get("pip_flash_msec") if "pip_flash_msec" in hud else -100000), 100.0) > -1.0:
+		queue_redraw()
+	elif "duty_flash_msec" in hud:
+		for label in hud.duty_flash_msec:
+			if _flash(int(hud.duty_flash_msec[label]), 100.0) > -1.0:
+				queue_redraw()
+				break
+
+
+## How lit something flashed at `since_msec` is now: 1 at the flash, 0 as it
+## ends, and -1 once it is over (with `grace` ms to draw it out cleanly).
+func _flash(since_msec: int, grace: float = 0.0) -> float:
+	var age := float(Time.get_ticks_msec() - since_msec)
+	if age < 0.0 or age > FLASH_MS + grace:
+		return -1.0
+	return clampf(1.0 - age / FLASH_MS, 0.0, 1.0)
 
 
 func _draw() -> void:
@@ -75,10 +95,16 @@ func _draw_status(font: Font) -> void:
 	# Spent time takes the status colour: amber on a routine night, red once
 	# the shift has been locked down around you.
 	var fill := ACCENT if lamp.is_equal_approx(Color(0.55, 0.85, 0.62)) else lamp
+	var pip_lit := _flash(int(hud.get("pip_flash_msec"))) if "pip_flash_msec" in hud else -1.0
 	for i in budget:
 		var seg := Rect2(x + i * (SEGMENT_W + SEGMENT_GAP), baseline - 7.0, SEGMENT_W, SEGMENT_H)
 		if i < spent:
-			draw_rect(seg, fill)
+			if i == spent - 1 and pip_lit > 0.0:
+				# The pip just spent: white-hot, cooling to the gauge's colour.
+				draw_rect(seg.grow(1.0 * pip_lit), Color(fill, 0.35 * pip_lit))
+				draw_rect(seg, fill.lerp(Color(1.0, 0.97, 0.9), pip_lit))
+			else:
+				draw_rect(seg, fill)
 		else:
 			draw_rect(seg, SEGMENT_OFF)
 			draw_rect(seg, Color(DIM, 0.55), false, 1.0)
@@ -113,6 +139,13 @@ func _draw_duties(font: Font) -> void:
 	for entry in entries:
 		var done: bool = entry[0]
 		var box := Rect2(plate.position.x + 7.0, y + (line_h - BOX) / 2.0, BOX, BOX)
+		var lit := -1.0
+		if done and "duty_flash_msec" in hud and hud.duty_flash_msec.has(String(entry[1])):
+			lit = _flash(int(hud.duty_flash_msec[String(entry[1])]))
+		if lit > 0.0:
+			# Just ticked: the row lights in the done green and fades back.
+			draw_rect(Rect2(plate.position.x + 3.0, y, plate.size.x - 6.0, line_h), Color(DONE, 0.28 * lit))
+			draw_rect(box.grow(1.0), Color(DONE, 0.6 * lit), false, 1.0)
 		if done:
 			draw_rect(box, DONE)
 			# The tick, on the box's own pixels.
