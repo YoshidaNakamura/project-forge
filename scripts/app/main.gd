@@ -12,6 +12,7 @@ const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
+const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -95,6 +96,8 @@ var _ending_offered := false
 # points at.
 var _focused_target := ""
 var _target_marker
+## target_id -> the glint over that interaction in the current room.
+var _glints := {}
 # Every line the chapter has presented, in order, so the player can re-read
 # a shift instead of losing it to one reflexive keypress. Bounded, saved in
 # the checkpoint, and reset when a new shift begins.
@@ -1216,6 +1219,7 @@ func _on_player_focus_changed(target_id: String) -> void:
 ## cyan, and a target with nothing available right now says why - which is the
 ## answer to a keypress that used to be met with silence.
 func _refresh_target_prompt() -> void:
+	_refresh_interest()
 	var hint := ""
 	var mode := -1
 	if not _focused_target.is_empty() and not _is_modal_ui_open() \
@@ -1249,6 +1253,51 @@ func _refresh_target_prompt() -> void:
 		_target_marker.clear()
 		return
 	_target_marker.show_at(anchor, mode)
+
+
+## A glint over every interaction in the room that is still live - the close
+## camera keeps most of them off screen. Same states as the bracket; the
+## focused one steps aside for the bracket, spent ones go dark, and a target
+## the room already marks with an icon gets no second marker.
+func _refresh_interest() -> void:
+	if room == null or room.get_child_count() == 0 or interaction == null or content.is_empty():
+		return
+	var instance: Node = room.get_child(0)
+	var anchors: Node = instance.get_node_or_null("InteractionAnchors")
+	if anchors == null or not instance is Node2D:
+		return
+	for anchor in anchors.get_children():
+		var target_id := String(anchor.get_meta("target_id", ""))
+		if target_id.is_empty() or not anchor is Node2D:
+			continue
+		var spot: Vector2 = (instance as Node2D).to_local((anchor as Node2D).global_position) + Vector2(0, -14)
+		var glint = _glints.get(target_id)
+		if glint == null or not is_instance_valid(glint):
+			if _icon_near(instance, spot):
+				continue
+			glint = InterestGlint.new()
+			glint.name = "Glint_%s" % target_id
+			glint.position = spot.round()
+			instance.add_child(glint)
+			_glints[target_id] = glint
+		var kind := InterestGlint.Kind.NONE
+		if target_id != _focused_target:
+			match _target_state(target_id):
+				"commit":
+					kind = InterestGlint.Kind.COMMIT
+				"free":
+					kind = InterestGlint.Kind.FREE
+				"blocked":
+					kind = InterestGlint.Kind.LOCKED
+		glint.kind = kind
+
+
+func _icon_near(instance: Node, spot: Vector2) -> bool:
+	for child in instance.get_children():
+		var icon := child as Sprite2D
+		if icon != null and String(icon.name).begins_with("Icon") and icon.position.distance_to(spot) < 24.0:
+			return true
+	return false
 
 
 ## What pressing E at this target would do right now. "blocked" outranks
@@ -1658,6 +1707,7 @@ func _spawn_room() -> void:
 	_target_marker.visible = false
 	instance.add_child(_target_marker)
 	_focused_target = ""
+	_glints.clear()
 	_give_cast_presence(instance)
 	_fade_in_room()
 

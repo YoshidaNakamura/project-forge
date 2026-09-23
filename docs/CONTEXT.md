@@ -1059,3 +1059,15 @@ so arranging the board is choosing the case rather than passing a gate.
   breathe in step), drawn at GLOW_Z over the light map at 0.2 peak alpha -
   under the map it vanished entirely in the dark between pools. The belt
   stays still on purpose: BIO-6 is on HOLD in the fiction.
+
+- 2026-09-23 (session 16, cont. 12): glints. At the close camera most
+  interactions are off screen, and a player cannot ask about a console they
+  never saw (holding row has nine). interest_glint.gd: a one-pixel dot over
+  each live interaction with a slow twinkle to a small plus - amber where
+  acting costs time, pale cyan where reading is free, a dim grey dot where
+  something must come first; spent and closed go dark. Same _target_state
+  as the bracket (Main._refresh_interest runs at the top of
+  _refresh_target_prompt); the focused target's glint steps aside for the
+  bracket; anchors the room already marks with an Icon* sprite get none.
+  Pixel grid, z 44 over the light map, phase seeded by position. Probe:
+  nine glints in holding row with the right states. RUN_CERT, walk 18/18.
