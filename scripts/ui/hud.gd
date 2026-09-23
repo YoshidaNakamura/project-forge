@@ -155,7 +155,15 @@ func show_caption(text: String) -> void:
 	_resolve_nodes()
 	if caption_label == null:
 		return
-	caption_label.text = text
+	# Sound captions are authored in brackets, the subtitle convention; on
+	# screen the brackets give way to a speaker mark (the pixel face's serifed
+	# I beside a "[" read as "[["). The text contract is untouched.
+	var shown := text
+	var sound := text.begins_with("[") and text.ends_with("]")
+	if sound:
+		shown = text.substr(1, text.length() - 2)
+	caption_label.text = shown
+	_mark_caption(sound)
 	# A caption is a subtitle, not a sign: it arrives, holds, and goes.
 	if caption_label.is_inside_tree() and not text.is_empty():
 		if _caption_tween != null and _caption_tween.is_valid():
@@ -164,6 +172,29 @@ func show_caption(text: String) -> void:
 		_caption_tween = caption_label.create_tween()
 		_caption_tween.tween_interval(4.0)
 		_caption_tween.tween_property(caption_label, "modulate:a", 0.0, 0.8)
+
+
+## The speaker mark before a sound caption: a child of the label, so it
+## fades with it; placed against the centred text's left edge.
+func _mark_caption(sound: bool) -> void:
+	var mark := caption_label.get_node_or_null("SoundMark") as TextureRect
+	if mark == null:
+		mark = TextureRect.new()
+		mark.name = "SoundMark"
+		mark.texture = load("res://assets/ui/sound_icon.png")
+		mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption_label.add_child(mark)
+	mark.visible = sound and not caption_label.text.is_empty()
+	if not mark.visible:
+		return
+	var font := caption_label.get_theme_font("font")
+	var size := caption_label.get_theme_font_size("font_size")
+	var width := font.get_string_size(caption_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var left := (caption_label.size.x - width) / 2.0
+	mark.size = mark.texture.get_size()
+	mark.position = Vector2(roundf(left - mark.size.x - 5.0), roundf((caption_label.size.y - mark.size.y) / 2.0))
+	mark.self_modulate = caption_label.get_theme_color("font_color")
 
 
 ## Evidence arrives as a card: it slides in under the duty plate, says what

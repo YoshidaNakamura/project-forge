@@ -1490,3 +1490,11 @@ so arranging the board is choosing the case rather than passing a gate.
   the same night: re-cutting the mats' painted plant clumps as pixel-art
   bushes - the clumps are small and the detector found mostly one core and
   a pipe; not worth its complexity.)
+
+- 2026-09-24 (session 16, cont. 51): sound captions wear a speaker mark.
+  The pixel face's serifed I beside "[" read "[Irrigation" as "[[rrigation".
+  hud.show_caption now shows a bracketed caption without its brackets and
+  puts assets/ui/sound_icon.png (9x7, tools/build_ui_icons.py) against the
+  centred text's left edge - a child of the label, so it fades with it.
+  The authored captions (and the accessibility contract) keep their
+  brackets.
