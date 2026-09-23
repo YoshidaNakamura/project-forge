@@ -1311,3 +1311,11 @@ so arranging the board is choosing the case rather than passing a gate.
   Closing card on a pad: "Press SELECT to start a new shift." and
   PAD_REPLAY_PROMPT (the title's REPLAY SHIFT entries - a pad has no
   digits); the fit test measures the pad sign-off too.
+
+- 2026-09-24 (session 16, cont. 34): the run certification plays on a pad.
+  `godot --path . --script res://tools/playtest_run.gd -- --pad` sends every
+  key the run presses as the pad button that stands for it (ENTER->A,
+  ESC->B, B->Y, L->X, arrows->D-pad) through Input.parse_input_event; the
+  closing-card check accepts "Press SELECT". RUN_CERT PASSED on the pad
+  and on the keyboard: all three shifts, the board, the report, the final
+  choice and the good ending, driven by pad input end to end.

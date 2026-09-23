@@ -10,6 +10,8 @@ extends SceneTree
 ## each so the run can be reviewed like a filmstrip.
 ##
 ## Run:  godot --path . --script res://tools/playtest_run.gd
+##       add `-- --pad` to play the same run on a gamepad: every key the
+##       run presses is sent as the pad button that stands for it.
 ## Out:  build/run_cert/*.png and RUN_CERT lines; RUN_CERT PASSED at end.
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
@@ -24,6 +26,19 @@ var _wait := 0
 var _chapter := 0
 var _shot_index := 0
 var _walkout := 0
+var _pad := false
+
+## Keyboard key -> the pad button a pad player presses for it.
+const PAD_FOR_KEY := {
+	KEY_ENTER: JOY_BUTTON_A,
+	KEY_ESCAPE: JOY_BUTTON_B,
+	KEY_B: JOY_BUTTON_Y,
+	KEY_L: JOY_BUTTON_X,
+	KEY_RIGHT: JOY_BUTTON_DPAD_RIGHT,
+	KEY_LEFT: JOY_BUTTON_DPAD_LEFT,
+	KEY_UP: JOY_BUTTON_DPAD_UP,
+	KEY_DOWN: JOY_BUTTON_DPAD_DOWN,
+}
 
 
 func _initialize() -> void:
@@ -36,6 +51,7 @@ func _initialize() -> void:
 	root.content_scale_size = Vector2i(640, 360)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	_pad = OS.get_cmdline_user_args().has("--pad")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
@@ -135,7 +151,8 @@ func _process(_delta: float) -> bool:
 			_tap_code(KEY_ENTER)
 		8:
 			var body := "" if main.dialogue == null or main.dialogue.body_label == null else String(main.dialogue.body_label.text)
-			var holding: bool = main.dialogue != null and main.dialogue.visible and main._dialogue_queue.is_empty() and body.contains("Press R")
+			var named := body.contains("Press R") or body.contains("Press SELECT")
+			var holding: bool = main.dialogue != null and main.dialogue.visible and main._dialogue_queue.is_empty() and named
 			if not holding:
 				_walkout += 1
 				if _walkout > 60:
@@ -149,7 +166,7 @@ func _process(_delta: float) -> bool:
 				_wait = SETTLE - 6
 				return false
 			_check(true, "the closing card holds the screen")
-			_check(body.contains("held") or body.contains("Press R"), "the closing card names the way back")
+			_check(body.contains("held") or named, "the closing card names the way back")
 			_shot("closing_card")
 		9:
 			if main.saves != null:
@@ -157,7 +174,9 @@ func _process(_delta: float) -> bool:
 			if main.progress != null and main.progress.has_method("clear"):
 				main.progress.clear()
 			if _failures.is_empty():
-				print("RUN_CERT PASSED: full run to the good ending, %d shots" % _shot_index)
+				print("RUN_CERT PASSED: full run to the good ending, %d shots%s" % [
+					_shot_index, " (on a gamepad)" if _pad else "",
+				])
 			else:
 				for failure in _failures:
 					print("RUN_CERT FAIL " + failure)
@@ -215,6 +234,9 @@ func _hypothesis(canonical: bool) -> String:
 
 
 func _tap_code(key: Key) -> void:
+	if _pad and PAD_FOR_KEY.has(key):
+		_tap_pad(PAD_FOR_KEY[key])
+		return
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = key
@@ -223,8 +245,20 @@ func _tap_code(key: Key) -> void:
 
 
 func _tap_physical(key: Key) -> void:
+	if _pad and PAD_FOR_KEY.has(key):
+		_tap_pad(PAD_FOR_KEY[key])
+		return
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
 		event.physical_keycode = key
 		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
+func _tap_pad(button: JoyButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		event.pressure = 1.0 if pressed else 0.0
 		Input.parse_input_event(event)
