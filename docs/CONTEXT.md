@@ -932,3 +932,12 @@ so arranging the board is choosing the case rather than passing a gate.
   body text and stays green. Probe lesson: commit_interaction() skips the
   confirmation path that writes the log - drive probes through
   request_target + confirmed, as the capture tool does.
+
+- 2026-09-23 (session 16, cont. 2): evidence arrives as a card. On
+  clue_acquired, Main hands the HUD the clue's title, its source label and
+  its first board slot; hud.show_evidence() slides a plated card in under
+  the duty checklist - NEW EVIDENCE (tracked amber), the title, "from
+  <source>", "B case board · <SLOT>" - holds 3s and slides out; a second
+  clue replaces rather than stacks. The sound caption stays (it describes
+  a sound, for players who cannot hear it). Headless-safe: the HUD stub
+  in tests has no show_evidence and Main checks.

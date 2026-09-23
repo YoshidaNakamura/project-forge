@@ -160,6 +160,65 @@ func show_caption(text: String) -> void:
 		_caption_tween.tween_property(caption_label, "modulate:a", 0.0, 0.8)
 
 
+## Evidence arrives as a card: it slides in under the duty plate, says what
+## was found and where, points at the board, and slides away. Collecting a
+## clue is the reward this game gives - it should feel like one. A second
+## clue arriving mid-hold replaces the first rather than stacking.
+var _evidence_card: Control
+
+func show_evidence(title: String, source: String, slot: String = "") -> void:
+	if not is_inside_tree() or title.is_empty():
+		return
+	if _evidence_card != null and is_instance_valid(_evidence_card):
+		_evidence_card.queue_free()
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.035, 0.05, 0.08, 0.96)
+	box.border_color = Color(0.2, 0.25, 0.33)
+	box.set_border_width_all(1)
+	box.border_width_left = 3
+	box.content_margin_left = 10
+	box.content_margin_right = 9
+	box.content_margin_top = 6
+	box.content_margin_bottom = 7
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", box)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
+	card.add_child(stack)
+	var head := Label.new()
+	head.text = "NEW EVIDENCE"
+	head.add_theme_color_override("font_color", Color(0.95, 0.72, 0.36))
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		head.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
+	stack.add_child(head)
+	var name_label := Label.new()
+	name_label.text = title
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.custom_minimum_size = Vector2(186, 0)
+	name_label.add_theme_color_override("font_color", Color(0.93, 0.95, 0.97))
+	stack.add_child(name_label)
+	if not source.is_empty():
+		var where := Label.new()
+		where.text = "from %s" % source
+		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
+		stack.add_child(where)
+	var hint := Label.new()
+	hint.text = "B  case board" + ("  ·  %s" % slot.to_upper() if not slot.is_empty() else "")
+	hint.add_theme_color_override("font_color", Color(0.4, 0.46, 0.54))
+	stack.add_child(hint)
+	add_child(card)
+	_evidence_card = card
+	card.reset_size()
+	var rest := Vector2(640.0 - card.size.x - 8.0, 60.0)
+	card.position = Vector2(648.0, rest.y)
+	var tween := card.create_tween()
+	tween.tween_property(card, "position", rest, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(3.0)
+	tween.tween_property(card, "position:x", 648.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(card.queue_free)
+
+
 ## Main calls this whenever a dialogue opens or closes.
 func set_lower_band_hidden(hidden: bool) -> void:
 	_resolve_nodes()

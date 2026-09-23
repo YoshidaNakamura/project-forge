@@ -852,6 +852,7 @@ func _on_audio_committed(event: Dictionary) -> void:
 
 func _on_audio_clue_acquired(_clue_id: String) -> void:
 	_play_cue(clue_cue)
+	_show_evidence_card(_clue_id)
 	var caption_key := cue_caption_key_for_clue_acquired(_suppress_cue_captions)
 	if not caption_key.is_empty():
 		_show_caption_key(caption_key)
@@ -1339,6 +1340,22 @@ func _refusal_text(hypothesis_id: String) -> String:
 	if lines.is_empty():
 		return "The record will not take this conclusion yet."
 	return "This conclusion is not ready to file:\n\n%s" % "\n".join(lines)
+
+
+func _show_evidence_card(clue_id: String) -> void:
+	if hud == null or not hud.has_method("show_evidence"):
+		return
+	for entry in content.get("clues", []):
+		var clue: Dictionary = entry
+		if String(clue.get("id", "")) != clue_id:
+			continue
+		var slots: Array = clue.get("slots", [])
+		hud.show_evidence(
+			String(clue.get("title", clue_id)),
+			String((clue.get("source", {}) as Dictionary).get("label", "")),
+			String(slots[0]) if not slots.is_empty() else ""
+		)
+		return
 
 
 func _clue_title(clue_id: String) -> String:
