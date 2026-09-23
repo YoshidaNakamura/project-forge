@@ -1172,11 +1172,115 @@ def dv4_sheet() -> Image.Image:
     return sheet
 
 
+# The crowd behind the bay's north glass: three shift workers walking in
+# place on the gallery, farther off than the cast (20 world pixels tall, not
+# 24) and seen through glass - muted, faceless, their heads catching the
+# gallery light.
+C_HEAD = part([
+    "...hHHHh..",
+    ".hHGHHHHh.",
+    ".HGHHHHHh.",
+    "hHHHHHHHHh",
+    "hSSSSSSSSh",
+    "sSSSSSSSSs",
+    "sSSSSSSSSs",
+    ".sSSSSSSs.",
+    "..sSSSSs..",
+    "...ssss...",
+])
+C_CAP = part([
+    "..........",
+    "..hHHHHh..",
+    ".hHGHHHHh.",
+    "hHHHHHHHHh",
+    "qqqqqqqqqq",
+    "sSSSSSSSSs",
+    "sSSSSSSSSs",
+    ".sSSSSSSs.",
+    "..sSSSSs..",
+    "...ssss...",
+])
+C_BUN = part([
+    "...hHh....",
+    "..hGHHh...",
+    ".hHHHHHHh.",
+    "hHGHHHHHHh",
+    "hHSSSSSSHh",
+    "hSSSSSSSSh",
+    "sSSSSSSSSs",
+    ".sSSSSSSs.",
+    "..sSSSSs..",
+    "...ssss...",
+])
+C_TORSO = part([
+    "....ssss....",
+    ".jIIIIIIIIj.",
+    "jIIJJJJJJJJj",
+    "IJJJJJJJJJJj",
+    "IJJJJJJJJJJj",
+    "IJJJJJJJJJJj",
+    "IJJJJJJJJJJj",
+    "IJJJJJJJJJJj",
+    ".IJJJJJJJJj.",
+    ".ITTTTTTTTt.",
+    ".jJJJJJJJJk.",
+    ".jjJJJJJJjk.",
+])
+C_ARM_L = part(["jIj", "IIJ", "IJJ", "IJJ", "IJj", "IJj", "IJj", "IJj", "jJj", "LSs", ".s."])
+C_ARM_R = part(["jIj", "JJj", "JJj", "JJj", "JJk", "JJk", "JJk", "JJk", "jjk", "Ssz", ".z."])
+C_LEG_L = part(["RPPp", "RPPp", "RPPp", "RPPp", "RPpp", "PPpp", "PPpp", "PPpp", "PPpo", "PPpo", "NBBb", "BBbb", "bbbv"])
+C_LEG_R = part(["PPpo", "PPpo", "PPpo", "PPpo", "PPpo", "Ppoo", "Ppoo", "Ppoo", "Ppoo", "Ppoo", "NBBb", "BBbb", "bbvv"])
+
+CROWD = [
+    ("crowd_a", C_HEAD, {"hair": ramp((150, 156, 166), 0.02), "top": ramp((52, 60, 74), 0.02)}),
+    ("crowd_b", C_CAP, {"hair": ramp((70, 76, 88), 0.02), "top": ramp((62, 66, 76), 0.02)}),
+    ("crowd_c", C_BUN, {"hair": ramp((188, 184, 170), 0.02), "top": ramp((46, 54, 66), 0.02)}),
+]
+CROWD_BASE = {
+    "skin": ramp((104, 100, 102), 0.02),
+    "pants": ramp((34, 38, 48), 0.02),
+    "boots": ramp((22, 24, 30), 0.02),
+    "belt": fixed((16, 17, 22), (24, 26, 32), (34, 36, 44), (70, 76, 86), (110, 116, 126)),
+    "eye": fixed((10, 10, 14), (14, 14, 18), (20, 20, 26), (40, 40, 50), (60, 60, 70)),
+}
+
+
+def crowd_figure(head, ramps: dict, phase: int) -> Image.Image:
+    """One worker on the gallery, 24x40, walking in place: a four-beat step,
+    the body dipping on the passing beats, arms against the legs."""
+    c = Canvas(24, 40)
+    bob = [0, 1, 0, 1][phase]
+    left = [1, 0, -1, 0][phase]
+    right = -left
+    c.stamp(C_LEG_L, 7, 26 + max(0, left) - max(0, -left))
+    c.stamp(C_LEG_R, 13, 26 + max(0, right) - max(0, -right))
+    c.stamp(C_TORSO, 6, 13 + bob)
+    c.stamp(C_ARM_L, 3, 14 + bob + (1 if right > 0 else 0))
+    c.stamp(C_ARM_R, 18, 14 + bob + (1 if left > 0 else 0))
+    c.stamp(head, 7, 3 + bob)
+    c.contact_shadows()
+    full = dict(CROWD_BASE)
+    full.update(ramps)
+    return c.render(full)
+
+
+def crowd_sheet() -> Image.Image:
+    """Four frames of 144x40, one under another, each the whole gallery:
+    three figures 48 texels apart, each a beat out of step with the next."""
+    sheet = Image.new("RGBA", (144, 160), CLEAR)
+    for frame in range(4):
+        for index, (_, head, ramps) in enumerate(CROWD):
+            fig = crowd_figure(head, ramps, (frame + index) % 4)
+            sheet.alpha_composite(fig, (12 + index * 48, frame * 40))
+    return sheet
+
+
 def sheets() -> dict[str, Image.Image]:
     out = {"worker": worker_sheet()}
     for name in NPCS:
         out[name] = npc_sheet(name)
     out["creature"] = dv4_sheet()
+    out["crowd_hd"] = crowd_sheet()
     return out
 
 

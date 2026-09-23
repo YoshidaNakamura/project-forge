@@ -1886,7 +1886,7 @@ def main() -> None:
     # The worker, the cast and DV-4 are drawn at the painted rooms' density by
     # tools/build_cast_hd.py; the 1x drawings below are kept for reference only.
     build_crowd()
-    build_surveillance()
+    # The CCTV still is drawn at the rooms' density by tools/build_signs_hd.py.
     build_signs()
     build_light_cookie()
     build_glow_soft()
@@ -1897,7 +1897,6 @@ def main() -> None:
     expected = {
         "cargo_tiles.png": (256, 256),
         "crowd_strip.png": (72, 20),
-        "surveillance.png": (320, 180),
         "signs.png": (256, 32),
     }
     for name, size in expected.items():

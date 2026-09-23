@@ -1392,3 +1392,17 @@ so arranging the board is choosing the case rather than passing a gate.
   generate_prototype_art.py no longer builds the cast; test_art_assets
   checks the new sizes. Provenance rows review-required (new drawings).
   Suite, RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 42): the bay's signs at the rooms' density.
+  tools/build_signs_hd.py draws signs_hd.png (256x64): SEAL C-17 / AUDIT /
+  EXIT as backlit wall signs in a 5x7 face with a halo in a lit well,
+  CARGO C as a bold deck stencil, the four marker icons as small outlined
+  tags (the warning triangle was a flat 28x20-world-pixel sticker; now
+  10x8), and the status lamp as its own bezel with the green lamp lit (it
+  was a tinted floor tile). surveillance.png is redrawn 128x72 (was
+  320x180 at scale 0.2 - five texels a world pixel, aliasing). All at
+  scale 0.5; icons re-placed against the smaller signs; SignAudit's light
+  now amber and StatusLamp's green, like the things that cast them. The
+  gallery crowd is crowd_hd.png from build_cast_hd (four frames, three
+  faceless workers walking in place), replacing two images embedded in
+  cargo_room.tscn. generate_prototype_art no longer writes surveillance.

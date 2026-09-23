@@ -86,10 +86,10 @@ const POOL_ENERGY := 1.1
 # Named sibling sprites -> accent light. Signs are the room's neon.
 const LUMINOUS_SPRITES := {
 	"SignSeal": {"color": Color(0.35, 0.87, 0.62), "energy": 0.45, "scale": 0.55, "mode": STEADY},
-	"SignAudit": {"color": Color(0.16, 0.84, 0.82), "energy": 0.45, "scale": 0.55, "mode": STEADY},
+	"SignAudit": {"color": Color(0.95, 0.66, 0.23), "energy": 0.40, "scale": 0.5, "mode": STEADY},
 	"SignExit": {"color": Color(0.93, 0.30, 0.26), "energy": 0.48, "scale": 0.55, "mode": FLICKER},
 	"SurveillanceScreen": {"color": Color(0.16, 0.84, 0.82), "energy": 0.50, "scale": 0.70, "mode": FLICKER},
-	"StatusLamp": {"color": Color(0.95, 0.66, 0.23), "energy": 0.40, "scale": 0.40, "mode": FLICKER},
+	"StatusLamp": {"color": Color(0.45, 0.95, 0.55), "energy": 0.36, "scale": 0.35, "mode": FLICKER},
 	"CrowdBehindGlass": {"color": Color(0.90, 0.72, 0.46), "energy": 0.26, "scale": 0.65, "mode": STEADY},
 }
 

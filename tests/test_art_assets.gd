@@ -11,7 +11,9 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/creature.png", 64, 48)
 	_assert_png_size(a, "res://assets/art/crowd_strip.png", 72, 20)
 	_assert_png_size(a, "res://assets/art/signs.png", 256, 32)
-	_assert_png_size(a, "res://assets/art/surveillance.png", 320, 180)
+	# The bay's signs, icons and CCTV still at the rooms' density (tools/build_signs_hd.py).
+	_assert_png_size(a, "res://assets/art/signs_hd.png", 256, 64)
+	_assert_png_size(a, "res://assets/art/surveillance.png", 128, 72)
 	var room := load("res://scenes/cargo_room.tscn") as PackedScene
 	a.is_true(room != null, "cargo_room.tscn loads")
 	if room == null:
