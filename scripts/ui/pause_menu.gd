@@ -43,7 +43,15 @@ func configure(settings_service) -> void:
 ## Opening and closing only move the view. Whether the world is stopped is
 ## Main's business - it owns the tree, it owns the player, and a menu that
 ## reaches out to pause the game is a menu that cannot be tested without one.
-func open() -> void:
+## True while the menu is open over the title as SETTINGS.
+var from_title := false
+
+
+func open(title_mode := false) -> void:
+	from_title = title_mode
+	var heading := get_node_or_null("Root/Title") as Label
+	if heading != null:
+		heading.text = "SETTINGS" if title_mode else "SHIFT PAUSED"
 	visible = true
 	UiMotion.pop(get_node_or_null("Root") as Control)
 	selected = 0
@@ -225,7 +233,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_left"):
 		_adjust(-1)
 		_mark_handled()
-	elif _is_restart_key(event):
+	elif _is_restart_key(event) and not from_title:
 		close()
 		restart_requested.emit()
 		_mark_handled()

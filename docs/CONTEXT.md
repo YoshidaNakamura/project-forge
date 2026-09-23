@@ -1346,3 +1346,11 @@ so arranging the board is choosing the case rather than passing a gate.
   (dialogue.restart_reveal), so the recorded voice is "heard" - REC lit,
   waveform moving - as the establishing shot opens (probed by wall clock:
   59 chars at 2.62s, 172 at 3.00s, speaking).
+
+- 2026-09-24 (session 16, cont. 38): settings from the title. A player had
+  to start a run to reach the volumes, full screen or the steady camera.
+  The title menu now ends with SETTINGS, which opens the pause menu over
+  the title in title mode (pause_menu.open(true)): heading SETTINGS, footer
+  "[ESC] back" only, and R does not start a new game there (the title's
+  own NEW GAME does). test_title_menu updated to the new entry counts and
+  walks SETTINGS open and closed from the menu. RUN_CERT keyboard + pad.

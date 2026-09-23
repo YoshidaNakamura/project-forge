@@ -26,12 +26,18 @@ func run(a) -> void:
 	_test_enter_follows_the_selection(a, save_root)
 
 
-## A player with no record is offered exactly one thing, and ENTER takes it.
+## A player with no record is offered exactly one way in (and the settings,
+## which are not a way in), and ENTER takes the way in.
 func _test_first_launch_offers_one_way_in(a, save_root: String) -> void:
 	var main = _boot(a, save_root)
 	if main == null:
 		return
-	a.equals(main.title_screen.entries.size(), 1, "A first launch offers exactly one way in")
+	a.equals(main.title_screen.entries.size(), 2, "A first launch offers one way in, and the settings")
+	a.equals(
+		String((main.title_screen.entries[1] as Dictionary).get("action", "")),
+		"settings",
+		"The settings come after the way in"
+	)
 	a.equals(
 		String((main.title_screen.entries[0] as Dictionary).get("action", "")),
 		"start",
@@ -49,7 +55,7 @@ func _test_enter_follows_the_selection(a, save_root: String) -> void:
 	var main = _boot(a, save_root)
 	if main == null:
 		return
-	a.equals(main.title_screen.entries.size(), 2, "A launch with a record offers continue and restart")
+	a.equals(main.title_screen.entries.size(), 3, "A launch with a record offers continue, restart and the settings")
 	a.equals(
 		String((main.title_screen.entries[1] as Dictionary).get("action", "")),
 		"restart",
@@ -64,9 +70,18 @@ func _test_enter_follows_the_selection(a, save_root: String) -> void:
 		"The cursor reports what it is on"
 	)
 	main._unhandled_input(_action("ui_down"))
+	main._unhandled_input(_action("ui_down"))
 	a.equals(main.title_screen.selected, 0, "The cursor wraps rather than sticking")
 	main._unhandled_input(_action("ui_up"))
-	a.equals(main.title_screen.selected, 1, "UP wraps the other way")
+	a.equals(main.title_screen.selected, 2, "UP wraps the other way")
+	# SETTINGS opens the pause menu over the title, and ESC comes back.
+	main._unhandled_input(_action("ui_accept"))
+	a.equals(main.pause_menu.visible, true, "ENTER on SETTINGS opens the settings")
+	a.equals(main.title_screen.visible, true, "The title stays behind the settings")
+	main.pause_menu._unhandled_input(_action("ui_cancel"))
+	a.equals(main.pause_menu.visible, false, "ESC closes the settings")
+	main._unhandled_input(_action("ui_up"))
+	a.equals(main.title_screen.selected, 1, "UP moves back onto NEW GAME")
 
 	# The record exists right now; confirming NEW GAME must be what clears it.
 	a.equals(

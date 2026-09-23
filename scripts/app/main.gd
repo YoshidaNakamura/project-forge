@@ -361,6 +361,8 @@ func _activate_title_choice() -> void:
 	if title_screen != null and title_screen.has_method("current"):
 		entry = title_screen.current()
 	match String(entry.get("action", "start")):
+		"settings":
+			_open_settings_from_title()
 		"restart":
 			_restart_run()
 		"replay":
@@ -380,6 +382,17 @@ func _open_credits() -> void:
 	_credits = CreditsPanel.new()
 	_credits.name = "Credits"
 	add_child(_credits)
+
+
+## The pause menu, opened over the title as SETTINGS: the same rows, a
+## footer that only says how to go back, and no NEW GAME key (the title's own
+## menu offers that).
+func _open_settings_from_title() -> void:
+	if pause_menu == null or pause_menu.visible:
+		return
+	pause_menu.open(true)
+	_set_paused(true)
+	_sync_player_controls()
 
 
 func _dismiss_title() -> void:
@@ -497,6 +510,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if title_screen != null and title_screen.visible:
 		if _credits != null and is_instance_valid(_credits):
+			return
+		if pause_menu != null and pause_menu.visible:
 			return
 		var mouse := event as InputEventMouse
 		var tap := event as InputEventMouseButton

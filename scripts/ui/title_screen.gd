@@ -137,6 +137,9 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 				"label": "REPLAY SHIFT %d" % (index + 1),
 				"note": "keeps what came before",
 			})
+	# The settings, reachable before a shift starts: a player should not have
+	# to begin a run to turn the music down or take the full screen.
+	entries.append({"action": "settings", "label": "SETTINGS", "note": ""})
 	# The label mirrors the menu in plain text: it is what a screen reader
 	# reads, what the tests assert on, and the record of which key does what.
 	var lines: Array[String] = []

@@ -31,6 +31,8 @@ const KEY_ROWS := [
 	[[["L"], "shift log"], [["ENTER"], "confirm"], [["ESC"], "close or pause"]],
 ]
 const FOOT := [[["ESC"], "resume shift", false], [["R"], "new game  - erases your record", true]]
+## Over the title the menu is SETTINGS, and the only way on is back.
+const TITLE_FOOT := [[["ESC"], "back", false]]
 
 var menu: Node
 
@@ -134,12 +136,13 @@ func _draw_keys(font: Font, y: float, rows: Array) -> void:
 
 
 func _draw_footer(font: Font, y: float) -> void:
+	var foot: Array = TITLE_FOOT if bool(menu.get("from_title")) else FOOT
 	var width := 0.0
-	for item in FOOT:
+	for item in foot:
 		width += _pair_width(font, item[0], item[1]) + 34.0
 	width -= 34.0
 	var x := (size.x - width) / 2.0
-	for item in FOOT:
+	for item in foot:
 		x = _pair(font, x, y, item[0], item[1], WARN if bool(item[2]) else AMBER) + 34.0
 
 
