@@ -1,5 +1,7 @@
 extends Control
 
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+
 ## Where the game talks.
 ##
 ## A compact box along the bottom third, the way the room stays in view while
@@ -85,6 +87,19 @@ func refresh_glyphs() -> void:
 const REVEAL_SPEED := 300.0
 var _revealing := false
 var _revealed := 0.0
+## A commit's question shows its keys as keycaps, like every other hint in the
+## game, and its price as the HUD's own gauge: what the shift has spent, and
+## the pip this spends, lit. The words stay in KeyHint for the tests and the
+## screen reader; the keycaps are drawn over it.
+var _confirm_keys: Control
+var _cost_preview: Control
+var _cost := {}
+const GAUGE_W := 7.0
+const GAUGE_H := 5.0
+const GAUGE_GAP := 2.0
+const GAUGE_OFF := Color(0.09, 0.12, 0.17)
+const GAUGE_EDGE := Color(0.45, 0.52, 0.60, 0.55)
+const GAUGE_DIM := Color(0.56, 0.63, 0.70)
 ## Who the line on screen belongs to ("" for prompts and ceremonies).
 var _speaker := ""
 
@@ -96,7 +111,9 @@ func _process(delta: float) -> void:
 		# The mark only appears once the line is fully out, then breathes.
 		var done := not _revealing
 		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
-		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation else 1.0
+		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation else 0.0
+	if awaiting_confirmation and _cost_preview != null and _cost_preview.visible:
+		_cost_preview.queue_redraw()
 	if not _revealing or body_label == null:
 		return
 	_revealed += delta * _reveal_speed
@@ -149,6 +166,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 	awaiting_confirmation = true
 	if _key_hint != null:
 		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
+	_cost = {"spent": int(interaction.get("spent", -1)), "budget": int(interaction.get("budget", 0))}
 	_layout()
 	show()
 	_begin_reveal()
@@ -328,6 +346,65 @@ func _layout() -> void:
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
+	_layout_confirmation(body_left, top, line)
+
+
+## The confirmation's keycaps over KeyHint's place, and the cost gauge a line
+## under the price. Hidden for anything that is not a commit's question.
+func _layout_confirmation(body_left: float, top: float, line: float) -> void:
+	var asking := awaiting_confirmation and not _ceremony
+	if _confirm_keys != null:
+		_confirm_keys.visible = asking
+		if asking and _key_hint != null:
+			_place(_confirm_keys, Rect2(_key_hint.position, _key_hint.size))
+			_confirm_keys.queue_redraw()
+	if _cost_preview != null:
+		var priced: bool = asking and int(_cost.get("spent", -1)) >= 0 and int(_cost.get("budget", 0)) > 0
+		_cost_preview.visible = priced
+		if priced:
+			_place(_cost_preview, Rect2(body_left, top + 10.0 + line * 2.2, 320.0, line + 4.0))
+			_cost_preview.queue_redraw()
+
+
+func _draw_confirm_keys() -> void:
+	if _key_hint == null or _key_hint.text.is_empty():
+		return
+	var font := _key_hint.get_theme_font("font")
+	var size := _key_hint.get_theme_font_size("font_size")
+	var width := KeyHintRow.line_width(font, KEY_CONFIRM, size)
+	# Right-aligned in KeyHint's box, where its words sat.
+	KeyHintRow.draw_line_of_keys(_confirm_keys, font, KEY_CONFIRM,
+		Rect2(_confirm_keys.size.x - width, 0.0, width, _confirm_keys.size.y), size, AMBER)
+
+
+func _draw_cost() -> void:
+	var spent := int(_cost.get("spent", 0))
+	var budget := int(_cost.get("budget", 0))
+	if budget <= 0:
+		return
+	var font := body_label.get_theme_font("normal_font") if body_label != null else null
+	if font == null:
+		return
+	var size := 12
+	var base := 11.0
+	_cost_preview.draw_string(font, Vector2(0, base), "ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size, GAUGE_DIM)
+	var x := font.get_string_size("ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8.0
+	# The pip this commit would spend breathes; the spent ones sit in amber.
+	var breath := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 6.0))
+	for i in budget:
+		var seg := Rect2(x + i * (GAUGE_W + GAUGE_GAP), base - 7.0, GAUGE_W, GAUGE_H)
+		if i < spent:
+			_cost_preview.draw_rect(seg, AMBER)
+		elif i == spent:
+			_cost_preview.draw_rect(seg, GAUGE_OFF)
+			_cost_preview.draw_rect(seg, Color(AMBER, breath))
+		else:
+			_cost_preview.draw_rect(seg, GAUGE_OFF)
+			_cost_preview.draw_rect(seg, GAUGE_EDGE, false, 1.0)
+	x += budget * (GAUGE_W + GAUGE_GAP) + 6.0
+	var after := mini(spent + 1, budget)
+	_cost_preview.draw_string(font, Vector2(x, base), "%d/%d after this" % [after, budget],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, size, GAUGE_DIM)
 
 
 func _place(node: Control, rect: Rect2) -> void:
@@ -378,6 +455,20 @@ func _resolve_nodes() -> void:
 		_frame = get_node_or_null("PortraitFrame") as Control
 	if _key_hint == null:
 		_key_hint = get_node_or_null("KeyHint") as Label
+	if _confirm_keys == null:
+		_confirm_keys = Control.new()
+		_confirm_keys.name = "ConfirmKeys"
+		_confirm_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_confirm_keys.visible = false
+		add_child(_confirm_keys)
+		_confirm_keys.draw.connect(_draw_confirm_keys)
+	if _cost_preview == null:
+		_cost_preview = Control.new()
+		_cost_preview.name = "CostPreview"
+		_cost_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cost_preview.visible = false
+		add_child(_cost_preview)
+		_cost_preview.draw.connect(_draw_cost)
 	if _recording == null and portrait != null:
 		_recording = preload("res://scripts/ui/recording_face.gd").new()
 		_recording.name = "RecordingFace"

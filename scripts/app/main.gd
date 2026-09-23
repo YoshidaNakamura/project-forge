@@ -598,7 +598,12 @@ func _on_interaction_requested(target_id: String) -> void:
 
 func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 	if dialogue != null and dialogue.has_method("present_confirmation"):
-		dialogue.present_confirmation(interaction_data)
+		# The question shows what it costs: the shift's spend so far and its
+		# budget, drawn as the HUD's gauge with the pip this would spend.
+		var priced := interaction_data.duplicate()
+		priced["spent"] = chapter.action_count
+		priced["budget"] = chapter.action_budget
+		dialogue.present_confirmation(priced)
 	_sync_player_controls()
 
 

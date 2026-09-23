@@ -1582,3 +1582,13 @@ so arranging the board is choosing the case rather than passing a gate.
   64/128/256 and boxes it down to 16/24/48; icon.png (256, config/icon and
   the web favicon) and icon.ico (seven sizes, the Windows exe via
   modify_resources). Checked on dark and light taskbars at every size.
+
+- 2026-09-24 (session 16, cont. 62): a commit's question shows its price.
+  The confirmation was a big box holding one amber line and its keys in
+  words. Now dialogue_panel draws the keys as keycaps ([ENTER] commit
+  [ESC] back, right-aligned where KeyHint's words sat - KeyHint keeps the
+  text, hidden) and, a line under the price, the HUD's own gauge: the
+  shift's spent pips in amber, the one this commit spends breathing, and
+  "n/7 after this". Main passes spent/budget with the question (a copy of
+  the interaction data). test_key_hints covers the confirmation line's
+  parse and when the keycaps and the gauge show.
