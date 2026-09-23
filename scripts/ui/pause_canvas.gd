@@ -73,8 +73,9 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 			_draw_steps(font, x, top + 4.0, chosen)
 			continue
 		if String(row.get("kind", "bus")) == "display":
-			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FULL SCREEN"],
-				1 if menu.settings.fullscreen() else 0)
+			# FILL and CRISP are both full screen: CRISP in whole pixels.
+			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FILL", "CRISP"],
+				maxi(0, menu.settings.DISPLAY_MODES.find(menu.settings.display_mode())))
 			continue
 		if String(row.get("kind", "bus")) == "camera":
 			_draw_chips(font, x, top + 4.0, chosen, ["MOVING", "STEADY"],

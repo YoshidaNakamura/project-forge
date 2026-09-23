@@ -52,10 +52,31 @@ func open(title_mode := false) -> void:
 	var heading := get_node_or_null("Root/Title") as Label
 	if heading != null:
 		heading.text = "SETTINGS" if title_mode else "SHIFT PAUSED"
+	_shade_title(title_mode)
 	visible = true
 	UiMotion.pop(get_node_or_null("Root") as Control)
 	selected = 0
 	_refresh()
+
+
+## Over the title the plate's see-through middle showed the wordmark and the
+## title's own menu through the settings - two menus read at once. There it
+## sits on a near-black shade; paused mid-shift the room stays visible under it.
+func _shade_title(title_mode: bool) -> void:
+	var host := get_node_or_null("Root") as Control
+	if host == null:
+		return
+	var shade := host.get_node_or_null("TitleShade") as ColorRect
+	if shade == null:
+		shade = ColorRect.new()
+		shade.name = "TitleShade"
+		shade.color = Color(0.02, 0.03, 0.05, 0.88)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.position = Vector2.ZERO
+		shade.size = Vector2(640, 360)
+		host.add_child(shade)
+		host.move_child(shade, 0)
+	shade.visible = title_mode
 
 
 func close() -> void:
@@ -188,7 +209,7 @@ func _refresh() -> void:
 			var span: float = float(scales[scales.size() - 1]) - lowest
 			value = (settings.text_scale() - lowest) / span if span > 0.0 else 1.0
 		elif String(row.get("kind", "bus")) == "display":
-			value = 1.0 if settings.fullscreen() else 0.0
+			value = float(settings.DISPLAY_MODES.find(settings.display_mode())) / 2.0
 		elif String(row.get("kind", "bus")) == "camera":
 			value = 1.0 if settings.steady_camera() else 0.0
 		else:
@@ -199,7 +220,7 @@ func _refresh() -> void:
 		if String(row.get("kind", "bus")) == "text":
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
 		elif String(row.get("kind", "bus")) == "display":
-			(row["value"] as Label).text = "FULL" if settings.fullscreen() else "WINDOW"
+			(row["value"] as Label).text = settings.display_mode().to_upper()
 		elif String(row.get("kind", "bus")) == "camera":
 			(row["value"] as Label).text = "STEADY" if settings.steady_camera() else "MOVING"
 		else:
@@ -247,7 +268,9 @@ func _adjust(direction: int) -> void:
 		settings.nudge_text_scale(direction)
 		text_scale_changed.emit()
 	elif String(row.get("kind", "bus")) == "display":
-		settings.set_fullscreen(direction > 0)
+		var modes: Array = settings.DISPLAY_MODES
+		var at := clampi(modes.find(settings.display_mode()) + direction, 0, modes.size() - 1)
+		settings.set_display_mode(String(modes[at]))
 	elif String(row.get("kind", "bus")) == "camera":
 		settings.set_steady_camera(direction > 0)
 		camera_changed.emit()

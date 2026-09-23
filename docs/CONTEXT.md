@@ -1466,3 +1466,19 @@ so arranging the board is choosing the case rather than passing a gate.
   frames in an uneven speech rhythm - for as long as it types and at least
   TALK_MIN 1.2 s, so a short line still reads as said. New
   tests/test_cast_talks.gd (falsified: TALK_MIN 0.1 fails it).
+
+- 2026-09-24 (session 16, cont. 49): whole pixels on any screen; the store
+  refreshed. DISPLAY is now WINDOW / FILL / CRISP (settings.display_mode,
+  persisted as "display"; the old "fullscreen" bool still loads, as FILL).
+  CRISP is full screen with Window.CONTENT_SCALE_STRETCH_INTEGER: filling
+  a 1536x864 laptop screen scales the art by 2.4 and its pixel columns go
+  uneven; CRISP draws 2x with a border (probed: the viewport renders
+  1280x720 inside the 1536x864 window). F11 returns to the last full-screen
+  style. Settings over the title now sit on a near-black shade (the
+  wordmark and the title menu showed through the plate). test_pause_and_
+  settings walks the three modes, persistence, legacy and garbage values.
+  Also: the itch draft's screenshots replaced - the new GIF (2.42 MB) then
+  cargo bay, Mara's alarm, the board with icons, the growth ring, the
+  final choice - all with the new cast and signs; order saved; still Draft.
+  Builds pushed (html/windows). test_player_controller's walk-off no longer
+  plays a footstep outside a running tree.

@@ -36,7 +36,15 @@ const TEXT_SCALES := [1.0, 1.25, 1.5]
 var _path: String = DEFAULT_PATH
 var _volumes: Dictionary = {}
 var _text_scale := 1.0
-var _fullscreen := false
+## How the game meets the screen: a window, full screen filling it, or full
+## screen in whole pixels (CRISP) - every art pixel the same number of screen
+## pixels, bordered where the screen is not a multiple of 640x360. Filling a
+## 1536x864 laptop screen scales by 2.4, and pixel art scaled by a fraction
+## has columns of uneven width that crawl as the camera moves.
+const DISPLAY_MODES := ["window", "fill", "crisp"]
+var _display := "window"
+## The full-screen style F11 returns to.
+var _last_full := "fill"
 var _steady_camera := false
 
 
@@ -68,7 +76,20 @@ func nudge_text_scale(direction: int) -> void:
 
 
 func fullscreen() -> bool:
-	return _fullscreen
+	return _display != "window"
+
+
+func display_mode() -> String:
+	return _display
+
+
+func set_display_mode(mode: String) -> void:
+	if not DISPLAY_MODES.has(mode):
+		return
+	_display = mode
+	if mode != "window":
+		_last_full = mode
+	apply_display()
 
 
 ## A steady camera, for players whom motion makes unwell: no establishing
@@ -85,14 +106,17 @@ func set_steady_camera(value: bool) -> void:
 ## only lets a page take the screen from inside a keypress or a click, so there
 ## it is applied when the player asks for it, never at load.
 func set_fullscreen(value: bool) -> void:
-	_fullscreen = value
-	apply_display()
+	set_display_mode(_last_full if value else "window")
 
 
 func apply_display() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if _fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if _display == "crisp" \
+			else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
 
@@ -155,9 +179,16 @@ func load_settings() -> Dictionary:
 	var scale: Variant = (parsed as Dictionary).get("text_scale", 1.0)
 	if (typeof(scale) == TYPE_FLOAT or typeof(scale) == TYPE_INT) and is_finite(float(scale)):
 		set_text_scale(float(scale))
-	var full: Variant = (parsed as Dictionary).get("fullscreen", false)
-	if typeof(full) == TYPE_BOOL:
-		_fullscreen = full
+	var display: Variant = (parsed as Dictionary).get("display", null)
+	if typeof(display) == TYPE_STRING and DISPLAY_MODES.has(display):
+		_display = display
+	else:
+		# Settings written before the display modes: a bool for full screen.
+		var full: Variant = (parsed as Dictionary).get("fullscreen", false)
+		if typeof(full) == TYPE_BOOL:
+			_display = "fill" if full else "window"
+	if _display != "window":
+		_last_full = _display
 	var steady: Variant = (parsed as Dictionary).get("steady_camera", false)
 	if typeof(steady) == TYPE_BOOL:
 		_steady_camera = steady
@@ -167,7 +198,7 @@ func load_settings() -> Dictionary:
 func save_settings() -> Dictionary:
 	var payload := {
 		"volumes": _volumes, "text_scale": _text_scale,
-		"fullscreen": _fullscreen, "steady_camera": _steady_camera,
+		"display": _display, "fullscreen": fullscreen(), "steady_camera": _steady_camera,
 	}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
