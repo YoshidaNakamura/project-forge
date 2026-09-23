@@ -6,6 +6,24 @@ const PlayerControllerScript := preload("res://scripts/player/player_controller.
 func run(a) -> void:
 	_test_controls_enabled_flag(a)
 	_test_reach(a)
+	_test_glance(a)
+
+
+## Left standing, the worker glances aside after a while and looks back; a
+## panel open (controls held) keeps them still.
+func _test_glance(a) -> void:
+	var player = PlayerControllerScript.new()
+	player._facing = "S"
+	player._glance(player.GLANCE_AFTER - 0.5, false)
+	a.equals(player._facing, "S", "Before the wait is up the worker keeps still")
+	player._glance(1.0, false)
+	a.is_true(player._facing == "E" or player._facing == "W", "Then they glance aside")
+	player._glance(player.GLANCE_HOLD + 0.1, false)
+	a.equals(player._facing, "S", "...and look back")
+	player.controls_enabled = false
+	player._glance(player.GLANCE_AFTER * 2.0, false)
+	a.equals(player._facing, "S", "Not while a panel holds the controls")
+	player.free()
 
 
 func _test_controls_enabled_flag(a) -> void:

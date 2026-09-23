@@ -20,6 +20,9 @@ extends Node
 ## name they speak under and the panel), they nod through it in a broken
 ## speech rhythm - for as long as it types out, and at least TALK_MIN, so a
 ## short line still reads as said.
+##
+## Left alone they are not statues either: every so often, with the player
+## out of reach, they glance off to one side for a moment and back.
 
 const NOTICE := 56.0  # world pixels
 const SETTLE := 0.18  # a new facing must hold this long before they turn
@@ -39,6 +42,9 @@ const LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 ## Speech: the same two frames, quick and uneven.
 const TALK := [[0, 0.16], [1, 0.12], [0, 0.22], [1, 0.1], [0, 0.14], [1, 0.18]]
 const TALK_MIN := 1.2
+## Seconds between glances (a range, per glance) and how long one lasts.
+const GLANCE_EVERY := Vector2(7.0, 14.0)
+const GLANCE_HOLD := Vector2(1.4, 2.6)
 
 ## The name this person's lines are presented under ("MARA"), and the panel
 ## that presents them. Set by Main.
@@ -52,6 +58,9 @@ var _shown := "s"
 var _held := 0.0
 var _talk_left := 0.0
 var _was_theirs := false
+var _glance_in := 0.0
+var _glance_left := 0.0
+var _glance_to := "e"
 
 
 func _ready() -> void:
@@ -85,6 +94,7 @@ func _ready() -> void:
 	_sprite.play("idle_s")
 	_sprite.frame = randi() % frames.get_frame_count("idle_s")
 	_sprite.frame_progress = randf()
+	_glance_in = randf_range(GLANCE_EVERY.x * 0.5, GLANCE_EVERY.y)
 	_player = _sprite.get_parent().get_node_or_null("Player") as Node2D
 
 
@@ -106,6 +116,9 @@ func _process(delta: float) -> void:
 			facing = "e" if to.x > 0.0 else "w"
 		else:
 			facing = "s" if to.y > 0.0 else "n"
+		_glance_left = 0.0
+	else:
+		facing = _idle_facing(delta)
 	if facing != _want:
 		_want = facing
 		_held = 0.0
@@ -116,6 +129,20 @@ func _process(delta: float) -> void:
 	var anim := ("talk_%s" if is_talking(delta) else "idle_%s") % _shown
 	if _sprite.animation != anim:
 		_sprite.play(anim)
+
+
+## With nobody near: mostly facing the room, now and then a glance aside.
+func _idle_facing(delta: float) -> String:
+	if _glance_left > 0.0:
+		_glance_left -= delta
+		return _glance_to
+	_glance_in -= delta
+	if _glance_in <= 0.0:
+		_glance_to = "e" if randf() < 0.5 else "w"
+		_glance_left = randf_range(GLANCE_HOLD.x, GLANCE_HOLD.y)
+		_glance_in = randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
+		return _glance_to
+	return "s"
 
 
 ## Whether this person is saying the line on screen; advances the talk clock

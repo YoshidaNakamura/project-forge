@@ -1523,3 +1523,11 @@ so arranging the board is choosing the case rather than passing a gate.
   anchor, the three people's included, still reached on real keys);
   test_cast_talks checks Mara's footprint, its place and layer, and that
   the crowd behind the glass gets none.
+
+- 2026-09-24 (session 16, cont. 55): nobody is a statue. NpcPresence: with
+  the player out of reach, every 7-14 s a cast member glances to one side
+  for 1.4-2.6 s and back (random per person, so a room never turns in
+  step). PlayerController: standing 9 s with the controls free, the worker
+  glances aside for 1.4 s and back; moving, a reach, or an open panel
+  resets the wait. Tests: test_cast_talks._test_glances,
+  test_player_controller._test_glance.

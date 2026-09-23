@@ -9,6 +9,21 @@ extends RefCounted
 func run(a) -> void:
 	_test_talk(a)
 	_test_footprints(a)
+	_test_glances(a)
+
+
+## Alone, they face the room and now and then glance aside, then come back.
+func _test_glances(a) -> void:
+	var presence = load("res://scripts/presentation/npc_presence.gd").new()
+	presence._glance_in = 5.0
+	a.equals(presence._idle_facing(1.0), "s", "Between glances they face the room")
+	presence._glance_in = 0.0
+	var side: String = presence._idle_facing(0.1)
+	a.is_true(side == "e" or side == "w", "A glance goes to one side")
+	a.equals(presence._idle_facing(0.5), side, "...and holds there a moment")
+	presence._idle_facing(3.0)
+	a.equals(presence._idle_facing(0.1), "s", "...then they look back")
+	presence.free()
 
 
 func _test_footprints(a) -> void:

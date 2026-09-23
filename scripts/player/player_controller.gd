@@ -31,6 +31,9 @@ const REACH_FIRST := 12
 const REACH_FPS := 2.5
 ## A reach lasts at least this long, even when E opened nothing that holds.
 const REACH_MIN := 0.5
+## Left standing with nothing open, the worker glances aside now and then.
+const GLANCE_AFTER := 9.0
+const GLANCE_HOLD := 1.4
 ## The idle loop as [column, seconds]: in, out, in, a blink, out.
 const IDLE_LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 var _facing := "S"
@@ -39,6 +42,9 @@ var _idle_clock := 0.0
 var _last_stride := -1
 ## Seconds into a reach; below zero when not reaching.
 var _reach := -1.0
+var _still := 0.0
+var _glance_left := 0.0
+var _home_facing := "S"
 
 
 func _ready() -> void:
@@ -70,6 +76,7 @@ func _animate(delta: float, moving: bool) -> void:
 	var sprite := $Sprite2D as Sprite2D
 	if sprite == null:
 		return
+	_glance(delta, moving)
 	var row: int = FACING_ROWS[_facing]
 	if _reach >= 0.0 and not moving:
 		_reach += delta
@@ -93,6 +100,29 @@ func _animate(delta: float, moving: bool) -> void:
 		_idle_clock += delta
 		sprite.frame = row * COLUMNS + idle_column(_idle_clock)
 		_last_stride = -1
+
+
+## Standing still with the controls free for GLANCE_AFTER, the worker looks
+## off to one side for GLANCE_HOLD and back. Moving, reaching or a panel
+## being open resets the wait; moving mid-glance keeps the new heading.
+func _glance(delta: float, moving: bool) -> void:
+	if moving or _reach >= 0.0 or not controls_enabled:
+		if _glance_left > 0.0 and not moving:
+			_facing = _home_facing
+		_glance_left = 0.0
+		_still = 0.0
+		return
+	if _glance_left > 0.0:
+		_glance_left -= delta
+		if _glance_left <= 0.0:
+			_facing = _home_facing
+		return
+	_still += delta
+	if _still >= GLANCE_AFTER:
+		_still = 0.0
+		_home_facing = _facing
+		_facing = ("E" if randf() < 0.5 else "W") if _facing in ["S", "N"] else "S"
+		_glance_left = GLANCE_HOLD
 
 
 ## Which idle column shows `seconds` into standing still.
