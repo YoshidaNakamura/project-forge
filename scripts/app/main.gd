@@ -1898,6 +1898,9 @@ func _give_cast_presence(instance: Node) -> void:
 			continue
 		var presence := NpcPresence.new()
 		presence.name = "Presence"
+		# "MaraSprite" speaks as MARA: the name the content presents her lines under.
+		presence.voice = String(sprite.name).trim_suffix("Sprite").to_upper()
+		presence.dialogue = dialogue
 		sprite.add_child(presence)
 
 

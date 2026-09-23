@@ -85,6 +85,8 @@ func refresh_glyphs() -> void:
 const REVEAL_SPEED := 300.0
 var _revealing := false
 var _revealed := 0.0
+## Who the line on screen belongs to ("" for prompts and ceremonies).
+var _speaker := ""
 
 
 func _process(delta: float) -> void:
@@ -121,6 +123,7 @@ func present(speaker: String, body: String) -> void:
 		_style_normal()
 	_sync_portrait(speaker)
 	speaker_label.text = speaker
+	_speaker = speaker
 	body_label.text = body
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = false
@@ -225,6 +228,20 @@ func _mark_input_handled() -> void:
 ## True while a ceremony card holds the screen - Main hides the HUD for it.
 func is_ceremony() -> bool:
 	return _ceremony and visible
+
+
+## Whose line is up - the name it was presented under - or "" when the panel
+## is closed, asking a question, or holding a ceremony. The room's cast read
+## it to know when they are the one talking.
+func line_speaker() -> String:
+	if not visible or _ceremony or awaiting_confirmation:
+		return ""
+	return _speaker
+
+
+## True while the line is still typing out.
+func is_revealing() -> bool:
+	return _revealing and visible
 
 
 func present_ceremony(title: String, body: String, accent: Color) -> void:

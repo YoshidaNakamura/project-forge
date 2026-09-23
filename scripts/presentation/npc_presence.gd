@@ -15,6 +15,11 @@ extends Node
 ## Each facing's idle is rebuilt as one loop - breathe in, out, in, a blink,
 ## out - with per-frame durations, and each person starts it at their own
 ## point in the loop, so a room of them never breathes or blinks in unison.
+##
+## And they talk. When the dialogue's line is theirs (Main gives each one the
+## name they speak under and the panel), they nod through it in a broken
+## speech rhythm - for as long as it types out, and at least TALK_MIN, so a
+## short line still reads as said.
 
 const NOTICE := 56.0  # world pixels
 const SETTLE := 0.18  # a new facing must hold this long before they turn
@@ -31,11 +36,22 @@ const FRAMES := {
 const BLINKS := {"s": Vector2(0, 96), "e": Vector2(64, 96), "w": Vector2(128, 96)}
 ## [frame, seconds]: 0 and 1 are the breath, 2 the blink.
 const LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
+## Speech: the same two frames, quick and uneven.
+const TALK := [[0, 0.16], [1, 0.12], [0, 0.22], [1, 0.1], [0, 0.14], [1, 0.18]]
+const TALK_MIN := 1.2
+
+## The name this person's lines are presented under ("MARA"), and the panel
+## that presents them. Set by Main.
+var voice := ""
+var dialogue: Node
 
 var _sprite: AnimatedSprite2D
 var _player: Node2D
 var _want := "s"
+var _shown := "s"
 var _held := 0.0
+var _talk_left := 0.0
+var _was_theirs := false
 
 
 func _ready() -> void:
@@ -57,6 +73,14 @@ func _ready() -> void:
 		corners.append(BLINKS.get(facing, FRAMES[facing][0]))
 		for step in LOOP:
 			frames.add_frame(anim, _region(sheet, corners[int(step[0])]), float(step[1]))
+		var talk := "talk_%s" % facing
+		if frames.has_animation(talk):
+			frames.remove_animation(talk)
+		frames.add_animation(talk)
+		frames.set_animation_speed(talk, 1.0)
+		frames.set_animation_loop(talk, true)
+		for step in TALK:
+			frames.add_frame(talk, _region(sheet, corners[int(step[0])]), float(step[1]))
 	_sprite.sprite_frames = frames
 	_sprite.play("idle_s")
 	_sprite.frame = randi() % frames.get_frame_count("idle_s")
@@ -85,11 +109,30 @@ func _process(delta: float) -> void:
 	if facing != _want:
 		_want = facing
 		_held = 0.0
-		return
-	_held += delta
-	var anim := "idle_%s" % _want
-	if _held >= SETTLE and _sprite.animation != anim:
+	else:
+		_held += delta
+	if _held >= SETTLE:
+		_shown = _want
+	var anim := ("talk_%s" if is_talking(delta) else "idle_%s") % _shown
+	if _sprite.animation != anim:
 		_sprite.play(anim)
+
+
+## Whether this person is saying the line on screen; advances the talk clock
+## by `delta`.
+func is_talking(delta: float = 0.0) -> bool:
+	var theirs := not voice.is_empty() and dialogue != null and is_instance_valid(dialogue) \
+		and dialogue.has_method("line_speaker") and String(dialogue.line_speaker()) == voice
+	if theirs:
+		if not _was_theirs:
+			_talk_left = TALK_MIN
+		if dialogue.has_method("is_revealing") and dialogue.is_revealing():
+			_talk_left = maxf(_talk_left, 0.25)
+	else:
+		_talk_left = 0.0
+	_was_theirs = theirs
+	_talk_left = maxf(0.0, _talk_left - delta)
+	return _talk_left > 0.0
 
 
 func _sheet() -> Texture2D:

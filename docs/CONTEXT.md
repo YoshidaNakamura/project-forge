@@ -1457,3 +1457,12 @@ so arranging the board is choosing the case rather than passing a gate.
   brighter scan band rolling down every 3.2 s, a faint per-row shimmer
   re-rolled ten times a second, and the REC dot blinking a second on, a
   second off - all on the texture's own texels.
+
+- 2026-09-24 (session 16, cont. 48): the cast talk. dialogue_panel gains
+  line_speaker() (whose line is up - "" when closed, asking a question or
+  holding a ceremony) and is_revealing(). Main gives each NpcPresence the
+  name its lines are presented under (MaraSprite -> MARA) and the panel;
+  while the line is theirs they play talk_<facing> - the breath's two
+  frames in an uneven speech rhythm - for as long as it types and at least
+  TALK_MIN 1.2 s, so a short line still reads as said. New
+  tests/test_cast_talks.gd (falsified: TALK_MIN 0.1 fails it).
