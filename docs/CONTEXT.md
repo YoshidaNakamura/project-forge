@@ -1406,3 +1406,14 @@ so arranging the board is choosing the case rather than passing a gate.
   gallery crowd is crowd_hd.png from build_cast_hd (four frames, three
   faceless workers walking in place), replacing two images embedded in
   cargo_room.tscn. generate_prototype_art no longer writes surveillance.
+
+- 2026-09-24 (session 16, cont. 43): the room's drawn effects on the art's
+  texel (half a world pixel). The focus bracket's corners are rects two
+  texels thick with a one-texel dark keyline (were 1.6-px draw_lines); the
+  interest glint rests as a five-texel diamond and flares into a four-
+  point star with the diagonals catching; the commit rings and the step
+  dust rasterise on texels (five specks now, not three). The status lamp
+  and its light moved to x 121 - the seal's bracket covered its green
+  lamp. Note: a GDScript parse error in step_dust (untyped inference)
+  printed SCRIPT ERROR yet the suite reported PASSED - always grep the
+  suite output for SCRIPT ERROR, as the checks here do.

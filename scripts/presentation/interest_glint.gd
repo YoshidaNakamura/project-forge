@@ -10,8 +10,10 @@ extends Node2D
 ## where something must come first. Spent things go dark. The bracket takes
 ## over when the player is close, so the glint steps aside for it.
 ##
-## Drawn on the art's pixel grid, above the light map and the signs: it is a
-## signal, and a signal in a dark room should not need a lamp to be seen.
+## Drawn on the art's texel grid (half a world pixel), above the light map
+## and the signs: it is a signal, and a signal in a dark room should not need
+## a lamp to be seen. At rest a small diamond; at the twinkle's peak its four
+## points reach out and the diagonals catch.
 
 enum Kind { NONE, COMMIT, FREE, LOCKED }
 
@@ -21,6 +23,7 @@ const COLORS := {
 	Kind.LOCKED: Color(0.44, 0.50, 0.58),
 }
 const CYCLE := 2.6  # seconds between twinkles
+const TEXEL := 0.5
 
 var kind: int = Kind.NONE:
 	set(value):
@@ -50,15 +53,30 @@ func _draw() -> void:
 		return
 	var color: Color = COLORS[kind]
 	if kind == Kind.LOCKED:
-		draw_rect(Rect2(Vector2.ZERO, Vector2.ONE), Color(color, 0.55))
+		_diamond(Color(color, 0.55))
 		return
 	var t := fposmod(Time.get_ticks_msec() / 1000.0 + _phase, CYCLE) / CYCLE
 	var flare := maxf(0.0, 1.0 - absf(t - 0.5) * 5.0)
-	draw_rect(Rect2(Vector2.ZERO, Vector2.ONE), Color(color, 0.6 + 0.4 * flare))
+	_diamond(Color(color, 0.6 + 0.4 * flare))
 	if flare <= 0.15:
 		return
-	var reach := 2 if flare > 0.7 else 1
-	for step in range(1, reach + 1):
-		var fade := Color(color, flare * (0.85 if step == 1 else 0.45))
-		for arm in [Vector2(step, 0), Vector2(-step, 0), Vector2(0, step), Vector2(0, -step)]:
-			draw_rect(Rect2(arm, Vector2.ONE), fade)
+	var reach := 4 if flare > 0.7 else (3 if flare > 0.4 else 2)
+	for step in range(2, reach + 1):
+		var fade := Color(color, flare * (0.9 - 0.18 * float(step - 2)))
+		for arm in [Vector2i(step, 0), Vector2i(-step, 0), Vector2i(0, step), Vector2i(0, -step)]:
+			_texel(arm, fade)
+	if flare > 0.6:
+		var glow := Color(color, flare * 0.35)
+		for corner in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			_texel(corner, glow)
+
+
+## The resting shape: a centre texel and its four neighbours.
+func _diamond(color: Color) -> void:
+	for cell in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		_texel(cell, color)
+
+
+## One texel; the centre texel sits on the node's origin.
+func _texel(cell: Vector2i, color: Color) -> void:
+	draw_rect(Rect2(Vector2(cell) * TEXEL, Vector2(TEXEL, TEXEL)), color)

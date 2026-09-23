@@ -5,13 +5,14 @@ extends Node2D
 ## Committing is the game's one irreversible verb - the shift moves forward -
 ## and until now the room did not answer it; only a sound and a counter did.
 ## Two amber rings run out from the object and fade, drawn on the art's own
-## pixel grid (one world pixel per dot) so they read as part of the room, not
-## a vector overlay laid on top of it. Above the light map, like every other
-## source of light.
+## texel grid (half a world pixel per dot, the painted rooms' density) so
+## they read as part of the room, not a vector overlay laid on top of it.
+## Above the light map, like every other source of light.
 
 const COLOR := Color(0.95, 0.66, 0.23)
 const DURATION := 0.7
 const REACH := 30.0
+const TEXEL := 0.5
 
 var _t := 0.0
 
@@ -35,15 +36,16 @@ func _draw() -> void:
 	_ring(lerpf(3.0, REACH * 0.6, eased), Color(COLOR, 0.45 * (1.0 - k)))
 
 
-## A circle rasterised onto whole world pixels: every pixel the true circle
-## passes through, once.
+## A circle rasterised onto whole texels: every texel the true circle passes
+## through, once.
 func _ring(radius: float, color: Color) -> void:
 	var seen := {}
-	var steps := maxi(12, int(TAU * radius * 1.5))
+	var r := radius / TEXEL
+	var steps := maxi(12, int(TAU * r * 1.5))
 	for i in steps:
 		var angle := TAU * float(i) / float(steps)
-		var cell := Vector2i(roundi(cos(angle) * radius), roundi(sin(angle) * radius))
+		var cell := Vector2i(roundi(cos(angle) * r), roundi(sin(angle) * r))
 		if seen.has(cell):
 			continue
 		seen[cell] = true
-		draw_rect(Rect2(Vector2(cell), Vector2.ONE), color)
+		draw_rect(Rect2(Vector2(cell) * TEXEL, Vector2(TEXEL, TEXEL)), color)

@@ -19,7 +19,12 @@ enum Mode { COMMIT, FREE, LOCKED, SPENT }
 
 const SPAN := 13.0
 const ARM := 5.0
-const THICK := 1.6
+## Two of the art's texels (half a world pixel each): the corners are drawn
+## as rects on the rooms' own grid, with a one-texel dark keyline so they
+## hold on a lamp-lit floor as well as a dark one.
+const THICK := 1.0
+const TEXEL := 0.5
+const KEYLINE := Color(0.03, 0.04, 0.07, 0.85)
 
 const COLORS := {
 	Mode.COMMIT: Color(0.949, 0.663, 0.231),
@@ -56,8 +61,17 @@ func _draw() -> void:
 	var color: Color = COLORS.get(mode, COLORS[Mode.FREE])
 	if mode == Mode.COMMIT:
 		color.a = 0.62 + 0.38 * (0.5 + 0.5 * sin(_pulse))
+	var arms: Array[Rect2] = []
 	for sx in [-1.0, 1.0]:
 		for sy in [-1.0, 1.0]:
+			# Each corner is an L whose outer edge sits on the corner point.
 			var corner := Vector2(SPAN * sx, SPAN * sy)
-			draw_line(corner, corner + Vector2(-ARM * sx, 0), color, THICK)
-			draw_line(corner, corner + Vector2(0, -ARM * sy), color, THICK)
+			arms.append(Rect2(corner + Vector2(-ARM if sx > 0.0 else 0.0, -THICK if sy > 0.0 else 0.0),
+				Vector2(ARM, THICK)))
+			arms.append(Rect2(corner + Vector2(-THICK if sx > 0.0 else 0.0, -ARM if sy > 0.0 else 0.0),
+				Vector2(THICK, ARM)))
+	var keyline := Color(KEYLINE, KEYLINE.a * color.a)
+	for arm in arms:
+		draw_rect(arm.grow(TEXEL), keyline)
+	for arm in arms:
+		draw_rect(arm, color)
