@@ -24,7 +24,6 @@ func present(shift_label: String, title: String, question: String) -> void:
 	layer = 30
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.size = Vector2(640, 360)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 

@@ -828,6 +828,17 @@ func _on_committed(event: Dictionary) -> void:
 func _punch(strength: float, seconds: float) -> void:
 	if room == null or not is_inside_tree():
 		return
+	# The camera rides inside the room, so moving the room moved nothing on
+	# screen (and shifted the physics world under the player). The jolt goes
+	# through the camera's offset instead, at the close camera's scale.
+	var camera := _room_camera() as Camera2D
+	if camera != null:
+		var jolt := camera.create_tween()
+		var down := jolt.tween_property(camera, "offset", Vector2(0, strength * 0.5), seconds * 0.3)
+		down.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var back := jolt.tween_property(camera, "offset", Vector2.ZERO, seconds * 0.7)
+		back.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		return
 	var tween := room.create_tween()
 	tween.tween_property(room, "position", Vector2(0, strength), seconds * 0.3)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -847,6 +858,7 @@ func _on_caption_requested(text: String) -> void:
 
 func _on_threshold_changed(threshold_id: String) -> void:
 	play_threshold_audio(threshold_id)
+	_apply_room_alert()
 	_punch(4.0, 0.3)
 	if hud != null and hud.has_method("severity_color"):
 		_flash(hud.severity_color(threshold_id))
@@ -954,6 +966,7 @@ func _tension_stream_path() -> String:
 ## routine, and Chapter 1's escalation used to follow the player through the
 ## door into Chapter 2's first quiet minutes.
 func _sync_tension_bed() -> void:
+	_apply_room_alert()
 	if tension_bed == null:
 		return
 	var path := _tension_stream_path()
@@ -971,6 +984,22 @@ func _sync_tension_bed() -> void:
 	# assignment above is the part a restore actually has to get right.
 	if tension_bed.is_inside_tree() and not tension_bed.playing:
 		tension_bed.play()
+
+
+## The room shows the shift's alarm state: none, the first threshold's
+## colour, or lockdown. Called wherever the tension state is set - boot,
+## advance, and a threshold firing live.
+func _apply_room_alert() -> void:
+	if room == null or room.get_child_count() == 0 or chapter == null:
+		return
+	var lighting: Node = room.get_child(0).get_node_or_null("AutoLights")
+	if lighting == null or not lighting.has_method("set_alert"):
+		return
+	var fired: Array = chapter.triggered_thresholds
+	var color := Color(0.95, 0.66, 0.23)
+	if not fired.is_empty() and hud != null and hud.has_method("severity_color"):
+		color = hud.severity_color(String(fired[fired.size() - 1]))
+	lighting.set_alert(color, fired.size())
 
 
 ## The score ducks while the escalation speaks. They are written in different

@@ -1142,3 +1142,18 @@ so arranging the board is choosing the case rather than passing a gate.
   pass now pulls mat pixels halfway toward the mat's own smooth field
   (MAT_SOFTEN 0.5), keeping full paint wherever an outlier blob survives a
   5px opening - the painted shrubs. Still bit-for-bit deterministic.
+
+- 2026-09-23 (session 16, cont. 22): the room hears the klaxon. When a
+  threshold fires (and on boot/advance/restore, via _sync_tension_bed),
+  Main._apply_room_alert passes the fired count and the HUD's severity
+  colour to room_lighting.set_alert: the night takes a cast of the alarm
+  colour, beacons turn over every other painted lamp (a hard |sin|^4
+  sweep, faster at lockdown), and the whole night throbs toward the alarm
+  colour on the same rhythm so it is felt anywhere in the room. Beacons are
+  mirrored into the light map like any light; replacing them removes their
+  mirrors (a freed light in _mirrors raised "previously freed instance" in
+  RUN_CERT - caught, fixed, and _sync_mirrors now reads the ref untyped).
+  _punch (the threshold jolt) moved the room container, which carries the
+  camera - so it moved nothing on screen and shifted physics under the
+  player; it now tweens the camera's offset. chapter_card no longer sets a
+  size on a full-rect root (an anchor warning in every run).

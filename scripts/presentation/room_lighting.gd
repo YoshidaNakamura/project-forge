@@ -120,6 +120,13 @@ var _map: SubViewport
 var _mirrors: Array = []  # {light: PointLight2D, sprite: Sprite2D, boost: float}
 var _add_material: CanvasItemMaterial
 var _cone: Texture2D
+var _night: ColorRect
+var _beacons: Array = []  # {light, halo, phase, speed}
+# The alarm's night: its base colour, the colour it throbs toward, and how
+# fast. A level of 0 means no alarm and a still night.
+var _alert_night := Color.BLACK
+var _alert_color := Color.BLACK
+var _alert_level := 0
 
 
 func _ready() -> void:
@@ -192,6 +199,19 @@ func _process(_delta: float) -> void:
 		light.energy = entry["base_energy"] * wobble
 		for glow in entry["glows"]:
 			(glow[0] as Sprite2D).modulate.a = float(glow[1]) * wobble
+	if _alert_level > 0 and _night != null:
+		# The whole room throbs with the klaxon: the night leans toward the
+		# alarm's colour on every sweep, so the alarm is felt anywhere, not
+		# only under a beacon.
+		var throb := pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
+		var lit := _alert_night + _alert_color * ((0.08 + 0.06 * (_alert_level - 1)) * throb)
+		_night.color = Color(lit.r / MAP_GAIN, lit.g / MAP_GAIN, lit.b / MAP_GAIN)
+	for beacon in _beacons:
+		# A rotating beacon seen from above: a hard sweep, then dark.
+		var sweep := pow(absf(sin(t * float(beacon["speed"]) + float(beacon["phase"]))), 4.0)
+		var peak := 1.6 + 0.7 * (_alert_level - 1)
+		(beacon["light"] as PointLight2D).energy = peak * sweep
+		(beacon["halo"] as Sprite2D).modulate.a = (0.45 + 0.15 * (_alert_level - 1)) * sweep
 	_sync_mirrors()
 
 
@@ -288,11 +308,11 @@ func _build_light_map(room: Node) -> void:
 	_map.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
 	add_child(_map)
 
-	var night := ColorRect.new()
-	night.name = "Night"
-	night.color = Color(ambient.r / MAP_GAIN, ambient.g / MAP_GAIN, ambient.b / MAP_GAIN)
-	night.size = size
-	_map.add_child(night)
+	_night = ColorRect.new()
+	_night.name = "Night"
+	_night.color = Color(ambient.r / MAP_GAIN, ambient.g / MAP_GAIN, ambient.b / MAP_GAIN)
+	_night.size = size
+	_map.add_child(_night)
 
 	var overlay := Sprite2D.new()
 	overlay.name = "LightMap"
@@ -317,27 +337,81 @@ func _mirror_lights(node: Node) -> void:
 		if child == _map:
 			continue
 		if child is PointLight2D:
-			var light := child as PointLight2D
-			light.range_item_cull_mask = 0
-			var sprite := Sprite2D.new()
-			sprite.texture = light.texture
-			sprite.material = _add_material
-			_map.add_child(sprite)
 			# The room's own authored lights balance with the spawned ones
 			# (which already carry energy_scale); a character's light is
 			# tuned where the character is.
-			var boost := energy_scale if light.get_parent() == get_parent() else 1.0
-			_mirrors.append({"light": light, "sprite": sprite, "boost": boost})
+			var light := child as PointLight2D
+			_mirror(light, energy_scale if light.get_parent() == get_parent() else 1.0)
 		_mirror_lights(child)
+
+
+func _mirror(light: PointLight2D, boost: float) -> void:
+	light.range_item_cull_mask = 0
+	var sprite := Sprite2D.new()
+	sprite.texture = light.texture
+	sprite.material = _add_material
+	_map.add_child(sprite)
+	_mirrors.append({"light": light, "sprite": sprite, "boost": boost})
+
+
+## The shift's alarm, in the room. At level 1 (the first threshold) the night
+## takes a cast of the alarm's colour and beacons turn over the fixtures; at 2
+## (lockdown) the cast deepens and the beacons turn faster. 0 clears it.
+func set_alert(color: Color, level: int) -> void:
+	if not painted_backdrop or _map == null or _night == null:
+		return
+	if level == _alert_level and color.is_equal_approx(_alert_color):
+		return
+	for beacon in _beacons:
+		var gone: Node = beacon["light"]
+		for index in range(_mirrors.size() - 1, -1, -1):
+			if _mirrors[index]["light"] == gone:
+				(_mirrors[index]["sprite"] as Node).queue_free()
+				_mirrors.remove_at(index)
+		gone.queue_free()
+		(beacon["halo"] as Node).queue_free()
+	_beacons.clear()
+	var cast := Color(color.r * 0.5, color.g * 0.32, color.b * 0.3)
+	var night := ambient.lerp(cast, clampf(0.2 * level, 0.0, 0.4))
+	_night.color = Color(night.r / MAP_GAIN, night.g / MAP_GAIN, night.b / MAP_GAIN)
+	_alert_night = night
+	_alert_color = color
+	_alert_level = level
+	if level <= 0:
+		return
+	var spots := PackedVector2Array()
+	if lamps.size() >= 2:
+		for index in range(0, lamps.size(), 2):
+			spots.append(lamps[index])
+	else:
+		var size := _night.size
+		spots = PackedVector2Array([Vector2(size.x * 0.3, 40), Vector2(size.x * 0.7, 40)])
+	for spot in spots:
+		var light := PointLight2D.new()
+		light.name = "AlarmBeacon"
+		light.position = to_local(spot) + Vector2(0, 30)
+		light.color = color
+		light.energy = 0.0
+		light.texture = load("res://assets/art/light_cookie.png")
+		light.texture_scale = 1.7
+		add_child(light)
+		_mirror(light, 1.0)
+		var halo := _glow(spot, color, 0.0, 0.8)
+		_beacons.append({
+			"light": light, "halo": halo,
+			"phase": fposmod(spot.x * 0.05, TAU), "speed": 2.6 if level == 1 else 4.2,
+		})
 
 
 func _sync_mirrors() -> void:
 	for entry in _mirrors:
 		var sprite: Sprite2D = entry["sprite"]
-		var light: PointLight2D = entry["light"]
-		if not is_instance_valid(light):
+		# Untyped first: a freed light cannot be assigned to a typed variable.
+		var light_ref = entry["light"]
+		if not is_instance_valid(light_ref):
 			sprite.visible = false
 			continue
+		var light: PointLight2D = light_ref
 		sprite.visible = light.enabled and light.is_visible_in_tree()
 		sprite.position = to_local(light.global_position) + light.offset
 		var squash: Vector2 = light.get_meta("map_squash", Vector2.ONE)
