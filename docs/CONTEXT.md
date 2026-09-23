@@ -1246,3 +1246,16 @@ so arranging the board is choosing the case rather than passing a gate.
   (logotype 8x) and the banner 1280x320 to match the wider column.
   Tool runs note: windowed tools play audio; while the founder sleeps,
   run them with --audio-driver Dummy.
+
+- 2026-09-24 (session 16, cont. 28): every shift ends on a ceremony. The
+  closing card of shifts one and two was a plain dialogue box. It now takes
+  the screen the way the run's ending does, smaller: the camera draws back
+  to the whole room (_withdraw_camera), the card is a present_ceremony in
+  SHIFT_END_ACCENT amber (neither verdict colour), the HUD steps aside
+  (dialogue.is_ceremony() joins _sync_hud_visibility's covered list), and
+  the continue line is re-worded for the pad ("Press A to begin").
+  Found on the way: ending cards and the sign-off were measured by
+  test_text_fits_panels against the dialogue box, but shown in the
+  ceremony's 420x120 column - a card could pass and still lose its last
+  line. The test now measures them (and the new shift-end cards) against
+  CEREMONY_BODY, read from dialogue_panel.gd; all fit.

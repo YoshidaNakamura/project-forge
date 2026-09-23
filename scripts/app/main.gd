@@ -676,11 +676,16 @@ func _present_chapter_end() -> void:
 		_run_complete = true
 		_queue_synthesis_cards(closing)
 	else:
-		body += "\n\n" + String(
+		body += "\n\n" + InputGlyphs.line(String(
 			closing.get("continue_line", "Press ENTER to begin the next shift.")
-		)
+		))
 	_log_line(String(closing.get("title", "END OF SHIFT")), body)
-	if dialogue != null and dialogue.has_method("present"):
+	# A shift ends the way the run does, smaller: the frame draws back to the
+	# whole room and the closing card takes the screen in the shift's amber.
+	_withdraw_camera()
+	if dialogue != null and dialogue.has_method("present_ceremony"):
+		dialogue.present_ceremony(String(closing.get("title", "END OF SHIFT")), body, SHIFT_END_ACCENT)
+	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(closing.get("title", "END OF SHIFT")), body)
 	_sync_player_controls()
 
@@ -768,6 +773,10 @@ func _withdraw_camera() -> void:
 	var camera := _room_camera()
 	if camera != null and camera.has_method("withdraw"):
 		camera.withdraw(7.0)
+
+
+## A shift's closing card: amber, the colour of time spent - neither verdict.
+const SHIFT_END_ACCENT := Color(0.95, 0.72, 0.36)
 
 
 ## Verdict colour: the one good ending closes warm; every other one rusts.
@@ -1203,6 +1212,7 @@ func _sync_hud_visibility() -> void:
 		or (board_ui != null and board_ui.visible) \
 		or (report_ui != null and report_ui.visible) \
 		or (title_screen != null and title_screen.visible) \
+		or (dialogue != null and dialogue.has_method("is_ceremony") and dialogue.is_ceremony()) \
 		or not _ending.is_empty()
 	hud.visible = not covered
 	if hud.has_method("set_lower_band_hidden"):

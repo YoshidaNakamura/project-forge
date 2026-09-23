@@ -211,6 +211,11 @@ func _mark_input_handled() -> void:
 		viewport.set_input_as_handled()
 
 
+## True while a ceremony card holds the screen - Main hides the HUD for it.
+func is_ceremony() -> bool:
+	return _ceremony and visible
+
+
 func present_ceremony(title: String, body: String, accent: Color) -> void:
 	present(title, body)
 	_ceremony = true

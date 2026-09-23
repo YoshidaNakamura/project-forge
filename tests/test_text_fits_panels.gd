@@ -37,6 +37,15 @@ func run(a) -> void:
 	a.is_true(report_box.has("font"), "Report hypothesis label should be measurable")
 	if not dialogue_box.has("font") or not evidence_box.has("font") or not report_box.has("font"):
 		return
+	# The endings, the sign-off and every shift's closing card are shown as a
+	# ceremony: the body in a centred column, not in the dialogue box. They
+	# used to be measured against the dialogue box, which is wider and lower -
+	# a card could fit the test and still lose its last line on screen.
+	var ceremony_box := dialogue_box.duplicate()
+	var ceremony_rect: Rect2 = load("res://scripts/ui/dialogue_panel.gd").CEREMONY_BODY
+	ceremony_box["width"] = ceremony_rect.size.x
+	ceremony_box["height"] = ceremony_rect.size.y
+	ceremony_box["label"] = "dialogue_panel.gd CEREMONY_BODY"
 
 	for chapter_path in _chapter_paths():
 		var chapter: Dictionary = _load_json(String(chapter_path))
@@ -70,7 +79,7 @@ func run(a) -> void:
 		# The closing card carries its own body plus the invitation to the next
 		# shift. The last chapter has no next shift and is measured separately.
 		var closing: Dictionary = chapter.get("chapter_end", {})
-		_check(a, dialogue_box, id, "chapter end", "%s\n\n%s" % [
+		_check(a, ceremony_box, id, "chapter end", "%s\n\n%s" % [
 			String(closing.get("body", "")), String(closing.get("continue_line", "")),
 		])
 
@@ -101,15 +110,15 @@ func run(a) -> void:
 				]
 			)
 
-	_check_closing_run(a, dialogue_box)
-	_check_endings(a, tree, dialogue_box)
+	_check_closing_run(a, dialogue_box, ceremony_box)
+	_check_endings(a, tree, ceremony_box)
 
 
 ## The end of the run is a sequence of cards, not one card: the closing body,
 ## then one card per conclusion the player filed, then the sign-off. Each is
 ## measured on its own, at the worst case of the longest conclusion a chapter
 ## offers, because that is a run a player can actually have.
-func _check_closing_run(a, box: Dictionary) -> void:
+func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 	var paths: Array = _chapter_paths()
 	if paths.is_empty():
 		return
@@ -124,7 +133,7 @@ func _check_closing_run(a, box: Dictionary) -> void:
 
 	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
 	var closing: Dictionary = last.get("chapter_end", {})
-	_check(a, box, String(last.get("id", "")), "sign-off card", "%s\n\n%s\n%s" % [
+	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card", "%s\n\n%s\n%s" % [
 		String(closing.get("final_line", "")),
 		"Press R to start a new shift.",
 		"Press 1, 2 or 3 to replay from that shift, keeping what came before it.",
@@ -134,7 +143,7 @@ func _check_closing_run(a, box: Dictionary) -> void:
 ## The end of the run is authored in its own file and shown in its own panel,
 ## so it needs the same arithmetic. An ending card that loses its last sentence
 ## loses the only payoff the game has.
-func _check_endings(a, tree: SceneTree, dialogue_box: Dictionary) -> void:
+func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 	var data: Dictionary = _load_json("res://content/endings.json")
 	if data.is_empty():
 		a.is_true(false, "content/endings.json should load")
@@ -164,7 +173,7 @@ func _check_endings(a, tree: SceneTree, dialogue_box: Dictionary) -> void:
 	for ending_id in authored.keys():
 		var cards: Array = (authored[ending_id] as Dictionary).get("cards", [])
 		for index in cards.size():
-			_check(a, dialogue_box, "endings", "%s card %d" % [str(ending_id), index + 1],
+			_check(a, ceremony_box, "endings", "%s card %d" % [str(ending_id), index + 1],
 				String(cards[index]))
 
 
