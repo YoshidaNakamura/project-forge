@@ -68,6 +68,9 @@ func _test_a_flawed_record_reaches_a_bad_ending(a) -> void:
 	a.equals(main._ending.is_empty(), false, "Committing should resolve an ending")
 	a.equals(bool(main._ending.get("is_good", true)), false, "A flawed record cannot end well")
 	a.equals(main.dialogue.visible, true, "The ending should start playing immediately")
+	# A verdict stands alone (R2-09): nothing of the HUD behind a ceremony.
+	a.equals(main.dialogue.is_ceremony(), true, "The ending plays as a ceremony")
+	a.equals(main.hud.visible, false, "The HUD is hidden while a ceremony holds the screen")
 
 	var restart_seen := _dismiss_until_restart(main)
 	a.equals(restart_seen, true, "The ending must end by naming the way back to the start")

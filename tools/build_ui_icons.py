@@ -150,7 +150,8 @@ def build_sound() -> None:
 
 # The final choice's emblems (studio review, UI-01), 16x16, one per door:
 # the log sealed to go up, the countersign's stamp, the ring's power
-# switch, the archive drive with its lock. White and grey, tinted by the card.
+# switch, the archive's stacked drives (no padlock: the locked card has one,
+# by its numeral - R2-09). White and grey, tinted by the card.
 EMBLEM_ORDER = ["envelope", "stamp", "switch", "drive"]
 EMBLEMS = {
     "envelope": [
@@ -209,20 +210,20 @@ EMBLEMS = {
     ],
     "drive": [
         "................",
-        ".###########....",
-        ".#.........#....",
-        ".#.+++++++.#....",
-        ".#.........#....",
-        ".#.+++++++.#....",
-        ".#.........#....",
-        ".#.++......###..",
-        ".#........#...#.",
-        ".#........#...#.",
-        ".#######.#######",
-        ".........#######",
-        ".........###.###",
-        ".........###.###",
-        ".........#######",
+        "................",
+        ".##############.",
+        ".#............#.",
+        ".#.++++++++.#.#.",
+        ".#............#.",
+        ".##############.",
+        ".#............#.",
+        ".#.++++++++.#.#.",
+        ".#............#.",
+        ".##############.",
+        ".#............#.",
+        ".#.++++++++.##.#",
+        ".#............#.",
+        ".##############.",
         "................",
     ],
 }

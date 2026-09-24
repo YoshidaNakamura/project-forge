@@ -13,17 +13,23 @@ const INK := UiPalette.INK
 const DIM := UiPalette.DIM
 const AMBER := UiPalette.COST
 const LOCKED := UiPalette.DANGER
+## The keys (studio review round 2, R2-09): considering is free; ENTER spends
+## the run on an open door and is struck out, FAINT, on the locked one - no
+## amber on screen while a door is shut.
+const HINT_OPEN := "LEFT/RIGHT~ consider · ENTER! commit"
+const HINT_LOCKED := "LEFT/RIGHT~ consider · ENTER# locked"
 
 var choices: Array = []
 var index := 0
 var locked_note := ""
+var _hint_open := HINT_OPEN
+var _hint_locked := HINT_LOCKED
 ## When the player last pressed ENTER at a locked door (ticks, ms): the
 ## card shakes and its padlock flashes (choice_canvas.gd).
 var refused_msec := -100000
 
 
 
-## The house frame (studio review, UI-01), its tab amber - the last decision.
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect)
 
@@ -33,7 +39,9 @@ func configure(prompt: Dictionary, offered: Array) -> void:
 	locked_note = String(prompt.get("locked_note", ""))
 	_set_text("Root/Title", String(prompt.get("title", "END OF SHIFT")))
 	_set_text("Root/Body", String(prompt.get("body", "")))
-	_set_text("Root/Hint", String(prompt.get("hint", "LEFT / RIGHT to consider   ENTER! to commit")))
+	_hint_open = String(prompt.get("hint", HINT_OPEN))
+	_hint_locked = String(prompt.get("hint_locked", HINT_LOCKED))
+	_set_text("Root/Hint", _hint_open)
 	_refresh()
 
 
@@ -78,7 +86,8 @@ func _refresh() -> void:
 
 	var hint := get_node_or_null("Root/Hint") as Label
 	if hint != null:
-		hint.add_theme_color_override("font_color", DIM if not is_locked else LOCKED)
+		hint.text = _hint_locked if is_locked else _hint_open
+		hint.add_theme_color_override("font_color", DIM)
 
 	var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
 	if canvas != null:

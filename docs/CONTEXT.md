@@ -2258,3 +2258,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   ten 19-px segments (METER_W 208), the chips whole-pixel wide (CHIP_GAP 8):
   u_settings/u_pause 100% on the 2-px grid. The title's scanline is left to
   R2-01, which replaces the title art.
+
+- 2026-09-25 (session 16, cont. 89): R2-09, the final choice and the
+  ending ceremony. The hint row: "LEFT/RIGHT~ consider" (free), "ENTER!
+  commit" (COST) on an open door and "ENTER# locked" on the locked one - a
+  new shut tag in key_hint_row: the cap faded, the words FAINT, struck
+  through - so no amber shows while a shut door has focus (endings.json
+  hint / hint_locked). The cards (choice_canvas.card_rows): no lift; rows
+  shared by all four - numeral and emblem, the door in up to two lines, a
+  1-px FAINT rule at one y (the lowest label + 6), then the consequence
+  (DIM) or the reason (INK), and a footer 6 px above the bottom edge
+  ("ENTER commit" COST on the open pick, "ENTER locked" struck FAINT on the
+  locked door); all four 130 tall, bottom at 230. Focus is a 1-px FOCUS
+  ring 2 px outside the card, the FOCUS marker on its left edge and a FOCUS
+  caret; rust and the hatch mean locked only, and the hatch is masked 2 px
+  round every line of words and the padlock. The archive's emblem is
+  stacked drives, no second padlock. The intro and the pick's detail sit
+  in a centred 400-px column. The ceremony is a full cover: the Veil is
+  opaque PANEL, stepped in with dither_fade (spread 0, canvas grid) at
+  25/50/75% 125 ms apart, whole at 375 ms, and the title, its rule and the
+  typing wait for it (a press skips to the whole card); a ceremony
+  presented within VEIL_HELD_MS of one dismissed (the closing card
+  re-presented) finds the cover already whole; ceremonies skip the panel's
+  pop (it scaled the cover off the grid); the body is left-aligned in a
+  centred 400-px column; ceremony_started makes Main sync the HUD away
+  (test_run_ending_flow asserts hud.visible is false). Shots: the final
+  choice and a real ending mid-typing 100% on the 2-px grid, the typing
+  shot 98% PANEL.

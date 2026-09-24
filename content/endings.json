@@ -4,7 +4,8 @@
     "title": "WAKE CYCLE IN FORTY MINUTES",
     "speaker": "END OF SHIFT",
     "body": "Three shifts are written up in your name and none of them has been answered. At wake cycle the log leaves your hands. What happens to it before then is the last thing on this ship you decide.",
-    "hint": "LEFT / RIGHT to consider   ENTER! to commit",
+    "hint": "LEFT/RIGHT~ consider · ENTER! commit",
+    "hint_locked": "LEFT/RIGHT~ consider · ENTER# locked",
     "locked_note": "You do not have the standing to make this stick. Not on what you filed."
   },
   "choices": [

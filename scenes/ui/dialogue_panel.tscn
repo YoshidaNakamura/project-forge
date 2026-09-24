@@ -42,7 +42,7 @@ layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
-color = Color(0.008, 0.01, 0.018, 0.84)
+color = Color(0.0235, 0.0353, 0.0588, 1)
 
 [node name="CeremonyRule" type="ColorRect" parent="."]
 visible = false

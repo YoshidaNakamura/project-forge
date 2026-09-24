@@ -18,7 +18,9 @@ extends Control
 ## And what it costs (studio review, UI-01): a key written "ENTER!" spends
 ## the shift - its words are drawn in the cost's amber - and one written
 ## "ESC~" costs nothing - its words in the free cyan; a note opening with "~"
-## ("~time holds here") is a free note. Untagged words, and notes, are DIM on
+## ("~time holds here") is a free note; one written "ENTER#" is shut - its
+## keycap faint, its words FAINT and struck through (the final choice's
+## locked door, R2-09). Untagged words, and notes, are DIM on
 ## every screen (studio review round 2, R2-08); the row's own colour lends
 ## only its alpha. The tags are grammar, never drawn.
 
@@ -27,6 +29,9 @@ extends Control
 const KEYS := ["LEFT", "RIGHT", "UP", "DOWN", "ENTER", "ESC", "TAB", "SPACE"]
 const COST_TAG := "!"
 const FREE_TAG := "~"
+const SHUT_TAG := "#"
+## A shut key's cap, faded to this.
+const SHUT_ALPHA := 0.45
 const ARROWS := UiDraw.ARROWS
 const CAP_INK := UiDraw.CAP_INK
 const CAP_H := 12.0
@@ -129,6 +134,8 @@ static func parse(text: String) -> Array:
 				tag = "cost"
 			elif word.ends_with(FREE_TAG):
 				tag = "free"
+			elif word.ends_with(SHUT_TAG):
+				tag = "shut"
 			for key in bare.split("/", false):
 				keys.append(String(key))
 			i += 1
@@ -146,7 +153,7 @@ static func parse(text: String) -> Array:
 
 
 static func _untagged(word: String) -> String:
-	return word.trim_suffix(COST_TAG).trim_suffix(FREE_TAG)
+	return word.trim_suffix(COST_TAG).trim_suffix(FREE_TAG).trim_suffix(SHUT_TAG)
 
 
 ## The ink a pair's words wear: its tag's token, else the row's own.
@@ -156,6 +163,8 @@ static func pair_tint(pair: Array, ink: Color) -> Color:
 		return Color(UiPalette.COST, ink.a)
 	if tag == "free":
 		return Color(UiPalette.FREE, ink.a)
+	if tag == "shut":
+		return Color(UiPalette.FAINT, ink.a)
 	return Color(UiPalette.DIM, ink.a)
 
 
@@ -179,14 +188,20 @@ static func _pair_width(font: Font, pair: Array, font_size: int) -> float:
 
 static func _draw_pair(canvas: CanvasItem, font: Font, x: float, top: float, pair: Array,
 		font_size: int, ink: Color) -> float:
+	var shut := pair.size() > 2 and String(pair[2]) == "shut"
+	var start := x
 	for key in pair[0]:
-		x = _draw_cap(canvas, font, x, top, String(key), font_size) + KEY_GAP
+		x = _draw_cap(canvas, font, x, top, String(key), font_size, SHUT_ALPHA if shut else 1.0) + KEY_GAP
 	if not (pair[0] as Array).is_empty():
 		x += WORD_GAP - KEY_GAP
 	var words := String(pair[1])
 	canvas.draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
 		pair_tint(pair, ink))
-	return x + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var end := x + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if shut:
+		# Struck through, cap and words, like the locked card's footer.
+		canvas.draw_rect(Rect2(start - 1.0, top + 6.0, end - start + 2.0, 1.0), pair_tint(pair, ink))
+	return end
 
 
 static func _cap_width(font: Font, key: String, font_size: int) -> float:
@@ -197,7 +212,7 @@ static func _cap_width(font: Font, key: String, font_size: int) -> float:
 
 ## A keycap (UiDraw.draw_keycap), the key on it.
 static func _draw_cap(canvas: CanvasItem, font: Font, x: float, top: float, key: String,
-		font_size: int) -> float:
+		font_size: int, alpha: float = 1.0) -> float:
 	var width := _cap_width(font, key, font_size)
-	UiDraw.draw_keycap(canvas, Rect2(x, top, width, CAP_H), key, CAP_INK, false, font, font_size)
+	UiDraw.draw_keycap(canvas, Rect2(x, top, width, CAP_H), key, CAP_INK, false, font, font_size, alpha)
 	return x + width

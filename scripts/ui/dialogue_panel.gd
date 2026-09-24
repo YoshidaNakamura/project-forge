@@ -17,6 +17,9 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 signal confirmed
 signal cancelled
 signal dismissed
+## A ceremony is coming up: Main clears the HUD, the marker, the glints, the
+## prompt and the captions from behind it.
+signal ceremony_started
 
 var speaker_label: Label
 var body_label: RichTextLabel
@@ -59,11 +62,23 @@ const BODY_RIGHT := 616.0
 ## box keeps its height; a line that needs more room wraps into it.
 const MEASURE := 400.0
 
-## Ceremony: a film title card. No box - the room goes to near-black and the
-## verdict stands in the middle of it, the line beneath it centred.
+## Ceremony: a film title card. No box - the whole screen goes to the
+## panel's fill and the verdict stands in the middle of it, the words under
+## it in a centred MEASURE-px column, left-aligned (studio review round 2,
+## R2-09). The cover steps in on the canvas grid in the house dither - a
+## quarter, a half, three quarters, whole - VEIL_STEP_S a step, and the words
+## start only once it is whole: nothing of the room or the HUD stands behind
+## a verdict, not even for a frame of typing.
 const CEREMONY_TITLE := Rect2(20, 118, 600, 40)
-const CEREMONY_BODY := Rect2(110, 176, 420, 120)
+const CEREMONY_BODY := Rect2(120, 176, 400, 120)
 const CEREMONY_KEY := Rect2(20, 318, 600, 12)
+const VEIL_COLOUR := UiPalette.PANEL
+## dither_fade's progress for each step before the last: 25, 50, 75% cover.
+const VEIL_STEPS := [0.75, 0.5, 0.25]
+const VEIL_STEP_S := 0.125
+## A ceremony presented this soon after one was dismissed (the closing card
+## re-presented) finds the cover already whole.
+const VEIL_HELD_MS := 150
 
 ## A commit's question stands on its own plate (studio review, BUG-02), not
 ## in the dialogue box: the box held one short line and a gauge in a panel
@@ -84,6 +99,9 @@ var _recording: Control
 var _key_hint: Label
 var _tab_style: StyleBox
 var _no_style := StyleBoxEmpty.new()
+var _veiling := false
+var _veil_tween: Tween
+var _ceremony_dismissed_msec := -100000
 
 
 func _ready() -> void:
@@ -133,7 +151,7 @@ func _process(delta: float) -> void:
 		_recording.speaking = _revealing and visible
 	if _key_hint != null and visible:
 		# The mark only appears once the line is fully out, then breathes.
-		var done := not _revealing
+		var done := not _revealing and not _veiling
 		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
 		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation else 0.0
 	if awaiting_confirmation and _cost_preview != null and _cost_preview.visible:
@@ -169,6 +187,13 @@ func _begin_reveal() -> void:
 
 
 func present(speaker: String, body: String) -> void:
+	_present(speaker, body, true)
+
+
+## `pop`: the panel's usual arrival (UiMotion.pop). A ceremony arrives by its
+## cover instead - a scaling, fading panel would pull the cover off the grid
+## and show the room through it.
+func _present(speaker: String, body: String, pop: bool) -> void:
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
@@ -187,7 +212,12 @@ func present(speaker: String, body: String) -> void:
 	_layout()
 	show()
 	_begin_reveal()
-	UiMotion.pop(self)
+	if pop:
+		UiMotion.pop(self)
+	else:
+		scale = Vector2.ONE
+		modulate.a = 1.0
+		UiMotion.cue(self, UiMotion.OPEN_CUE, -8.0)
 
 
 func present_confirmation(interaction: Dictionary) -> void:
@@ -217,12 +247,15 @@ func present_confirmation(interaction: Dictionary) -> void:
 ## Start the line's reveal again from its first character - for a line that
 ## was presented under a title card and should be read out as the card lifts.
 func restart_reveal() -> void:
-	if visible and body_label != null:
+	if visible and body_label != null and not _veiling:
 		_begin_reveal()
 
 
 func dismiss() -> void:
 	awaiting_confirmation = false
+	if _ceremony:
+		_ceremony_dismissed_msec = Time.get_ticks_msec()
+	_end_veil(false)
 	hide()
 
 
@@ -241,6 +274,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	var advance := event.is_action_pressed("ui_accept") or _is_click(event)
+	if advance and _veiling:
+		# Pressed while the cover steps in: it is whole now, and the line
+		# is out.
+		_end_veil(true)
+		_finish_reveal()
+		_mark_input_handled()
+		return
 	if advance and _revealing:
 		# The first press shows the whole line; the next one moves on. A fast
 		# reader used to lose the end of a paragraph - or confirm an action
@@ -304,7 +344,9 @@ func is_revealing() -> bool:
 
 
 func present_ceremony(title: String, body: String, accent: Color) -> void:
-	present(title, body)
+	var covered := _ceremony and not _veiling \
+		and (visible or Time.get_ticks_msec() - _ceremony_dismissed_msec < VEIL_HELD_MS)
+	_present(title, body, false)
 	_ceremony = true
 	_reveal_speed = 90.0
 	if speaker_label != null:
@@ -319,28 +361,62 @@ func present_ceremony(title: String, body: String, accent: Color) -> void:
 	if portrait != null:
 		portrait.visible = false
 	_layout()
-	_dissolve_in_veil()
+	ceremony_started.emit()
+	if not covered:
+		_step_in_veil()
 
 
-## The ceremony's veil comes down in the house dither, from the middle out,
-## rather than cutting in.
-func _dissolve_in_veil() -> void:
+## The cover steps in (VEIL_STEPS, VEIL_STEP_S apart) and the card waits
+## for it - the verdict and its rule too, so they never stand over the room;
+## a press skips to the whole cover and the whole line.
+func _step_in_veil() -> void:
 	if _veil == null or not is_inside_tree():
 		return
+	_veil.color = VEIL_COLOUR
+	_veiling = true
+	_revealing = false
+	_show_card(false)
+	if body_label != null:
+		body_label.visible_characters = 0
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://scripts/presentation/dither_fade.gdshader")
 	material.set_shader_parameter("rect_size", _veil.size)
 	material.set_shader_parameter("cell", 1.0)
-	material.set_shader_parameter("progress", 1.0)
+	material.set_shader_parameter("spread", 0.0)
+	material.set_shader_parameter("progress", VEIL_STEPS[0])
 	_veil.material = material
-	var tween := _veil.create_tween()
-	tween.tween_method(func(value: float) -> void:
-		material.set_shader_parameter("progress", value), 1.0, 0.0, 0.8)
-	tween.tween_callback(func() -> void:
-		_veil.material = null)
+	if _veil_tween != null and _veil_tween.is_valid():
+		_veil_tween.kill()
+	_veil_tween = _veil.create_tween()
+	for step in range(1, VEIL_STEPS.size()):
+		_veil_tween.tween_interval(VEIL_STEP_S)
+		_veil_tween.tween_callback(material.set_shader_parameter.bind("progress", VEIL_STEPS[step]))
+	_veil_tween.tween_interval(VEIL_STEP_S)
+	_veil_tween.tween_callback(_end_veil.bind(true))
+
+
+## The cover whole (no dither left); the line starts if it was waiting on it.
+func _end_veil(start_line: bool) -> void:
+	if _veil_tween != null and _veil_tween.is_valid():
+		_veil_tween.kill()
+	_veil_tween = null
+	if _veil != null:
+		_veil.material = null
+	var waited := _veiling
+	_veiling = false
+	_show_card(true)
+	if waited and start_line:
+		_begin_reveal()
+
+
+func _show_card(shown: bool) -> void:
+	for item in [speaker_label, _rule]:
+		if item != null:
+			(item as CanvasItem).self_modulate.a = 1.0 if shown else 0.0
 
 
 func _style_normal() -> void:
+	_end_veil(false)
 	_ceremony = false
 	_reveal_speed = 300.0
 	if speaker_label != null:
@@ -368,9 +444,7 @@ func _layout() -> void:
 		_rule.visible = _ceremony
 	if _backdrop != null:
 		_backdrop.visible = not _ceremony
-	body_label.horizontal_alignment = (
-		HORIZONTAL_ALIGNMENT_CENTER if _ceremony else HORIZONTAL_ALIGNMENT_LEFT
-	)
+	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	if _ceremony:
 		speaker_label.visible = true
