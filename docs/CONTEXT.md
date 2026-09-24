@@ -1746,3 +1746,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   applied and when the pause menu's camera row changes. The alarm's night
   throb is kept out of the (optional) steps. Suite, RUN_CERT keyboard +
   pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 69): LIGHT-02, the work is the brightest
+  thing in the room. Grow trays, planters and vines light as banks - one
+  long, low pool per same-row run (map_squash stretches the cookie along the
+  row, 0.55 of its height), one breathing phase, no halo - so the growth
+  ring reads as lit rows with dark aisles instead of an even green haze.
+  Hero pools: a warm (0.98, 0.80, 0.52) pool 8 px north of each duty's
+  anchor - 1.3 on the first duty still open, 0.8 on the others, 0.5 once
+  done (times the room's energy_scale / 2). Duties name no anchor, so
+  Main._light_objectives traces each through the interaction that completes
+  it and calls AutoLights.set_objectives on every duty refresh and once the
+  room stands (from _apply_room_alert). Ambients moved blue-violet at the
+  same brightness: bay (0.29, 0.31, 0.44), ring (0.26, 0.33, 0.40), row
+  (0.26, 0.31, 0.46). A cool shadow lift in the light map keeps the darks
+  readable; the vignette is softer (corner 0.70, from 0.55 of the reach).
+  Metrics (art_metrics captures) after: bay median 36 / p99 190, ring 27 /
+  135, row 23 / 184; the plan's 35-45 median and p99 >= 200 are met only in
+  the bay - the ring and the row are darker rooms by design now, and their
+  brightest pixels are paint under light, not emissive. Suite, RUN_CERT
+  keyboard + pad, walk audit 18/18.

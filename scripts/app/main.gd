@@ -988,6 +988,41 @@ func _rumble(strength: float, seconds: float) -> void:
 func _refresh_duty_panel() -> void:
 	if hud != null and hud.has_method("show_duties"):
 		hud.show_duties(content.get("duties", []), chapter.flags)
+	_light_objectives()
+
+
+## The room lights the work (studio review, LIGHT-02): the anchor of the
+## first duty still open gets the warm hero pool, the other open duties a
+## dimmer one, and a done duty's pool drops low. Duties name no anchor, so
+## each is traced through the interaction that completes it.
+func _light_objectives() -> void:
+	if room == null or room.get_child_count() == 0 or chapter == null:
+		return
+	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
+	if lights == null or not lights.has_method("set_objectives"):
+		return
+	var targets := {}
+	for item in content.get("interactions", []):
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		for duty in item.get("complete_duties", []):
+			targets[String(duty)] = String(item.get("target", ""))
+	var current := ""
+	var open: Array = []
+	var done: Array = []
+	for entry in content.get("duties", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var target := String(targets.get(String(entry.get("id", "")), ""))
+		if target == "":
+			continue
+		if chapter.flags.has(String(entry.get("complete_flag", ""))):
+			done.append(target)
+		elif current == "":
+			current = target
+		else:
+			open.append(target)
+	lights.set_objectives(current, open, done)
 
 
 func _on_caption_requested(text: String) -> void:
@@ -1135,6 +1170,8 @@ func _apply_room_alert() -> void:
 	if lighting == null or not lighting.has_method("set_alert"):
 		return
 	_apply_motion_setting()
+	# Called once the room stands, so its duty pools are lit from the start.
+	_light_objectives()
 	var fired: Array = chapter.triggered_thresholds
 	var color := Color(0.95, 0.66, 0.23)
 	if not fired.is_empty() and hud != null and hud.has_method("severity_color"):

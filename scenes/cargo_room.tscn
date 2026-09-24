@@ -407,6 +407,6 @@ position = Vector2(64, 288)
 [node name="AutoLights" type="Node2D" parent="."]
 script = ExtResource("rl_light")
 painted_backdrop = true
-ambient = Color(0.25, 0.28, 0.37, 1)
+ambient = Color(0.29, 0.31, 0.44, 1)
 energy_scale = 2.0
 lamps = PackedVector2Array(136, 26, 232, 26, 328, 26, 440, 26, 520, 26)

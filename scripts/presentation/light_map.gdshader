@@ -39,6 +39,8 @@ uniform float bands = 4.0;
 uniform float dither_width = 0.5;
 // The night's brightest channel: nothing at or below it is cut.
 uniform float ambient_level = 0.37;
+// How much cool light the darkest areas keep of their paint.
+uniform float shadow_lift = 0.08;
 
 void fragment() {
 	vec2 cell = floor(UV * map_texels);
@@ -52,8 +54,12 @@ void fragment() {
 	vec3 base = texture(screen_texture, SCREEN_UV).rgb;
 	// 0 at the centre of the frame, 1 in its corners, at the frame's aspect.
 	float reach = length((SCREEN_UV - 0.5) * vec2(1.0, 0.5625)) / length(vec2(0.5, 0.28125));
-	float lens = mix(1.0, vignette_corner, smoothstep(0.42, 1.0, reach));
+	float lens = mix(1.0, vignette_corner, smoothstep(0.55, 1.0, reach));
 	vec3 lit = base * light * lens;
+	// The darks keep three or four readable values through a cool lift, not
+	// a brighter night: the paint's own value, a little, in blue.
+	float lit_level = max(light.r, max(light.g, light.b));
+	lit += base * shadow_lift * vec3(0.55, 0.62, 1.0) * (1.0 - smoothstep(0.0, ambient_level * 1.5, lit_level)) * lens;
 	float peak = max(lit.r, max(lit.g, lit.b));
 	if (peak > shoulder) {
 		float room = 1.0 - shoulder;

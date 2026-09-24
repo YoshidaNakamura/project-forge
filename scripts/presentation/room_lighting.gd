@@ -53,6 +53,11 @@ extends Node2D
 ## Main. Flickering and breathing lights hold their base energy, and the
 ## alarm's beacons glow instead of sweeping.
 var steady := false
+## The hero pools' colour: a warm working light in every room, so the work
+## stands out against the bay's sodium, the ring's green and the row's cold.
+@export var hero_color := Color(0.98, 0.80, 0.52)
+var _heroes := {}  # target_id -> PointLight2D
+var _objectives := {}  # target_id -> "current" / "open" / "done"
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -112,7 +117,9 @@ const EMISSIVE_NAMES := ["SignSeal", "SignAudit", "SignExit", "SurveillanceScree
 # brightness. The map stores everything divided by it.
 const MAP_GAIN := 2.0
 # How dark the frame's corners fall, as a multiplier (light_map.gdshader).
-const VIGNETTE_CORNER := 0.52
+# Softer since the studio review: the corners' dark comes from the rooms'
+# own voids now, and a hard lens ate the edges of every close shot.
+const VIGNETTE_CORNER := 0.70
 # A painted lamp's pool: thrown down from the fixture onto the floor, flattened
 # into the floor's perspective, with a cone of lit air between.
 const LAMP_THROW := 42.0
@@ -135,6 +142,21 @@ const HALO_MAX := 1.3
 # Surfaces that light the room but are not themselves a lamp - windows onto
 # space: their pool, no halo (a halo over glass read as a smudge).
 const NO_HALO := ["window", "stars"]
+# Grow trays, planters and vines light the room as banks, not one pool a
+# tile (studio review, LIGHT-02): each row of them - its same-row run - is one
+# long, low light hugging the row, breathing as one, with no halo; the
+# aisles between the rows stay dark.
+# Before, a hundred tray pools washed the growth ring into one even haze.
+const BANK_NAMES := ["tray", "tray_sg2", "tray_bowed", "planter", "vines"]
+const BANK_ENERGY := 1.6
+const BANK_SQUASH_Y := 0.55
+# The work is the brightest thing in the room: a warm pool on each duty's
+# anchor, strongest on the first duty still open (Main says which), dimmer
+# on the rest and dimmer still once done. Set a little north of the anchor,
+# between where the player stands and the thing they work on.
+const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
+const HERO_OFFSET := Vector2(0, -8)
+const HERO_SCALE := 0.9
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
 var _map: SubViewport
@@ -185,6 +207,7 @@ func _ready() -> void:
 		_raise_emissive(room)
 		_mirror_lights(room)
 		_sync_mirrors()
+		_apply_objectives()
 
 
 ## Characters stand ON the floor: a hard two-tone contact shadow under each
@@ -557,6 +580,13 @@ func _light_layer(layer: TileMapLayer) -> void:
 			wall_runs.append(cell)
 	if not painted_backdrop or lamps.is_empty():
 		_spawn_fixtures(layer, wall_runs)
+	var bank_cells := {}
+	for atlas in by_class.keys():
+		if BANK_NAMES.has(String(LUMINOUS_TILES[atlas]["name"])):
+			for cell in by_class[atlas]:
+				bank_cells[cell] = LUMINOUS_TILES[atlas]
+			by_class.erase(atlas)
+	_spawn_banks(layer, bank_cells)
 	for atlas in by_class:
 		var params: Dictionary = LUMINOUS_TILES[atlas]
 		for cluster in _clusters(by_class[atlas]):
@@ -566,6 +596,82 @@ func _light_layer(layer: TileMapLayer) -> void:
 			center /= cluster.size()
 			var spread: float = 1.0 + 0.35 * sqrt(float(cluster.size()) - 1.0)
 			_spawn(layer.to_global(center), params, spread)
+
+
+## A bank per same-row run of grow cells: one long, low pool along the row,
+## breathing on one phase.
+func _spawn_banks(layer: TileMapLayer, cells: Dictionary) -> void:
+	var ordered: Array = cells.keys()
+	ordered.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var run: Array = []
+	for index in ordered.size() + 1:
+		var cell: Vector2i = ordered[index] if index < ordered.size() else Vector2i(-99, -99)
+		if not run.is_empty() and (cell.y != run[-1].y or cell.x != run[-1].x + 1):
+			_spawn_bank(layer, run, cells[run[0]])
+			run = []
+		if index < ordered.size():
+			run.append(cell)
+
+
+func _spawn_bank(layer: TileMapLayer, run: Array, params: Dictionary) -> void:
+	var center := Vector2.ZERO
+	for cell in run:
+		center += layer.map_to_local(cell)
+	center = layer.to_global(center / run.size())
+	var light := PointLight2D.new()
+	light.name = "BankLight"
+	light.position = to_local(center)
+	light.color = params["color"]
+	light.energy = params["energy"] * BANK_ENERGY * POOL_ENERGY * energy_scale
+	light.texture = load("res://assets/art/light_cookie.png")
+	light.texture_scale = params["scale"] * POOL_SCALE
+	var cookie := float(light.texture.get_width()) * light.texture_scale
+	light.set_meta("map_squash", Vector2(maxf(1.0, (16.0 * run.size() + 24.0) / cookie), BANK_SQUASH_Y))
+	add_child(light)
+	if params["mode"] != STEADY:
+		_animated.append({
+			"light": light, "glows": [], "base_energy": light.energy, "mode": params["mode"],
+			"phase": fposmod(center.x * 0.37 + center.y * 0.61, TAU),
+		})
+
+
+## Which duty anchors are the work right now, from Main: the first duty still
+## open ("current"), the other open ones, and the done ones. Each gets its
+## warm pool at the matching energy; anchors not named keep none.
+func set_objectives(current: String, open: Array, done: Array) -> void:
+	_objectives.clear()
+	for target in done:
+		_objectives[String(target)] = "done"
+	for target in open:
+		_objectives[String(target)] = "open"
+	if current != "":
+		_objectives[current] = "current"
+	_apply_objectives()
+
+
+func _apply_objectives() -> void:
+	if _map == null or not painted_backdrop:
+		return
+	var anchors := get_parent().get_node_or_null("InteractionAnchors")
+	for target in _objectives:
+		var light: PointLight2D = _heroes.get(target)
+		if light == null and anchors != null:
+			for anchor in anchors.get_children():
+				if anchor.has_meta("target_id") and String(anchor.get_meta("target_id")) == target:
+					light = PointLight2D.new()
+					light.name = "HeroPool"
+					light.position = to_local((anchor as Node2D).global_position + HERO_OFFSET)
+					light.color = hero_color
+					light.texture = load("res://assets/art/light_cookie.png")
+					light.texture_scale = HERO_SCALE
+					add_child(light)
+					_mirror(light, 1.0)
+					_heroes[target] = light
+					break
+		if light != null:
+			light.energy = HERO_ENERGY[_objectives[target]] * energy_scale / 2.0
+	for target in _heroes:
+		(_heroes[target] as PointLight2D).visible = _objectives.has(target)
 
 
 ## Ceiling strips along the top wall: one warm pool every few tiles, throwing
