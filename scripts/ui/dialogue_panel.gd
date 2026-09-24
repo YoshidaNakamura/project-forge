@@ -53,12 +53,27 @@ const BOX_HEIGHT := 108.0
 const BODY_LEFT_PLAIN := 26.0
 const BODY_LEFT_PORTRAIT := 114.0
 const BODY_RIGHT := 616.0
+## The reading column (studio review, BUG-02): at most MEASURE px at text
+## size 1 - some sixty-five characters of the pixel face, a line the eye can
+## travel back from - centred in the box when no face stands beside it. The
+## box keeps its height; a line that needs more room wraps into it.
+const MEASURE := 400.0
 
 ## Ceremony: a film title card. No box - the room goes to near-black and the
 ## verdict stands in the middle of it, the line beneath it centred.
 const CEREMONY_TITLE := Rect2(20, 118, 600, 40)
 const CEREMONY_BODY := Rect2(110, 176, 420, 120)
 const CEREMONY_KEY := Rect2(20, 318, 600, 12)
+
+## A commit's question stands on its own plate (studio review, BUG-02), not
+## in the dialogue box: the box held one short line and a gauge in a panel
+## the height of a paragraph. PLATE_SIZE at text size 1, centred on x 320
+## and PLATE_MID: the question in the ink; under it the gauge with the pip
+## this spends and "n/m after this", the keys at the right; the tab above
+## says what it is - COMMIT - in the cost's amber.
+const PLATE_SIZE := Vector2(300, 44)
+const PLATE_MID := 300.0
+const PLATE_PAD := 8.0
 
 var _veil: ColorRect
 var _rule: ColorRect
@@ -85,8 +100,17 @@ func refresh_glyphs() -> void:
 ## Characters per second for the decorative text reveal. Fast enough that
 ## the briefing lands in about two seconds; a dismiss skips it entirely.
 const REVEAL_SPEED := 300.0
+## The typing breathes with the sentence (studio review, BUG-02): a beat
+## after a full stop, a comma or a dash that ends a clause - one followed by
+## a space or a line break, so "C-17", "23.14" and "I. Ilyan" (joined by a
+## no-break space) flow on.
+const PUNCT_HOLD := 0.12
+const PUNCT := [".", ",", "—"]
 var _revealing := false
 var _revealed := 0.0
+var _hold := 0.0
+## The line's characters as the reveal counts them (BBCode stripped).
+var _plain := ""
 ## A commit's question shows its keys as keycaps, like every other hint in the
 ## game, and its price as the HUD's own gauge: what the shift has spent, and
 ## the pip this spends, lit. The words stay in KeyHint for the tests and the
@@ -116,8 +140,18 @@ func _process(delta: float) -> void:
 		_cost_preview.queue_redraw()
 	if not _revealing or body_label == null:
 		return
+	if _hold > 0.0:
+		_hold -= delta
+		return
+	var total := body_label.get_total_character_count()
+	var before := int(_revealed)
 	_revealed += delta * _reveal_speed
-	if _revealed >= body_label.get_total_character_count():
+	for i in range(before, mini(int(_revealed), total - 1)):
+		if i + 1 < _plain.length() and PUNCT.has(_plain[i]) and (_plain[i + 1] == " " or _plain[i + 1] == "\n"):
+			_revealed = float(i + 1)
+			_hold = PUNCT_HOLD
+			break
+	if _revealed >= total:
 		body_label.visible_characters = -1
 		_revealing = false
 	else:
@@ -128,6 +162,8 @@ func _begin_reveal() -> void:
 	if body_label == null:
 		return
 	_revealed = 0.0
+	_hold = 0.0
+	_plain = body_label.get_parsed_text()
 	body_label.visible_characters = 0
 	_revealing = true
 
@@ -159,10 +195,11 @@ func present_confirmation(interaction: Dictionary) -> void:
 	if _ceremony:
 		_style_normal()
 	_sync_portrait("")
-	speaker_label.text = String(interaction.get("prompt", ""))
-	body_label.text = String(interaction.get("confirmation", ""))
-	# The price of the action reads as a warning, not as narration.
-	body_label.add_theme_color_override("default_color", AMBER)
+	# The tab names the act in the cost's amber ("COMMIT - TIME ADVANCES"
+	# keeps its first words); the plate's line is the question.
+	speaker_label.text = String(interaction.get("confirmation", "")).get_slice(" \u2014 ", 0).get_slice(" - ", 0)
+	body_label.text = String(interaction.get("prompt", ""))
+	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = true
 	if _key_hint != null:
 		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
@@ -341,6 +378,9 @@ func _layout() -> void:
 		return
 
 	var line := 12.0 * _text_scale
+	if awaiting_confirmation:
+		_layout_plate(line)
+		return
 	var height := BOX_HEIGHT + (_text_scale - 1.0) * 96.0
 	var top := BOX_BOTTOM - height
 	_place(_backdrop, Rect2(BOX_LEFT, top, BOX_RIGHT - BOX_LEFT, height))
@@ -356,7 +396,11 @@ func _layout() -> void:
 	_place(speaker_label, Rect2(BOX_LEFT + 10.0, top - line - 3.0, tab_w, line + 4.0))
 
 	var body_left := BODY_LEFT_PORTRAIT if has_face else BODY_LEFT_PLAIN
-	_place(body_label, Rect2(body_left, top + 10.0, BODY_RIGHT - body_left, height - 14.0))
+	var measure := column_width(body_label.get_theme_font("normal_font"), body_label.get_parsed_text(),
+		body_label.get_theme_font_size("normal_font_size"), BODY_RIGHT - body_left, height - 14.0, _text_scale)
+	if not has_face:
+		body_left = floorf(BOX_LEFT + (BOX_RIGHT - BOX_LEFT - measure) / 2.0)
+	_place(body_label, Rect2(body_left, top + 10.0, measure, height - 14.0))
 	if has_face:
 		_place(_frame, Rect2(21.0, top + 11.0, FACE + 2.0, FACE + 2.0))
 		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
@@ -366,6 +410,44 @@ func _layout() -> void:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
 	_layout_confirmation(body_left, top, line)
+
+
+## The reading column's width for `text`: MEASURE (at the text size) when
+## the text fits the box's height at that width, else all the box has - a
+## long conclusion keeps its last line before it keeps its measure. Shared
+## with the text-fit test.
+static func column_width(font: Font, text: String, font_size: int, available: float, height: float,
+		scale: float = 1.0) -> float:
+	var measure := minf(available, MEASURE * scale)
+	if font == null or text.is_empty():
+		return measure
+	var needed := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, measure, font_size).y
+	return measure if needed <= height + 2.0 else available
+
+
+## The commit's plate: its size grows with the text size, its middle stays.
+func _layout_plate(line: float) -> void:
+	var plate_size := Vector2(minf(600.0, PLATE_SIZE.x * _text_scale), PLATE_SIZE.y * _text_scale).round()
+	var plate := Rect2((Vector2(320.0, PLATE_MID) - plate_size / 2.0).floor(), plate_size)
+	_place(_backdrop, plate)
+	var font := speaker_label.get_theme_font("font")
+	var size := speaker_label.get_theme_font_size("font_size")
+	var tab_w := 0.0
+	if font != null and not speaker_label.text.is_empty():
+		tab_w = font.get_string_size(speaker_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 14.0
+	speaker_label.visible = not speaker_label.text.is_empty()
+	_place(speaker_label, Rect2(plate.position.x + 10.0, plate.position.y - line - 3.0, tab_w, line + 4.0))
+	var inner := plate.grow(-PLATE_PAD)
+	_place(body_label, Rect2(inner.position.x, inner.position.y - 2.0, inner.size.x, line + 4.0))
+	var keys_w := 0.0
+	if _key_hint != null:
+		var hint_font := _key_hint.get_theme_font("font")
+		keys_w = ceilf(KeyHintRow.line_width(hint_font, KEY_CONFIRM, _key_hint.get_theme_font_size("font_size")))
+		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_place(_key_hint, Rect2(inner.end.x - keys_w, inner.end.y - line - 2.0, keys_w, line + 2.0))
+	_layout_confirmation(inner.position.x, inner.end.y - line * 2.0 - 4.0, line)
+	if _cost_preview != null and _cost_preview.visible:
+		_place(_cost_preview, Rect2(inner.position.x, inner.end.y - line - 3.0, inner.size.x - keys_w - 6.0, line + 4.0))
 
 
 ## The confirmation's keycaps over KeyHint's place, and the cost gauge a line
@@ -406,8 +488,8 @@ func _draw_cost() -> void:
 		return
 	var size := 12
 	var base := 11.0
-	_cost_preview.draw_string(font, Vector2(0, base), "ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size, GAUGE_DIM)
-	var x := font.get_string_size("ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8.0
+	# The HUD's gauge, so it needs no name here.
+	var x := 0.0
 	# The pip this commit would spend breathes; the spent ones sit in amber.
 	var breath := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 6.0))
 	for i in budget:
@@ -419,7 +501,7 @@ func _draw_cost() -> void:
 			_cost_preview.draw_rect(seg, Color(AMBER, breath))
 		else:
 			_cost_preview.draw_rect(seg, GAUGE_OFF)
-			_cost_preview.draw_rect(seg, GAUGE_EDGE, false, 1.0)
+			UiDraw.frame(_cost_preview, seg, GAUGE_EDGE)
 	x += budget * (GAUGE_W + GAUGE_GAP) + 6.0
 	var after := mini(spent + 1, budget)
 	_cost_preview.draw_string(font, Vector2(x, base), "%d/%d after this" % [after, budget],
@@ -462,6 +544,11 @@ func _resolve_nodes() -> void:
 			_tab_style = speaker_label.get_theme_stylebox("normal")
 	if body_label == null:
 		body_label = get_node_or_null("BodyLabel") as RichTextLabel
+		# Lay the whole line out before typing it (studio review, BUG-02): a
+		# partial line then starts at its final x and wraps where it will end
+		# up - no word jumping lines mid-type, no centred line sliding left.
+		if body_label != null:
+			body_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	if portrait == null:
 		portrait = get_node_or_null("PortraitRect") as TextureRect
 	if _veil == null:

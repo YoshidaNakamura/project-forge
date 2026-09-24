@@ -29,6 +29,13 @@ func run(a) -> void:
 		return
 
 	var dialogue_box := _measure_label(tree, "res://scenes/ui/dialogue_panel.tscn", "BodyLabel")
+	# The box lays its body out at run time (dialogue_panel.column_width): a
+	# MEASURE-wide reading column, or the whole box beside the face for a
+	# text too long for it. The face's box is the narrower one: the worst case.
+	if dialogue_box.has("font"):
+		var panel_script = load("res://scripts/ui/dialogue_panel.gd")
+		dialogue_box["width"] = panel_script.BODY_RIGHT - panel_script.BODY_LEFT_PORTRAIT
+		dialogue_box["label"] = "the dialogue box's reading column"
 	var evidence_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "EvidenceText")
 	var report_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "HypothesisLabel")
 	var title_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "Title")
@@ -56,22 +63,22 @@ func run(a) -> void:
 		var id := String(chapter.get("id", chapter_path))
 
 		var briefing: Dictionary = chapter.get("briefing", {})
-		_check(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
+		_check_dialogue(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
 			String(briefing.get("text", "")), String(briefing.get("time_rule", "")),
 		])
 
 		for interaction in chapter.get("interactions", []):
 			var action := interaction as Dictionary
-			_check(a, dialogue_box, id, "interaction %s" % str(action.get("id", "")),
+			_check_dialogue(a, dialogue_box, id, "interaction %s" % str(action.get("id", "")),
 				String(action.get("text", "")))
 
 		for threshold in chapter.get("thresholds", []):
 			var moment := threshold as Dictionary
-			_check(a, dialogue_box, id, "threshold %s" % str(moment.get("id", "")),
+			_check_dialogue(a, dialogue_box, id, "threshold %s" % str(moment.get("id", "")),
 				String(moment.get("npc_line", "")))
 
 		var conclusion: Dictionary = chapter.get("conclusion_copy", {})
-		_check(a, dialogue_box, id, "conclusion", "\n\n".join([
+		_check_dialogue(a, dialogue_box, id, "conclusion", "\n\n".join([
 			String(conclusion.get("body", "")),
 			String(conclusion.get("command_line", "")),
 			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
@@ -113,6 +120,41 @@ func run(a) -> void:
 
 	_check_closing_run(a, dialogue_box, ceremony_box)
 	_check_endings(a, tree, ceremony_box)
+	_check_held_initials(a, dialogue_box)
+
+
+## "I. Ilyan" is one name (studio review, BUG-02): the writing joins an
+## initial to its name with a no-break space, the face has a glyph for it,
+## and the text server never breaks a line there, at any width.
+func _check_held_initials(a, box: Dictionary) -> void:
+	var font: Font = box["font"]
+	a.is_true(font.has_char(0xA0), "The pixel face has a no-break space")
+	var ts := TextServerManager.get_primary_interface()
+	var held := 0
+	for path in _chapter_paths():
+		var text := FileAccess.get_file_as_string(String(path))
+		var at := text.find("I.\u00a0")
+		while at >= 0:
+			held += 1
+			# The sentence around it, as the panel would lay it out.
+			var start := maxi(0, at - 60)
+			var sample := text.substr(start, 90)
+			var nbsp := at - start + 2
+			var rid := ts.create_shaped_text()
+			ts.shaped_text_add_string(rid, sample, font.get_rids(), int(box["font_size"]))
+			for width in range(30, 400, 7):
+				var breaks: PackedInt32Array = ts.shaped_text_get_line_breaks(rid, float(width))
+				for k in range(1, breaks.size(), 2):
+					a.is_true(breaks[k] != nbsp + 1 and breaks[k] != nbsp,
+						"%s: a line breaks between the initial and the name at %d px" % [path, width])
+			ts.free_rid(rid)
+			at = text.find("I.\u00a0", at + 3)
+	a.is_true(held >= 2, "The countersign's initial is held to its name (%d)" % held)
+	# And nothing still writes it with a breaking space.
+	for path in _chapter_paths():
+		var text := FileAccess.get_file_as_string(String(path))
+		a.is_true(not text.contains("I. Ilyan") and not text.contains("I. ILYAN"),
+			"%s: 'I. Ilyan' is written with a no-break space" % path)
 
 
 ## The end of the run is a sequence of cards, not one card: the closing body,
@@ -166,8 +208,22 @@ func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 	var prompt: Dictionary = data.get("prompt", {})
 	if body_box.has("font"):
 		_check(a, body_box, "endings", "prompt body", String(prompt.get("body", "")))
+	# The locked door's reason is drawn inside its card, under the label
+	# (choice_canvas.gd): it has the card's inner width and NOTE_LINES lines.
 	if note_box.has("font"):
-		_check(a, note_box, "endings", "locked note", String(prompt.get("locked_note", "")))
+		var canvas = load("res://scripts/ui/choice_canvas.gd")
+		var card_box := note_box.duplicate()
+		card_box["width"] = canvas.card_width(data.get("choices", []).size(), 640.0) - canvas.PAD * 2.0
+		card_box["height"] = canvas.NOTE_LINES * canvas.LINE
+		card_box["label"] = "the locked card's reason"
+		_check(a, card_box, "endings", "locked note", String(prompt.get("locked_note", "")))
+		# And every door's label in the card's LABEL_LINES.
+		var label_card := card_box.duplicate()
+		label_card["height"] = canvas.LABEL_LINES * canvas.LINE
+		label_card["label"] = "a choice card's label"
+		for entry in data.get("choices", []):
+			_check(a, label_card, "endings", "card label %s" % String((entry as Dictionary).get("id", "")),
+				String((entry as Dictionary).get("label", "")))
 
 	for entry in data.get("choices", []):
 		var choice: Dictionary = entry
@@ -183,6 +239,16 @@ func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 		for index in cards.size():
 			_check(a, ceremony_box, "endings", "%s card %d" % [str(ending_id), index + 1],
 				String(cards[index]))
+
+
+## A dialogue line: laid out at the width the panel would give it.
+func _check_dialogue(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:
+	if text.is_empty():
+		return
+	var column := box.duplicate()
+	column["width"] = load("res://scripts/ui/dialogue_panel.gd").column_width(
+		box["font"], text, int(box["font_size"]), float(box["width"]), float(box["height"]))
+	_check(a, column, chapter_id, what, text)
 
 
 func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:

@@ -16,9 +16,6 @@ const WARN := Color(0.87, 0.52, 0.32)
 const STEEL := Color(0.52, 0.62, 0.72)
 const PICK_FILL := Color(0.14, 0.11, 0.07)
 const SEG_OFF := Color(0.08, 0.10, 0.14)
-const CAP_FILL := Color(0.09, 0.11, 0.15)
-const CAP_EDGE := Color(0.40, 0.46, 0.55)
-const CAP_SHADOW := Color(0.02, 0.03, 0.05)
 
 const METER_X := 156.0
 const METER_W := 210.0
@@ -169,8 +166,5 @@ func _cap_width(font: Font, key: String) -> float:
 ## A keycap: a raised face with a darker lip, the key's name on it.
 func _cap(font: Font, x: float, y: float, key: String) -> float:
 	var w := _cap_width(font, key)
-	draw_rect(Rect2(x, y + 1.0, w, 14.0), CAP_SHADOW)
-	draw_rect(Rect2(x, y - 1.0, w, 14.0), CAP_FILL)
-	draw_rect(Rect2(x, y - 1.0, w, 14.0), CAP_EDGE, false, 1.0)
-	draw_string(font, Vector2(x, y + 9.0), key, HORIZONTAL_ALIGNMENT_CENTER, w, 12, INK)
+	UiDraw.draw_keycap(self, Rect2(x, y - 1.0, w, 14.0), key, INK, false, font, 12)
 	return x + w

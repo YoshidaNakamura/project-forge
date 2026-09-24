@@ -56,9 +56,9 @@ light_mask = 0
 
 [node name="Body" type="RichTextLabel" parent="Root"]
 layout_mode = 0
-offset_left = 16.0
+offset_left = 120.0
 offset_top = 42.0
-offset_right = 624.0
+offset_right = 520.0
 offset_bottom = 330.0
 theme_override_font_sizes/normal_font_size = 12
 bbcode_enabled = true

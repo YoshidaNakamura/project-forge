@@ -20,9 +20,6 @@ const DONE := Color(0.38, 0.87, 0.62)
 const BOX := 7.0
 const FREE_WORDS := Color(0.55, 0.88, 0.90)
 const STEEL_WORDS := Color(0.62, 0.68, 0.76)
-const CAP_FILL := Color(0.09, 0.11, 0.15)
-const CAP_EDGE := Color(0.40, 0.46, 0.55)
-const CAP_SHADOW := Color(0.02, 0.03, 0.05)
 ## How long a newly spent pip or a newly ticked duty stays lit.
 const FLASH_MS := 700.0
 
@@ -107,7 +104,7 @@ func _draw_status(font: Font) -> void:
 				draw_rect(seg, fill)
 		else:
 			draw_rect(seg, SEGMENT_OFF)
-			draw_rect(seg, Color(DIM, 0.55), false, 1.0)
+			UiDraw.frame(self, seg, Color(DIM, 0.55))
 	x += gauge_w + 6.0
 	draw_string(font, Vector2(x, baseline), count_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 		Color(0.82, 0.87, 0.91))
@@ -145,14 +142,14 @@ func _draw_duties(font: Font) -> void:
 		if lit > 0.0:
 			# Just ticked: the row lights in the done green and fades back.
 			draw_rect(Rect2(plate.position.x + 3.0, y, plate.size.x - 6.0, line_h), Color(DONE, 0.28 * lit))
-			draw_rect(box.grow(1.0), Color(DONE, 0.6 * lit), false, 1.0)
+			UiDraw.frame(self, box.grow(1.0), Color(DONE, 0.6 * lit))
 		if done:
 			draw_rect(box, DONE)
 			# The tick, on the box's own pixels.
 			for px in [Vector2(1, 3), Vector2(2, 4), Vector2(3, 3), Vector2(4, 2), Vector2(5, 1)]:
 				draw_rect(Rect2(box.position + px, Vector2.ONE), Color(0.03, 0.05, 0.07))
 		else:
-			draw_rect(box, Color(INK, 0.85), false, 1.0)
+			UiDraw.frame(self, box, Color(INK, 0.85))
 		draw_string(font, Vector2(box.end.x + 5.0, y + line_h - 3.0), String(entry[1]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(DIM, 0.9) if done else INK)
 		y += line_h
@@ -184,16 +181,11 @@ func _draw_lower_band(font: Font) -> void:
 	var gap := 6.0 if not key.is_empty() else 0.0
 	var words_w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var width := cap_w + gap + words_w + 18.0
-	var plate := Rect2(320.0 - width / 2.0, 314.0, width, 17.0)
+	var plate := Rect2(floorf(320.0 - width / 2.0), 314.0, width, 17.0)
 	_plate(plate, false)
 	var x := plate.position.x + 9.0
 	if not key.is_empty():
-		var cap := Rect2(x, plate.position.y + 2.0, cap_w, 12.0)
-		draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), CAP_SHADOW)
-		draw_rect(cap, CAP_FILL)
-		draw_rect(cap, CAP_EDGE, false, 1.0)
-		draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), key,
-			HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, size, INK)
+		UiDraw.draw_keycap(self, Rect2(x, plate.position.y + 2.0, cap_w, 12.0), key, INK, false, font, size)
 		x += cap_w + gap
 	draw_string(font, Vector2(x, plate.position.y + 13.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
@@ -219,19 +211,15 @@ func _draw_controls_strip(font: Font, alpha: float) -> void:
 		widths.append(w)
 		total += w
 	total += 12.0 * (pairs.size() - 1)
-	var plate := Rect2(320.0 - total / 2.0 - 9.0, 314.0, total + 18.0, 17.0)
+	var plate := Rect2(floorf(320.0 - total / 2.0 - 9.0), 314.0, total + 18.0, 17.0)
 	draw_rect(plate, Color(PLATE, PLATE.a * alpha))
-	draw_rect(plate, Color(PLATE_EDGE, PLATE_EDGE.a * alpha), false, 1.0)
+	UiDraw.frame(self, plate, Color(PLATE_EDGE, PLATE_EDGE.a * alpha))
 	var x := plate.position.x + 9.0
 	for index in pairs.size():
 		var pair: Array = pairs[index]
 		for key in pair[0]:
 			var cap := Rect2(x, plate.position.y + 2.0, _strip_cap_width(font, String(key)), 12.0)
-			draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Color(CAP_SHADOW, alpha))
-			draw_rect(cap, Color(CAP_FILL, alpha))
-			draw_rect(cap, Color(CAP_EDGE, alpha), false, 1.0)
-			draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), String(key),
-				HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, Color(INK, alpha))
+			UiDraw.draw_keycap(self, cap, String(key), INK, false, font, 12, alpha)
 			x = cap.end.x + 2.0
 		x += 3.0
 		draw_string(font, Vector2(x, plate.position.y + 13.0), String(pair[1]),
@@ -245,6 +233,6 @@ func _strip_cap_width(font: Font, key: String) -> float:
 
 func _plate(rect: Rect2, accent: bool) -> void:
 	draw_rect(rect, PLATE)
-	draw_rect(rect, PLATE_EDGE, false, 1.0)
+	UiDraw.frame(self, rect, PLATE_EDGE)
 	if accent:
 		draw_rect(Rect2(rect.position.x, rect.position.y, 2.0, rect.size.y), ACCENT)

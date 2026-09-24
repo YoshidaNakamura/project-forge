@@ -17,6 +17,9 @@ const LOCKED := Color(0.62, 0.42, 0.40)
 var choices: Array = []
 var index := 0
 var locked_note := ""
+## When the player last pressed ENTER at a locked door (ticks, ms): the
+## card shakes and its padlock flashes (choice_canvas.gd).
+var refused_msec := -100000
 
 
 func configure(prompt: Dictionary, offered: Array) -> void:
@@ -61,10 +64,12 @@ func _refresh() -> void:
 
 	_set_text("Root/ChoiceDetail", String(choice.get("detail", "")))
 
+	# The reason is drawn inside the locked card now (choice_canvas.gd); the
+	# label keeps the words for anything that reads them.
 	var note := get_node_or_null("Root/LockedNote") as Label
 	if note != null:
 		note.text = locked_note if is_locked else ""
-		note.add_theme_color_override("font_color", LOCKED)
+		note.visible = false
 
 	var hint := get_node_or_null("Root/Hint") as Label
 	if hint != null:
@@ -93,6 +98,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not bool(choice.get("locked", false)):
 			close()
 			choice_committed.emit(String(choice.get("id", "")))
+		else:
+			refused_msec = Time.get_ticks_msec()
+			var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
+			if canvas != null:
+				canvas.queue_redraw()
 		_mark_handled()
 
 

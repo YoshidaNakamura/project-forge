@@ -8,29 +8,66 @@ extends Control
 ## the gated one rust-coloured with a padlock - and the labels beneath read
 ## out the pick in full. final_choice.gd keeps the choices, the index and the
 ## commit; this layer only paints.
+##
+## The locked card carries its own reason (studio review, BUG-02): under its
+## label, the line that says why - it used to float in the middle of the
+## screen, away from the door it explained - over a rust hatch, and in its
+## footer "ENTER locked", struck through. Pressing ENTER at it shakes the
+## card two pixels three times and flashes the padlock: the refusal is felt.
 
 const INK := Color(0.878, 0.902, 0.929)
 const DIM := Color(0.50, 0.57, 0.64)
 const FAINT := Color(0.30, 0.36, 0.44)
 const AMBER := Color(0.95, 0.72, 0.36)
 const RUST := Color(0.78, 0.46, 0.36)
+const FLASH := Color(1.0, 0.86, 0.74)
 const CARD_FILL := Color(0.035, 0.05, 0.08, 0.94)
 const PICK_FILL := Color(0.14, 0.11, 0.07, 0.97)
 const LOCK_FILL := Color(0.10, 0.06, 0.05, 0.94)
 const EDGE := Color(0.22, 0.27, 0.35)
 
 const ROW_TOP := 100.0
-const CARD_H := 70.0
+const CARD_H := 110.0
 const GAP := 8.0
 const MARGIN := 16.0
 const LIFT := 5.0
+const PAD := 8.0
+## Baselines, from the card's top: the label's first line, the rule under
+## it, the reason's first line (NOTE_LINES at most), the footer.
+const LABEL_BASE := 30.0
+const LABEL_LINES := 2
+const RULE_Y := 50.0
+const NOTE_BASE := 62.0
+const NOTE_LINES := 3
+const LINE := 12.0
+const FOOTER_INSET := 6.0
+## The refusal: SHAKE px per step, one step every SHAKE_STEP_MS, then still;
+## the padlock burns white and cools over FLASH_MS.
+const SHAKE := [2, -2, 2, -2, 2, -2]
+const SHAKE_STEP_MS := 45.0
+const FLASH_MS := 320.0
 
 var panel: Node
+var _hatch: ImageTexture
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel = owner if owner != null else get_parent().get_parent()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_hatch = _make_hatch()
+
+
+func _process(_delta: float) -> void:
+	if _refusal_ms() < FLASH_MS + 60.0:
+		queue_redraw()
+
+
+## A card's width for `count` cards across `total` px - whole pixels, so the
+## hatch and the frames sit on the grid. Shared with the text-fit test.
+static func card_width(count: int, total: float) -> float:
+	return floorf((total - MARGIN * 2.0 - GAP * float(count - 1)) / float(count))
 
 
 func _draw() -> void:
@@ -41,38 +78,95 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var count := choices.size()
-	var card_w := (size.x - MARGIN * 2.0 - GAP * (count - 1)) / count
+	var card_w := card_width(count, size.x)
 	var pick := wrapi(int(panel.index), 0, count)
+	var refusal := _refusal_ms()
 	for i in count:
 		var choice: Dictionary = choices[i]
 		var chosen := i == pick
 		var locked := bool(choice.get("locked", false))
 		var rect := Rect2(MARGIN + i * (card_w + GAP), ROW_TOP - (LIFT if chosen else 0.0), card_w, CARD_H)
+		if locked and chosen:
+			rect.position.x += _shake(refusal)
 		var edge := (RUST if locked else AMBER) if chosen else (Color(RUST, 0.55) if locked else EDGE)
 		draw_rect(rect, PICK_FILL if chosen and not locked else (LOCK_FILL if locked else CARD_FILL))
-		draw_rect(rect, edge, false, 2.0 if chosen else 1.0)
+		if locked:
+			draw_texture_rect(_hatch, rect.grow(-1.0), true)
+		UiDraw.frame(self, rect, edge)
+		if chosen:
+			UiDraw.frame(self, rect.grow(-1.0), edge)
 		# The number, top left; the padlock, top right, on the gated door.
-		draw_string(font, rect.position + Vector2(8.0, 13.0), str(i + 1),
+		draw_string(font, rect.position + Vector2(PAD, 13.0), str(i + 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, (RUST if locked else AMBER) if chosen else FAINT)
 		if locked:
-			_padlock(rect.position + Vector2(rect.size.x - 16.0, 5.0), RUST if chosen else Color(RUST, 0.7))
+			var lock := RUST if chosen else Color(RUST, 0.7)
+			if chosen and refusal < FLASH_MS:
+				lock = FLASH.lerp(RUST, refusal / FLASH_MS)
+			_padlock(rect.position + Vector2(rect.size.x - 16.0, 5.0), lock)
 		var tint := (RUST if locked else INK) if chosen else (Color(RUST, 0.7) if locked else DIM)
-		draw_multiline_string(font, rect.position + Vector2(8.0, 30.0), String(choice.get("label", "")),
-			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 16.0, 12, 3, tint)
+		draw_multiline_string(font, rect.position + Vector2(PAD, LABEL_BASE), String(choice.get("label", "")),
+			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, LABEL_LINES, tint)
 		if locked:
-			draw_string(font, rect.position + Vector2(0.0, rect.size.y - 6.0), "LOCKED",
-				HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 8.0, 12, Color(RUST, 0.85))
+			_draw_reason(font, rect, chosen)
+		elif chosen:
+			# The pick says what ENTER does to it, where the locked door says
+			# it will not.
+			var footer := "%s commit" % InputGlyphs.key("ENTER")
+			var width := font.get_string_size(footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			draw_string(font, Vector2(rect.end.x - PAD - width, rect.end.y - FOOTER_INSET).floor(), footer,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(AMBER, 0.75))
 		if chosen:
 			# A notch under the lifted card pointing at the detail below.
-			var mid := rect.position.x + rect.size.x / 2.0
+			var mid := floorf(rect.position.x + rect.size.x / 2.0)
 			var y := rect.end.y + 3.0
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(mid - 5.0, y), Vector2(mid + 5.0, y), Vector2(mid, y + 5.0),
-			]), RUST if locked else AMBER)
+			for row in 3:
+				draw_rect(Rect2(mid - 4.0 + row, y + row, 9.0 - row * 2.0, 1.0), RUST if locked else AMBER)
+
+
+## The locked door's reason under its label, and its footer: "ENTER locked"
+## in the faint ink, a line struck through it.
+func _draw_reason(font: Font, rect: Rect2, chosen: bool) -> void:
+	var note := String(panel.get("locked_note")) if "locked_note" in panel else ""
+	draw_rect(Rect2(rect.position.x + PAD, rect.position.y + RULE_Y, rect.size.x - PAD * 2.0, 1.0),
+		Color(RUST, 0.45 if chosen else 0.3))
+	if not note.is_empty():
+		draw_multiline_string(font, rect.position + Vector2(PAD, NOTE_BASE), note,
+			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, NOTE_LINES,
+			Color(RUST, 0.9 if chosen else 0.6))
+	var footer := "%s locked" % InputGlyphs.key("ENTER")
+	var width := font.get_string_size(footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var base := Vector2(rect.end.x - PAD - width, rect.end.y - FOOTER_INSET).floor()
+	draw_string(font, base, footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FAINT)
+	draw_rect(Rect2(base.x - 1.0, base.y - 4.0, width + 2.0, 1.0), FAINT)
+
+
+## Milliseconds since the player pressed ENTER at the locked door (large if
+## never).
+func _refusal_ms() -> float:
+	if panel == null or not "refused_msec" in panel:
+		return INF
+	return float(Time.get_ticks_msec() - int(panel.refused_msec))
+
+
+func _shake(ms: float) -> float:
+	var step := int(ms / SHAKE_STEP_MS)
+	if ms < 0.0 or step >= SHAKE.size():
+		return 0.0
+	return float(SHAKE[step])
+
+
+## A 1-px diagonal hatch, every third pixel, rust at a quarter.
+func _make_hatch() -> ImageTexture:
+	var img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for p in [Vector2i(0, 0), Vector2i(1, 2), Vector2i(2, 1)]:
+		img.set_pixelv(p, Color(RUST, 0.25))
+	return ImageTexture.create_from_image(img)
 
 
 ## A small padlock: shackle over a body with a keyhole.
 func _padlock(at: Vector2, color: Color) -> void:
+	at = at.floor()
 	draw_rect(Rect2(at + Vector2(1, 5), Vector2(9, 7)), color)
 	draw_rect(Rect2(at + Vector2(2, 1), Vector2(1, 5)), color)
 	draw_rect(Rect2(at + Vector2(8, 1), Vector2(1, 5)), color)

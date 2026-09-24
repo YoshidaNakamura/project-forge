@@ -35,7 +35,7 @@
   ],
   "endings": {
     "obedience": {
-      "title": "ENDING - OBEDIENCE",
+      "title": "ENDING — OBEDIENCE",
       "is_good": false,
       "cards": [
         "Your log goes up at 05:12 and is acknowledged at 05:19. Nothing in the acknowledgement disagrees with anything you wrote. That is the part you will think about later: it did not need to.",
@@ -44,7 +44,7 @@
       ]
     },
     "scapegoat": {
-      "title": "ENDING - SCAPEGOAT",
+      "title": "ENDING — SCAPEGOAT",
       "is_good": false,
       "cards": [
         "You put your name under the incident reports. It takes four minutes. Three names come off the crew listing before wake cycle and are not replaced, because the listing had already been amended to expect that.",
@@ -53,7 +53,7 @@
       ]
     },
     "ruin": {
-      "title": "ENDING - RUIN",
+      "title": "ENDING — RUIN",
       "is_good": false,
       "cards": [
         "You cut the dosing loop at 04:40 and vent Ring B at 04:44. The second growth dies in under a minute. So does Bank A, and the root mat under it, and eleven thousand litres of the water they were both cleaning.",
@@ -62,7 +62,7 @@
       ]
     },
     "redirect": {
-      "title": "ENDING - ON THE RECORD",
+      "title": "ENDING — ON THE RECORD",
       "is_good": true,
       "cards": [
         "The surveillance technician does not ask what it is. She takes the log, checks the timestamps against her own, and writes it to the trail Command has never been able to reach into. It takes eleven minutes.",

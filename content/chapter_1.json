@@ -74,7 +74,7 @@
     {
       "id": "manifest_override",
       "title": "Countersign under the transfer line",
-      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK, and the operator field is not masked, it is blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. The block is in the open tray at his elbow, and taped to the terminal frame above it is his card of override classes: four with a desk extension in his handwriting, and K-BLACK with an extension struck through and never replaced.",
+      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK, and the operator field is not masked, it is blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. The block is in the open tray at his elbow, and taped to the terminal frame above it is his card of override classes: four with a desk extension in his handwriting, and K-BLACK with an extension struck through and never replaced.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -208,7 +208,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the BIO-6 transfer line into your shift log?",
-      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
+      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
     },
     {
       "id": "pull_berth_receipt",

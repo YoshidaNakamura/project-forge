@@ -1367,6 +1367,13 @@ func _sync_hud_visibility() -> void:
 	hud.visible = not covered
 	if hud.has_method("set_lower_band_hidden"):
 		hud.set_lower_band_hidden(dialogue != null and dialogue.visible)
+	# What comes and goes (the evidence card) stands aside while anything
+	# modal is up, and waits for the room (studio review, BUG-02).
+	if hud.has_method("clear_transients"):
+		if _is_modal_ui_open():
+			hud.clear_transients()
+		else:
+			hud.restore_transients()
 
 
 ## The room camera lifts its frame while the dialogue panel holds the bottom
@@ -1375,7 +1382,10 @@ func _frame_dialogue() -> void:
 	var camera := _room_camera()
 	if camera != null and "dialogue_open" in camera:
 		# The ending's ceremony fills the screen; nothing to lift the frame over.
-		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty()
+		# A commit's question sits on its own small plate below the player
+		# (studio review, BUG-02): the frame stays where it is for that.
+		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty() \
+			and not bool(dialogue.get("awaiting_confirmation"))
 
 
 ## SELECT on a pad: a new game, where the screen offers one (the pause menu,

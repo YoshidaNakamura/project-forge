@@ -1928,3 +1928,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   and capture_screenshots; capture_golden logs any pose the physics moved.
   The room builders refuse to run over a painted room (the scenes are the
   source of truth; section 6d). Suite, RUN_CERT keyboard + pad, walk audit.
+
+- 2026-09-24 (session 16, cont. 75): BUG-02, the text and the overlays.
+  The dialogue lays a line out whole before typing it
+  (VC_CHARS_AFTER_SHAPING): a partial line starts at its final x and wraps
+  where it will end up, the ceremony's centred lines included; the typing
+  holds 0.12 s after a full stop, a comma or a dash that ends a clause. The
+  evidence card stands aside while anything modal is up - its clock stops -
+  and comes back for the rest of its time when the room is the screen again
+  (hud.clear_transients / restore_transients from Main's HUD sync). "I.
+  Ilyan" is joined by a no-break space in the content; the pixel face has a
+  U+00A0 record (it fell through to the engine's face); test_text_fits_panels
+  checks the text server never breaks there. The ending titles use the em
+  dash. Keycaps are one UiDraw.draw_keycap (scripts/ui/ui_draw.gd): filled
+  rects only on a floored origin - edge, face, a one-pixel highlight, a
+  two-pixel lip - in the key rows, the HUD's chip and strip and the pause
+  menu; UiDraw.frame replaces the stroked outlines there (a stroke is half
+  a pixel either side of the edge). The final choice's cards are 110 tall:
+  the locked door carries its reason under its label over a one-pixel rust
+  hatch, its footer "ENTER locked" struck through; ENTER at it shakes the
+  card two pixels three times and flashes the padlock; the pick says "ENTER
+  commit". The reading column is 400 px in the dialogue (centred without a
+  face; the whole box for a text too long for it - dialogue_panel
+  .column_width, shared with the fit test), the shift log and the board's
+  readout. A commit's question has its own 300x44 plate at canvas y 300:
+  the question, the gauge with "n/m after this", the keys at the right; the
+  tab says COMMIT; the camera does not lift for it. Suite, RUN_CERT
+  keyboard + pad, walk audit 18/18.

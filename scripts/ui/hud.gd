@@ -223,7 +223,54 @@ func _mark_caption(sound: bool) -> void:
 ## was found and where, points at the board, and slides away. Collecting a
 ## clue is the reward this game gives - it should feel like one. A second
 ## clue arriving mid-hold replaces the first rather than stacking.
+##
+## While anything modal holds the screen - a line, a question, the log - the
+## card stands aside and its clock stops (studio review, BUG-02): it used to
+## sit over the commit question it had nothing to do with, and over the CCTV
+## still a line was describing. It comes back for the rest of its time when
+## the screen is the room's again, if it is still the newest find.
 var _evidence_card: Control
+var _evidence_age := 0.0
+var _evidence_rest := 0.0
+var transients_hidden := false
+const CARD_IN := 0.28
+const CARD_HOLD := 3.0
+const CARD_OUT := 0.35
+const CARD_AWAY := 648.0
+
+
+## Everything that comes and goes steps aside, and waits.
+func clear_transients() -> void:
+	transients_hidden = true
+	if _evidence_card != null and is_instance_valid(_evidence_card):
+		_evidence_card.visible = false
+
+
+## The screen is the room's again: what was waiting comes back.
+func restore_transients() -> void:
+	transients_hidden = false
+	if _evidence_card != null and is_instance_valid(_evidence_card):
+		_evidence_card.visible = true
+
+
+func _process(delta: float) -> void:
+	if _evidence_card == null or not is_instance_valid(_evidence_card) or transients_hidden:
+		return
+	_evidence_age += delta
+	var x := _evidence_rest
+	if _evidence_age < CARD_IN:
+		var t := _evidence_age / CARD_IN
+		x = lerpf(CARD_AWAY, _evidence_rest, 1.0 - pow(1.0 - t, 3.0))
+	elif _evidence_age > CARD_IN + CARD_HOLD + CARD_OUT:
+		_evidence_card.queue_free()
+		_evidence_card = null
+		return
+	elif _evidence_age > CARD_IN + CARD_HOLD:
+		var t := (_evidence_age - CARD_IN - CARD_HOLD) / CARD_OUT
+		x = lerpf(_evidence_rest, CARD_AWAY, t * t * t)
+	# The slide in whole canvas pixels, so the card's pixel type never smears.
+	_evidence_card.position.x = roundf(x)
+
 
 func show_evidence(title: String, source: String, slot: String = "", kind: String = "") -> void:
 	if not is_inside_tree() or title.is_empty():
@@ -284,16 +331,10 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	add_child(card)
 	_evidence_card = card
 	card.reset_size()
-	var rest := Vector2(640.0 - card.size.x - 8.0, 60.0)
-	card.position = Vector2(648.0, rest.y)
-	# The slide in whole canvas pixels, so the card's pixel type never smears.
-	var slide := func(x: float) -> void:
-		card.position.x = roundf(x)
-	var tween := card.create_tween()
-	tween.tween_method(slide, 648.0, rest.x, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(3.0)
-	tween.tween_method(slide, rest.x, 648.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tween.tween_callback(card.queue_free)
+	_evidence_rest = roundf(640.0 - card.size.x - 8.0)
+	_evidence_age = 0.0
+	card.position = Vector2(CARD_AWAY, 60.0)
+	card.visible = not transients_hidden
 
 
 ## A hint line drawn as keycaps, left-aligned: sized to what it draws.
@@ -317,6 +358,8 @@ func set_lower_band_hidden(hidden: bool) -> void:
 	if lower_band_hidden == hidden:
 		return
 	lower_band_hidden = hidden
+	if hidden:
+		clear_transients()
 	# The hint's chip is drawn by the canvas, which reads lower_band_hidden;
 	# its label stays hidden either way.
 	if caption_label != null:

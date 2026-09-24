@@ -172,11 +172,15 @@ def build() -> tuple[Image.Image, list[dict]]:
             "xoffset": 0, "yoffset": 0, "xadvance": width + TRACKING,
         })
         x += width + 1
-    # Space has no ink but still needs a record for its advance.
-    records.append({
-        "id": 32, "x": 255, "y": 0, "width": 0, "height": 0,
-        "xoffset": 0, "yoffset": 0, "xadvance": SPACE_ADVANCE,
-    })
+    # Space has no ink but still needs a record for its advance - and so
+    # does the no-break space (U+00A0) the writing uses to keep an initial
+    # with its name ("I.\u00a0Ilyan"): without one it fell through to the
+    # engine's fallback face.
+    for space in (32, 0xA0):
+        records.append({
+            "id": space, "x": 255, "y": 0, "width": 0, "height": 0,
+            "xoffset": 0, "yoffset": 0, "xadvance": SPACE_ADVANCE,
+        })
     return atlas, records
 
 
@@ -206,6 +210,7 @@ def specimen(atlas: Image.Image, records: list[dict], path: Path) -> None:
         "MEANINGFUL ACTIONS 3 / 7   GREEN — ROUTINE   E · COMMIT",
         "The quick brown fox jumps over the lazy dog. 0123456789",
         "Holding Row, Block G. Hold ≤ Class 3, return ≥ 4°C. (A&B) [x] 50%",
+        "COUNTERSIGN I.\u00a0ILYAN   ENDING — ON THE RECORD",
     ]
 
     def set_line(text: str, scale: int) -> Image.Image:
