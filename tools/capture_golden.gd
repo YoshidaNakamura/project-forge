@@ -9,8 +9,12 @@ extends SceneTree
 ## the cast, DV-4 and the first sign. Run it before a change (label
 ## "before") and after, then compare build/golden/before with the new set.
 ##
-## Run:  godot --path . --audio-driver Dummy --script res://tools/capture_golden.gd -- <label>
+## Run:  godot --path . --audio-driver Dummy --script res://tools/capture_golden.gd -- <label> [light options]
 ## Out:  build/golden/<label>/*.png at the window size (1280x720)
+##
+## Light options set the room's light map for an A/B (light_map.gdshader):
+## band=off, bands=<steps per unit>, dither=<fringe width>; and the glows'
+## (pixel_glow.gdshader): glow_steps=<n>, glow_dither=<fringe width>.
 ##
 ## Not headless (the headless renderer draws nothing); parked in the screen's
 ## corner without focus, like the other capture tools.
@@ -43,6 +47,7 @@ var _settle := 0
 var _staged := false
 var _chapter := 0
 var _out_dir := "res://build/golden/after"
+var _light := {}
 
 
 func _initialize() -> void:
@@ -53,6 +58,10 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		_out_dir = "res://build/golden/%s" % args[0]
+	for arg in args.slice(1):
+		var pair := String(arg).split("=")
+		if pair.size() == 2:
+			_light[pair[0]] = pair[1]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	root.content_scale_size = Vector2i(640, 360)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -88,6 +97,7 @@ func _stage(shot: Dictionary) -> void:
 		_chapter = chapter
 		main._dismiss_title()
 	_drain_dialogue()
+	_set_light()
 	if main.hud != null:
 		main.hud.visible = false
 	if shot.has("at"):
@@ -121,6 +131,26 @@ func _frame(shot: Dictionary) -> void:
 	var marker = main.get("_target_marker")
 	if marker != null and is_instance_valid(marker):
 		marker.visible = false
+
+
+func _set_light() -> void:
+	if _light.is_empty() or main.room == null or main.room.get_child_count() == 0:
+		return
+	var lights: Node = main.room.get_child(0).get_node_or_null("AutoLights")
+	var material = lights.get("_map_material") if lights != null else null
+	if material == null:
+		return
+	if _light.has("band"):
+		material.set_shader_parameter("band_enabled", _light["band"] != "off")
+	if _light.has("bands"):
+		material.set_shader_parameter("bands", float(_light["bands"]))
+	if _light.has("dither"):
+		material.set_shader_parameter("dither_width", float(_light["dither"]))
+	var glow = lights.get("_glow_material")
+	if glow != null and _light.has("glow_dither"):
+		glow.set_shader_parameter("dither_width", float(_light["glow_dither"]))
+	if glow != null and _light.has("glow_steps"):
+		glow.set_shader_parameter("steps", float(_light["glow_steps"]))
 
 
 func _camera() -> Camera2D:

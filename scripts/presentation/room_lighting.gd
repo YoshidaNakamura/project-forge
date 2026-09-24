@@ -49,6 +49,10 @@ extends Node2D
 ## motes' strength) and how many.
 @export var mote_color := Color(1.0, 0.95, 0.85, 0.14)
 @export var mote_amount := 20
+## The steady camera setting, which also stands for reduced motion: set by
+## Main. Flickering and breathing lights hold their base energy, and the
+## alarm's beacons glow instead of sweeping.
+var steady := false
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -119,13 +123,28 @@ const CONE_ALPHA := 0.10
 # Every character carries a little of their own light in a painted room, so a
 # suspect never disappears into the dark between two pools.
 const KEY_LIGHT := {"color": Color(0.96, 0.90, 0.80), "energy": 0.45, "scale": 0.6}
+# Light is drawn on the room's grid (studio review, 2026-09-24): the map's
+# steps per unit of light above the night (light_map.gdshader), and the most
+# a flickering or breathing light may swing - half a step either way, so a
+# ring edge moves by one dither step at most and nothing strobes.
+const LIGHT_BANDS := 4.0
+const MAX_SWING := 0.5 / LIGHT_BANDS
+# The biggest a halo grows, however large the cluster it crowns: past this a
+# faint halo is a haze over half the room, and its fringe reads as static.
+const HALO_MAX := 1.3
+# Surfaces that light the room but are not themselves a lamp - windows onto
+# space: their pool, no halo (a halo over glass read as a smudge).
+const NO_HALO := ["window", "stars"]
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
 var _map: SubViewport
 var _mirrors: Array = []  # {light: PointLight2D, sprite: Sprite2D, boost: float}
 var _add_material: CanvasItemMaterial
+## Halos, cones, beacons, steam and motes on the world grid (pixel_glow).
+var _glow_material: ShaderMaterial
 var _cone: Texture2D
 var _night: ColorRect
+var _map_material: ShaderMaterial
 var _beacons: Array = []  # {light, halo, phase, speed}
 # The alarm's night: its base colour, the colour it throbs toward, and how
 # fast. A level of 0 means no alarm and a still night.
@@ -140,6 +159,8 @@ func _ready() -> void:
 		return
 	_add_material = CanvasItemMaterial.new()
 	_add_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow_material = ShaderMaterial.new()
+	_glow_material.shader = load("res://scripts/presentation/pixel_glow.gdshader")
 	if painted_backdrop:
 		# The map carries the night; the canvas itself stays untinted.
 		_set_ambient(room, Color.WHITE)
@@ -166,18 +187,19 @@ func _ready() -> void:
 		_sync_mirrors()
 
 
-## Characters stand ON the floor: a soft contact shadow under each one,
-## drawn behind its parent so it never covers the sprite itself.
+## Characters stand ON the floor: a hard two-tone contact shadow under each
+## one, drawn behind its parent so it never covers the sprite itself.
 func _ground(character: Node2D) -> void:
 	# The cast is drawn at the rooms' density and shown at half scale; the
-	# shadow is measured in world pixels, so it undoes its parent's scale.
+	# shadow is the environment's, one texel per world pixel, so it undoes
+	# its parent's scale exactly.
 	var inverse := Vector2(1.0 / character.scale.x, 1.0 / character.scale.y)
 	var shadow := Sprite2D.new()
 	shadow.name = "ContactShadow"
-	shadow.texture = load("res://assets/art/shadow_soft.png")
+	shadow.texture = load("res://assets/art/shadow_px.png")
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	shadow.position = Vector2(0, 9) * inverse
-	shadow.modulate = Color(1, 1, 1, 0.75)
-	shadow.scale = Vector2(0.8, 0.8) * inverse
+	shadow.scale = inverse
 	shadow.show_behind_parent = true
 	character.add_child(shadow)
 	if painted_backdrop:
@@ -198,13 +220,14 @@ func _process(_delta: float) -> void:
 		var wobble := 1.0
 		match entry["mode"]:
 			FLICKER:
-				# Two incommensurate sines plus a rare deep dip: tired hardware.
-				wobble = 0.92 + 0.06 * sin(t * 13.0 + entry["phase"]) \
+				# Two incommensurate sines plus a rare dip: tired hardware.
+				wobble = 0.96 + 0.06 * sin(t * 13.0 + entry["phase"]) \
 					+ 0.04 * sin(t * 29.7 + entry["phase"] * 2.3)
 				if sin(t * 3.1 + entry["phase"] * 5.0) > 0.997:
-					wobble *= 0.55
+					wobble -= MAX_SWING
 			BREATHE:
-				wobble = 0.88 + 0.12 * sin(t * 1.4 + entry["phase"])
+				wobble = 1.0 + MAX_SWING * sin(t * 1.4 + entry["phase"])
+		wobble = 1.0 if steady else clampf(wobble, 1.0 - MAX_SWING, 1.0 + MAX_SWING)
 		var light: PointLight2D = entry["light"]
 		light.energy = entry["base_energy"] * wobble
 		for glow in entry["glows"]:
@@ -216,18 +239,23 @@ func _process(_delta: float) -> void:
 		var throb := pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
 		var lit := _alert_night + _alert_color * ((0.08 + 0.06 * (_alert_level - 1)) * throb)
 		_night.color = Color(lit.r / MAP_GAIN, lit.g / MAP_GAIN, lit.b / MAP_GAIN)
+		if _map_material != null:
+			# The throb is the night's, not a light's: keep it out of the steps.
+			_map_material.set_shader_parameter("ambient_level", maxf(lit.r, maxf(lit.g, lit.b)))
 	for beacon in _beacons:
-		# A rotating beacon seen from above: a hard sweep, then dark.
-		var sweep := pow(absf(sin(t * float(beacon["speed"]) + float(beacon["phase"]))), 4.0)
+		# A rotating beacon seen from above: a hard sweep, then dark - or, on
+		# a steady camera, a constant glow.
+		var sweep := 0.5 if steady else pow(absf(sin(t * float(beacon["speed"]) + float(beacon["phase"]))), 4.0)
 		var peak := 1.6 + 0.7 * (_alert_level - 1)
 		(beacon["light"] as PointLight2D).energy = peak * sweep
 		(beacon["halo"] as Sprite2D).modulate.a = (0.45 + 0.15 * (_alert_level - 1)) * sweep
 	_sync_mirrors()
 
 
-## Dust in the lamplight. Twenty quiet particles drifting the room's air,
-## additive so they only ever brighten; under the light map they vanish over
-## dark floor and show only where a pool of light catches them.
+## Dust in the lamplight. Twenty quiet particles drifting the room's air, one
+## world pixel each on the room's grid, additive so they only ever brighten;
+## under the light map they vanish over dark floor and show only where a
+## pool of light catches them.
 func _drift_motes() -> void:
 	var motes := CPUParticles2D.new()
 	motes.name = "Motes"
@@ -242,17 +270,19 @@ func _drift_motes() -> void:
 	motes.gravity = Vector2.ZERO
 	motes.initial_velocity_min = 2.0
 	motes.initial_velocity_max = 7.0
-	motes.scale_amount_min = 0.6
-	motes.scale_amount_max = 1.2
+	motes.texture = load("res://assets/art/mote_px.png")
+	motes.scale_amount_min = 1.0
+	motes.scale_amount_max = 1.0
 	motes.color = mote_color
-	motes.material = _add_material
+	motes.material = _glow_material
 	motes.z_index = 3
 	add_child(motes)
 
 
-## Warm air off the floor vents: a few soft wisps rising and spreading as
-## they fade. Faint, and drawn over the light map: air holds a little light
-## of its own at night, so a vent breathes even in the dark between pools.
+## Warm air off the floor vents: a few wisps rising and spreading as they
+## fade, stepped on the room's grid. Drawn under the light map, so a vent's
+## breath shows where a pool of light catches it and is gone in the dark -
+## grey smudges in the dark corners read as dirt on the lens.
 func _vent_steam(layer: TileMapLayer) -> void:
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
@@ -286,7 +316,8 @@ func _vent_steam(layer: TileMapLayer) -> void:
 		wisps.scale_amount_max = 0.45
 		wisps.scale_amount_curve = swell
 		wisps.color_ramp = fade
-		wisps.z_index = GLOW_Z
+		wisps.material = _glow_material
+		wisps.z_index = MAP_Z - 1
 		add_child(wisps)
 
 
@@ -334,8 +365,12 @@ func _build_light_map(room: Node) -> void:
 	apply.shader = load("res://scripts/presentation/light_map.gdshader")
 	apply.set_shader_parameter("gain", MAP_GAIN)
 	apply.set_shader_parameter("vignette_corner", VIGNETTE_CORNER)
+	apply.set_shader_parameter("map_texels", size)
+	apply.set_shader_parameter("bands", LIGHT_BANDS)
+	apply.set_shader_parameter("ambient_level", maxf(ambient.r, maxf(ambient.g, ambient.b)))
 	overlay.material = apply
 	add_child(overlay)
+	_map_material = apply
 
 
 ## Every PointLight2D in the room moves its drawing into the map: its item
@@ -384,6 +419,9 @@ func set_alert(color: Color, level: int) -> void:
 	var cast := Color(color.r * 0.5, color.g * 0.32, color.b * 0.3)
 	var night := ambient.lerp(cast, clampf(0.2 * level, 0.0, 0.4))
 	_night.color = Color(night.r / MAP_GAIN, night.g / MAP_GAIN, night.b / MAP_GAIN)
+	if _map_material != null:
+		# The steps start above the night, whatever colour the night takes.
+		_map_material.set_shader_parameter("ambient_level", maxf(night.r, maxf(night.g, night.b)))
 	_alert_night = night
 	_alert_color = color
 	_alert_level = level
@@ -455,7 +493,7 @@ func _spawn_lamp(at: Vector2) -> void:
 	cone.position = to_local(at) + Vector2(0, 3)
 	cone.scale = Vector2(1.9, (LAMP_THROW + 20.0) / _cone.get_height())
 	cone.modulate = Color(fixture_color, CONE_ALPHA)
-	cone.material = _add_material
+	cone.material = _glow_material
 	cone.z_index = GLOW_Z
 	add_child(cone)
 	var floor_glow := _glow(at + Vector2(0, LAMP_THROW), fixture_color, 0.10, 1.6)
@@ -543,7 +581,9 @@ func _spawn_fixtures(layer: TileMapLayer, cells: Array) -> void:
 			count += 1
 			if (count - 1) % FIXTURE_SPACING != FIXTURE_SPACING / 2:
 				continue
-			var lamp: Vector2 = layer.to_global(layer.map_to_local(cell)) + Vector2(0, 12)
+			# On the wall's face in a painted room, where the backdrop draws the
+			# fitting (build_backdrops.wall_fittings uses this same rule).
+			var lamp: Vector2 = layer.to_global(layer.map_to_local(cell)) + Vector2(0, 4 if painted_backdrop else 12)
 			var mode: String = FLICKER if (cell.x + cell.y) % 5 == 0 else STEADY
 			# The lamp sits on the wall; its pool lands on the aisle floor
 			# below, the way the reference throws light onto the pavement.
@@ -584,11 +624,14 @@ func _spawn(at: Vector2, params: Dictionary, spread: float) -> void:
 	light.texture_scale = params["scale"] * spread * POOL_SCALE
 	add_child(light)
 
-	var halo := _glow(at, params["color"], 0.30 if not painted_backdrop else 0.20, 0.6 * spread)
+	var glows: Array = []
+	if not NO_HALO.has(String(params.get("name", ""))):
+		var halo := _glow(at, params["color"], 0.30 if not painted_backdrop else 0.20, minf(0.6 * spread, HALO_MAX))
+		glows.append([halo, halo.modulate.a])
 	if params["mode"] != STEADY:
 		_animated.append({
 			"light": light,
-			"glows": [[halo, halo.modulate.a]],
+			"glows": glows,
 			"base_energy": light.energy,
 			"mode": params["mode"],
 			# Deterministic per-position phase: no RNG, no per-run variance.
@@ -604,7 +647,7 @@ func _glow(at: Vector2, color: Color, alpha: float, size: float) -> Sprite2D:
 	halo.position = to_local(at)
 	halo.modulate = Color(color, alpha)
 	halo.scale = Vector2.ONE * size
-	halo.material = _add_material
+	halo.material = _glow_material
 	halo.z_index = GLOW_Z if painted_backdrop else 1
 	add_child(halo)
 	return halo

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://g2h7wi2o315o"
-path="res://.godot/imported/shadow_soft.png-2a44a735d32ae81bb34758d4bc4c681d.ctex"
+uid="uid://bj374abwhwy04"
+path="res://.godot/imported/mote_px.png-7578d7c7d31f5d8c884b82aca65d11e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/shadow_soft.png"
-dest_files=["res://.godot/imported/shadow_soft.png-2a44a735d32ae81bb34758d4bc4c681d.ctex"]
+source_file="res://assets/art/mote_px.png"
+dest_files=["res://.godot/imported/mote_px.png-7578d7c7d31f5d8c884b82aca65d11e2.ctex"]
 
 [params]
 

@@ -875,6 +875,34 @@ def pen_groups(scene: str) -> list[tuple[int, int]]:
     return [(a * TILE, b * TILE) for a, b in groups]
 
 
+WALL_N = (5, 0)
+FIXTURE_SPACING = 6
+
+
+def wall_fittings(scene: str) -> list[tuple[int, int]]:
+    """Where a room without painted lamps hangs its wall lights (world px):
+    the same rule as room_lighting._spawn_fixtures - along each run of
+    WALL_N cells, sorted, every FIXTURE_SPACING-th cell from the middle of
+    the first stride, at the cell's centre and four px down."""
+    wall = [(x, y) for (x, y), (_s, ax, ay, _a) in cells(scene, "FloorAndWalls").items() if (ax, ay) == WALL_N]
+    remaining = set(wall)
+    out = []
+    while remaining:
+        todo = [remaining.pop()]
+        run = []
+        while todo:
+            cx, cy = todo.pop()
+            run.append((cx, cy))
+            for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if (nx, ny) in remaining:
+                    remaining.remove((nx, ny))
+                    todo.append((nx, ny))
+        for count, (cx, cy) in enumerate(sorted(run), start=1):
+            if (count - 1) % FIXTURE_SPACING == FIXTURE_SPACING // 2:
+                out.append((cx * TILE + TILE // 2, cy * TILE + TILE // 2 + 4))
+    return out
+
+
 def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
     steel = canvas.index("steel")
     accent = canvas.index(palette.ROOM_ACCENT[room])
@@ -882,6 +910,19 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
     def put(x, y, ramp, step):
         if 0 <= x < W and 0 <= y < H:
             canvas.ramp[y, x], canvas.step[y, x] = ramp, step
+
+    if not scene_lamps(scene):
+        # A wall light wherever the room's lighting hangs one, so every
+        # glow on the wall has its fitting: a lit hood edge, the dark hood,
+        # the lens in the room's accent.
+        hood = [".5555555.", "511111115", ".4555554."]
+        for fx, fy in wall_fittings(scene):
+            for dy, row in enumerate(hood):
+                for dx, ch in enumerate(row):
+                    if ch == ".":
+                        continue
+                    ramp = accent if dy == 2 else steel
+                    put(fx - 4 + dx, fy - 3 + dy, ramp, int(ch))
 
     if room == "cargo":
         # Lamp housings under the ledge: a dark hood with lit ends, and the
@@ -911,7 +952,8 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
             put(x, py + 1, steel, 5 if not clamp else 2)
             put(x, py + 2, steel, 1)
         wheel = ["..545..", ".5...5.", "5..4..5", "4.424.4", "5..4..5", ".5...5.", "..545.."]
-        for vx in range(48, W - 32, VALVE_EVERY):
+        # Between the wall lights, never under one.
+        for vx in range(80, W - 32, VALVE_EVERY):
             t, b = int(tops[vx]), int(bottoms[vx])
             if t < 0 or b - t < 12:
                 continue
@@ -931,7 +973,7 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
             t = int(tops[min(W - 1, cx)])
             if t < 0:
                 continue
-            px, py = cx - 5, t + 3
+            px, py = cx - 5, t + 6
             for dy in range(7):
                 for dx in range(11):
                     edge = dy in (0, 6) or dx in (0, 10)

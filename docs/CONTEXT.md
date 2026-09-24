@@ -1716,3 +1716,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   cabinets, lockers, racks, berths and shelves (FACE_TILES); pipes (thin,
   lying along the deck), stripes, vents, vines, mats, grates, the belt and
   the glass stay flat. Suite, RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 68): LIGHT-01, light on the room's grid.
+  light_map.gdshader reads the map once per world pixel (the 640x360
+  viewport's texel centres), so light never changes inside a room texel.
+  The plan also cut the light into four steps with a world-anchored Bayer
+  fringe (pixel_dither.gdshaderinc, the house 4x4 matrix); a lead-artist
+  agent judged six A/B variants (golden captures with the new light
+  options of capture_golden.gd) and signed off smooth, texel-snapped light:
+  steps drew contour rings across the plates and the fringe read as grit
+  on four-pixel texels. The steps stay in the shader, off (band_enabled).
+  New pixel_glow.gdshader for halos, lamp cones, floor glows, beacons,
+  steam and motes: corners snapped to whole world pixels, the texture read
+  at each world pixel's centre, three hard rings, and only the outermost
+  edge in a plain 50% checker (hard rings alone read as badges where glows
+  overlap). Halos capped (HALO_MAX 1.3); windows onto space light the room
+  without a halo (the smudge the lead flagged on the east hull). Growth and
+  holding hang their wall lights on the face now (four px down, where the
+  backdrop draws each fitting - build_backdrops.wall_fittings uses the
+  same rule), so no glow on a wall is without its lamp; the growth valves
+  moved between them. Contact shadows are a hard 12x4 two-tone oval at one
+  texel per world pixel (tools/build_fx_px.py; shadow_soft.png retired from
+  the generator, player.tscn and the lighting); motes are one world pixel;
+  vent steam draws under the light map (gone in the dark, not a grey smudge).
+  Flicker and breathe swing at most an eighth of their energy (the rare
+  deep dip is now a small one), and on the steady camera - which stands for
+  reduced motion - lights hold still and beacons glow instead of sweeping;
+  Main passes the setting to AutoLights when the room's alarm state is
+  applied and when the pause menu's camera row changes. The alarm's night
+  throb is kept out of the (optional) steps. Suite, RUN_CERT keyboard +
+  pad, walk audit 18/18.

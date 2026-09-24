@@ -310,6 +310,18 @@ func _room_camera() -> Node:
 	return camera
 
 
+## The steady camera stands for reduced motion: the room's flickering and
+## breathing lights hold still on it too. Applied when a room loads and
+## whenever the setting changes.
+func _apply_motion_setting() -> void:
+	if settings == null or room == null or room.get_child_count() == 0:
+		return
+	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
+	if lights != null and "steady" in lights:
+		lights.steady = settings.steady_camera()
+	_room_camera()
+
+
 ## Each shift opens on its title card - number, name, the question it is
 ## about. Presentation only: skipped when Main is not in a live tree (the
 ## headless harness), and it never holds up the briefing it covers.
@@ -481,6 +493,8 @@ func _wire_pause_menu() -> void:
 		pause_menu.configure(settings)
 		if not pause_menu.text_scale_changed.is_connected(_apply_text_scale):
 			pause_menu.text_scale_changed.connect(_apply_text_scale)
+		if pause_menu.has_signal("camera_changed") 				and not pause_menu.camera_changed.is_connected(_apply_motion_setting):
+			pause_menu.camera_changed.connect(_apply_motion_setting)
 	if pause_menu.has_signal("restart_requested") \
 			and not pause_menu.restart_requested.is_connected(_restart_run):
 		pause_menu.restart_requested.connect(_restart_run)
@@ -1120,6 +1134,7 @@ func _apply_room_alert() -> void:
 	var lighting: Node = room.get_child(0).get_node_or_null("AutoLights")
 	if lighting == null or not lighting.has_method("set_alert"):
 		return
+	_apply_motion_setting()
 	var fired: Array = chapter.triggered_thresholds
 	var color := Color(0.95, 0.66, 0.23)
 	if not fired.is_empty() and hud != null and hud.has_method("severity_color"):
