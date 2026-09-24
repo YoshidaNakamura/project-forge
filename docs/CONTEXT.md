@@ -1702,3 +1702,17 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   BUG-01 settles who owns what. test_art_assets checks the pane's size and
   that the crowd ends at the sill. Suite, RUN_CERT keyboard + pad, walk
   audit 18/18.
+
+- 2026-09-24 (session 16, cont. 67): ENV-03, props stand on the floor.
+  Everything in the rooms was drawn as a top face only - a floor plan. The
+  backdrop builder now cuts a 3/4 front face into the bottom rows of every
+  standing prop's own footprint (the tile art's alpha, undilated, so
+  collision cannot change): a near-black base line where it meets the
+  deck, three rows (five on props two tiles tall) of the prop's body two
+  steps darker, a lit lip over them; the contact shadow falls below. The
+  body is the prop's commonest steel or warm step - measured over the whole
+  prop, so a planter's leaves or a container's label never colour its face.
+  Faces go on consoles, bulkheads, crates, BIO-6, planters, trays,
+  cabinets, lockers, racks, berths and shelves (FACE_TILES); pipes (thin,
+  lying along the deck), stripes, vents, vines, mats, grates, the belt and
+  the glass stay flat. Suite, RUN_CERT keyboard + pad, walk audit 18/18.

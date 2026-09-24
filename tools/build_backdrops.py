@@ -176,6 +176,27 @@ GALLERY = {"cargo": (280, 360)}
 # cell-number plates over the pens.
 VALVE_EVERY = 96
 
+# Standing props in 3/4: the tiles (atlas coords) whose footprint gets a
+# front face - consoles, bulkheads, crates, the BIO-6 container, planters,
+# trays, cabinets, lockers, racks, berths, shelves. Pipes lie along the deck
+# and stay as painted, as do stripes, vents, vines, mats, grates, the belt
+# and the glass. The face is cut inside the footprint's own bottom rows: a
+# lit lip, FACE_ROWS of the prop's body a couple of steps darker
+# (FACE_ROWS_TALL on props two tiles tall), and a near-black base line where
+# it meets the floor. The body is the prop's commonest structural step
+# (steel or warm), so a plant's leaves or a label never colour its face.
+FACE_TILES = {
+    (13, 0), (14, 0), (15, 0), (0, 1), (1, 1), (15, 1), (2, 1), (13, 1), (8, 1),
+    (1, 2), (2, 2), (3, 2), (4, 2), (9, 2), (10, 2), (11, 2), (14, 2), (15, 2),
+    (3, 3), (4, 3), (5, 3), (6, 3), (7, 3), (8, 3),
+}
+FACE_BODY_RAMPS = ("steel", "warm")
+FACE_ROWS = 3
+FACE_ROWS_TALL = 5
+FACE_MIN_AREA = 12  # smaller footprints are specks, not props
+FACE_MIN_COLUMN = 8  # a column shorter than this (a pipe's run) keeps its paint
+FACE_DARKER = 2  # face steps below the prop's body
+
 OBJECT_MARGIN = 1  # texels of paint kept around everything standing on a floor
 PLATE_DARKER = 0.2  # share of corridor plates laid a step darker
 SCUFFS = (0, 3)  # scuff clusters per plate
@@ -329,8 +350,10 @@ def emissive_mask(rgb: np.ndarray, luminous: np.ndarray) -> np.ndarray:
     return spots
 
 
-def _regions(mask: np.ndarray) -> list[list[tuple[int, int]]]:
-    """The mask's 8-connected regions, as lists of (y, x)."""
+def _regions(mask: np.ndarray, four: bool = False) -> list[list[tuple[int, int]]]:
+    """The mask's 8-connected (or 4-connected) regions, as lists of (y, x)."""
+    steps = [(0, 1), (0, -1), (1, 0), (-1, 0)] if four else \
+        [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
     seen = np.zeros_like(mask)
     out = []
     for y, x in zip(*np.nonzero(mask)):
@@ -341,12 +364,11 @@ def _regions(mask: np.ndarray) -> list[list[tuple[int, int]]]:
         while todo:
             cy, cx = todo.pop()
             region.append((cy, cx))
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    ny, nx = cy + dy, cx + dx
-                    if 0 <= ny < H and 0 <= nx < W and mask[ny, nx] and not seen[ny, nx]:
-                        seen[ny, nx] = True
-                        todo.append((ny, nx))
+            for dy, dx in steps:
+                ny, nx = cy + dy, cx + dx
+                if 0 <= ny < H and 0 <= nx < W and mask[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    todo.append((ny, nx))
         out.append(region)
     return out
 
@@ -657,6 +679,56 @@ def stamp_stripes(canvas: EnvCanvas, masks: dict, atlas: np.ndarray) -> None:
             show &= ~masks["covered"][box]
         canvas.ramp[box] = np.where(show, ramp[:h, :w], canvas.ramp[box])
         canvas.step[box] = np.where(show, step[:h, :w], canvas.step[box])
+
+
+def prop_footprints(scene: str, layers: list[str], atlas: np.ndarray) -> np.ndarray:
+    """Where the standing props are, texel for texel, from the tile art's own
+    alpha (not dilated: a face must stay inside its prop)."""
+    mask = np.zeros((H, W), bool)
+    for layer in layers:
+        for (x, y), (_src, ax, ay, _alt) in cells(scene, layer).items():
+            if (ax, ay) not in FACE_TILES or x * TILE >= W or y * TILE >= H:
+                continue
+            opaque = tile_pixels(atlas, (ax, ay))[..., 3] >= 128
+            box = (slice(y * TILE, (y + 1) * TILE), slice(x * TILE, (x + 1) * TILE))
+            h, w = mask[box].shape
+            mask[box] |= opaque[:h, :w]
+    return mask
+
+
+def extrude_faces(canvas: EnvCanvas, footprints: np.ndarray) -> None:
+    """Each prop's front face, column by column inside its footprint: the
+    bottom texel a near-black base line, the rows above it the prop's body
+    FACE_DARKER steps down, a lit lip over them."""
+    steel = canvas.index("steel")
+    structural = [canvas.index(n) for n in FACE_BODY_RAMPS]
+    for region in _regions(footprints, four=True):
+        if len(region) < FACE_MIN_AREA:
+            continue
+        inside = set(region)
+        ys = [y for y, _ in region]
+        rows = FACE_ROWS_TALL if max(ys) - min(ys) + 1 >= 2 * TILE else FACE_ROWS
+        body = [(int(canvas.ramp[y, x]), int(canvas.step[y, x])) for y, x in region
+                if int(canvas.ramp[y, x]) in structural]
+        if not body:
+            continue
+        ramp, step = max(set(body), key=body.count)
+        top = int(canvas.lengths[ramp]) - 1
+        bottoms = {}
+        for y, x in region:
+            bottoms[x] = max(bottoms.get(x, -1), y)
+        for x, yb in bottoms.items():
+            height = 0
+            while (yb - height, x) in inside:
+                height += 1
+            if height < FACE_MIN_COLUMN:
+                continue
+            n = min(rows, height // 3)
+            lip = yb - n - 1
+            canvas.ramp[lip, x], canvas.step[lip, x] = ramp, min(top, step + 1)
+            for fy in range(yb - n, yb):
+                canvas.ramp[fy, x], canvas.step[fy, x] = ramp, max(0, step - FACE_DARKER)
+            canvas.ramp[yb, x], canvas.step[yb, x] = steel, 0
 
 
 def contact_shadow(canvas: EnvCanvas, masks: dict) -> None:
@@ -1013,6 +1085,7 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     lay_pen_mats(canvas, masks, seed + 1)
     grow_moss(canvas, room, masks, seed + 2, plants)
     stamp_stripes(canvas, masks, atlas)
+    extrude_faces(canvas, prop_footprints(scene, layers, atlas))
     contact_shadow(canvas, masks)
     calm_hazard(canvas, anchors(scene), emissive)
     vote_out_specks(canvas, masks["wall"] & ~emissive)
