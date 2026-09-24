@@ -26,7 +26,7 @@ extends Node
 
 const NOTICE := 56.0  # world pixels
 const SETTLE := 0.18  # a new facing must hold this long before they turn
-const SHEET_SIZE := Vector2(160, 144)
+const SHEET_SIZE := Vector2(160, 192)
 const FRAME_SIZE := Vector2(32, 48)
 ## The breath's two frames per facing, and the shut-eye frame (row 2 of the
 ## sheet) where a face shows. From behind there is nothing to blink.
@@ -37,10 +37,14 @@ const FRAMES := {
 	"w": [Vector2(32, 48), Vector2(64, 48)],
 }
 const BLINKS := {"s": Vector2(0, 96), "e": Vector2(64, 96), "w": Vector2(128, 96)}
+## The talking frames (row 3 of the sheet, CAST-03): the head dipped a
+## texel, the mouth open. From behind there is no mouth: the breath stands in.
+const TALKS := {"s": Vector2(0, 144), "e": Vector2(32, 144), "w": Vector2(64, 144)}
 ## [frame, seconds]: 0 and 1 are the breath, 2 the blink.
 const LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
-## Speech: the same two frames, quick and uneven.
-const TALK := [[0, 0.16], [1, 0.12], [0, 0.22], [1, 0.1], [0, 0.14], [1, 0.18]]
+## Speech: the rest frame and the talking one - only the head and the mouth
+## move, the body holds (CAST-03) - quick and uneven, 0.12 to 0.2 s.
+const TALK := [[0, 0.16], [3, 0.12], [0, 0.2], [3, 0.14], [0, 0.13], [3, 0.18]]
 const TALK_MIN := 1.2
 ## Seconds between glances (a range, per glance) and how long one lasts.
 const GLANCE_EVERY := Vector2(7.0, 14.0)
@@ -80,6 +84,7 @@ func _ready() -> void:
 		frames.set_animation_loop(anim, true)
 		var corners: Array = FRAMES[facing].duplicate()
 		corners.append(BLINKS.get(facing, FRAMES[facing][0]))
+		corners.append(TALKS.get(facing, FRAMES[facing][1]))
 		for step in LOOP:
 			frames.add_frame(anim, _region(sheet, corners[int(step[0])]), float(step[1]))
 		var talk := "talk_%s" % facing

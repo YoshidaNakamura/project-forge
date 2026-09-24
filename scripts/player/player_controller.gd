@@ -30,6 +30,11 @@ const FACING_ROWS := {"S": 0, "E": 1, "N": 2, "W": 3}
 const COLUMNS := 14
 const WALK_FIRST := 4
 const WALK_FRAMES := 8
+## The walk's cadence (studio review, CAST-03: A/B 18 against 14 at the
+## follow zoom, speed held at 96). The side stride carries the planted foot
+## back about 7 world px a step while the body covers 21 at 18 fps and 27 at
+## 14: 18 skates least, and reads as walking, not marching. Speed never
+## changes with it (the walk audit's reach depends on speed alone).
 const WALK_FPS := 18.0
 const REACH_FIRST := 12
 const REACH_FPS := 2.5

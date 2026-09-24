@@ -5,9 +5,10 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/cargo_tiles.png", 256, 256)
 	# The cast is drawn at the painted rooms' density (tools/build_cast_hd.py).
 	_assert_png_size(a, "res://assets/art/worker.png", 448, 192)
-	_assert_png_size(a, "res://assets/art/mara.png", 160, 144)
-	_assert_png_size(a, "res://assets/art/rask.png", 160, 144)
-	_assert_png_size(a, "res://assets/art/holm.png", 160, 144)
+	# Row 3 holds the talking frames (CAST-03).
+	_assert_png_size(a, "res://assets/art/mara.png", 160, 192)
+	_assert_png_size(a, "res://assets/art/rask.png", 160, 192)
+	_assert_png_size(a, "res://assets/art/holm.png", 160, 192)
 	# DV-4: four breathing frames and three of the head lifting (build_cast_hd.dv4_sheet).
 	_assert_png_size(a, "res://assets/art/creature.png", 224, 48)
 	_assert_png_size(a, "res://assets/art/crowd_strip.png", 72, 20)

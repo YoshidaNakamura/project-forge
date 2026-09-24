@@ -1983,3 +1983,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   "consequence", passed through EndingResolver.choices). The icon's 16 and
   24 are hand-placed, 48 is the 16 at three, nothing resampled -
   generate_icon.py is off the lint allow-list.
+
+- 2026-09-24 (session 16, cont. 77): CAST-03, the walk and the talk. The
+  worker's south and north walk (build_cast_hd._worker_base) draws its arm
+  swings instead of sliding the arm part: W_ARM_S_*_FWD (the arm opposite
+  the forward foot two rows longer and a texel wider, the hand a texel in
+  under its cuff) and W_ARM_S_*_BACK (two rows shorter, the hand hidden
+  behind the hip); the head rides a frame behind the body's bob; on the two
+  contact frames the hips, jacket and arms settle a texel over the planted
+  leg; a boot high in its swing shows its sole with the toe hanging
+  (lifted()). WALK_FPS stays 18 after the A/B against 14: the side stride
+  carries the planted foot back ~7 world px a step while the body covers 21
+  at 18 fps and 27 at 14 - 18 skates least; speed is untouched. The NPC
+  sheets gained row 3 (160x192): talking S, E and W - the head dipped a
+  texel, the mouth open from 2x1 to 2x2 in the deep skin (MOUTHS) - and
+  npc_presence plays rest and talking frames at 0.12-0.2 s, so only the head
+  and mouth move while a line is theirs (from behind, the breath stands
+  in). test_art_assets holds the new sheet size.

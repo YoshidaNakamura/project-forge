@@ -285,6 +285,86 @@ W_ARM_S_R = part([
     ".z..",
 ])
 
+# The arms mid-stride (studio review, CAST-03), drawn rather than slid: the
+# arm coming forward (opposite the forward foot) reaches two rows lower and
+# a texel wider as the forearm swings toward the camera, the hand a texel in
+# under its cuff; the arm going back is two rows shorter, its hand hidden
+# behind the hip, only the cuff showing.
+W_ARM_S_L_FWD = part([
+    "..jI.",
+    ".jiI.",
+    "jiIJ.",
+    "IIJJ.",
+    "YAAa.",
+    "AAaa.",
+    "IJJj.",
+    "IjJjj",
+    "IJjjJ",
+    "IJJjj",
+    "IJJjJ",
+    "IJJjj",
+    ".kkkk",
+    "..LSs",
+    "..SSs",
+    "...s.",
+])
+W_ARM_S_R_FWD = part([
+    ".Ij..",
+    ".JJj.",
+    ".JJjj",
+    ".JJjj",
+    ".AAax",
+    ".Aaax",
+    ".JJjk",
+    "JJjJk",
+    "JjJjk",
+    "jJJjk",
+    "JJJjk",
+    "JJjjk",
+    "kkkk.",
+    "Ssz..",
+    "Ssz..",
+    ".z...",
+])
+W_ARM_S_L_BACK = part([
+    "..jI",
+    ".jiI",
+    "jiIJ",
+    "IIJJ",
+    "YAAa",
+    "AAaa",
+    "IJJj",
+    "IjJj",
+    "IJjj",
+    "jJJj",
+    "kkkk",
+    ".kk.",
+])
+W_ARM_S_R_BACK = part([
+    "Ij..",
+    "JJj.",
+    "JJjj",
+    "JJjj",
+    "AAax",
+    "Aaax",
+    "JJjk",
+    "JjJk",
+    "jJjk",
+    "jJjk",
+    "kkkk",
+    ".kk.",
+])
+
+
+def lifted(leg: list[str]) -> list[str]:
+    """A boot in the air (CAST-03): its sole turns to the camera and the
+    toe hangs a texel below it."""
+    rows = list(leg)
+    rows[-2] = "v" * len(rows[-2])
+    rows[-1] = "".join("v" if i in (2, 3) else "." for i in range(len(rows[-1])))
+    return rows
+
+
 # Trousers: the lit edge, a knee catching the light, a shin crease, the
 # cuff's break above the boot; boots with a glint at the toe and a sole.
 W_LEG_S_L = part([
@@ -566,29 +646,41 @@ def _worker_base(facing: str, kind: str, phase: int, blink: bool = False) -> Ima
     if kind == "reach":
         return _worker_reach(facing, phase)
     walk = kind == "walk"
-    bob = [0, 1, 0, -1, 0, 1, 0, -1][phase] if walk else [0, 1][phase]
+    bobs = [0, 1, 0, -1, 0, 1, 0, -1]
+    bob = bobs[phase] if walk else [0, 1][phase]
     if facing in ("S", "N"):
         # Feet: + toward the camera (lower on screen), - lifted.
         left = [1, 1, 0, -1, -1, -2, -3, -1][phase] if walk else 0
         right = [-1, -2, -3, -1, 1, 1, 0, -1][phase] if walk else 0
         if facing == "N":
             left, right = right, left
-        c.stamp(W_LEG_S_L, 9, 30 + left)
-        c.stamp(W_LEG_S_R, 17, 30 + right)
-        c.stamp(W_HIPS_S if facing == "S" else W_HIPS_N, 9, 30 + bob)
-        c.stamp(W_TORSO_S if facing == "S" else W_TORSO_N, 9, 15 + bob)
+        # A boot high in its swing shows its sole (CAST-03).
+        c.stamp(lifted(W_LEG_S_L) if left <= -2 else W_LEG_S_L, 9, 30 + left)
+        c.stamp(lifted(W_LEG_S_R) if right <= -2 else W_LEG_S_R, 17, 30 + right)
+        # On the two contact frames the hips and the jacket settle a texel
+        # over the planted leg (CAST-03); the head stays over the feet.
+        sway = 0
+        if walk and phase in (0, 4):
+            sway = -1 if left > right else 1
+        c.stamp(W_HIPS_S if facing == "S" else W_HIPS_N, 9 + sway, 30 + bob)
+        c.stamp(W_TORSO_S if facing == "S" else W_TORSO_N, 9 + sway, 15 + bob)
         # Arms swing against the legs: the arm opposite the forward foot comes
-        # forward (lower), its partner goes back (higher).
+        # forward, its partner goes back - drawn swings, not slid parts.
         la = ra = 0
         if walk:
             la = 1 if right > 0 else (-1 if left > 0 else 0)
             ra = 1 if left > 0 else (-1 if right > 0 else 0)
-        c.stamp(W_ARM_S_L, 5, 17 + bob + la)
-        c.stamp(W_ARM_S_R, 23, 17 + bob + ra)
+        arm_l = W_ARM_S_L_FWD if la > 0 else (W_ARM_S_L_BACK if la < 0 else W_ARM_S_L)
+        arm_r = W_ARM_S_R_FWD if ra > 0 else (W_ARM_S_R_BACK if ra < 0 else W_ARM_S_R)
+        c.stamp(arm_l, 5 + sway, 17 + bob)
+        c.stamp(arm_r, (22 if ra > 0 else 23) + sway, 17 + bob)
         head = W_HEAD_S if facing == "S" else W_HEAD_N
         if blink and facing == "S":
             head = _blink(head)
-        c.stamp(head, 9, 2 + bob)
+        # The head rides a frame behind the body's bob (CAST-03): it lags,
+        # rather than moving with the jacket as one block.
+        head_bob = bobs[(phase - 1) % 8] if walk else bob
+        c.stamp(head, 9, 2 + head_bob)
     else:
         near, far = _side_legs(phase if walk else None)
         swing = [1, 0.5, 0, -0.5, -1, -0.5, 0, 0.5][phase] if walk else 0.0
@@ -1157,19 +1249,41 @@ LAYOUT = {
 NPCS = {"mara": MARA, "rask": RASK, "holm": HOLM}
 
 
+# Where each face's mouth is (row, column of its left texel) in the S and E
+# heads - W is E flipped. Talking opens it from 2x1 to 2x2 in the deep skin
+# and dips the head a texel (CAST-03); the body holds still.
+MOUTHS = {
+    "mara": {"S": (12, 6), "E": (11, 9)},
+    "rask": {"S": (12, 6), "E": (12, 8)},
+    "holm": {"S": (12, 6), "E": (12, 8)},
+}
+
+
+def _open_mouth(rows: list[str], at) -> list[str]:
+    row, col = at
+    out = list(rows)
+    for r in (row, row + 1):
+        line = list(out[r])
+        for c in (col, col + 1):
+            if line[c] != ".":
+                line[c] = "z"
+        out[r] = "".join(line)
+    return out
+
+
 def npc_frame(name: str, facing: str, phase: int, guarded: bool = False,
-              blink: bool = False) -> Image.Image:
+              blink: bool = False, talk: bool = False) -> Image.Image:
     """A frame of an NPC with the portrait's rim, on the portrait's side of
     the screen whichever way they face (a west frame is the east one
     flipped, and only then lit)."""
     colour, side = RIM[name]
-    return rim_light(_npc_base(name, facing, phase, guarded, blink), colour, side, lowest=RIM_LOWEST)
+    return rim_light(_npc_base(name, facing, phase, guarded, blink, talk), colour, side, lowest=RIM_LOWEST)
 
 
 def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
-              blink: bool = False) -> Image.Image:
+              blink: bool = False, talk: bool = False) -> Image.Image:
     if facing == "W":
-        return _npc_base(name, "E", phase, guarded, blink).transpose(Image.FLIP_LEFT_RIGHT)
+        return _npc_base(name, "E", phase, guarded, blink, talk).transpose(Image.FLIP_LEFT_RIGHT)
     spec = NPCS[name]
     lay = dict(LAYOUT_DEFAULT)
     lay.update(LAYOUT.get(name, {}))
@@ -1200,7 +1314,11 @@ def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
         head = spec["head_" + facing]
         if blink and facing == "S":
             head = _blink(head)
-        c.stamp(head, 9, lay["head_y"] + bob)
+        dip = 0
+        if talk and facing == "S":
+            head = _open_mouth(head, MOUTHS[name]["S"])
+            dip = 1
+        c.stamp(head, 9, lay["head_y"] + bob + dip)
     else:
         bare = bool(spec.get("bare_forearm", False))
         _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=True, band=False, bare=bare)
@@ -1211,7 +1329,11 @@ def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
             c.stamp(spec["over_E"], 9, 30 + bob)
         c.stamp(spec["torso_E"], 9, ty + bob)
         head = _blink(spec["head_E"]) if blink else spec["head_E"]
-        c.stamp(head, 9 + lay["head_dx_e"], lay["head_y"] + bob)
+        dip = 0
+        if talk:
+            head = _open_mouth(head, MOUTHS[name]["E"])
+            dip = 1
+        c.stamp(head, 9 + lay["head_dx_e"], lay["head_y"] + bob + dip)
         _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=False, band=False, bare=bare)
     c.contact_shadows()
     return c.render(CAST[name])
@@ -1248,17 +1370,20 @@ def _is_outline(px, x, y, w, h) -> bool:
 
 def npc_sheet(name: str) -> Image.Image:
     """build_cast's layout at 2x - row 0: N0 N1 E0 E1 S0; row 1: S1 W0 W1
-    guarded-S0 guarded-S1; row 2: blinks S0 S1 E0 E1 W0."""
+    guarded-S0 guarded-S1; row 2: blinks S0 S1 E0 E1 W0; row 3: talking S
+    E W (CAST-03: the head dipped, the mouth open)."""
     frames = [("N", 0, False, False), ("N", 1, False, False), ("E", 0, False, False),
               ("E", 1, False, False), ("S", 0, False, False),
               ("S", 1, False, False), ("W", 0, False, False), ("W", 1, False, False),
               ("S", 0, True, False), ("S", 1, True, False),
               ("S", 0, False, True), ("S", 1, False, True), ("E", 0, False, True),
               ("E", 1, False, True), ("W", 0, False, True)]
-    sheet = Image.new("RGBA", (FW * 5, FH * 3), CLEAR)
+    sheet = Image.new("RGBA", (FW * 5, FH * 4), CLEAR)
     for index, (facing, phase, guarded, blink) in enumerate(frames):
         col, row = index % 5, index // 5
         sheet.alpha_composite(npc_frame(name, facing, phase, guarded, blink), (col * FW, row * FH))
+    for col, facing in enumerate(("S", "E", "W")):
+        sheet.alpha_composite(npc_frame(name, facing, 0, talk=True), (col * FW, 3 * FH))
     return sheet
 
 # ---------------------------------------------------------------------------
