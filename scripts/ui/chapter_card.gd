@@ -107,6 +107,7 @@ func _leave(duration: float = FADE_OUT) -> void:
 		var material := ShaderMaterial.new()
 		material.shader = DitherFade
 		material.set_shader_parameter("rect_size", _black.size)
+		material.set_shader_parameter("cell", 1.0)
 		_black.material = material
 		tween.tween_method(func(value: float) -> void:
 			material.set_shader_parameter("progress", value), 0.0, 1.0, duration)

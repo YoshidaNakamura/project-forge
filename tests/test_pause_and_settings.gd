@@ -33,6 +33,7 @@ func run(a) -> void:
 	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
 	_test_display_mode(a, "user://settings_display_%d.json" % stamp)
 	_test_steady_camera(a, "user://settings_steady_%d.json" % stamp)
+	_test_near_whole_scale(a)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
 	# Never leave the harness paused for whatever runs next.
@@ -149,9 +150,28 @@ func _test_steady_camera(a, path: String) -> void:
 	a.equals(camera.zoom, Vector2(camera.follow_zoom, camera.follow_zoom),
 		"A steady camera opens a room at its close frame, not the wide shot")
 	camera.punch()
-	a.equals(camera._punch, 0.0, "A steady camera does not push on a commit")
+	a.equals(camera._kick, Vector2.ZERO, "A steady camera does not kick on a commit")
+	# A moving camera kicks half a world pixel and keeps its zoom whole; the
+	# frame rests on half-pixel steps whatever the player's float position.
+	camera.steady = false
+	camera.snap_to_target()
+	camera.punch(Vector2(0, -10))
+	a.equals(camera._kick, Vector2(0, -0.5), "A commit kicks the frame half a world pixel toward the work")
+	a.equals(camera.zoom, Vector2(camera.follow_zoom, camera.follow_zoom), "...without leaving the whole zoom")
+	var player := room.get_node("Player") as Node2D
+	player.global_position = Vector2(203.37, 151.81)
+	camera.snap_to_target()
+	var twice: Vector2 = camera.global_position * 2.0
+	a.is_true(twice.is_equal_approx(twice.round()), "The camera rests on half a world pixel")
 	tree.root.remove_child(room)
 	room.free()
+
+func _test_near_whole_scale(a) -> void:
+	a.is_true(SettingsService.near_whole_scale(Vector2i(1280, 720)), "A 1280x720 canvas scales whole (2x)")
+	a.is_true(SettingsService.near_whole_scale(Vector2i(1350, 760)), "A canvas a little over 2x scales whole, bordered")
+	a.is_true(not SettingsService.near_whole_scale(Vector2i(1536, 864)), "A 2.4x laptop screen keeps fractional scaling")
+	a.is_true(SettingsService.near_whole_scale(Vector2i(1920, 1080)), "A 1080p screen is exactly 3x")
+
 
 func _test_settings_round_trip(a, path: String) -> void:
 	var settings = SettingsService.new(path)

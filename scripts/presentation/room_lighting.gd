@@ -167,6 +167,7 @@ var _glow_material: ShaderMaterial
 var _cone: Texture2D
 var _night: ColorRect
 var _map_material: ShaderMaterial
+var _flash_frames := 0
 var _beacons: Array = []  # {light, halo, phase, speed}
 # The alarm's night: its base colour, the colour it throbs toward, and how
 # fast. A level of 0 means no alarm and a still night.
@@ -238,6 +239,10 @@ func _ground(character: Node2D) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _flash_frames > 0:
+		_flash_frames -= 1
+		if _flash_frames == 0 and _map_material != null:
+			_map_material.set_shader_parameter("gain", MAP_GAIN)
 	var t := Time.get_ticks_msec() / 1000.0
 	for entry in _animated:
 		var wobble := 1.0
@@ -633,6 +638,15 @@ func _spawn_bank(layer: TileMapLayer, run: Array, params: Dictionary) -> void:
 			"light": light, "glows": [], "base_energy": light.energy, "mode": params["mode"],
 			"phase": fposmod(center.x * 0.37 + center.y * 0.61, TAU),
 		})
+
+
+## The commit's answer in the light: the map's gain up a tenth for two
+## frames. Not on the steady camera.
+func flash() -> void:
+	if steady or _map_material == null:
+		return
+	_flash_frames = 2
+	_map_material.set_shader_parameter("gain", MAP_GAIN * 1.1)
 
 
 ## Which duty anchors are the work right now, from Main: the first duty still

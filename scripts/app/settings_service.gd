@@ -114,11 +114,26 @@ func apply_display() -> void:
 		return
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null and tree.root != null:
-		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if _display == "crisp" \
+		var whole := _display == "crisp" or (_display == "window" and near_whole_scale(tree.root.size))
+		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if whole \
 			else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
+
+
+## In a window - on the web, the browser's canvas - whole-pixel scaling is
+## the default whenever the canvas is within NEAR_WHOLE of a whole multiple
+## of 640x360 (studio review, TECH-01): a 1350-wide canvas draws at 2x with a
+## thin border rather than at 2.1x with uneven pixel columns. FILL is the
+## player's explicit choice to fill a screen and keeps fractional scaling.
+const NEAR_WHOLE := 0.15
+
+
+static func near_whole_scale(size: Vector2i) -> bool:
+	var scale := minf(size.x / 640.0, size.y / 360.0)
+	var whole := roundf(scale)
+	return whole >= 1.0 and absf(scale - whole) <= NEAR_WHOLE * whole
 
 
 func volume(bus: String) -> float:

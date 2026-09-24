@@ -24,8 +24,10 @@ grow_vertical = 2
 
 [node name="Backdrop" type="TextureRect" parent="Root"]
 layout_mode = 0
-offset_right = 640.0
-offset_bottom = 360.0
+offset_left = -2.0
+offset_top = -1.0
+offset_right = 642.0
+offset_bottom = 361.0
 texture = ExtResource("ui_stars")
 expand_mode = 1
 stretch_mode = 6

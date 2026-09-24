@@ -1841,3 +1841,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   (solid_tiles(): a walkable prop with a front face would be a box you
   walk through). Suite, RUN_CERT keyboard + pad, walk audit 18/18.
 
+- 2026-09-24 (session 16, cont. 73): TECH-01, texels hold still in motion.
+  room_camera eases its own aim (Godot's smoothing off) and rests the frame
+  on half a world pixel whenever the zoom is whole (1 or 2) - one texel of
+  the cast, half one of the room, so both grids land on whole screen
+  pixels; the zoom never leaves 1 or 2 outside the establishing move. The
+  commit punch is a half-pixel kick toward the work for two frames plus a
+  two-frame lift of the light map's gain (AutoLights.flash), not a zoom;
+  Main's impact jolt tweens camera.jolt, which is snapped with the frame.
+  The player's body moves in floats (physics, the walk audit) but its
+  Sprite2D is set to half a world pixel each physics step
+  (PlayerController._snap_sprite); the cast, DV-4 and the crowd stand still.
+  The title's key art no longer swells: build_title_art.py builds it
+  1288x724 (box-averaged, off the lint's allow-list) and the title drifts
+  it by whole canvas pixels over a 644x362 rect. The evidence card slides
+  in whole pixels. dither_fade.gdshader (on the shared Bayer include) opens
+  out from a focus - the player for a room arriving, the middle for a card
+  - in one-world-pixel cells over 0.8 s; the ceremony's veil now comes down
+  the same way. Scaling: in a window (the web canvas) whole-pixel stretch
+  is the default within 15% of a whole multiple of 640x360
+  (SettingsService.near_whole_scale, re-picked on resize); FILL stays
+  fractional by choice. F3 shows the frame meter (scripts/ui/frame_meter.gd;
+  it prints each second too). Measured on this machine's Intel integrated
+  GPU, desktop build, uncapped: 1.1-1.3 ms a frame in all three rooms (the
+  v-synced 30 fps reading was the parked, unfocused window's throttle).
+  The browser check on a laptop is still to do. Tests: the kick and the
+  half-pixel rest (test_pause_and_settings), the sprite snap
+  (test_player_controller), near-whole scaling. Suite, RUN_CERT keyboard +
+  pad, walk audit 18/18.
+

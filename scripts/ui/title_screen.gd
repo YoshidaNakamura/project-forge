@@ -59,15 +59,19 @@ func _ready() -> void:
 	root.add_child(motes)
 	root.move_child(motes, backdrop.get_index() + 1)
 
+const BACKDROP_REST := Vector2(-2, -1)
+
+
 func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	var backdrop := get_node_or_null("Root/Backdrop") as TextureRect
 	if backdrop != null:
-		backdrop.pivot_offset = backdrop.size / 2.0
-		var swell := 1.03 + 0.03 * sin(t * TAU / 36.0)
-		backdrop.scale = Vector2(swell, swell)
+		# A slow drift in whole canvas pixels over art built two larger each
+		# way than the screen: the key art moves and never smears.
+		backdrop.scale = Vector2.ONE
+		backdrop.position = BACKDROP_REST + Vector2(roundf(2.0 * sin(t * TAU / 48.0)), roundf(sin(t * TAU / 36.0)))
 	var prompt := get_node_or_null(PROMPT_PATH) as Label
 	if prompt != null:
 		prompt.modulate.a = 0.82 + 0.18 * sin(t * 2.2)

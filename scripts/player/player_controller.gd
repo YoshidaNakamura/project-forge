@@ -41,6 +41,8 @@ const GLANCE_HOLD := 1.4
 ## The idle loop as [column, seconds]: in, out, in, a blink, out.
 const IDLE_LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 var _facing := "S"
+## The sprite's place under the body (player.tscn), kept when it is snapped.
+const SPRITE_OFFSET := Vector2(0, -4)
 var _anim_clock := 0.0
 var _idle_clock := 0.0
 var _last_stride := -1
@@ -60,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	if not controls_enabled:
 		velocity = Vector2.ZERO
 		_animate(delta, false)
+		_snap_sprite()
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * speed
@@ -68,6 +71,17 @@ func _physics_process(delta: float) -> void:
 		_facing = _facing_of(direction)
 		_reach = -1.0
 	_animate(delta, direction.length_squared() > 0.01)
+	_snap_sprite()
+
+
+## The body moves in floats (physics, the walk audit and the camera's ease
+## read it); what is drawn stands on half a world pixel - one texel of the
+## sprite - so the figure never smears between screen pixels mid-stride.
+func _snap_sprite() -> void:
+	var sprite := get_node_or_null("Sprite2D") as Node2D
+	if sprite == null:
+		return
+	sprite.global_position = (global_position * 2.0).round() / 2.0 + SPRITE_OFFSET
 
 
 func _facing_of(direction: Vector2) -> String:

@@ -5,6 +5,11 @@ players recognise the page they came from. Crops the 16:9 upper region of
 the AI key-art master (dark sky zone keeps the wordmark legible), darkens it
 a touch, and adds a corner vignette.
 
+The title drifts the art by whole canvas pixels (studio review, TECH-01 - it
+used to swell it by a few per cent, which drew its texels at uneven widths),
+so the art is built a little larger than the screen - SIZE, 644x362 canvas
+pixels at two texels each - and box-averaged from the master, not Lanczos'd.
+
 Run: .venv/Scripts/python.exe tools/build_title_art.py
 Out: assets/art/title_backdrop_key.png
 """
@@ -15,13 +20,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
+SIZE = (1288, 724)
 
 
 def main() -> int:
     master = Image.open(ROOT / "art_masters" / "cover_master.png").convert("RGB")
     width, height = master.size  # 1152x928
-    crop_h = int(width * 9 / 16)
-    art = master.crop((0, 0, width, crop_h)).resize((1280, 720), Image.LANCZOS)
+    crop_h = round(width * SIZE[1] / SIZE[0])
+    art = master.crop((0, 0, width, crop_h)).resize(SIZE, Image.BOX)
 
     # Darken for type: multiply toward the game's night blue, stronger at the
     # top where the title sits.

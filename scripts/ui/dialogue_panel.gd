@@ -278,6 +278,25 @@ func present_ceremony(title: String, body: String, accent: Color) -> void:
 	if portrait != null:
 		portrait.visible = false
 	_layout()
+	_dissolve_in_veil()
+
+
+## The ceremony's veil comes down in the house dither, from the middle out,
+## rather than cutting in.
+func _dissolve_in_veil() -> void:
+	if _veil == null or not is_inside_tree():
+		return
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/presentation/dither_fade.gdshader")
+	material.set_shader_parameter("rect_size", _veil.size)
+	material.set_shader_parameter("cell", 1.0)
+	material.set_shader_parameter("progress", 1.0)
+	_veil.material = material
+	var tween := _veil.create_tween()
+	tween.tween_method(func(value: float) -> void:
+		material.set_shader_parameter("progress", value), 1.0, 0.0, 0.8)
+	tween.tween_callback(func() -> void:
+		_veil.material = null)
 
 
 func _style_normal() -> void:

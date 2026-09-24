@@ -137,7 +137,19 @@ func _ready() -> void:
 	var watch := preload("res://scripts/ui/input_device_watch.gd").new()
 	watch.name = "InputDeviceWatch"
 	add_child(watch)
+	var meter := preload("res://scripts/ui/frame_meter.gd").new()
+	meter.name = "FrameMeter"
+	add_child(meter)
+	# A window or browser canvas dragged to a new size re-picks whole-pixel
+	# scaling when it is near a multiple of the canvas.
+	if get_viewport() != null and not get_viewport().size_changed.is_connected(_on_window_resized):
+		get_viewport().size_changed.connect(_on_window_resized)
 	boot()
+
+
+func _on_window_resized() -> void:
+	if settings != null:
+		settings.apply_display()
 
 
 func boot() -> void:
@@ -959,13 +971,14 @@ func _punch(strength: float, seconds: float) -> void:
 		return
 	# The camera rides inside the room, so moving the room moved nothing on
 	# screen (and shifted the physics world under the player). The jolt goes
-	# through the camera's offset instead, at the close camera's scale.
+	# through the camera, which snaps it with the frame to half a world pixel,
+	# so the shake moves in whole texels.
 	var camera := _room_camera() as Camera2D
-	if camera != null:
+	if camera != null and "jolt" in camera:
 		var jolt := camera.create_tween()
-		var down := jolt.tween_property(camera, "offset", Vector2(0, strength * 0.5), seconds * 0.3)
+		var down := jolt.tween_property(camera, "jolt", Vector2(0, strength * 0.5), seconds * 0.3)
 		down.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		var back := jolt.tween_property(camera, "offset", Vector2.ZERO, seconds * 0.7)
+		var back := jolt.tween_property(camera, "jolt", Vector2.ZERO, seconds * 0.7)
 		back.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		return
 	var tween := room.create_tween()
@@ -1070,7 +1083,14 @@ func _time_pulse() -> void:
 	_target_marker.get_parent().add_child(ring)
 	var camera := _room_camera()
 	if camera != null and camera.has_method("punch"):
-		camera.punch()
+		var toward := Vector2.UP
+		if player != null and is_instance_valid(player):
+			toward = _target_marker.global_position - (player as Node2D).global_position
+		camera.punch(toward)
+	# And the room's light answers for two frames.
+	var lights: Node = room.get_child(0).get_node_or_null("AutoLights") if room != null and room.get_child_count() > 0 else null
+	if lights != null and lights.has_method("flash"):
+		lights.flash()
 
 
 ## One breath of the alert colour over the whole screen. Decorative.
@@ -1926,11 +1946,15 @@ func _fade_in_room() -> void:
 	shade.z_index = 50
 	var material := ShaderMaterial.new()
 	material.shader = DitherFade
+	# One world pixel a cell, opening out from where the player stands.
+	material.set_shader_parameter("cell", 1.0)
+	if player != null and is_instance_valid(player):
+		material.set_shader_parameter("focus", (player as Node2D).position / shade.size)
 	shade.material = material
 	room.add_child(shade)
 	var tween := shade.create_tween()
 	tween.tween_method(func(value: float) -> void:
-		material.set_shader_parameter("progress", value), 0.0, 1.0, 0.6)
+		material.set_shader_parameter("progress", value), 0.0, 1.0, 0.8)
 	tween.tween_callback(shade.queue_free)
 
 

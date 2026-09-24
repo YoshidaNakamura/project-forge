@@ -7,10 +7,23 @@ func run(a) -> void:
 	_test_controls_enabled_flag(a)
 	_test_reach(a)
 	_test_glance(a)
+	_test_sprite_snap(a)
 
 
 ## Left standing, the worker glances aside after a while and looks back; a
 ## panel open (controls held) keeps them still.
+## The body moves in floats; the sprite stands on half a world pixel.
+func _test_sprite_snap(a) -> void:
+	var player = (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	player.position = Vector2(100.37, 60.81)
+	player._snap_sprite()
+	var sprite := player.get_node("Sprite2D") as Node2D
+	var at: Vector2 = (player.position + sprite.position) * 2.0
+	a.is_true(at.is_equal_approx(at.round()), "The drawn figure rests on half a world pixel")
+	a.is_true(absf(sprite.position.y - player.SPRITE_OFFSET.y) <= 0.25, "...within a quarter pixel of its place under the body")
+	player.free()
+
+
 func _test_glance(a) -> void:
 	var player = PlayerControllerScript.new()
 	player._facing = "S"

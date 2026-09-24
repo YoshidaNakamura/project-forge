@@ -286,10 +286,13 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	card.reset_size()
 	var rest := Vector2(640.0 - card.size.x - 8.0, 60.0)
 	card.position = Vector2(648.0, rest.y)
+	# The slide in whole canvas pixels, so the card's pixel type never smears.
+	var slide := func(x: float) -> void:
+		card.position.x = roundf(x)
 	var tween := card.create_tween()
-	tween.tween_property(card, "position", rest, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(slide, 648.0, rest.x, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(3.0)
-	tween.tween_property(card, "position:x", 648.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_method(slide, rest.x, 648.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(card.queue_free)
 
 

@@ -22,8 +22,14 @@ const PANEL_WORLD := 52.0
 ## Seconds the establishing shot takes to settle from the whole room onto
 ## the player.
 const ESTABLISH_EASE := 2.2
-## How far a punch pushes the zoom in, as a fraction of it.
-const PUNCH := 0.035
+## The camera rests on half a world pixel (studio review, TECH-01): at the
+## follow zoom that is one texel of the cast and half a texel of the room,
+## so both grids land on whole screen pixels and nothing shimmers while the
+## frame eases. The zoom only ever sits at 1 or 2 - a punch kicks the frame
+## by this much for PUNCH_FRAMES frames instead of pushing the zoom.
+const SNAP := 2.0
+const PUNCH_KICK := 0.5
+const PUNCH_FRAMES := 2
 ## How far ahead of a walking player the frame leads, in world pixels: a
 ## little more of where they are going, a little less of where they were.
 const LEAD := 18.0
@@ -39,8 +45,14 @@ var dialogue_open := false:
 ## shot moves it.
 var _establish := 1.0
 var _establish_tween: Tween
-var _punch := 0.0
 var _lead := Vector2.ZERO
+## Where the frame is easing toward the player, before it snaps.
+var _pos := Vector2.ZERO
+var _kick := Vector2.ZERO
+var _kick_frames := 0
+## A jolt Main tweens on an impact (commit, alarm), in world pixels; it is
+## snapped with the frame, so the shake moves in whole texels.
+var jolt := Vector2.ZERO
 ## The steady camera (a setting): no establishing zoom, no punch, no lead,
 ## no closing withdrawal - it only follows.
 var steady := false
@@ -51,18 +63,23 @@ func _ready() -> void:
 	var backdrop := room.get_node_or_null("Backdrop") as Sprite2D
 	if backdrop != null and backdrop.texture != null:
 		room_size = backdrop.texture.get_size() * backdrop.scale
-	position_smoothing_enabled = true
-	position_smoothing_speed = ease_speed
+	# The ease is ours, so the frame can be snapped after it.
+	position_smoothing_enabled = false
 	_apply_limits()
 	target = room.get_node_or_null("Player") as Node2D
 	snap_to_target()
 
 
 func _process(delta: float) -> void:
+	if _kick_frames > 0:
+		_kick_frames -= 1
+		if _kick_frames == 0:
+			_kick = Vector2.ZERO
 	if target != null and is_instance_valid(target):
 		var moving: Vector2 = target.get("velocity") if "velocity" in target else Vector2.ZERO
 		var want := moving.normalized() * LEAD if moving.length() > 1.0 and not steady else Vector2.ZERO
 		_lead = _lead.lerp(want, 1.0 - exp(-delta * 2.5))
+		_pos = _pos.lerp(_aim(), 1.0 - exp(-delta * ease_speed))
 		_frame()
 
 
@@ -97,13 +114,17 @@ func withdraw(duration: float) -> void:
 	leave.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-## A small push in and back: the shift just moved forward. Decorative.
-func punch() -> void:
+## A kick of half a world pixel toward what the player worked on, for two
+## frames: the shift just moved forward. Decorative.
+func punch(toward: Vector2 = Vector2.UP) -> void:
 	if steady:
 		return
-	var push := create_tween()
-	push.tween_property(self, "_punch", 1.0, 0.08).set_trans(Tween.TRANS_SINE)
-	push.tween_property(self, "_punch", 0.0, 0.32).set_trans(Tween.TRANS_SINE)
+	var axis := Vector2(signf(toward.x), 0.0) if absf(toward.x) > absf(toward.y) else Vector2(0.0, signf(toward.y))
+	if axis == Vector2.ZERO:
+		axis = Vector2.UP
+	_kick = axis * PUNCH_KICK
+	_kick_frames = PUNCH_FRAMES
+	_frame()
 
 
 ## Jump straight to the player - after a load or a teleport the frame should
@@ -115,14 +136,18 @@ func snap_to_target() -> void:
 	_establish = 1.0
 	_lead = Vector2.ZERO
 	if target != null and is_instance_valid(target):
+		_pos = _aim()
 		_frame()
 	reset_smoothing()
 
 
 func _frame() -> void:
-	var z := lerpf(1.0, follow_zoom, _establish) * (1.0 + PUNCH * _punch)
+	var z := lerpf(1.0, follow_zoom, _establish)
 	zoom = Vector2(z, z)
-	global_position = (room_size / 2.0).lerp(_aim(), _establish)
+	var at := (room_size / 2.0).lerp(_pos, _establish) + jolt + _kick
+	if _establish <= 0.0 or _establish >= 1.0:
+		at = (at * SNAP).round() / SNAP
+	global_position = at
 
 
 func _aim() -> Vector2:
