@@ -1786,3 +1786,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   right. build_cast_hd.py --preview prints each figure's value floor and
   per-material base-tone share and fails above 50% (now 38-46%). Sheet
   sizes unchanged. Suite, RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 71): CAST-02, the cast as people. Black
+  silhouettes told nobody apart; now (build_cast_hd.py --preview writes
+  silhouettes_1x/4x) Holm is tallest - head two texels up, torso two rows
+  longer (lengthen()), a coat skirt over the belt, arms drawn in; Rask is
+  broad and stooped - torso a column wider each side (widen()), head a
+  texel lower and, in profile, forward, arms set lower; Mara is
+  square-shouldered (her shoulders a texel past her arms) on a wider
+  stance. LAYOUT holds each figure's leg, arm, torso and head placement.
+  Hair and faces: the worker's crown tufts, a sheen arc and locks dipping
+  into the forehead; Mara's crop without the top knob, asymmetric, the
+  fringe swept over her right brow, the sides shaved grey, her eyes a texel
+  closer; Holm's blue-black hair with a sheen and steel-rimmed glasses over
+  visible eyes (an edge-on arm in profile), her neck showing under the
+  collar; Rask's eyes under the brim. Mouths are three texels of skin
+  shadow at most. _blink closes 'E' only - it used to erase Rask's grey
+  stubble ('e'). Portraits: box-averaged (no Lanczos) and cut to ~24
+  colours seeded from each sprite's ramps and rim (k-means in OKLab, no
+  dither, specks voted out) at 160, the cast's density; halving to 80 was
+  tried and lost Holm's glasses and every eye. build_portraits.py is off
+  the lint's allow-list. DV-4: seven frames (224x48) - a four-frame breath
+  that swells the barrel, then a three-frame lift of the head toward the
+  glass; legs taper to the hoof, the front ones bulge at the knee, the hind
+  ones step back at the hock; hooves notched at the toe; the hide patched,
+  the belly notched, the spine's highlight riding the barrel's top; a
+  heavier jaw, a drooping ear, a wet eye. New creature_presence.gd (Main
+  attaches it to a sprite with "browse") rebuilds the animations from the
+  sheet, breathes, lifts the head when the player is within 84 px (the pen
+  keeps people a stride off) and lowers it when they go; tested in
+  test_cast_talks. Suite, RUN_CERT keyboard + pad, walk audit 18/18.

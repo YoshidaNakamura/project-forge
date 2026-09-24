@@ -13,6 +13,7 @@ const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
+const CreaturePresence := preload("res://scripts/presentation/creature_presence.gd")
 const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
@@ -1976,6 +1977,12 @@ func _give_cast_presence(instance: Node) -> void:
 	for child in instance.get_children():
 		var sprite := child as AnimatedSprite2D
 		if sprite == null or sprite.sprite_frames == null:
+			continue
+		if sprite.sprite_frames.has_animation("browse") and sprite.get_node_or_null("Presence") == null:
+			# DV-4: it breathes, and lifts its head to whoever comes to the glass.
+			var creature := CreaturePresence.new()
+			creature.name = "Presence"
+			sprite.add_child(creature)
 			continue
 		if not sprite.sprite_frames.has_animation("idle_s"):
 			continue

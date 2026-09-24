@@ -10,6 +10,37 @@ func run(a) -> void:
 	_test_talk(a)
 	_test_footprints(a)
 	_test_glances(a)
+	_test_creature(a)
+
+
+## DV-4 breathes on four frames and lifts its head when the player comes to
+## the glass, holding it up while they stay.
+func _test_creature(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var room := (load("res://scenes/holding_row.tscn") as PackedScene).instantiate()
+	tree.root.add_child(room)
+	var main = load("res://scripts/app/main.gd").new()
+	main._give_cast_presence(room)
+	var dv4 := room.get_node_or_null("DV4") as AnimatedSprite2D
+	var presence = dv4.get_node_or_null("Presence") if dv4 != null else null
+	a.is_true(presence != null and presence.has_method("is_looking"), "DV-4 has a presence of its own")
+	if presence != null:
+		# The runner works before the tree is live, so nothing has had its ready.
+		if not presence.is_node_ready():
+			presence._ready()
+		a.equals(dv4.sprite_frames.get_frame_count("browse"), 4, "It browses on a four-frame breath")
+		a.equals(dv4.sprite_frames.get_frame_count("look"), 3, "...and has three frames to lift its head")
+		var player := room.get_node("Player") as Node2D
+		player.global_position = dv4.global_position + Vector2(-200, 0)
+		presence._process(0.1)
+		a.is_true(not presence.is_looking(), "Alone, it keeps browsing")
+		player.global_position = dv4.global_position + Vector2(-60, 0)
+		presence._process(0.1)
+		a.is_true(presence.is_looking(), "Someone at the glass: it looks up")
+		a.equals(String(dv4.animation), "look", "...playing the lift")
+	main.free()
+	tree.root.remove_child(room)
+	room.free()
 
 
 ## Alone, they face the room and now and then glance aside, then come back.

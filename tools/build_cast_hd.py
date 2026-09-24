@@ -148,7 +148,7 @@ CAST = {
         # Pale, but not paper: under the holding row's key light a lighter
         # base and the glasses' shine blew her face out to a white mask.
         "skin": ramp((178, 136, 120)),
-        "hair": ramp((34, 36, 46), 0.02),
+        "hair": ramp((38, 42, 60), 0.02),
         "top": ramp((48, 50, 64), 0.02),
         "pants": ramp((46, 48, 60), 0.02),
         "boots": ramp((20, 20, 26), 0.02),
@@ -213,14 +213,14 @@ def mirror(rows: list[str]) -> list[str]:
 # x 7 and 22 from the shoulder row; legs at x 10 and 17 from y 28 (their top
 # rows sit under the jacket's hem, so a lifted foot never shows a gap).
 W_HEAD_S = part([
-    "....hHHHHh....",
-    "..hHGGGHHHHh..",
-    ".hHGGHHHHHHHh.",
+    "...hHh.hHh....",
+    "..hHGgGHHHHh..",
+    ".hHGggGHHHHHh.",
     ".hGGHHHHHHHHh.",
     ".HGHHHHHHHHHh.",
-    ".HHHHHHHHhHhh.",
-    ".hHLLHHhSSSHh.",
-    ".hLSSSSSSSSSh.",
+    ".HHHHHHHhHHhh.",
+    ".hHHSHHHSHHHh.",
+    ".hLHSSHSSSHSh.",
     "sLSqqSSSSqqSss",
     "sLSSESSSSESSsz",
     ".SSSESSSSESSs.",
@@ -356,9 +356,9 @@ W_HIPS_E = part([
 
 # From behind: hair to the nape, ears, the reflective band across the back.
 W_HEAD_N = part([
-    "....hHHHHh....",
-    "..hHGGGHHHHh..",
-    ".hHGGHHHHHHHh.",
+    "...hHh.hHh....",
+    "..hHGgGHHHHh..",
+    ".hHGggGHHHHHh.",
     ".hGGHHHHHHHHh.",
     ".HGHHHHHHHHHh.",
     ".HGHHHHHHHHhh.",
@@ -392,13 +392,13 @@ W_TORSO_N = part([
 
 # In profile, facing east (right). West is the mirror.
 W_HEAD_E = part([
-    "...hHHHHh....",
-    ".hHGGGHHHHh..",
-    "hHGGHHHHHHHh.",
+    "..hHh.hHh....",
+    ".hHGgGHHHHh..",
+    "hHGggGHHHHHh.",
     "hGHHHHHHHHHh.",
     "hHHHHHHHHHHHh",
     "hHHHHHHHHHhSh",
-    "hHHHHHHHLSSSs",
+    "hHHHHHHHHSHSs",
     "hHHHHsLSSSqqs",
     "hHHHsSSSSSEs.",
     "qhHHsLSSSSESS",
@@ -638,14 +638,13 @@ def _worker_reach(facing: str, phase: int) -> Image.Image:
 
 
 def _blink(rows: list[str]) -> list[str]:
-    """Eyes shut: the eye texels become a lid line."""
-    out = []
-    for r in rows:
-        out.append(r.replace("e", "s").replace("E", "s"))
+    """Eyes shut: the eye texels ('E') become a lid line. Only the eyes -
+    'e' is grey hair and stubble on the cast that has it."""
+    out = [r.replace("E", "s") for r in rows]
     # A lid line where the upper eye row was.
     for i, r in enumerate(rows):
-        if "E" in r or "e" in r:
-            out[i] = "".join("z" if ch in "Ee" else out[i][j] for j, ch in enumerate(r))
+        if "E" in r:
+            out[i] = "".join("z" if ch == "E" else out[i][j] for j, ch in enumerate(r))
             break
     return out
 
@@ -769,51 +768,51 @@ ARMS_CROSSED = part([
 
 MARA = {
     "head_S": part([
-        "........Gh....",
-        "...hGGGGGGh...",
-        "..hGGgGGHHHh..",
-        ".hGGGHHHHHHHh.",
-        "hGGHHHHHHHHHhh",
-        "hGHHHHHHHHhHSh",
-        "hHHHhHHSSSSShh",
-        ".hSSSSSSSSSSh.",
-        "sLzzzSSSSzzzss",
-        "sLSSESSSSESSsz",
-        ".SSSESSSSESSs.",
+        "..............",
+        "....hGGGGGhh..",
+        "...hGGgGGHHHh.",
+        "..qGGGHHHHHHh.",
+        ".qqHHHHHHHHHHq",
+        ".qHSSHHHHHHHHq",
+        ".qSSSSSHHHHHhq",
+        ".sSSSSSSSHHHs.",
+        "sLzzzSSSSSzzss",
+        "sLSSSESSSESSsz",
+        ".SSSSESSSESSs.",
         ".sSSSSSsSSSSs.",
-        "..sSSSzzSSSs..",
+        "..sSSSssSSSs..",
         "...ssSSSSss...",
     ]),
     "head_N": part([
-        "........Gh....",
-        "...hGGGGGGh...",
+        "..............",
+        "...hGGGGGhh...",
         "..hGGgGGHHHh..",
-        ".hGGGHHHHHHHh.",
-        "hGGHHHHHHHHHhh",
-        "hHHHHHHHHHHHhh",
-        "hHHHHHHHHHHhhh",
-        "hHHHHHHHHHHhhh",
-        "sHHHHHHHHHhhhs",
-        "sLHHHHHHHHhhsz",
-        ".shhHHHHHhhhs.",
-        "..qhhhhhhhhq..",
+        ".qGGGHHHHHHhq.",
+        "qqGHHHHHHHHHqq",
+        "qqHHHHHHHHHhqq",
+        "qqHHHHHHHHHhqq",
+        "qqhHHHHHHHhhqq",
+        "sqqhHHHHHhhqqs",
+        "sLqqhhhhhhqqsz",
+        ".sqqqqqqqqqqs.",
+        "..sqqqqqqqqs..",
         "...sSSSSSss...",
         "....ssssss....",
     ]),
     "head_E": part([
-        ".......Gh....",
-        "..hGGGGGGGh..",
+        ".............",
+        "..hGGGGGGh...",
         ".hGGgGGHHHHh.",
-        "hGHHHHHHHHHHh",
-        "hHHHHHHHHHHHh",
-        "hHHHHHHHHhhSh",
-        "hHHHHHHLSSSSs",
-        "hHHHhsLSSzzSs",
-        "hHHhszSSSSEs.",
-        "qhHhsSSSSSESS",
-        ".hhhzSSSSSSSL",
-        ".qhhsSSSSSSz.",
-        "..qsSSSSSzs..",
+        "qGHHHHHHHHHHh",
+        "qqHHHHHHHHHHh",
+        "qqqHHHHHHHHSh",
+        "qqqqHHHHHHHSs",
+        "qqqqsLSSSHHSs",
+        "qqqszSSSSSEs.",
+        "qqqsSSSSSSESS",
+        ".qqqzSSSSSSSL",
+        ".qqqsSSSSSSz.",
+        "..qsSSSSSss..",
         "...ssSSSSs...",
     ]),
     "torso_S": part([
@@ -880,11 +879,11 @@ RASK = {
         "hGGGGGGGGGGGhh",
         "qhhhhhhhhhhhhq",
         "eLSSSSSSSSSSsw",
+        "esSSSSSSSSSSsw",
         "esSeeSSSSeeSsw",
-        "esSSESSSSESSsw",
         ".SsSESSSSESsS.",
         ".sSSSSSssSSSs.",
-        "..eSSzzzzSSw..",
+        "..eSSsssSSSw..",
         "...eeSSSSww...",
     ]),
     "head_N": part([
@@ -912,11 +911,11 @@ RASK = {
         "hGGGGGGGGGGGh",
         "qhhhhhhhhhhhq",
         "feeeesLSSSSSs",
-        "eeeewzSSSeeSs",
-        "weeesSSSSSESs",
+        "eeeewzSSSSSSs",
+        "weeesSSSSeeSs",
         ".weesSSSSSESS",
         ".wwesSSSSSSSL",
-        "..weSSSSSzsw.",
+        "..weSSSSssw..",
         "...ewSSSwww..",
     ]),
     "torso_S": part([
@@ -1004,26 +1003,26 @@ RASK = {
 HOLM = {
     "head_S": part([
         ".....hHHh.....",
-        "....hGGHHh....",
+        "....hGgGHh....",
         "....hHHHhh....",
         "..hHHqqqqHHh..",
-        ".hGGHHHHHHHHh.",
+        ".hGGggGHHHHHh.",
         ".HGHHHHhHHHHh.",
         ".HHHHSShSSHHh.",
         ".hHLSSSSSSSHh.",
         ".hSqqSSSSqqSh.",
-        "sLcWCcSScWCcs.",
-        "sScCCcSScCCcsz",
+        "sLaEWaSSaESas.",
+        "sSSaaSSSSaaSsz",
         ".sSSSSSsSSSSs.",
         "..sSSSssSSSs..",
         "...ssSSSSss...",
     ]),
     "head_N": part([
         ".....hHHh.....",
-        "....hGGHHh....",
+        "....hGgGHh....",
         "....hHHHhh....",
         "..hHHqqqqHHh..",
-        ".hGGHHHHHHHHh.",
+        ".hGGggGHHHHHh.",
         ".HGHHHHHHHHHh.",
         ".HHHHHHHHHHhh.",
         ".hHHHHHHHHHhh.",
@@ -1036,22 +1035,22 @@ HOLM = {
     ]),
     "head_E": part([
         "..hHHh.......",
-        ".hGGHHh......",
+        ".hGgHHh......",
         ".hHHHhh......",
         "..hqqqHHHh...",
-        ".hGHHHHHHHh..",
+        ".hGggHHHHHh..",
         "hGHHHHHHHHHh.",
         "hHHHHHHHSSSh.",
         "hHHHHHhLSSSSs",
         "hHHHhsSSqqSSs",
-        "hHHhszcccWCcs",
-        "qhHhsSSScCCcS",
+        "hHHhszaaaaEWa",
+        "qhHhsSSSSSaSS",
         ".hhhzSSSSSSSL",
         "..qsSSSSSzs..",
         "...ssSSSSs...",
     ]),
     "torso_S": part([
-        "......II......",
+        "......sS......",
         ".....jIIj.....",
         "..iiIjAAjIIj..",
         ".jiiIIIAIIJjj.",
@@ -1104,6 +1103,57 @@ HOLM = {
     "arm_S_L": ARM_PLAIN_L, "arm_S_R": ARM_PLAIN_R,
 }
 
+def lengthen(rows: list[str], at_row: int, n: int) -> list[str]:
+    """A part map made taller by repeating one of its rows n more times."""
+    return rows[:at_row + 1] + [rows[at_row]] * n + rows[at_row + 1:]
+
+
+def widen(rows: list[str], at_col: int, n: int) -> list[str]:
+    """A part map made wider by repeating one of its columns n more times."""
+    return [r[:at_col + 1] + r[at_col] * n + r[at_col + 1:] for r in rows]
+
+
+# Holm is the tallest and narrowest: a long uniform coat, the head two
+# texels higher, the torso two rows longer, arms drawn in; the coat's skirt
+# runs over the belt and the tops of the legs.
+for _facing in ("S", "N", "E"):
+    HOLM["torso_" + _facing] = lengthen(HOLM["torso_" + _facing], 8, 2)
+HOLM["over_S"] = part([
+    "IIJJJJJAJJJjjj",
+    ".IJJJJJAJJJjj.",
+    ".IIJJJJAJJJjj.",
+    ".kkkkkkAkkkkk.",
+])
+HOLM["over_E"] = part([
+    ".IIJJJJJJjj.",
+    ".IJJJJJJJjj.",
+    ".IIJJJJJJjj.",
+    ".kkkkkkkkkk.",
+])
+# Rask is broad and stooped: a torso a column wider each side, the head a
+# texel lower and, in profile, a texel forward; shoulders that slope into
+# arms set a row lower.
+for _facing in ("S", "N"):
+    RASK["torso_" + _facing] = widen(widen(RASK["torso_" + _facing], 12, 1), 1, 1)
+# Mara's shoulders are square: they stand a texel past her arms.
+MARA["arm_S_L"] = part([
+    "iiijI", "iiiiI", ".jiIJ", ".IIJJ", ".IJJj", ".IJJj", ".IJJj", ".IjJj", ".IJjj", ".IJJj",
+    ".kkkk", "..LSs", "..SSs", "...s.",
+])
+MARA["arm_S_R"] = part([
+    "Ijjjk", "JJjjk", "JJjj.", "JJjj.", "JJjk.", "JJjk.", "JJjk.", "JjJk.", "jJjk.", "JJjk.",
+    "kkkk.", "Ssz..", "Ssz..", ".z...",
+])
+
+# Where each figure's parts go (texels in the 32x48 frame).
+LAYOUT_DEFAULT = {"legs": (9, 17), "arms": (5, 23), "arm_dy": 2, "head_y": 2, "torso": (9, 15),
+                  "head_dx_e": 0}
+LAYOUT = {
+    "mara": {"legs": (8, 18), "arms": (4, 23)},
+    "rask": {"arms": (4, 24), "arm_dy": 3, "head_y": 3, "torso": (8, 15), "head_dx_e": 1},
+    "holm": {"arms": (6, 22), "head_y": 0, "torso": (9, 13)},
+}
+
 NPCS = {"mara": MARA, "rask": RASK, "holm": HOLM}
 
 
@@ -1121,42 +1171,48 @@ def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
     if facing == "W":
         return _npc_base(name, "E", phase, guarded, blink).transpose(Image.FLIP_LEFT_RIGHT)
     spec = NPCS[name]
+    lay = dict(LAYOUT_DEFAULT)
+    lay.update(LAYOUT.get(name, {}))
+    tx, ty = lay["torso"]
+    ax_l, ax_r = lay["arms"]
+    arm_y = ty + lay["arm_dy"]
     c = Canvas()
     bob = [0, 1][phase]
     if facing in ("S", "N"):
-        c.stamp(W_LEG_S_L, 9, 30)
-        c.stamp(W_LEG_S_R, 17, 30)
+        lx, rx = lay["legs"]
+        c.stamp(W_LEG_S_L, lx, 30)
+        c.stamp(W_LEG_S_R, rx, 30)
         c.stamp(W_HIPS_S if facing == "S" else W_HIPS_N, 9, 30 + bob)
-        if facing == "S" and "over_S" in spec:
+        if "over_S" in spec:
             c.stamp(spec["over_S"], 9, 30 + bob)
-        c.stamp(spec["torso_" + facing], 9, 15 + bob)
+        c.stamp(spec["torso_" + facing], tx, ty + bob)
         if guarded and facing == "S":
-            c.stamp(ARM_UPPER_L, 5, 17 + bob)
-            c.stamp(ARM_UPPER_R, 23, 17 + bob)
-            c.stamp(ARMS_CROSSED, 7, 23 + bob)
+            c.stamp(ARM_UPPER_L, ax_l + (1 if len(spec["arm_S_L"][0]) > 4 else 0), arm_y + bob)
+            c.stamp(ARM_UPPER_R, ax_r, arm_y + bob)
+            c.stamp(ARMS_CROSSED, 7, arm_y + 6 + bob)
         elif facing == "S":
-            c.stamp(spec["arm_S_L"], 5, 17 + bob)
-            c.stamp(spec["arm_S_R"], 23, 17 + bob)
+            c.stamp(spec["arm_S_L"], ax_l, arm_y + bob)
+            c.stamp(spec["arm_S_R"], ax_r, arm_y + bob)
         else:
             # From behind the arms swap sides and the shadowed one is on the left.
-            c.stamp(mirror(spec["arm_S_R"]), 5, 17 + bob)
-            c.stamp(mirror(spec["arm_S_L"]), 23, 17 + bob)
+            c.stamp(mirror(spec["arm_S_R"]), ax_l, arm_y + bob)
+            c.stamp(mirror(spec["arm_S_L"]), ax_r, arm_y + bob)
         head = spec["head_" + facing]
         if blink and facing == "S":
             head = _blink(head)
-        c.stamp(head, 9, 2 + bob)
+        c.stamp(head, 9, lay["head_y"] + bob)
     else:
         bare = bool(spec.get("bare_forearm", False))
-        _arm_side(c, 15, 18 + bob, 0.0, far_side=True, band=False, bare=bare)
+        _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=True, band=False, bare=bare)
         _leg_side(c, 14, 31, (-3, 0), far_side=True)
         _leg_side(c, 15, 31, (2, 0), far_side=False)
         c.stamp(W_HIPS_E, 9, 30 + bob)
         if "over_E" in spec:
             c.stamp(spec["over_E"], 9, 30 + bob)
-        c.stamp(spec["torso_E"], 9, 15 + bob)
+        c.stamp(spec["torso_E"], 9, ty + bob)
         head = _blink(spec["head_E"]) if blink else spec["head_E"]
-        c.stamp(head, 9, 2 + bob)
-        _arm_side(c, 15, 18 + bob, 0.0, far_side=False, band=False, bare=bare)
+        c.stamp(head, 9 + lay["head_dx_e"], lay["head_y"] + bob)
+        _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=False, band=False, bare=bare)
     c.contact_shadows()
     return c.render(CAST[name])
 
@@ -1239,71 +1295,117 @@ def _ellipse(cx: float, cy: float, rx: float, ry: float):
     return out
 
 
-def dv4_frame(phase: int) -> Image.Image:
+# DV-4's sheet: seven 32x48 frames. 0-3 a slow breath while it browses (the
+# barrel swells half a texel on 1 and 2); 4-6 the head coming up toward the
+# glass, frame 6 held while someone stands close (creature_presence.gd).
+DV4_BREATHS = 4
+DV4_LIFTS = 3
+DV4_SWELL = [0.0, 0.5, 0.5, 0.0]
+
+
+def dv4_frame(frame: int) -> Image.Image:
     """DV-4 in profile, head to the left, carried low and forward: an animal,
     not a machine. Barrel-bodied - most of it is fermentation gut - with a
-    sagging belly and a mottled hide, a thick neck sloping down to a long
-    head with a rounded snout and the pale working lip, a small ear, a
-    short tail; four thick legs that bend at the knee, on dark hooves. One
-    standard-issue girth strap with its paper tag. Between the two frames
-    the lip works, a foot shifts, the ear twitches and the tail sways."""
+    sagging belly notched along its line and a hide patched darker, a thick
+    neck sloping down to a long head with a heavy jaw, a rounded snout and
+    the pale working lip, an ear that droops, a wet eye; a short tail; four
+    legs tapering from the thigh, the front ones bulging at the knee, the
+    hind ones stepping back at the hock and forward again, on rounded hooves
+    notched at the toe. One girth strap with its paper tag. The spine's
+    highlight rides the barrel's top, strongest mid-back. Breathing frames
+    swell the barrel and work the lip and ear; lifting frames raise the head
+    toward the glass."""
+    breath = frame if frame < DV4_BREATHS else 0
+    lift = frame - DV4_BREATHS + 1 if frame >= DV4_BREATHS else 0
+    phase = breath % 2
+    swell = DV4_SWELL[breath]
     c = Canvas()
-    shifted = 1 if phase == 0 else 2
+    shifted = (1 if phase == 0 else 2) if lift == 0 else -1
     # Far legs first (darker), then the near ones over them.
     legs = [(14, False, True), (27, True, True), (10, False, False), (23, True, False)]
     for index, (lx, hind, far) in enumerate(legs):
-        lift = 1 if index == shifted else 0
+        up = 1 if index == shifted else 0
         shade = -1 if far else 0
         pixels = []
-        for y in range(32, 44 - lift):
-            # Hind legs bend back at the hock, front legs stand straight.
-            x0 = lx + (1 if hind and y >= 39 else 0)
-            for x in range(x0, x0 + 3):
-                t = 1 if x == x0 else (-1 if x == x0 + 2 else 0)
+        foot_x = lx
+        for y in range(32, 44 - up):
+            upper = y < 38
+            x0 = lx
+            if hind and 37 <= y <= 38:
+                x0 = lx + 1  # the hock: two rows back...
+            width = 3 if upper else 2
+            left = x0 - (1 if (not hind and y in (37, 38)) else 0)  # the front knee
+            xs = list(range(left, x0 + width))
+            for x in xs:
+                t = 1 if x == xs[0] else (-1 if x == xs[-1] else 0)
                 pixels.append((x, y, t + shade))
+            foot_x = x0
         c.stamp_pixels(pixels, "pants", 0)
-        hx = lx + (1 if hind else 0)
-        c.stamp_pixels([(x, 44 - lift, 0 + shade) for x in range(hx - 1, hx + 3)] +
-                       [(x, 45 - lift, -1 + shade) for x in range(hx - 1, hx + 3)], "boots", 0)
-    # The tail, hanging off the rump, swaying a texel between frames.
+        # A rounded three-texel hoof, notched at the toe.
+        hy = 44 - up
+        hoof = [(foot_x - 1, hy, 0), (foot_x, hy, 1), (foot_x + 1, hy, 0),
+                (foot_x - 1, hy + 1, -1), (foot_x + 1, hy + 1, -1)]
+        c.stamp_pixels([(x, y, t + shade) for x, y, t in hoof], "boots", 0)
+    # The tail, hanging off the rump, swaying a texel between breaths.
     sway = phase
     tail = [(30, 25, 0), (31, 26, 0), (31, 27, -1), (31 - sway, 28, -1), (31 - sway, 29, -1),
             (30 - sway, 30, -1), (31 - sway, 30, -2)]
     c.stamp_pixels(tail, "top", 0)
-    # The barrel and its sagging belly.
-    c.stamp_pixels(_ellipse(19.5, 26.5, 11.0, 7.5), "top", 0)
-    c.stamp_pixels(_ellipse(18.5, 30.5, 8.5, 4.5), "top", -1)
-    # A thick neck sloping down into the head.
+    # The barrel and its sagging belly, swelling with the breath.
+    barrel = _ellipse(19.5, 26.5, 11.0, 7.5 + swell)
+    c.stamp_pixels(barrel, "top", 0)
+    belly = _ellipse(18.5, 30.5 + swell, 8.5, 4.5)
+    c.stamp_pixels(belly, "top", -1)
+    # Notches along the belly's line.
+    low = {}
+    for x, y, _t in belly:
+        low[x] = max(low.get(x, -1), y)
+    c.stamp_pixels([(x, low[x], -2) for x in (13, 17, 22) if x in low], "top", 0)
+    # The neck, sloping down into the head - or rising as the head lifts.
+    head_x, head_y = 6.0 + 0.6 * lift, 33.0 - 2.6 * lift
     neck = []
-    for y in range(21, 35):
+    for y in range(21, int(head_y) + 2):
         for x in range(4, 13):
-            front = 12 - (y - 21) * 0.62
+            span = max(1.0, head_y - 21.0)
+            front = 12 - (y - 21) * (12 - head_x - 1.5) / span
             back = 12.5 - (y - 21) * 0.1
-            if front <= x <= back and x >= 4:
-                neck.append((x, y, 1 if y < 24 else (0 if y < 31 else -1)))
+            if front <= x <= back and x >= 3:
+                neck.append((x, y, 1 if y < 24 else (0 if y < head_y - 2 else -1)))
     c.stamp_pixels(neck, "top", 0)
-    # The long head, the rounded snout, the working lip.
-    c.stamp_pixels(_ellipse(6.0, 33.0, 5.0, 3.6), "top", 0)
-    c.stamp_pixels(_ellipse(2.2, 34.6, 2.4, 2.0), "top", 0)
-    lip_y = 36 + phase
-    c.stamp_pixels([(x, lip_y, 0) for x in range(0, 4)] + [(x, lip_y + 1, -1) for x in range(1, 3)],
+    # The long head with its heavy jaw, the rounded snout, the working lip.
+    c.stamp_pixels(_ellipse(head_x, head_y, 5.0, 3.6), "top", 0)
+    c.stamp_pixels(_ellipse(head_x + 0.5, head_y + 2.2, 4.2, 1.8), "top", -1)
+    sx, sy = head_x - 3.8, head_y + 1.6
+    c.stamp_pixels(_ellipse(sx, sy, 2.4, 2.0), "top", 0)
+    lip_y = int(round(sy)) + 2 + (phase if lift == 0 else 0)
+    x0 = int(round(sx)) - 2
+    c.stamp_pixels([(x, lip_y, 0) for x in range(x0, x0 + 4)] + [(x, lip_y + 1, -1) for x in range(x0 + 1, x0 + 3)],
                    "white", 0)
-    # The ear: a small rounded point behind the eye, twitching on frame two.
-    tw = phase
-    c.stamp_pixels([(8, 29 - tw, 0), (9, 29 - tw, -1), (8, 28 - tw, 1), (9, 30, -1), (8, 30, 0)], "top", 0)
-    # One small recessed eye, the flat grey-yellow every MV card holder has.
-    c.stamp_pixels([(4, 32, 0), (4, 33, -1)], "glow", 0)
     # A nostril on the snout.
-    c.stamp_pixels([(1, 34, -2)], "top", 0)
-    # A mottled hide: darker patches along the flank.
-    for (mx, my) in ((14, 23), (15, 23), (21, 22), (25, 25), (26, 25), (19, 28), (12, 27), (23, 29)):
-        c.stamp_pixels([(mx, my, -2)], "top", 0)
-    # The spine's highlight.
-    c.stamp_pixels([(x, 19 if 14 <= x <= 25 else 20, 2) for x in range(12, 28)], "top", 0)
+    c.stamp_pixels([(int(round(sx)) - 1, int(round(sy)), -2)], "top", 0)
+    # The ear droops behind the eye; it flicks on the second breath.
+    ex, ey = int(round(head_x)) + 2, int(round(head_y)) - 3
+    tw = 1 if breath == 2 else 0
+    c.stamp_pixels([(ex, ey - tw, 1), (ex + 1, ey - tw, 0), (ex + 1, ey + 1, -1), (ex + 2, ey + 2, -1)], "top", 0)
+    # One recessed eye, the flat grey-yellow every MV card holder has, wet.
+    eyx, eyy = int(round(head_x)) - 2, int(round(head_y)) - 1
+    c.stamp_pixels([(eyx, eyy, 0), (eyx, eyy + 1, -1)], "glow", 0)
+    c.stamp_pixels([(eyx - 1, eyy, 1)], "white", 0)
+    # A mottled hide: patches a step darker along the flank.
+    for (mx, my, mw, mh) in ((14, 23, 2, 2), (21, 22, 3, 1), (25, 25, 2, 2), (18, 28, 3, 1), (11, 27, 2, 1)):
+        c.stamp_pixels([(x, y, -1) for x in range(mx, mx + mw) for y in range(my, my + mh)], "top", 0)
+    # The spine's highlight on the barrel's top texel, strongest mid-back.
+    top = {}
+    for x, y, _t in barrel:
+        top[x] = min(top.get(x, 99), y)
+    spine = []
+    for x in range(11, 29):
+        if x in top:
+            spine.append((x, top[x], 2 if 14 <= x <= 25 else 1))
+    c.stamp_pixels(spine, "top", 0)
     # The harness: one girth strap behind the forelegs, and the paper tag.
-    girth = [(x, y, 0 if y < 28 else -1) for (x, y, _) in _ellipse(19.5, 26.5, 11.0, 7.5)
-             if x in (15, 16)]
-    girth += [(x, y, -1) for (x, y, _) in _ellipse(18.5, 30.5, 8.5, 4.5) if x in (15, 16) and y > 33]
+    girth = [(x, y, 0 if y < 28 else -1) for (x, y, _) in barrel if x in (15, 16)]
+    girth += [(x, y, -1) for (x, y, _) in belly if x in (15, 16) and y > 33]
     c.stamp_pixels(girth, "accent", 0)
     c.stamp_pixels([(16, 29, 1), (17, 29, 1), (16, 30, 0), (17, 30, 0), (17, 31, -1)], "belt", 0)
     c.contact_shadows()
@@ -1311,9 +1413,10 @@ def dv4_frame(phase: int) -> Image.Image:
 
 
 def dv4_sheet() -> Image.Image:
-    sheet = Image.new("RGBA", (FW * 2, FH), CLEAR)
-    for phase in (0, 1):
-        sheet.alpha_composite(dv4_frame(phase), (phase * FW, 0))
+    frames = DV4_BREATHS + DV4_LIFTS
+    sheet = Image.new("RGBA", (FW * frames, FH), CLEAR)
+    for frame in range(frames):
+        sheet.alpha_composite(dv4_frame(frame), (frame * FW, 0))
     return sheet
 
 
@@ -1443,6 +1546,18 @@ def sheets() -> dict[str, Image.Image]:
     return out
 
 
+def silhouettes(out: Path) -> None:
+    """Every figure filled black on light grey, at 1x and 4x: the cast must
+    tell apart as shapes alone."""
+    frames = [worker_frame("S", "idle", 0)] + [npc_frame(n, "S", 0) for n in ("mara", "rask", "holm")]
+    frames += [worker_frame("E", "idle", 0)] + [npc_frame(n, "E", 0) for n in ("mara", "rask", "holm")]
+    sheet = Image.new("RGBA", (FW * 4, FH * 2), (220, 220, 220, 255))
+    for i, f in enumerate(frames):
+        sheet.paste(Image.new("RGBA", f.size, (0, 0, 0, 255)), ((i % 4) * FW, (i // 4) * FH), f.getchannel("A"))
+    sheet.save(out / "silhouettes_1x.png")
+    sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(out / "silhouettes_4x.png")
+
+
 def plane_report() -> bool:
     """Per cast member: the darkest clothing base's luma (VALUE_FLOOR), and
     per clothing material the share of texels on its base tone - a share
@@ -1474,6 +1589,7 @@ def main(argv: list[str]) -> int:
         out = Path(argv[argv.index("--preview") + 1])
         for name, sheet in built.items():
             preview(sheet, out, name)
+        silhouettes(out)
         print("preview", out)
         return 0 if plane_report() else 1
     for name, sheet in built.items():

@@ -8,7 +8,8 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/mara.png", 160, 144)
 	_assert_png_size(a, "res://assets/art/rask.png", 160, 144)
 	_assert_png_size(a, "res://assets/art/holm.png", 160, 144)
-	_assert_png_size(a, "res://assets/art/creature.png", 64, 48)
+	# DV-4: four breathing frames and three of the head lifting (build_cast_hd.dv4_sheet).
+	_assert_png_size(a, "res://assets/art/creature.png", 224, 48)
 	_assert_png_size(a, "res://assets/art/crowd_strip.png", 72, 20)
 	_assert_png_size(a, "res://assets/art/signs.png", 256, 32)
 	# The bay's signs, icons and CCTV still at the rooms' density (tools/build_signs_hd.py).

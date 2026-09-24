@@ -5,25 +5,40 @@ portraits side by side in matching frames (generated as one sheet so the
 style cannot drift between characters; founder accepted AI art 2026-09-11).
 
 Each portrait is found by scanning for its frame against the sheet's white
-margin, cut inside the steel border, squared on the face, watermark patched,
-and stored at 160x160 - drawn at 80x80 in the 640x360 frame, which is exactly
-1:1 with screen pixels at the shipped 2x window scale.
+margin, cut inside the steel border, squared on the face and watermark
+patched. Then it is made pixel art at the cast's own density (studio review,
+2026-09-24): box-averaged (no Lanczos) to 160x160, two texels per canvas
+pixel like the sprites - the hero layer - and its colours cut to a palette
+of PALETTE seeded from that character's sprite ramps and portrait rim
+(k-means in OKLab, so the palette settles on the painting while staying the
+sprite's), mapped with no dither, stray single pixels voted out. Halving it
+to 80x80 was tried and lost the glasses and the eyes. The shift log's 24x24
+face is boxed down and mapped to the same palette.
 
 Run: .venv/Scripts/python.exe tools/build_portraits.py
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_cast_hd  # noqa: E402
+import palette  # noqa: E402
 MASTER = ROOT / "art_masters" / "portraits_master.png"
 OUT = ROOT / "assets" / "art" / "portraits"
 NAMES = ["mara", "rask", "holm"]
 SIZE = 160
+CANVAS = 80  # canvas pixels the portrait is drawn at
 THUMB = 24
 BORDER_INSET = 16   # the drawn steel frame, measured on the sheet
+PALETTE = 30
+SEED_MATERIALS = ("skin", "hair", "top", "accent", "glow", "white")
+KMEANS_ROUNDS = 12
 
 
 def frame_spans(sheet: Image.Image) -> list[tuple[int, int]]:
@@ -64,6 +79,76 @@ def patch_watermark(img: Image.Image) -> Image.Image:
     return img
 
 
+def seeds(name: str) -> np.ndarray:
+    """The palette's starting colours: the character's sprite ramps and the
+    rim light the portrait is lit with, as OKLab."""
+    ramps = build_cast_hd.CAST[name]
+    colours = []
+    for material in SEED_MATERIALS:
+        for tone in (-2, -1, 0, 1, 2):
+            rgb = tuple(ramps[material][tone][:3])
+            if rgb not in colours:
+                colours.append(rgb)
+    colours.append(tuple(build_cast_hd.RIM[name][0]))
+    colours.append(build_cast_hd.OUTLINE_DARK)
+    return palette.to_oklab(np.array(colours[:PALETTE], float))
+
+
+def fit_palette(lab: np.ndarray, start: np.ndarray) -> np.ndarray:
+    """Lloyd's k-means from the seeds; a centre nothing chose keeps its seed."""
+    centres = start.copy()
+    for _ in range(KMEANS_ROUNDS):
+        d = ((lab[:, None, :] - centres[None, :, :]) ** 2).sum(-1)
+        nearest = d.argmin(axis=1)
+        for k in range(len(centres)):
+            members = lab[nearest == k]
+            if len(members):
+                centres[k] = members.mean(axis=0)
+    return centres
+
+
+def quantize(img: Image.Image, centres: np.ndarray) -> np.ndarray:
+    """Every pixel to its nearest palette colour in OKLab, no dither."""
+    rgb = np.asarray(img.convert("RGB")).astype(float)
+    lab = palette.to_oklab(rgb.reshape(-1, 3))
+    nearest = ((lab[:, None, :] - centres[None, :, :]) ** 2).sum(-1).argmin(axis=1)
+    return nearest.reshape(rgb.shape[:2])
+
+
+def halve(index: np.ndarray, centres: np.ndarray) -> np.ndarray:
+    """2x2 blocks to one pixel: the block's commonest colour, ties to the
+    darkest, so one-pixel lines (frames, lids, the mouth) are kept."""
+    lightness = centres[:, 0]
+    h, w = index.shape
+    out = np.zeros((h // 2, w // 2), index.dtype)
+    for y in range(h // 2):
+        for x in range(w // 2):
+            block = index[2 * y:2 * y + 2, 2 * x:2 * x + 2].ravel()
+            values, counts = np.unique(block, return_counts=True)
+            best = counts.max()
+            tied = values[counts == best]
+            out[y, x] = tied[lightness[tied].argmin()]
+    return out
+
+
+def vote_out_specks(index: np.ndarray) -> np.ndarray:
+    """A pixel unlike all eight neighbours takes their commonest colour."""
+    out = index.copy()
+    h, w = index.shape
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            around = [index[y + dy, x + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+            if all(v != index[y, x] for v in around):
+                values, counts = np.unique(around, return_counts=True)
+                out[y, x] = values[counts.argmax()]
+    return out
+
+
+def render(index: np.ndarray, centres: np.ndarray) -> Image.Image:
+    rgb = np.clip(np.round(palette.from_oklab(centres)), 0, 255).astype(np.uint8)
+    return Image.fromarray(rgb[index])
+
+
 def main() -> int:
     sheet = Image.open(MASTER).convert("RGB")
     spans = frame_spans(sheet)
@@ -78,13 +163,19 @@ def main() -> int:
         side = min(inner.size)
         left = (inner.size[0] - side) // 2
         square = inner.crop((left, 0, left + side, side))
-        out = OUT / ("%s.png" % NAMES[index])
-        square.resize((SIZE, SIZE), Image.LANCZOS).save(out)
+        name = NAMES[index]
+        large = square.resize((SIZE, SIZE), Image.BOX)
+        lab = palette.to_oklab(np.asarray(large).astype(float).reshape(-1, 3))
+        centres = fit_palette(lab, seeds(name))
+        pixels = vote_out_specks(quantize(large, centres))
+        out = OUT / ("%s.png" % name)
+        render(pixels, centres).save(out)
         # The shift log's inline face: small enough to sit beside a name,
-        # downsampled well here so it can be drawn 1:1 with nearest filtering
-        # next to the pixel font without either going soft.
-        thumb = OUT / ("%s_thumb.png" % NAMES[index])
-        square.resize((THUMB, THUMB), Image.LANCZOS).save(thumb)
+        # boxed down and mapped to the same palette, drawn 1:1 with nearest
+        # filtering next to the pixel font.
+        thumb = OUT / ("%s_thumb.png" % name)
+        render(quantize(square.resize((THUMB, THUMB), Image.BOX), centres), centres).save(thumb)
+        print("  %s: %d colours" % (name, len(np.unique(pixels))))
         print("wrote %s + %s from frame x %d..%d y %d..%d" % (out.name, thumb.name, x0, x1, y0, y1))
     return 0
 
