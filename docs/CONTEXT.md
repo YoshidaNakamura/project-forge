@@ -2287,7 +2287,9 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   shot 98% PANEL.
 
 - 2026-09-25 (session 16, cont. 90): R2-01, the key art and the store
-  images from the game itself - no AI. capture_golden.gd has a store mode
+  images from the game itself - no new AI: frames of the game (whose room
+  backdrops are AI-derived, so the provenance says so; the credits'
+  AI-assisted line no longer lists the cover). capture_golden.gd has a store mode
   ("-- <label> store"): STORE_SHOTS, each booting its chapter afresh (a
   key pose's hero light and vignette leaked into the next plate before),
   the HUD, the bracket and the glints hidden every frame, RoomLife and the

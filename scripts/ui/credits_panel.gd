@@ -21,7 +21,7 @@ const AMBER := UiPalette.COST
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
 const MADE_FOR := "Music, sound, type, interface, characters, rooms and code: made for this game."
-const ASSISTED := "AI-assisted: the room backdrops (our own room renders, repainted), the dialogue portraits and the cover, from our own briefs."
+const ASSISTED := "AI-assisted: the room backdrops (our own room renders, repainted) and the dialogue portraits, from our own briefs. The title and the cover are frames of the game."
 
 var _root: Control
 

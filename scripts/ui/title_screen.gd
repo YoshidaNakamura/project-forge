@@ -49,8 +49,8 @@ func erase_armed() -> bool:
 
 ## Dust turning in the lamplight of the key art. The first screen anyone
 ## sees was a still picture that slowly breathed; a few motes drifting up
-## through the warm pool at the lower left make it a place. Square pixels,
-## on the art's own scale, behind every word on the card.
+## through the warm pool over the BIO-6 containers make it a place. Square
+## pixels, on the art's own scale, behind every word on the card.
 func _ready() -> void:
 	var root := get_node_or_null("Root") as Control
 	var backdrop := get_node_or_null("Root/Backdrop")
@@ -64,12 +64,12 @@ func _ready() -> void:
 	])
 	var motes := CPUParticles2D.new()
 	motes.name = "LampMotes"
-	motes.position = Vector2(118, 322)
+	motes.position = Vector2(312, 292)
 	motes.amount = 14
 	motes.lifetime = 7.0
 	motes.preprocess = 7.0
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	motes.emission_rect_extents = Vector2(66, 34)
+	motes.emission_rect_extents = Vector2(72, 18)
 	motes.direction = Vector2(0.25, -1)
 	motes.spread = 35.0
 	motes.gravity = Vector2.ZERO
