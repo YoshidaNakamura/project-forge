@@ -1,13 +1,23 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="ui_stars"]
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="tm1"]
 [ext_resource type="FontVariation" path="res://assets/fonts/forge_pixel_wide.tres" id="wide"]
 [ext_resource type="Shader" path="res://scripts/ui/title_shine.gdshader" id="shine"]
+[ext_resource type="Texture2D" path="res://assets/ui/wordmark.png" id="wordmark"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shine"]
 shader = ExtResource("shine")
+
+[sub_resource type="Gradient" id="Gradient_scrim"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.012, 0.016, 0.027, 0.9, 0.012, 0.016, 0.027, 0.62, 0.012, 0.016, 0.027, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
+gradient = SubResource("Gradient_scrim")
+width = 256
+height = 1
 
 [node name="TitleScreen" type="CanvasLayer"]
 visible = false
@@ -32,43 +42,48 @@ texture = ExtResource("ui_stars")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="TitleLabel" type="Label" parent="Root"]
-material = SubResource("ShaderMaterial_shine")
+[node name="Scrim" type="TextureRect" parent="Root"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 80.0
-offset_right = 624.0
-offset_bottom = 128.0
-theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
-theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.95)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 48
-text = "PROJECT FORGE"
-horizontal_alignment = 1
+offset_right = 256.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_scrim")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Wordmark" type="TextureRect" parent="Root"]
+material = SubResource("ShaderMaterial_shine")
+texture_filter = 1
+layout_mode = 0
+offset_left = 36.0
+offset_top = 56.0
+offset_right = 222.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("wordmark")
+stretch_mode = 0
 
 [node name="SubtitleLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 134.0
-offset_right = 624.0
-offset_bottom = 146.0
-theme_override_colors/font_color = Color(0.95, 0.72, 0.36, 1)
+offset_left = 36.0
+offset_top = 130.0
+offset_right = 256.0
+offset_bottom = 142.0
+theme_override_colors/font_color = Color(0.6196, 0.6784, 0.7608, 1)
 theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.9)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("wide")
 theme_override_font_sizes/font_size = 12
 text = "A DUTY ROUTE MYSTERY"
-horizontal_alignment = 1
 
 [node name="Rule" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 272.0
-offset_top = 158.0
-offset_right = 368.0
-offset_bottom = 159.0
-color = Color(0.36, 0.33, 0.28, 1)
+offset_left = 36.0
+offset_top = 149.0
+offset_right = 84.0
+offset_bottom = 150.0
+color = Color(0.36, 0.43, 0.53, 1)
 
 [node name="PromptLabel" type="Label" parent="Root"]
 visible = false
@@ -84,17 +99,16 @@ horizontal_alignment = 1
 
 [node name="FooterLabel" type="Label" parent="Root"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 312.0
-offset_right = 624.0
-offset_bottom = 332.0
-theme_override_colors/font_color = Color(0.52, 0.58, 0.64, 1)
+offset_left = 36.0
+offset_top = 330.0
+offset_right = 400.0
+offset_bottom = 346.0
+theme_override_colors/font_color = Color(0.302, 0.361, 0.439, 1)
 theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.05, 0.9)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 12
 text = "Log only what you can prove."
-horizontal_alignment = 1
 
 [node name="TitleMenu" type="Control" parent="Root"]
 anchors_preset = 15

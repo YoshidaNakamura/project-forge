@@ -18,6 +18,7 @@ the board, a line being read, the pause). No scan texture.
 Run: .venv/Scripts/python.exe tools/build_ui_icons.py
 Out: assets/ui/evidence_icons.png (70x10: ORDER, left to right)
      assets/ui/sound_icon.png (9x7: the sound captions' mark)
+     assets/ui/choice_emblems.png (64x16: EMBLEM_ORDER, the final choice)
      assets/ui/panel_9.png, panel_9_cost.png, panel_9_free.png (48x48,
      PANEL_MARGIN-px patches; scripts/ui/ui_frame.gd applies them)
 """
@@ -147,6 +148,102 @@ def build_sound() -> None:
     print("wrote", SOUND_OUT)
 
 
+# The final choice's emblems (studio review, UI-01), 16x16, one per door:
+# the log sealed to go up, the countersign's stamp, the ring's power
+# switch, the archive drive with its lock. White and grey, tinted by the card.
+EMBLEM_ORDER = ["envelope", "stamp", "switch", "drive"]
+EMBLEMS = {
+    "envelope": [
+        "................",
+        "................",
+        "................",
+        "################",
+        "#++..........++#",
+        "#..++......++..#",
+        "#....++..++....#",
+        "#......##......#",
+        "#.....####.....#",
+        "#......##......#",
+        "#..............#",
+        "#..............#",
+        "################",
+        "................",
+        "................",
+        "................",
+    ],
+    "stamp": [
+        "......####......",
+        ".....######.....",
+        ".....######.....",
+        "......####......",
+        ".......##.......",
+        ".......##.......",
+        "...##########...",
+        "..############..",
+        "..############..",
+        "...++++++++++...",
+        "................",
+        "..#..##...#.##..",
+        ".#.##..#.#.#..#.",
+        "................",
+        ".++++++++++++++.",
+        "................",
+    ],
+    "switch": [
+        "................",
+        ".......##.......",
+        "....#..##..#....",
+        "...##..##..##...",
+        "..##...##...##..",
+        ".##....##....##.",
+        ".#.....##.....#.",
+        ".#.....++.....#.",
+        ".#............#.",
+        ".#............#.",
+        ".##..........##.",
+        "..##........##..",
+        "...###....###...",
+        ".....######.....",
+        "................",
+        "................",
+    ],
+    "drive": [
+        "................",
+        ".###########....",
+        ".#.........#....",
+        ".#.+++++++.#....",
+        ".#.........#....",
+        ".#.+++++++.#....",
+        ".#.........#....",
+        ".#.++......###..",
+        ".#........#...#.",
+        ".#........#...#.",
+        ".#######.#######",
+        ".........#######",
+        ".........###.###",
+        ".........###.###",
+        ".........#######",
+        "................",
+    ],
+}
+EMBLEM_OUT = ROOT / "assets" / "ui" / "choice_emblems.png"
+
+
+def build_emblems() -> None:
+    img = Image.new("RGBA", (16 * len(EMBLEM_ORDER), 16), (0, 0, 0, 0))
+    for index, name in enumerate(EMBLEM_ORDER):
+        rows = EMBLEMS[name]
+        assert len(rows) == 16 and all(len(r) == 16 for r in rows), name
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    img.putpixel((index * 16 + x, y), WHITE)
+                elif ch == "+":
+                    img.putpixel((index * 16 + x, y), GREY)
+    img.save(EMBLEM_OUT)
+    print("wrote", EMBLEM_OUT)
+
+
 PANEL = 48
 PANEL_MARGIN = 12
 PANEL_OUT = ROOT / "assets" / "ui"
@@ -209,6 +306,7 @@ def build_panels() -> None:
 def main() -> int:
     build_sound()
     build_panels()
+    build_emblems()
     img = Image.new("RGBA", (10 * len(ORDER), 10), (0, 0, 0, 0))
     for index, name in enumerate(ORDER):
         rows = ICONS[name]

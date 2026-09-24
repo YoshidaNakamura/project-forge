@@ -85,9 +85,10 @@ func _test_click_starts_the_shift(a, save_root: String) -> void:
 	if menu == null:
 		_cleanup(main, true)
 		return
-	# The first row's middle, in the title layer's coordinates: the menu is
-	# authored full-screen on the 640x360 canvas, its first row at y 180.
-	var first := Vector2(320, 190)
+	# The first row's middle, in the title layer's coordinates: the menu stands
+	# in the title's left column (title_menu.gd MENU_LEFT, MENU_TOP).
+	var layout = load("res://scripts/ui/title_menu.gd")
+	var first := Vector2(layout.MENU_LEFT + layout.CARD_W / 2.0, layout.MENU_TOP + 8.0)
 	a.equals(int(main.title_screen.row_at(first)), 0, "The first row should be under its own middle")
 	a.equals(
 		int(main.title_screen.row_at(Vector2(4, 4))),

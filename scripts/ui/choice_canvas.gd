@@ -14,6 +14,11 @@ extends Control
 ## screen, away from the door it explained - over a rust hatch, and in its
 ## footer "ENTER locked", struck through. Pressing ENTER at it shakes the
 ## card two pixels three times and flashes the padlock: the refusal is felt.
+##
+## Each card reads the same way (studio review, UI-01): its numeral large in
+## the wide face, its emblem at the right (assets/ui/choice_emblems.png - the
+## log sealed to go up, the countersign's stamp, the ring's switch, the
+## archive drive), the door in two lines, and one dim line of what it costs.
 
 const INK := UiPalette.INK
 const DIM := UiPalette.DIM
@@ -27,17 +32,24 @@ const LOCK_FILL := Color(0.10, 0.06, 0.05, 0.94)
 const EDGE := Color(0.22, 0.27, 0.35)
 
 const ROW_TOP := 100.0
-const CARD_H := 110.0
+const CARD_H := 120.0
 const GAP := 8.0
 const MARGIN := 16.0
 const LIFT := 5.0
 const PAD := 8.0
-## Baselines, from the card's top: the label's first line, the rule under
-## it, the reason's first line (NOTE_LINES at most), the footer.
-const LABEL_BASE := 30.0
+## From the card's top: the numeral's baseline, the emblem's top, the
+## label's first baseline, the consequence's (or, on the locked door, the
+## rule and the reason's first line, NOTE_LINES at most), the footer.
+const NUMERAL_BASE := 26.0
+const NUMERAL_SIZE := 24
+const EMBLEM_TOP := 7.0
+const EMBLEM := 16.0
+const EMBLEM_ORDER := ["envelope", "stamp", "switch", "drive"]
+const LABEL_BASE := 46.0
 const LABEL_LINES := 2
-const RULE_Y := 50.0
-const NOTE_BASE := 62.0
+const CONSEQUENCE_BASE := 76.0
+const RULE_Y := 64.0
+const NOTE_BASE := 76.0
 const NOTE_LINES := 3
 const LINE := 12.0
 const FOOTER_INSET := 6.0
@@ -49,6 +61,8 @@ const FLASH_MS := 320.0
 
 var panel: Node
 var _hatch: ImageTexture
+var _wide: Font
+var _emblems: Texture2D
 
 
 func _ready() -> void:
@@ -57,6 +71,10 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_hatch = _make_hatch()
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		_wide = load("res://assets/fonts/forge_pixel_wide.tres")
+	if ResourceLoader.exists("res://assets/ui/choice_emblems.png"):
+		_emblems = load("res://assets/ui/choice_emblems.png")
 
 
 func _process(_delta: float) -> void:
@@ -96,20 +114,29 @@ func _draw() -> void:
 		UiDraw.frame(self, rect, edge)
 		if chosen:
 			UiDraw.frame(self, rect.grow(-1.0), edge)
-		# The number, top left; the padlock, top right, on the gated door.
-		draw_string(font, rect.position + Vector2(PAD, 13.0), str(i + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, (RUST if locked else UiPalette.FOCUS) if chosen else FAINT)
+		# The numeral, large, top left - the padlock beside it on the gated
+		# door - and the door's emblem at the right.
+		var mark := (RUST if locked else UiPalette.FOCUS) if chosen else (Color(RUST, 0.7) if locked else UiPalette.HEAD)
+		var numeral_font: Font = _wide if _wide != null else font
+		draw_string(numeral_font, rect.position + Vector2(PAD, NUMERAL_BASE), str(i + 1),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, NUMERAL_SIZE, mark)
 		if locked:
 			var lock := RUST if chosen else Color(RUST, 0.7)
 			if chosen and refusal < FLASH_MS:
 				lock = FLASH.lerp(RUST, refusal / FLASH_MS)
-			_padlock(rect.position + Vector2(rect.size.x - 16.0, 5.0), lock)
+			var numeral_w := numeral_font.get_string_size(str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, NUMERAL_SIZE).x
+			_padlock(rect.position + Vector2(PAD + numeral_w + 6.0, NUMERAL_BASE - 12.0), lock)
+		_emblem(String(choice.get("emblem", "")), rect.position + Vector2(rect.size.x - PAD - EMBLEM, EMBLEM_TOP),
+			mark if chosen else (Color(RUST, 0.7) if locked else UiPalette.DIM))
 		var tint := (RUST if locked else INK) if chosen else (Color(RUST, 0.7) if locked else DIM)
 		draw_multiline_string(font, rect.position + Vector2(PAD, LABEL_BASE), String(choice.get("label", "")),
 			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, LABEL_LINES, tint)
 		if locked:
 			_draw_reason(font, rect, chosen)
-		elif chosen:
+		else:
+			draw_string(font, rect.position + Vector2(PAD, CONSEQUENCE_BASE), String(choice.get("consequence", "")),
+				HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, Color(DIM, 0.95) if chosen else FAINT)
+		if chosen and not locked:
 			# The pick says what ENTER does to it, where the locked door says
 			# it will not.
 			var footer := "%s commit" % InputGlyphs.key("ENTER")
@@ -139,6 +166,15 @@ func _draw_reason(font: Font, rect: Rect2, chosen: bool) -> void:
 	var base := Vector2(rect.end.x - PAD - width, rect.end.y - FOOTER_INSET).floor()
 	draw_string(font, base, footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FAINT)
 	draw_rect(Rect2(base.x - 1.0, base.y - 4.0, width + 2.0, 1.0), FAINT)
+
+
+## The door's emblem, tinted: its cell in the emblem sheet.
+func _emblem(name: String, at: Vector2, tint: Color) -> void:
+	var index := EMBLEM_ORDER.find(name)
+	if _emblems == null or index < 0:
+		return
+	draw_texture_rect_region(_emblems, Rect2(at.floor(), Vector2(EMBLEM, EMBLEM)),
+		Rect2(index * EMBLEM, 0.0, EMBLEM, EMBLEM), tint)
 
 
 ## Milliseconds since the player pressed ENTER at the locked door (large if

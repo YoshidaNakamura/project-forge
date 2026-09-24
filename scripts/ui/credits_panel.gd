@@ -40,10 +40,10 @@ func _ready() -> void:
 	_root.add_child(shade)
 
 	_line("PROJECT FORGE", Vector2(0, 22), 24, INK, 640, HORIZONTAL_ALIGNMENT_CENTER)
-	_line("A GSMSTUDIO GAME", Vector2(0, 52), 12, AMBER, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_line("A GSMSTUDIO GAME", Vector2(0, 52), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_wrapped(MADE_FOR, Vector2(64, 76), 512, DIM)
 	_wrapped(ASSISTED, Vector2(64, 96), 512, DIM)
-	_line("MADE WITH THE GODOT ENGINE", Vector2(0, 144), 12, AMBER, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_line("MADE WITH THE GODOT ENGINE", Vector2(0, 144), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 	var notice := RichTextLabel.new()
 	notice.name = "LicenseNotice"

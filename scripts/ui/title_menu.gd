@@ -10,25 +10,27 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 ## title_screen.gd; this layer only draws them, the same card language the
 ## case board and the filing screen speak.
 
-## Fixed anchors, because the scene around this layer is fixed: the rule
-## sits at y=158 and the footer starts at y=312. The menu lives strictly
-## between them, the key hint under it, and the rows shrink to fit rather
-## than growing into either - five entries (continue, new game, three
-## replays) is the most it can hold: 180 + 5 x 20 = 280, hint at 298.
-const MENU_TOP := 180.0
-const MENU_ROOM := 100.0
+## The menu stands in the title's left column (studio review, UI-01), under
+## the wordmark and on the scrim, so the key art reads across the right
+## sixty per cent: plain words, the focused one on a plate - near-white, its
+## marker at the left - and an entry's note beside it only while it is
+## focused ("erases your record" in the danger rust). Fixed anchors: the
+## rule under the subtitle sits at y=149 and the footer at y=330; five
+## entries (continue, new game, three replays) is the most the column
+## holds: 160 + 5 x 22 = 270, the key hint at 298.
+const MENU_LEFT := 36.0
+const MENU_TOP := 160.0
+const MENU_ROOM := 110.0
 const ROW_MAX := 22.0
 const ROW_MIN := 16.0
 const HINT_Y := 298.0
-const CARD_W := 300.0
-const PLATE := Color(0.02, 0.03, 0.05, 0.62)
+const CARD_W := 232.0
+const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
 
 const INK := UiPalette.INK
 const INK_DIM := UiPalette.DIM
 const INK_FAINT := UiPalette.FAINT
 const AMBER := UiPalette.COST
-const CARD_FILL := Color(0.09, 0.12, 0.17, 0.82)
-const CARD_EDGE := Color(0.28, 0.34, 0.43)
 
 ## Untyped Node: the owner of `entries` is the TitleScreen CanvasLayer, not a
 ## Control - a typed Control here fails at _ready and the menu never draws.
@@ -73,10 +75,7 @@ func row_at(point: Vector2) -> int:
 	if entries.is_empty():
 		return -1
 	var row_h: float = clampf(MENU_ROOM / float(entries.size()), ROW_MIN, ROW_MAX)
-	# Before the first layout pass (a headless harness) the rect is empty; the
-	# menu is authored full-screen on the 640-wide canvas.
-	var width := size.x if size.x > 0.0 else 640.0
-	var left := (width - CARD_W) / 2.0
+	var left := MENU_LEFT
 	var local := point - (global_position if is_inside_tree() else position)
 	for i in entries.size():
 		if Rect2(left, MENU_TOP + i * row_h, CARD_W, row_h - 3.0).has_point(local):
@@ -92,38 +91,30 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var row_h: float = clampf(MENU_ROOM / float(entries.size()), ROW_MIN, ROW_MAX)
-	var left := (size.x - CARD_W) / 2.0
-	# A quiet plate under the whole menu: the art behind is busy, the choices
-	# must not have to compete with it.
-	draw_rect(Rect2(left - 12.0, MENU_TOP - 8.0, CARD_W + 24.0, entries.size() * row_h + 13.0), PLATE)
+	var left := MENU_LEFT
 	# The credits: a keycap and a word, quiet in the corner.
 	var cap := Rect2(CREDITS_HINT.position + Vector2(4, 2), Vector2(13, 12))
-	draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Color(0.02, 0.03, 0.05))
-	draw_rect(cap, Color(0.09, 0.11, 0.15))
-	draw_rect(cap, Color(0.40, 0.46, 0.55), false, 1.0)
-	draw_string(font, Vector2(cap.position.x, cap.position.y + 10.0), InputGlyphs.key("C"),
-		HORIZONTAL_ALIGNMENT_CENTER, cap.size.x, 12, INK)
+	UiDraw.draw_keycap(self, cap, InputGlyphs.key("C"), INK, false, font, 12)
 	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), "credits",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
 	# The keys still work; say so once, quietly, as keycaps like every other
-	# screen's - and a click works too.
+	# screen's - and a click works too. Left-aligned under the menu.
 	var how := "UP/DOWN choose · ENTER confirm" + ("" if InputGlyphs.pad else " · or click")
-	KeyHintRow.draw_line_of_keys(self, font, how, Rect2(left, HINT_Y - 11.0, CARD_W, 14.0), 12, INK_FAINT)
+	var how_w := ceilf(KeyHintRow.line_width(font, how, 12))
+	KeyHintRow.draw_line_of_keys(self, font, how, Rect2(left, HINT_Y - 11.0, how_w, 14.0), 12, INK_FAINT)
 	for i in entries.size():
 		var entry: Dictionary = entries[i]
 		var chosen: bool = int(panel.selected) == i
-		var rect := Rect2(left, MENU_TOP + i * row_h, CARD_W, row_h - 3.0)
-		var baseline: float = rect.position.y + rect.size.y * 0.74
+		var rect := Rect2(left, floorf(MENU_TOP + i * row_h), CARD_W, floorf(row_h) - 3.0)
+		var baseline: float = floorf(rect.position.y + rect.size.y * 0.74)
 		if chosen:
-			draw_rect(rect, CARD_FILL)
-			draw_rect(rect, AMBER, false, 1.0)
-			draw_string(font, Vector2(rect.position.x + 8.0, baseline), ">",
-				HORIZONTAL_ALIGNMENT_LEFT, 12.0, 12, AMBER)
+			draw_rect(rect, FOCUS_FILL)
+			draw_rect(Rect2(rect.position, Vector2(UiPalette.FOCUS_MARKER, rect.size.y)), UiPalette.FOCUS)
 		var label := String(entry.get("label", ""))
-		draw_string(font, Vector2(rect.position.x + 22.0, baseline), label,
-			HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 30.0, 12, INK if chosen else INK_DIM)
+		draw_string(font, Vector2(rect.position.x + 12.0, baseline), label,
+			HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 20.0, 12, UiPalette.FOCUS if chosen else INK_DIM)
 		var note := String(entry.get("note", ""))
-		if not note.is_empty():
+		if chosen and not note.is_empty():
+			var danger := String(entry.get("action", "")) == "restart"
 			draw_string(font, Vector2(rect.position.x + 8.0, baseline), note,
-				HORIZONTAL_ALIGNMENT_RIGHT, CARD_W - 16.0, 12,
-				INK_FAINT if chosen else Color(INK_FAINT, 0.7))
+				HORIZONTAL_ALIGNMENT_RIGHT, CARD_W - 16.0, 12, UiPalette.DANGER if danger else INK_FAINT)

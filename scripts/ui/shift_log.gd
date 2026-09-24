@@ -20,11 +20,13 @@ const BODY_COLOR := "e0e6ec"
 ## and their portrait colours, closing cards dim. One glance down the log
 ## says who said what.
 const CAST := {
-	"MARA": {"color": "e8a456", "face": "res://assets/art/portraits/mara_thumb.png"},
-	"RASK": {"color": "86cf6e", "face": "res://assets/art/portraits/rask_thumb.png"},
-	"HOLM": {"color": "6fa6dd", "face": "res://assets/art/portraits/holm_thumb.png"},
+	"MARA": {"color": "e8ac76", "face": "res://assets/art/portraits/mara_thumb.png"},
+	"RASK": {"color": "96d28c", "face": "res://assets/art/portraits/rask_thumb.png"},
+	"HOLM": {"color": "80acde", "face": "res://assets/art/portraits/holm_thumb.png"},
 }
-const OWN_COLOR := "f2b85c"
+## Your own lines in the focus white, the cast in their tab colours
+## (UiPalette.SPEAKER_*): amber is the cost's alone (studio review, UI-01).
+const OWN_COLOR := "edf2f7"
 const RECORDED_COLOR := "7f9db3"
 const QUIET_COLOR := "59667a"
 const WIDE_FONT := "res://assets/fonts/forge_pixel_wide.tres"

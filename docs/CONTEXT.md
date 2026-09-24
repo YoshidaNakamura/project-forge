@@ -1955,3 +1955,31 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   the question, the gauge with "n/m after this", the keys at the right; the
   tab says COMMIT; the camera does not lift for it. Suite, RUN_CERT
   keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 76): UI-01, the interface's identity. One
+  palette: tools/palette.py UI_TOKENS, emitted as scripts/ui/ui_palette.gd
+  (UiPalette; `palette.py --emit-gd`) - COST amber (the signs' amber, one
+  value; it means "spends the shift" and nothing else), FREE cyan, FOCUS
+  near-white with a 3-px marker (every selection: title, board tabs and
+  rows, settings rows and chips, report, the final pick), HEAD steel, INK,
+  DIM, FAINT, OK, DANGER rust, ALERT red, and the speakers' rim colours;
+  every UI script's local colour constants point at it. Key rows take tags:
+  "ENTER!" (cost, amber words), "ESC~" (free, cyan), a note "~time holds
+  here" (free); test_key_hints holds the grammar. Speaker tabs: steel edge,
+  the name in the speaker's rim light; the log's own lines in focus white.
+  The evidence card and the recorder's waveform are cyan (free), the
+  credits' heads steel. One frame for every panel: assets/ui/panel_9*.png
+  (build_ui_icons.py) through UiFrame.apply - a 2-px bevel lit top-left,
+  notched corners, a header tab in amber (report, final choice, a commit's
+  question) or cyan (log, board, a line being read, pause). The title: a
+  drawn wordmark (tools/build_wordmark.py: FORGE in 8-px stencil capitals,
+  top-lit steel, amber rivets, a 2-px drop; PROJECT tracked above), the
+  glint shader over it, at the top of a left column on a gradient scrim over
+  the left 40%; the menu plain words with a plate only behind the focused
+  one, "erases your record" only on NEW GAME focused, in rust. The final
+  choice's cards (120 tall): a 24-px wide-face numeral, a 16x16 emblem
+  (assets/ui/choice_emblems.png: envelope, stamp, switch, drive), the door
+  in two lines, and one dim consequence line (content/endings.json
+  "consequence", passed through EndingResolver.choices). The icon's 16 and
+  24 are hand-placed, 48 is the 16 at three, nothing resampled -
+  generate_icon.py is off the lint allow-list.

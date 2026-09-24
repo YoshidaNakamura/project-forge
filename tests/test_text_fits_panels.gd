@@ -224,6 +224,14 @@ func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 		for entry in data.get("choices", []):
 			_check(a, label_card, "endings", "card label %s" % String((entry as Dictionary).get("id", "")),
 				String((entry as Dictionary).get("label", "")))
+		# And its consequence one line of it (studio review, UI-01).
+		var font: Font = card_box["font"]
+		for entry in data.get("choices", []):
+			var consequence := String((entry as Dictionary).get("consequence", ""))
+			a.is_true(not consequence.is_empty(), "%s has a consequence line" % String((entry as Dictionary).get("id", "")))
+			var width := font.get_string_size(consequence, HORIZONTAL_ALIGNMENT_LEFT, -1, int(card_box["font_size"])).x
+			a.is_true(width <= float(card_box["width"]),
+				"%s: its consequence needs %dpx of a %dpx card" % [String((entry as Dictionary).get("id", "")), int(width), int(card_box["width"])])
 
 	for entry in data.get("choices", []):
 		var choice: Dictionary = entry

@@ -11,24 +11,32 @@
     {
       "id": "accept_command",
       "label": "Submit the log as it stands",
+      "emblem": "envelope",
+      "consequence": "It goes up the chain.",
       "detail": "Send it up the chain the way every shift log goes up. It is accurate, it is signed, and it is Command's to read.",
       "requires_all_canonical": false
     },
     {
       "id": "blame_workers",
       "label": "Countersign the incident reports",
+      "emblem": "stamp",
+      "consequence": "A second name: yours.",
       "detail": "SB-17 against MV-04, and the two behind it. The paperwork is already written; all it needs is a second name under the first.",
       "requires_all_canonical": false
     },
     {
       "id": "destroy_weapon",
       "label": "Kill Growth Ring B tonight",
+      "emblem": "switch",
+      "consequence": "Nothing in it lives.",
       "detail": "Cut the dosing loop and open the ring to vacuum. Whatever is growing in there stops growing. So does everything else in it.",
       "requires_all_canonical": false
     },
     {
       "id": "redirect",
       "label": "Put it where it cannot be erased",
+      "emblem": "drive",
+      "consequence": "Out of Command's reach.",
       "detail": "The surveillance deck keeps an audit trail Command cannot reach into. Everything you have is timestamped. Copied there, it stops being your word.",
       "requires_all_canonical": true
     }

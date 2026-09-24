@@ -47,6 +47,8 @@ func choices(pillars: Array) -> Array:
 			"id": String(choice.get("id", "")),
 			"label": String(choice.get("label", "")),
 			"detail": String(choice.get("detail", "")),
+			"emblem": String(choice.get("emblem", "")),
+			"consequence": String(choice.get("consequence", "")),
 			"locked": gated and not earned,
 		})
 	return listed

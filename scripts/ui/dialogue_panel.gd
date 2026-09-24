@@ -493,7 +493,7 @@ func _draw_confirm_keys() -> void:
 	var width := KeyHintRow.line_width(font, KEY_CONFIRM, size)
 	# Right-aligned in KeyHint's box, where its words sat.
 	KeyHintRow.draw_line_of_keys(_confirm_keys, font, KEY_CONFIRM,
-		Rect2(_confirm_keys.size.x - width, 0.0, width, _confirm_keys.size.y), size, AMBER)
+		Rect2(_confirm_keys.size.x - width, 0.0, width, _confirm_keys.size.y), size, UiPalette.DIM)
 
 
 func _draw_cost() -> void:
