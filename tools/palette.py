@@ -54,7 +54,7 @@ ENV_RAMPS = {
     "warm": [(28, 20, 16), (46, 34, 24), (68, 54, 40), (96, 80, 62), (128, 106, 82), (162, 142, 112)],
     # Hazard stripes, lamp housings, amber paint.
     "hazard": [(72, 40, 14), (112, 70, 26), (150, 104, 44), (186, 136, 64), (220, 164, 72), (246, 204, 118)],
-    # Leaves, vines, moss, green paint.
+    # Leaves, vines, crops, green paint (the growth ring's moss has its own).
     "foliage": [(8, 30, 24), (16, 46, 36), (26, 64, 50), (40, 86, 64), (66, 118, 80), (112, 164, 104)],
     # Glass, screens and cold cyan paint.
     "glass": [(10, 40, 48), (18, 64, 72), (30, 92, 98), (44, 124, 126), (64, 160, 156), (126, 212, 204)],
@@ -62,6 +62,15 @@ ENV_RAMPS = {
     "rust": [(44, 14, 18), (70, 24, 28), (98, 38, 42), (130, 56, 58), (176, 70, 68), (222, 112, 100)],
     # Deep space: three sky values, three stars.
     "void": [(4, 5, 10), (7, 9, 17), (11, 14, 25), (58, 62, 78), (112, 118, 138), (206, 212, 228)],
+}
+
+# Ramps only one room has. The growth ring's root mat (studio review, R2-02)
+# is an olive moss on its own dark, low-saturation ramp - hue about 100,
+# saturation at most 0.35, the top step no brighter than a tray's front - so
+# the only saturated greens in the room are the crops (foliage). Paint never
+# snaps to it; build_backdrops.grow_moss() grows it.
+ROOM_RAMPS = {
+    "growth": {"moss": [(18, 24, 20), (30, 38, 26), (42, 54, 36), (54, 70, 46)]},
 }
 
 # The room's accent: the ramp its hero light and fixtures are drawn from.
@@ -118,11 +127,12 @@ HAZARD_CALM_TO_STEEL = 0.35
 
 
 def ramps(room: str) -> dict[str, list[tuple[int, int, int]]]:
-    """Every ramp for one room: its steel, the shared ones, and the calmed
-    hazard ramp derived from them."""
+    """Every ramp for one room: its steel, the shared ones, the calmed
+    hazard ramp derived from them, and any ramp only that room has."""
     out = {"steel": list(ROOM_STEEL[room])}
     out.update({name: list(values) for name, values in ENV_RAMPS.items()})
     out["hazard_calm"] = calm_hazard_ramp(out["hazard"], out["steel"])
+    out.update({name: list(values) for name, values in ROOM_RAMPS.get(room, {}).items()})
     return out
 
 

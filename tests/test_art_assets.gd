@@ -19,6 +19,8 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/surveillance.png", 64, 48)
 	_test_sign_regions(a)
 	_test_anchor_frames(a)
+	_test_whole_texels(a)
+	_test_rooted_greenery(a)
 	_assert_png_size(a, "res://assets/art/crowd_hd.png", 144, 160)
 	# The glass over the gallery crowd (tools/build_backdrops.py), one texel
 	# per world pixel like the room around it.
@@ -67,6 +69,57 @@ func run(a) -> void:
 
 
 const ROOMS := ["res://scenes/cargo_room.tscn", "res://scenes/growth_ring.tscn", "res://scenes/holding_row.tscn"]
+const VINES := [Vector2i(9, 1), Vector2i(10, 1)]  # VINE_S, VINE_D
+const PLANTER := Vector2i(8, 1)
+
+
+## A sprite drawn at half scale sits on the hero layer's grid (studio review,
+## R2-06): its top-left corner on a half world pixel, so no texel straddles
+## two screen columns - (position + offset * scale - size * scale / 2) * 2 is
+## a whole number in every room.
+func _test_whole_texels(a) -> void:
+	for path in ROOMS:
+		var root := (load(path) as PackedScene).instantiate()
+		for child in root.get_children():
+			var sprite := child as Sprite2D
+			if sprite == null or sprite.texture == null or not is_equal_approx(sprite.scale.x, 0.5):
+				continue
+			var size := sprite.texture.get_size()
+			var corner := sprite.position + sprite.offset * sprite.scale
+			if sprite.centered:
+				corner -= size * sprite.scale / 2.0
+			var twice := corner * 2.0
+			a.is_true(
+				is_equal_approx(twice.x, roundf(twice.x)) and is_equal_approx(twice.y, roundf(twice.y)),
+				"%s: %s sits on whole texels (corner %s)" % [path.get_file(), sprite.name, corner]
+			)
+		root.free()
+
+
+## Greenery grows out of something (studio review, R2-06): every vine cell
+## in the bay touches a planter.
+func _test_rooted_greenery(a) -> void:
+	var root := (load("res://scenes/cargo_room.tscn") as PackedScene).instantiate()
+	var planters := {}
+	var vines: Array[Vector2i] = []
+	for child in root.get_children():
+		var layer := child as TileMapLayer
+		if layer == null:
+			continue
+		for cell in layer.get_used_cells():
+			var atlas := layer.get_cell_atlas_coords(cell)
+			if atlas == PLANTER:
+				planters[cell] = true
+			elif VINES.has(atlas):
+				vines.append(cell)
+	a.is_true(not vines.is_empty(), "the bay keeps some vines")
+	for vine in vines:
+		var rooted := false
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				rooted = rooted or planters.has(vine + Vector2i(dx, dy))
+		a.is_true(rooted, "the vine at %s touches a planter" % vine)
+	root.free()
 
 
 ## Every sprite cut from signs_hd.png shows the region the builder drew its
@@ -95,7 +148,8 @@ func _test_sign_regions(a) -> void:
 				var r: Array = regions[name]
 				a.equals(atlas.region, Rect2(r[0], r[1], r[2], r[3]), "%s: %s shows its own region" % [path.get_file(), name])
 		root.free()
-	a.is_true(seen >= 8, "the rooms' signs come from signs_hd.png (%d)" % seen)
+	# IconWarn left the bay (studio review, R2-06): seven signs.
+	a.is_true(seen >= 7, "the rooms' signs come from signs_hd.png (%d)" % seen)
 
 
 ## Every interaction anchor carries frame_rect - the fitting's bounds, for

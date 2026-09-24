@@ -73,9 +73,11 @@ const LUMINOUS_TILES := {
 	Vector2i(8, 1): {"name": "planter", "color": Color(0.44, 0.78, 0.40), "energy": 0.20, "scale": 0.40, "mode": BREATHE},
 	Vector2i(10, 1): {"name": "vines", "color": Color(0.40, 0.72, 0.38), "energy": 0.15, "scale": 0.45, "mode": STEADY},
 	Vector2i(14, 0): {"name": "doorway", "color": Color(0.94, 0.69, 0.44), "energy": 0.40, "scale": 0.55, "mode": STEADY},
-	Vector2i(1, 2): {"name": "tray", "color": Color(0.47, 0.84, 0.38), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
-	Vector2i(3, 2): {"name": "tray_sg2", "color": Color(0.47, 0.84, 0.38), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
-	Vector2i(4, 2): {"name": "tray_bowed", "color": Color(0.47, 0.84, 0.38), "energy": 0.30, "scale": 0.50, "mode": BREATHE},
+	# Grow lamps are white (studio review, R2-03): the leaves' own green
+	# carries the colour, so a lit deck reads as steel, not as lime.
+	Vector2i(1, 2): {"name": "tray", "color": Color(0.88, 0.96, 0.80), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
+	Vector2i(3, 2): {"name": "tray_sg2", "color": Color(0.88, 0.96, 0.80), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
+	Vector2i(4, 2): {"name": "tray_bowed", "color": Color(0.88, 0.96, 0.80), "energy": 0.30, "scale": 0.50, "mode": BREATHE},
 	# Offset onto the cell floor behind the glass (R2-04), so its cyan does not
 	# fall on the gate's stripe and turn it lime.
 	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.32, "scale": 0.60, "mode": BREATHE, "offset": Vector2(8, 0)},
@@ -88,8 +90,12 @@ const LUMINOUS_TILES := {
 const WALL_N := Vector2i(5, 0)
 # Floor vents (VENT_A, VENT_B): each breathes a little warm air.
 const VENTS := [Vector2i(6, 1), Vector2i(7, 1)]
-# One fixture every so many tiles of a top-wall run.
+# One fixture every so many tiles of a top-wall run, at this energy - less in
+# the growth ring, whose banks carry their own lamp bars now (studio review,
+# R2-03): the wall lamps only light the aisle under them.
 const FIXTURE_SPACING := 6
+const FIXTURE_ENERGY := 0.46
+const FIXTURE_ENERGY_ROOM := {"GrowthRing": 0.25}
 # Broad-pool multipliers: the reference pools are wide, not pin spots.
 const POOL_SCALE := 1.45
 const POOL_ENERGY := 1.1
@@ -164,7 +170,7 @@ const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
 ## warmer pool colour.
 const HERO_OFFSET := Vector2(0, -8)
 const HERO_SCALE := 0.9
-const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 1.6, "HoldingRow": 1.6}
+const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 2.1, "HoldingRow": 1.6}
 const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67)}
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
@@ -726,7 +732,8 @@ func _spawn_fixtures(layer: TileMapLayer, cells: Array) -> void:
 			# below, the way the reference throws light onto the pavement.
 			_spawn(lamp, {
 				"name": "fixture", "color": fixture_color,
-				"energy": 0.46, "scale": 0.95, "mode": mode, "throw": Vector2(0, 38),
+				"energy": float(FIXTURE_ENERGY_ROOM.get(String(get_parent().name), FIXTURE_ENERGY)),
+				"scale": 0.95, "mode": mode, "throw": Vector2(0, 38),
 			}, 1.0)
 
 

@@ -45,9 +45,10 @@ FRAMES = 8
 SLAT = 8
 BELT_FPS = 8
 # The growth ring's drips: under the dosed line's clamps (every fourth cell
-# along it), from the pipe's underside; how far each falls.
-DRIP_CELLS = [6, 10, 14, 18, 22, 26, 30]
-DRIP_Y = 44
+# along it), from the pipe's underside; how far each falls. The backdrop
+# grows a little moss where they land, so the cells live there.
+DRIP_CELLS = bb.DRIP_CELLS
+DRIP_Y = bb.DRIP_Y
 # The holding row's watch bank: six screens, 4x6 each, 8 px apart.
 CHASE = {"x": 258, "y": 99, "w": 4, "h": 6, "step": 8, "count": 6}
 
@@ -92,7 +93,32 @@ def container_lamps() -> list[list[int]]:
 
 def drips() -> list[dict]:
     rng = random.Random(11)
-    return [{"x": cell * TILE + 8, "y": DRIP_Y, "fall": rng.randint(3, 5)} for cell in DRIP_CELLS]
+    return [{"x": cell * TILE + 8, "y": DRIP_Y, "fall": rng.randint(*bb.DRIP_FALL)} for cell in DRIP_CELLS]
+
+
+# The growth ring's lamp bars (studio review, R2-03): one bar along the back
+# (north) edge of each same-row run of lit trays - the tiles room_lighting
+# pools as a bank - 1 px tall, 16 px a tray less 4, a gap at every tray.
+LIT_TRAYS = ("TRAY_HEALTHY", "TRAY_SG2", "TRAY_BOWED")
+BAR_MID = (214, 236, 200)
+
+
+def lamp_bars() -> list[list[int]]:
+    """[x, y, w] of each bar: from 2 px into the run's first tray to 2 px
+    short of its last, on the trays' top row."""
+    cells = set()
+    for name in LIT_TRAYS:
+        for layer in bb.ROOMS["growth"][1]:
+            cells.update(tiles("growth_ring", layer, name))
+    bars = []
+    for cx, cy in sorted(cells, key=lambda c: (c[1], c[0])):
+        if (cx - 1, cy) in cells:
+            continue
+        end = cx
+        while (end + 1, cy) in cells:
+            end += 1
+        bars.append([cx * TILE + 2, cy * TILE, (end - cx + 1) * TILE - 4])
+    return bars
 
 
 def grow_lamps() -> list[list[int]]:
@@ -132,6 +158,10 @@ def main() -> int:
             "splash": list(glass[5]),
             "lamps": grow_lamps(),
             "lamp_bright": list(foliage[5]),
+            "bars": lamp_bars(),
+            "bar_mid": list(BAR_MID),
+            "bar_end": list(foliage[5]),
+            "bar_gap": list(palette.ramps("growth")["steel"][2]),
         },
         "holding": {
             "fans": fans(),

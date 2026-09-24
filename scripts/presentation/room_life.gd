@@ -10,7 +10,10 @@ extends Node2D
 ## status lamp blinks on its own beat; the growth ring's dosed line drips -
 ## a cyan pixel falls a few px and splashes in three frames - and the wall's
 ## grow lamps pulse in two steps; the holding row's floor fans turn in three
-## frames and the watch bank's six screens run a chase.
+## frames and the watch bank's six screens run a chase. Over each run of lit
+## trays in the growth ring hangs a lamp bar (studio review, R2-03): a pale
+## tube with lit ends and a dark mount between trays, a step brighter on the
+## wall lamps' second step.
 ##
 ## Where everything sits comes from tools/build_life.py (life.json, belt.png),
 ## which reads the scenes' tiles and the palette. Lit things (the belt,
@@ -32,6 +35,8 @@ const SPLASH_S := 0.08
 const DRIP_EVERY := Vector2(1.5, 4.0)
 const LAMP_EVERY := Vector2(0.7, 1.3)
 const GROW_STEP_S := 0.8
+## The lamp bars' alpha on the grow lamps' two steps.
+const BAR_ALPHA := Vector2(0.82, 1.0)
 const CHASE_STEP_S := 0.18
 const FAN_FPS := 10.0
 ## A four-bladed fan at three angles (0, 30, 60 degrees), 5x5 about its hub.
@@ -164,18 +169,40 @@ func _draw_glow(canvas: Node2D) -> void:
 		for i in lamps.size():
 			var lit := steady or fmod(_t + float(_lamp_beats[i][1]), float(_lamp_beats[i][0])) < float(_lamp_beats[i][0]) * 0.5
 			canvas.draw_rect(Rect2(float(lamps[i][0]), float(lamps[i][1]), 1, 1), on if lit else off)
-	elif _cfg.has("lamp_bright") and not steady:
-		# The grow lamps' second step.
-		if int(_t / GROW_STEP_S) % 2 == 1:
+	elif _cfg.has("lamp_bright"):
+		var second := not steady and int(_t / GROW_STEP_S) % 2 == 1
+		if second:
+			# The grow lamps' second step.
 			var bright := Color(_colour(_cfg["lamp_bright"]), 0.8)
 			for lamp in lamps:
 				canvas.draw_rect(Rect2(float(lamp[0]), float(lamp[1]), float(lamp[2]), 1), bright)
+		_lamp_bars(canvas, BAR_ALPHA.y if second else BAR_ALPHA.x)
 	var chase: Dictionary = _cfg.get("chase", {})
 	if not chase.is_empty() and not steady:
 		var index := int(_t / CHASE_STEP_S) % int(chase.get("count", 1))
 		var lit_colour := Color(_colour(_cfg.get("chase_lit", [200, 240, 244])), 0.55)
 		canvas.draw_rect(Rect2(float(chase["x"]) + index * float(chase["step"]), float(chase["y"]),
 			float(chase["w"]), float(chase["h"])), lit_colour)
+
+
+## Each bar: a lit end, the tube, a lit end, then the dark mount where one
+## tray's lamp meets the next.
+func _lamp_bars(canvas: Node2D, alpha: float) -> void:
+	var mid := Color(_colour(_cfg.get("bar_mid", [214, 236, 200])), alpha)
+	var end := Color(_colour(_cfg.get("bar_end", [112, 164, 104])), alpha)
+	var gap := _colour(_cfg.get("bar_gap", [16, 28, 37]))
+	for bar in _cfg.get("bars", []):
+		var x0 := int(bar[0])
+		var y := float(bar[1])
+		var w := int(bar[2])
+		for i in w:
+			var x := x0 + i
+			var colour := mid
+			if x % 16 == 0:
+				colour = gap
+			elif i == 0 or i == w - 1 or x % 16 == 15 or x % 16 == 1:
+				colour = end
+			canvas.draw_rect(Rect2(float(x), y, 1, 1), colour)
 
 
 func _colour(rgb: Variant) -> Color:

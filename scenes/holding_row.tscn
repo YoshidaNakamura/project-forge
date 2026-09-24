@@ -144,7 +144,7 @@ animations = [{
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ration"]
 atlas = ExtResource("4_signshd")
-region = Rect2(128, 30, 28, 25)
+region = Rect2(106, 30, 28, 25)
 filter_clip = true
 
 [node name="HoldingRow" type="Node2D" unique_id=400286822]

@@ -137,23 +137,50 @@ EMISSIVE_LUMINOUS = (0.55, 0.35)
 EMISSIVE_MAX_AREA = 24
 EMISSIVE_MAX_AREA_LUMINOUS = 120  # a screen, a tray's lit leaves - not a bloom
 
-# Moss on the root mats: tufts at least this far apart, thicker in some
-# patches than others, on a carpet whose edge wanders this far off the tile
-# grid; feet have worn a path through it (world px polylines, per room).
-MOSS_SPACING = 4
+# The root mats (studio review, R2-02): Bank B's moss crossing the deck in
+# patches, not a carpet - the deck's plates and seams show through more than
+# half of every mat. Per mat, a two-octave value noise (MOSS_OCTAVES: grid
+# spacing, weight) plus a pull toward the trays and the wall base (dense
+# within MOSS_DENSE_NEAR texels) is cut at the level that covers MOSS_COVER
+# of it; nothing grows within FOOTPATH_WIDTH + 2 of the walk line (world px
+# polylines, per room), and the mat's own edge wanders MOSS_EDGE off the
+# tile grid. On the cover: hand-drawn clumps (a lit top-left texel, the
+# body, a dark underside; MOSS_CLUMPS) in Poisson-disc clusters, flat moss
+# between them, and short runs of moss in the plate seams beside it.
+MOSS_COVER = 0.44
+MOSS_OCTAVES = ((16, 8.0), (4, 2.0))
+MOSS_DENSE_NEAR = 6
+MOSS_DENSE_PULL = 7.0  # added at a tray or the wall, falling to 0 at MOSS_DENSE_NEAR,
+MOSS_PULL_SPACING = 8  # in stretches along them (value noise this coarse)
 MOSS_EDGE = 3.0
-MOSS_KEEP_PLANT = 18  # the paint's own plants on a mat, if at least this big, stay
+MOSS_RUN = 6  # no moss edge runs straight for longer than this
+MOSS_SEAM_REACH = 4  # seams this close to the cover grow a line of moss
+MOSS_SEAM_RUN = 5
+MOSS_CLUSTER_RADIUS = (10, 14)
+MOSS_CLUSTER_CLUMPS = (3, 9)
+MOSS_CLUMP_SPACING = (2, 6)  # between clumps, near a cluster's centre and at its rim
+MOSS_CLUMPS = [
+    ["22", "22"],
+    ["22.", "222"],
+    ["2.", "22", "22"],
+    [".22.", "2222", "222."],
+    [".222.", "22222", ".2222"],
+    ["..222..", ".22222.", "2222222", ".22222."],
+]
 FOOTPATHS = {"growth": [[(48, 296), (50, 214), (70, 168), (150, 176), (330, 178)]]}
 FOOTPATH_WIDTH = 5
-# Moss tufts, hand-drawn: 3 lit top, 2 body, 4 the catch-light.
-TUFTS = [
-    ["..4..", ".333.", "22222"],
-    [".43.", "2222"],
-    ["43", "22"],
-    [".3.", "222"],
-    ["433"],
-    ["4.", "23"],
-]
+# The clue at the boundary aisle (chapter 2): the root mat runs on across
+# dry deck toward the next live bank - world px polylines, per room, and
+# the runner's width.
+MOSS_RUNNERS = {"growth": [[(312, 153), (318, 151), (324, 150), (330, 148), (336, 146)]]}
+MOSS_RUNNER_STEP = 2  # a blob of moss every this many px along it
+# The growth ring's dosed line drips from a clamp over these cells, from
+# DRIP_Y, up to DRIP_FALL px (build_life animates the drops); a little moss
+# grows where they land.
+DRIP_CELLS = [6, 10, 14, 18, 22, 26, 30]
+DRIP_Y = 44
+DRIP_FALL = (3, 5)
+MOSS_DRIPS = {"growth": ([c * TILE + 8 for c in DRIP_CELLS], DRIP_Y + DRIP_FALL[1])}
 
 # The north wall seen in 3/4: a face this tall stands directly above the
 # first walkable row of each column, a lit ledge on top, panel seams every
@@ -200,10 +227,11 @@ FACE_MIN_COLUMN = 8  # a column shorter than this (a pipe's run) keeps its paint
 FACE_DARKER = 2  # face steps below the prop's body
 
 # The growth ring's trays, redrawn from a small set of hand-drawn states
-# instead of one stamped motif: what grows above each tray's rim. Letters:
-# a-e foliage steps 1-5, w/x/X warm 1-3 (dead stalks), y/Y hazard 1-2
-# (yellowing), s soil (warm 0), t/T a pale tag. Rows 0-8 of the tile; the
-# rim (row 9) and the box below keep their paint. The story holds: Bank A's
+# instead of one stamped motif: what grows above each tray's rim, three ways
+# each (studio review, R2-02). Letters: a-e foliage steps 1-5, w/x/X warm 1-3
+# (dead stalks), y/Y hazard 1-2 (yellowing), s soil (warm 0), p a replant
+# plug (warm 2), t/T a pale tag. Rows 0-8 of the tile; the rim (row 9) and
+# the box below keep their paint. The story holds: Bank A's
 # dead trays stay dead - stalks that stand with the pith gone - and the
 # trays at the die-off front are yellowing; Bank B's mats sprout.
 TRAY_DEAD = (2, 2)
@@ -211,55 +239,282 @@ TRAY_LIVE = {(1, 2)}
 TRAY_MAT = {(3, 2), (4, 2)}
 TRAY_PARTS = {
     "leafy": [
-        "................", "................", "......cd.dc.....", "....cbdcbccbd...",
-        "...bccbbcbbcbc..", "...abbabbabbab..", "....aabaabaab...", "...sasssasssas..",
-        "...ssssssssssss.",
+        ["................",
+         "................",
+         "......cd.dc.....",
+         "....cbdcbccbd...",
+         "...bccbbcbbcbc..",
+         "...abbabbabbab..",
+         "....aabaabaab...",
+         "...sasssasssas..",
+         "...ssssssssssss."],
+        ["................",
+         ".....d....d.....",
+         "....cdc..cdc....",
+         "...cbcbccbcbc...",
+         "...bcbbcbbcbbc..",
+         "...abbabbabbab..",
+         "....abaabaabaa..",
+         "...ssasssasssas.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         ".....dc...cd....",
+         "...cbccbdcbccb..",
+         "..bcbbabcbbabcb.",
+         "..abaabaabaabaa.",
+         "...sassssassas..",
+         "...ssssssssssss."],
     ],
     "leafy_pair": [
-        "................", "................", ".....d.....d....", "....cbc...cbc...",
-        "...cbbbc.cbbbc..", "...abcba.abcba..", "....aba...aba...", "...ssassssassss.",
-        "...ssssssssssss.",
+        ["................",
+         "................",
+         ".....d.....d....",
+         "....cbc...cbc...",
+         "...cbbbc.cbbbc..",
+         "...abcba.abcba..",
+         "....aba...aba...",
+         "...ssassssassss.",
+         "...ssssssssssss."],
+        ["................",
+         ".....d..........",
+         "....cdc....d....",
+         "...cbcbc..cbc...",
+         "...bbcbb.cbcbc..",
+         "...abbba.abbba..",
+         "....aba...aba...",
+         "...ssassssassss.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "....d...d...d...",
+         "...cbc.cbc.cbc..",
+         "...bcb.bcb.bcb..",
+         "...aba.aba.aba..",
+         "...sassasssasss.",
+         "...ssssssssssss."],
     ],
     "seedling": [
-        "................", "................", "................", "................",
-        "................", "....c...c...c...", "...cbc.cbc.cbc..", "...sasssasssass.",
-        "...ssssssssssss.",
+        ["................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "....c...c...c...",
+         "...cbc.cbc.cbc..",
+         "...sasssasssass.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "................",
+         ".....d.....d....",
+         "...c.cb..c.cb...",
+         "...bcba..bcba...",
+         "...sasssssasss..",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "....c.......c...",
+         "...cbc..b..cbc..",
+         "...sasssassass..",
+         "...ssssssssssss."],
     ],
     "wilting": [
-        "................", "................", "......Yy.yY.....", "....ybxcbxybx...",
-        "...bxcbbxbbcby..", "...abbabbabbab..", "....aabaabaab...", "...sasssasssas..",
-        "...ssssssssssss.",
+        ["................",
+         "................",
+         "......Yy.yY.....",
+         "....ybxcbxybx...",
+         "...bxcbbxbbcby..",
+         "...abbabbabbab..",
+         "....aabaabaab...",
+         "...sasssasssas..",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "....Yy..yY.y....",
+         "...ybxyYbxybxy..",
+         "...bxcbbxbbcbx..",
+         "...abxabbaxbab..",
+         "...sasssasssas..",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "......cd..yY....",
+         "....cbdcbxybx...",
+         "...bccbbcxbyby..",
+         "...abbabbxbxab..",
+         "....aabaabaax...",
+         "...sasssasssxs..",
+         "...ssssssssssss."],
     ],
     "wilted": [
-        "................", "................", "................", "....X.....X.....",
-        "....x.X...xX..X.", "....x.x..x.x..x.", "...Yx..x.x..xx..", "...swxsswsxssws.",
-        "...ssssssssssss.",
+        ["................",
+         "................",
+         "................",
+         "....X.....X.....",
+         "....x.X...xX..X.",
+         "....x.x..x.x..x.",
+         "...Yx..x.x..xx..",
+         "...swxsswsxssws.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         ".....X....X.....",
+         ".....x..X.x..X..",
+         "...X.x..x.x..x..",
+         "...x.x.x..x.x...",
+         "...x..xx..xx.x..",
+         "...swxssswxssws.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "......X...X.....",
+         "...X..x...x..X..",
+         "...x..x..x...x..",
+         "...x.x...x..x...",
+         "...sxxxxsswssss.",
+         "...ssssssssssss."],
     ],
+    # Harvested, or replanted and nothing came up (chapter 2: "nothing
+    # germinated in the replant plugs").
     "empty": [
-        "................", "................", "................", "................",
-        "................", "................", "................", "...sssssTtsssss.",
-        "...sssssssssss..",
+        ["................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "...sssssTtsssss.",
+         "...sssssssssss.."],
+        ["................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "...spssspssspss.",
+         "...ssssssssssss."],
+        ["................",
+         "................",
+         "................",
+         "................",
+         "................",
+         "..........T.....",
+         "..........t.....",
+         "...sswssssssss..",
+         "...ssssssssssss."],
     ],
     "mat_sprouts": [
-        "................", "...e...e...e....", "..ece.ece.ece...", "...c...c...c....",
-        ".....e...e...e..", "....ece.ece.ece.", ".....c...c...c..", "................",
-        "................",
+        ["................",
+         "...e...e...e....",
+         "..ece.ece.ece...",
+         "...c...c...c....",
+         ".....e...e...e..",
+         "....ece.ece.ece.",
+         ".....c...c...c..",
+         "................",
+         "................"],
+        ["................",
+         "....e....e......",
+         "...ece..ece..e..",
+         "....c....c..ece.",
+         "..e....e.....c..",
+         ".ece..ece..e....",
+         "..c....c..ece...",
+         "..........c.....",
+         "................"],
+        ["................",
+         "..e....e....e...",
+         ".ece..ece..ece..",
+         "..c....c....c...",
+         "................",
+         "....e....e....e.",
+         "...ece..ece..ec.",
+         "....c....c....c.",
+         "................"],
     ],
     "mat_leafy": [
-        "...dd..dd..dd...", "..dccd.ccd.dccd.", "..bccb.cbc.bcb..", "...bb..bb...bb..",
-        "..dd..dd..dd....", ".dccd.ccd.dccd..", ".bccb.cbc.bcb...", "..bb..bb...bb...",
-        "................",
+        ["...dd..dd..dd...",
+         "..dccd.ccd.dccd.",
+         "..bccb.cbc.bcb..",
+         "...bb..bb...bb..",
+         "..dd..dd..dd....",
+         ".dccd.ccd.dccd..",
+         ".bccb.cbc.bcb...",
+         "..bb..bb...bb...",
+         "................"],
+        ["....dd...dd.....",
+         "..ddccd.dccdd...",
+         ".dccbccdccbccd..",
+         ".bcbbcbbcbbcbb..",
+         "..bb.bbabb.bba..",
+         ".dd...dd...dd...",
+         "dccd.dccd.dccd..",
+         "bccb.bccb.bcb...",
+         ".bb...bb...bb..."],
+        ["..dd....dd..dd..",
+         ".dccd..dccddccd.",
+         ".bccb..bccbbccb.",
+         "..bb....bb..bb..",
+         "....dd.......dd.",
+         "...dccd..dd.dccd",
+         "...bccb.dccdbccb",
+         "....bb..bccb.bb.",
+         ".........bb....."],
     ],
     "mat_cut": [
-        "................", "................", "................", "....w...w...w...",
-        "................", "................", "..w...w...w.....", "................",
-        "................",
+        ["................",
+         "................",
+         "................",
+         "....w...w...w...",
+         "................",
+         "................",
+         "..w...w...w.....",
+         "................",
+         "................"],
+        ["................",
+         "................",
+         "................",
+         "..w.....w...w...",
+         "................",
+         "....w.......w...",
+         "..........w.....",
+         "................",
+         "................"],
+        ["................",
+         "................",
+         "...w......w.....",
+         "................",
+         ".......w.....w..",
+         "................",
+         "...w......w.....",
+         "................",
+         "................"],
     ],
 }
+# A tray's plant rows (above its soil) and how far each tray's copy may
+# wander: a column or so either way, a row shorter, a column wider or
+# narrower - and 1-3 leaf tips hang over the front lip of a growing tray.
+TRAY_SOIL_ROWS = 2
+TRAY_JITTER_X = (-1, 0, 1)
+TRAY_JITTER_H = (-1, 0, 0)
+TRAY_JITTER_W = (-1, 0, 0, 1)
+TRAY_OVERHANG = (1, 3)
+TRAY_OVERHANG_STATES = {"leafy": "ab", "leafy_pair": "ab", "wilting": "yx", "mat_leafy": "bc"}
 TRAY_INK = {
     "a": ("foliage", 1), "b": ("foliage", 2), "c": ("foliage", 3), "d": ("foliage", 4), "e": ("foliage", 5),
     "w": ("warm", 1), "x": ("warm", 2), "X": ("warm", 3), "y": ("hazard", 1), "Y": ("hazard", 2),
-    "s": ("warm", 0), "t": ("steel", 8), "T": ("steel", 6),
+    "s": ("warm", 0), "p": ("warm", 2), "t": ("steel", 8), "T": ("steel", 6),
 }
 # Per row of a bank, the odds of each state: rows drift in crop stage.
 TRAY_ROWS = {
@@ -425,7 +680,9 @@ def room_masks(scene: str, layers: list[str], atlas: np.ndarray) -> dict:
             m["mats"][box] = True
     for layer in layers:
         for (x, y), (_src, ax, ay, _alt) in cells(scene, layer).items():
-            if x * TILE >= W or y * TILE >= H:
+            if x * TILE >= W or y * TILE >= H or (ax, ay) in VINE_TILES:
+                # A vine lies on the deck: the plates go over its paint, and
+                # grow_fronds draws it again, rooted.
                 continue
             opaque = tile_pixels(atlas, (ax, ay))[..., 3] >= 128
             opaque = opaque[: H - y * TILE, : W - x * TILE]
@@ -639,6 +896,7 @@ def lay_plates(canvas: EnvCanvas, lab: np.ndarray, masks: dict, seed: int) -> No
     a few scuffs."""
     rng = random.Random(seed)
     plate, panel = masks["plate"], masks["panel"]
+    masks["seams"] = np.zeros((H, W), bool)
     no_light = np.zeros((H, W), bool)
     for size in (32, 16):
         inset = 3 if size >= 32 else 2
@@ -665,6 +923,7 @@ def lay_plates(canvas: EnvCanvas, lab: np.ndarray, masks: dict, seed: int) -> No
                 lip[py + 1:py + size, min(px + 1, W - 1)] = True
                 canvas.shift(full & edge, -2)
                 canvas.shift(full & lip & ~edge, 1)
+                masks["seams"] |= full & edge
                 for bx, by in ((px + inset, py + inset), (px + size - 1 - inset, py + inset),
                                (px + inset, py + size - 1 - inset), (px + size - 1 - inset, py + size - 1 - inset)):
                     if by < H and bx < W and full[by, bx]:
@@ -739,65 +998,204 @@ def _near_polyline(points, width: float) -> np.ndarray:
     return near
 
 
-def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int, plants) -> None:
-    """The root mats as moss grown over the deck: a dark green carpet whose
-    edge wanders off the tile grid, hand-drawn tufts lit from the upper left
-    with a dark underside - thick in some patches, sparse in others - a path
-    worn through to the metal where people walk, and the paint's own larger
-    plants left standing."""
+def _break_runs(mask: np.ndarray, longest: int) -> np.ndarray:
+    """The mask with every straight run of more than `longest` texels, on a
+    row or a column, cut every longest + 1."""
+    out = mask.copy()
+    for grid in (out, out.T):
+        for line in grid:
+            run = 0
+            for i in range(len(line)):
+                run = run + 1 if line[i] else 0
+                if run > longest:
+                    line[i] = False
+                    run = 0
+    return out
+
+
+def _straight_edges(moss: np.ndarray, deck: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Every straight moss-to-deck edge longer than MOSS_RUN texels: (axis,
+    line, start, length), `line` the row (axis 0) or column (axis 1) of the
+    edge's moss texels, which run from `start` for `length`."""
+    found = []
+    for axis, (m, d) in enumerate(((moss, deck), (moss.T, deck.T))):
+        for below in (True, False):
+            # The deck below (or right of) the moss, or above (left of) it.
+            edge = (m[:-1] & d[1:]) if below else (d[:-1] & m[1:])
+            for line in range(edge.shape[0]):
+                row, run = edge[line], 0
+                for i in range(len(row) + 1):
+                    if i < len(row) and row[i]:
+                        run += 1
+                        continue
+                    if run > MOSS_RUN:
+                        found.append((axis, line if below else line + 1, i - run, run))
+                    run = 0
+    return found
+
+
+def moss_cover(room: str, masks: dict, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """(cover, region): where the root mats' moss lies, and the mats it may
+    lie on - each mat covered to MOSS_COVER, dense by the trays and the wall
+    base, bare along the walk line."""
     mats = masks["mats"] & ~masks["covered"]
-    if not mats.any():
-        return
-    rng = random.Random(seed)
     floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
     wobble = (_value_noise(seed, 4) - 0.5) * 2 * MOSS_EDGE
-    carpet = (_edge_distance(mats, 4) + wobble > 0) & floor
+    # The mat cells, and past their edge where the wobble reaches.
+    region = ((_edge_distance(mats, 4) + wobble > 0) | mats) & floor
+    field = np.zeros((H, W))
+    for i, (spacing, weight) in enumerate(MOSS_OCTAVES):
+        field += (_value_noise(seed + 10 + i, spacing) * 2 - 1) * weight
+    # Roots come out of the trays and hug the wall: dense within reach of both.
+    anchor = masks["covered"] | masks["wall"]
+    near = np.full((H, W), np.inf)
+    reach = anchor.copy()
+    for r in range(MOSS_DENSE_NEAR + 1):
+        near[reach & np.isinf(near)] = r
+        reach = _dilate(reach, 1)
+    stretch = 0.25 + 0.75 * _value_noise(seed + 15, MOSS_PULL_SPACING)
+    field += np.where(np.isfinite(near), MOSS_DENSE_PULL * stretch * (1 - near / (MOSS_DENSE_NEAR + 1)), 0)
     path = np.zeros((H, W), bool)
     for line in FOOTPATHS.get(room, []):
-        path |= _near_polyline(line, FOOTPATH_WIDTH)
-    # Worn through to the deck along the path, raggedly.
-    carpet &= ~(path & (_value_noise(seed + 1, 3) < 0.6))
-    green = canvas.index("foliage")
-    canvas.ramp[carpet] = green
-    canvas.step[carpet] = 1
-    density = _value_noise(seed + 2, 10)
-    taken = np.zeros((H, W), bool)
-    tuft = np.zeros((H, W), np.int16)
-    ys, xs = np.nonzero(carpet)
+        path |= _near_polyline(line, FOOTPATH_WIDTH + 2)
+    # The bare line's own edge wanders outward, never in.
+    worn = path | (_near_polyline_any(FOOTPATHS.get(room, []), FOOTPATH_WIDTH + 4)
+                   & (_value_noise(seed + 20, 3) < 0.5))
+    field[worn] = -1e9
+    cover = np.zeros((H, W), bool)
+    for part in _regions(region, four=True):
+        ys, xs = zip(*part)
+        values = field[ys, xs]
+        cut = np.quantile(values, 1 - MOSS_COVER)
+        cover[ys, xs] = values > cut
+    return cover & region, region
+
+
+def _near_polyline_any(lines, width: float) -> np.ndarray:
+    near = np.zeros((H, W), bool)
+    for line in lines:
+        near |= _near_polyline(line, width)
+    return near
+
+
+def _clump_shape(rows: list[str], flip: bool) -> list[str]:
+    """A clump's rows, maybe mirrored, lit on its top row's leftmost texel:
+    the light comes from the upper left either way."""
+    rows = [r[::-1] if flip else r for r in rows]
+    first = rows[0].index("2")
+    rows[0] = rows[0][:first] + "3" + rows[0][first + 1:]
+    return rows
+
+
+def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
+    """The root mats as moss grown over the deck (studio review, R2-02):
+    patches over less than half of each mat, flat moss 1 with a dark
+    underside where a patch ends on the deck, hand-drawn clumps gathered in
+    clusters - tight at a cluster's heart, looser at its rim - short lines
+    of moss in the plate seams beside the patches, a runner across dry deck
+    at the boundary aisle, and a little at the foot of each drip."""
+    if not masks["mats"].any() or "moss" not in canvas.names:
+        return
+    rng = random.Random(seed)
+    moss = canvas.index("moss")
+    cover, region = moss_cover(room, masks, seed)
+    # The paint's leftovers on the mats - its greens - go back to deck.
+    steel = canvas.index("steel")
+    left = region & (canvas.ramp != steel)
+    if left.any():
+        deck_step = int(np.median(canvas.step[region & (canvas.ramp == steel) & ~masks["seams"]]))
+        canvas.ramp[left], canvas.step[left] = steel, deck_step
+    deck_ramp, deck_step_was = canvas.ramp.copy(), canvas.step.copy()
+    # Moss in the cracks: short runs along the seams beside the cover.
+    seam_moss = masks["seams"] & region & ~cover & _dilate(cover, MOSS_SEAM_REACH)
+    seam_moss &= _value_noise(seed + 30, 3) > 0.35
+    seam_moss = _break_runs(seam_moss, MOSS_SEAM_RUN)
+    # The runner at the boundary aisle - a chain of small blobs, each a
+    # texel or so off the line - and the drips' feet.
+    runner = np.zeros((H, W), bool)
+    for line in MOSS_RUNNERS.get(room, []):
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            steps = max(1, int(np.hypot(x1 - x0, y1 - y0) / MOSS_RUNNER_STEP))
+            for k in range(steps):
+                t = k / steps
+                bx = int(round(x0 + (x1 - x0) * t)) + rng.choice((-1, 0, 0, 1))
+                by = int(round(y0 + (y1 - y0) * t)) + rng.choice((-1, 0, 0, 1))
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0)):
+                    if rng.random() < 0.75:
+                        runner[by + dy, bx + dx] = True
+    drips = np.zeros((H, W), bool)
+    xs, row = MOSS_DRIPS.get(room, ([], 0))
+    for x in xs:
+        for dx, dy in ((-1, 0), (0, 0), (1, 0), (0, 1), (-1, 1), (2, 1), (1, 1)):
+            if rng.random() < 0.8:
+                drips[row + dy, x + dx] = True
+    floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
+    flat = (cover | seam_moss | runner | drips) & floor
+    deck = floor & ~flat
+    canvas.ramp[flat], canvas.step[flat] = moss, 1
+    # A patch's underside: where it ends on the deck below it.
+    underside = flat & _shift(deck, 0, -1)
+    canvas.step[underside] = 0
+    # Clumps, in Poisson-disc clusters on the cover.
+    body = np.zeros((H, W), bool)
+    lit = np.zeros((H, W), bool)
+    centres = []
+    ys, xs = np.nonzero(cover)
     order = list(range(len(ys)))
     rng.shuffle(order)
     for i in order:
         y, x = int(ys[i]), int(xs[i])
-        if taken[y, x] or rng.random() > 0.2 + 0.8 * density[y, x] * (0.3 if path[y, x] else 1.0):
-            continue
-        taken[max(0, y - MOSS_SPACING):y + MOSS_SPACING + 1, max(0, x - MOSS_SPACING):x + MOSS_SPACING + 1] = True
-        shape = rng.choice(TUFTS)
-        if rng.random() < 0.5:
-            # Mirrored, a tuft keeps its light on the left: no catch-light.
-            shape = [row[::-1].replace("4", "3") for row in shape]
-        for dy, row in enumerate(shape):
-            for dx, ch in enumerate(row):
-                ty, tx = y + dy, x + dx
-                if ch != "." and ty < H and tx < W and floor[ty, tx]:
-                    tuft[ty, tx] = int(ch)
-    body = tuft > 0
+        radius = rng.uniform(*MOSS_CLUSTER_RADIUS)
+        if all((y - cy) ** 2 + (x - cx) ** 2 >= max(radius, cr) ** 2 for cy, cx, cr in centres):
+            centres.append((y, x, radius))
+    near, far = MOSS_CLUMP_SPACING
+    for cy, cx, radius in centres:
+        placed = []
+        want = rng.randint(*MOSS_CLUSTER_CLUMPS)
+        for attempt in range(60):
+            if len(placed) >= want:
+                break
+            rows = _clump_shape(rng.choice(MOSS_CLUMPS), rng.random() < 0.5)
+            h, w = len(rows), len(rows[0])
+            if attempt == 0:
+                oy, ox = cy - h // 2, cx - w // 2
+            else:
+                reach = rng.uniform(2, radius)
+                angle = rng.uniform(0, 2 * np.pi)
+                oy, ox = int(cy + reach * np.sin(angle)) - h // 2, int(cx + reach * np.cos(angle)) - w // 2
+            if oy < 0 or ox < 0 or oy + h + 1 >= H or ox + w >= W:
+                continue
+            spacing = near + (far - near) * min(1.0, np.hypot(oy + h / 2 - cy, ox + w / 2 - cx) / radius)
+            if any(oy - spacing < py + ph and py - spacing < oy + h and
+                   ox - spacing < px + pw and px - spacing < ox + w for py, px, ph, pw in placed):
+                continue
+            cells_ = [(oy + dy, ox + dx) for dy, r in enumerate(rows) for dx, c in enumerate(r) if c != "."]
+            inside = sum(cover[p] for p in cells_)
+            if inside < 0.75 * len(cells_) or not all(floor[p] for p in cells_):
+                continue
+            placed.append((oy, ox, h, w))
+            for dy, r in enumerate(rows):
+                for dx, c in enumerate(r):
+                    if c != ".":
+                        body[oy + dy, ox + dx] = True
+                        lit[oy + dy, ox + dx] = c == "3"
     under = _shift(body, 0, 1) & ~body & floor
-    canvas.ramp[under] = green
-    canvas.step[under] = 0
-    canvas.ramp[body] = green
-    canvas.step[body] = tuft[body]
-    for (y, x), (ramp, step) in plants:
-        canvas.ramp[y, x], canvas.step[y, x] = ramp, step
-
-
-def mat_plants(canvas: EnvCanvas, masks: dict) -> list:
-    """The paint's own plants on the mats: big regions of lit foliage."""
-    bright = (canvas.ramp == canvas.index("foliage")) & (canvas.step >= 2) & masks["mats"]
-    keep = []
-    for region in _regions(bright):
-        if len(region) >= MOSS_KEEP_PLANT:
-            keep += [((y, x), (int(canvas.ramp[y, x]), int(canvas.step[y, x]))) for y, x in region]
-    return keep
+    canvas.ramp[under], canvas.step[under] = moss, 0
+    canvas.ramp[body], canvas.step[body] = moss, 2
+    canvas.step[body & lit] = 3
+    # No moss edge runs straight against the deck: bite any long one back
+    # to the deck under it every few texels, until none is left.
+    for _ in range(20):
+        grown = (canvas.ramp == moss) & floor
+        long_edges = _straight_edges(grown, floor & ~grown)
+        if not long_edges:
+            break
+        for axis, line, start, length in long_edges:
+            for i in range(start + 3, start + length - 2, MOSS_RUN - 1):
+                y, x = (line, i) if axis == 0 else (i, line)
+                canvas.ramp[y, x], canvas.step[y, x] = deck_ramp[y, x], deck_step_was[y, x]
+    else:
+        raise SystemExit("grow_moss: straight moss edges remain")
 
 
 def stamp_stripes(canvas: EnvCanvas, masks: dict, atlas: np.ndarray) -> None:
@@ -820,9 +1218,11 @@ def stamp_stripes(canvas: EnvCanvas, masks: dict, atlas: np.ndarray) -> None:
 
 def dress_trays(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarray, seed: int) -> None:
     """Each grow tray gets a state (TRAY_PARTS) - by bank, by the row's crop
-    stage, a harvested gap or two per row, a random mirror - drawn over the
-    paint above its rim. A live tray's old plant is first cleared back to
-    the deck it stood against."""
+    stage, a harvested gap or two per row - and one of its three drawings,
+    mirrored or not, nudged a column, a row shorter, a column wider or
+    narrower, with leaf tips over the lip; no two neighbours in a row come
+    out alike. It is drawn over the paint above the rim; a live tray's old
+    plant is first cleared back to the deck it stood against."""
     rng = random.Random(seed)
     trays = {}
     for layer in layers:
@@ -845,6 +1245,7 @@ def dress_trays(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndar
         gaps = set(rng.sample(grown, min(len(grown), rng.randint(*TRAY_GAPS)))) if grown else set()
         dead_x = [x for x, k in row if k == TRAY_DEAD]
         front = {x for x in grown if dead_x and 0 < x - max(dead_x) <= 2}
+        last = None
         for x, kind in row:
             if kind == TRAY_DEAD:
                 state = "empty" if rng.random() < 0.18 else "wilted"
@@ -855,10 +1256,51 @@ def dress_trays(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndar
             else:
                 names = list(odds)
                 state = rng.choices(names, [odds[n] for n in names])[0]
-            _draw_tray(canvas, x, y, kind, state, rng.random() < 0.5, atlas)
+            for _ in range(20):
+                look = (state, rng.randrange(len(TRAY_PARTS[state])), rng.random() < 0.5,
+                        rng.choice(TRAY_JITTER_X), rng.choice(TRAY_JITTER_H), rng.choice(TRAY_JITTER_W))
+                # A neighbour's twin is a different look only if it sits a
+                # cell away (a gap between them): never side by side.
+                if last is None or look != last[1] or x - last[0] > 1:
+                    break
+            rows = _tray_rows(look, rng)
+            _draw_tray(canvas, x, y, kind, rows, atlas)
+            last = (x, look)
 
 
-def _draw_tray(canvas: EnvCanvas, cx: int, cy: int, kind, state: str, flip: bool, atlas: np.ndarray) -> None:
+def _tray_rows(look: tuple, rng: random.Random) -> list[str]:
+    """A tray's drawing for one look (state, variant, flip, dx, dh, dw):
+    the plant rows moved and resized, the soil left where it is, and leaf
+    tips over the lip (rows 9-10) on a growing tray."""
+    state, variant, flip, dx, dh, dw = look
+    rows = [r[::-1] if flip else r for r in TRAY_PARTS[state][variant]]
+    soil = TRAY_SOIL_ROWS if not state.startswith("mat") else 0
+    plant, base = rows[:len(rows) - soil], rows[len(rows) - soil:]
+    if dw:
+        # A column wider (the middle one twice) or narrower (it goes).
+        mid = TILE // 2
+        plant = [(r[:mid] + r[mid] + r[mid:])[:TILE] if dw > 0 else r[:mid] + r[mid + 1:] + "." for r in plant]
+    if dx:
+        plant = [("." + r[:-1]) if dx > 0 else (r[1:] + ".") for r in plant]
+    if dh < 0:
+        # A row shorter: its top row goes.
+        top = next((i for i, r in enumerate(plant) if r.strip(".")), None)
+        if top is not None and top < len(plant) - 1:
+            plant = plant[:top] + ["." * TILE] + plant[top + 1:]
+    out = plant + base
+    ink = TRAY_OVERHANG_STATES.get(state)
+    if ink:
+        lip = ["." * TILE, "." * TILE]
+        for _ in range(rng.randint(*TRAY_OVERHANG)):
+            col = rng.randint(4, TILE - 4)
+            lip[0] = lip[0][:col] + ink[0] + lip[0][col + 1:]
+            if rng.random() < 0.5:
+                lip[1] = lip[1][:col] + ink[1] + lip[1][col + 1:]
+        out = out + lip
+    return out
+
+
+def _draw_tray(canvas: EnvCanvas, cx: int, cy: int, kind, rows: list[str], atlas: np.ndarray) -> None:
     x0, y0 = cx * TILE, cy * TILE
     if kind not in TRAY_MAT:
         # Clear the old plant: its texels take the deck beside the tray.
@@ -869,10 +1311,7 @@ def _draw_tray(canvas: EnvCanvas, cx: int, cy: int, kind, state: str, flip: bool
             for tx in range(TILE):
                 if opaque[ty, tx] and y0 + ty < H and x0 + tx < W:
                     canvas.ramp[y0 + ty, x0 + tx], canvas.step[y0 + ty, x0 + tx] = deck
-    rows = TRAY_PARTS[state]
     for ty, row in enumerate(rows):
-        if flip:
-            row = row[::-1]
         for tx, ch in enumerate(row):
             if ch == "." or y0 + ty >= H or x0 + tx >= W:
                 continue
@@ -1205,6 +1644,275 @@ def gate_glass(canvas: EnvCanvas, room: str) -> None:
     glass = canvas.index("glass")
     for y in range(y0, y1):
         canvas.ramp[y, x], canvas.step[y, x] = glass, 4
+
+
+# The boundary aisle's replant plug trays (chapter 2: "nothing germinated
+# in the replant plugs"): dark dry soil with a few pale cracks, the empty
+# plug pockets in a loose grid, collapsed stalks lying over the front lip,
+# and the row's tag fallen on the last rim. Atlas coords of the tile, its
+# soil box in the cell, and the grid.
+PLUG_TRAY = (11, 2)
+PLUG_SOIL = (2, 1, 14, 10)  # x0, y0, x1, y1 in the cell
+PLUG_POCKETS = ((3, 6, 9, 12), (2, 5, 8))
+# The dosing manifold (chapter 2): on the bench beside its terminal, a
+# header along the back, a hand wheel on each of two branches, the third
+# into a pump box whose sight glass shows the dyed feed. The terminal stays
+# as its readout. The cell (tile coords) it is drawn in, per room; letters:
+# 0-8 steel steps, G/g/L foliage 4/3/5.
+DOSING_CELL = {"growth": (3, 8)}
+DOSING_MANIFOLD = [
+    "................",
+    "................",
+    "8888888888888871",
+    "6666666666666661",
+    "2242222422224221",
+    ".GGG..GGG..6666.",
+    "G.g.GG.g.G.67776",
+    "GgLgGGgLgG.65556",
+    "G.g.GG.g.G.6GL56",
+    ".GGG..GGG..6GG56",
+    "..4....4...65556",
+]
+DOSING_INK = {"G": ("foliage", 4), "g": ("foliage", 3), "L": ("foliage", 5)}
+DOSING_BENCH_STEP = 4  # the bench top the fittings stand on
+# The terminal beside it shows its readout (it was a dead black screen): two
+# lines of figures and a trace on the glass ramp, drawn into the screen at
+# this offset in the terminal's cell. Letters: glass steps.
+DOSING_READOUT_AT = (6, 3)
+DOSING_READOUT = [
+    "00000000",
+    "04403440",
+    "00000000",
+    "03301210",
+    "02334443",
+]
+
+
+def _line(x0: int, y0: int, x1: int, y1: int) -> list[tuple[int, int]]:
+    """The texels of a straight line, end to end."""
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    return [(int(round(x0 + (x1 - x0) * k / n)), int(round(y0 + (y1 - y0) * k / n))) for k in range(n + 1)]
+
+
+# Where the growth ring's bank lights pool (room_lighting's banks: each
+# same-row run of lit trays), rims and pipe tops catch the lamps (studio
+# review, R2-03): a lip two steps up. The lit trays' atlas coords, how far
+# the pool reaches past its run, the rows a tray's rim may sit on, and a
+# horizontal pipe tile's top row.
+LIT_TRAYS = {(1, 2), (3, 2), (4, 2)}
+POOL_REACH = (8, 10, 24)  # px past the run's ends, above it, below its top
+RIM_LIFT = 2
+# A tray's box, by the tile art's colours: the inner dark, the shadow band,
+# the body, the frame, and the lip that catches the lamps. From this row of
+# the tile down.
+TRAY_BOX_ROWS = (9, 16)
+TRAY_LIP = (107, 122, 140)
+TRAY_BOX_STEPS = {(5, 6, 10): 0, (18, 21, 28): 1, (46, 58, 74): 4, (70, 84, 102): 5, TRAY_LIP: 6}
+PIPE_TOP_ROW = 4
+
+
+# The bay's greenery grows out of something (studio review, R2-06). The
+# painted sprigs floated off their pots - one by 16 px - so the vine cells
+# (VINE_S, VINE_D) are laid over with deck plates like any floor, and each
+# vine cell next to a planter gets its frond back, drawn from its own tile
+# art (FROND_INK by the tile's colours), leaning toward the cell and rooted
+# a texel inside the top of the planter's bush. The scene keeps no vine
+# without a planter (test_art_assets).
+VINE_TILES = {(9, 1), (10, 1)}
+PLANTER_TILE = (8, 1)
+FROND_INK = {(35, 74, 57): ("foliage", 2), (99, 168, 91): ("foliage", 4)}
+
+
+def grow_fronds(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarray,
+                masks: dict, seed: int) -> None:
+    rng = random.Random(seed)
+    foliage = canvas.index("foliage")
+    kinds = {}
+    for layer in layers:
+        for xy, (_s, ax, ay, _a) in cells(scene, layer).items():
+            kinds.setdefault(xy, set()).add((ax, ay))
+    planters = {xy for xy, k in kinds.items() if PLANTER_TILE in k}
+    for (cx, cy), k in sorted(kinds.items()):
+        vine = sorted(k & VINE_TILES)
+        pots = [(cx + dx, cy + dy) for dy in (1, 0, -1) for dx in (0, -1, 1) if (cx + dx, cy + dy) in planters]
+        if not vine or not pots:
+            continue
+        px, py = pots[0]
+        tile = tile_pixels(atlas, vine[0])
+        right = cx > px or (cx == px and rng.random() < 0.5)
+        frond = []
+        for ty in range(TILE):
+            for tx in range(TILE):
+                colour = tuple(int(v) for v in tile[ty, tx, :3])
+                if tile[ty, tx, 3] >= 128 and colour in FROND_INK:
+                    # The tile's stalk leans up-left from its base: mirrored
+                    # for a frond that leans right.
+                    frond.append((ty, TILE - 1 - tx if right else tx, FROND_INK[colour]))
+        if not frond:
+            continue
+        base = max(frond, key=lambda f: (f[0], f[1] if not right else -f[1]))
+        bush = [(y, x) for y in range(py * TILE, py * TILE + TILE // 2)
+                for x in range(px * TILE, (px + 1) * TILE) if canvas.ramp[y, x] == foliage]
+        if not bush:
+            continue
+        top = min(y for y, _ in bush)
+        crown = sorted(x for y, x in bush if y == top)
+        root_y, root_x = top + 1, (crown[-1] if right else crown[0])
+        oy, ox = root_y - base[0], root_x - base[1]
+        pot = (slice(py * TILE, (py + 1) * TILE), slice(px * TILE, (px + 1) * TILE))
+        in_pot = np.zeros((H, W), bool)
+        in_pot[pot] = True
+        for ty, tx, (ramp, step) in frond:
+            y, x = ty + oy, tx + ox
+            if not (0 <= y < H and 0 <= x < W):
+                continue
+            # Over the deck or its own bush - never over another fitting.
+            if masks["covered"][y, x] and not in_pot[y, x]:
+                continue
+            canvas.ramp[y, x], canvas.step[y, x] = canvas.index(ramp), step
+        # The stem where it enters the bush.
+        canvas.ramp[root_y, root_x], canvas.step[root_y, root_x] = foliage, 1
+
+
+def bank_pools(scene: str, layers: list[str]) -> np.ndarray:
+    """Where the bank lights pool: around each same-row run of lit trays."""
+    lit = {xy for layer in layers for xy, (_s, ax, ay, _a) in cells(scene, layer).items()
+           if (ax, ay) in LIT_TRAYS}
+    pool = np.zeros((H, W), bool)
+    side, above, below = POOL_REACH
+    for cx, cy in lit:
+        if (cx - 1, cy) in lit:
+            continue
+        end = cx
+        while (end + 1, cy) in lit:
+            end += 1
+        pool[max(0, cy * TILE - above):min(H, cy * TILE + below),
+             max(0, cx * TILE - side):min(W, (end + 1) * TILE + side)] = True
+    return pool
+
+
+def tray_boxes(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarray) -> None:
+    """Every grow tray's box from its own tile, each part of it on a fixed
+    steel step (TRAY_BOX_STEPS by the tile's colour) - the paint under them
+    was light grey, the brightest thing in the room - and inside a bank's
+    pool its lip RIM_LIFT steps up: the room's highlight tier."""
+    steel = canvas.index("steel")
+    top = len(canvas.table["steel"]) - 1
+    pool = bank_pools(scene, layers)
+    kinds = {TRAY_DEAD, PLUG_TRAY} | TRAY_LIVE | TRAY_MAT | LIT_TRAYS
+    for layer in layers:
+        for (cx, cy), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) not in kinds:
+                continue
+            tile = tile_pixels(atlas, (ax, ay))
+            for ty in range(TRAY_BOX_ROWS[0], TILE):
+                for tx in range(TILE):
+                    colour = tuple(int(v) for v in tile[ty, tx, :3])
+                    if tile[ty, tx, 3] < 128 or colour not in TRAY_BOX_STEPS:
+                        continue
+                    y, x = cy * TILE + ty, cx * TILE + tx
+                    if y >= H or x >= W:
+                        continue
+                    step = TRAY_BOX_STEPS[colour]
+                    if colour == TRAY_LIP and pool[y, x]:
+                        step = min(top, step + RIM_LIFT)
+                    canvas.ramp[y, x], canvas.step[y, x] = steel, step
+
+
+def bank_lips(canvas: EnvCanvas, scene: str, layers: list[str]) -> None:
+    """The top edge of a pipe inside a bank's pool, RIM_LIFT steps up."""
+    pool = bank_pools(scene, layers)
+    steel = canvas.index("steel")
+    top = len(canvas.table["steel"]) - 1
+    lift = np.zeros((H, W), bool)
+    for layer in layers:
+        for (cx, cy), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) in PIPES_H:
+                lift[cy * TILE + PIPE_TOP_ROW, cx * TILE:(cx + 1) * TILE] = True
+    lift &= pool & (canvas.ramp == steel)
+    canvas.step[lift] = np.minimum(canvas.step[lift] + RIM_LIFT, top)
+
+
+def plug_trays(canvas: EnvCanvas, scene: str, layers: list[str], seed: int) -> None:
+    """The replant plug trays repainted as dead ground: they read as a
+    grille of lit dots before (studio review, R2-02)."""
+    rng = random.Random(seed)
+    warm, steel, void = canvas.index("warm"), canvas.index("steel"), canvas.index("void")
+    cells_ = sorted({xy for layer in layers for xy, (_s, ax, ay, _a) in cells(scene, layer).items()
+                     if (ax, ay) == PLUG_TRAY})
+    if not cells_:
+        return
+    sx0, sy0, sx1, sy1 = PLUG_SOIL
+
+    def put(x, y, ramp, step):
+        if 0 <= x < W and 0 <= y < H:
+            canvas.ramp[y, x], canvas.step[y, x] = ramp, step
+
+    for i, (cx, cy) in enumerate(cells_):
+        x0, y0 = cx * TILE, cy * TILE
+        clods = _value_noise(seed + i, 3)
+        for y in range(y0 + sy0, y0 + sy1):
+            for x in range(x0 + sx0, x0 + sx1):
+                put(x, y, warm, 1 if clods[y, x] > 0.62 else 0)
+        for gy in PLUG_POCKETS[1]:
+            for gx in PLUG_POCKETS[0]:
+                if rng.random() < 0.8:
+                    put(x0 + gx + rng.choice((0, 0, 1)), y0 + sy0 + gy, steel, 0)
+        for _ in range(2):
+            x, y = x0 + rng.randint(sx0 + 1, sx1 - 3), y0 + rng.randint(sy0 + 1, sy1 - 3)
+            for _k in range(rng.randint(3, 5)):
+                put(x, y, warm, 3)
+                x += rng.choice((1, 1, 0, -1))
+                y += rng.choice((0, 1))
+        # Collapsed stalks: from the soil, over the lip, hanging down the front.
+        for _ in range(rng.randint(1, 2)):
+            ax, ay = x0 + rng.randint(sx0 + 2, sx1 - 3), y0 + sy0 + rng.randint(1, 3)
+            bx, by = ax + rng.choice((-2, -1, 1, 2)), y0 + sy1 + rng.randint(1, 2)
+            path = _line(ax, ay, bx, by)
+            for x, y in path:
+                put(x, y, warm, 2)
+            put(*path[0], warm, 3)
+            put(*path[-1], warm, 3)
+    # The tag, fallen on the last tray's rim, with its shadow.
+    cx, cy = cells_[-1]
+    tx, ty = cx * TILE + sx1 - 3, cy * TILE + sy1 - 3
+    for dy in range(3):
+        for dx in range(2):
+            put(tx + dx, ty + dy, void, 4)
+    put(tx + 2, ty + 2, steel, 1)
+    put(tx + 1, ty + 3, steel, 1)
+
+
+def dosing_manifold(canvas: EnvCanvas, room: str) -> None:
+    """The dosing manifold drawn over its cell: it read as a second screen
+    before (studio review, R2-02). The bench's front runs on from the
+    terminal's cell beside it."""
+    if room not in DOSING_CELL:
+        return
+    cx, cy = DOSING_CELL[room]
+    x0, y0 = cx * TILE, cy * TILE
+    steel = canvas.index("steel")
+    rows = len(DOSING_MANIFOLD)
+    for dy in range(rows, TILE):
+        canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - TILE:x0]
+        canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - TILE:x0]
+    # The bench top behind the fittings; its back edge as the terminal's.
+    for dy in range(2):
+        canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - 1]
+        canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - 1]
+    canvas.ramp[y0 + 2:y0 + rows, x0:x0 + TILE] = steel
+    canvas.step[y0 + 2:y0 + rows, x0:x0 + TILE] = DOSING_BENCH_STEP
+    for dy, row in enumerate(DOSING_MANIFOLD):
+        for dx, ch in enumerate(row):
+            if ch == ".":
+                continue
+            ramp, step = DOSING_INK.get(ch, ("steel", int(ch) if ch.isdigit() else 0))
+            canvas.ramp[y0 + dy, x0 + dx], canvas.step[y0 + dy, x0 + dx] = canvas.index(ramp), step
+    glass = canvas.index("glass")
+    sx, sy = x0 - TILE + DOSING_READOUT_AT[0], y0 + DOSING_READOUT_AT[1]
+    for dy, row in enumerate(DOSING_READOUT):
+        for dx, ch in enumerate(row):
+            canvas.ramp[sy + dy, sx + dx], canvas.step[sy + dy, sx + dx] = glass, int(ch)
 
 
 def wear_noise(w: int, h: int, cell: int, rng: random.Random) -> np.ndarray:
@@ -1745,16 +2453,20 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     lab = pull_hues(lab, room, emissive)
     canvas = EnvCanvas(room)
     canvas.lock(lab, emissive)
-    plants = mat_plants(canvas, masks)
     lay_plates(canvas, lab, masks, seed)
+    grow_fronds(canvas, scene, layers, atlas, masks, seed + 7)
+    tray_boxes(canvas, scene, layers, atlas)
     dress_trays(canvas, scene, layers, atlas, seed + 3)
     pipe_ends(canvas, scene, layers, seed + 4)
     lay_pen_mats(canvas, masks, seed + 1)
     dress_pens(canvas, scene, seed + 5)
-    grow_moss(canvas, room, masks, seed + 2, plants)
+    grow_moss(canvas, room, masks, seed + 2)
     stamp_stripes(canvas, masks, atlas)
     extrude_faces(canvas, prop_footprints(scene, layers, atlas))
     contact_shadow(canvas, masks)
+    plug_trays(canvas, scene, layers, seed + 6)
+    dosing_manifold(canvas, room)
+    bank_lips(canvas, scene, layers)
     calm_hazard(canvas, frame_rects(scene), emissive, masks)
     gate_glass(canvas, room)
     floor_stencil(canvas, room)

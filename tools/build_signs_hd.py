@@ -160,25 +160,6 @@ ICON_PALETTE = {
     "h": (107, 122, 140, 255),
 }
 
-ICON_WARN = [
-    ".........oo.........",
-    "........oYYo........",
-    "........oYYo........",
-    ".......oYAAYo.......",
-    ".......oAAAAo.......",
-    "......oAAkkAAo......",
-    "......oAAkkAAo......",
-    ".....oAAAkkAAAo.....",
-    ".....oAAAkkAAAo.....",
-    "....oAAAAkkAAAAo....",
-    "....oAAAAAAAAAAo....",
-    "...oAAAAAkkAAAAAo...",
-    "...oAAAAAkkAAAAAo...",
-    "..oAAAAAAAAAAAAAAo..",
-    "..oaaaaaaaaaaaaaao..",
-    "..oooooooooooooooo..",
-]
-
 ICON_TERM = [
     ".oooooooooooooooo.",
     "oIIIIIIIIIIIIIIIJo",
@@ -332,7 +313,9 @@ def build_signs() -> dict:
     x += regions["SignAudit"][2] + 2
     regions["SignExit"] = exit_sign(img, 0, 30)
     x = regions["SignExit"][2] + 2
-    for name, rows in (("IconWarn", ICON_WARN), ("IconTerm", ICON_TERM), ("StatusLamp", ICON_STATUS)):
+    # (IconWarn is gone - studio review, R2-06: it floated in the interface's
+    # amber beside the objective, and the stripes already say hazard.)
+    for name, rows in (("IconTerm", ICON_TERM), ("StatusLamp", ICON_STATUS)):
         regions[name] = stamp_icon(img, rows, x, 30)
         x += regions[name][2] + 2
     regions["Cam04"] = mounted(img, CAM_04, x, 30)

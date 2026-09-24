@@ -2068,3 +2068,72 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   seal's pool. art_metrics' capture targets (median 35-45, p99 >= 200) were
   already off on the golden poses before this pass - the rooms have been
   deliberately darker since ENV-02; noted, not chased.
+
+- 2026-09-24 (session 16, cont. 82): R2-02, the growth ring's floor. The
+  root mats were a flat green carpet of one stamp. palette.py gains
+  ROOM_RAMPS - the growth ring's own 'moss' ramp (olive, hue ~100, sat
+  <= 0.35) - and moss no longer touches foliage, which is for crops.
+  build_backdrops.grow_moss() is rewritten: moss_cover() cuts a two-octave
+  value noise (16 px x8, 4 px x2), pulled up within 6 texels of trays and
+  the wall in stretches, at the level that covers 44% of each mat; the walk
+  line (FOOTPATHS) stays bare for its width + 2, its edge wandering outward
+  only. On the cover: flat moss 1 with a moss 0 underside where a patch ends
+  on the deck, six hand-drawn clumps (MOSS_CLUMPS, lit on the top-left) in
+  Poisson-disc clusters (radius 10-14, 3-9 clumps, tight at the heart and
+  loose at the rim), short broken runs of moss in the plate seams beside the
+  cover (lay_plates records masks["seams"]), a chain of moss blobs across dry
+  deck at the boundary aisle (MOSS_RUNNERS - chapter 2's clue), and a little
+  moss where the dosed line drips (DRIP_CELLS moved here; build_life reads
+  them). Any moss edge against the deck straight for more than 6 texels is
+  bitten back to the deck. The paint's leftover greens on the mats are
+  cleared. Trays: three hand-drawn drawings per state, a random flip, a
+  column's nudge, a row shorter, a column wider or narrower, 1-3 leaf tips
+  over the lip, and no two neighbours alike. plug_trays(): the boundary's
+  replant plug trays are dark dry soil with empty pockets, pale cracks,
+  collapsed stalks over the lip and a fallen tag (they read as a lit grille).
+  dosing_manifold(): a header, two hand-wheels and a pump box with a sight
+  glass beside the terminal, which shows a readout (it read as a second
+  screen). Ruled against the spec, for the story: Bank A stays dead (chapter
+  2: dying along a straight edge, "Bank A stays dark") and the plug trays
+  keep their pockets ("nothing germinated in the replant plugs").
+  art_metrics' backdrops mode now fails (exit 1) unless every mat is 40-50%
+  moss, no moss edge runs straight past 6 texels, the moss mask has no
+  autocorrelation peak above 0.5 within 12 texels, no foliage lies on a
+  mat, the moss is darker than the trays' fronts and no two trays side by
+  side are identical: 44/45/46%, 0, 0.00, 0, 35 < 39, 0.
+
+- 2026-09-24 (session 16, cont. 83): R2-03, the growth ring's light. Grow
+  trays light white (0.88, 0.96, 0.80) - the leaves carry the green - under
+  the bay's blue-violet night (ambient 0.31, 0.33, 0.47), energy_scale 2.0
+  like the other rooms. Lamp bars: build_life.lamp_bars() finds each run of
+  lit trays; room_life draws a 1-px bar on the emissive layer along its back
+  edge - pale tube, lit ends, a steel-2 mount gap at every tray - at alpha
+  0.82 / 1.0 on the wall lamps' two steps (held on with the steady camera).
+  tray_boxes() repaints every tray's box from its own tile, each tile colour
+  on a fixed steel step (the paint had left them light grey, the brightest
+  thing in the room), with the lip two steps up inside a bank's pool
+  (bank_pools; bank_lips does the same for pipe tops): the highlight tier.
+  The wall fixtures run at 0.25 here (FIXTURE_ENERGY_ROOM) and the current
+  duty's pool at 2.1, and the manifold's bench and header are a step
+  lighter, so the whole-room shot's brightest 40x40 is the dosing fitting
+  (105 vs 103). Jacket hue 209 in 06 vs 222 in 03. 06 median 30 / p99 176,
+  09 31 / 227, g13 33 / 196 - under the 35-45 median target: every lift
+  that reached it (wall lamps, a brighter night, wider bank pools) made a
+  bank row the brightest thing, and the ring opens on dead, dark Bank A.
+
+- 2026-09-24 (session 16, cont. 84): R2-06, the bay cleaned up. The painted
+  sprigs floated off their pots (one by 16 px). Vine cells (VINE_S, VINE_D)
+  are floor to the backdrop now - the plates go over their paint - and
+  grow_fronds() draws each vine cell's frond again from its own tile art,
+  leaning toward the cell and rooted a texel inside its planter's crown,
+  never over another fitting. Four vine cells left the scene: two touching
+  no planter, one in Mara's frame, one more with no planter.
+  test_art_assets holds every vine to a planter. IconWarn is gone (node,
+  AtlasTexture, build_signs_hd; the atlas regions shifted and synced), the
+  sign test counts seven. Whole texels: SignSeal (96.25, 88.25), SignAudit
+  (496.25, 72.25), IconTerm (514, 71.25), StatusLamp (121, 104.25);
+  test_art_assets asserts (position + offset * scale - size * scale / 2) * 2
+  is whole for every half-scale sprite in every room, and the SEAL plate
+  shows no odd-width run in 03 or 08. Glints: COST or FREE, fading from
+  nothing to a four-point star with a core 60% toward white and back out; a
+  locked interaction shows none (a grey cross read as a stray cursor).

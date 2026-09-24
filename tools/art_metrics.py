@@ -4,6 +4,12 @@ The studio review of 2026-09-24 set targets the eye cannot hold steady:
 
   backdrops   at most 64 colours per room; every 2x2 block of the 1280x720
               asset one colour (the paint sits on the 640x360 world grid).
+              The growth ring's root mat (studio review, R2-02): moss over
+              40-50% of every mat, no moss edge against the deck straight
+              for more than 6 texels, no stamped repeat (the moss mask's
+              autocorrelation has no peak above 0.5 within 12 texels), no
+              green on a mat but the moss ramp, the moss darker on average
+              than the trays' fronts, and no two trays side by side alike.
   captures    over the gameplay area (the 1280x720 frame minus the HUD plates
               and the caption line), using each pixel's brightest channel:
               median 35-45 of 255, 99th percentile at least 200, and the
@@ -11,7 +17,7 @@ The studio review of 2026-09-24 set targets the eye cannot hold steady:
               most 20. It also reports the share of pixels above 204, the
               light that should belong to the work, the player and the signs.
 
-Run:  .venv/Scripts/python.exe tools/art_metrics.py backdrops
+Run:  .venv/Scripts/python.exe tools/art_metrics.py backdrops   (exit 1 on a failure)
       .venv/Scripts/python.exe tools/art_metrics.py captures build/screenshots/03_cargo_bay.png ...
 """
 from __future__ import annotations
@@ -24,6 +30,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKDROPS = ROOT / "assets" / "art" / "backdrops"
+sys.path.insert(0, str(ROOT / "tools"))
 
 MAX_COLOURS = 64
 # HUD plates and text on a 1280x720 gameplay capture: (x0, y0, x1, y1).
@@ -34,6 +41,10 @@ HUD = [
     (300, 668, 980, 704),  # the ambient caption
 ]
 TARGETS = {"median": (35, 45), "p99": (200, 255), "corners": (0, 20)}
+MOSS_COVER = (0.40, 0.50)
+MOSS_EDGE_RUN = 6
+MOSS_REPEAT = 0.5
+MOSS_REPEAT_REACH = 12
 
 
 def backdrop_report(path: Path) -> dict:
@@ -43,6 +54,100 @@ def backdrop_report(path: Path) -> dict:
     blocks = img[: h // 2 * 2, : w // 2 * 2].reshape(h // 2, 2, w // 2, 2, 3)
     uniform = float((blocks == blocks[:, :1, :, :1]).all(axis=(1, 3, 4)).mean())
     return {"colours": colours, "uniform_2x2": uniform}
+
+
+def _luma(rgb: np.ndarray) -> np.ndarray:
+    return rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
+
+
+def _in(img: np.ndarray, colours) -> np.ndarray:
+    flat = img.reshape(-1, 3)
+    table = np.array(sorted(set(tuple(c) for c in colours)), np.int32)
+    hit = (flat[:, None, :] == table[None, :, :]).all(-1).any(-1)
+    return hit.reshape(img.shape[:2])
+
+
+def _straight_runs(moss: np.ndarray, deck: np.ndarray) -> int:
+    """How many straight moss-against-deck edges run longer than
+    MOSS_EDGE_RUN texels, on rows and on columns."""
+    count = 0
+    for m, d in ((moss, deck), (moss.T, deck.T)):
+        for edge in (m[:-1] & d[1:], d[:-1] & m[1:]):
+            for row in edge:
+                run = 0
+                for v in list(row) + [False]:
+                    if v:
+                        run += 1
+                        continue
+                    count += run > MOSS_EDGE_RUN
+                    run = 0
+    return count
+
+
+def _repeat_peak(mask: np.ndarray) -> float:
+    """The highest local peak of the mask's normalised autocorrelation at
+    offsets 3..MOSS_REPEAT_REACH-1 texels: a stamp repeating at a fixed step
+    shows up as one."""
+    m = mask.astype(np.float64)
+    m -= m.mean()
+    if not m.any():
+        return 0.0
+    h, w = m.shape
+    f = np.fft.rfft2(m, s=(2 * h, 2 * w))
+    ac = np.fft.irfft2(f * np.conj(f), s=(2 * h, 2 * w))
+    ac = np.fft.fftshift(ac) / ac[0, 0]
+    cy, cx = h, w
+    reach = MOSS_REPEAT_REACH
+    best = 0.0
+    for dy in range(-reach + 1, reach):
+        for dx in range(-reach + 1, reach):
+            if max(abs(dx), abs(dy)) < 3:
+                continue
+            v = ac[cy + dy, cx + dx]
+            around = ac[cy + dy - 1:cy + dy + 2, cx + dx - 1:cx + dx + 2]
+            if v >= around.max():
+                best = max(best, float(v))
+    return best
+
+
+def moss_report() -> dict:
+    """The growth ring's root mat and trays, measured on the backdrop at one
+    texel per world pixel against the scene's own cells."""
+    import build_backdrops as bb
+    import palette
+    room, (scene, layers) = "growth", bb.ROOMS["growth"]
+    img = np.asarray(Image.open(BACKDROPS / "growth_backdrop.png").convert("RGB"))[::2, ::2].astype(np.int32)
+    table = palette.ramps(room)
+    atlas = np.asarray(Image.open(bb.ATLAS).convert("RGBA"))
+    masks = bb.room_masks(scene, layers, atlas)
+    moss = _in(img, table["moss"])
+    deck = _in(img, table["steel"])
+    green = _in(img, table["foliage"])
+    mats = masks["mats"] & ~masks["covered"]
+    report = {"mats": [], "straight": 0, "repeat": 0.0, "green_on_mat": 0}
+    for part in bb._regions(mats, four=True):
+        ys, xs = np.array(part).T
+        report["mats"].append(float(moss[ys, xs].mean()))
+        box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        report["repeat"] = max(report["repeat"], _repeat_peak(moss[box] & mats[box]))
+    # Moss against the deck it grows on - not against a tray or the wall.
+    floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
+    report["straight"] = _straight_runs(moss & floor, deck & floor)
+    report["green_on_mat"] = int((green & mats).sum())
+    # The trays' fronts: each tray cell's rim and box (rows 9-15).
+    front = np.zeros(moss.shape, bool)
+    trays = {}
+    for layer in layers:
+        for (x, y), (_s, ax, ay, _a) in bb.cells(scene, layer).items():
+            if (ax, ay) == bb.TRAY_DEAD or (ax, ay) in bb.TRAY_LIVE or (ax, ay) in bb.TRAY_MAT:
+                front[y * bb.TILE + 9:(y + 1) * bb.TILE, x * bb.TILE:(x + 1) * bb.TILE] = True
+                trays[(x, y)] = img[y * bb.TILE:y * bb.TILE + 11, x * bb.TILE:(x + 1) * bb.TILE]
+    lum = _luma(img.astype(np.float64))
+    report["moss_luma"] = float(lum[moss].mean()) if moss.any() else 0.0
+    report["front_luma"] = float(lum[front].mean())
+    report["twins"] = sum(1 for (x, y), a in trays.items()
+                          if (x + 1, y) in trays and np.array_equal(a, trays[(x + 1, y)]))
+    return report
 
 
 def capture_report(path: Path) -> dict:
@@ -81,6 +186,21 @@ def main() -> int:
             ok &= good
             print("%-22s %3d colours  %5.1f%% uniform 2x2  %s" % (
                 path.name, r["colours"], r["uniform_2x2"] * 100, "OK" if good else "FAIL"))
+        m = moss_report()
+        checks = {
+            "cover": all(MOSS_COVER[0] <= c <= MOSS_COVER[1] for c in m["mats"]),
+            "straight": m["straight"] == 0,
+            "repeat": m["repeat"] <= MOSS_REPEAT,
+            "green": m["green_on_mat"] == 0,
+            "darker": m["moss_luma"] < m["front_luma"],
+            "twins": m["twins"] == 0,
+        }
+        ok &= all(checks.values())
+        print("growth root mat         cover %s  straight edges %d  repeat peak %.2f  green on mat %d"
+              "  moss/front luma %.0f/%.0f  twin trays %d  %s" % (
+                  "/".join("%.0f%%" % (c * 100) for c in m["mats"]), m["straight"], m["repeat"],
+                  m["green_on_mat"], m["moss_luma"], m["front_luma"], m["twins"],
+                  "OK" if all(checks.values()) else "FAIL (%s)" % ", ".join(k for k, v in checks.items() if not v)))
     else:
         for arg in sys.argv[2:]:
             r = capture_report(Path(arg))
