@@ -2000,3 +2000,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   npc_presence plays rest and talking frames at 0.12-0.2 s, so only the head
   and mouth move while a line is theirs (from behind, the breath stands
   in). test_art_assets holds the new sheet size.
+
+- 2026-09-24 (session 16, cont. 78): ENV-05, pixel life. The captions'
+  machinery moves, at one texel per world pixel: scripts/presentation/
+  room_life.gd (attached by Main to each painted room as RoomLife) reads
+  assets/art/life/life.json and belt.png from tools/build_life.py (which
+  reads the scenes' tiles and the palette). The bay's belt slats creep a
+  whole world pixel every 1/8 s (lane 1 east, lane 2 west, masked off the
+  held BIO-6 containers; under the gantry's shadow, lit by the light map),
+  and each container's status lamp blinks on its own seeded 0.7-1.3 s beat;
+  the growth ring's dosed line drips at seven clamps - a cyan pixel falls
+  3-5 px and splashes in three frames every 1.5-4 s - and its wall grow
+  lamps pulse in two steps; the holding row's floor fans turn in three
+  frames and the watch bank's six screens run a chase. Lamps and screens
+  draw above the light map, the rest under it. The steady camera holds
+  every strip on its first frame (belt still, lamps on, no drips, fans
+  stopped, no chase). test_room_life covers the three rooms, the belt's
+  whole-frame step and the hold.

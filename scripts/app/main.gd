@@ -14,6 +14,7 @@ const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
 const CreaturePresence := preload("res://scripts/presentation/creature_presence.gd")
+const RoomLife := preload("res://scripts/presentation/room_life.gd")
 const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
@@ -332,6 +333,10 @@ func _apply_motion_setting() -> void:
 	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
 	if lights != null and "steady" in lights:
 		lights.steady = settings.steady_camera()
+	# The room's small machinery holds its first frame too (ENV-05).
+	var life: Node = room.get_child(0).get_node_or_null("RoomLife")
+	if life != null and "steady" in life:
+		life.steady = settings.steady_camera()
 	_room_camera()
 
 
@@ -2025,6 +2030,7 @@ func _spawn_room() -> void:
 	_focused_target = ""
 	_glints.clear()
 	_give_cast_presence(instance)
+	_give_room_life(instance)
 	_fade_in_room()
 
 
@@ -2060,6 +2066,19 @@ func _give_cast_presence(instance: Node) -> void:
 			var person := presence.voice.to_lower()
 			if not person in player.people:
 				player.people.append(person)
+
+
+## The room's small machinery, moving: belt, lamps, drips, fans (ENV-05,
+## scripts/presentation/room_life.gd). Presentation only; a room without any
+## gets none.
+func _give_room_life(instance: Node) -> void:
+	var life := RoomLife.new()
+	life.name = "RoomLife"
+	if not life.setup(String(instance.name)):
+		life.free()
+		return
+	instance.add_child(life)
+	life.steady = settings != null and settings.steady_camera()
 
 
 ## A person is somewhere: a small solid circle where they stand, so the
