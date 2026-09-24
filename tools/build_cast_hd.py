@@ -118,7 +118,8 @@ CAST = {
     # teal ID badge from her portrait.
     "mara": {
         "skin": ramp((124, 78, 54)),
-        "hair": fixed((122, 126, 138), (170, 172, 180), (218, 218, 214), (238, 236, 228), (250, 248, 242)),
+        # A flat white, no round highlight, under 205 luma in the lit bay (R2-05).
+        "hair": fixed((118, 122, 134), (150, 152, 160), (168, 168, 166), (172, 172, 170), (174, 174, 172)),
         "top": ramp((52, 54, 64), 0.02),
         "pants": ramp((47, 49, 60), 0.02),
         "boots": ramp((26, 26, 32), 0.02),
@@ -126,7 +127,8 @@ CAST = {
         "glow": fixed((20, 110, 110), (36, 160, 156), (63, 214, 208), (150, 240, 236), (220, 255, 252)),
         "belt": fixed((16, 17, 22), (24, 26, 32), (34, 36, 44), (90, 96, 106), (160, 166, 176)),
         "eye": fixed((10, 10, 14), (14, 14, 18), (20, 18, 22), (40, 40, 50), (60, 60, 70)),
-        "white": fixed((150, 150, 150), (180, 180, 180), (214, 214, 206), (230, 230, 224), (244, 244, 240)),
+        # 'w': her eye white, warm (R2-05).
+        "white": fixed((150, 150, 150), (188, 172, 156), (214, 214, 206), (230, 230, 224), (244, 244, 240)),
     },
     # Rask: knit cap, grey stubble, olive shirt with the sleeves rolled, a
     # green grower's apron with soil on it.
@@ -152,7 +154,7 @@ CAST = {
         "top": ramp((48, 50, 64), 0.02),
         "pants": ramp((46, 48, 60), 0.02),
         "boots": ramp((20, 20, 26), 0.02),
-        "accent": fixed((66, 76, 88), (94, 106, 120), (126, 140, 156), (166, 180, 194), (206, 216, 228)),
+        "accent": fixed((72, 76, 94), (94, 106, 120), (126, 140, 156), (166, 180, 194), (206, 216, 228)),
         "glow": fixed((40, 46, 58), (58, 68, 82), (96, 112, 130), (160, 176, 194), (214, 226, 238)),
         "belt": fixed((16, 17, 22), (24, 26, 32), (34, 36, 44), (90, 96, 106), (160, 166, 176)),
         "eye": fixed((10, 10, 14), (14, 14, 18), (20, 20, 26), (40, 40, 50), (60, 60, 70)),
@@ -677,10 +679,12 @@ def _worker_base(facing: str, kind: str, phase: int, blink: bool = False) -> Ima
         head = W_HEAD_S if facing == "S" else W_HEAD_N
         if blink and facing == "S":
             head = _blink(head)
-        # The head rides a frame behind the body's bob (CAST-03): it lags,
-        # rather than moving with the jacket as one block.
-        head_bob = bobs[(phase - 1) % 8] if walk else bob
-        c.stamp(head, 9, 2 + head_bob)
+        # The head moves with the torso (studio review round 2, R2-05: a head
+        # a frame behind pumped the neck two texels); only the crown's tufts
+        # lag a frame, a texel at most, so the hair still has weight.
+        if walk:
+            head = _tufts_lag(head, bobs[(phase - 1) % 8] - bob)
+        c.stamp(head, 9, 2 + bob - (1 if walk and bobs[(phase - 1) % 8] < bob else 0))
     else:
         near, far = _side_legs(phase if walk else None)
         swing = [1, 0.5, 0, -0.5, -1, -0.5, 0, 0.5][phase] if walk else 0.0
@@ -727,6 +731,18 @@ def _worker_reach(facing: str, phase: int) -> Image.Image:
         _arm_side(c, 15, 18, 2.3 - 0.2 * phase, far_side=False)
     c.contact_shadows()
     return c.render(CAST["worker"])
+
+
+def _tufts_lag(rows: list[str], lag: int) -> list[str]:
+    """The head's crown tufts (its top row) a texel behind the head: lifted
+    (lag -1: the rows start a row higher, the tufts doubled up) or settled
+    (lag +1: the tufts drawn into the row below)."""
+    if lag < 0:
+        return [rows[0]] + rows
+    if lag > 0:
+        merged = "".join(t if t != "." else u for t, u in zip(rows[0], rows[1]))
+        return ["." * len(rows[0]), merged] + rows[2:]
+    return rows
 
 
 def _blink(rows: list[str]) -> list[str]:
@@ -858,52 +874,58 @@ ARMS_CROSSED = part([
     ".s..kkkkkkkkkk....",
 ])
 
+# Mara's head (studio review round 2, R2-05), matched to her portrait: white
+# hair in locks split by grooves (hair -1), a sheen along the sweep and two
+# lock tips breaking the outline on the swept side; the sides and nape an
+# undercut, stubble in a checker of skin -1 and hair -2 that tapers to a
+# point at the nape; brows short and high; an eye white beside each pupil;
+# the idle mouth a flat skin -2 line.
 MARA = {
     "head_S": part([
-        "..............",
-        "....hGGGGGhh..",
-        "...hGGgGGHHHh.",
-        "..qGGGHHHHHHh.",
-        ".qqHHHHHHHHHHq",
-        ".qHSSHHHHHHHHq",
-        ".qSSSSSHHHHHhq",
-        ".sSSSSSSSHHHs.",
-        "sLzzzSSSSSzzss",
-        "sLSSSESSSESSsz",
+        ".....HG.......",
+        "...hHHGHHH....",
+        "..hHHhHGHhHH..",
+        ".hHHhHHhGHHhq.",
+        "HHHhHHhHHGhHsq",
+        ".HHHhHHSSGhqsq",
+        ".qHHHSSSSSSsqs",
+        ".sqHSqqSSqqSs.",
+        "sLSHSSSSSSSSss",
+        "sLSSwESSSEwSsz",
         ".SSSSESSSESSs.",
         ".sSSSSSsSSSSs.",
-        "..sSSSssSSSs..",
+        "..sSSSzzSSSs..",
         "...ssSSSSss...",
     ]),
     "head_N": part([
-        "..............",
-        "...hGGGGGhh...",
-        "..hGGgGGHHHh..",
-        ".qGGGHHHHHHhq.",
-        "qqGHHHHHHHHHqq",
-        "qqHHHHHHHHHhqq",
-        "qqHHHHHHHHHhqq",
-        "qqhHHHHHHHhhqq",
-        "sqqhHHHHHhhqqs",
-        "sLqqhhhhhhqqsz",
-        ".sqqqqqqqqqqs.",
-        "..sqqqqqqqqs..",
-        "...sSSSSSss...",
-        "....ssssss....",
+        ".....HG.......",
+        "...hHHGHHH....",
+        "..hHHhHGHhHH..",
+        ".hHHhHHhGHHhq.",
+        "HHHhHHhHHGhHqq",
+        ".HHHhHHhHHhHqq",
+        ".qHHHhHHhHHhqs",
+        ".sqHHHhHHHhqs.",
+        "sqsqHHHhHHqsqs",
+        "sLqsqhHhHqsqsz",
+        ".sqsqsqsqsqss.",
+        "..sqsqsqsqss..",
+        "...sqsqsqss...",
+        "....ssqsss....",
     ]),
     "head_E": part([
-        ".............",
-        "..hGGGGGGh...",
-        ".hGGgGGHHHHh.",
-        "qGHHHHHHHHHHh",
-        "qqHHHHHHHHHHh",
-        "qqqHHHHHHHHSh",
-        "qqqqHHHHHHHSs",
-        "qqqqsLSSSHHSs",
-        "qqqszSSSSSEs.",
-        "qqqsSSSSSSESS",
-        ".qqqzSSSSSSSL",
-        ".qqqsSSSSSSz.",
+        "....HG.......",
+        "..hHHGHHH....",
+        ".hHhHHGHhHH..",
+        "HHHhHHhGHHhH.",
+        ".HhHHhHHGHhHS",
+        "qsqHHhHHSGHSs",
+        "sqsqHHSSSSSSs",
+        "qsqsHSSqqSSSs",
+        "sqsqszSSSSwES",
+        "qsqsSSSSSSSES",
+        ".sqszSSSSSSSL",
+        ".qsqsSSSSSSz.",
         "..qsSSSSSss..",
         "...ssSSSSs...",
     ]),
@@ -1144,19 +1166,19 @@ HOLM = {
     "torso_S": part([
         "......sS......",
         ".....jIIj.....",
-        "..iiIjAAjIIj..",
-        ".jiiIIIAIIJjj.",
-        "jIiIIJJAJJJjjj",
-        "IIIIJJJAJJJjjj",
-        "IIIJJJJAJJJjjj",
-        "IIJJJJJAkkkkjj",
-        "IIJJJJJAJJJjjj",
-        "IIJJJJJAJJJjjj",
-        ".jjJJJJAJJJjj.",
-        ".IJJJJJAJJJjj.",
-        ".IIJJJJAJJJjj.",
-        ".IJJJJJAJJJjk.",
-        ".kkkkkkAkkkkk.",
+        "..iiIjAxjIIj..",
+        ".jiiIIIxIIJjj.",
+        "jIiIIJJxJJJjjj",
+        "IIIIJJJxJJJjjj",
+        "IIIJJJJxJJJjjj",
+        "IIJJJJJxkkkkjj",
+        "IIJJJJJxJJJjjj",
+        "IIJJJJJxJJJjjj",
+        ".jjJJJJxJJJjj.",
+        ".IJJJJJxJJJjj.",
+        ".IIJJJJxJJJjj.",
+        ".IJJJJJxJJJjk.",
+        ".kkkkkkxkkkkk.",
     ]),
     "torso_N": part([
         "......II......",
@@ -1178,13 +1200,13 @@ HOLM = {
     "torso_E": part([
         ".....II.....",
         ".....jIj....",
-        "...jiiIAAj..",
-        "..jiiIJJJAj.",
-        ".jIIIJJJJjAj",
-        ".IIIJJJJJjAj",
-        ".IIJJJJJJjAj",
-        ".IIJJJJJkkAj",
-        ".IIJJJJJJjAj",
+        "...jiiIAxj..",
+        "..jiiIJJJxj.",
+        ".jIIIJJJJjxj",
+        ".IIIJJJJJjxj",
+        ".IIJJJJJJjxj",
+        ".IIJJJJJkkxj",
+        ".IIJJJJJJjxj",
         ".IJJJJJJJjj.",
         ".jjJJJJJJjj.",
         ".IJJJJJJJjj.",
@@ -1333,30 +1355,39 @@ def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
         if talk:
             head = _open_mouth(head, MOUTHS[name]["E"])
             dip = 1
+            # The dipped chin comes down over the near shoulder: the head goes
+            # on last, so no jacket texel lands on the jaw (R2-05).
+            _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=False, band=False, bare=bare)
         c.stamp(head, 9 + lay["head_dx_e"], lay["head_y"] + bob + dip)
-        _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=False, band=False, bare=bare)
+        if not talk:
+            _arm_side(c, 15, arm_y + 1 + bob, 0.0, far_side=False, band=False, bare=bare)
     c.contact_shadows()
     return c.render(CAST[name])
 
 
 def rim_light(img: Image.Image, colour, side: str, strength: float = 0.4,
               lowest: int = 30) -> Image.Image:
-    """The portrait's rim light on the figure's edge: the texel just inside
-    the outline on one side, tinted toward the light's colour."""
+    """The portrait's rim light on the figure's outer edge: in each row, the
+    texel just inside the first outline reached from the light's side,
+    tinted toward the light's colour - only the silhouette (studio review
+    round 2, R2-05: lighting every edge put a stripe down the inside of
+    Mara's legs)."""
     out = img.copy()
     src = img.load()
     dst = out.load()
     w, h = img.size
-    step = -1 if side == "left" else 1
+    inward = 1 if side == "left" else -1
     for y in range(min(h, lowest)):
-        for x in range(w):
-            if src[x, y][3] == 0 or _is_outline(src, x, y, w, h):
-                continue
-            nx = x + step
-            if 0 <= nx < w and src[nx, y][3] != 0 and _is_outline(src, nx, y, w, h):
-                r, g, b, a = src[x, y]
-                dst[x, y] = (round(r + (colour[0] - r) * strength), round(g + (colour[1] - g) * strength),
-                             round(b + (colour[2] - b) * strength), a)
+        xs = range(w) if side == "left" else range(w - 1, -1, -1)
+        first = next((x for x in xs if src[x, y][3] != 0), None)
+        if first is None:
+            continue
+        x = first + inward
+        if not (0 <= x < w) or src[x, y][3] == 0 or _is_outline(src, x, y, w, h):
+            continue
+        r, g, b, a = src[x, y]
+        dst[x, y] = (round(r + (colour[0] - r) * strength), round(g + (colour[1] - g) * strength),
+                     round(b + (colour[2] - b) * strength), a)
     return out
 
 
@@ -1420,12 +1451,32 @@ def _ellipse(cx: float, cy: float, rx: float, ry: float):
     return out
 
 
-# DV-4's sheet: seven 32x48 frames. 0-3 a slow breath while it browses (the
+# DV-4's sheet: seven 40x48 frames. 0-3 a slow breath while it browses (the
 # barrel swells half a texel on 1 and 2); 4-6 the head coming up toward the
-# glass, frame 6 held while someone stands close (creature_presence.gd).
+# glass, frame 6 held while someone stands close (creature_presence.gd). The
+# frame was 32 wide and cut the snout and the rump off at its edges (studio
+# review round 2, R2-05): the animal is drawn as before, DV4_SHIFT texels in
+# from the left of a frame DV4_FW wide, with its outline closed all round.
 DV4_BREATHS = 4
 DV4_LIFTS = 3
 DV4_SWELL = [0.0, 0.5, 0.5, 0.0]
+DV4_FW = 40
+DV4_SHIFT = 4
+DV4_TAPER = 40  # legs 3 texels wide above this row, 2 below
+
+
+class _Shifted:
+    """A canvas whose stamps land dx texels to the right; everything else
+    goes to the canvas itself."""
+
+    def __init__(self, canvas, dx: int):
+        self._canvas, self._dx = canvas, dx
+
+    def stamp_pixels(self, pixels, material, tone):
+        self._canvas.stamp_pixels([(x + self._dx, y, t) for x, y, t in pixels], material, tone)
+
+    def __getattr__(self, name):
+        return getattr(self._canvas, name)
 
 
 def dv4_frame(frame: int) -> Image.Image:
@@ -1444,8 +1495,8 @@ def dv4_frame(frame: int) -> Image.Image:
     lift = frame - DV4_BREATHS + 1 if frame >= DV4_BREATHS else 0
     phase = breath % 2
     swell = DV4_SWELL[breath]
-    c = Canvas()
     shifted = (1 if phase == 0 else 2) if lift == 0 else -1
+    c = _Shifted(Canvas(DV4_FW, FH), DV4_SHIFT)
     # Far legs first (darker), then the near ones over them.
     legs = [(14, False, True), (27, True, True), (10, False, False), (23, True, False)]
     for index, (lx, hind, far) in enumerate(legs):
@@ -1458,11 +1509,15 @@ def dv4_frame(frame: int) -> Image.Image:
             x0 = lx
             if hind and 37 <= y <= 38:
                 x0 = lx + 1  # the hock: two rows back...
-            width = 3 if upper else 2
+            # Tapering from the knee: three texels, the back one shaded a
+            # step deeper as it narrows, then two.
+            width = 3 if y < DV4_TAPER else 2
             left = x0 - (1 if (not hind and y in (37, 38)) else 0)  # the front knee
             xs = list(range(left, x0 + width))
             for x in xs:
                 t = 1 if x == xs[0] else (-1 if x == xs[-1] else 0)
+                if x == xs[-1] and width == 3 and y >= DV4_TAPER - 2:
+                    t -= 1
                 pixels.append((x, y, t + shade))
             foot_x = x0
         c.stamp_pixels(pixels, "pants", 0)
@@ -1539,10 +1594,65 @@ def dv4_frame(frame: int) -> Image.Image:
 
 def dv4_sheet() -> Image.Image:
     frames = DV4_BREATHS + DV4_LIFTS
-    sheet = Image.new("RGBA", (FW * frames, FH), CLEAR)
+    sheet = Image.new("RGBA", (DV4_FW * frames, FH), CLEAR)
     for frame in range(frames):
-        sheet.alpha_composite(dv4_frame(frame), (frame * FW, 0))
+        sheet.alpha_composite(dv4_frame(frame), (frame * DV4_FW, 0))
     return sheet
+
+
+def talk_heads_whole() -> bool:
+    """Every talking frame's head is its breath-B head plus the open mouth:
+    nothing drawn after it lands on the jaw (studio review round 2, R2-05)."""
+    ok = True
+    for name in NPCS:
+        for facing in ("S", "E"):
+            lay = dict(LAYOUT_DEFAULT)
+            lay.update(LAYOUT.get(name, {}))
+            head = NPCS[name]["head_" + facing]
+            hx = 9 + (lay["head_dx_e"] if facing == "E" else 0)
+            hy = lay["head_y"] + 1
+            mouth_row, mouth_col = MOUTHS[name][facing]
+            mouth = {(hx + mouth_col + dx, hy + mouth_row + dy) for dx in (0, 1) for dy in (0, 1)}
+            a, b = _materials(name, facing, 0, True), _materials(name, facing, 1, False)
+            for y, row in enumerate(head):
+                for x, ch in enumerate(row):
+                    at = (hx + x, hy + y)
+                    if ch == "." or at in mouth:
+                        continue
+                    if a[at[1]][at[0]] != b[at[1]][at[0]]:
+                        print("%s %s: %s on the jaw at %s" % (name, facing, a[at[1]][at[0]], at))
+                        ok = False
+    return ok
+
+
+def _materials(name: str, facing: str, phase: int, talk: bool) -> list:
+    """The material of every texel of an NPC frame (before shading)."""
+    grabbed = []
+    render = Canvas.render
+
+    def keep(self, ramps):
+        grabbed.append([row[:] for row in self.mat])
+        return render(self, ramps)
+
+    Canvas.render = keep
+    try:
+        _npc_base(name, facing, phase, talk=talk)
+    finally:
+        Canvas.render = render
+    return grabbed[-1]
+
+
+def dv4_edges_clear(sheet: Image.Image) -> bool:
+    """No frame of DV-4 touches its first or last column: nothing is cut off."""
+    alpha = sheet.getchannel("A").load()
+    ok = True
+    for frame in range(sheet.width // DV4_FW):
+        for col in (0, DV4_FW - 1):
+            x = frame * DV4_FW + col
+            if any(alpha[x, y] for y in range(sheet.height)):
+                print("DV-4 frame %d touches column %d" % (frame, col))
+                ok = False
+    return ok
 
 
 # The crowd behind the bay's north glass: three shift workers walking in
@@ -1716,7 +1826,7 @@ def main(argv: list[str]) -> int:
             preview(sheet, out, name)
         silhouettes(out)
         print("preview", out)
-        return 0 if plane_report() else 1
+        return 0 if plane_report() and dv4_edges_clear(built["creature"]) and talk_heads_whole() else 1
     for name, sheet in built.items():
         sheet.save(ART / f"{name}.png")
         print("wrote", ART / f"{name}.png", sheet.size)

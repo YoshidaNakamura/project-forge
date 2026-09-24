@@ -9,8 +9,13 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/mara.png", 160, 192)
 	_assert_png_size(a, "res://assets/art/rask.png", 160, 192)
 	_assert_png_size(a, "res://assets/art/holm.png", 160, 192)
-	# DV-4: four breathing frames and three of the head lifting (build_cast_hd.dv4_sheet).
-	_assert_png_size(a, "res://assets/art/creature.png", 224, 48)
+	# DV-4: four breathing frames and three of the head lifting, 40 wide so
+	# nothing is cut off (build_cast_hd.dv4_sheet; R2-05).
+	_assert_png_size(a, "res://assets/art/creature.png", 280, 48)
+	# The portraits on the interface's grid: one texel per canvas pixel in
+	# the dialogue's 80x80 slot (studio review round 2, R2-05).
+	for who in ["mara", "rask", "holm"]:
+		_assert_png_size(a, "res://assets/art/portraits/%s.png" % who, 80, 80)
 	_assert_png_size(a, "res://assets/art/crowd_strip.png", 72, 20)
 	_assert_png_size(a, "res://assets/art/signs.png", 256, 32)
 	# The bay's signs, icons and CCTV still at the rooms' density (tools/build_signs_hd.py).

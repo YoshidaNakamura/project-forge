@@ -88,7 +88,7 @@ theme_override_styles/panel = SubResource("portrait_frame")
 
 [node name="PortraitRect" type="TextureRect" parent="."]
 visible = false
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 offset_left = 24.0
 offset_top = 258.0

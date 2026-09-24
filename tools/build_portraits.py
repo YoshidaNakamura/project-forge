@@ -6,14 +6,17 @@ style cannot drift between characters; founder accepted AI art 2026-09-11).
 
 Each portrait is found by scanning for its frame against the sheet's white
 margin, cut inside the steel border, squared on the face and watermark
-patched. Then it is made pixel art at the cast's own density (studio review,
-2026-09-24): box-averaged (no Lanczos) to 160x160, two texels per canvas
-pixel like the sprites - the hero layer - and its colours cut to a palette
-of PALETTE seeded from that character's sprite ramps and portrait rim
-(k-means in OKLab, so the palette settles on the painting while staying the
-sprite's), mapped with no dither, stray single pixels voted out. Halving it
-to 80x80 was tried and lost the glasses and the eyes. The shift log's 24x24
-face is boxed down and mapped to the same palette.
+patched. Then it is made pixel art on the interface's grid (studio review
+round 2, R2-05): box-averaged (no Lanczos) to 160x160 and then exactly 2:1
+to 80x80 - one texel per canvas pixel, drawn nearest in the dialogue's
+80x80 slot, so a texel is the same 2x2 screen pixels as the font's and the
+sprites' (at 160 the faces had twice the density of everything round
+them) - and its colours cut to a palette of PALETTE seeded from that
+character's sprite ramps and portrait rim (k-means in OKLab, so the palette
+settles on the painting while staying the sprite's), mapped with no
+dither, stray single pixels voted out, then hand-fixed where the halving
+lost a feature (FIXES: texel, and the texel whose colour it takes). The
+shift log's 24x24 face is boxed down and mapped to the same palette.
 
 Run: .venv/Scripts/python.exe tools/build_portraits.py
 """
@@ -32,13 +35,18 @@ import palette  # noqa: E402
 MASTER = ROOT / "art_masters" / "portraits_master.png"
 OUT = ROOT / "assets" / "art" / "portraits"
 NAMES = ["mara", "rask", "holm"]
-SIZE = 160
-CANVAS = 80  # canvas pixels the portrait is drawn at
+MASTER_SIZE = 160  # boxed to this first, then exactly 2:1
+SIZE = 80  # one texel per canvas pixel: the dialogue's 80x80 slot
 THUMB = 24
 BORDER_INSET = 16   # the drawn steel frame, measured on the sheet
 PALETTE = 30
 SEED_MATERIALS = ("skin", "hair", "top", "accent", "glow", "white")
 KMEANS_ROUNDS = 12
+# Hand fixes at 80x80, per character: (x, y) takes the colour at (sx, sy).
+# Mara's right eye lost its white to the halving; the left kept it.
+FIXES = {
+    "mara": [((50, 30), (38, 30))],
+}
 
 
 def frame_spans(sheet: Image.Image) -> list[tuple[int, int]]:
@@ -164,10 +172,12 @@ def main() -> int:
         left = (inner.size[0] - side) // 2
         square = inner.crop((left, 0, left + side, side))
         name = NAMES[index]
-        large = square.resize((SIZE, SIZE), Image.BOX)
+        large = square.resize((MASTER_SIZE, MASTER_SIZE), Image.BOX).resize((SIZE, SIZE), Image.BOX)
         lab = palette.to_oklab(np.asarray(large).astype(float).reshape(-1, 3))
         centres = fit_palette(lab, seeds(name))
         pixels = vote_out_specks(quantize(large, centres))
+        for (x, y), (sx, sy) in FIXES.get(name, []):
+            pixels[y, x] = pixels[sy, sx]
         out = OUT / ("%s.png" % name)
         render(pixels, centres).save(out)
         # The shift log's inline face: small enough to sit beside a name,

@@ -115,12 +115,12 @@ animations = [{
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gfvs6"]
 atlas = ExtResource("3_geyut")
-region = Rect2(0, 0, 32, 48)
+region = Rect2(0, 0, 40, 48)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7eukv"]
 atlas = ExtResource("3_geyut")
-region = Rect2(32, 0, 32, 48)
+region = Rect2(40, 0, 40, 48)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_i1e7s"]
@@ -196,7 +196,7 @@ position = Vector2(360, 168)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "cell_seven"
-metadata/frame_rect = Rect2(400, 166, 16, 22)
+metadata/frame_rect = Rect2(399, 172, 18, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CellSeven" unique_id=212679022]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -277,6 +277,8 @@ position = Vector2(408, 176)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_i1e7s")
 autoplay = "browse"
+metadata/shadow_size = Vector2(22, 5)
+metadata/shadow_offset = Vector2(0, 11)
 
 
 [node name="SignRation" type="Sprite2D" parent="."]

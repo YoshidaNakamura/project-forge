@@ -2200,3 +2200,29 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   line, clear of the lamps. Now: g13 median 35 / p99 207, the duty the
   brightest 40x40 (110, level with the brightest bank); 09 37 / 205 /
   corners 16 (all targets met); 06 33 / 190.
+
+- 2026-09-25 (session 16, cont. 87): R2-05, the cast. The worker's head
+  moves with his torso on the S/N walk (a head a frame behind pumped the
+  neck two texels); only the crown's tufts lag a frame, a texel at most
+  (_tufts_lag). The portraits are 80x80 - boxed from the master to 160 and
+  exactly 2:1 - one texel per canvas pixel, nearest-filtered in the
+  dialogue's slot (PortraitRect was LINEAR), 21-24 colours, 100% on the
+  2-px grid in 10; FIXES in build_portraits restores what the halving lost
+  (Mara's right eye white); test_art_assets holds them to 80x80. DV-4's
+  frame is 40 wide (creature.png 280x48; creature_presence FRAME_SIZE; the
+  scene's regions): the animal drawn DV4_SHIFT in, its snout and rump
+  outlined in all seven frames, its legs tapering at DV4_TAPER; --preview
+  fails if a frame touches its edge columns; cell seven's frame_rect fits
+  it (399, 172, 18, 16); room_lighting._ground reads shadow_size and
+  shadow_offset metadata and DV-4 casts a 22x5 two-tone oval. The talking
+  E/W heads go on after the near arm (the dipped chin came down over the
+  shoulder, a jacket texel on the jaw); --preview checks every talking head
+  is its breath-B head plus the mouth, by material. rim_light lights only
+  the silhouette - the texel inside the first outline from the light's
+  side, per row (it striped the inside of Mara's legs). Holm's zip is a
+  dark accent (72, 76, 94) under one glint at the collar. Mara: white hair
+  in locks with grooves and a sheen, lock tips breaking the outline on the
+  swept side, an undercut of checkered stubble tapering to the nape, brows
+  short and high, a warm eye white beside each pupil, a flat idle mouth;
+  her hair ramp dimmed (base 168) and her key light 0.1, so it stays about
+  205 luma under the bay's lamps, below the CCTV's 208.

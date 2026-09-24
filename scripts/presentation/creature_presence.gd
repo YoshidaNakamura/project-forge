@@ -4,7 +4,7 @@ extends Node
 ##
 ## The animal behind the holding row's glass browsed on two frames whatever
 ## happened - a loop, not a creature. Its sheet (tools/build_cast_hd.py
-## dv4_sheet: seven 32x48 frames) now holds a slow four-frame breath and a
+## dv4_sheet: seven 40x48 frames) now holds a slow four-frame breath and a
 ## three-frame lift of the head toward the glass. Attached by Main to a room
 ## sprite with a "browse" animation; it rebuilds the animations from the
 ## sprite's own sheet, breathes while it is alone, and when the player comes
@@ -14,7 +14,7 @@ extends Node
 # World pixels. Wider than the cast's 56: the pen keeps people a stride from
 # the animal, and it notices anyone who stops at the glass.
 const NOTICE := 84.0
-const FRAME_SIZE := Vector2(32, 48)
+const FRAME_SIZE := Vector2(40, 48)
 const BREATHS := 4
 const LIFTS := 3
 ## Seconds per breath frame: in, hold, out, rest - slow, the gut's pace.

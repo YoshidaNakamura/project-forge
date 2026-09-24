@@ -255,9 +255,14 @@ func _ground(character: Node2D) -> void:
 	var inverse := Vector2(1.0 / character.scale.x, 1.0 / character.scale.y)
 	var shadow := Sprite2D.new()
 	shadow.name = "ContactShadow"
-	shadow.texture = load("res://assets/art/shadow_px.png")
+	# A body wider than a person's casts its own (studio review round 2,
+	# R2-05): shadow_size and shadow_offset metadata, world px.
+	if character.has_meta("shadow_size"):
+		shadow.texture = _oval_shadow(Vector2i(character.get_meta("shadow_size")))
+	else:
+		shadow.texture = load("res://assets/art/shadow_px.png")
 	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	shadow.position = Vector2(0, 9) * inverse
+	shadow.position = Vector2(character.get_meta("shadow_offset", Vector2(0, 9))) * inverse
 	shadow.scale = inverse
 	shadow.show_behind_parent = true
 	character.add_child(shadow)
@@ -271,6 +276,22 @@ func _ground(character: Node2D) -> void:
 		key.energy = float(character.get_meta("key_energy", KEY_LIGHT["energy"]))
 		key.texture_scale = KEY_LIGHT["scale"]
 		character.add_child(key)
+
+
+## A hard two-tone oval like shadow_px.png, any size: a core at alpha 0.5
+## inside a ring at 0.25, one texel per world pixel.
+static func _oval_shadow(size: Vector2i) -> ImageTexture:
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var centre := Vector2(size) / 2.0
+	for y in size.y:
+		for x in size.x:
+			var d := Vector2((x + 0.5 - centre.x) / centre.x, (y + 0.5 - centre.y) / centre.y)
+			var r := d.length_squared()
+			if r <= 0.45:
+				img.set_pixel(x, y, Color8(6, 7, 12, 128))
+			elif r <= 1.0:
+				img.set_pixel(x, y, Color8(6, 7, 12, 64))
+	return ImageTexture.create_from_image(img)
 
 
 func _process(_delta: float) -> void:
