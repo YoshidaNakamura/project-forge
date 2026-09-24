@@ -2167,3 +2167,36 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   test_pen_lights. Measured: DV-4's floor in 07 median 51 (was 18); in g14
   cell 07 is 45 against 24-32 for the rest. 07 median 32, corners 21: a
   brighter night to reach 35 pushes the corners past 20 - noted.
+
+- 2026-09-25 (session 16, cont. 86): the growth ring reviewed. A lean
+  workflow (three seats on five or six images each, no code - the first run
+  hit the session limit reading everything) and a lead ruled six fixes; all
+  landed. F1: the dosing manifold read as a '00' display - now a header
+  pipe with collars out of the cell both ways (behind the terminal; along
+  Bank A's first tray, dropping into its soil), a tee and flanged spool
+  turning down toward Bank B under a rust-red spoked wheel (the bypass), the
+  injector under an ochre wheel with a sight glass (the feed to half
+  height) and a gooseneck work lamp; the lamp head and the feed's line glow
+  above the light map (life.json "glow", which also carries cell 7's
+  digits); the cell's old screen tile left the scene (the tray under it
+  keeps it solid); drawn after calm_hazard so its hazard paint stays. F2:
+  the plug trays are flat dry soil with a 4x2 lattice of empty pockets and
+  no stalks, their boxes from tray_boxes (prop_footprints no longer
+  extrudes faces over trays). F3: Bank A's lit leafy run is dead trays in
+  the scene - no lamp or tray light anywhere in Bank A. F4: dark paint gets
+  its own light, never the night: a spill (0.3) on the aisle south of each
+  lit run (BANK_SPILL), a fill (0.11) over the mat (ROOM_FILLS); the duty's
+  pool is the work lamp's warm (1.0, 0.88, 0.70) at 2.8 and 1.5x wider
+  (hero_scale 1.35); the far index screen at half (SCREEN_SCALE_ROOM). F5:
+  the moss ramp's darks toward green, its rim warmer; clumps lit along
+  their whole top row; cushions at cluster hearts, satellites past patch
+  edges; seam moss in beads; breaks every ~20 px in the band under Bank A;
+  a thin source band along Bank B's first row and one unbroken strand
+  (MOSS_STRANDS) from Bank B's nearest tray to the boundary trays across
+  the walk line; no drip moss (it implied the dose feeds SG-2); moss held
+  1-3 px off the station's base. F6: grow lamps are a tube per three trays
+  under a dark housing with caps, hung at the joints; two rows of darkest
+  deck under every tray front; the 09 plate poses the player on the walk
+  line, clear of the lamps. Now: g13 median 35 / p99 207, the duty the
+  brightest 40x40 (110, level with the brightest bank); 09 37 / 205 /
+  corners 16 (all targets met); 06 33 / 190.

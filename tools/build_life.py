@@ -96,29 +96,37 @@ def drips() -> list[dict]:
     return [{"x": cell * TILE + 8, "y": DRIP_Y, "fall": rng.randint(*bb.DRIP_FALL)} for cell in DRIP_CELLS]
 
 
-# The growth ring's lamp bars (studio review, R2-03): one bar along the back
-# (north) edge of each same-row run of lit trays - the tiles room_lighting
-# pools as a bank - 1 px tall, 16 px a tray less 4, a gap at every tray.
+# The growth ring's grow lamps (studio review, R2-03; growth ring review,
+# F6): along the back (north) edge of each same-row run of lit trays - the
+# tiles room_lighting pools as a bank - a tube per three trays, 1 px of pale
+# emitter under a 1-px dark housing with dark end caps, hung from a short
+# stub at each joint. They read as ruled lines when they were one gapped bar.
 LIT_TRAYS = ("TRAY_HEALTHY", "TRAY_SG2", "TRAY_BOWED")
 BAR_MID = (214, 236, 200)
+TUBE_TRAYS = 3
 
 
-def lamp_bars() -> list[list[int]]:
-    """[x, y, w] of each bar: from 2 px into the run's first tray to 2 px
-    short of its last, on the trays' top row."""
+def lamp_tubes() -> tuple[list[list[int]], list[list[int]]]:
+    """([x0, x1, y] of each tube's emitter, inclusive; [x, y] of each hanger
+    stub's foot), on the trays' top row."""
     cells = set()
     for name in LIT_TRAYS:
         for layer in bb.ROOMS["growth"][1]:
             cells.update(tiles("growth_ring", layer, name))
-    bars = []
+    tubes, hangers = [], []
     for cx, cy in sorted(cells, key=lambda c: (c[1], c[0])):
         if (cx - 1, cy) in cells:
             continue
         end = cx
         while (end + 1, cy) in cells:
             end += 1
-        bars.append([cx * TILE + 2, cy * TILE, (end - cx + 1) * TILE - 4])
-    return bars
+        count = end - cx + 1
+        for first in range(0, count, TUBE_TRAYS):
+            last = min(first + TUBE_TRAYS, count) - 1
+            tubes.append([(cx + first) * TILE + 2, (cx + last) * TILE + 13, cy * TILE])
+            if last < count - 1:
+                hangers.append([(cx + last + 1) * TILE, cy * TILE])
+    return tubes, hangers
 
 
 def grow_lamps() -> list[list[int]]:
@@ -168,18 +176,21 @@ def main() -> int:
             "splash": list(glass[5]),
             "lamps": grow_lamps(),
             "lamp_bright": list(foliage[5]),
-            "bars": lamp_bars(),
+            "tubes": lamp_tubes()[0],
+            "hangers": lamp_tubes()[1],
+            "glow": bb.dosing_glow("growth"),
             "bar_mid": list(BAR_MID),
             "bar_end": list(foliage[5]),
-            "bar_gap": list(palette.ramps("growth")["steel"][2]),
+            "bar_housing": list(palette.ramps("growth")["steel"][0]),
+            "bar_cap": list(palette.ramps("growth")["steel"][1]),
+            "bar_hanger": list(palette.ramps("growth")["steel"][3]),
         },
         "holding": {
             "fans": fans(),
             "blade": list(steel_h[4]),
             "chase": CHASE,
             "chase_lit": list(glass_h[5]),
-            "lit_texels": lit_plate(),
-            "lit_colour": list(glass_h[5]),
+            "glow": [p + list(glass_h[5]) for p in lit_plate()],
         },
     }
     (OUT / "life.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")

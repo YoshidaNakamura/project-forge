@@ -170,7 +170,7 @@ const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
 ## warmer pool colour.
 const HERO_OFFSET := Vector2(0, -8)
 const HERO_SCALE := 0.9
-const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 2.1, "HoldingRow": 1.6}
+const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 2.8, "HoldingRow": 1.6}
 # The holding row's cells (studio review, R2-07): each occupied cell under a
 # cold light of its own over its floor, DV-4's warm and always on, the empty
 # one dark. Which is which: this node's metadata (warm_pen, empty_pen, world
@@ -179,7 +179,17 @@ const PEN_FLOOR := Vector2i(13, 2)
 const PEN_LIGHT := {"color": Color(0.70, 0.82, 1.0), "energy": 0.35}
 const WARM_PEN_LIGHT := {"color": Color(1.0, 0.86, 0.67), "energy": 1.25}
 const PEN_REACH := 1.15  # the pool's size over the cell's longer side
-const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67)}
+const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67), "GrowthRing": Color(1.0, 0.88, 0.70)}
+# The growth ring's dark paint gets light of its own (growth ring review,
+# F4), in the grow lamps' white, never the night: a spill on the aisle deck
+# south of each lit run, fading before the next row; a fill over the root
+# mat between the banks (world px rect), fading before the trays and walls.
+const BANK_SPILL := {"GrowthRing": {"energy": 0.3, "throw": 18.0, "squash_y": 0.32}}
+const ROOM_FILLS := {"GrowthRing": [{"rect": Rect2(40, 150, 272, 52), "energy": 0.11}]}
+const FILL_COLOUR := Color(0.88, 0.96, 0.80)
+# A screen that would pull the eye from the work, per room: its light and
+# halo at this share.
+const SCREEN_SCALE_ROOM := {"GrowthRing": 0.5}
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
 var _map: SubViewport
@@ -229,6 +239,7 @@ func _ready() -> void:
 		for lamp in lamps:
 			_spawn_lamp(lamp)
 		_light_pens(room)
+		_fill_room()
 		_raise_emissive(room)
 		_mirror_lights(room)
 		_sync_mirrors()
@@ -625,7 +636,13 @@ func _light_layer(layer: TileMapLayer) -> void:
 			center /= cluster.size()
 			center += params.get("offset", Vector2.ZERO)
 			var spread: float = 1.0 + 0.35 * sqrt(float(cluster.size()) - 1.0)
-			_spawn(layer.to_global(center), params, spread)
+			var use: Dictionary = params
+			if String(params["name"]) == "screen" and SCREEN_SCALE_ROOM.has(String(get_parent().name)):
+				var share := float(SCREEN_SCALE_ROOM[String(get_parent().name)])
+				use = params.duplicate()
+				use["energy"] = float(params["energy"]) * share
+				use["halo"] = share
+			_spawn(layer.to_global(center), use, spread)
 
 
 ## A bank per same-row run of grow cells: one long, low pool along the row,
@@ -658,6 +675,17 @@ func _spawn_bank(layer: TileMapLayer, run: Array, params: Dictionary) -> void:
 	var cookie := float(light.texture.get_width()) * light.texture_scale
 	light.set_meta("map_squash", Vector2(maxf(1.0, (16.0 * run.size() + 24.0) / cookie), BANK_SQUASH_Y))
 	add_child(light)
+	var spill: Dictionary = BANK_SPILL.get(String(get_parent().name), {})
+	if not spill.is_empty():
+		var aisle := PointLight2D.new()
+		aisle.name = "BankSpill"
+		aisle.position = light.position + Vector2(0, float(spill["throw"]))
+		aisle.color = params["color"]
+		aisle.energy = float(spill["energy"]) * energy_scale / 2.0
+		aisle.texture = light.texture
+		aisle.texture_scale = light.texture_scale
+		aisle.set_meta("map_squash", Vector2(light.get_meta("map_squash").x, float(spill["squash_y"])))
+		add_child(aisle)
 	if params["mode"] != STEADY:
 		_animated.append({
 			"light": light, "glows": [], "base_energy": light.energy, "mode": params["mode"],
@@ -718,6 +746,23 @@ func _apply_objectives() -> void:
 			light.energy = energy * energy_scale / 2.0
 	for target in _heroes:
 		(_heroes[target] as PointLight2D).visible = _objectives.has(target)
+
+
+## Fill lights over a room's dark stretches (ROOM_FILLS), shaped to them.
+func _fill_room() -> void:
+	var cookie: Texture2D = load("res://assets/art/light_cookie.png")
+	for fill in ROOM_FILLS.get(String(get_parent().name), []):
+		var rect: Rect2 = fill["rect"]
+		var light := PointLight2D.new()
+		light.name = "RoomFill"
+		light.position = to_local(get_parent().to_global(rect.get_center()))
+		light.color = FILL_COLOUR
+		light.energy = float(fill["energy"]) * energy_scale / 2.0
+		light.texture = cookie
+		var longer := maxf(rect.size.x, rect.size.y)
+		light.texture_scale = longer * 1.2 / float(cookie.get_width())
+		light.set_meta("map_squash", rect.size / longer)
+		add_child(light)
 
 
 ## A light over each occupied cell's floor, shaped to the cell.
@@ -822,7 +867,8 @@ func _spawn(at: Vector2, params: Dictionary, spread: float) -> void:
 
 	var glows: Array = []
 	if not NO_HALO.has(String(params.get("name", ""))):
-		var halo := _glow(at, params["color"], 0.30 if not painted_backdrop else 0.20, minf(0.6 * spread, HALO_MAX))
+		var alpha: float = (0.30 if not painted_backdrop else 0.20) * float(params.get("halo", 1.0))
+		var halo := _glow(at, params["color"], alpha, minf(0.6 * spread, HALO_MAX))
 		glows.append([halo, halo.modulate.a])
 	if params["mode"] != STEADY:
 		_animated.append({

@@ -167,13 +167,34 @@ MOSS_CLUMPS = [
     [".222.", "22222", ".2222"],
     ["..222..", ".22222.", "2222222", ".22222."],
 ]
+# The big cushions at a cluster's heart (growth ring review, F5), and the
+# satellites that stray a texel or three past a patch's edge.
+MOSS_CUSHIONS = [
+    ["..222222..", ".22222222.", "2222222222", "2222222222", ".22222222."],
+    ["...2222222..", ".22222222222", "222222222222", "222222222222", ".2222222222.", "...22222...."],
+    ["....222222....", "..2222222222..", ".222222222222.", "22222222222222", ".222222222222.", "...22222222..."],
+]
+MOSS_CUSHION_ODDS = 0.5  # a cluster's heart is a cushion this often
+MOSS_SATELLITES = [["2"], ["22"], ["2", "2"], ["22", ".2"]]
+MOSS_SATELLITE_EVERY = 40  # texels of patch edge per satellite
+# The band of moss under Bank A's third row is broken to bare deck every
+# ~MOSS_BREAK_EVERY px (world px rows it spans, per room).
+MOSS_BREAK_BAND = {"growth": (144, 151)}
+MOSS_BREAK_EVERY = 20
+MOSS_BREAK_WIDTH = (3, 5)
+# The mat's source: a thin band along the north edge of Bank B's first row
+# (world px: y of that edge, x range), per room.
+MOSS_SOURCE = {"growth": (208, (40, 312))}
+MOSS_SOURCE_DEPTH = (1, 3)
 FOOTPATHS = {"growth": [[(48, 296), (50, 214), (70, 168), (150, 176), (330, 178)]]}
 FOOTPATH_WIDTH = 5
-# The clue at the boundary aisle (chapter 2): the root mat runs on across
-# dry deck toward the next live bank - world px polylines, per room, and
-# the runner's width.
-MOSS_RUNNERS = {"growth": [[(312, 153), (318, 151), (324, 150), (330, 148), (336, 146)]]}
-MOSS_RUNNER_STEP = 2  # a blob of moss every this many px along it
+# The clue at the boundary aisle (chapter 2; growth ring review, F5): one
+# unbroken strand of the root mat from Bank B's nearest tray north to Bank
+# A's boundary trays, across the walk line and dry deck - world px start
+# and end, per room. It jogs a texel every few, two texels wide for its
+# first half (Bank B's end) and one after, with a lit texel on its west side.
+MOSS_STRANDS = {"growth": [((280, 207), (272, 145))]}
+MOSS_STRAND_JOG = (3, 5)
 # The growth ring's dosed line drips from a clamp over these cells, from
 # DRIP_Y, up to DRIP_FALL px (build_life animates the drops); a little moss
 # grows where they land.
@@ -1160,6 +1181,48 @@ def moss_cover(room: str, masks: dict, seed: int) -> tuple[np.ndarray, np.ndarra
     return cover & region, region
 
 
+def _beads(mask: np.ndarray) -> np.ndarray:
+    """The mask's runs as beads: two texels on, one off, on rows and columns."""
+    out = mask.copy()
+    for grid in (out, out.T):
+        for line in grid:
+            run = 0
+            for i in range(len(line)):
+                run = run + 1 if line[i] else 0
+                if run == 3:
+                    line[i] = False
+                    run = 0
+    return out
+
+
+def _strands(room: str, rng: random.Random, floor: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(strand, lit): the root mat's unbroken strands (MOSS_STRANDS), and the
+    texels on their west side that catch the light."""
+    strand = np.zeros((H, W), bool)
+    lit = np.zeros((H, W), bool)
+    for (x, y), (x1, y1) in MOSS_STRANDS.get(room, []):
+        total = y - y1
+        run = rng.randint(*MOSS_STRAND_JOG)
+        while y >= y1:
+            wide = (y - y1) > total / 2
+            for dx in ((0, 1) if wide else (0,)):
+                if floor[y, x + dx]:
+                    strand[y, x + dx] = True
+            if floor[y, x - 1] and rng.random() < 0.35:
+                lit[y, x] = True
+            y -= 1
+            run -= 1
+            if run == 0:
+                # A jog of a texel, drifting toward the end; the corner filled
+                # so the strand never breaks.
+                step = 1 if x1 > x else (-1 if x1 < x else rng.choice((-1, 1)))
+                if floor[y + 1, x + step]:
+                    strand[y + 1, x + step] = True
+                x += step
+                run = rng.randint(*MOSS_STRAND_JOG)
+    return strand, lit
+
+
 def _near_polyline_any(lines, width: float) -> np.ndarray:
     near = np.zeros((H, W), bool)
     for line in lines:
@@ -1177,12 +1240,15 @@ def _clump_shape(rows: list[str], flip: bool) -> list[str]:
 
 
 def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
-    """The root mats as moss grown over the deck (studio review, R2-02):
-    patches over less than half of each mat, flat moss 1 with a dark
-    underside where a patch ends on the deck, hand-drawn clumps gathered in
-    clusters - tight at a cluster's heart, looser at its rim - short lines
-    of moss in the plate seams beside the patches, a runner across dry deck
-    at the boundary aisle, and a little at the foot of each drip."""
+    """The root mats as moss grown over the deck (studio review, R2-02; the
+    growth ring review, F5): patches over less than half of each mat, from a
+    thin source band along Bank B's first row, broken to bare deck under
+    Bank A and held off the dosing station's base; flat moss 1 with a dark
+    underside where a patch ends on the deck; hand-drawn clumps with a lit
+    rim - cushions at a cluster's heart, smaller clumps looser at its rim,
+    satellites past its edge; beads of moss in the plate seams beside the
+    patches; and one unbroken strand from Bank B to Bank A across the walk
+    line and dry deck."""
     if not masks["mats"].any() or "moss" not in canvas.names:
         return
     rng = random.Random(seed)
@@ -1195,36 +1261,40 @@ def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
         deck_step = int(np.median(canvas.step[region & (canvas.ramp == steel) & ~masks["seams"]]))
         canvas.ramp[left], canvas.step[left] = steel, deck_step
     deck_ramp, deck_step_was = canvas.ramp.copy(), canvas.step.copy()
-    # Moss in the cracks: short runs along the seams beside the cover.
+    floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
+    # The source: a thin, ragged band along Bank B's first row.
+    if room in MOSS_SOURCE:
+        edge, (sx0, sx1) = MOSS_SOURCE[room]
+        for x in range(sx0, sx1):
+            for dy in range(1, rng.randint(*MOSS_SOURCE_DEPTH) + 1):
+                if floor[edge - dy, x]:
+                    cover[edge - dy, x] = True
+    # Breaks to bare deck in the band under Bank A's third row.
+    if room in MOSS_BREAK_BAND:
+        top, bottom = MOSS_BREAK_BAND[room]
+        x = rng.randint(4, MOSS_BREAK_EVERY)
+        while x < W:
+            width = rng.randint(*MOSS_BREAK_WIDTH)
+            cover[top:bottom, x:x + width] = False
+            x += MOSS_BREAK_EVERY + rng.randint(-4, 4)
+    # Held off the dosing station's base: 1-3 texels of bare deck under it.
+    if room in DOSING_CELL:
+        cx, cy = DOSING_CELL[room]
+        for x in range((cx - 1) * TILE, (cx + 1) * TILE):
+            cover[(cy + 1) * TILE:(cy + 1) * TILE + rng.randint(1, 3), x] = False
+    # Moss in the cracks: beads - two texels on, one off - along the seams
+    # beside the cover.
     seam_moss = masks["seams"] & region & ~cover & _dilate(cover, MOSS_SEAM_REACH)
     seam_moss &= _value_noise(seed + 30, 3) > 0.35
-    seam_moss = _break_runs(seam_moss, MOSS_SEAM_RUN)
-    # The runner at the boundary aisle - a chain of small blobs, each a
-    # texel or so off the line - and the drips' feet.
-    runner = np.zeros((H, W), bool)
-    for line in MOSS_RUNNERS.get(room, []):
-        for (x0, y0), (x1, y1) in zip(line, line[1:]):
-            steps = max(1, int(np.hypot(x1 - x0, y1 - y0) / MOSS_RUNNER_STEP))
-            for k in range(steps):
-                t = k / steps
-                bx = int(round(x0 + (x1 - x0) * t)) + rng.choice((-1, 0, 0, 1))
-                by = int(round(y0 + (y1 - y0) * t)) + rng.choice((-1, 0, 0, 1))
-                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0)):
-                    if rng.random() < 0.75:
-                        runner[by + dy, bx + dx] = True
-    drips = np.zeros((H, W), bool)
-    xs, row = MOSS_DRIPS.get(room, ([], 0))
-    for x in xs:
-        for dx, dy in ((-1, 0), (0, 0), (1, 0), (0, 1), (-1, 1), (2, 1), (1, 1)):
-            if rng.random() < 0.8:
-                drips[row + dy, x + dx] = True
-    floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
-    flat = (cover | seam_moss | runner | drips) & floor
+    seam_moss = _beads(_break_runs(seam_moss, MOSS_SEAM_RUN))
+    strand, lit_strand = _strands(room, rng, floor)
+    flat = (cover | seam_moss | strand) & floor
     deck = floor & ~flat
     canvas.ramp[flat], canvas.step[flat] = moss, 1
     # A patch's underside: where it ends on the deck below it.
     underside = flat & _shift(deck, 0, -1)
     canvas.step[underside] = 0
+    canvas.step[lit_strand & flat] = 2
     # Clumps, in Poisson-disc clusters on the cover.
     body = np.zeros((H, W), bool)
     lit = np.zeros((H, W), bool)
@@ -1244,7 +1314,8 @@ def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
         for attempt in range(60):
             if len(placed) >= want:
                 break
-            rows = _clump_shape(rng.choice(MOSS_CLUMPS), rng.random() < 0.5)
+            heart = attempt == 0 and rng.random() < MOSS_CUSHION_ODDS
+            rows = _clump_shape(rng.choice(MOSS_CUSHIONS if heart else MOSS_CLUMPS), rng.random() < 0.5)
             h, w = len(rows), len(rows[0])
             if attempt == 0:
                 oy, ox = cy - h // 2, cx - w // 2
@@ -1268,10 +1339,22 @@ def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
                     if c != ".":
                         body[oy + dy, ox + dx] = True
                         lit[oy + dy, ox + dx] = c == "3"
+    # Satellites: a texel or three just past a patch's edge, on the deck.
+    edge = floor & ~flat & _dilate(flat, 2)
+    ys, xs = np.nonzero(edge)
+    for _ in range(int(len(ys) / MOSS_SATELLITE_EVERY)):
+        i = rng.randrange(len(ys))
+        for dy, row in enumerate(rng.choice(MOSS_SATELLITES)):
+            for dx, c in enumerate(row):
+                y, x = int(ys[i]) + dy, int(xs[i]) + dx
+                if c != "." and y < H and x < W and floor[y, x]:
+                    canvas.ramp[y, x], canvas.step[y, x] = moss, rng.choice((1, 2))
     under = _shift(body, 0, 1) & ~body & floor
     canvas.ramp[under], canvas.step[under] = moss, 0
     canvas.ramp[body], canvas.step[body] = moss, 2
-    canvas.step[body & lit] = 3
+    # A clump's lit rim: its whole top row, the light from the north.
+    rim = body & ~_shift(body, 0, 1)
+    canvas.step[rim | (body & lit)] = 3
     # No moss edge runs straight against the deck: bite any long one back
     # to the deck under it every few texels, until none is left.
     for _ in range(20):
@@ -1282,6 +1365,11 @@ def grow_moss(canvas: EnvCanvas, room: str, masks: dict, seed: int) -> None:
         for axis, line, start, length in long_edges:
             for i in range(start + 3, start + length - 2, MOSS_RUN - 1):
                 y, x = (line, i) if axis == 0 else (i, line)
+                if strand[y, x]:
+                    # The strand stays whole: bite its neighbour instead.
+                    y, x = (y, x + 1) if axis == 0 else (y + 1, x)
+                    if strand[y, x] or not floor[y, x]:
+                        continue
                 canvas.ramp[y, x], canvas.step[y, x] = deck_ramp[y, x], deck_step_was[y, x]
     else:
         raise SystemExit("grow_moss: straight moss edges remain")
@@ -1707,7 +1795,8 @@ def prop_footprints(scene: str, layers: list[str], atlas: np.ndarray) -> np.ndar
     player bumps into stand up: a walkable one drawn with a front face would
     be a box the player walks through."""
     mask = np.zeros((H, W), bool)
-    standing = FACE_TILES & solid_tiles(scene)
+    # Grow trays paint their own box (tray_boxes): no second face over it.
+    standing = FACE_TILES & solid_tiles(scene) - ({TRAY_DEAD, PLUG_TRAY} | TRAY_LIVE | TRAY_MAT | LIT_TRAYS)
     for layer in layers:
         for (x, y), (_src, ax, ay, _alt) in cells(scene, layer).items():
             if (ax, ay) not in standing or x * TILE >= W or y * TILE >= H:
@@ -1800,33 +1889,57 @@ def gate_glass(canvas: EnvCanvas, room: str) -> None:
 
 
 # The boundary aisle's replant plug trays (chapter 2: "nothing germinated
-# in the replant plugs"): dark dry soil with a few pale cracks, the empty
-# plug pockets in a loose grid, collapsed stalks lying over the front lip,
-# and the row's tag fallen on the last rim. Atlas coords of the tile, its
-# soil box in the cell, and the grid.
+# in the replant plugs"; growth ring review, F2): flat dry soil a step dark,
+# a few pale cracks, and a lattice of empty plug pockets - dark 2x2 holes,
+# each with a lit rim on its south side - with nothing growing in any of
+# them. Atlas coords of the tile, its soil box in the cell, the lattice's
+# pocket columns and rows (the pockets' top-left, in the cell).
 PLUG_TRAY = (11, 2)
 PLUG_SOIL = (2, 1, 14, 10)  # x0, y0, x1, y1 in the cell
-PLUG_POCKETS = ((3, 6, 9, 12), (2, 5, 8))
-# The dosing manifold (chapter 2): on the bench beside its terminal, a
-# header along the back, a hand wheel on each of two branches, the third
-# into a pump box whose sight glass shows the dyed feed. The terminal stays
-# as its readout. The cell (tile coords) it is drawn in, per room; letters:
-# 0-8 steel steps, G/g/L foliage 4/3/5.
+PLUG_POCKETS = ((3, 6, 9, 12), (2, 6))
+PLUG_CRACKS = (3, 5)
+
+
+# The dosing manifold (chapter 2; studio review of the growth ring, F1): it
+# read as a second screen showing '00'. Now plumbing on the bench beside the
+# terminal, world px from DOSING_AT: the header pipe (lit top, collars every
+# 16 px) comes out from behind the terminal and runs on along the back of
+# Bank A's first tray, where it drops into the soil; upstream a tee and a
+# flanged spool turn down toward Bank B - the bypass - under a rust-red
+# hand-wheel; the injector below the header carries an ochre wheel and a
+# sight glass with the dyed feed to half height; a work lamp leans over it.
+# The terminal stays as the readout. Letters: 0-8 steel steps; the wheels'
+# lit/mid/dark rim, spokes and hub (rust L M D S H, hazard l m d s h); the
+# feed 'f'/'F' (hazard 3/4); 'E' the lamp head. DOSING_GLOW lists the
+# letters drawn again above the light map (build_life -> room_life).
 DOSING_CELL = {"growth": (3, 8)}
+DOSING_AT = {"growth": (46, 121)}
 DOSING_MANIFOLD = [
-    "................",
-    "................",
-    "8888888888888871",
-    "6666666666666661",
-    "2242222422224221",
-    ".GGG..GGG..6666.",
-    "G.g.GG.g.G.67776",
-    "GgLgGGgLgG.65556",
-    "G.g.GG.g.G.6GL56",
-    ".GGG..GGG..6GG56",
-    "..4....4...65556",
+    "..............6677................",
+    "..............6EE5................",
+    "...............56.................",
+    "...LLM...llm....5.................",
+    "..L.S.M.l.s.m...5.................",
+    "..LSHSD.lshsd...5.................",
+    "..M.S.D.m.s.d...5.................",
+    "...MDD...mdd....5.................",
+    "....3.....3.....5.................",
+    "..87777777777778777777777777778...",
+    "..54444444444445444444444444445...",
+    "..21122111111112111111111111112...",
+    "...32..........66667...........3..",
+    "...32..........61227...........3..",
+    "...32..........6FfF4...........2..",
+    "...32..........6fff4..............",
+    "..7777.........64443..............",
+    "..5335.........22222..............",
 ]
-DOSING_INK = {"G": ("foliage", 4), "g": ("foliage", 3), "L": ("foliage", 5)}
+DOSING_INK = {
+    "L": ("rust", 4), "M": ("rust", 3), "D": ("rust", 1), "S": ("rust", 2), "H": ("rust", 5),
+    "l": ("hazard", 4), "m": ("hazard", 3), "d": ("hazard", 1), "s": ("hazard", 2), "h": ("hazard", 5),
+    "f": ("hazard", 3), "F": ("hazard", 4), "E": ("hazard", 5),
+}
+DOSING_GLOW = {"E", "F"}
 DOSING_BENCH_STEP = 4  # the bench top the fittings stand on
 # The terminal beside it shows its readout (it was a dead black screen): two
 # lines of figures and a trace on the glass ramp, drawn into the screen at
@@ -1972,6 +2085,33 @@ def tray_boxes(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarr
                     canvas.ramp[y, x], canvas.step[y, x] = steel, step
 
 
+TRAY_SHADOW = 2  # rows of darkest deck under a tray's front (growth ring review, F6)
+
+
+def tray_shadows(canvas: EnvCanvas, scene: str, layers: list[str], masks: dict) -> None:
+    """A tray sits on the deck: under every tray's front, TRAY_SHADOW rows of
+    the deck (or moss) at its darkest - the runs floated before."""
+    kinds = {TRAY_DEAD, PLUG_TRAY} | TRAY_LIVE | TRAY_MAT | LIT_TRAYS
+    floor = (masks["floor_cells"] | masks["mats"]) & ~masks["covered"] & ~masks["wall"]
+    steel = canvas.index("steel")
+    moss = canvas.index("moss") if "moss" in canvas.names else -1
+    for layer in layers:
+        for (cx, cy), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) not in kinds:
+                continue
+            for dy in range(TRAY_SHADOW):
+                y = (cy + 1) * TILE + dy
+                if y >= H:
+                    continue
+                for x in range(cx * TILE + 1, (cx + 1) * TILE):
+                    if not floor[y, x]:
+                        continue
+                    if canvas.ramp[y, x] == steel:
+                        canvas.step[y, x] = min(int(canvas.step[y, x]), 1 if dy == 0 else 2)
+                    elif canvas.ramp[y, x] == moss:
+                        canvas.step[y, x] = 0
+
+
 def bank_lips(canvas: EnvCanvas, scene: str, layers: list[str]) -> None:
     """The top edge of a pipe inside a bank's pool, RIM_LIFT steps up."""
     pool = bank_pools(scene, layers)
@@ -1987,80 +2127,78 @@ def bank_lips(canvas: EnvCanvas, scene: str, layers: list[str]) -> None:
 
 
 def plug_trays(canvas: EnvCanvas, scene: str, layers: list[str], seed: int) -> None:
-    """The replant plug trays repainted as dead ground: they read as a
-    grille of lit dots before (studio review, R2-02)."""
+    """The replant plug trays as dead ground where nothing came up: they
+    read as a lit grille, then as more wilted trays (growth ring review)."""
     rng = random.Random(seed)
-    warm, steel, void = canvas.index("warm"), canvas.index("steel"), canvas.index("void")
-    cells_ = sorted({xy for layer in layers for xy, (_s, ax, ay, _a) in cells(scene, layer).items()
-                     if (ax, ay) == PLUG_TRAY})
-    if not cells_:
-        return
+    warm, steel = canvas.index("warm"), canvas.index("steel")
+    trays = sorted({xy for layer in layers for xy, (_s, ax, ay, _a) in cells(scene, layer).items()
+                    if (ax, ay) == PLUG_TRAY})
     sx0, sy0, sx1, sy1 = PLUG_SOIL
 
     def put(x, y, ramp, step):
         if 0 <= x < W and 0 <= y < H:
             canvas.ramp[y, x], canvas.step[y, x] = ramp, step
 
-    for i, (cx, cy) in enumerate(cells_):
+    for cx, cy in trays:
         x0, y0 = cx * TILE, cy * TILE
-        clods = _value_noise(seed + i, 3)
         for y in range(y0 + sy0, y0 + sy1):
             for x in range(x0 + sx0, x0 + sx1):
-                put(x, y, warm, 1 if clods[y, x] > 0.62 else 0)
+                put(x, y, warm, 0)
         for gy in PLUG_POCKETS[1]:
             for gx in PLUG_POCKETS[0]:
-                if rng.random() < 0.8:
-                    put(x0 + gx + rng.choice((0, 0, 1)), y0 + sy0 + gy, steel, 0)
-        for _ in range(2):
-            x, y = x0 + rng.randint(sx0 + 1, sx1 - 3), y0 + rng.randint(sy0 + 1, sy1 - 3)
-            for _k in range(rng.randint(3, 5)):
-                put(x, y, warm, 3)
-                x += rng.choice((1, 1, 0, -1))
-                y += rng.choice((0, 1))
-        # Collapsed stalks: from the soil, over the lip, hanging down the front.
-        for _ in range(rng.randint(1, 2)):
-            ax, ay = x0 + rng.randint(sx0 + 2, sx1 - 3), y0 + sy0 + rng.randint(1, 3)
-            bx, by = ax + rng.choice((-2, -1, 1, 2)), y0 + sy1 + rng.randint(1, 2)
-            path = _line(ax, ay, bx, by)
-            for x, y in path:
+                for dy in range(2):
+                    for dx in range(2):
+                        put(x0 + gx + dx, y0 + gy + dy, steel, 0)
+                put(x0 + gx, y0 + gy + 2, warm, 1)
+                put(x0 + gx + 1, y0 + gy + 2, warm, 1)
+        # A few cracks in the dry soil, between the pockets.
+        for _ in range(rng.randint(*PLUG_CRACKS)):
+            x, y = x0 + rng.randint(sx0, sx1 - 1), y0 + rng.randint(sy0, sy1 - 1)
+            if canvas.ramp[y, x] == warm and canvas.step[y, x] == 0:
                 put(x, y, warm, 2)
-            put(*path[0], warm, 3)
-            put(*path[-1], warm, 3)
-    # The tag, fallen on the last tray's rim, with its shadow.
-    cx, cy = cells_[-1]
-    tx, ty = cx * TILE + sx1 - 3, cy * TILE + sy1 - 3
-    for dy in range(3):
-        for dx in range(2):
-            put(tx + dx, ty + dy, void, 4)
-    put(tx + 2, ty + 2, steel, 1)
-    put(tx + 1, ty + 3, steel, 1)
+
+
+def dosing_glow(room: str) -> list[list[int]]:
+    """The manifold's texels that glow, [x, y, r, g, b]: its lamp head and the
+    feed's line in the sight glass (room_life draws them above the map)."""
+    if room not in DOSING_AT:
+        return []
+    table = palette.ramps(room)
+    ax, ay = DOSING_AT[room]
+    out = []
+    for dy, row in enumerate(DOSING_MANIFOLD):
+        for dx, ch in enumerate(row):
+            if ch in DOSING_GLOW:
+                ramp, step = DOSING_INK[ch]
+                out.append([ax + dx, ay + dy] + list(table[ramp][step]))
+    return out
 
 
 def dosing_manifold(canvas: EnvCanvas, room: str) -> None:
-    """The dosing manifold drawn over its cell: it read as a second screen
-    before (studio review, R2-02). The bench's front runs on from the
-    terminal's cell beside it."""
+    """The dosing manifold over its cell (see DOSING_MANIFOLD). The bench's
+    front runs on from the terminal's cell beside it, and its top is bare
+    steel between the fittings - no backplate."""
     if room not in DOSING_CELL:
         return
     cx, cy = DOSING_CELL[room]
     x0, y0 = cx * TILE, cy * TILE
     steel = canvas.index("steel")
-    rows = len(DOSING_MANIFOLD)
-    for dy in range(rows, TILE):
+    for dy in range(11, TILE):
         canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - TILE:x0]
         canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - TILE:x0]
     # The bench top behind the fittings; its back edge as the terminal's.
     for dy in range(2):
         canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - 1]
         canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - 1]
-    canvas.ramp[y0 + 2:y0 + rows, x0:x0 + TILE] = steel
-    canvas.step[y0 + 2:y0 + rows, x0:x0 + TILE] = DOSING_BENCH_STEP
+    canvas.ramp[y0 + 2:y0 + 11, x0:x0 + TILE] = steel
+    canvas.step[y0 + 2:y0 + 11, x0:x0 + TILE] = DOSING_BENCH_STEP
+    ax, ay = DOSING_AT[room]
     for dy, row in enumerate(DOSING_MANIFOLD):
         for dx, ch in enumerate(row):
             if ch == ".":
                 continue
             ramp, step = DOSING_INK.get(ch, ("steel", int(ch) if ch.isdigit() else 0))
-            canvas.ramp[y0 + dy, x0 + dx], canvas.step[y0 + dy, x0 + dx] = canvas.index(ramp), step
+            canvas.ramp[ay + dy, ax + dx], canvas.step[ay + dy, ax + dx] = canvas.index(ramp), step
     glass = canvas.index("glass")
     sx, sy = x0 - TILE + DOSING_READOUT_AT[0], y0 + DOSING_READOUT_AT[1]
     for dy, row in enumerate(DOSING_READOUT):
@@ -2633,9 +2771,12 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     extrude_faces(canvas, prop_footprints(scene, layers, atlas))
     contact_shadow(canvas, masks)
     plug_trays(canvas, scene, layers, seed + 6)
-    dosing_manifold(canvas, room)
+    tray_shadows(canvas, scene, layers, masks)
     bank_lips(canvas, scene, layers)
     calm_hazard(canvas, frame_rects(scene), emissive, masks)
+    # After the stripes are calmed: its wheels and feed are hazard paint on
+    # purpose, the room's warm accent on the duty.
+    dosing_manifold(canvas, room)
     gate_glass(canvas, room)
     floor_stencil(canvas, room)
     vote_out_specks(canvas, masks["wall"] & ~emissive)

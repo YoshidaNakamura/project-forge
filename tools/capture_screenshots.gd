@@ -170,7 +170,8 @@ func _stage(step: String) -> void:
 			_boot("res://content/chapter_2.json")
 			main._dismiss_title()
 			_dismiss_dialogue()
-			_plate(Vector2(170, 200))
+			# On the worn walk line, clear of the grow lamps (growth ring review, F6).
+			_plate(Vector2(170, 180))
 		"chapter_two_room":
 			_teardown()
 			_boot("res://content/chapter_2.json")

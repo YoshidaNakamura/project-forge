@@ -11,9 +11,9 @@ extends Node2D
 ## a cyan pixel falls a few px and splashes in three frames - and the wall's
 ## grow lamps pulse in two steps; the holding row's floor fans turn in three
 ## frames and the watch bank's six screens run a chase. Over each run of lit
-## trays in the growth ring hangs a lamp bar (studio review, R2-03): a pale
-## tube with lit ends and a dark mount between trays, a step brighter on the
-## wall lamps' second step.
+## trays in the growth ring hang grow lamps (studio review, R2-03, F6): a
+## tube per three trays under a dark housing, hung at the joints, a step
+## brighter on the wall lamps' second step.
 ##
 ## Where everything sits comes from tools/build_life.py (life.json, belt.png),
 ## which reads the scenes' tiles and the palette. Lit things (the belt,
@@ -177,10 +177,10 @@ func _draw_glow(canvas: Node2D) -> void:
 			for lamp in lamps:
 				canvas.draw_rect(Rect2(float(lamp[0]), float(lamp[1]), float(lamp[2]), 1), bright)
 		_lamp_bars(canvas, BAR_ALPHA.y if second else BAR_ALPHA.x)
-	# Texels that glow where they are - cell 7's number (R2-07).
-	var glow_colour := _colour(_cfg.get("lit_colour", [126, 212, 204]))
-	for texel in _cfg.get("lit_texels", []):
-		canvas.draw_rect(Rect2(float(texel[0]), float(texel[1]), 1, 1), glow_colour)
+	# Texels that glow where they are, [x, y, r, g, b]: cell 7's number
+	# (R2-07), the dosing manifold's lamp head and feed line (F1).
+	for texel in _cfg.get("glow", []):
+		canvas.draw_rect(Rect2(float(texel[0]), float(texel[1]), 1, 1), _colour(texel.slice(2, 5)))
 	var chase: Dictionary = _cfg.get("chase", {})
 	if not chase.is_empty() and not steady:
 		var index := int(_t / CHASE_STEP_S) % int(chase.get("count", 1))
@@ -189,24 +189,27 @@ func _draw_glow(canvas: Node2D) -> void:
 			float(chase["w"]), float(chase["h"])), lit_colour)
 
 
-## Each bar: a lit end, the tube, a lit end, then the dark mount where one
-## tray's lamp meets the next.
+## Each tube: its dark housing a row above, dark caps at both ends, the
+## pale emitter with a lit texel at each end; a short dark stub hangs each
+## joint between two tubes.
 func _lamp_bars(canvas: Node2D, alpha: float) -> void:
 	var mid := Color(_colour(_cfg.get("bar_mid", [214, 236, 200])), alpha)
 	var end := Color(_colour(_cfg.get("bar_end", [112, 164, 104])), alpha)
-	var gap := _colour(_cfg.get("bar_gap", [16, 28, 37]))
-	for bar in _cfg.get("bars", []):
-		var x0 := int(bar[0])
-		var y := float(bar[1])
-		var w := int(bar[2])
-		for i in w:
-			var x := x0 + i
-			var colour := mid
-			if x % 16 == 0:
-				colour = gap
-			elif i == 0 or i == w - 1 or x % 16 == 15 or x % 16 == 1:
-				colour = end
-			canvas.draw_rect(Rect2(float(x), y, 1, 1), colour)
+	var housing := _colour(_cfg.get("bar_housing", [10, 11, 18]))
+	var cap := _colour(_cfg.get("bar_cap", [11, 20, 28]))
+	var hanger := _colour(_cfg.get("bar_hanger", [22, 36, 46]))
+	for tube in _cfg.get("tubes", []):
+		var x0 := float(tube[0])
+		var x1 := float(tube[1])
+		var y := float(tube[2])
+		canvas.draw_rect(Rect2(x0 - 1.0, y - 1.0, x1 - x0 + 3.0, 1), housing)
+		canvas.draw_rect(Rect2(x0 - 1.0, y, 1, 1), cap)
+		canvas.draw_rect(Rect2(x1 + 1.0, y, 1, 1), cap)
+		canvas.draw_rect(Rect2(x0 + 1.0, y, x1 - x0 - 1.0, 1), mid)
+		canvas.draw_rect(Rect2(x0, y, 1, 1), end)
+		canvas.draw_rect(Rect2(x1, y, 1, 1), end)
+	for stub in _cfg.get("hangers", []):
+		canvas.draw_rect(Rect2(float(stub[0]) - 1.0, float(stub[1]) - 3.0, 2, 2), hanger)
 
 
 func _colour(rgb: Variant) -> Color:

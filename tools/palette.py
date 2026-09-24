@@ -70,7 +70,10 @@ ENV_RAMPS = {
 # the only saturated greens in the room are the crops (foliage). Paint never
 # snaps to it; build_backdrops.grow_moss() grows it.
 ROOM_RAMPS = {
-    "growth": {"moss": [(18, 24, 20), (30, 38, 26), (42, 54, 36), (54, 70, 46)]},
+    # Darks toward green (hue ~113, 110), the body olive (~95), the lit rim
+    # warmer (~85) - the darks went khaki under the blue night (growth ring
+    # review, F5).
+    "growth": {"moss": [(22, 30, 21), (32, 42, 30), (45, 56, 37), (62, 72, 48)]},
 }
 
 # The room's accent: the ramp its hero light and fixtures are drawn from.
