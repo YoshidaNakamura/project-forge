@@ -9,9 +9,17 @@ and shown at scale 0.5, sized to the room rather than to the old grid: wall
 signs with a 5x7 face in a lit well, the deck stencil in a bold face, the
 icons as small backlit tags with an outline and a bevel.
 
+Mounted things are drawn with their mounts (studio review, BUG-01): the EXIT
+sign stands on two legs over its door, the bay's camera hangs from the
+ceiling beam on an arm with its drop shadow on the wall, the CCTV is a monitor
+on a stand behind its desk, and the holding row's ration notice is a sheet
+pinned to the wall with its shadow under it.
+
 Run: .venv/Scripts/python.exe tools/build_signs_hd.py
-Out: assets/art/signs_hd.png (256x64; regions in REGIONS, printed on run)
-     assets/art/surveillance.png (128x72, the CCTV still on the station)
+Out: assets/art/signs_hd.png (256x64) and signs_hd.json, the region of
+     every sign in it - the rooms' AtlasTextures must match it
+     (tests/test_art_assets.gd checks)
+     assets/art/surveillance.png (64x48, the CCTV monitor on the station)
 """
 from __future__ import annotations
 
@@ -219,9 +227,16 @@ ICON_TERM = [
     "....oooooooooo....",
 ]
 
-ICON_CAM = [
-    "..............oo....",
-    ".............oIIo...",
+# CAM 04, the bay's camera: hung from the ceiling beam by a plate and an
+# arm, lens to the left over the lanes, the REC lamp on its flank. It is a
+# thing on the wall, not a tag - lit by the room, with its shadow on the
+# wall (mounted()).
+CAM_04 = [
+    "............oooooo..",
+    "............oIIIIo..",
+    "............oojjoo..",
+    ".............oJjo...",
+    ".............oJjo...",
     ".............oJjo...",
     "..oooooooooooojjo...",
     ".oIIIIIIIIIIIIJjo...",
@@ -233,22 +248,16 @@ ICON_CAM = [
     "..oooooooooooooo....",
 ]
 
-ICON_LEAF = [
-    "..........oo......",
-    "........ooGGo.....",
-    "......ooGGGgo..h..",
-    ".....oGGGGggo.....",
-    "....oGGGGgggeo.h..",
-    "...oGGGgGggeo.....",
-    "...oGGgggGeeo..h..",
-    "..oGGgGgGeeo......",
-    "..oGgGggeeo.......",
-    "..ogGgeeeo........",
-    ".ogeeeoo..........",
-    ".oeoo.............",
-    "oeo...............",
-    "oo................",
-]
+# A shadow a mounted thing casts on the wall: one texel, down and right.
+SHADOW = (0, 0, 0, 110)
+
+# The ration notice's paper and print.
+PAPER = (188, 182, 160, 255)
+PAPER_SHADE = (150, 144, 124, 255)
+PAPER_EDGE = (112, 106, 92, 255)
+INK = (46, 48, 58, 255)
+INK_FAINT = (98, 98, 100, 255)
+HEADER = (164, 58, 52, 255)
 
 # The status lamp: three lamps in a bezel, green lit. It was a floor tile
 # tinted green, amber and red lamps and all.
@@ -276,6 +285,72 @@ def stamp_icon(img, rows, x0: int, y0: int) -> Rect:
 Rect = tuple
 
 
+def mounted(img, rows, x0: int, y0: int) -> Rect:
+    """An icon drawn as a thing on the wall: stamped, then a one-texel drop
+    shadow cast down and right onto the wall behind it."""
+    stamp_icon(img, rows, x0, y0)
+    solid = {(x0 + x, y0 + y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != "."}
+    for (x, y) in solid:
+        if (x + 1, y + 1) not in solid:
+            put(img, x + 1, y + 1, SHADOW)
+    return (x0, y0, max(len(r) for r in rows) + 1, len(rows) + 1)
+
+
+def exit_sign(img, x0: int, y0: int) -> Rect:
+    """EXIT over its door: the backlit sign on two legs a texel wide, which
+    stand on the door's lintel."""
+    x0, y0, w, h = backlit_sign(img, x0, y0, "EXIT", RED)
+    for leg in (x0 + 4, x0 + w - 5):
+        for y in range(y0 + h, y0 + h + 3):
+            put(img, leg, y, STEEL_LO)
+    return (x0, y0, w, h + 3)
+
+
+def glyphs(img, text: str, ox: int, oy: int, c) -> int:
+    """The 3x5 face, four texels to a letter. Returns the width drawn."""
+    x = ox
+    for ch in text:
+        for gy, row in enumerate(_glyph_row(ch)):
+            for gx, bit in enumerate(row):
+                if bit == "1":
+                    put(img, x + gx, oy + gy, c)
+        x += 4
+    return x - ox - 1
+
+
+def ration_notice(img, x0: int, y0: int) -> Rect:
+    """The holding row's ration notice, pinned to the wall between the
+    watch screens: a printed sheet - a red header reading RATION, LINE 9
+    under it, the feed schedule in two columns of print - a pin at each top
+    corner, a dog-eared corner, and a texel of shadow on the wall."""
+    w, h = 27, 24
+    for y in range(y0 + 1, y0 + h + 1):
+        put(img, x0 + w, y, SHADOW)
+    for x in range(x0 + 1, x0 + w + 1):
+        put(img, x, y0 + h, SHADOW)
+    rect(img, x0, y0, x0 + w - 1, y0 + h - 1, PAPER)
+    for y in range(y0, y0 + h):
+        put(img, x0 + w - 1, y, PAPER_SHADE)
+    for x in range(x0, x0 + w):
+        put(img, x, y0 + h - 1, PAPER_SHADE)
+    rect(img, x0 + 1, y0 + 2, x0 + w - 2, y0 + 8, HEADER)
+    glyphs(img, "RATION", x0 + 2, y0 + 3, PAPER)
+    glyphs(img, "LINE 9", x0 + 2, y0 + 10, INK)
+    for y, left, right in ((17, 9, 24), (19, 7, 21), (21, 10, 18)):
+        for x in range(x0 + 2, x0 + left + 1):
+            put(img, x, y0 + y, INK_FAINT)
+        for x in range(x0 + 12, x0 + right + 1):
+            put(img, x, y0 + y, INK_FAINT)
+    for px in (x0 + 2, x0 + w - 3):
+        put(img, px, y0, STEEL_HI)
+        put(img, px, y0 + 1, STEEL_LO)
+    # The bottom corner has curled off the wall.
+    put(img, x0 + w - 1, y0 + h - 1, SHADOW)
+    put(img, x0 + w - 2, y0 + h - 1, PAPER_EDGE)
+    put(img, x0 + w - 1, y0 + h - 2, PAPER_EDGE)
+    return (x0, y0, w + 1, h + 1)
+
+
 def build_signs() -> dict:
     img = Image.new("RGBA", (256, 64), CLEAR)
     regions = {}
@@ -285,105 +360,128 @@ def build_signs() -> dict:
     x += regions["SignSeal"][2] + 2
     regions["SignAudit"] = backlit_sign(img, x, 0, "AUDIT", AMBER)
     x += regions["SignAudit"][2] + 2
-    regions["SignExit"] = backlit_sign(img, 0, 30, "EXIT", RED)
+    regions["SignExit"] = exit_sign(img, 0, 30)
     x = regions["SignExit"][2] + 2
-    for name, rows in (("IconWarn", ICON_WARN), ("IconTerm", ICON_TERM), ("IconCam", ICON_CAM),
-                       ("IconLeaf", ICON_LEAF), ("StatusLamp", ICON_STATUS)):
+    for name, rows in (("IconWarn", ICON_WARN), ("IconTerm", ICON_TERM), ("StatusLamp", ICON_STATUS)):
         regions[name] = stamp_icon(img, rows, x, 30)
         x += regions[name][2] + 2
+    regions["Cam04"] = mounted(img, CAM_04, x, 30)
+    x += regions["Cam04"][2] + 2
+    regions["SignRation"] = ration_notice(img, x, 30)
+    x += regions["SignRation"][2] + 2
     assert x <= img.width, x
     img.save(ART / "signs_hd.png")
+    lines = ['  "%s": [%d, %d, %d, %d]' % ((name,) + tuple(r)) for name, r in regions.items()]
+    (ART / "signs_hd.json").write_text(
+        '{\n "_source": "tools/build_signs_hd.py",\n "regions": {\n' + ",\n".join(lines) + "\n }\n}\n",
+        encoding="utf-8")
     return regions
 
 
+# The CCTV monitor, in texels: a 1-texel outline, a 2-texel bezel lit from
+# the top left, a 1-texel keyline round the picture (its bottom edge the
+# screen's glow on the bezel), and a stand under it. SCREEN is the picture
+# (x, y, w, h); cctv_screen.gdshader rolls its scan band inside it only.
+MONITOR = (64, 48)
+MONITOR_BODY = 40
+SCREEN = (4, 4, 56, 32)
+REC = (5, 6, 2, 2)
+# The frame is drawn above the light map (an emissive sprite), so it is
+# painted at the brightness the lit steel around it reaches, not at full.
+FRAME_HI = (84, 94, 108, 255)
+FRAME = (56, 66, 80, 255)
+FRAME_LO = (32, 40, 52, 255)
+FRAME_OUT = (6, 7, 11, 255)
+SCREEN_GLOW = (22, 96, 100, 255)
+
+
 def build_surveillance() -> None:
-    """The station's CCTV still, 128x72: a monochrome overhead of lane 2 -
-    BIO-6 on its lane, the boundary line, Mara standing outside it - with
-    the camera's own marks, scanlines and a vignette."""
-    w, h = 128, 72
-    img = Image.new("RGBA", (w, h), (16, 22, 32, 255))
+    """The station's CCTV, 64x48: a monitor on a stand behind the desk,
+    holding a monochrome overhead still of lane 2 - BIO-6 on its lane, the
+    boundary, Mara standing outside it - with the camera's marks, STILL and
+    the time. Scanlines and a vignette on the picture, never on its labels."""
+    w, h = MONITOR
+    img = Image.new("RGBA", (w, h), CLEAR)
+    body = MONITOR_BODY
+    rect(img, 0, 0, w - 1, body - 1, FRAME_OUT)
+    rect(img, 1, 1, w - 2, body - 2, FRAME)
+    for x in range(1, w - 1):
+        put(img, x, 1, FRAME_HI)
+        put(img, x, body - 2, FRAME_LO)
+    for y in range(1, body - 1):
+        put(img, 1, y, FRAME_HI)
+        put(img, w - 2, y, FRAME_LO)
+    sx0, sy0, sw, sh = SCREEN
+    rect(img, sx0 - 1, sy0 - 1, sx0 + sw, sy0 + sh, DEEP)
+    for x in range(sx0 - 1, sx0 + sw + 1):
+        put(img, x, sy0 + sh, SCREEN_GLOW)
+    # The stand: a neck, and a foot on the deck behind the desk.
+    for y in range(body, h - 3):
+        for x in range(w // 2 - 5, w // 2 + 5):
+            edge = x in (w // 2 - 5, w // 2 + 4)
+            put(img, x, y, FRAME_OUT if edge else (FRAME_HI if x == w // 2 - 4 else FRAME))
+    for y in range(h - 3, h):
+        for x in range(w // 2 - 11, w // 2 + 11):
+            edge = y == h - 1 or x in (w // 2 - 11, w // 2 + 10)
+            put(img, x, y, FRAME_OUT if edge else (FRAME_HI if y == h - 3 else FRAME_LO))
+
+    # The picture, in screen coordinates.
+    bg = (16, 22, 32, 255)
     ink = (107, 122, 140, 255)
-    faint = (46, 58, 74, 255)
+    faint = (40, 52, 66, 255)
+    lane = (70, 84, 102, 255)
     bright = (200, 208, 216, 255)
-    # Deck plates.
-    for x in range(0, w, 16):
-        for y in range(4, h - 8):
-            put(img, x, y, faint)
-    for y in range(4, h - 8, 16):
-        for x in range(w):
-            put(img, x, y, faint)
-    # Lanes and their dashed centre lines.
-    for ly in (22, 38, 54):
-        for x in range(6, 120):
-            put(img, x, ly, (70, 84, 102, 255))
-    for x in range(8, 118, 6):
-        put(img, x, 30, faint)
-        put(img, x + 1, 30, faint)
-    x = 8
-    for ch in "LANE 2":
-        for gy, row in enumerate(_glyph_row(ch)):
-            for gx, bit in enumerate(row):
-                if bit == "1":
-                    put(img, x + gx, 25 + gy, ink)
-        x += 4
+    pic = Image.new("RGBA", (sw, sh), bg)
+    for x in range(1, sw - 1, 11):
+        for y in range(7, 26):
+            put(pic, x, y, faint)
+    for ly in (7, 17, 25):
+        for x in range(1, sw - 1):
+            put(pic, x, ly, lane)
+    for x in range(2, 42, 5):
+        put(pic, x, 21, faint)
+        put(pic, x + 1, 21, faint)
+    glyphs(pic, "L2", 1, 10, ink)
     # BIO-6 on lane 2.
-    rect(img, 54, 25, 78, 35, (84, 98, 116, 255))
-    for xx in range(54, 79):
-        put(img, xx, 25, bright)
-        put(img, xx, 35, (40, 50, 64, 255))
-    for yy in range(25, 36):
-        put(img, 54, yy, bright)
-        put(img, 78, yy, (40, 50, 64, 255))
-    x = 57
-    for ch in "BIO-6":
-        for gy, row in enumerate(_glyph_row(ch)):
-            for gx, bit in enumerate(row):
-                if bit == "1":
-                    put(img, x + gx, 28 + gy, (16, 22, 32, 255))
-        x += 4
-    # The boundary, and Mara outside it.
-    for y in range(8, 62):
-        put(img, 90, y, bright)
-    x = 93
-    for ch in "BOUND":
-        for gy, row in enumerate(_glyph_row(ch)):
-            for gx, bit in enumerate(row):
-                if bit == "1":
-                    put(img, x + gx, 9 + gy, ink)
-        x += 4
-    rect(img, 104, 27, 108, 40, (84, 98, 116, 255))      # body, from above
-    rect(img, 105, 23, 107, 26, bright)                   # the white crop
-    put(img, 104, 24, bright)
-    put(img, 108, 24, (150, 160, 172, 255))
-    # The camera's marks: REC, the time.
-    rect(img, 4, 2, 5, 3, RED)
-    x = 8
-    for ch in "CAM 04":
-        for gy, row in enumerate(_glyph_row(ch)):
-            for gx, bit in enumerate(row):
-                if bit == "1":
-                    put(img, x + gx, 1 + gy, ink)
-        x += 4
-    x = 88
-    for ch in "23 14 02":
-        for gy, row in enumerate(_glyph_row(ch)):
-            for gx, bit in enumerate(row):
-                if bit == "1":
-                    put(img, x + gx, 65 + gy, bright)
-        x += 4
-    put(img, 95, 66, bright)
-    put(img, 95, 68, bright)
-    put(img, 107, 66, bright)
-    put(img, 107, 68, bright)
-    # Scanlines and a vignette.
-    px = img.load()
-    for y in range(h):
-        for x in range(w):
+    rect(pic, 11, 8, 33, 16, (84, 98, 116, 255))
+    for x in range(11, 34):
+        put(pic, x, 8, bright)
+        put(pic, x, 16, (40, 50, 64, 255))
+    for y in range(8, 17):
+        put(pic, 11, y, bright)
+        put(pic, 33, y, (40, 50, 64, 255))
+    glyphs(pic, "BIO-6", 13, 10, bg)
+    # The boundary, and Mara outside it, from above.
+    for y in range(7, 26):
+        put(pic, 44, y, bright)
+    rect(pic, 48, 11, 50, 16, (84, 98, 116, 255))
+    rect(pic, 48, 9, 50, 10, bright)
+    put(pic, 51, 10, (150, 160, 172, 255))
+    # Scanlines and a vignette on the picture rows only; the label rows
+    # above and below stay clean.
+    px = pic.load()
+    for y in range(6, 27):
+        for x in range(sw):
             r, g, b, a = px[x, y]
             f = 0.86 if y % 2 else 1.0
-            dx, dy = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
-            f *= max(0.55, 1.0 - 0.35 * (dx * dx + dy * dy))
+            dx, dy = (x - sw / 2) / (sw / 2), (y - 16) / 10.0
+            f *= max(0.6, 1.0 - 0.3 * (dx * dx + dy * dy))
             px[x, y] = (round(r * f), round(g * f), round(b * f), a)
+    # The camera's marks: REC, the camera, the boundary's name; STILL and
+    # the time - digit, a texel, the colon, a texel, digit.
+    rect(pic, REC[0] - sx0, REC[1] - sy0, REC[0] - sx0 + REC[2] - 1, REC[1] - sy0 + REC[3] - 1, RED)
+    glyphs(pic, "CAM 04", 5, 1, ink)
+    glyphs(pic, "BOUND", 36, 1, ink)
+    glyphs(pic, "STILL", 1, 27, ink)
+    x = 28
+    for pair_index, pair in enumerate(("23", "14", "02")):
+        x += glyphs(pic, pair, x, 27, bright)
+        if pair_index < 2:
+            put(pic, x + 1, 28, bright)
+            put(pic, x + 1, 30, bright)
+            x += 3
+    assert x <= sw - 1, x
+    img.paste(pic, (sx0, sy0))
     img.save(ART / "surveillance.png")
 
 

@@ -150,6 +150,7 @@ position = Vector2(56, 152)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "dosing_manifold"
+metadata/frame_rect = Rect2(32, 128, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/DosingManifold" unique_id=1017912632]
 shape = SubResource("RectangleShape2D_7l8ck")
@@ -159,6 +160,7 @@ position = Vector2(312, 168)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "boundary_aisle"
+metadata/frame_rect = Rect2(256, 128, 48, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/BoundaryAisle" unique_id=142115767]
 shape = SubResource("RectangleShape2D_7l8ck")
@@ -168,6 +170,7 @@ position = Vector2(488, 232)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "rask"
+metadata/frame_rect = Rect2(480, 208, 16, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/Rask" unique_id=1394094454]
 shape = SubResource("RectangleShape2D_7l8ck")
@@ -177,6 +180,7 @@ position = Vector2(536, 312)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "index_terminal"
+metadata/frame_rect = Rect2(528, 320, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/IndexTerminal" unique_id=1491656752]
 shape = SubResource("RectangleShape2D_7l8ck")
@@ -186,6 +190,7 @@ position = Vector2(536, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "sample_bay"
+metadata/frame_rect = Rect2(528, 32, 32, 32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/SampleBay" unique_id=1806116638]
 shape = SubResource("RectangleShape2D_7l8ck")

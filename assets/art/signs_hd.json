@@ -1,0 +1,14 @@
+{
+ "_source": "tools/build_signs_hd.py",
+ "regions": {
+  "SignCargo": [0, 0, 96, 28],
+  "SignSeal": [98, 0, 67, 19],
+  "SignAudit": [167, 0, 43, 19],
+  "SignExit": [0, 30, 37, 22],
+  "IconWarn": [39, 30, 20, 16],
+  "IconTerm": [61, 30, 18, 15],
+  "StatusLamp": [81, 30, 22, 9],
+  "Cam04": [105, 30, 21, 15],
+  "SignRation": [128, 30, 28, 25]
+ }
+}

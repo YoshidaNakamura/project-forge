@@ -14,6 +14,7 @@ extends SceneTree
 ## window for a few seconds and closes itself.
 
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
+const CapturePose := preload("res://tools/capture_pose.gd")
 
 const OUT_DIR := "res://build/screenshots"
 const SAVE_ROOT := "user://saves_screenshot_capture"
@@ -300,7 +301,19 @@ func _stand_at(target_id: String) -> void:
 			continue
 		if String(anchor.get_meta("target_id")) != target_id:
 			continue
-		main.player.global_position = (anchor as Node2D).global_position + Vector2(0, 14)
+		# Beside one of the cast, level with them and facing them (studio
+		# review, BUG-01); in front of anything else.
+		var at := (anchor as Node2D).global_position + Vector2(0, 14)
+		var cast := CapturePose.cast_at(main.room.get_child(0), anchor as Node2D)
+		if cast != null:
+			var pose := CapturePose.beside(main.player, anchor as Node2D, cast)
+			if not pose.is_empty():
+				at = pose["position"]
+				main.player.set("_facing", String(pose["face"]))
+				main.player.set("_home_facing", String(pose["face"]))
+		main.player.global_position = at
+		if CapturePose.blocked(main.room.get_child(0), main.player, at):
+			print("STAND %s: the player stands inside something solid" % target_id)
 		print("STAND %s at %s" % [target_id, str(main.player.global_position)])
 		return
 	print("STAND %s - no anchor found" % target_id)

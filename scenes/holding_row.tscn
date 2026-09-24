@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
 [ext_resource type="Script" path="res://scripts/presentation/room_camera.gd" id="rc_cam"]
 [ext_resource type="Texture2D" path="res://assets/art/backdrops/holding_backdrop.png" id="bd_paint"]
+[ext_resource type="Texture2D" path="res://assets/art/signs_hd.png" id="4_signshd"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3hpij"]
 texture = ExtResource("1_fhkuk")
@@ -141,6 +142,11 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_ration"]
+atlas = ExtResource("4_signshd")
+region = Rect2(128, 30, 28, 25)
+filter_clip = true
+
 [node name="HoldingRow" type="Node2D" unique_id=400286822]
 y_sort_enabled = true
 
@@ -170,6 +176,7 @@ position = Vector2(72, 72)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "clearance_console"
+metadata/frame_rect = Rect2(48, 48, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/ClearanceConsole" unique_id=466975672]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -179,6 +186,7 @@ position = Vector2(72, 152)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "transfer_terminal"
+metadata/frame_rect = Rect2(48, 128, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/TransferTerminal" unique_id=1013650285]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -188,6 +196,7 @@ position = Vector2(360, 168)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "cell_seven"
+metadata/frame_rect = Rect2(400, 166, 16, 22)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CellSeven" unique_id=212679022]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -197,6 +206,7 @@ position = Vector2(88, 280)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "archive_index"
+metadata/frame_rect = Rect2(64, 288, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/ArchiveIndex" unique_id=1974377738]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -206,6 +216,7 @@ position = Vector2(296, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "holm"
+metadata/frame_rect = Rect2(288, 32, 16, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/Holm" unique_id=430659418]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -215,6 +226,7 @@ position = Vector2(72, 328)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "row_board"
+metadata/frame_rect = Rect2(32, 320, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/RowBoard" unique_id=594198378]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -224,6 +236,7 @@ position = Vector2(152, 312)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "locker_row"
+metadata/frame_rect = Rect2(128, 320, 64, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/LockerRow" unique_id=565778329]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -233,6 +246,7 @@ position = Vector2(216, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "ration_notice"
+metadata/frame_rect = Rect2(225, 9, 14, 13)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/RationNotice" unique_id=942379953]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -242,6 +256,7 @@ position = Vector2(312, 312)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "crew_listing"
+metadata/frame_rect = Rect2(304, 320, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CrewListing" unique_id=1861350489]
 shape = SubResource("RectangleShape2D_je5nr")
@@ -263,6 +278,13 @@ scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_i1e7s")
 autoplay = "browse"
 
+
+[node name="SignRation" type="Sprite2D" parent="."]
+z_index = 3
+texture_filter = 1
+position = Vector2(232, 15.25)
+scale = Vector2(0.5, 0.5)
+texture = SubResource("AtlasTexture_ration")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1327469339]
 script = ExtResource("rc_cam")

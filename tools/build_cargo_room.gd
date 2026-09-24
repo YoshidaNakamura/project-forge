@@ -171,6 +171,9 @@ func _tile_region(tile_name: String) -> Rect2:
 
 
 func _init() -> void:
+	if not _may_overwrite(ROOM_PATH):
+		quit(1)
+		return
 	var err := _build()
 	if err != OK:
 		push_error("build_cargo_room failed: %s" % error_string(err))
@@ -178,6 +181,19 @@ func _init() -> void:
 	else:
 		print("build_cargo_room: OK")
 		quit(0)
+
+## The painted rooms are the source of truth now (studio review, BUG-01).
+## Everything a painted room carries - its backdrop, lights, landmarks,
+## mounted signs and screens, the frame_rect on every anchor - lives only in
+## the scene; this builder knows none of it and rebuilds from scratch. So it
+## will not run over a painted room unless asked to: -- --overwrite.
+func _may_overwrite(path: String) -> bool:
+	if "--overwrite" in OS.get_cmdline_user_args():
+		return true
+	if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).contains('[node name="Backdrop"'):
+		push_error("%s is a painted room and the scene is its source of truth; this builder would replace it with the unpainted room. Pass -- --overwrite to do that anyway." % path)
+		return false
+	return true
 
 
 func _atlas(id: int) -> Vector2i:
@@ -594,13 +610,15 @@ func _make_room(tileset: TileSet) -> Node2D:
 	root.add_child(mara_sprite)
 	mara_sprite.owner = root
 
-	# Surveillance still (scaled to station)
+	# The CCTV monitor on its stand behind the station's desk (build_signs_hd.py),
+	# at the rooms' density; sorted by its foot on the desk's back edge.
 	var surv_sprite := Sprite2D.new()
 	surv_sprite.name = "SurveillanceScreen"
 	surv_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	surv_sprite.texture = load(ART_SURV)
-	surv_sprite.position = Vector2(512, 248)
-	surv_sprite.scale = Vector2(0.2, 0.2)
+	surv_sprite.position = Vector2(512, 240)
+	surv_sprite.offset = Vector2(0, -24)
+	surv_sprite.scale = Vector2(0.5, 0.5)
 	surv_sprite.z_index = 2
 	root.add_child(surv_sprite)
 	surv_sprite.owner = root
@@ -612,8 +630,8 @@ func _make_room(tileset: TileSet) -> Node2D:
 	_add_sign(root, "SignExit", Rect2(166, 4, 32, 24), Vector2(560, 320))
 	_add_sign(root, "IconWarn", Rect2(234, 8, 14, 10), Vector2(128, 80), Vector2(2, 2))
 	_add_sign(root, "IconTerm", Rect2(204, 6, 16, 18), Vector2(528, 68), Vector2(2, 2))
-	_add_sign(root, "IconCam", Rect2(220, 10, 15, 13), Vector2(544, 248), Vector2(2, 2))
-	_add_sign(root, "IconLeaf", Rect2(247, 10, 8, 8), Vector2(352, 200), Vector2(2, 2))
+	# (The camera is Cam04 on the ceiling beam now, and the leaf is gone - see
+	# cargo_room.tscn, which is the source of truth.)
 
 	# Status lamp visual (default green — tintable later)
 	var status_lamp := Sprite2D.new()

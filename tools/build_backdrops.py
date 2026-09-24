@@ -288,10 +288,12 @@ DV4_AT = (408, 176)  # world px, holding_row.tscn DV4
 # Sprite2D above the actors, drawn here from the palette; its shadow a
 # second sprite on the deck), its trolley over the BIO-6 containers - world
 # px: the beam's centre x and its span. The growth ring: a nutrient tank
-# over the services cabinets top right, rising up the wall. The holding
+# on the north wall over the end of the dosed line, between two wall
+# fittings and clear of the sample bay's cabinets (studio review, BUG-01) -
+# world px, x0, y0, x1, y1. The holding
 # row: a wall of CCTV screens over a built-in handler's ledge.
 GANTRY = {"cargo": {"x": 296, "top": 132, "bottom": 216, "trolley": 170}}
-TANK = {"growth": {"cells": [(33, 2), (34, 2)]}}
+TANK = {"growth": {"box": (497, 6, 527, 31)}}
 CCTV_WALL = {"holding": {"x0": 72, "x1": 344}}
 
 OBJECT_MARGIN = 1  # texels of paint kept around everything standing on a floor
@@ -1519,16 +1521,12 @@ def gantry_sprites(room: str, canvas: EnvCanvas):
 
 
 def nutrient_tank(canvas: EnvCanvas, room: str) -> None:
-    """The growth ring's tank: a cylinder over the services cabinets, rising
-    up the wall face - three tones round the drum, rings, a lid, a sight
-    gauge with its green level, a pipe stub."""
+    """The growth ring's tank: a drum on the north wall over the end of the
+    dosed line - three tones round it, rings, a lid, a sight gauge with its
+    green level, and an outlet down into the line."""
     if room not in TANK:
         return
-    cells_ = TANK[room]["cells"]
-    x0 = min(c[0] for c in cells_) * TILE + 1
-    x1 = (max(c[0] for c in cells_) + 1) * TILE - 1
-    y1 = (max(c[1] for c in cells_) + 1) * TILE - 1
-    y0 = 6
+    x0, y0, x1, y1 = TANK[room]["box"]
     steel = canvas.index("steel")
     green = canvas.index("foliage")
     width = x1 - x0
@@ -1546,9 +1544,16 @@ def nutrient_tank(canvas: EnvCanvas, room: str) -> None:
     for y in range(y0 + 4, y1 - 4):
         canvas.ramp[y, gx], canvas.step[y, gx] = steel, 1
         canvas.ramp[y, gx + 1], canvas.step[y, gx + 1] = (green, 4) if y > y0 + (y1 - y0) // 3 else (steel, 1)
-    for x in range(x1, x1 + 5):
-        canvas.ramp[y0 + 14, x], canvas.step[y0 + 14, x] = steel, 6
-        canvas.ramp[y0 + 15, x], canvas.step[y0 + 15, x] = steel, 3
+    # The lid's corners are rounded off.
+    for x in (x0, x1 - 1):
+        canvas.ramp[y0, x], canvas.step[y0, x] = steel, 1
+    # The outlet: a collar under the drum and a short neck into the line.
+    cx = (x0 + x1) // 2
+    for y in range(y1 + 1, y1 + 4):
+        for x in range(cx - 2, cx + 2):
+            canvas.ramp[y, x], canvas.step[y, x] = steel, (6 if x == cx - 2 else (2 if x == cx + 1 else 4))
+    for x in range(cx - 3, cx + 3):
+        canvas.ramp[y1 + 1, x], canvas.step[y1 + 1, x] = steel, 5
 
 
 def cctv_wall(canvas: EnvCanvas, room: str, tops) -> None:

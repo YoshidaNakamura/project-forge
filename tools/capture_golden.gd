@@ -19,8 +19,10 @@ extends SceneTree
 ## Not headless (the headless renderer draws nothing); parked in the screen's
 ## corner without focus, like the other capture tools.
 
+const CapturePose := preload("res://tools/capture_pose.gd")
 const SAVE_ROOT := "user://saves_golden_capture"
 const SETTLE_FRAMES := 40
+var _posed := Vector2.ZERO
 const CHAPTERS := {
 	1: "res://content/chapter_1.json",
 	2: "res://content/chapter_2.json",
@@ -28,15 +30,16 @@ const CHAPTERS := {
 }
 
 ## whole: the room at the establishing zoom. Otherwise the player stands at
-## the anchor `at` plus `offset`, facing `face`, and the camera holds `focus`
-## (world px) at the follow zoom.
+## the anchor `at` plus `offset`, facing `face` - or, `beside` one of the
+## cast, level with them and facing them (capture_pose.gd) - and the camera
+## holds `focus` (world px) at the follow zoom.
 const SHOTS := [
 	{"name": "12_room_cargo_whole", "chapter": 1, "whole": true},
 	{"name": "13_room_growth_whole", "chapter": 2, "whole": true},
 	{"name": "14_room_holding_whole", "chapter": 3, "whole": true},
-	{"name": "15_close_mara", "chapter": 1, "at": "mara", "offset": Vector2(-22, 2), "face": "E", "focus": Vector2(430, 212)},
-	{"name": "16_close_rask", "chapter": 2, "at": "rask", "offset": Vector2(-22, 2), "face": "E", "focus": Vector2(0, 0)},
-	{"name": "17_close_holm", "chapter": 3, "at": "holm", "offset": Vector2(-22, 2), "face": "E", "focus": Vector2(0, 0)},
+	{"name": "15_close_mara", "chapter": 1, "at": "mara", "beside": true, "focus": Vector2(430, 212)},
+	{"name": "16_close_rask", "chapter": 2, "at": "rask", "beside": true, "focus": Vector2(0, 0)},
+	{"name": "17_close_holm", "chapter": 3, "at": "holm", "beside": true, "focus": Vector2(0, 0)},
 	{"name": "18_close_dv4", "chapter": 3, "at": "cell_seven", "offset": Vector2(-14, 0), "face": "E", "focus": Vector2(0, 0)},
 	{"name": "19_close_seal", "chapter": 1, "at": "seal_c17", "offset": Vector2(0, 14), "face": "N", "focus": Vector2(0, 0)},
 ]
@@ -83,6 +86,9 @@ func _process(_delta: float) -> bool:
 		_frame(shot)
 	if _settle < SETTLE_FRAMES:
 		return false
+	# A pose the physics moved is not the pose that was staged.
+	if shot.has("at") and main.player != null and (main.player as Node2D).global_position.distance_to(_posed) > 0.5:
+		print("GOLDEN %s: the player drifted from %s to %s" % [shot["name"], _posed, (main.player as Node2D).global_position])
 	_capture(String(shot["name"]))
 	_index += 1
 	_staged = false
@@ -103,9 +109,19 @@ func _stage(shot: Dictionary) -> void:
 	if shot.has("at"):
 		var anchor := _anchor(String(shot["at"]))
 		if anchor != null and main.player != null:
-			main.player.global_position = anchor.global_position + Vector2(shot["offset"])
-			main.player.set("_facing", String(shot["face"]))
-			main.player.set("_home_facing", String(shot["face"]))
+			var at: Vector2 = anchor.global_position + Vector2(shot.get("offset", Vector2.ZERO))
+			var face := String(shot.get("face", "S"))
+			if bool(shot.get("beside", false)):
+				var pose := CapturePose.beside(main.player, anchor, CapturePose.cast_at(main.room.get_child(0), anchor))
+				if pose.is_empty():
+					print("GOLDEN %s: no clear side beside %s" % [shot["name"], shot["at"]])
+				else:
+					at = pose["position"]
+					face = pose["face"]
+			main.player.global_position = at
+			main.player.set("_facing", face)
+			main.player.set("_home_facing", face)
+			_posed = at
 			_check_pose(String(shot["name"]))
 
 

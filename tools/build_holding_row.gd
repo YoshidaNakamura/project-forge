@@ -46,6 +46,9 @@ var _atlas := TileAtlas.new()
 
 
 func _init() -> void:
+	if not _may_overwrite(ROOM_PATH):
+		quit(1)
+		return
 	var err := _build()
 	if err != OK:
 		push_error("build_holding_row failed: %s" % error_string(err))
@@ -53,6 +56,19 @@ func _init() -> void:
 	else:
 		print("build_holding_row: OK")
 		quit(0)
+
+## The painted rooms are the source of truth now (studio review, BUG-01).
+## Everything a painted room carries - its backdrop, lights, landmarks,
+## mounted signs and screens, the frame_rect on every anchor - lives only in
+## the scene; this builder knows none of it and rebuilds from scratch. So it
+## will not run over a painted room unless asked to: -- --overwrite.
+func _may_overwrite(path: String) -> bool:
+	if "--overwrite" in OS.get_cmdline_user_args():
+		return true
+	if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).contains('[node name="Backdrop"'):
+		push_error("%s is a painted room and the scene is its source of truth; this builder would replace it with the unpainted room. Pass -- --overwrite to do that anyway." % path)
+		return false
+	return true
 
 
 func _build() -> Error:

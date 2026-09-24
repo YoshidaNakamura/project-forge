@@ -64,6 +64,7 @@ func run(a) -> void:
 		TargetMarker.Mode.COMMIT,
 		"An advancing action gets the commit bracket"
 	)
+	_test_bracket_frames_the_fitting(a, main)
 
 	# A target whose requirements are not met yet: "not yet", not silence.
 	main.player.focus_changed.emit("cargo_terminal")
@@ -181,6 +182,30 @@ func run(a) -> void:
 	a.equals(main._target_marker.visible, false, "Leaving a target should clear the bracket")
 
 	_cleanup(main)
+
+
+## Studio review, BUG-01: the corners stand two pixels off the seal console
+## (its anchor's frame_rect, 80,80 32x32), on whole world pixels - and a
+## corner that would lie over the player is left out, the others kept.
+func _test_bracket_frames_the_fitting(a, main) -> void:
+	var marker = main._target_marker
+	var room_origin: Vector2 = (main.room.get_child(0) as Node2D).global_position
+	a.equals(marker.box(), Rect2(room_origin + Vector2(78, 78), Vector2(36, 36)),
+		"The bracket frames the seal console, not a square round its anchor")
+	var body := main.player as Node2D
+	var was := body.global_position
+	body.global_position = room_origin + Vector2(84, 118)
+	marker.show_at(main._anchor_position("seal_c17"), marker.mode, main._anchor_frame("seal_c17"))
+	a.is_true(marker._hidden & 0b0010 != 0, "The corner over the player is left out")
+	a.equals(marker._hidden & 0b0101, 0, "The top corners stay")
+	body.global_position = room_origin + Vector2(300, 300)
+	marker.show_at(main._anchor_position("seal_c17"), marker.mode, main._anchor_frame("seal_c17"))
+	a.equals(marker._hidden, 0, "Away from the player, all four corners show")
+	body.global_position = was
+	# Without a frame, the old square round the anchor.
+	marker.show_at(Vector2(200, 200), marker.mode)
+	a.equals(marker.box(), Rect2(Vector2(187, 187), Vector2(26, 26)), "No frame: the square round the anchor")
+	main._refresh_target_prompt()
 
 
 func _drain(main) -> void:

@@ -1519,7 +1519,7 @@ func _refresh_target_prompt() -> void:
 	if anchor == Vector2.INF:
 		_target_marker.clear()
 		return
-	_target_marker.show_at(anchor, mode)
+	_target_marker.show_at(anchor, mode, _anchor_frame(_focused_target))
 
 
 ## A glint over every interaction in the room that is still live - the close
@@ -1537,7 +1537,13 @@ func _refresh_interest() -> void:
 		var target_id := String(anchor.get_meta("target_id", ""))
 		if target_id.is_empty() or not anchor is Node2D:
 			continue
+		# Over the fitting itself, just above its frame; the old spot above
+		# the anchor hung glints in the air over bare floor (studio review,
+		# BUG-01).
 		var spot: Vector2 = (instance as Node2D).to_local((anchor as Node2D).global_position) + Vector2(0, -14)
+		var frame: Variant = anchor.get_meta("frame_rect", null)
+		if frame is Rect2 and (frame as Rect2).has_area():
+			spot = Vector2((frame as Rect2).get_center().x, (frame as Rect2).position.y - 2.0)
 		var glint = _glints.get(target_id)
 		if glint == null or not is_instance_valid(glint):
 			if _icon_near(instance, spot):
@@ -1614,6 +1620,26 @@ func _anchor_position(target_id: String) -> Vector2:
 		if String(anchor.get_meta("target_id", "")) == target_id and anchor is Node2D:
 			return (anchor as Node2D).global_position
 	return Vector2.INF
+
+
+## The fitting a target's anchor stands for, in world space: its frame_rect
+## (room coordinates, set in the room scene), or an empty Rect2 when the
+## anchor carries none and the bracket falls back to a square round it.
+func _anchor_frame(target_id: String) -> Rect2:
+	if room == null or room.get_child_count() == 0:
+		return Rect2()
+	var instance := room.get_child(0) as Node2D
+	var anchors: Node = instance.get_node_or_null("InteractionAnchors") if instance != null else null
+	if anchors == null:
+		return Rect2()
+	for anchor in anchors.get_children():
+		if String(anchor.get_meta("target_id", "")) != target_id:
+			continue
+		var frame: Variant = anchor.get_meta("frame_rect", null)
+		if frame is Rect2 and (frame as Rect2).has_area():
+			return Rect2(instance.to_global((frame as Rect2).position), (frame as Rect2).size)
+		return Rect2()
+	return Rect2()
 
 
 func should_emit_report_ready() -> bool:
@@ -1984,6 +2010,7 @@ func _spawn_room() -> void:
 	_target_marker.name = "TargetMarker"
 	_target_marker.z_index = 50
 	_target_marker.visible = false
+	_target_marker.avoid = player
 	instance.add_child(_target_marker)
 	_focused_target = ""
 	_glints.clear()

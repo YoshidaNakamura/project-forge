@@ -72,7 +72,13 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 python tools/generate_prototype_art.py
 python tools/generate_prototype_audio.py
 python tools/generate_prototype_music.py   # the score; asserts its own audio metrics
-& $Godot --headless --path . --script res://tools/build_cargo_room.gd
+# The painted rooms: backdrops from the scenes' tiles, the cast, the signs.
+.venv/Scripts/python.exe tools/build_backdrops.py
+.venv/Scripts/python.exe tools/build_cast_hd.py
+.venv/Scripts/python.exe tools/build_signs_hd.py
+# The room scenes are the source of truth (BUG-01): tools/build_*_room.gd
+# refuse to run over a painted room; `-- --overwrite` rebuilds the unpainted
+# room from scratch and loses everything the painted room carries.
 
 # Export. The preset names are exactly these - a wrong name FAILS WITHOUT A
 # NONZERO EXIT, leaving the previous binary in place looking freshly built.
@@ -298,10 +304,11 @@ falsified before being trusted.
     diff is empty under `git diff -w`.
 16. No `requirements.txt` / lockfile for the Python tooling; versions exist only
     as prose in a dated plan document.
-17. `scenes/cargo_room.tscn` is **generated** by `tools/build_cargo_room.gd`
-    (proof: `format=4`, no `load_steps`, no `uid`) but nothing in the file says
-    so. Editing it by hand, or opening and saving it in the editor, produces a
-    large diff that the next build silently reverts.
+17. ~~`scenes/cargo_room.tscn` is **generated** by `tools/build_cargo_room.gd`
+    ... the next build silently reverts.~~ Settled by BUG-01 (2026-09-24): the
+    painted room scenes are the source of truth. The three room builders are
+    far behind them and now refuse to run over a painted room (a scene with a
+    `Backdrop` node) unless given `-- --overwrite`.
 
 ### Genuine strengths — do not refactor these away
 - The five core state classes (`ChapterState`, `EvidenceRegistry`,
@@ -491,6 +498,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   and dressing are backdrop paint or non-colliding overlays. The one
   batched Gemini session (3/4 re-layout, flat-lit re-rolls, key art) has
   its prompts ready in docs/gemini_briefs.md.
+- **The scene is the source of truth for a room** (BUG-01). Tile layout,
+  anchors, sprites and presentation nodes live in scenes/*.tscn; the art
+  builders read the scenes (build_backdrops.py paints from their tiles),
+  never the other way round. tools/build_*_room.gd are kept for history
+  and refuse to overwrite a painted room.
+- **Every interaction anchor frames its fitting.** Each anchor carries
+  metadata/frame_rect, the visual bounds of the thing it stands for, in
+  room pixels; the target bracket sits two pixels off it and leaves out a
+  corner that would cross the player; the interest glint sits just above
+  it. A new interaction needs a visible thing to frame (test_art_assets
+  checks every anchor has one, near it).
+- **Mounted things show their mounts.** A sign stands on its bracket or
+  legs, a camera hangs on its arm with a shadow on the wall, a screen is a
+  monitor with a bezel and a stand. Nothing floats at head height, nothing
+  lies on the floor unless it is on the floor. Signs come from
+  build_signs_hd.py, whose signs_hd.json the rooms' AtlasTextures must
+  match (test_art_assets).
 
 ---
 
@@ -1870,3 +1894,37 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   (test_player_controller), near-whole scaling. Suite, RUN_CERT keyboard +
   pad, walk audit 18/18.
 
+- 2026-09-24 (session 16, cont. 74): BUG-01, world placement. The target
+  bracket frames the fitting: every anchor in the three rooms carries
+  metadata/frame_rect (visual bounds, room px; the seal console, the
+  terminals, the cast's sprites, DV-4, the plug trays at the growth front,
+  the sample bay's cabinets and tag rack, the lockers); TargetMarker.show_at
+  takes it, puts its origin at the frame's centre and the corners on
+  frame.grow(2) on whole world pixels, and leaves out any corner whose arms
+  would cross the player's sprite (the top two stay if all four would);
+  no frame, the old 26 px square. The interest glints sit just above the
+  frame - the grey '+' in the old 06 was the boundary aisle's locked glint
+  hanging over bare moss. The CCTV is a monitor on a stand behind its desk
+  (surveillance.png 64x48: outline, 2-texel bezel, keyline, the screen's
+  glow on the lower bezel; SurveillanceScreen at (512,240) with its foot on
+  the desk's back edge), its picture redrawn smaller with every label clean
+  (scanlines and vignette on the picture rows only): CAM 04, BOUND, L2,
+  BIO-6, STILL 23:14:02 laid digit-texel-colon-texel-digit; the 3x5 '6'
+  closed its bowl; cctv_screen.gdshader rolls its band inside the picture
+  only. EXIT stands on two legs on the open bulkhead's lintel (552,202);
+  the camera is Cam04, hung from the ceiling beam right of the lamp on an
+  arm, with a texel of shadow on the wall, lit by the room (no longer an
+  emissive icon); the head-height leaf is deleted. The holding row's ration
+  notice exists at last: a pinned sheet between two watch screens (RATION,
+  LINE 9, the feed schedule, a curled corner). The growth ring's nutrient
+  tank moved off the sample bay's cabinets onto the wall over the end of
+  the dosed line. signs_hd.json records every sign's region and
+  test_art_assets checks the rooms against it and that every anchor has a
+  frame near it; test_target_prompt checks the seal's bracket and the
+  player-avoiding corner. Captures: tools/capture_pose.gd stands the
+  player beside a cast member, level and facing them, on the nearest line
+  their body fits (read from the room's solid tiles - a room booted that
+  frame has no tile bodies in the physics space), used by capture_golden
+  and capture_screenshots; capture_golden logs any pose the physics moved.
+  The room builders refuse to run over a painted room (the scenes are the
+  source of truth; section 6d). Suite, RUN_CERT keyboard + pad, walk audit.

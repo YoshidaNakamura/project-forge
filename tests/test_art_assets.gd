@@ -14,7 +14,10 @@ func run(a) -> void:
 	_assert_png_size(a, "res://assets/art/signs.png", 256, 32)
 	# The bay's signs, icons and CCTV still at the rooms' density (tools/build_signs_hd.py).
 	_assert_png_size(a, "res://assets/art/signs_hd.png", 256, 64)
-	_assert_png_size(a, "res://assets/art/surveillance.png", 128, 72)
+	# The CCTV is a monitor on a stand behind its desk (studio review, BUG-01).
+	_assert_png_size(a, "res://assets/art/surveillance.png", 64, 48)
+	_test_sign_regions(a)
+	_test_anchor_frames(a)
 	_assert_png_size(a, "res://assets/art/crowd_hd.png", 144, 160)
 	# The glass over the gallery crowd (tools/build_backdrops.py), one texel
 	# per world pixel like the room around it.
@@ -60,6 +63,57 @@ func run(a) -> void:
 			lights += 1
 	a.is_true(lights <= 3, "at most 3 PointLight2D (got %d)" % lights)
 	root.free()
+
+
+const ROOMS := ["res://scenes/cargo_room.tscn", "res://scenes/growth_ring.tscn", "res://scenes/holding_row.tscn"]
+
+
+## Every sprite cut from signs_hd.png shows the region the builder drew its
+## sign in (assets/art/signs_hd.json, written by tools/build_signs_hd.py) -
+## a rebuilt atlas can never leave a room showing half of the next sign.
+func _test_sign_regions(a) -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/signs_hd.json"))
+	a.is_true(parsed is Dictionary, "signs_hd.json parses")
+	if not parsed is Dictionary:
+		return
+	var regions: Dictionary = (parsed as Dictionary).get("regions", {})
+	var seen := 0
+	for path in ROOMS:
+		var root := (load(path) as PackedScene).instantiate()
+		for child in root.get_children():
+			var sprite := child as Sprite2D
+			if sprite == null or not sprite.texture is AtlasTexture:
+				continue
+			var atlas := sprite.texture as AtlasTexture
+			if atlas.atlas == null or atlas.atlas.resource_path != "res://assets/art/signs_hd.png":
+				continue
+			seen += 1
+			var name := String(sprite.name)
+			a.is_true(regions.has(name), "%s: %s is a sign the builder draws" % [path.get_file(), name])
+			if regions.has(name):
+				var r: Array = regions[name]
+				a.equals(atlas.region, Rect2(r[0], r[1], r[2], r[3]), "%s: %s shows its own region" % [path.get_file(), name])
+		root.free()
+	a.is_true(seen >= 8, "the rooms' signs come from signs_hd.png (%d)" % seen)
+
+
+## Every interaction anchor carries frame_rect - the fitting's bounds, for
+## the bracket - and the fitting is near where the player stands to use it.
+func _test_anchor_frames(a) -> void:
+	for path in ROOMS:
+		var root := (load(path) as PackedScene).instantiate()
+		var anchors := root.get_node_or_null("InteractionAnchors")
+		a.is_true(anchors != null, "%s has interaction anchors" % path.get_file())
+		if anchors != null:
+			for anchor in anchors.get_children():
+				var frame: Variant = anchor.get_meta("frame_rect", null)
+				var label := "%s: %s" % [path.get_file(), anchor.name]
+				a.is_true(frame is Rect2 and (frame as Rect2).has_area(), "%s has a frame_rect" % label)
+				if frame is Rect2:
+					var at: Vector2 = (anchor as Node2D).position
+					var near := (frame as Rect2).grow(48.0).has_point(at)
+					a.is_true(near, "%s: its frame is within 48 px of the anchor" % label)
+		root.free()
 
 
 func _assert_png_size(a, path: String, w: int, h: int) -> void:
