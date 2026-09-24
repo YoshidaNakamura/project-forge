@@ -220,7 +220,7 @@ position = Vector2(296, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "holm"
-metadata/display_name = "HOLM"
+metadata/display_name = "ESTER HOLM"
 metadata/frame_rect = Rect2(288, 32, 16, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/Holm" unique_id=430659418]

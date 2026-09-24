@@ -1537,8 +1537,12 @@ func _refresh_target_prompt() -> void:
 	if not _focused_target.is_empty() and not _is_modal_ui_open() \
 			and interaction != null and not content.is_empty():
 		var state := _target_state(_focused_target)
-		# The prompt names what E is at (studio review round 2, R2-08).
+		# The prompt says what E does and to what (studio review round 2,
+		# R2-08; sign-off: "SEAL C-17 · COMMIT" read as "seal C-17").
 		var named := _anchor_name(_focused_target)
+		var verb := String(TARGET_VERBS.get(_target_kind(_focused_target), ""))
+		if not named.is_empty() and not verb.is_empty():
+			named = "%s %s" % [verb, named]
 		var about := "%s · " % named if not named.is_empty() else ""
 		match state:
 			"commit":
@@ -1653,6 +1657,22 @@ func _target_state(target_id: String) -> String:
 		return "closed"
 	if spent:
 		return "spent"
+	return ""
+
+
+## The verb a prompt leads with, by the kind of the action E would take.
+const TARGET_VERBS := {
+	"object": "INSPECT", "terminal": "USE", "image": "VIEW",
+	"dialogue": "TALK TO", "person": "TALK TO", "report": "FILE",
+}
+
+
+## The kind of the action E would take at a target now ("" if none).
+func _target_kind(target_id: String) -> String:
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		if String(action.get("target", "")) == target_id and interaction.conditions_met(action, chapter.flags):
+			return String(action.get("kind", ""))
 	return ""
 
 

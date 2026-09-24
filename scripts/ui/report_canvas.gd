@@ -15,7 +15,7 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 ## R2-08): a line the eye can take in one pass.
 const MEASURE := 440.0
 ## How to choose, as keycaps like every other screen's.
-const CHOOSE := "UP/DOWN choose"
+const CHOOSE := "UP/DOWN choose · ESC back"
 
 var panel: Control
 

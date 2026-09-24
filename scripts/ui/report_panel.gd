@@ -64,22 +64,66 @@ func show_review_warning(unreviewed: Array) -> void:
 	_refresh()
 
 
+## Filing cannot be undone (round 2 sign-off): the panel takes no ENTER for
+## OPEN_GUARD_MS after it opens - a key still down from the board does not
+## file - and the first ENTER arms the filing, the second files, within
+## ARM_MS; moving to another conclusion disarms it.
+const OPEN_GUARD_MS := 350
+const ARM_MS := 3000
+const SUBMIT_TEXT := "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"
+const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"
+var _opened_msec := -100000
+var _armed_until := 0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		_opened_msec = Time.get_ticks_msec()
+		_disarm()
+
+
+## True while the next ENTER files.
+func armed() -> bool:
+	return Time.get_ticks_msec() < _armed_until
+
+
+func _disarm() -> void:
+	_armed_until = 0
+	var submit := get_node_or_null("Submit") as Label
+	if submit != null:
+		submit.text = SUBMIT_TEXT
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if _armed_until > 0 and not armed():
+		_disarm()
 	# The conclusions stand in a column, so UP/DOWN move through them too -
 	# a player who sees a stack presses the vertical keys first.
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_up"):
 		selected_index = wrapi(selected_index - 1, 0, hypotheses.size())
+		_disarm()
 		_refresh()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):
 		selected_index = wrapi(selected_index + 1, 0, hypotheses.size())
+		_disarm()
 		_refresh()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_accept"):
-		submit_requested.emit(_selected_id())
 		_mark_input_handled()
+		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
+			return
+		if not armed():
+			_armed_until = Time.get_ticks_msec() + ARM_MS
+			var submit := get_node_or_null("Submit") as Label
+			if submit != null:
+				submit.text = ARMED_TEXT
+			_refresh()
+			return
+		_disarm()
+		submit_requested.emit(_selected_id())
 	elif event.is_action_pressed("ui_cancel"):
 		hide()
 		_mark_input_handled()

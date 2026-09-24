@@ -5,7 +5,7 @@ extends RefCounted
 ## one, and the cell that stands empty none.
 
 const EXPECTED_LIT := 13  # fourteen cells, one empty
-const WARM := Color(1.0, 0.86, 0.67)
+const Lighting := preload("res://scripts/presentation/room_lighting.gd")
 
 
 func run(a) -> void:
@@ -34,7 +34,7 @@ func run(a) -> void:
 		lit += 1
 		var at: Vector2 = lighting.position + light.position
 		a.is_true(at.distance_to(empty) > 24.0, "no light over the empty cell (one at %s)" % at)
-		if light.color.is_equal_approx(WARM):
+		if light.color.is_equal_approx(Lighting.WARM_PEN_LIGHT["color"]):
 			warm_lights += 1
 			a.is_true(at.distance_to(warm) < 64.0, "the warm light is DV-4's (at %s)" % at)
 	a.equals(lit, EXPECTED_LIT, "every occupied cell has its light")

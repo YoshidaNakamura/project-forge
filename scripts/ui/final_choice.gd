@@ -45,7 +45,15 @@ func configure(prompt: Dictionary, offered: Array) -> void:
 	_refresh()
 
 
+## ENTER at the closing card must not commit an ending on the screen that
+## replaces it (round 2 sign-off): no key or button is taken for
+## OPEN_GUARD_MS. (Actions sent by code - the tests - are not keys.)
+const OPEN_GUARD_MS := 350
+var _opened_msec := -100000
+
+
 func open() -> void:
+	_opened_msec = Time.get_ticks_msec()
 	visible = true
 	UiMotion.pop(get_node_or_null("Root") as Control)
 	_refresh()
@@ -106,6 +114,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_refresh()
 		_mark_handled()
 	elif event.is_action_pressed("ui_accept"):
+		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
+			_mark_handled()
+			return
 		var choice := current()
 		# A locked choice refuses rather than resolving. The refusal is the
 		# information: you could have had this.

@@ -114,7 +114,11 @@ func _process(_delta: float) -> bool:
 			# tick, because the closing cards present themselves deferred.
 		5:
 			if main.final_choice != null and main.final_choice.visible:
-				pass
+				# A player reads the decision before pressing: the panel takes
+				# no key in its first moments (final_choice.OPEN_GUARD_MS).
+				if Time.get_ticks_msec() - int(main.final_choice.get("_opened_msec")) < int(main.final_choice.OPEN_GUARD_MS) + 50:
+					_wait = SETTLE - 6
+					return false
 			elif (main.dialogue != null and main.dialogue.visible) or not main._dialogue_queue.is_empty() or not main._chapter_end_shown or not main._ending_offered:
 				_walkout += 1
 				if _walkout > 60:

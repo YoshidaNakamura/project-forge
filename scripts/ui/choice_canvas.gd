@@ -164,7 +164,7 @@ func _draw_card(font: Font, rect: Rect2, choice: Dictionary, i: int, chosen: boo
 	var footer := "%s %s" % [InputGlyphs.key("ENTER"), "locked" if locked else "commit"]
 	var footer_w := font.get_string_size(footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var footer_base := floorf(rect.end.y - FOOTER_INSET - ceilf(font.get_descent(12)))
-	var show_footer := locked or chosen
+	var show_footer := chosen
 	if locked:
 		# The hatch, kept out of every line of words (and the padlock beside
 		# the numeral) by MASK_PAD.
@@ -183,7 +183,7 @@ func _draw_card(font: Font, rect: Rect2, choice: Dictionary, i: int, chosen: boo
 		draw_rect(Rect2(rect.position, Vector2(UiPalette.FOCUS_MARKER, rect.size.y)), UiPalette.FOCUS)
 	# The numeral, large, top left - the padlock beside it on the gated door -
 	# and the door's emblem at the right.
-	var mark := (RUST if locked else UiPalette.FOCUS) if chosen else (Color(RUST, 0.7) if locked else UiPalette.HEAD)
+	var mark := (RUST if locked else UiPalette.FOCUS) if chosen else (RUST if locked else UiPalette.HEAD)
 	draw_string(numeral_font, rect.position + Vector2(PAD, NUMERAL_BASE), numeral,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, NUMERAL_SIZE, mark)
 	if locked:
@@ -193,13 +193,13 @@ func _draw_card(font: Font, rect: Rect2, choice: Dictionary, i: int, chosen: boo
 		_padlock(rect.position + Vector2(PAD + numeral_w + 6.0, NUMERAL_BASE - 12.0), lock)
 	_emblem(String(choice.get("emblem", "")), rect.position + Vector2(rect.size.x - PAD - EMBLEM, EMBLEM_TOP),
 		mark if chosen else (Color(RUST, 0.7) if locked else UiPalette.DIM))
-	var tint := (RUST if locked else INK) if chosen else (Color(RUST, 0.8) if locked else DIM)
+	var tint := (RUST if locked else INK) if chosen else (RUST if locked else DIM)
 	draw_multiline_string(font, rect.position + Vector2(PAD, LABEL_BASE), label,
 		HORIZONTAL_ALIGNMENT_LEFT, text_w, 12, LABEL_LINES, tint)
 	draw_rect(Rect2(rect.position.x + PAD, rect.position.y + float(rows["rule"]), text_w, 1.0), FAINT)
 	if not after.is_empty():
 		draw_multiline_string(font, rect.position + Vector2(PAD, after_base), after,
-			HORIZONTAL_ALIGNMENT_LEFT, text_w, 12, NOTE_LINES, INK if locked else DIM)
+			HORIZONTAL_ALIGNMENT_LEFT, text_w, 12, NOTE_LINES, INK if locked and chosen else DIM)
 	if show_footer:
 		# The pick says what ENTER does to it; the locked door says it will
 		# not, struck through.

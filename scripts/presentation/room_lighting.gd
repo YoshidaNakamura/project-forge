@@ -80,7 +80,7 @@ const LUMINOUS_TILES := {
 	Vector2i(4, 2): {"name": "tray_bowed", "color": Color(0.88, 0.96, 0.80), "energy": 0.30, "scale": 0.50, "mode": BREATHE},
 	# Offset onto the cell floor behind the glass (R2-04), so its cyan does not
 	# fall on the gate's stripe and turn it lime.
-	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.32, "scale": 0.60, "mode": BREATHE, "offset": Vector2(8, 0)},
+	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.2, "scale": 0.60, "mode": BREATHE, "offset": Vector2(8, 0)},
 	Vector2i(14, 2): {"name": "monitors", "color": Color(0.16, 0.84, 0.82), "energy": 0.45, "scale": 0.55, "mode": FLICKER},
 	Vector2i(5, 3): {"name": "frost", "color": Color(0.66, 0.83, 0.94), "energy": 0.28, "scale": 0.50, "mode": STEADY},
 	Vector2i(1, 3): {"name": "muster", "color": Color(0.95, 0.66, 0.23), "energy": 0.32, "scale": 0.50, "mode": STEADY},
@@ -170,16 +170,20 @@ const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
 ## warmer pool colour.
 const HERO_OFFSET := Vector2(0, -8)
 const HERO_SCALE := 0.9
-const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 2.8, "HoldingRow": 1.6}
+const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 3.4, "HoldingRow": 1.6}
 # The holding row's cells (studio review, R2-07): each occupied cell under a
 # cold light of its own over its floor, DV-4's warm and always on, the empty
 # one dark. Which is which: this node's metadata (warm_pen, empty_pen, world
 # points), which build_backdrops reads too.
 const PEN_FLOOR := Vector2i(13, 2)
-const PEN_LIGHT := {"color": Color(0.70, 0.82, 1.0), "energy": 0.35}
-const WARM_PEN_LIGHT := {"color": Color(1.0, 0.86, 0.67), "energy": 1.25}
+# Round 2 sign-off: at 0.35 an occupied cell read as dark as the empty one,
+# and DV-4's pool, under the gate's cyan on a blue-painted floor, read cold.
+const PEN_LIGHT := {"color": Color(0.78, 0.86, 1.0), "energy": 2.2}
+const WARM_PEN_LIGHT := {"color": Color(1.0, 0.70, 0.42), "energy": 2.4}
 const PEN_REACH := 1.15  # the pool's size over the cell's longer side
-const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67), "GrowthRing": Color(1.0, 0.88, 0.70)}
+# The growth ring's floor is painted teal: its duty's pool is warmer than
+# the bay's so it still reads warm on it (round 2 sign-off).
+const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67), "GrowthRing": Color(1.0, 0.74, 0.46)}
 # The growth ring's dark paint gets light of its own (growth ring review,
 # F4), in the grow lamps' white, never the night: a spill on the aisle deck
 # south of each lit run, fading before the next row; a fill over the root

@@ -12,7 +12,7 @@ embed backdrop - what sits behind itch's "Run game" button until a player
 clicks it - the whole frame dimmed, the mark top left as on the title.
 
 Run: .venv/Scripts/python.exe tools/build_store_banner.py
-Out: build/store/project-forge-banner-1280x320.png
+Out: build/store/project-forge-banner-1280x280.png
      build/store/project-forge-embed-bg-1280x720.png
 """
 from __future__ import annotations
@@ -30,14 +30,14 @@ from build_wordmark import mark  # noqa: E402
 
 ART = ROOT / "assets" / "art" / "title_backdrop_key.png"
 # As wide as the page: a 1280 embed widens itch's column to 1280.
-OUT = ROOT / "build" / "store" / "project-forge-banner-1280x320.png"
+OUT = ROOT / "build" / "store" / "project-forge-banner-1280x280.png"
 # itch draws the embed backdrop at its natural size, centred and TILED, in a
 # frame the size of the embed (1280x720: the game at an exact 2x, so every
 # pixel stays square; itch widens the page to fit) - so it is made exactly
 # that size, with the mark above the centre where "Run game" sits.
 EMBED_OUT = ROOT / "build" / "store" / "project-forge-embed-bg-1280x720.png"
 EMBED_SIZE = (1280, 720)
-SIZE = (1280, 320)
+SIZE = (1280, 280)
 NIGHT = (5, 8, 13)
 # The banner's top left in the key art, and the mark's left edge.
 BAND_AT = (0, 0)
@@ -61,7 +61,7 @@ def main() -> int:
     logo = mark(2)
     sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)  # whole-pixel 2x
-    y = (SIZE[1] - logo.height - 14 - sub.height) // 2
+    y = (SIZE[1] - logo.height - 14 - sub.height) // 4 * 2  # even rows: the 2-px grid
     # The cover's scrim behind the mark: the pipe run crosses under it.
     box = (MARK_X - PAD, y - PAD, MARK_X + max(logo.width, sub.width) + PAD, y + logo.height + 14 + sub.height + PAD)
     banner = Image.alpha_composite(banner, scrim(SIZE, box))

@@ -171,7 +171,7 @@ func _draw_case(font: Font, focus: String) -> void:
 		var on := focus == "relations"
 		if on:
 			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
-		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), "LINKS",
+		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), "CONNECTIONS",
 			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, FOCUS if on else INK_FAINT)
 		draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y),
 			"%d made" % made if made > 0 else "—",

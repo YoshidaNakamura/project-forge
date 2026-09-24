@@ -221,6 +221,9 @@ STARS_PER_BAY = 3
 # sill over the figures.
 WINDOW_BAND = {"cargo": (38, 52)}
 GALLERY = {"cargo": (280, 360)}
+# The gallery pane's middle, clear of mullions: the one at x 320 stood
+# exactly behind the middle watcher and cut him in half (round 2 sign-off).
+GALLERY_OPEN = {"cargo": (304, 336)}
 # Wall fixtures, per room: lamp housings under the painted lamps (their x
 # from the scene's RoomLighting), an irrigation manifold with valve wheels,
 # cell-number plates over the pens.
@@ -616,6 +619,10 @@ STENCIL_GLYPHS = {
 STENCIL_ADVANCE = 9  # a glyph and a two-texel gap
 STENCIL_SPACE = 4
 STENCIL_PAD = 4  # glyphs to the box's painted line
+# The paint's steps on hazard_calm: at 3 and 2 the name sat at about 1.1:1
+# on the dark deck (round 2 sign-off) - worn, but it should still be read.
+STENCIL_INK = 5
+STENCIL_BOX = 3
 MAX_COLOURS = 64
 
 BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32)
@@ -2238,15 +2245,15 @@ def floor_stencil(canvas: EnvCanvas, room: str) -> None:
             x += STENCIL_SPACE
             continue
         for gy, row in enumerate(STENCIL_GLYPHS[ch]):
-            marks += [(x + gx, y0 + gy, 3) for gx, c in enumerate(row) if c == "#"]
+            marks += [(x + gx, y0 + gy, STENCIL_INK) for gx, c in enumerate(row) if c == "#"]
         x += STENCIL_ADVANCE
     left, top = x0 - STENCIL_PAD, y0 - STENCIL_PAD
     right = x - (STENCIL_ADVANCE - 7) - 1 + STENCIL_PAD
     bottom = y0 + 9 + STENCIL_PAD
     for bx in range(left, right + 1):
-        marks += [(bx, top, 2), (bx, bottom, 2)]
+        marks += [(bx, top, STENCIL_BOX), (bx, bottom, STENCIL_BOX)]
     for by in range(top + 1, bottom):
-        marks += [(left, by, 2), (right, by, 2)]
+        marks += [(left, by, STENCIL_BOX), (right, by, STENCIL_BOX)]
     noise = wear_noise(right - left + 1, bottom - top + 1, 3, rng)
     for mx, my, step in marks:
         worn = noise[my - top, mx - left]
@@ -2578,9 +2585,10 @@ def gallery_pane(canvas: EnvCanvas, room: str) -> Image.Image:
             x = offset + (sill - y0 - 1 - y)
             if 0 <= x < w:
                 px[x, y] = steel[FACE_STEP + 4] + (104,)
+    open_x0, open_x1 = GALLERY_OPEN.get(room, (0, 0))
     for x in range(w):
         along = (x0 + x) % SEAM_EVERY
-        if along < 2:
+        if along < 2 and not open_x0 <= x0 + x < open_x1:
             for y in range(sill - y0):
                 px[x, y] = steel[FACE_STEP + 1 if along == 0 else max(0, FACE_STEP - 1)] + (255,)
         px[x, sill - y0] = steel[max(0, FACE_STEP - 3)] + (255,)

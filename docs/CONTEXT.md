@@ -2322,3 +2322,38 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   and no glints cost the highlights the old follow-camera plates had, and
   the ring's manifold sits at the room's left wall, its pool in the
   frame's corner. capture_screenshots no longer shoots plates.
+
+- 2026-09-25 (session 16, cont. 91): round 2 sign-off - three leads (art,
+  UI, QA) looked at the final images; all three said "ship after fixes".
+  Fixed: the title lockup no longer sits on the pipe run (key_cargo framed
+  at (232, 104): the pipes start 480 px in, the subject is in the right
+  half, the wordmark over the dark window band; the title scrim is solid at
+  the left edge, 0.97 at 35%, 0.86 at 70%, so no in-world sign ghosts under
+  the menu). The cover is a new store pose, cover_mara: Mara and the
+  auditor face to face under a capture-only warm pool, the CAM 04 still
+  beside them, the wordmark on a full-width dark band across the top (the
+  auditor-over-the-containers cover had no hook). Banner 1280x280, its mark
+  on even rows. Holding: the cells' lights now read - an occupied cell's
+  floor L 26-34 (PEN_LIGHT 2.2, cool), the empty cell 15, DV-4's the
+  brightest and warmest (WARM_PEN_LIGHT (1.0, 0.70, 0.42) at 2.4; the
+  gate's cyan 0.2) - the blue-black paint takes little from a dim light.
+  Growth: the manifold's bracket covers its wheels and lamp (frame_rect
+  (32, 119, 34, 25)); its pool warmer (1.0, 0.74, 0.46) at 3.4, still the
+  plate's brightest cell. The report files on a second ENTER (armed for
+  3 s, "ENTER again to SUBMIT - CANNOT REVISE"), takes no key for 350 ms
+  after it opens, and names ESC; the final choice takes no key for 350 ms
+  after it opens (code-sent actions - the tests - are exempt; RUN_CERT
+  waits like a reader). Prompts lead with a verb by the action's kind
+  (INSPECT / USE / VIEW / TALK TO / FILE). The caption plate centres the
+  mark and the words together. An unfocused locked card: numeral and title
+  in full DANGER, its reason DIM, no key hint (only the focused card has
+  one). The board says CONNECTIONS in both places; people are named as the
+  board names them (MARA VALE, DR. SOFI RASK, ESTER HOLM). CARGO C painted
+  at hazard_calm 5 (box 3). Mara's undercut is one band of stubble, not a
+  checker. The gallery pane has no mullion between x 304 and 336 (it cut
+  the middle watcher in half). Deferred, with reasons: the establishing
+  zoom draws the 2-texel cast and signs at 1 screen px (a world-to-viewport
+  render change); moving and rebuilding the manifold as a landmark (layout
+  and collision); fern variants and the gallery lamp housings (backdrop
+  repaint); hold-to-confirm; a captions setting and a split display row;
+  the ceremony title's colour; the SHIFT LOG card's empty gutter.

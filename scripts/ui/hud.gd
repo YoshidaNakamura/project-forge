@@ -249,6 +249,8 @@ func _mark_caption(sound: bool) -> void:
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption_label.add_child(mark)
 	mark.visible = sound and not caption_label.text.is_empty()
+	# The mark and the words centred together, not the words alone.
+	caption_label.position.x = floorf((mark.texture.get_size().x + 5.0) / 2.0) if mark.visible else 0.0
 	if not mark.visible:
 		return
 	var font := caption_label.get_theme_font("font")

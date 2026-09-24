@@ -877,8 +877,9 @@ ARMS_CROSSED = part([
 # Mara's head (studio review round 2, R2-05), matched to her portrait: white
 # hair in locks split by grooves (hair -1), a sheen along the sweep and two
 # lock tips breaking the outline on the swept side; the sides and nape an
-# undercut, stubble in a checker of skin -1 and hair -2 that tapers to a
-# point at the nape; brows short and high; an eye white beside each pupil;
+# undercut, one solid band of stubble (hair -2) meeting the skin at the
+# nape - a checker of skin and stubble read as plaid at the follow zoom
+# (round 2 sign-off); brows short and high; an eye white beside each pupil;
 # the idle mouth a flat skin -2 line.
 MARA = {
     "head_S": part([
@@ -904,13 +905,13 @@ MARA = {
         ".hHHhHHhGHHhq.",
         "HHHhHHhHHGhHqq",
         ".HHHhHHhHHhHqq",
-        ".qHHHhHHhHHhqs",
-        ".sqHHHhHHHhqs.",
-        "sqsqHHHhHHqsqs",
-        "sLqsqhHhHqsqsz",
-        ".sqsqsqsqsqss.",
-        "..sqsqsqsqss..",
-        "...sqsqsqss...",
+        ".qHHHhHHhHHhqq",
+        ".qqHHHhHHHhqq.",
+        "sqqqHHHhHHqqqs",
+        "sLqqqhHhHqqqqz",
+        ".sqqqqqqqqqqs.",
+        "..sqqqqqqqqs..",
+        "...sqqqqqss...",
         "....ssqsss....",
     ]),
     "head_E": part([
@@ -919,14 +920,14 @@ MARA = {
         ".hHhHHGHhHH..",
         "HHHhHHhGHHhH.",
         ".HhHHhHHGHhHS",
-        "qsqHHhHHSGHSs",
-        "sqsqHHSSSSSSs",
-        "qsqsHSSqqSSSs",
-        "sqsqszSSSSwES",
-        "qsqsSSSSSSSES",
-        ".sqszSSSSSSSL",
-        ".qsqsSSSSSSz.",
-        "..qsSSSSSss..",
+        "qqqHHhHHSGHSs",
+        "qqqqHHSSSSSSs",
+        "qqqqHSSqqSSSs",
+        "qqqqszSSSSwES",
+        "qqqsSSSSSSSES",
+        ".qqszSSSSSSSL",
+        ".qqssSSSSSSz.",
+        "..ssSSSSSss..",
         "...ssSSSSs...",
     ]),
     "torso_S": part([

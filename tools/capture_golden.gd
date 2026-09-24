@@ -64,13 +64,17 @@ const STORE_SHOTS := [
 	{"name": "13_room_growth_whole", "chapter": 2, "whole": true},
 	{"name": "14_room_holding_whole", "chapter": 3, "whole": true},
 	# The gallery's three figures over the belt and its four BIO-6
-	# containers, the auditor on the deck above them, facing them.
+	# containers, the auditor on the deck above them, facing them - all in
+	# the frame's right half, so the title's wordmark and menu stand over the
+	# dark window band and the wall, clear of the pipe runs (x 232: they
+	# start 480 px in; round 2 sign-off).
 	{"name": "key_cargo", "chapter": 1, "player": Vector2(313, 150), "face": "S",
-		"focus": Vector2(300, 104), "hero": Vector2(296, 166), "key": true, "vignette": false},
-	# The same scene whole, at the wordmark's own density (two screen px a
-	# world px), for the store cover and header (tools/build_cover_image.py).
-	{"name": "cover_cargo", "chapter": 1, "whole": true, "player": Vector2(313, 150), "face": "S",
-		"hero": Vector2(296, 166), "vignette": false},
+		"focus": Vector2(232, 104), "hero": Vector2(296, 166), "key": true, "vignette": false},
+	# The store cover's scene: Mara and the auditor face to face under a
+	# capture-only warm pool, the CAM 04 still on its monitor beside them
+	# (tools/build_cover_image.py crops it; round 2 sign-off).
+	{"name": "cover_mara", "chapter": 1, "at": "mara", "beside": true, "focus": Vector2(430, 212),
+		"hero": Vector2(410, 200), "vignette": false},
 	{"name": "08_plate_bay", "chapter": 1, "player": Vector2(140, 112), "face": "S", "focus": Vector2(200, 90)},
 	{"name": "09_plate_ring", "chapter": 2, "player": Vector2(170, 180), "face": "S", "focus": Vector2(160, 195)},
 	{"name": "plate_holding", "chapter": 3, "at": "cell_seven", "offset": Vector2(-14, 0), "face": "E", "focus": Vector2(400, 150)},
