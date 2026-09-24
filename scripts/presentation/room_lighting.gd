@@ -76,7 +76,9 @@ const LUMINOUS_TILES := {
 	Vector2i(1, 2): {"name": "tray", "color": Color(0.47, 0.84, 0.38), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
 	Vector2i(3, 2): {"name": "tray_sg2", "color": Color(0.47, 0.84, 0.38), "energy": 0.34, "scale": 0.55, "mode": BREATHE},
 	Vector2i(4, 2): {"name": "tray_bowed", "color": Color(0.47, 0.84, 0.38), "energy": 0.30, "scale": 0.50, "mode": BREATHE},
-	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.32, "scale": 0.60, "mode": BREATHE},
+	# Offset onto the cell floor behind the glass (R2-04), so its cyan does not
+	# fall on the gate's stripe and turn it lime.
+	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.32, "scale": 0.60, "mode": BREATHE, "offset": Vector2(8, 0)},
 	Vector2i(14, 2): {"name": "monitors", "color": Color(0.16, 0.84, 0.82), "energy": 0.45, "scale": 0.55, "mode": FLICKER},
 	Vector2i(5, 3): {"name": "frost", "color": Color(0.66, 0.83, 0.94), "energy": 0.28, "scale": 0.50, "mode": STEADY},
 	Vector2i(1, 3): {"name": "muster", "color": Color(0.95, 0.66, 0.23), "energy": 0.32, "scale": 0.50, "mode": STEADY},
@@ -155,8 +157,15 @@ const BANK_SQUASH_Y := 0.55
 # on the rest and dimmer still once done. Set a little north of the anchor,
 # between where the player stands and the thing they work on.
 const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
+## The pool sits on the fitting itself (studio review, R2-04): the centre of
+## its anchor's frame_rect, scaled by the anchor's hero_scale meta (else
+## HERO_SCALE) so the brightest band covers the fitting. HERO_OFFSET is for
+## an anchor without a frame. The current duty's pool per room, and the bay's
+## warmer pool colour.
 const HERO_OFFSET := Vector2(0, -8)
 const HERO_SCALE := 0.9
+const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 1.6, "HoldingRow": 1.6}
+const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67)}
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
 var _map: SubViewport
@@ -599,6 +608,7 @@ func _light_layer(layer: TileMapLayer) -> void:
 			for cell in cluster:
 				center += layer.map_to_local(cell)
 			center /= cluster.size()
+			center += params.get("offset", Vector2.ZERO)
 			var spread: float = 1.0 + 0.35 * sqrt(float(cluster.size()) - 1.0)
 			_spawn(layer.to_global(center), params, spread)
 
@@ -674,16 +684,23 @@ func _apply_objectives() -> void:
 				if anchor.has_meta("target_id") and String(anchor.get_meta("target_id")) == target:
 					light = PointLight2D.new()
 					light.name = "HeroPool"
-					light.position = to_local((anchor as Node2D).global_position + HERO_OFFSET)
-					light.color = hero_color
+					var at: Vector2 = (anchor as Node2D).global_position + HERO_OFFSET
+					var frame: Variant = anchor.get_meta("frame_rect", null)
+					if frame is Rect2 and (frame as Rect2).has_area():
+						at = get_parent().to_global((frame as Rect2).get_center())
+					light.position = to_local(at)
+					light.color = HERO_COLOURS.get(String(get_parent().name), hero_color)
 					light.texture = load("res://assets/art/light_cookie.png")
-					light.texture_scale = HERO_SCALE
+					light.texture_scale = float(anchor.get_meta("hero_scale", HERO_SCALE))
 					add_child(light)
 					_mirror(light, 1.0)
 					_heroes[target] = light
 					break
 		if light != null:
-			light.energy = HERO_ENERGY[_objectives[target]] * energy_scale / 2.0
+			var energy: float = HERO_ENERGY[_objectives[target]]
+			if String(_objectives[target]) == "current":
+				energy = float(HERO_CURRENT.get(String(get_parent().name), energy))
+			light.energy = energy * energy_scale / 2.0
 	for target in _heroes:
 		(_heroes[target] as PointLight2D).visible = _objectives.has(target)
 

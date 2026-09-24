@@ -166,19 +166,14 @@ animations = [{
 "speed": 2.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_h7f6t"]
-atlas = ExtResource("4_signshd")
-region = Rect2(0, 0, 96, 28)
-filter_clip = true
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_qy7c0"]
 atlas = ExtResource("4_signshd")
-region = Rect2(98, 0, 67, 19)
+region = Rect2(0, 0, 67, 19)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qh1t8"]
 atlas = ExtResource("4_signshd")
-region = Rect2(167, 0, 43, 19)
+region = Rect2(69, 0, 43, 19)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3uish"]
@@ -324,13 +319,6 @@ position = Vector2(512, 240)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_x1lla")
 offset = Vector2(0, -24)
-
-[node name="SignCargo" type="Sprite2D" parent="." unique_id=2109384778]
-z_index = 1
-texture_filter = 1
-position = Vector2(80, 300)
-scale = Vector2(0.5, 0.5)
-texture = SubResource("AtlasTexture_h7f6t")
 
 [node name="SignSeal" type="Sprite2D" parent="." unique_id=1562298048]
 z_index = 3

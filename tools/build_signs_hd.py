@@ -6,8 +6,8 @@ shown at twice that - so beside the painted floor and the redrawn cast they
 read as stickers from another game: fat 3x5 letters, a flat orange triangle
 bigger than a person. Everything here is drawn at two texels per world pixel
 and shown at scale 0.5, sized to the room rather than to the old grid: wall
-signs with a 5x7 face in a lit well, the deck stencil in a bold face, the
-icons as small backlit tags with an outline and a bevel.
+signs with a 5x7 face in a lit well, the icons as small backlit tags with
+an outline and a bevel. (The deck's CARGO C is paint in the backdrop now.)
 
 Mounted things are drawn with their mounts (studio review, BUG-01): the EXIT
 sign stands on two legs over its door, the bay's camera hangs from the
@@ -143,36 +143,6 @@ def backlit_sign(img, x0: int, y0: int, text: str, colour) -> Rect:
     for (sx, sy) in ((x0 + 2, y0 + 2), (x1 - 2, y0 + 2), (x0 + 2, y1 - 2), (x1 - 2, y1 - 2)):
         put(img, sx, sy, STEEL_LO)
     draw_text(img, text, x0 + 7, y0 + 6, lift(colour, 0.12), halo=dim(colour, 0.42))
-    return (x0, y0, w, h)
-
-
-def stencil_sign(img, x0: int, y0: int, text: str, colour) -> Rect:
-    """The bay's name painted on the deck in a bold face inside a painted
-    frame, broken where the stencil's bridges held it - the floor shows
-    between, so people walk over it rather than behind it."""
-    w = text_width(text, bold=True) + 14
-    h = 28
-    worn = dim(colour, 0.78)[:3] + (215,)
-    paint = colour[:3] + (228,)
-    for x in range(x0, x0 + w):
-        if x % 9 not in (4, 5):
-            put(img, x, y0, worn)
-            put(img, x, y0 + 1, worn)
-            put(img, x, y0 + h - 2, worn)
-            put(img, x, y0 + h - 1, worn)
-    for y in range(y0, y0 + h):
-        if y % 9 not in (4, 5):
-            put(img, x0, y, worn)
-            put(img, x0 + 1, y, worn)
-            put(img, x0 + w - 2, y, worn)
-            put(img, x0 + w - 1, y, worn)
-    draw_text(img, text, x0 + 7, y0 + 7, paint, bold=True)
-    # Wear: the paint has lifted in a few places along the strokes.
-    for (dx, dy) in ((9, 9), (30, 16), (52, 8), (71, 18), (86, 11)):
-        if dx < w - 7:
-            px = img.getpixel((x0 + dx, y0 + dy))
-            if px[3] > 0:
-                put(img, x0 + dx, y0 + dy, CLEAR)
     return (x0, y0, w, h)
 
 
@@ -354,8 +324,8 @@ def ration_notice(img, x0: int, y0: int) -> Rect:
 def build_signs() -> dict:
     img = Image.new("RGBA", (256, 64), CLEAR)
     regions = {}
-    regions["SignCargo"] = stencil_sign(img, 0, 0, "CARGO C", AMBER)
-    x = regions["SignCargo"][2] + 2
+    # (CARGO C is painted on the deck by build_backdrops.floor_stencil now.)
+    x = 0
     regions["SignSeal"] = backlit_sign(img, x, 0, "SEAL C-17", CYAN)
     x += regions["SignSeal"][2] + 2
     regions["SignAudit"] = backlit_sign(img, x, 0, "AUDIT", AMBER)
@@ -485,10 +455,43 @@ def build_surveillance() -> None:
     img.save(ART / "surveillance.png")
 
 
+ROOM_SCENES = ["cargo_room", "growth_ring", "holding_row"]
+
+
+def sync_scenes(regions: dict) -> list[str]:
+    """Point every room sprite cut from signs_hd.png at its sign's region:
+    a sprite named like a sign shows that sign, wherever the atlas moved it
+    (test_art_assets holds the rooms to this)."""
+    import re
+    changed = []
+    for scene in ROOM_SCENES:
+        path = ROOT / "scenes" / ("%s.tscn" % scene)
+        text = path.read_text(encoding="utf-8")
+        before = text
+        for name, (x, y, w, h) in regions.items():
+            node = re.search(r'\[node name="%s" type="Sprite2D"[^\n]*\](?:\n[^\[\n][^\n]*)*' % re.escape(name), text)
+            if node is None:
+                continue
+            tex = re.search(r'\ntexture = SubResource\("([^"]+)"\)', node.group(0))
+            if tex is None:
+                continue
+            block = re.search(r'\[sub_resource type="AtlasTexture" id="%s"\](?:\n[^\[\n][^\n]*)*' % re.escape(tex.group(1)), text)
+            if block is None or 'ExtResource("4_signshd")' not in block.group(0):
+                continue
+            fixed = re.sub(r"region = Rect2\([^)]*\)", "region = Rect2(%d, %d, %d, %d)" % (x, y, w, h), block.group(0))
+            text = text[:block.start()] + fixed + text[block.end():]
+        if text != before:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            changed.append(scene)
+    return changed
+
+
 def main() -> int:
     regions = build_signs()
     build_surveillance()
     print(json.dumps(regions))
+    for scene in sync_scenes(regions):
+        print("synced %s's sign regions" % scene)
     return 0
 
 

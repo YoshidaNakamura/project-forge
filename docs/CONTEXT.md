@@ -2017,3 +2017,54 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   every strip on its first frame (belt still, lamps on, no drips, fans
   stopped, no chase). test_room_life covers the three rooms, the belt's
   whole-frame step and the hold.
+
+- 2026-09-24 (session 16, cont. 79): a second studio review. With round 1's
+  fourteen items in, a workflow ran five seats (art director, UI/UX,
+  character pixel artist, environment and lighting, QA visual tester) over
+  a pack of 43 captures, a debate stage ruled on their conflicts and
+  shortlisted 32 issues, and a plan stage wrote ten items with specs and
+  numeric acceptance (R2-01..R2-10). The ruling: round 1 made the world real
+  pixel art; what still reads as amateur is the two images a store visitor
+  sees first, the value hierarchy (hazard stripes louder than the
+  objective), cast defects, UI token slips and a one-key save wipe. This
+  pass fixes exactly those and re-shoots the store page; it adds nothing
+  new and uses no AI (the key art becomes a composed in-engine capture).
+  Order: R2-10 (the blocker), R2-04, R2-02, R2-03, R2-06, R2-07, R2-05,
+  R2-08, R2-09, R2-01 last. World hazard paint stays on palette.py's hazard
+  ramp; CAUTION is a UI-only token. Result JSON: studio_review_r2.json in
+  the session scratchpad.
+
+- 2026-09-24 (session 16, cont. 80): R2-10, save safety. The pause menu's
+  first R only asks (three seconds, "R again - erase this record / ESC keep
+  it"; any other key keeps it, still paused); a pad's BACK resumes; Q saves
+  the shift and returns to the title. On the title NEW GAME asks the same
+  way, and the desktop build gains QUIT (not on the web). Footers: the ways
+  back on the left in cyan, the destructive key alone at the right in rust;
+  the controls legend is a framed reference with flat keycaps.
+
+- 2026-09-24 (session 16, cont. 81): R2-04, hazard paint below the hero
+  tier. build_backdrops.calm_hazard(): every stripe texel on hazard_calm
+  (the anchor exemption is gone), two steps further down within
+  HAZARD_NEAR 40 world px of an anchor's frame_rect (read from the scene by
+  frame_rects()). The spec's lit top edge was tried and dropped: under the
+  hero pool it became the brightest texel on the stripe. gantry.png's
+  yellow block maps to hazard_calm by luma rank. The holding gate: the
+  glass light sits 8 px east (LUMINOUS_TILES offset) so its cyan lands on
+  the cell floor, and gate_glass() paints a one-texel glass line down the
+  containment glass's west edge. room_lighting: each hero light at its
+  anchor's frame centre, texture_scale from an optional hero_scale meta,
+  HERO_CURRENT cargo 1.3 / growth and holding 1.6, cargo's pool warm.
+  CARGO C left signs_hd (SignCargo, stencil_sign; build_signs_hd.
+  sync_scenes() rewrites the rooms' AtlasTexture regions whenever the
+  atlas moves) and is deck paint: floor_stencil() draws 7x10 stencil
+  capitals (two-texel strokes, bridges at the A's apex, the R's stem and
+  the O's top and bottom) in a one-texel box, hazard_calm 3 and 2, worn in
+  patches by seeded value noise (thinner above 0.58, gone above 0.8) and
+  never filling a plate seam - at (154, 300), inside one plate, clear of
+  the spawn, with the plate seams falling on the C|A gap and the O's
+  bridge. Measured: stripe texels flanking SEAL C-17 p90 126 / 165 (were
+  233), SEAL letters max 220; the holding gate's stripe median 56 (was
+  130), khaki, not lime; the brightest 40x40 in 03 is the player in the
+  seal's pool. art_metrics' capture targets (median 35-45, p99 >= 200) were
+  already off on the golden poses before this pass - the rooms have been
+  deliberately darker since ENV-02; noted, not chased.

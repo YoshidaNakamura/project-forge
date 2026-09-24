@@ -301,7 +301,37 @@ PLATE_DARKER = 0.2  # share of corridor plates laid a step darker
 SCUFFS = (0, 3)  # scuff clusters per plate
 SHADOW_OFFSET = (3, 4)  # down-right, world px
 SHADOW_NEAR = 2  # texels this close to the caster take the deeper tier
-HAZARD_CALM = 16  # stripes farther than this (Chebyshev, world px) from any anchor calm down
+# Hazard paint sits below the hero tier (studio review, R2-04): every stripe
+# texel on the calmed ramp; within HAZARD_NEAR world px of a fitting's frame
+# - where its hero pool lands - two steps further down, so the lit fitting
+# is the loudest thing there.
+HAZARD_NEAR = 40
+# The holding row's gate reads by its lit glass edge, not by its stripe:
+# world x, y0, y1 of the line (the containment glass's west edge).
+GATE_GLASS = {"holding": (368, 128, 224)}
+# CARGO C is floor paint now, not a glowing sign (R2-04): the bay's name in
+# drawn stencil capitals inside a painted box, worn - world px of the text's
+# top-left (inside one deck plate, clear of the spawn), and the seed of its
+# wear.
+FLOOR_STENCIL = {"cargo": {"text": "CARGO C", "at": (154, 300), "seed": 9}}
+# 7x10 stencil capitals, strokes two texels wide. The breaks are where a cut
+# stencil needs its bridges: the A's apex, the stem off the R's bowl, the O's
+# top and bottom.
+STENCIL_GLYPHS = {
+    "A": ("..#.#..", ".##.##.", ".##.##.", "##...##", "##...##",
+          "#######", "#######", "##...##", "##...##", "##...##"),
+    "C": ("..#####", ".######", "##.....", "##.....", "##.....",
+          "##.....", "##.....", "##.....", ".######", "..#####"),
+    "G": ("..#####", ".######", "##.....", "##.....", "##..###",
+          "##..###", "##...##", "##...##", ".######", "..#####"),
+    "O": (".##.##.", "###.###", "##...##", "##...##", "##...##",
+          "##...##", "##...##", "##...##", "###.###", ".##.##."),
+    "R": ("##.###.", "##.####", "##...##", "##...##", "##.####",
+          "##.###.", "##.##..", "##..##.", "##...##", "##...##"),
+}
+STENCIL_ADVANCE = 9  # a glyph and a two-texel gap
+STENCIL_SPACE = 4
+STENCIL_PAD = 4  # glyphs to the box's painted line
 MAX_COLOURS = 64
 
 BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32)
@@ -416,6 +446,14 @@ def room_masks(scene: str, layers: list[str], atlas: np.ndarray) -> dict:
                     for (x, y), (_s, *coords, _a) in cells(scene, layer).items()
                     if tuple(coords) in STRIPES and x * TILE < W and y * TILE < H]
     return m
+
+
+def frame_rects(scene: str) -> list[tuple[int, int, int, int]]:
+    """The fittings' frames (x, y, w, h, world px): each interaction
+    anchor's metadata/frame_rect in the scene."""
+    text = (ROOT / "scenes" / ("%s.tscn" % scene)).read_text(encoding="utf-8")
+    return [tuple(int(float(v)) for v in m.groups())
+            for m in re.finditer(r"metadata/frame_rect = Rect2\(([-\d.]+), ([-\d.]+), ([-\d.]+), ([-\d.]+)\)", text)]
 
 
 def anchors(scene: str) -> list[tuple[float, float]]:
@@ -1139,16 +1177,88 @@ def contact_shadow(canvas: EnvCanvas, masks: dict) -> None:
     canvas.shift(near, -2)
 
 
-def calm_hazard(canvas: EnvCanvas, room_anchors, emissive: np.ndarray) -> None:
-    """Stripes far from any anchor move onto the calmed hazard ramp, step for
-    step, so the stripe pattern survives and only its volume drops."""
-    stripes = canvas.ramp == canvas.index("hazard")
+def calm_hazard(canvas: EnvCanvas, frames, emissive: np.ndarray, masks: dict) -> None:
+    """Every stripe moves onto the calmed hazard ramp, step for step, so the
+    pattern survives and only its volume drops; near a fitting it drops two
+    steps more - under the fitting's hero pool even a one-texel lit lip on a
+    stripe outshone the fitting, so there is none.
+    A stripe cell is paint however bright the repaint made it: the emissive
+    guard (for real lights in the paint) does not cover it."""
+    calm = canvas.index("hazard_calm")
+    stripe_cells = np.zeros((H, W), bool)
+    for x, y, _coords, _floor in masks["stripes"]:
+        stripe_cells[y * TILE:(y + 1) * TILE, x * TILE:(x + 1) * TILE] = True
+    stripes = (canvas.ramp == canvas.index("hazard")) & (stripe_cells | ~emissive)
+    canvas.ramp[stripes] = calm
     near = np.zeros((H, W), bool)
-    for ax, ay in room_anchors:
-        x0, x1 = int(max(0, ax - HAZARD_CALM)), int(min(W, ax + HAZARD_CALM + 1))
-        y0, y1 = int(max(0, ay - HAZARD_CALM)), int(min(H, ay + HAZARD_CALM + 1))
-        near[y0:y1, x0:x1] = True
-    canvas.ramp[stripes & ~near & ~emissive] = canvas.index("hazard_calm")
+    for fx, fy, fw, fh in frames:
+        near[max(0, fy - HAZARD_NEAR):min(H, fy + fh + HAZARD_NEAR), max(0, fx - HAZARD_NEAR):min(W, fx + fw + HAZARD_NEAR)] = True
+    down = stripes & near
+    canvas.step[down] = np.maximum(canvas.step[down].astype(np.int32) - 2, 0).astype(canvas.step.dtype)
+
+
+def gate_glass(canvas: EnvCanvas, room: str) -> None:
+    """The holding gate's glass edge: one lit texel line down it."""
+    if room not in GATE_GLASS:
+        return
+    x, y0, y1 = GATE_GLASS[room]
+    glass = canvas.index("glass")
+    for y in range(y0, y1):
+        canvas.ramp[y, x], canvas.step[y, x] = glass, 4
+
+
+def wear_noise(w: int, h: int, cell: int, rng: random.Random) -> np.ndarray:
+    """Smooth 0..1 noise: seeded values on a coarse grid, blended between -
+    worn paint goes in patches, not in single texels."""
+    grid = np.array([[rng.random() for _ in range(w // cell + 2)]
+                     for _ in range(h // cell + 2)])
+    fy, fx = np.mgrid[0:h, 0:w] / cell
+    iy, ix = fy.astype(int), fx.astype(int)
+    ty, tx = fy - iy, fx - ix
+    top = grid[iy, ix] * (1 - tx) + grid[iy, ix + 1] * tx
+    bottom = grid[iy + 1, ix] * (1 - tx) + grid[iy + 1, ix + 1] * tx
+    return top * (1 - ty) + bottom * ty
+
+
+def floor_stencil(canvas: EnvCanvas, room: str) -> None:
+    """The bay's name painted on the deck (R2-04): stencil capitals in the
+    calmed hazard paint inside a painted box, worn in patches - thinner
+    where the noise is high, gone where it is highest - and never filling a
+    plate seam."""
+    if room not in FLOOR_STENCIL:
+        return
+    spec = FLOOR_STENCIL[room]
+    rng = random.Random(spec["seed"])
+    calm = canvas.index("hazard_calm")
+    steel = canvas.index("steel")
+    x0, y0 = spec["at"]
+    marks = []  # (x, y, step)
+    x = x0
+    for ch in spec["text"]:
+        if ch == " ":
+            x += STENCIL_SPACE
+            continue
+        for gy, row in enumerate(STENCIL_GLYPHS[ch]):
+            marks += [(x + gx, y0 + gy, 3) for gx, c in enumerate(row) if c == "#"]
+        x += STENCIL_ADVANCE
+    left, top = x0 - STENCIL_PAD, y0 - STENCIL_PAD
+    right = x - (STENCIL_ADVANCE - 7) - 1 + STENCIL_PAD
+    bottom = y0 + 9 + STENCIL_PAD
+    for bx in range(left, right + 1):
+        marks += [(bx, top, 2), (bx, bottom, 2)]
+    for by in range(top + 1, bottom):
+        marks += [(left, by, 2), (right, by, 2)]
+    noise = wear_noise(right - left + 1, bottom - top + 1, 3, rng)
+    for mx, my, step in marks:
+        worn = noise[my - top, mx - left]
+        if worn > 0.8:
+            continue
+        # Paint bridges a seam rather than filling it.
+        if canvas.ramp[my, mx] == steel and canvas.step[my, mx] == 0:
+            continue
+        if worn > 0.58 or rng.random() < 0.05:
+            step -= 1
+        canvas.ramp[my, mx], canvas.step[my, mx] = calm, step
 
 
 def vote_out_specks(canvas: EnvCanvas, mask: np.ndarray) -> None:
@@ -1472,7 +1582,9 @@ def gantry_sprites(room: str, canvas: EnvCanvas):
     shadow, top-left in world px)."""
     g = GANTRY[room]
     steel = canvas.table["steel"]
-    hazard = canvas.table["hazard"]
+    # The trolley's stripes in the calmed hazard paint, like every stripe on
+    # the deck (R2-04): the bay has one hazard hue.
+    hazard = canvas.table["hazard_calm"]
     w, h = 28, g["bottom"] - g["top"] + 20
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = img.load()
@@ -1643,7 +1755,9 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     stamp_stripes(canvas, masks, atlas)
     extrude_faces(canvas, prop_footprints(scene, layers, atlas))
     contact_shadow(canvas, masks)
-    calm_hazard(canvas, anchors(scene), emissive)
+    calm_hazard(canvas, frame_rects(scene), emissive, masks)
+    gate_glass(canvas, room)
+    floor_stencil(canvas, room)
     vote_out_specks(canvas, masks["wall"] & ~emissive)
     tops, bottoms = face_geometry(scene, room)
     face = face_mask(tops, bottoms)
