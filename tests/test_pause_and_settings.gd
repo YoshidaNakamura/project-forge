@@ -36,6 +36,7 @@ func run(a) -> void:
 	_test_near_whole_scale(a)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
+	_test_pad_back_resumes(a, "user://saves_test_back_%d" % stamp)
 	# Never leave the harness paused for whatever runs next.
 	tree.paused = false
 
@@ -303,9 +304,23 @@ func _test_restart_leaves_the_tree_running(a, save_root: String) -> void:
 	var r := InputEventKey.new()
 	r.keycode = KEY_R
 	r.pressed = true
+	# Studio review, R2-10: one R only asks; it erases nothing.
 	main.pause_menu._unhandled_input(r)
-
-	a.equals(spy.fired, true, "R in the pause menu should ask for a new game")
+	a.equals(spy.fired, false, "One R only asks - the record is not erased")
+	a.equals(main.pause_menu.erase_armed(), true, "One R arms the second")
+	a.equals(main.pause_menu.visible, true, "and the menu stays open")
+	# Any other key keeps the record, and the game stays paused.
+	var other := InputEventKey.new()
+	other.keycode = KEY_A
+	other.pressed = true
+	main.pause_menu._unhandled_input(other)
+	a.equals(main.pause_menu.erase_armed(), false, "Another key disarms it")
+	a.equals(main.pause_menu.visible, true, "and the game stays paused")
+	a.equals(spy.fired, false, "Disarmed, nothing is erased")
+	# R, then R inside the window: that is the new game.
+	main.pause_menu._unhandled_input(r)
+	main.pause_menu._unhandled_input(r)
+	a.equals(spy.fired, true, "R twice in the pause menu asks for a new game")
 
 	# Now the handler itself. Main only reloads the scene when it is inside a
 	# tree, and the harness deliberately runs it outside one - so this exercises
@@ -317,6 +332,28 @@ func _test_restart_leaves_the_tree_running(a, save_root: String) -> void:
 		false,
 		"Restarting must clear the pause before it reloads, or the next run boots frozen"
 	)
+	_cleanup(main)
+
+
+## A pad's BACK resumes the shift; it used to erase the record in one press.
+func _test_pad_back_resumes(a, save_root: String) -> void:
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	main.dialogue.dismiss()
+	main._on_dialogue_dismissed()
+	main._unhandled_input(_escape())
+	var spy := _RestartSpy.new()
+	if main.pause_menu.restart_requested.is_connected(main._restart_run):
+		main.pause_menu.restart_requested.disconnect(main._restart_run)
+	main.pause_menu.restart_requested.connect(spy.on_restart)
+	var back := InputEventJoypadButton.new()
+	back.button_index = JOY_BUTTON_BACK
+	back.pressed = true
+	main.pause_menu._unhandled_input(back)
+	a.equals(main.pause_menu.visible, false, "BACK on a pad closes the pause")
+	a.equals(spy.fired, false, "and never starts a new game")
 	_cleanup(main)
 
 

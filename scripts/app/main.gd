@@ -395,7 +395,10 @@ func _activate_title_choice() -> void:
 		"settings":
 			_open_settings_from_title()
 		"restart":
-			_restart_run()
+			_ask_to_erase()
+		"quit":
+			if is_inside_tree():
+				get_tree().quit()
 		"replay":
 			_request_replay(int(entry.get("index", 0)))
 		_:
@@ -436,6 +439,16 @@ func _dismiss_title() -> void:
 ## Wipes the record and launches again from the first chapter. Reloading the
 ## scene rather than resetting in place means nothing can survive a restart
 ## that would not have survived closing the tab.
+## Q in the pause menu (studio review, R2-10): the shift is saved where it
+## stands and the game goes back to its front door, which offers to continue.
+func _return_to_title() -> void:
+	_set_paused(false)
+	if saves != null and not content.is_empty() and not _run_complete and _ending.is_empty():
+		saves.save_stable(make_snapshot())
+	if is_inside_tree():
+		get_tree().reload_current_scene()
+
+
 func _restart_run() -> void:
 	_set_paused(false)
 	_ending = {}
@@ -516,6 +529,9 @@ func _wire_pause_menu() -> void:
 	if pause_menu.has_signal("restart_requested") \
 			and not pause_menu.restart_requested.is_connected(_restart_run):
 		pause_menu.restart_requested.connect(_restart_run)
+	if pause_menu.has_signal("title_requested") \
+			and not pause_menu.title_requested.is_connected(_return_to_title):
+		pause_menu.title_requested.connect(_return_to_title)
 	if pause_menu.has_signal("resume_requested") \
 			and not pause_menu.resume_requested.is_connected(_on_resume_requested):
 		pause_menu.resume_requested.connect(_on_resume_requested)
@@ -569,6 +585,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_mark_input_handled()
 			return
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			if title_screen.has_method("disarm_erase"):
+				title_screen.disarm_erase()
 			if title_screen.has_method("move"):
 				title_screen.move(-1 if event.is_action_pressed("ui_up") else 1)
 			_mark_input_handled()
@@ -576,7 +594,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_activate_title_choice()
 			_mark_input_handled()
 		elif _had_save_at_boot and _is_restart_key(event):
-			_restart_run()
+			_ask_to_erase()
 			_mark_input_handled()
 		elif progress.replay_unlocked() and _replay_key_index(event) >= 0:
 			_request_replay(_replay_key_index(event))
@@ -1395,6 +1413,16 @@ func _frame_dialogue() -> void:
 
 ## SELECT on a pad: a new game, where the screen offers one (the pause menu,
 ## the closing card). Not on the title - the menu's NEW GAME entry is there.
+## NEW GAME on the title erases the record, so it asks twice (studio review,
+## R2-10): the first ENTER or R arms it for three seconds and the entry says
+## so in the danger rust; the second starts over. Moving disarms it.
+func _ask_to_erase() -> void:
+	if title_screen != null and title_screen.has_method("erase_armed") and not title_screen.erase_armed():
+		title_screen.arm_erase()
+		return
+	_restart_run()
+
+
 func _is_pad_restart(event: InputEvent) -> bool:
 	var button := event as InputEventJoypadButton
 	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK

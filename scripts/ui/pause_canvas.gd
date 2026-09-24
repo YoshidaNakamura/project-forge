@@ -32,9 +32,20 @@ const KEY_ROWS := [
 	[[["W", "A", "S", "D"], "move"], [["E"], "interact"], [["B"], "case board"]],
 	[[["L"], "shift log"], [["ENTER"], "confirm"], [["ESC"], "close or pause"]],
 ]
-const FOOT := [[["ESC"], "resume shift", false], [["R"], "new game  - erases your record", true]]
+## The footer (studio review, R2-10): the ways back on the left in the free
+## cyan - resume, or the title - and the one that destroys the record alone
+## at the right in the danger rust, well clear of them. Armed by a first R,
+## it asks for the second and offers the way out.
+const FOOT_LEFT := [[["ESC"], "resume shift"], [["Q"], "title"]]
+const FOOT_RIGHT := [["R"], "new game \u2014 erases your record"]
+const ARMED_LEFT := [[["ESC"], "keep it"]]
+const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]
 ## Over the title the menu is SETTINGS, and the only way on is back.
-const TITLE_FOOT := [[["ESC"], "back", false]]
+const TITLE_FOOT := [[["ESC"], "back"]]
+const MARGIN := 36.0
+## The controls legend: a framed reference, not live keys - flat caps with a
+## faint outline and no lip, the words in the dim ink.
+const LEGEND := Rect2(88, 258, 464, 54)
 
 var menu: Node
 
@@ -56,7 +67,7 @@ func _draw() -> void:
 	var rows_host := get_parent().get_node_or_null("Rows") as Control
 	if rows_host != null:
 		_draw_rows(font, rows_host.position)
-	_draw_keys(font, 280.0, KEY_ROWS)
+	_draw_legend(font)
 	_draw_footer(font, 334.0)
 
 
@@ -125,28 +136,50 @@ func _draw_chips(font: Font, x: float, top: float, chosen: bool, labels: Array, 
 			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 12, FOCUS_INK if on else DIM)
 
 
-func _draw_keys(font: Font, y: float, rows: Array) -> void:
-	for line in rows:
+## The legend in its own notched frame, its name on a tab over the top edge.
+func _draw_legend(font: Font) -> void:
+	var frame := LEGEND
+	_notched_frame(frame, UiPalette.EDGE)
+	var title := "CONTROLS"
+	var title_w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_rect(Rect2(frame.position.x + 10.0, frame.position.y - 1.0, title_w + 8.0, 3.0), UiPalette.PANEL)
+	draw_string(font, Vector2(frame.position.x + 14.0, frame.position.y + 4.0), title,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.HEAD)
+	var y := frame.position.y + 12.0
+	for line in KEY_ROWS:
 		var width := 0.0
 		for item in line:
 			width += _pair_width(font, item[0], item[1]) + 22.0
 		width -= 22.0
-		var x := (size.x - width) / 2.0
+		var x := floorf(frame.position.x + (frame.size.x - width) / 2.0)
 		for item in line:
-			x = _pair(font, x, y, item[0], item[1], DIM) + 22.0
-		y += 24.0
+			x = _pair(font, x, y, item[0], item[1], DIM, true) + 22.0
+		y += 20.0
+
+
+## A one-pixel frame with its corners notched two pixels, like the panels'.
+func _notched_frame(rect: Rect2, colour: Color) -> void:
+	var r := Rect2(rect.position.floor(), rect.size.round())
+	draw_rect(Rect2(r.position.x + 2.0, r.position.y, r.size.x - 4.0, 1.0), colour)
+	draw_rect(Rect2(r.position.x + 2.0, r.end.y - 1.0, r.size.x - 4.0, 1.0), colour)
+	draw_rect(Rect2(r.position.x, r.position.y + 2.0, 1.0, r.size.y - 4.0), colour)
+	draw_rect(Rect2(r.end.x - 1.0, r.position.y + 2.0, 1.0, r.size.y - 4.0), colour)
+	for corner in [Vector2(1, 1), Vector2(r.size.x - 2.0, 1), Vector2(1, r.size.y - 2.0), Vector2(r.size.x - 2.0, r.size.y - 2.0)]:
+		draw_rect(Rect2(r.position + corner, Vector2.ONE), colour)
 
 
 func _draw_footer(font: Font, y: float) -> void:
-	var foot: Array = TITLE_FOOT if bool(menu.get("from_title")) else FOOT
-	var width := 0.0
-	for item in foot:
-		width += _pair_width(font, item[0], item[1]) + 34.0
-	width -= 34.0
-	var x := (size.x - width) / 2.0
-	for item in foot:
-		# Back to the shift costs nothing; a new game destroys the record.
-		x = _pair(font, x, y, item[0], item[1], WARN if bool(item[2]) else UiPalette.FREE) + 34.0
+	var armed: bool = menu.has_method("erase_armed") and bool(menu.erase_armed())
+	var left: Array = TITLE_FOOT if bool(menu.get("from_title")) else (ARMED_LEFT if armed else FOOT_LEFT)
+	var x := MARGIN
+	for item in left:
+		# The ways back cost nothing.
+		x = _pair(font, x, y, item[0], item[1], UiPalette.FREE) + 34.0
+	if bool(menu.get("from_title")):
+		return
+	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
+	var width := _pair_width(font, right[0], right[1])
+	_pair(font, floorf(size.x - MARGIN - width), y, right[0], right[1], WARN)
 
 
 func _pair_width(font: Font, keys: Array, action: String) -> float:
@@ -156,9 +189,9 @@ func _pair_width(font: Font, keys: Array, action: String) -> float:
 	return w + 5.0 + font.get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 
 
-func _pair(font: Font, x: float, y: float, keys: Array, action: String, tint: Color) -> float:
+func _pair(font: Font, x: float, y: float, keys: Array, action: String, tint: Color, flat := false) -> float:
 	for key in InputGlyphs.keys(keys):
-		x = _cap(font, x, y, String(key)) + 3.0
+		x = (_flat_cap(font, x, y, String(key)) if flat else _cap(font, x, y, String(key))) + 3.0
 	x += 5.0
 	draw_string(font, Vector2(x, y + 10.0), action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)
 	return x + font.get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
@@ -166,6 +199,19 @@ func _pair(font: Font, x: float, y: float, keys: Array, action: String, tint: Co
 
 func _cap_width(font: Font, key: String) -> float:
 	return maxf(14.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 8.0)
+
+
+## A reference keycap: a faint outline and the key's name, no face, no lip.
+func _flat_cap(font: Font, x: float, y: float, key: String) -> float:
+	var w := _cap_width(font, key)
+	var rect := Rect2(floorf(x), floorf(y - 1.0), w, 14.0)
+	UiDraw.frame(self, rect, FAINT)
+	if UiDraw.ARROWS.has(key):
+		UiDraw._arrow(self, (rect.position + rect.size / 2.0).floor(), key, DIM)
+	else:
+		draw_string(font, Vector2(rect.position.x, rect.position.y + 10.0), key,
+			HORIZONTAL_ALIGNMENT_CENTER, w, 12, DIM)
+	return x + w
 
 
 ## A keycap: a raised face with a darker lip, the key's name on it.

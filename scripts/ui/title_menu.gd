@@ -54,8 +54,12 @@ func _find_panel() -> void:
 
 
 ## Where the credits hint sits: the screen's lower right corner, out of the
-## menu's way. A click there opens the credits, as C does.
-const CREDITS_HINT := Rect2(560, 338, 72, 16)
+## menu's way, its words on the footer's baseline (canvas y 341) and 36 px
+## in from the edge. A click there opens the credits, as C does.
+const CREDITS_HINT := Rect2(532, 329, 72, 16)
+## The focus plate fades over its last FADE px in four ordered-dither steps,
+## so it ends before the key art rather than on a hard edge in it.
+const FADE := 16.0
 
 
 func credits_hint_at(point: Vector2) -> bool:
@@ -83,6 +87,23 @@ func row_at(point: Vector2) -> int:
 	return -1
 
 
+## The focused row's plate: solid, then four dither steps over its last FADE
+## px (a 2x2 ordered pattern at 3/4, 1/2, 1/4 of the texels).
+func _focus_plate(rect: Rect2) -> void:
+	var solid := Rect2(rect.position, Vector2(rect.size.x - FADE, rect.size.y))
+	draw_rect(solid, FOCUS_FILL)
+	var step_w := FADE / 4.0
+	for step in 3:
+		var x0 := solid.end.x + step * step_w
+		for y in int(rect.size.y):
+			for x in int(step_w):
+				var px := int(x0) + x
+				var py := int(rect.position.y) + y
+				var cell := (px % 2) + 2 * (py % 2)
+				if cell < 3 - step:
+					draw_rect(Rect2(px, py, 1, 1), FOCUS_FILL)
+
+
 func _draw() -> void:
 	if panel == null or not "entries" in panel:
 		return
@@ -99,7 +120,7 @@ func _draw() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
 	# The keys still work; say so once, quietly, as keycaps like every other
 	# screen's - and a click works too. Left-aligned under the menu.
-	var how := "UP/DOWN choose · ENTER confirm" + ("" if InputGlyphs.pad else " · or click")
+	var how := "UP/DOWN choose · ENTER confirm"
 	var how_w := ceilf(KeyHintRow.line_width(font, how, 12))
 	KeyHintRow.draw_line_of_keys(self, font, how, Rect2(left, HINT_Y - 11.0, how_w, 14.0), 12, INK_FAINT)
 	for i in entries.size():
@@ -108,9 +129,16 @@ func _draw() -> void:
 		var rect := Rect2(left, floorf(MENU_TOP + i * row_h), CARD_W, floorf(row_h) - 3.0)
 		var baseline: float = floorf(rect.position.y + rect.size.y * 0.74)
 		if chosen:
-			draw_rect(rect, FOCUS_FILL)
+			_focus_plate(rect)
 			draw_rect(Rect2(rect.position, Vector2(UiPalette.FOCUS_MARKER, rect.size.y)), UiPalette.FOCUS)
 		var label := String(entry.get("label", ""))
+		var armed: bool = String(entry.get("action", "")) == "restart" and panel.has_method("erase_armed") \
+			and bool(panel.erase_armed())
+		if armed:
+			# Asked once: say what the second press does, in the danger rust.
+			draw_string(font, Vector2(rect.position.x + 12.0, baseline), "NEW GAME \u2014 again to erase your record",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.DANGER)
+			continue
 		draw_string(font, Vector2(rect.position.x + 12.0, baseline), label,
 			HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 20.0, 12, UiPalette.FOCUS if chosen else INK_DIM)
 		var note := String(entry.get("note", ""))

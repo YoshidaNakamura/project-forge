@@ -14,6 +14,8 @@ extends CanvasLayer
 
 signal resume_requested
 signal restart_requested
+## Q: the shift is saved where it stands and the game goes to its title.
+signal title_requested
 ## Fired after the text-size step changes, so Main can restyle the surfaces.
 signal camera_changed
 signal text_scale_changed
@@ -30,6 +32,12 @@ const TRACK := Color(0.15, 0.19, 0.23)
 
 var settings
 var selected := 0
+## A new game erases the record, so R asks twice (studio review, R2-10): the
+## first press arms it for ERASE_WINDOW_MS - the footer says so - and only a
+## second R inside that window starts over. Any other key disarms it, and
+## the game stays paused.
+const ERASE_WINDOW_MS := 3000
+var _erase_until := 0
 
 var _rows: Array = []
 
@@ -86,7 +94,26 @@ func _shade_title(title_mode: bool) -> void:
 
 func close() -> void:
 	visible = false
+	_erase_until = 0
 	UiMotion.closed(self)
+
+
+## Whether a first R is waiting for its second.
+func erase_armed() -> bool:
+	return _erase_until > 0 and Time.get_ticks_msec() < _erase_until
+
+
+func _process(_delta: float) -> void:
+	# The window closes by itself: the footer goes back to how it was.
+	if _erase_until > 0 and not erase_armed():
+		_erase_until = 0
+		_redraw_canvas()
+
+
+func _redraw_canvas() -> void:
+	var canvas := get_node_or_null("Root/PauseCanvas") as Control
+	if canvas != null:
+		canvas.queue_redraw()
 
 
 func _build_rows() -> void:
@@ -241,9 +268,23 @@ func _refresh() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or settings == null:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if erase_armed() and _is_press(event):
+		# The second R starts over; anything else keeps the record.
+		var again := _is_restart_key(event)
+		_erase_until = 0
+		_redraw_canvas()
+		if again:
+			close()
+			restart_requested.emit()
+		_mark_handled()
+		return
+	if event.is_action_pressed("ui_cancel") or _is_pad_back(event):
 		close()
 		resume_requested.emit()
+		_mark_handled()
+	elif _is_title_key(event) and not from_title:
+		close()
+		title_requested.emit()
 		_mark_handled()
 	elif event.is_action_pressed("ui_down"):
 		selected = wrapi(selected + 1, 0, maxi(1, _rows.size()))
@@ -260,8 +301,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_adjust(-1)
 		_mark_handled()
 	elif _is_restart_key(event) and not from_title:
-		close()
-		restart_requested.emit()
+		_erase_until = Time.get_ticks_msec() + ERASE_WINDOW_MS
+		_redraw_canvas()
 		_mark_handled()
 
 
@@ -289,10 +330,30 @@ func _adjust(direction: int) -> void:
 
 func _is_restart_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_R:
-		return true
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+
+
+## A pad's BACK (SELECT) resumes: it used to start a new game in one press.
+func _is_pad_back(event: InputEvent) -> bool:
 	var button := event as InputEventJoypadButton
 	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
+
+
+func _is_title_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_Q
+
+
+## A key or a button going down - what disarms a waiting R.
+func _is_press(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key != null:
+		return key.pressed and not key.echo
+	var button := event as InputEventJoypadButton
+	if button != null:
+		return button.pressed
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed
 
 
 func _mark_handled() -> void:

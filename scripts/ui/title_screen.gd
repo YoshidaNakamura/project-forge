@@ -23,6 +23,28 @@ const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"
 ## and Main acts on whichever entry is selected.
 var entries: Array[Dictionary] = []
 var selected := 0
+## NEW GAME armed by a first press (R2-10), until this many ms.
+const ERASE_WINDOW_MS := 3000
+var _erase_until := 0
+
+
+func arm_erase() -> void:
+	_erase_until = Time.get_ticks_msec() + ERASE_WINDOW_MS
+	# The cursor goes to the entry that is asking.
+	for i in entries.size():
+		if String(entries[i].get("action", "")) == "restart":
+			selected = i
+	_redraw_menu()
+
+
+func disarm_erase() -> void:
+	if _erase_until > 0:
+		_erase_until = 0
+		_redraw_menu()
+
+
+func erase_armed() -> bool:
+	return _erase_until > 0 and Time.get_ticks_msec() < _erase_until
 
 
 ## Dust turning in the lamplight of the key art. The first screen anyone
@@ -65,6 +87,8 @@ const BACKDROP_REST := Vector2(-2, -1)
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	if _erase_until > 0 and not erase_armed():
+		disarm_erase()
 	var t := Time.get_ticks_msec() / 1000.0
 	var backdrop := get_node_or_null("Root/Backdrop") as TextureRect
 	if backdrop != null:
@@ -144,6 +168,9 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	# The settings, reachable before a shift starts: a player should not have
 	# to begin a run to turn the music down or take the full screen.
 	entries.append({"action": "settings", "label": "SETTINGS", "note": ""})
+	# And a way out, on the desktop (R2-10); a browser tab closes itself.
+	if not OS.has_feature("web"):
+		entries.append({"action": "quit", "label": "QUIT", "note": ""})
 	# The label mirrors the menu in plain text: it is what a screen reader
 	# reads, what the tests assert on, and the record of which key does what.
 	var lines: Array[String] = []

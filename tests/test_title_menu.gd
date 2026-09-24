@@ -32,7 +32,13 @@ func _test_first_launch_offers_one_way_in(a, save_root: String) -> void:
 	var main = _boot(a, save_root)
 	if main == null:
 		return
-	a.equals(main.title_screen.entries.size(), 2, "A first launch offers one way in, and the settings")
+	# The desktop build also offers QUIT, last (studio review, R2-10).
+	a.equals(main.title_screen.entries.size(), 3, "A first launch offers one way in, the settings and QUIT")
+	a.equals(
+		String((main.title_screen.entries[2] as Dictionary).get("action", "")),
+		"quit",
+		"QUIT comes last"
+	)
 	a.equals(
 		String((main.title_screen.entries[1] as Dictionary).get("action", "")),
 		"settings",
@@ -55,7 +61,7 @@ func _test_enter_follows_the_selection(a, save_root: String) -> void:
 	var main = _boot(a, save_root)
 	if main == null:
 		return
-	a.equals(main.title_screen.entries.size(), 3, "A launch with a record offers continue, restart and the settings")
+	a.equals(main.title_screen.entries.size(), 4, "A launch with a record offers continue, restart, the settings and QUIT")
 	a.equals(
 		String((main.title_screen.entries[1] as Dictionary).get("action", "")),
 		"restart",
@@ -71,9 +77,13 @@ func _test_enter_follows_the_selection(a, save_root: String) -> void:
 	)
 	main._unhandled_input(_action("ui_down"))
 	main._unhandled_input(_action("ui_down"))
+	main._unhandled_input(_action("ui_down"))
 	a.equals(main.title_screen.selected, 0, "The cursor wraps rather than sticking")
 	main._unhandled_input(_action("ui_up"))
-	a.equals(main.title_screen.selected, 2, "UP wraps the other way")
+	a.equals(main.title_screen.selected, 3, "UP wraps the other way")
+	a.equals(String(main.title_screen.current().get("action", "")), "quit", "onto QUIT")
+	main._unhandled_input(_action("ui_up"))
+	a.equals(main.title_screen.selected, 2, "UP again is the settings")
 	# SETTINGS opens the pause menu over the title, and ESC comes back.
 	main._unhandled_input(_action("ui_accept"))
 	a.equals(main.pause_menu.visible, true, "ENTER on SETTINGS opens the settings")
@@ -89,11 +99,19 @@ func _test_enter_follows_the_selection(a, save_root: String) -> void:
 		false,
 		"There should be a record to discard before the test discards it"
 	)
+	# Studio review, R2-10: the first ENTER only asks.
+	main._unhandled_input(_action("ui_accept"))
+	a.equals(main.title_screen.erase_armed(), true, "The first ENTER on NEW GAME asks again")
+	a.equals(
+		main.saves.peek_chapter_id().is_empty(),
+		false,
+		"One ENTER erases nothing"
+	)
 	main._unhandled_input(_action("ui_accept"))
 	a.equals(
 		main.saves.peek_chapter_id().is_empty(),
 		true,
-		"ENTER on NEW GAME starts over instead of continuing the old shift"
+		"ENTER twice on NEW GAME starts over instead of continuing the old shift"
 	)
 	_cleanup(main, true)
 

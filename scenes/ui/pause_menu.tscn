@@ -68,6 +68,7 @@ text = "UP / DOWN to choose · LEFT / RIGHT to set"
 horizontal_alignment = 1
 
 [node name="ControlsTitle" type="Label" parent="Root"]
+visible = false
 layout_mode = 0
 offset_left = 16.0
 offset_top = 256.0
