@@ -2137,3 +2137,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   shows no odd-width run in 03 or 08. Glints: COST or FREE, fading from
   nothing to a four-point star with a core 60% toward white and back out; a
   locked interaction shows none (a grey cross read as a stray cursor).
+
+- 2026-09-25 (session 16, cont. 85): R2-07, the holding pens. The cells
+  read as a barn (warm plank mats). build_backdrops: pen_boxes() lays out
+  every cell once (its box, number, trough, grate, feed tray, bedding and
+  gate - one seeded layout for the mat, the props and the plate), reading
+  which cell is DV-4's and which stands empty from the scene's AutoLights
+  metadata (warm_pen, empty_pen; room_lighting reads the same).
+  lay_pen_mats(): a cool rubber mat on holding steel 3 (the empty cell 4)
+  with a groove a step down every fourth row, a drain channel along the
+  back wall, a 3x3 grate, and a path worn a step up from the gate to the
+  trough in every occupied cell. dress_pens(): a wall trough with its water
+  line and one glint, a feed tray with pellets, a quilted bedding pad in a
+  front corner, claw scuffs by the gate - each prop with a lit top-left edge
+  and a SHARED_DARKEST contact shadow. Cell 7 (DV-4's): its straw pushed
+  into a corner nest with the hollow it lies in, 8-12 scuffs along the
+  glass where it paces, the feed tray knocked askew, its number lit (the
+  digits drawn above the light map by room_life, from life.json's
+  lit_texels). The empty cell: no bedding, a dry trough ringed with
+  residue, a bare bracket over a clean patch. The cells are numbered on
+  from the crew's side of the partition (chapter 3: "the numbering does not
+  restart on the pen side") - DV-4's is 07, the rest 08-20 - on 11x7 plates
+  drawn after the wall face (pen_plates), and the column plates over them
+  carry letters (A-C) instead of 01-03. room_lighting: a light per occupied
+  cell shaped to its floor (PenLight1.., cold 0.70/0.82/1.0 at 0.35),
+  DV-4's warm at 1.25, the empty cell dark; no wall lamp hangs over a cell
+  (the same rule in wall_fittings and _spawn_fixtures) - their pools made
+  the top cells the brightest. The night is (0.31, 0.37, 0.55). New
+  test_pen_lights. Measured: DV-4's floor in 07 median 51 (was 18); in g14
+  cell 07 is 45 against 24-32 for the rest. 07 median 32, corners 21: a
+  brighter night to reach 35 pushes the corners past 20 - noted.

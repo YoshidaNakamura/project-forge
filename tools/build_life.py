@@ -127,6 +127,16 @@ def grow_lamps() -> list[list[int]]:
     return [[fx - 3, fy - 1, 7] for fx, fy in bb.wall_fittings("growth_ring")]
 
 
+def lit_plate() -> list[list[int]]:
+    """Cell 7's plate (studio review, R2-07): the texels of its number, which
+    glow - drawn above the light map, where the backdrop's paint would be
+    lit like the bars around it."""
+    for pen in bb.pen_boxes("holding_row"):
+        if pen["warm"]:
+            return [list(p) for p in bb.plate_digits(*bb.pen_plate_at(pen), pen["number"])]
+    return []
+
+
 def fans() -> list[list[int]]:
     """The holding row's floor vents: a fan turning behind each grille."""
     out = []
@@ -168,6 +178,8 @@ def main() -> int:
             "blade": list(steel_h[4]),
             "chase": CHASE,
             "chase_lit": list(glass_h[5]),
+            "lit_texels": lit_plate(),
+            "lit_colour": list(glass_h[5]),
         },
     }
     (OUT / "life.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")

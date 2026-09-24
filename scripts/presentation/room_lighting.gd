@@ -171,6 +171,14 @@ const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
 const HERO_OFFSET := Vector2(0, -8)
 const HERO_SCALE := 0.9
 const HERO_CURRENT := {"CargoRoom": 1.3, "GrowthRing": 2.1, "HoldingRow": 1.6}
+# The holding row's cells (studio review, R2-07): each occupied cell under a
+# cold light of its own over its floor, DV-4's warm and always on, the empty
+# one dark. Which is which: this node's metadata (warm_pen, empty_pen, world
+# points), which build_backdrops reads too.
+const PEN_FLOOR := Vector2i(13, 2)
+const PEN_LIGHT := {"color": Color(0.70, 0.82, 1.0), "energy": 0.35}
+const WARM_PEN_LIGHT := {"color": Color(1.0, 0.86, 0.67), "energy": 1.25}
+const PEN_REACH := 1.15  # the pool's size over the cell's longer side
 const HERO_COLOURS := {"CargoRoom": Color(1.0, 0.86, 0.67)}
 
 var _animated: Array = []  # {light, glows: [[sprite, base_alpha]], base_energy, mode, phase}
@@ -220,6 +228,7 @@ func _ready() -> void:
 				_vent_steam(layer)
 		for lamp in lamps:
 			_spawn_lamp(lamp)
+		_light_pens(room)
 		_raise_emissive(room)
 		_mirror_lights(room)
 		_sync_mirrors()
@@ -711,6 +720,45 @@ func _apply_objectives() -> void:
 		(_heroes[target] as PointLight2D).visible = _objectives.has(target)
 
 
+## A light over each occupied cell's floor, shaped to the cell.
+func _light_pens(room: Node) -> void:
+	var layer := room.get_node_or_null("FloorAndWalls") as TileMapLayer
+	if layer == null:
+		return
+	var cells: Array = []
+	for cell in layer.get_used_cells():
+		if layer.get_cell_atlas_coords(cell) == PEN_FLOOR:
+			cells.append(cell)
+	if cells.is_empty():
+		return
+	var warm: Vector2 = get_meta("warm_pen", Vector2(-1, -1))
+	var empty: Vector2 = get_meta("empty_pen", Vector2(-1, -1))
+	var cookie: Texture2D = load("res://assets/art/light_cookie.png")
+	var index := 0
+	for pen in _clusters(cells):
+		index += 1
+		var low := Vector2i(pen[0])
+		var high := Vector2i(pen[0])
+		for cell in pen:
+			low = Vector2i(mini(low.x, cell.x), mini(low.y, cell.y))
+			high = Vector2i(maxi(high.x, cell.x), maxi(high.y, cell.y))
+		var top_left := layer.map_to_local(low) - Vector2(8, 8)
+		var box := Rect2(top_left, Vector2(high - low + Vector2i.ONE) * 16.0)
+		if box.has_point(empty):
+			continue
+		var params: Dictionary = WARM_PEN_LIGHT if box.has_point(warm) else PEN_LIGHT
+		var light := PointLight2D.new()
+		light.name = "PenLight%d" % index
+		light.position = to_local(layer.to_global(box.get_center()))
+		light.color = params["color"]
+		light.energy = float(params["energy"]) * energy_scale / 2.0
+		light.texture = cookie
+		var longer := maxf(box.size.x, box.size.y)
+		light.texture_scale = longer * PEN_REACH / float(cookie.get_width())
+		light.set_meta("map_squash", box.size / longer)
+		add_child(light)
+
+
 ## Ceiling strips along the top wall: one warm pool every few tiles, throwing
 ## light DOWN into the aisle so the floor plating stays readable in the dark.
 func _spawn_fixtures(layer: TileMapLayer, cells: Array) -> void:
@@ -727,6 +775,10 @@ func _spawn_fixtures(layer: TileMapLayer, cells: Array) -> void:
 			# On the wall's face in a painted room, where the backdrop draws the
 			# fitting (build_backdrops.wall_fittings uses this same rule).
 			var lamp: Vector2 = layer.to_global(layer.map_to_local(cell)) + Vector2(0, 4 if painted_backdrop else 12)
+			# Not over a holding cell: the cells have their own lights (R2-07).
+			var land := layer.local_to_map(layer.to_local(lamp + Vector2(0, 38)))
+			if layer.get_cell_atlas_coords(land) == PEN_FLOOR:
+				continue
 			var mode: String = FLICKER if (cell.x + cell.y) % 5 == 0 else STEADY
 			# The lamp sits on the wall; its pool lands on the aisle floor
 			# below, the way the reference throws light onto the pavement.

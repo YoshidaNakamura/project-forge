@@ -531,12 +531,20 @@ TRAY_GAPS = (1, 2)  # harvested trays per row
 PIPES_H = {(3, 1), (0, 2), (7, 2)}
 PIPES_V = {(4, 1), (8, 2)}
 PIPE_ELBOW = (5, 1)
-# The holding row's pens, each with two or three things in it: bedding, a
-# water trough, a feed tray, claw scuffs - and an ID plate on its header
-# bar. DV-4's pen has its tag plate and a trough with a water line; one pen
-# stands empty, the bedding stripped and the tag bracket bare.
-PEN_PROPS = ("bedding", "trough", "feeder", "scuffs")
-DV4_AT = (408, 176)  # world px, holding_row.tscn DV4
+# The cells, clinical (studio review, R2-07): a cool rubber mat on the
+# room's steel with a groove every fourth row, a drain channel along the
+# back wall and a grate, a worn path from the gate to the trough; props two
+# steps off the mat with a lit top-left edge and a SHARED_DARKEST contact
+# shadow. The cells are numbered on from the crew's side of the partition
+# (chapter 3: "the numbering does not restart on the pen side"): DV-4's is
+# 07. Which cell is DV-4's and which stands empty comes from the scene's
+# AutoLights metadata (warm_pen, empty_pen), which room_lighting reads too.
+PEN_FIRST_NUMBER = 7
+PEN_MAT_STEP = 3
+PEN_GROOVE_EVERY = 4
+PEN_GRATE = ["141", "141", "141"]
+PEN_PATH_WIDTH = 2.4
+PEN_LAYOUT_SEED = 11  # one layout for the mat, the props and the plates
 
 # One landmark per room, so each has a silhouette to remember it by, all
 # without touching the layout. The bay: a gantry crane over the belt (a
@@ -941,24 +949,105 @@ def lay_plates(canvas: EnvCanvas, lab: np.ndarray, masks: dict, seed: int) -> No
                     canvas.shift(scuff & full & ~edge & ~lip, -1)
 
 
-def lay_pen_mats(canvas: EnvCanvas, masks: dict, seed: int) -> None:
-    """Pen floors in ribbed rubber matting: one dark warm tone with a groove
-    every fourth row, a little spilled bedding and grit. Institutional, not
-    a barn."""
-    rng = random.Random(seed)
-    pen = masks["pen"] & masks["plate"]
-    if not pen.any():
+def pen_meta(scene: str) -> dict:
+    """The scene's pen metadata (on its AutoLights node): world points."""
+    text = (ROOT / "scenes" / ("%s.tscn" % scene)).read_text(encoding="utf-8")
+    out = {}
+    for key in ("warm_pen", "empty_pen"):
+        found = re.search(r"metadata/%s = Vector2\(([-\d.]+), ([-\d.]+)\)" % key, text)
+        if found:
+            out[key] = (float(found.group(1)), float(found.group(2)))
+    return out
+
+
+def pen_boxes(scene: str) -> list[dict]:
+    """Every cell: its box (world px), its number, whether it is DV-4's
+    ('warm') or the empty one, and where its trough, grate, bedding and feed
+    tray go - one seeded layout, shared by the mat and the props."""
+    fw = cells(scene, "FloorAndWalls")
+    floor = {(x, y) for (x, y), (_s, ax, ay, _a) in fw.items() if (ax, ay) == PEN_FLOOR}
+    groups, seen = [], set()
+    for start in sorted(floor):
+        if start in seen:
+            continue
+        todo, group = [start], []
+        seen.add(start)
+        while todo:
+            cx, cy = todo.pop()
+            group.append((cx, cy))
+            for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if (nx, ny) in floor and (nx, ny) not in seen:
+                    seen.add((nx, ny))
+                    todo.append((nx, ny))
+        groups.append(group)
+    meta = pen_meta(scene)
+
+    def holds(box, point):
+        return point is not None and box[0] <= point[0] < box[2] and box[1] <= point[1] < box[3]
+
+    pens = []
+    for group in groups:
+        xs, ys = [c[0] for c in group], [c[1] for c in group]
+        box = (min(xs) * TILE, min(ys) * TILE, (max(xs) + 1) * TILE, (max(ys) + 1) * TILE)
+        pens.append({"box": box, "warm": holds(box, meta.get("warm_pen")),
+                     "empty": holds(box, meta.get("empty_pen"))})
+    pens.sort(key=lambda p: (p["box"][0], p["box"][1]))
+    number = PEN_FIRST_NUMBER + 1
+    for pen in pens:
+        if pen["warm"]:
+            pen["number"] = PEN_FIRST_NUMBER
+        else:
+            pen["number"], number = number, number + 1
+        rng = random.Random(PEN_LAYOUT_SEED * 1000 + pen["number"])
+        left, top, right, bottom = pen["box"]
+        # The trough on the back wall, the grate on the other side of it,
+        # the feed tray beside the trough, the bedding in a front corner.
+        trough_x = left + rng.randint(4, max(4, right - left - 15))
+        pen["trough"] = (trough_x, top + 3)
+        far = trough_x - left > (right - left) // 2
+        pen["grate"] = (left + 4 if far else right - 8, top + 3)
+        feed_x = trough_x + 13 if trough_x + 22 < right else trough_x - 11
+        pen["feed"] = (feed_x, top + 5)
+        corner_left = rng.random() < 0.5
+        pen["bedding"] = (left + 3 if corner_left else right - 16, bottom - 12)
+        pen["gate"] = ((left + right) // 2 + rng.randint(-6, 6), bottom - 1)
+    return pens
+
+
+def lay_pen_mats(canvas: EnvCanvas, scene: str, masks: dict, seed: int) -> None:
+    """Pen floors in a cool rubber mat (studio review, R2-07; they read as
+    barn planks): the room's steel with a groove a step down every fourth
+    row, a drain channel along the back wall, a 3x3 grate, and in an
+    occupied cell a path worn a step up from the gate to the trough. The
+    empty cell's mat is a step lighter and unworn."""
+    pens = pen_boxes(scene)
+    if not pens:
         return
-    warm = canvas.index("warm")
-    canvas.ramp[pen] = warm
-    canvas.step[pen] = 1
-    grooves = np.zeros((H, W), bool)
-    grooves[np.arange(H) % 4 == 3, :] = True
-    canvas.step[pen & grooves] = 0
-    ys, xs = np.nonzero(pen & ~grooves)
-    for _ in range(int(len(ys) / 180)):
-        i = rng.randrange(len(ys))
-        canvas.step[ys[i], xs[i]] = rng.choice((0, 2, 2, 3))
+    steel = canvas.index("steel")
+    rng = random.Random(seed)
+    for pen in pens:
+        left, top, right, bottom = pen["box"]
+        area = np.zeros((H, W), bool)
+        area[top:bottom, left:right] = True
+        mat = area & masks["pen"] & masks["plate"]
+        base = PEN_MAT_STEP + (1 if pen["empty"] else 0)
+        canvas.ramp[mat], canvas.step[mat] = steel, base
+        rows = (np.arange(H)[:, None] - top) % PEN_GROOVE_EVERY == PEN_GROOVE_EVERY - 1
+        canvas.step[mat & rows] = base - 1
+        if not pen["empty"]:
+            (gx, gy), (tx, ty) = pen["gate"], pen["trough"]
+            mid = ((gx + tx + 5) // 2 + rng.randint(-5, 5), (gy + ty) // 2 + rng.randint(-4, 4))
+            worn = _near_polyline([(gx, gy), mid, (tx + 5, ty + 5)], PEN_PATH_WIDTH)
+            worn &= _value_noise(seed + pen["number"], 4) > 0.3
+            canvas.step[mat & worn] = base + 1
+        drain = np.zeros((H, W), bool)
+        drain[top + 1, left + 1:right - 1] = True
+        canvas.step[mat & drain] = 1
+        gx, gy = pen["grate"]
+        for dy, row in enumerate(PEN_GRATE):
+            for dx, ch in enumerate(row):
+                if mat[gy + dy, gx + dx]:
+                    canvas.step[gy + dy, gx + dx] = int(ch)
 
 
 def _value_noise(seed: int, spacing: int) -> np.ndarray:
@@ -1430,122 +1519,186 @@ def _valve_box(put, steel, accent, x0, y0, dx, dy):
 
 
 def dress_pens(canvas: EnvCanvas, scene: str, seed: int) -> None:
-    """Things in the pens: per pen two or three props from PEN_PROPS on its
-    matting, an ID plate on its header bar; DV-4's pen a tag plate and a
-    trough with a water line; one pen empty - bedding stripped, bracket
-    bare. Clinical, worn, institutional."""
-    rng = random.Random(seed)
-    fw = cells(scene, "FloorAndWalls")
-    floor = {(x, y) for (x, y), (_s, ax, ay, _a) in fw.items() if (ax, ay) == PEN_FLOOR}
-    if not floor:
+    """What is in the cells (studio review, R2-07). Each occupied cell: a
+    wall trough with its water line, a feed tray, a bedding pad in a front
+    corner, claw scuffs by the gate, and its number on the header bar.
+    DV-4's cell (07): the bedding pushed into a corner nest with the hollow
+    it lies in, scuffs massed along the glass where it paces, the feed tray
+    knocked askew, its number lit. The empty cell: no bedding, a dry trough
+    ringed with residue, and a bare bracket over a clean patch where the
+    plate hung."""
+    pens = pen_boxes(scene)
+    if not pens:
         return
-    pens = []
-    seen = set()
-    for start in sorted(floor):
-        if start in seen:
-            continue
-        todo, pen = [start], []
-        seen.add(start)
-        while todo:
-            cx, cy = todo.pop()
-            pen.append((cx, cy))
-            for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                if (nx, ny) in floor and (nx, ny) not in seen:
-                    seen.add((nx, ny))
-                    todo.append((nx, ny))
-        pens.append(pen)
-    warm = canvas.index("warm")
-    steel = canvas.index("steel")
-    glass = canvas.index("glass")
+    rng = random.Random(seed)
+    ink = {"warm": canvas.index("warm"), "steel": canvas.index("steel"),
+           "glass": canvas.index("glass"), "void": canvas.index("void")}
 
     def put(px, py, ramp, step):
         if 0 <= px < W and 0 <= py < H:
-            canvas.ramp[py, px], canvas.step[py, px] = ramp, step
+            canvas.ramp[py, px], canvas.step[py, px] = ink[ramp], step
 
-    dv4 = next((i for i, pen in enumerate(pens)
-                if any(cx * TILE <= DV4_AT[0] < (cx + 1) * TILE and cy * TILE <= DV4_AT[1] < (cy + 1) * TILE
-                       for cx, cy in pen)), -1)
-    others = [i for i in range(len(pens)) if i != dv4]
-    empty = rng.choice(others) if others else -1
-    for i, pen in enumerate(pens):
-        xs = [cx for cx, _ in pen]
-        ys = [cy for _, cy in pen]
-        left, right = min(xs) * TILE, (max(xs) + 1) * TILE
-        top, bottom = min(ys) * TILE, (max(ys) + 1) * TILE
-        # The ID plate, on the bar above the pen, left of centre.
-        _plate(put, steel, left + (right - left) // 2 - 10, top - 6, bare=(i == empty))
-        if i == dv4:
-            _trough(put, steel, glass, left + 4, bottom - 10, water=True)
+    for pen in pens:
+        left, top, right, bottom = pen["box"]
+        _trough(put, *pen["trough"], water=not pen["empty"])
+        if pen["empty"]:
             continue
-        if i == empty:
-            # Stripped: straw left where the bedding was, its outline pressed in.
-            for px in range(left + 5, left + 19):
-                put(px, top + 6, warm, 0)
-                put(px, top + 15, warm, 0)
-            for py in range(top + 6, top + 16):
-                put(left + 5, py, warm, 0)
-                put(left + 18, py, warm, 0)
-            for _ in range(10):
-                put(rng.randrange(left + 6, left + 18), rng.randrange(top + 7, top + 15), warm, 3)
-            continue
-        chosen = rng.sample(PEN_PROPS, rng.randint(2, 3))
-        slots = [(left + 4, top + 5), (right - 22, top + 5), (left + 4, bottom - 12), (right - 22, bottom - 12)]
-        rng.shuffle(slots)
-        for prop, (px, py) in zip(chosen, slots):
-            if prop == "bedding":
-                _bedding(put, warm, px, py, rng)
-            elif prop == "trough":
-                _trough(put, steel, glass, px, py, water=rng.random() < 0.6)
-            elif prop == "feeder":
-                _feeder(put, steel, warm, px, py)
-            else:
-                for k in range(3):
-                    for t in range(4):
-                        put(px + 3 + k * 3 + t, py + 2 + t, warm, 0)
+        fx, fy = pen["feed"]
+        _feed_tray(put, fx, fy, rng, askew=pen["warm"])
+        if pen["warm"]:
+            _nest(put, right - 17, top + 12, rng)
+            # It paces along the glass.
+            for _ in range(rng.randint(8, 12)):
+                _scuff(put, left + rng.randint(1, 6), rng.randint(top + 4, bottom - 6), rng)
+        else:
+            _bedding(put, *pen["bedding"], rng)
+            for _ in range(rng.randint(3, 4)):
+                gx, gy = pen["gate"]
+                _scuff(put, gx + rng.randint(-10, 8), gy - rng.randint(4, 10), rng)
 
 
-def _plate(put, steel, x, y, bare=False):
-    """An ID plate on a header bar - or, bare, just its bracket."""
-    for px in range(x, x + 20):
-        put(px, y, steel, 1)
-        put(px, y + 3, steel, 1)
+def pen_plates(canvas: EnvCanvas, scene: str, seed: int) -> None:
+    """Each cell's plate on the bar - or, for a top cell, the wall face - over
+    it: drawn after the face, which would paint over the top cells' plates."""
+    ink = {"steel": canvas.index("steel"), "glass": canvas.index("glass"), "void": canvas.index("void")}
+
+    def put(px, py, ramp, step):
+        if 0 <= px < W and 0 <= py < H:
+            canvas.ramp[py, px], canvas.step[py, px] = ink[ramp], step
+
+    for pen in pen_boxes(scene):
+        x, y = pen_plate_at(pen)
+        _id_plate(put, x, y, pen["number"], lit=pen["warm"], bare=pen["empty"])
+
+
+def pen_plate_at(pen: dict) -> tuple[int, int]:
+    """Where a cell's 11x7 plate hangs: centred over it on its header."""
+    left, top, right, _bottom = pen["box"]
+    return (left + right) // 2 - 5, top - 11
+
+
+def plate_digits(x: int, y: int, number: int) -> list[tuple[int, int]]:
+    """The texels of a plate's number (3x5 digits), plate at (x, y)."""
+    out = []
+    for i, ch in enumerate("%02d" % number):
+        for dy, row in enumerate(DIGITS_3X5[ch]):
+            out += [(x + 2 + i * 4 + dx, y + 1 + dy) for dx, bit in enumerate(row) if bit == "1"]
+    return out
+
+
+def _shadow(put, x, y, w, h):
+    """A prop's contact shadow: SHARED_DARKEST down its right side and
+    along its bottom, a texel out."""
+    for py in range(y + 1, y + h + 1):
+        put(x + w, py, "steel", 0)
+    for px in range(x + 1, x + w + 1):
+        put(px, y + h, "steel", 0)
+
+
+def _id_plate(put, x, y, number, lit=False, bare=False):
+    """The cell's plate on its header bar, 11x7: its number in 3x5 digits,
+    void on steel - DV-4's lit. A cell with no plate shows its bare bracket
+    and the clean patch the plate kept from the grime."""
     if bare:
-        put(x, y + 1, steel, 5)
-        put(x + 19, y + 1, steel, 5)
+        for py in range(y + 1, y + 6):
+            for px in range(x + 1, x + 10):
+                put(px, py, "steel", 4 if 1 < py - y < 5 and 1 < px - x < 9 else 3)
+        put(x, y + 3, "steel", 5)
+        put(x + 10, y + 3, "steel", 5)
         return
-    for px in range(x + 1, x + 19):
-        for py in range(y + 1, y + 3):
-            put(px, py, steel, 7)
-    for px in range(x + 3, x + 17, 3):
-        put(px, y + 1, steel, 2)
+    for py in range(y, y + 7):
+        for px in range(x, x + 11):
+            edge = py in (y, y + 6) or px in (x, x + 10)
+            put(px, py, "steel", 4 if py == y else (1 if edge else 2))
+    for px, py in plate_digits(x, y, number):
+        put(px, py, "glass" if lit else "void", 5 if lit else 4)
 
 
-def _bedding(put, warm, x, y, rng):
-    for py in range(y, y + 8):
-        for px in range(x, x + 16):
-            edge = py in (y, y + 7) or px in (x, x + 15)
-            put(px, py, warm, 1 if edge else (3 if rng.random() < 0.7 else 4))
-
-
-def _trough(put, steel, glass, x, y, water):
-    for py in range(y, y + 6):
-        for px in range(x, x + 14):
-            edge_lit = py == y or px == x
-            edge_dark = py == y + 5 or px == x + 13
-            put(px, py, steel, 6 if edge_lit else (1 if edge_dark else 2))
+def _trough(put, x, y, water=True):
+    """A wall trough, 10x4, on the back wall: a steel 6 lip, the water line
+    with one bright glint - or, dry, a residue ring round the basin."""
+    for px in range(x, x + 10):
+        put(px, y, "steel", 6)
+    for py in range(y + 1, y + 4):
+        put(x, py, "steel", 6)
+        put(x + 9, py, "steel", 3)
+    for px in range(x + 1, x + 9):
+        put(px, y + 3, "steel", 3)
+        if water:
+            put(px, y + 1, "glass", 4)
+            put(px, y + 2, "steel", 2)
+        else:
+            put(px, y + 1, "steel", 1 if px in (x + 1, x + 8) else 2)
+            put(px, y + 2, "steel", 1)
     if water:
-        for px in range(x + 2, x + 12):
-            put(px, y + 2, glass, 3)
-            put(px, y + 3, glass, 2)
+        put(x + 2, y + 1, "glass", 5)
+    _shadow(put, x, y, 10, 4)
 
 
-def _feeder(put, steel, warm, x, y):
+def _feed_tray(put, x, y, rng, askew=False):
+    """A feed tray, 8x5, steel 5 with a lit top-left edge and two or three
+    pellets. Knocked askew, its lower half sits a texel over."""
     for py in range(y, y + 5):
-        for px in range(x, x + 10):
-            edge = py in (y, y + 4) or px in (x, x + 9)
-            put(px, py, steel, 5 if (py == y or px == x) and edge else (1 if edge else 2))
-    for px in range(x + 2, x + 8):
-        put(px, y + 2, warm, 2)
+        shift = 1 if askew and py >= y + 3 else 0
+        for px in range(x, x + 8):
+            lit = py == y or px == x
+            put(px + shift, py, "steel", 7 if lit else (3 if py == y + 4 or px == x + 7 else 5))
+    for _ in range(rng.randint(2, 3)):
+        put(x + rng.randint(2, 5), y + rng.randint(1, 2), "warm", 4)
+    _shadow(put, x + (1 if askew else 0), y, 8, 5)
+
+
+BEDDING = [
+    "..55555555..",
+    ".5544444443.",
+    "554434343443",
+    "544332223443",
+    "543322222343",
+    "544332223443",
+    ".4443434443.",
+    "..33333333..",
+]
+
+
+def _bedding(put, x, y, rng):
+    """A bedding pad, 12x8, soft-cornered: a tan cushion (warm 4) with a lit
+    rim (warm 5) up and left, quilting, the hollow it is pressed into (warm
+    2-3), a few loose strands - and its shadow."""
+    for dy, row in enumerate(BEDDING):
+        for dx, ch in enumerate(row):
+            if ch != ".":
+                put(x + dx, y + dy, "warm", int(ch))
+    for _ in range(3):
+        put(x + rng.choice((-1, 12)), y + rng.randint(2, 6), "warm", 4)
+    _shadow(put, x, y, 12, 8)
+
+
+def _nest(put, x, y, rng):
+    """DV-4's bedding, pushed into the corner and heaped: straw strands
+    (warm 4-5) over a warm 3 heap with a ragged rim, the hollow it lies in
+    (warm 2), and strands dragged out across the mat."""
+    for py in range(y, y + 11):
+        for px in range(x, x + 15):
+            nx, ny = (px - x - 7) / 7.5, (py - y - 5) / 5.5
+            if nx * nx + ny * ny > 1.0 + rng.uniform(-0.2, 0.1):
+                continue
+            step = 3
+            if nx * nx * 1.6 + (ny - 0.1) ** 2 * 2.2 < 0.4:
+                step = 2
+            elif rng.random() < 0.45:
+                step = 5 if ny < 0 else 4
+            put(px, py, "warm", step)
+    for _ in range(8):
+        sx, sy = x + rng.randint(-5, 14), y + rng.randint(10, 15)
+        put(sx, sy, "warm", 4)
+        put(sx + rng.choice((-1, 1)), sy + rng.choice((0, 1)), "warm", 3)
+
+
+def _scuff(put, x, y, rng):
+    """A claw scuff: a 3-4 texel diagonal scratch, lighter than the mat."""
+    step = rng.choice((1, -1))
+    for k in range(rng.randint(3, 4)):
+        put(x + k, y + k * step if step > 0 else y - k, "steel", 5)
 
 
 def prop_footprints(scene: str, layers: list[str], atlas: np.ndarray) -> np.ndarray:
@@ -2018,6 +2171,12 @@ def scene_lamps(scene: str) -> list[float]:
     return values[0::2]
 
 
+COLUMN_LETTERS = "ABC"
+LETTERS_3X5 = {
+    "A": ["010", "101", "111", "101", "101"],
+    "B": ["110", "101", "110", "101", "110"],
+    "C": ["011", "100", "100", "100", "011"],
+}
 DIGITS_3X5 = {
     "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
     "2": ["111", "001", "111", "100", "111"], "3": ["111", "001", "011", "001", "111"],
@@ -2088,14 +2247,18 @@ def pen_groups(scene: str) -> list[tuple[int, int]]:
 
 WALL_N = (5, 0)
 FIXTURE_SPACING = 6
+FIXTURE_THROW = 38  # room_lighting: where a wall light's pool lands, below it
 
 
 def wall_fittings(scene: str) -> list[tuple[int, int]]:
     """Where a room without painted lamps hangs its wall lights (world px):
     the same rule as room_lighting._spawn_fixtures - along each run of
     WALL_N cells, sorted, every FIXTURE_SPACING-th cell from the middle of
-    the first stride, at the cell's centre and four px down."""
-    wall = [(x, y) for (x, y), (_s, ax, ay, _a) in cells(scene, "FloorAndWalls").items() if (ax, ay) == WALL_N]
+    the first stride, at the cell's centre and four px down - except over a
+    holding cell, whose pool would land on the cell's floor: the cells have
+    their own lights (studio review, R2-07)."""
+    fw = cells(scene, "FloorAndWalls")
+    wall = [(x, y) for (x, y), (_s, ax, ay, _a) in fw.items() if (ax, ay) == WALL_N]
     remaining = set(wall)
     out = []
     while remaining:
@@ -2110,7 +2273,11 @@ def wall_fittings(scene: str) -> list[tuple[int, int]]:
                     todo.append((nx, ny))
         for count, (cx, cy) in enumerate(sorted(run), start=1):
             if (count - 1) % FIXTURE_SPACING == FIXTURE_SPACING // 2:
-                out.append((cx * TILE + TILE // 2, cy * TILE + TILE // 2 + 4))
+                x, y = cx * TILE + TILE // 2, cy * TILE + TILE // 2 + 4
+                land = fw.get((x // TILE, (y + FIXTURE_THROW) // TILE))
+                if land is not None and (land[1], land[2]) == PEN_FLOOR:
+                    continue
+                out.append((x, y))
     return out
 
 
@@ -2179,7 +2346,9 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
     elif room == "holding":
         # Cell-number plates over each pen: a dark plate with a lit top
         # edge, the number in the room's cold accent.
-        for number, (x0, x1) in enumerate(pen_groups(scene), start=1):
+        # A letter per column of cells: the cells carry the numbers now,
+        # running on from the crew's side (R2-07).
+        for letter, (x0, x1) in zip(COLUMN_LETTERS, pen_groups(scene)):
             cx = (x0 + x1) // 2
             t = int(tops[min(W - 1, cx)])
             if t < 0:
@@ -2189,11 +2358,10 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
                 for dx in range(11):
                     edge = dy in (0, 6) or dx in (0, 10)
                     put(px + dx, py + dy, steel, 6 if dy == 0 else (2 if edge else 0))
-            for i, ch in enumerate("%02d" % number):
-                for dy, row in enumerate(DIGITS_3X5[ch]):
-                    for dx, bit in enumerate(row):
-                        if bit == "1":
-                            put(px + 2 + i * 4 + dx, py + 1 + dy, accent, 4)
+            for dy, row in enumerate(LETTERS_3X5[letter]):
+                for dx, bit in enumerate(row):
+                    if bit == "1":
+                        put(px + 4 + dx, py + 1 + dy, accent, 4)
 
 
 def frame_viewports(canvas: EnvCanvas, space: np.ndarray, face: np.ndarray) -> None:
@@ -2458,7 +2626,7 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     tray_boxes(canvas, scene, layers, atlas)
     dress_trays(canvas, scene, layers, atlas, seed + 3)
     pipe_ends(canvas, scene, layers, seed + 4)
-    lay_pen_mats(canvas, masks, seed + 1)
+    lay_pen_mats(canvas, scene, masks, seed + 1)
     dress_pens(canvas, scene, seed + 5)
     grow_moss(canvas, room, masks, seed + 2)
     stamp_stripes(canvas, masks, atlas)
@@ -2480,6 +2648,7 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     deep_space(canvas, masks["space"], seed + 100)
     band_mullions(canvas, room, tops, bottoms)
     frame_viewports(canvas, masks["space"] & ~face, face)
+    pen_plates(canvas, scene, seed + 5)
     return canvas, lab, masks
 
 

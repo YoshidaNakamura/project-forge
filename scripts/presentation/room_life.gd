@@ -177,6 +177,10 @@ func _draw_glow(canvas: Node2D) -> void:
 			for lamp in lamps:
 				canvas.draw_rect(Rect2(float(lamp[0]), float(lamp[1]), float(lamp[2]), 1), bright)
 		_lamp_bars(canvas, BAR_ALPHA.y if second else BAR_ALPHA.x)
+	# Texels that glow where they are - cell 7's number (R2-07).
+	var glow_colour := _colour(_cfg.get("lit_colour", [126, 212, 204]))
+	for texel in _cfg.get("lit_texels", []):
+		canvas.draw_rect(Rect2(float(texel[0]), float(texel[1]), 1, 1), glow_colour)
 	var chase: Dictionary = _cfg.get("chase", {})
 	if not chase.is_empty() and not steady:
 		var index := int(_t / CHASE_STEP_S) % int(chase.get("count", 1))
