@@ -1816,3 +1816,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   sheet, breathes, lifts the head when the player is within 84 px (the pen
   keeps people a stride off) and lowers it when they go; tested in
   test_cast_talks. Suite, RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 72): ENV-04, rooms with things in them.
+  build_backdrops.py dresses each room at one texel per world pixel from
+  the palette. Growth trays: nine hand-drawn states (TRAY_PARTS) - Bank A's
+  dead trays keep their story (standing stalks, the pith gone; a few
+  cleared), the two trays past the die-off front yellow, the live ones
+  leafy / paired / seedling by each row's crop stage; Bank B's mats leafy or
+  sprouting with a harvested gap or two a row; random mirroring. The
+  replant plugs keep their paint (nothing germinated). Pipes end in
+  something - a wall collar, a floor flange with its dark ring, a valve box
+  - and are clamped every other tile. The pens each hold two or three of
+  bedding, a trough (water or dry), a feeder, claw scuffs, with an ID plate
+  on the header bar; DV-4's has its trough with a water line; one pen is
+  empty, bedding stripped and the tag bracket bare. Landmarks: a gantry
+  crane over the bay's belt, trolley over the BIO-6 containers (gantry.png
+  at z 30 above the actors, its shadow at z -5 - both from the builder, in
+  cargo_room.tscn); a nutrient tank rising up the growth ring's wall over
+  the services cabinets; a wall of CCTV screens over a handler's ledge on
+  the holding row's north face. The plan's "stray 2x2 markers" are crate
+  tiles, and solid: they stay crates (turning them into floor hatches
+  would draw a flat thing the player bumps into). The 3/4 faces of
+  ENV-03 now go only on props the room's TileSet makes solid
+  (solid_tiles(): a walkable prop with a front face would be a box you
+  walk through). Suite, RUN_CERT keyboard + pad, walk audit 18/18.
+

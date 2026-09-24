@@ -19,6 +19,9 @@ func run(a) -> void:
 	# The glass over the gallery crowd (tools/build_backdrops.py), one texel
 	# per world pixel like the room around it.
 	_assert_png_size(a, "res://assets/art/gallery_pane.png", 80, 16)
+	# The bay's landmark: the gantry over the belt and its shadow on the deck.
+	_assert_png_size(a, "res://assets/art/gantry.png", 28, 104)
+	_assert_png_size(a, "res://assets/art/gantry_shadow.png", 28, 104)
 	# World FX on the environment's grid (tools/build_fx_px.py): a hard
 	# two-tone contact shadow and a one-pixel mote.
 	_assert_png_size(a, "res://assets/art/shadow_px.png", 12, 4)

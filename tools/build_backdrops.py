@@ -57,6 +57,8 @@ import room_tilemap  # noqa: E402
 
 OUT = ROOT / "assets" / "art" / "backdrops"
 PANE_OUT = ROOT / "assets" / "art" / "gallery_pane.png"
+GANTRY_OUT = ROOT / "assets" / "art" / "gantry.png"
+GANTRY_SHADOW_OUT = ROOT / "assets" / "art" / "gantry_shadow.png"
 MASTERS = ROOT / "art_masters"
 ATLAS = ROOT / "assets" / "art" / "cargo_tiles.png"
 
@@ -196,6 +198,101 @@ FACE_ROWS_TALL = 5
 FACE_MIN_AREA = 12  # smaller footprints are specks, not props
 FACE_MIN_COLUMN = 8  # a column shorter than this (a pipe's run) keeps its paint
 FACE_DARKER = 2  # face steps below the prop's body
+
+# The growth ring's trays, redrawn from a small set of hand-drawn states
+# instead of one stamped motif: what grows above each tray's rim. Letters:
+# a-e foliage steps 1-5, w/x/X warm 1-3 (dead stalks), y/Y hazard 1-2
+# (yellowing), s soil (warm 0), t/T a pale tag. Rows 0-8 of the tile; the
+# rim (row 9) and the box below keep their paint. The story holds: Bank A's
+# dead trays stay dead - stalks that stand with the pith gone - and the
+# trays at the die-off front are yellowing; Bank B's mats sprout.
+TRAY_DEAD = (2, 2)
+TRAY_LIVE = {(1, 2)}
+TRAY_MAT = {(3, 2), (4, 2)}
+TRAY_PARTS = {
+    "leafy": [
+        "................", "................", "......cd.dc.....", "....cbdcbccbd...",
+        "...bccbbcbbcbc..", "...abbabbabbab..", "....aabaabaab...", "...sasssasssas..",
+        "...ssssssssssss.",
+    ],
+    "leafy_pair": [
+        "................", "................", ".....d.....d....", "....cbc...cbc...",
+        "...cbbbc.cbbbc..", "...abcba.abcba..", "....aba...aba...", "...ssassssassss.",
+        "...ssssssssssss.",
+    ],
+    "seedling": [
+        "................", "................", "................", "................",
+        "................", "....c...c...c...", "...cbc.cbc.cbc..", "...sasssasssass.",
+        "...ssssssssssss.",
+    ],
+    "wilting": [
+        "................", "................", "......Yy.yY.....", "....ybxcbxybx...",
+        "...bxcbbxbbcby..", "...abbabbabbab..", "....aabaabaab...", "...sasssasssas..",
+        "...ssssssssssss.",
+    ],
+    "wilted": [
+        "................", "................", "................", "....X.....X.....",
+        "....x.X...xX..X.", "....x.x..x.x..x.", "...Yx..x.x..xx..", "...swxsswsxssws.",
+        "...ssssssssssss.",
+    ],
+    "empty": [
+        "................", "................", "................", "................",
+        "................", "................", "................", "...sssssTtsssss.",
+        "...sssssssssss..",
+    ],
+    "mat_sprouts": [
+        "................", "...e...e...e....", "..ece.ece.ece...", "...c...c...c....",
+        ".....e...e...e..", "....ece.ece.ece.", ".....c...c...c..", "................",
+        "................",
+    ],
+    "mat_leafy": [
+        "...dd..dd..dd...", "..dccd.ccd.dccd.", "..bccb.cbc.bcb..", "...bb..bb...bb..",
+        "..dd..dd..dd....", ".dccd.ccd.dccd..", ".bccb.cbc.bcb...", "..bb..bb...bb...",
+        "................",
+    ],
+    "mat_cut": [
+        "................", "................", "................", "....w...w...w...",
+        "................", "................", "..w...w...w.....", "................",
+        "................",
+    ],
+}
+TRAY_INK = {
+    "a": ("foliage", 1), "b": ("foliage", 2), "c": ("foliage", 3), "d": ("foliage", 4), "e": ("foliage", 5),
+    "w": ("warm", 1), "x": ("warm", 2), "X": ("warm", 3), "y": ("hazard", 1), "Y": ("hazard", 2),
+    "s": ("warm", 0), "t": ("steel", 8), "T": ("steel", 6),
+}
+# Per row of a bank, the odds of each state: rows drift in crop stage.
+TRAY_ROWS = {
+    "live": [{"leafy": 5, "leafy_pair": 3, "seedling": 1}, {"leafy": 3, "leafy_pair": 3, "seedling": 3},
+             {"leafy": 1, "leafy_pair": 2, "seedling": 5}],
+    "mat": [{"mat_leafy": 6, "mat_sprouts": 2}, {"mat_leafy": 3, "mat_sprouts": 4}, {"mat_leafy": 1, "mat_sprouts": 6}],
+}
+TRAY_GAPS = (1, 2)  # harvested trays per row
+
+# Pipes on the deck end in something: into the wall through a collar, in a
+# floor flange with its dark ring, or at a valve box; a clamp holds each run
+# down every SEAM_EVERY px. Horizontal and vertical pipe tiles (atlas); the
+# pipe body is the tile's rows (or columns) 4-11.
+PIPES_H = {(3, 1), (0, 2), (7, 2)}
+PIPES_V = {(4, 1), (8, 2)}
+PIPE_ELBOW = (5, 1)
+# The holding row's pens, each with two or three things in it: bedding, a
+# water trough, a feed tray, claw scuffs - and an ID plate on its header
+# bar. DV-4's pen has its tag plate and a trough with a water line; one pen
+# stands empty, the bedding stripped and the tag bracket bare.
+PEN_PROPS = ("bedding", "trough", "feeder", "scuffs")
+DV4_AT = (408, 176)  # world px, holding_row.tscn DV4
+
+# One landmark per room, so each has a silhouette to remember it by, all
+# without touching the layout. The bay: a gantry crane over the belt (a
+# Sprite2D above the actors, drawn here from the palette; its shadow a
+# second sprite on the deck), its trolley over the BIO-6 containers - world
+# px: the beam's centre x and its span. The growth ring: a nutrient tank
+# over the services cabinets top right, rising up the wall. The holding
+# row: a wall of CCTV screens over a built-in handler's ledge.
+GANTRY = {"cargo": {"x": 296, "top": 132, "bottom": 216, "trolley": 170}}
+TANK = {"growth": {"cells": [(33, 2), (34, 2)]}}
+CCTV_WALL = {"holding": {"x0": 72, "x1": 344}}
 
 OBJECT_MARGIN = 1  # texels of paint kept around everything standing on a floor
 PLATE_DARKER = 0.2  # share of corridor plates laid a step darker
@@ -681,13 +778,307 @@ def stamp_stripes(canvas: EnvCanvas, masks: dict, atlas: np.ndarray) -> None:
         canvas.step[box] = np.where(show, step[:h, :w], canvas.step[box])
 
 
+def dress_trays(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarray, seed: int) -> None:
+    """Each grow tray gets a state (TRAY_PARTS) - by bank, by the row's crop
+    stage, a harvested gap or two per row, a random mirror - drawn over the
+    paint above its rim. A live tray's old plant is first cleared back to
+    the deck it stood against."""
+    rng = random.Random(seed)
+    trays = {}
+    for layer in layers:
+        for (x, y), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) == TRAY_DEAD or (ax, ay) in TRAY_LIVE or (ax, ay) in TRAY_MAT:
+                trays[(x, y)] = (ax, ay)
+    if not trays:
+        return
+    by_row = {}
+    for (x, y), kind in trays.items():
+        by_row.setdefault(y, []).append((x, kind))
+    live_rows = sorted(y for y, row in by_row.items() if any(k in TRAY_LIVE or k == TRAY_DEAD for _x, k in row))
+    mat_rows = sorted(y for y in by_row if y not in live_rows)
+    for y, row in by_row.items():
+        row.sort()
+        bank = "live" if y in live_rows else "mat"
+        order = live_rows if bank == "live" else mat_rows
+        odds = TRAY_ROWS[bank][min(order.index(y), len(TRAY_ROWS[bank]) - 1)]
+        grown = [x for x, k in row if k != TRAY_DEAD]
+        gaps = set(rng.sample(grown, min(len(grown), rng.randint(*TRAY_GAPS)))) if grown else set()
+        dead_x = [x for x, k in row if k == TRAY_DEAD]
+        front = {x for x in grown if dead_x and 0 < x - max(dead_x) <= 2}
+        for x, kind in row:
+            if kind == TRAY_DEAD:
+                state = "empty" if rng.random() < 0.18 else "wilted"
+            elif x in front:
+                state = "wilting"
+            elif x in gaps:
+                state = "empty" if bank == "live" else "mat_cut"
+            else:
+                names = list(odds)
+                state = rng.choices(names, [odds[n] for n in names])[0]
+            _draw_tray(canvas, x, y, kind, state, rng.random() < 0.5, atlas)
+
+
+def _draw_tray(canvas: EnvCanvas, cx: int, cy: int, kind, state: str, flip: bool, atlas: np.ndarray) -> None:
+    x0, y0 = cx * TILE, cy * TILE
+    if kind not in TRAY_MAT:
+        # Clear the old plant: its texels take the deck beside the tray.
+        opaque = tile_pixels(atlas, kind)[..., 3] >= 128
+        # A deck texel beside the tray, clear of plate seams and bolts.
+        deck = (int(canvas.ramp[y0 + 3, x0 + TILE - 1]), int(canvas.step[y0 + 3, x0 + TILE - 1]))
+        for ty in range(9):
+            for tx in range(TILE):
+                if opaque[ty, tx] and y0 + ty < H and x0 + tx < W:
+                    canvas.ramp[y0 + ty, x0 + tx], canvas.step[y0 + ty, x0 + tx] = deck
+    rows = TRAY_PARTS[state]
+    for ty, row in enumerate(rows):
+        if flip:
+            row = row[::-1]
+        for tx, ch in enumerate(row):
+            if ch == "." or y0 + ty >= H or x0 + tx >= W:
+                continue
+            name, step = TRAY_INK[ch]
+            canvas.ramp[y0 + ty, x0 + tx] = canvas.index(name)
+            canvas.step[y0 + ty, x0 + tx] = step
+
+
+def solid_tiles(scene: str) -> set:
+    """Atlas coords the room's own TileSet gives a collision polygon: what
+    the player cannot walk through, so what may stand up in 3/4."""
+    text = (ROOT / "scenes" / ("%s.tscn" % scene)).read_text(encoding="utf-8")
+    return {(int(a), int(b)) for a, b in re.findall(r"(?m)^(\d+):(\d+)/0/physics_layer_0/polygon_0/points", text)}
+
+
+def pipe_ends(canvas: EnvCanvas, scene: str, layers: list[str], seed: int) -> None:
+    """Finish every pipe run: an end that meets a wall gets a wall collar,
+    the rest alternate between a floor flange and a valve box; clamps every
+    SEAM_EVERY px along the run."""
+    rng = random.Random(seed)
+    fw = cells(scene, "FloorAndWalls")
+    pipes = {}
+    for layer in layers:
+        for (x, y), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) in PIPES_H or (ax, ay) in PIPES_V or (ax, ay) == PIPE_ELBOW:
+                pipes[(x, y)] = (ax, ay)
+    steel = canvas.index("steel")
+    accent = canvas.index("hazard")
+
+    def put(px, py, ramp, step):
+        if 0 <= px < W and 0 <= py < H:
+            canvas.ramp[py, px], canvas.step[py, px] = ramp, step
+
+    def wall(cx, cy):
+        cell = fw.get((cx, cy))
+        return cell is None or ((cell[1], cell[2]) not in FLOOR_PANELS and (cell[1], cell[2]) not in FLAT)
+
+    for (cx, cy), kind in sorted(pipes.items()):
+        x0, y0 = cx * TILE, cy * TILE
+        horizontal = kind in PIPES_H
+        vertical = kind in PIPES_V
+        # Clamps: a dark strap with a lit edge and two bolts, mid-tile on
+        # every other tile.
+        if horizontal and cx % 2 == 0:
+            for py in range(y0 + 3, y0 + 13):
+                put(x0 + 8, py, steel, 1)
+                put(x0 + 9, py, steel, 6)
+            put(x0 + 8, y0 + 3, steel, 7)
+            put(x0 + 8, y0 + 12, steel, 7)
+        if vertical and cy % 2 == 0:
+            for px in range(x0 + 3, x0 + 13):
+                put(px, y0 + 8, steel, 1)
+                put(px, y0 + 9, steel, 6)
+            put(x0 + 3, y0 + 8, steel, 7)
+            put(x0 + 12, y0 + 8, steel, 7)
+        if not (horizontal or vertical):
+            continue
+        steps = ((1, 0), (-1, 0)) if horizontal else ((0, 1), (0, -1))
+        for dx, dy in steps:
+            if (cx + dx, cy + dy) in pipes:
+                continue
+            # This side of the run is open: what does it end in?
+            if wall(cx + dx, cy + dy):
+                _pipe_collar(put, steel, x0, y0, dx, dy)
+            elif rng.random() < 0.5:
+                _pipe_flange(put, steel, x0, y0, dx, dy)
+            else:
+                _valve_box(put, steel, accent, x0, y0, dx, dy)
+
+
+def _pipe_collar(put, steel, x0, y0, dx, dy):
+    """Where the pipe enters a wall: a wide collar, lit on top."""
+    if dx:
+        ex = x0 + (13 if dx > 0 else 0)
+        for px in range(ex, ex + 3):
+            for py in range(y0 + 2, y0 + 14):
+                put(px, py, steel, 6 if py == y0 + 2 else (2 if py == y0 + 13 else 4))
+    else:
+        ey = y0 + (13 if dy > 0 else 0)
+        for py in range(ey, ey + 3):
+            for px in range(x0 + 2, x0 + 14):
+                put(px, py, steel, 6 if px == x0 + 2 else (2 if px == x0 + 13 else 4))
+
+
+def _pipe_flange(put, steel, x0, y0, dx, dy):
+    """A pipe going down through the deck: a collar and a dark ring."""
+    if dx:
+        ex = x0 + (12 if dx > 0 else 1)
+        for py in range(y0 + 2, y0 + 14):
+            put(ex - 1 if dx > 0 else ex + 2, py, steel, 0)
+        for px in range(ex, ex + 2):
+            for py in range(y0 + 3, y0 + 13):
+                put(px, py, steel, 7 if py == y0 + 3 else (2 if py == y0 + 12 else 5))
+        put(ex + (2 if dx > 0 else -1), y0 + 8, steel, 0)
+    else:
+        ey = y0 + (12 if dy > 0 else 1)
+        for px in range(x0 + 2, x0 + 14):
+            put(px, ey - 1 if dy > 0 else ey + 2, steel, 0)
+        for py in range(ey, ey + 2):
+            for px in range(x0 + 3, x0 + 13):
+                put(px, py, steel, 7 if px == x0 + 3 else (2 if px == x0 + 12 else 5))
+
+
+def _valve_box(put, steel, accent, x0, y0, dx, dy):
+    """A valve box at the pipe's end: a lit-edged box and its wheel."""
+    bx = x0 + (9 if dx > 0 else (1 if dx < 0 else 4))
+    by = y0 + (9 if dy > 0 else (1 if dy < 0 else 4))
+    for py in range(by, by + 7):
+        for px in range(bx, bx + 7):
+            edge_lit = px == bx or py == by
+            edge_dark = px == bx + 6 or py == by + 6
+            put(px, py, steel, 6 if edge_lit else (1 if edge_dark else 3))
+    for px, py in ((bx + 3, by + 2), (bx + 2, by + 3), (bx + 4, by + 3), (bx + 3, by + 4)):
+        put(px, py, accent, 3)
+    put(bx + 3, by + 3, steel, 1)
+
+
+def dress_pens(canvas: EnvCanvas, scene: str, seed: int) -> None:
+    """Things in the pens: per pen two or three props from PEN_PROPS on its
+    matting, an ID plate on its header bar; DV-4's pen a tag plate and a
+    trough with a water line; one pen empty - bedding stripped, bracket
+    bare. Clinical, worn, institutional."""
+    rng = random.Random(seed)
+    fw = cells(scene, "FloorAndWalls")
+    floor = {(x, y) for (x, y), (_s, ax, ay, _a) in fw.items() if (ax, ay) == PEN_FLOOR}
+    if not floor:
+        return
+    pens = []
+    seen = set()
+    for start in sorted(floor):
+        if start in seen:
+            continue
+        todo, pen = [start], []
+        seen.add(start)
+        while todo:
+            cx, cy = todo.pop()
+            pen.append((cx, cy))
+            for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if (nx, ny) in floor and (nx, ny) not in seen:
+                    seen.add((nx, ny))
+                    todo.append((nx, ny))
+        pens.append(pen)
+    warm = canvas.index("warm")
+    steel = canvas.index("steel")
+    glass = canvas.index("glass")
+
+    def put(px, py, ramp, step):
+        if 0 <= px < W and 0 <= py < H:
+            canvas.ramp[py, px], canvas.step[py, px] = ramp, step
+
+    dv4 = next((i for i, pen in enumerate(pens)
+                if any(cx * TILE <= DV4_AT[0] < (cx + 1) * TILE and cy * TILE <= DV4_AT[1] < (cy + 1) * TILE
+                       for cx, cy in pen)), -1)
+    others = [i for i in range(len(pens)) if i != dv4]
+    empty = rng.choice(others) if others else -1
+    for i, pen in enumerate(pens):
+        xs = [cx for cx, _ in pen]
+        ys = [cy for _, cy in pen]
+        left, right = min(xs) * TILE, (max(xs) + 1) * TILE
+        top, bottom = min(ys) * TILE, (max(ys) + 1) * TILE
+        # The ID plate, on the bar above the pen, left of centre.
+        _plate(put, steel, left + (right - left) // 2 - 10, top - 6, bare=(i == empty))
+        if i == dv4:
+            _trough(put, steel, glass, left + 4, bottom - 10, water=True)
+            continue
+        if i == empty:
+            # Stripped: straw left where the bedding was, its outline pressed in.
+            for px in range(left + 5, left + 19):
+                put(px, top + 6, warm, 0)
+                put(px, top + 15, warm, 0)
+            for py in range(top + 6, top + 16):
+                put(left + 5, py, warm, 0)
+                put(left + 18, py, warm, 0)
+            for _ in range(10):
+                put(rng.randrange(left + 6, left + 18), rng.randrange(top + 7, top + 15), warm, 3)
+            continue
+        chosen = rng.sample(PEN_PROPS, rng.randint(2, 3))
+        slots = [(left + 4, top + 5), (right - 22, top + 5), (left + 4, bottom - 12), (right - 22, bottom - 12)]
+        rng.shuffle(slots)
+        for prop, (px, py) in zip(chosen, slots):
+            if prop == "bedding":
+                _bedding(put, warm, px, py, rng)
+            elif prop == "trough":
+                _trough(put, steel, glass, px, py, water=rng.random() < 0.6)
+            elif prop == "feeder":
+                _feeder(put, steel, warm, px, py)
+            else:
+                for k in range(3):
+                    for t in range(4):
+                        put(px + 3 + k * 3 + t, py + 2 + t, warm, 0)
+
+
+def _plate(put, steel, x, y, bare=False):
+    """An ID plate on a header bar - or, bare, just its bracket."""
+    for px in range(x, x + 20):
+        put(px, y, steel, 1)
+        put(px, y + 3, steel, 1)
+    if bare:
+        put(x, y + 1, steel, 5)
+        put(x + 19, y + 1, steel, 5)
+        return
+    for px in range(x + 1, x + 19):
+        for py in range(y + 1, y + 3):
+            put(px, py, steel, 7)
+    for px in range(x + 3, x + 17, 3):
+        put(px, y + 1, steel, 2)
+
+
+def _bedding(put, warm, x, y, rng):
+    for py in range(y, y + 8):
+        for px in range(x, x + 16):
+            edge = py in (y, y + 7) or px in (x, x + 15)
+            put(px, py, warm, 1 if edge else (3 if rng.random() < 0.7 else 4))
+
+
+def _trough(put, steel, glass, x, y, water):
+    for py in range(y, y + 6):
+        for px in range(x, x + 14):
+            edge_lit = py == y or px == x
+            edge_dark = py == y + 5 or px == x + 13
+            put(px, py, steel, 6 if edge_lit else (1 if edge_dark else 2))
+    if water:
+        for px in range(x + 2, x + 12):
+            put(px, y + 2, glass, 3)
+            put(px, y + 3, glass, 2)
+
+
+def _feeder(put, steel, warm, x, y):
+    for py in range(y, y + 5):
+        for px in range(x, x + 10):
+            edge = py in (y, y + 4) or px in (x, x + 9)
+            put(px, py, steel, 5 if (py == y or px == x) and edge else (1 if edge else 2))
+    for px in range(x + 2, x + 8):
+        put(px, y + 2, warm, 2)
+
+
 def prop_footprints(scene: str, layers: list[str], atlas: np.ndarray) -> np.ndarray:
     """Where the standing props are, texel for texel, from the tile art's own
-    alpha (not dilated: a face must stay inside its prop)."""
+    alpha (not dilated: a face must stay inside its prop). Only props the
+    player bumps into stand up: a walkable one drawn with a front face would
+    be a box the player walks through."""
     mask = np.zeros((H, W), bool)
+    standing = FACE_TILES & solid_tiles(scene)
     for layer in layers:
         for (x, y), (_src, ax, ay, _alt) in cells(scene, layer).items():
-            if (ax, ay) not in FACE_TILES or x * TILE >= W or y * TILE >= H:
+            if (ax, ay) not in standing or x * TILE >= W or y * TILE >= H:
                 continue
             opaque = tile_pixels(atlas, (ax, ay))[..., 3] >= 128
             box = (slice(y * TILE, (y + 1) * TILE), slice(x * TILE, (x + 1) * TILE))
@@ -1071,6 +1462,121 @@ def gallery_pane(canvas: EnvCanvas, room: str) -> Image.Image:
     return img
 
 
+def gantry_sprites(room: str, canvas: EnvCanvas):
+    """The bay's gantry crane at one texel per world pixel: a lattice beam
+    spanning the belt north to south, an end truck at each end, a
+    hazard-striped trolley over the containers and its hook on a cable; and
+    its shadow, the same shape in a flat dark, for the deck. Returns (sprite,
+    shadow, top-left in world px)."""
+    g = GANTRY[room]
+    steel = canvas.table["steel"]
+    hazard = canvas.table["hazard"]
+    w, h = 28, g["bottom"] - g["top"] + 20
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    cx = w // 2
+
+    def put(x, y, rgb):
+        if 0 <= x < w and 0 <= y < h:
+            px[x, y] = tuple(rgb) + (255,)
+
+    # The beam: two chords and a lattice between them.
+    top, bottom = 4, h - 6
+    for y in range(top, bottom):
+        put(cx - 4, y, steel[7])
+        put(cx + 3, y, steel[1])
+        for x in range(cx - 3, cx + 3):
+            put(x, y, steel[3])
+        k = (y - top) % 8
+        put(cx - 3 + min(k, 5), y, steel[5])
+        put(cx + 2 - min(k, 5), y, steel[2])
+    # End trucks.
+    for yy in (0, h - 8):
+        for y in range(yy, yy + 6):
+            for x in range(cx - 10, cx + 10):
+                edge_lit = y == yy or x == cx - 10
+                edge_dark = y == yy + 5 or x == cx + 9
+                put(x, y, steel[6] if edge_lit else (steel[1] if edge_dark else steel[4]))
+        for x in (cx - 8, cx + 7):
+            put(x, yy + 5, steel[0])
+    # The trolley, striped, over the containers.
+    ty = g["trolley"] - g["top"]
+    for y in range(ty, ty + 12):
+        for x in range(cx - 7, cx + 7):
+            stripe = hazard[3] if (x + y) % 4 < 2 else steel[1]
+            edge_lit = y == ty or x == cx - 7
+            edge_dark = y == ty + 11 or x == cx + 6
+            put(x, y, steel[6] if edge_lit else (steel[1] if edge_dark else stripe))
+    # The hook on its cable, hanging toward the viewer.
+    for y in range(ty + 12, ty + 19):
+        put(cx, y, steel[7])
+    for x, y in ((cx - 1, ty + 19), (cx, ty + 20), (cx + 1, ty + 19), (cx + 1, ty + 18)):
+        put(x, y, hazard[4])
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    alpha = img.getchannel("A").point(lambda a: 80 if a else 0)
+    shadow.paste(Image.new("RGBA", (w, h), (6, 7, 12, 255)), (0, 0), alpha)
+    return img, shadow, (g["x"] - cx, g["top"] - 4)
+
+
+def nutrient_tank(canvas: EnvCanvas, room: str) -> None:
+    """The growth ring's tank: a cylinder over the services cabinets, rising
+    up the wall face - three tones round the drum, rings, a lid, a sight
+    gauge with its green level, a pipe stub."""
+    if room not in TANK:
+        return
+    cells_ = TANK[room]["cells"]
+    x0 = min(c[0] for c in cells_) * TILE + 1
+    x1 = (max(c[0] for c in cells_) + 1) * TILE - 1
+    y1 = (max(c[1] for c in cells_) + 1) * TILE - 1
+    y0 = 6
+    steel = canvas.index("steel")
+    green = canvas.index("foliage")
+    width = x1 - x0
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            u = (x - x0) / max(1, width - 1)
+            tone = 6 if u < 0.2 else (5 if u < 0.45 else (4 if u < 0.75 else 2))
+            if (y - y0) % 10 == 0:
+                tone -= 2
+            canvas.ramp[y, x], canvas.step[y, x] = steel, max(0, tone)
+    for x in range(x0 + 1, x1 - 1):
+        canvas.ramp[y0 - 1, x], canvas.step[y0 - 1, x] = steel, 7
+        canvas.ramp[y1, x], canvas.step[y1, x] = steel, 0
+    gx = x0 + width * 2 // 3
+    for y in range(y0 + 4, y1 - 4):
+        canvas.ramp[y, gx], canvas.step[y, gx] = steel, 1
+        canvas.ramp[y, gx + 1], canvas.step[y, gx + 1] = (green, 4) if y > y0 + (y1 - y0) // 3 else (steel, 1)
+    for x in range(x1, x1 + 5):
+        canvas.ramp[y0 + 14, x], canvas.step[y0 + 14, x] = steel, 6
+        canvas.ramp[y0 + 15, x], canvas.step[y0 + 15, x] = steel, 3
+
+
+def cctv_wall(canvas: EnvCanvas, room: str, tops) -> None:
+    """The holding row's watch wall: a row of small screens on the north
+    face - each a dark bezel round a dim cyan picture of a pen - over a
+    built-in handler's ledge at the face's foot."""
+    if room not in CCTV_WALL:
+        return
+    steel = canvas.index("steel")
+    glass = canvas.index("glass")
+    x0, x1 = CCTV_WALL[room]["x0"], CCTV_WALL[room]["x1"]
+    t = int(tops[x0])
+    if t < 0:
+        return
+    for sx in range(x0, x1 - 14, 34):
+        for y in range(t + 5, t + 14):
+            for x in range(sx, sx + 14):
+                bezel = y in (t + 5, t + 13) or x in (sx, sx + 13)
+                canvas.ramp[y, x] = steel if bezel else glass
+                canvas.step[y, x] = (6 if y == t + 5 else 1) if bezel else (1 if (x + y) % 3 else 2)
+        for x in range(sx + 3, sx + 11):
+            canvas.ramp[t + 9, x], canvas.step[t + 9, x] = glass, 3
+    # The ledge, the wall lights tucked under it.
+    for x in range(x0 - 4, x1 + 4):
+        canvas.ramp[t + 15, x], canvas.step[t + 15, x] = steel, 7
+        canvas.ramp[t + 16, x], canvas.step[t + 16, x] = steel, 4
+
+
 def band_mullions(canvas: EnvCanvas, room: str, tops, bottoms) -> None:
     """The window band's mullions - two texels every SEAM_EVERY px, a lit one
     and a dark one - and no more than STARS_PER_BAY stars in a bay."""
@@ -1124,7 +1630,10 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     canvas.lock(lab, emissive)
     plants = mat_plants(canvas, masks)
     lay_plates(canvas, lab, masks, seed)
+    dress_trays(canvas, scene, layers, atlas, seed + 3)
+    pipe_ends(canvas, scene, layers, seed + 4)
     lay_pen_mats(canvas, masks, seed + 1)
+    dress_pens(canvas, scene, seed + 5)
     grow_moss(canvas, room, masks, seed + 2, plants)
     stamp_stripes(canvas, masks, atlas)
     extrude_faces(canvas, prop_footprints(scene, layers, atlas))
@@ -1134,6 +1643,8 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     tops, bottoms = face_geometry(scene, room)
     face = face_mask(tops, bottoms)
     masks["space"] = draw_face(canvas, room, scene, masks, tops, bottoms)
+    nutrient_tank(canvas, room)
+    cctv_wall(canvas, room, tops)
     masks["space"] = gallery(canvas, room, masks["space"])
     deep_space(canvas, masks["space"], seed + 100)
     band_mullions(canvas, room, tops, bottoms)
@@ -1198,6 +1709,11 @@ def main() -> int:
         if room in GALLERY:
             gallery_pane(canvas, room).save(PANE_OUT)
             print("wrote %s" % PANE_OUT)
+        if room in GANTRY:
+            gantry, shadow, corner = gantry_sprites(room, canvas)
+            gantry.save(GANTRY_OUT)
+            shadow.save(GANTRY_SHADOW_OUT)
+            print("wrote %s at %s" % (GANTRY_OUT, corner))
     return 0
 
 

@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/signs_hd.png" id="4_signshd"]
 [ext_resource type="Texture2D" path="res://assets/art/crowd_hd.png" id="6_crowdhd"]
 [ext_resource type="Texture2D" path="res://assets/art/gallery_pane.png" id="6_gallerypane"]
+[ext_resource type="Texture2D" path="res://assets/art/gantry.png" id="6_gantry"]
+[ext_resource type="Texture2D" path="res://assets/art/gantry_shadow.png" id="6_gantryshadow"]
 [ext_resource type="Shader" path="res://scripts/presentation/cctv_screen.gdshader" id="7_cctv"]
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="5_we68i"]
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
@@ -253,6 +255,20 @@ z_index = 2
 texture_filter = 1
 position = Vector2(280, 38)
 texture = ExtResource("6_gallerypane")
+centered = false
+
+[node name="GantryShadow" type="Sprite2D" parent="." unique_id=1597260419]
+z_index = -5
+texture_filter = 1
+position = Vector2(288, 136)
+texture = ExtResource("6_gantryshadow")
+centered = false
+
+[node name="Gantry" type="Sprite2D" parent="." unique_id=1597260420]
+z_index = 30
+texture_filter = 1
+position = Vector2(282, 128)
+texture = ExtResource("6_gantry")
 centered = false
 
 [node name="InteractionAnchors" type="Node2D" parent="." unique_id=1709634199]
