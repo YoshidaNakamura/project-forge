@@ -1766,3 +1766,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   the bay - the ring and the row are darker rooms by design now, and their
   brightest pixels are paint under light, not emissive. Suite, RUN_CERT
   keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 70): CAST-01, the cast reads against the
+  room. build_cast_hd.py: jackets in planes (a lit shoulder and chest patch
+  on the light's side, the far side a step down, a shadow under the chest,
+  the waist drawn in, a dark hem over the belt) for the worker, Mara and
+  Holm (Rask's shirt and rolled sleeves likewise); arms with an elbow
+  crease and a cuff row; trousers with a knee catching the light, a shin
+  crease and a cuff break; boots with a toe glint and a sole. A value
+  floor: no clothing base under luma 48 (the worker's and Mara's trousers,
+  Holm's uniform lifted). The outline is selective now - on the lit top and
+  left edges a lighter shade (the touched material's -1 at 0.35 to the
+  outline colour), so the light side is not boxed in; bottom and right
+  keep the deep one. A seam pass darkens the lower of two near-equal dark
+  materials where they meet (hem on trousers, hair on collar). Rims are
+  fixed to the portrait's side of the screen - a west frame is the east
+  one flipped and only then lit (it used to flip the rim to the far side)
+  - and run to the knees (44 rows); the worker has a cool night rim on his
+  right. build_cast_hd.py --preview prints each figure's value floor and
+  per-material base-tone share and fails above 50% (now 38-46%). Sheet
+  sizes unchanged. Suite, RUN_CERT keyboard + pad, walk audit 18/18.

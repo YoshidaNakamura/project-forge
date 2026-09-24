@@ -104,7 +104,9 @@ CAST = {
         "skin": ramp((196, 140, 106)),
         "hair": ramp((56, 42, 36), 0.02),
         "top": ramp((54, 68, 88), 0.02),
-        "pants": ramp((40, 44, 58), 0.02),
+        # Lifted to the cast's value floor (studio review): no clothing base
+        # darker than luma 48, or the figure sinks into the deck.
+        "pants": ramp((46, 50, 66), 0.02),
         "boots": ramp((30, 30, 36), 0.02),
         "accent": fixed((150, 92, 30), (196, 128, 44), (242, 170, 60), (255, 206, 112), (255, 236, 176)),
         "glow": fixed((40, 120, 140), (70, 170, 190), (120, 226, 238), (190, 246, 250), (236, 255, 255)),
@@ -117,8 +119,8 @@ CAST = {
     "mara": {
         "skin": ramp((124, 78, 54)),
         "hair": fixed((122, 126, 138), (170, 172, 180), (218, 218, 214), (238, 236, 228), (250, 248, 242)),
-        "top": ramp((50, 52, 60), 0.02),
-        "pants": ramp((38, 40, 50), 0.02),
+        "top": ramp((52, 54, 64), 0.02),
+        "pants": ramp((47, 49, 60), 0.02),
         "boots": ramp((26, 26, 32), 0.02),
         "accent": fixed((120, 66, 24), (170, 98, 38), (217, 138, 58), (240, 176, 102), (252, 214, 160)),
         "glow": fixed((20, 110, 110), (36, 160, 156), (63, 214, 208), (150, 240, 236), (220, 255, 252)),
@@ -147,8 +149,8 @@ CAST = {
         # base and the glasses' shine blew her face out to a white mask.
         "skin": ramp((178, 136, 120)),
         "hair": ramp((34, 36, 46), 0.02),
-        "top": ramp((40, 42, 52), 0.02),
-        "pants": ramp((32, 34, 44), 0.02),
+        "top": ramp((48, 50, 64), 0.02),
+        "pants": ramp((46, 48, 60), 0.02),
         "boots": ramp((20, 20, 26), 0.02),
         "accent": fixed((66, 76, 88), (94, 106, 120), (126, 140, 156), (166, 180, 194), (206, 216, 228)),
         "glow": fixed((40, 46, 58), (58, 68, 82), (96, 112, 130), (160, 176, 194), (214, 226, 238)),
@@ -171,12 +173,25 @@ CAST["dv4"] = {
     "eye": fixed((10, 10, 14), (14, 14, 18), (20, 20, 26), (40, 40, 50), (60, 60, 70)),
 }
 
-# The rim light each portrait is lit with, carried onto the figure's edge.
+# The rim light each portrait is lit with, carried onto the figure's edge -
+# on the same side of the screen whichever way the figure faces, the way a
+# key light stays put while a person turns under it. The worker carries a
+# cool one, the night's, so he lifts off the dark deck too.
 RIM = {
     "mara": ((217, 138, 58), "left"),
     "rask": ((110, 190, 100), "left"),
     "holm": ((74, 138, 200), "right"),
 }
+WORKER_RIM = ((120, 170, 210), "right", 0.30)
+RIM_LOWEST = 44  # rows the rim runs down: to the knees
+
+# The cast's value floor: no clothing base darker than this luma, measured
+# by --preview (build_cast_hd.py --preview DIR), which also fails any
+# clothing material whose base tone covers more than half its texels - a
+# flat fill, where planes should be.
+VALUE_FLOOR = 48
+BASE_SHARE_MAX = 0.5
+PLANE_MATERIALS = ("top", "pants")
 
 OUTLINE_DARK = (10, 11, 18)
 
@@ -214,36 +229,41 @@ W_HEAD_S = part([
     "...ssSSSSss...",
 ])
 
+# The jacket in planes: the lit shoulder and a chest patch on the light's
+# side, the far side a step down and under the chest in shadow, the waist
+# drawn in, and a dark hem over the belt.
 W_TORSO_S = part([
     "......ss......",
     ".....zssz.....",
-    "..jIIIzzIIIj..",
-    ".jIIIIIsIIIJj.",
-    "jIIJJJJjJJJJJj",
-    "IIJJJJJjJJJCWj",
-    "IJJJJJJjJJJccj",
-    "IJJJJJJjJJJJJj",
-    "IJJJJJJjJJJJJj",
-    "IJJJJJJjJJJJJj",
-    ".IJJJJJjJJJJj.",
-    ".IJJJJJjJJJJj.",
-    ".IJJJJJjJJJJj.",
-    ".jJJJJJjJJJJk.",
-    ".jjJJJJjJJJjk.",
+    "..iiIIzzIIIj..",
+    ".jiiIIIsIIJjj.",
+    "jIiIIIJjJJJjjj",
+    "IIIIIJJjJJJCWj",
+    "IIIJJJJjJJJccj",
+    "IIJJJJJjkkkkjj",
+    "IIJJJJJjJJJjjj",
+    "IIJJJJJjJJJjjj",
+    ".jjJJJJjJJJjj.",
+    ".IJJJJJjJJJjj.",
+    ".IIJJJJjJJJjj.",
+    ".IJJJJJjJJJjk.",
+    ".kkkkkkkkkkkk.",
 ])
 
+# Arms: a lit shoulder, the reflective band, a diagonal crease at the
+# elbow, and the cuff's dark row over the hand.
 W_ARM_S_L = part([
     "..jI",
-    ".jII",
-    "jIIJ",
+    ".jiI",
+    "jiIJ",
     "IIJJ",
     "YAAa",
     "AAaa",
     "IJJj",
+    "IjJj",
+    "IJjj",
     "IJJj",
-    "IJJj",
-    "IJJj",
-    "jJjj",
+    "kkkk",
     ".LSs",
     ".SSs",
     "..s.",
@@ -256,52 +276,54 @@ W_ARM_S_R = part([
     "AAax",
     "Aaax",
     "JJjk",
+    "JjJk",
+    "jJjk",
     "JJjk",
-    "JJjk",
-    "JJjk",
-    "Jjjk",
+    "kkkk",
     "Ssz.",
     "Ssz.",
     ".z..",
 ])
 
+# Trousers: the lit edge, a knee catching the light, a shin crease, the
+# cuff's break above the boot; boots with a glint at the toe and a sole.
 W_LEG_S_L = part([
     "RPPPPp",
     "RPPPPp",
-    "RPPPPp",
-    "RPPPPp",
-    "RPPPPp",
     "RPPPpp",
     "RPPPpp",
     "RPPPpp",
+    "RPPPpp",
+    "RRRPpp",
+    "RPPPpp",
+    "PPoPpp",
     "PPPPpp",
-    "PPPPpp",
     "PPPppo",
     "PPPppo",
-    "PPPppo",
-    "NNNBBb",
+    "ooooop",
+    "NnNBBb",
     "NBBBBb",
     "BBBBbb",
-    "bbbbbv",
+    "vvvvvv",
 ])
 W_LEG_S_R = part([
     "PPPPpo",
     "PPPPpo",
-    "PPPPpo",
-    "PPPPpo",
-    "PPPPpo",
     "PPPppo",
     "PPPppo",
     "PPPppo",
     "PPPppo",
+    "PRRppo",
     "PPPppo",
+    "PPopoo",
     "PPppoo",
     "PPppoo",
     "PPppoo",
-    "NNBBbb",
+    "oooooo",
+    "NnBBbb",
     "BBBBbb",
     "BBBbbv",
-    "bbbbvv",
+    "vvvvvv",
 ])
 
 # Reaching: working at something in front - the upper arms only, and from
@@ -353,19 +375,19 @@ W_HEAD_N = part([
 W_TORSO_N = part([
     "......ss......",
     ".....ssss.....",
-    "..jIIIIIIIIj..",
-    ".jIIIIIIIIIJj.",
-    "jIIJJJJJJJJJJj",
-    "IIJJJJJJJJJJJj",
-    "IJJJJJJJJJJJJj",
+    "..iiIIIIIIIj..",
+    ".jiiIIIIIIJjj.",
+    "jIiIIJJJJJJjjj",
+    "IIIIJJJJJJJjjj",
+    "IIJJJJJJJJJjjj",
     "YAAAAAAAAAAAAa",
     "AAAAAAAAAAAAaa",
-    "IJJJJJJJJJJJJj",
-    ".IJJJJJJJJJJj.",
-    ".IJJJJJJJJJJj.",
-    ".IJJJJJJJJJJj.",
-    ".jJJJJJJJJJJk.",
-    ".jjJJJJJJJJjk.",
+    "IIJJJJJJJJJjjj",
+    ".jjJJJJJJJJjj.",
+    ".IJJJJJJJJJjj.",
+    ".IIJJJJJJJJjj.",
+    ".IJJJJJJJJJjk.",
+    ".kkkkkkkkkkkk.",
 ])
 
 # In profile, facing east (right). West is the mirror.
@@ -389,19 +411,19 @@ W_HEAD_E = part([
 W_TORSO_E = part([
     ".....ss.....",
     ".....zss....",
-    "...jIIIIIj..",
-    "..jIIIJJJJj.",
-    ".jIIJJJJJJJj",
-    ".IIJJJJJJCWj",
-    ".IJJJJJJJccj",
-    ".IJJJJJJJJJj",
-    ".IJJJJJJJJJj",
-    ".IJJJJJJJJj.",
-    ".IJJJJJJJJj.",
-    ".IJJJJJJJJj.",
-    ".IJJJJJJJJj.",
-    ".jJJJJJJJJk.",
-    ".jjJJJJJJjk.",
+    "...jiiIIIj..",
+    "..jiiIIJJJj.",
+    ".jIIIJJJJJjj",
+    ".IIIJJJJJCWj",
+    ".IIJJJJJJccj",
+    ".IIJJJJJkkjj",
+    ".IIJJJJJJjjj",
+    ".IJJJJJJJjj.",
+    ".jjJJJJJJjj.",
+    ".IJJJJJJJjj.",
+    ".IIJJJJJJjj.",
+    ".IJJJJJJJjk.",
+    ".kkkkkkkkkk.",
 ])
 
 
@@ -459,7 +481,26 @@ class Canvas:
         for x, y in darken:
             self.tone[y][x] = max(-2, self.tone[y][x] - 1)
 
+    def seams(self, ramps: dict) -> None:
+        """Where two materials of nearly the same value meet one above the
+        other - dark hair on a dark collar, a jacket's hem on dark trousers -
+        the lower one's top row goes a tone down, so the join reads."""
+        luma = {m: _luma(r[0]) for m, r in ramps.items()}
+        darken = []
+        for y in range(1, self.h):
+            for x in range(self.w):
+                low, up = self.mat[y][x], self.mat[y - 1][x]
+                if low is None or up is None or low == up:
+                    continue
+                if low in ("eye", "white", "glow") or up in ("eye", "white", "glow"):
+                    continue
+                if abs(luma[low] - luma[up]) < 18:
+                    darken.append((x, y))
+        for x, y in darken:
+            self.tone[y][x] = max(-2, self.tone[y][x] - 1)
+
     def render(self, ramps: dict) -> Image.Image:
+        self.seams(ramps)
         img = Image.new("RGBA", (self.w, self.h), CLEAR)
         px = img.load()
         for y in range(self.h):
@@ -467,24 +508,33 @@ class Canvas:
                 m = self.mat[y][x]
                 if m is not None:
                     px[x, y] = ramps[m][self.tone[y][x]]
-        # The outline: every empty texel touching the figure takes a deep
-        # shade of what it touches - dark, but the colour of the thing.
+                    STATS[(m, self.tone[y][x])] = STATS.get((m, self.tone[y][x]), 0) + 1
+        # The outline, selective: every empty texel touching the figure takes
+        # a deep shade of what it touches - dark, but the colour of the
+        # thing - and on the lit top and left edges (the figure below it or
+        # to its right) a lighter one, so the light side is not boxed in.
         out = img.copy()
         opx = out.load()
         for y in range(self.h):
             for x in range(self.w):
                 if self.mat[y][x] is not None:
                     continue
+                lit = None
+                for dx, dy in ((0, 1), (1, 0)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < self.w and 0 <= ny < self.h and self.mat[ny][nx] is not None:
+                        lit = self.mat[ny][nx]
+                        break
                 touching = None
-                for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+                for dx, dy in ((-1, 0), (0, -1)):
                     nx, ny = x + dx, y + dy
                     if 0 <= nx < self.w and 0 <= ny < self.h and self.mat[ny][nx] is not None:
                         touching = self.mat[ny][nx]
                         break
-                if touching is None:
-                    continue
-                deep = ramps[touching][-2]
-                opx[x, y] = _mix(deep, OUTLINE_DARK, 0.62)
+                if touching is not None:
+                    opx[x, y] = _mix(ramps[touching][-2], OUTLINE_DARK, 0.62)
+                elif lit is not None:
+                    opx[x, y] = _mix(ramps[lit][-1], OUTLINE_DARK, 0.35)
         return out
 
 
@@ -492,12 +542,26 @@ def _mix(a, b, t: float):
     return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)
 
 
+def _luma(rgb) -> float:
+    return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+
+
+# (material, tone) -> texels rendered, for --preview's report.
+STATS: dict = {}
+
+
 # ---------------------------------------------------------------------------
 # The rig.
 
 def worker_frame(facing: str, kind: str, phase: int, blink: bool = False) -> Image.Image:
+    """A frame of the worker, with his rim on its fixed screen side."""
+    colour, side, strength = WORKER_RIM
+    return rim_light(_worker_base(facing, kind, phase, blink), colour, side, strength, RIM_LOWEST)
+
+
+def _worker_base(facing: str, kind: str, phase: int, blink: bool = False) -> Image.Image:
     if facing == "W":
-        return worker_frame("E", kind, phase, blink).transpose(Image.FLIP_LEFT_RIGHT)
+        return _worker_base("E", kind, phase, blink).transpose(Image.FLIP_LEFT_RIGHT)
     c = Canvas()
     if kind == "reach":
         return _worker_reach(facing, phase)
@@ -683,12 +747,12 @@ def _arm_side(c: Canvas, sx: int, sy: int, swing: float, far_side: bool,
 # legs per facing; the legs, hips and side arms are the worker's rig.
 
 ARM_PLAIN_L = part([
-    "..jI", ".jII", "jIIJ", "IIJJ", "IJJj", "IJJj", "IJJj", "IJJj", "IJJj", "IJJj",
-    "jJjj", ".LSs", ".SSs", "..s.",
+    "..jI", ".jiI", "jiIJ", "IIJJ", "IJJj", "IJJj", "IJJj", "IjJj", "IJjj", "IJJj",
+    "kkkk", ".LSs", ".SSs", "..s.",
 ])
 ARM_PLAIN_R = part([
-    "Ij..", "JJj.", "JJjj", "JJjj", "JJjk", "JJjk", "JJjk", "JJjk", "JJjk", "JJjk",
-    "Jjjk", "Ssz.", "Ssz.", ".z..",
+    "Ij..", "JJj.", "JJjj", "JJjj", "JJjk", "JJjk", "JJjk", "JjJk", "jJjk", "JJjk",
+    "kkkk", "Ssz.", "Ssz.", ".z..",
 ])
 # Crossed arms, for the guarded pose: upper arms to the elbow, forearms
 # folded across the chest.
@@ -755,53 +819,53 @@ MARA = {
     "torso_S": part([
         "......ss......",
         ".....zssz.....",
-        "..jIAAzzAAIj..",
-        ".jIIIAssAIIJj.",
-        "jIIJJJAkAJJJJj",
-        "IIJJJJJkJJCWJj",
-        "IJJJJJJkJJccJj",
-        "IJJJJJJkJJJJJj",
-        "IJJJJJJkJJJJJj",
-        "IJJJJJJkJJJJJj",
-        ".IJJJJJkJJJJj.",
-        ".IJJJJJkJJJJj.",
-        ".IJJJJJkJJJJj.",
-        ".jJJJJJkJJJJk.",
-        ".jjJJJJkJJJjk.",
+        "..iIAAzzAAIj..",
+        ".jiIIAssAIJjj.",
+        "jIiIJJAkAJJjjj",
+        "IIIIJJJkJJCWjj",
+        "IIIJJJJkJJccjj",
+        "IIJJJJJkkkkkjj",
+        "IIJJJJJkJJJjjj",
+        "IIJJJJJkJJJjjj",
+        ".jjJJJJkJJJjj.",
+        ".IJJJJJkJJJjj.",
+        ".IIJJJJkJJJjj.",
+        ".IJJJJJkJJJjk.",
+        ".kkkkkkkkkkkk.",
     ]),
     "torso_N": part([
         "......ss......",
         ".....ssss.....",
-        "..jIAAAAAAIj..",
-        ".jIIIIIIIIIJj.",
-        "jIIJJJJJJJJJJj",
-        "IIJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        ".IJJJJJJJJJJj.",
-        ".IJJJJJJJJJJj.",
-        ".IJJJJJJJJJJj.",
-        ".jJJJJJJJJJJk.",
-        ".jjJJJJJJJJjk.",
+        "..iIAAAAAAIj..",
+        ".jiIIIIIIIJjj.",
+        "jIiIJJJJJJJjjj",
+        "IIIIJJJJJJJjjj",
+        "IIIJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        ".jjJJJJJJJJjj.",
+        ".IJJJJJJJJJjj.",
+        ".IIJJJJJJJJjj.",
+        ".IJJJJJJJJJjk.",
+        ".kkkkkkkkkkkk.",
     ]),
     "torso_E": part([
         ".....ss.....",
         ".....zss....",
-        "...jIIAAAj..",
-        "..jIIIJJAJj.",
-        ".jIIJJJJJAJj",
-        ".IIJJJJJJCWj",
-        ".IJJJJJJJccj",
-        ".IJJJJJJJJJj",
-        ".IJJJJJJJJJj",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".jJJJJJJJJk.",
-        ".jjJJJJJJjk.",
+        "...jiiAAAj..",
+        "..jiiIJJAjj.",
+        ".jIIIJJJJAjj",
+        ".IIIJJJJJCWj",
+        ".IIJJJJJJccj",
+        ".IIJJJJJkkjj",
+        ".IIJJJJJJjjj",
+        ".IJJJJJJJjj.",
+        ".jjJJJJJJjj.",
+        ".IJJJJJJJjj.",
+        ".IIJJJJJJjj.",
+        ".IJJJJJJJjk.",
+        ".kkkkkkkkkk.",
     ]),
     "arm_S_L": ARM_PLAIN_L, "arm_S_R": ARM_PLAIN_R,
 }
@@ -858,14 +922,14 @@ RASK = {
     "torso_S": part([
         "......ss......",
         ".....zssz.....",
-        "..jIaIzzIaIj..",
-        ".jIIaIIsIIaJj.",
-        "jIIJaAAAAAaJJj",
-        "IIJJAYAAAAaJJj",
-        "IJJJAAAAAAaJJj",
-        "IJJJAAAtAAaJJj",
-        "IJJJAAAAAAaJJj",
-        "IJJAAAAAAAAaJj",
+        "..iIaIzzIaIj..",
+        ".jiIaIIsIIajj.",
+        "jIiJaAAAAAajjj",
+        "IIIJAYAAAAajjj",
+        "IIJJAAAAAAaJjj",
+        "IIJJAAAtAAaJjj",
+        "IJJJAAAAAAaJjj",
+        "IJJAAAAAAAAajj",
         ".IJAAAAAAAAaj.",
         ".IAAAAAtAAAaa.",
         ".IAAAAAAAAAaa.",
@@ -924,12 +988,14 @@ RASK = {
         ".....aAAAAx.",
         ".....xaaaax.",
     ]),
+    # Sleeves rolled to the elbow: the lit side of the shirt, the far side
+    # down a step, the roll's dark row over the bare forearm.
     "arm_S_L": part([
-        "..jI", ".jII", "jIIJ", "IIJJ", "IJJj", "IJJj", "iIIj", "LSSs", "LSSs", "SSSs",
+        "..jI", ".jiI", "jiIJ", "IIJj", "IJjj", "IJJj", "kkkk", "LSSs", "LSSs", "SSSs",
         "sSSs", ".LSs", ".SSs", "..s.",
     ]),
     "arm_S_R": part([
-        "Ij..", "JJj.", "JJjj", "JJjj", "JJjk", "JJjk", "IJjk", "SSsz", "SSsz", "SSsz",
+        "Ij..", "JJj.", "JJjj", "Jjjj", "JJjk", "Jjjk", "kkkk", "SSsz", "SSsz", "SSsz",
         "Sssz", "Ssz.", "Ssz.", ".z..",
     ]),
     "bare_forearm": True,
@@ -987,53 +1053,53 @@ HOLM = {
     "torso_S": part([
         "......II......",
         ".....jIIj.....",
-        "..jIIjAAjIIj..",
-        ".jIIIIIAIIIJj.",
-        "jIIJJJJAJJJJJj",
-        "IIJJJJJAJJJJJj",
-        "IJJJJJJAJJJJJj",
-        "IJJJJJJAJJJJJj",
-        "IJJJJJJAJJJJJj",
-        "IJJJJJJAJJJJJj",
-        ".IJJJJJAJJJJj.",
-        ".IJJJJJAJJJJj.",
-        ".IJJJJJAJJJJj.",
-        ".jJJJJJAJJJJk.",
-        ".jjJJJJAJJJjk.",
+        "..iiIjAAjIIj..",
+        ".jiiIIIAIIJjj.",
+        "jIiIIJJAJJJjjj",
+        "IIIIJJJAJJJjjj",
+        "IIIJJJJAJJJjjj",
+        "IIJJJJJAkkkkjj",
+        "IIJJJJJAJJJjjj",
+        "IIJJJJJAJJJjjj",
+        ".jjJJJJAJJJjj.",
+        ".IJJJJJAJJJjj.",
+        ".IIJJJJAJJJjj.",
+        ".IJJJJJAJJJjk.",
+        ".kkkkkkAkkkkk.",
     ]),
     "torso_N": part([
         "......II......",
         ".....jIIj.....",
-        "..jIIIIIIIIj..",
-        ".jIIIIIIIIIJj.",
-        "jIIJJJJJJJJJJj",
-        "IIJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        "IJJJJJJJJJJJJj",
-        ".IJJJJJJJJJJj.",
-        ".IJJJJJJJJJJj.",
-        ".IJJJJJJJJJJj.",
-        ".jJJJJJJJJJJk.",
-        ".jjJJJJJJJJjk.",
+        "..iiIIIIIIIj..",
+        ".jiiIIIIIIJjj.",
+        "jIiIIJJJJJJjjj",
+        "IIIIJJJJJJJjjj",
+        "IIIJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        "IIJJJJJJJJJjjj",
+        ".jjJJJJJJJJjj.",
+        ".IJJJJJJJJJjj.",
+        ".IIJJJJJJJJjj.",
+        ".IJJJJJJJJJjk.",
+        ".kkkkkkkkkkkk.",
     ]),
     "torso_E": part([
         ".....II.....",
         ".....jIj....",
-        "...jIIIAAj..",
-        "..jIIIJJJAj.",
-        ".jIIJJJJJJAj",
-        ".IIJJJJJJJAj",
-        ".IJJJJJJJJAj",
-        ".IJJJJJJJJAj",
-        ".IJJJJJJJJAj",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".IJJJJJJJJj.",
-        ".jJJJJJJJJk.",
-        ".jjJJJJJJjk.",
+        "...jiiIAAj..",
+        "..jiiIJJJAj.",
+        ".jIIIJJJJjAj",
+        ".IIIJJJJJjAj",
+        ".IIJJJJJJjAj",
+        ".IIJJJJJkkAj",
+        ".IIJJJJJJjAj",
+        ".IJJJJJJJjj.",
+        ".jjJJJJJJjj.",
+        ".IJJJJJJJjj.",
+        ".IIJJJJJJjj.",
+        ".IJJJJJJJjk.",
+        ".kkkkkkkkkk.",
     ]),
     "arm_S_L": ARM_PLAIN_L, "arm_S_R": ARM_PLAIN_R,
 }
@@ -1043,8 +1109,17 @@ NPCS = {"mara": MARA, "rask": RASK, "holm": HOLM}
 
 def npc_frame(name: str, facing: str, phase: int, guarded: bool = False,
               blink: bool = False) -> Image.Image:
+    """A frame of an NPC with the portrait's rim, on the portrait's side of
+    the screen whichever way they face (a west frame is the east one
+    flipped, and only then lit)."""
+    colour, side = RIM[name]
+    return rim_light(_npc_base(name, facing, phase, guarded, blink), colour, side, lowest=RIM_LOWEST)
+
+
+def _npc_base(name: str, facing: str, phase: int, guarded: bool = False,
+              blink: bool = False) -> Image.Image:
     if facing == "W":
-        return npc_frame(name, "E", phase, guarded, blink).transpose(Image.FLIP_LEFT_RIGHT)
+        return _npc_base(name, "E", phase, guarded, blink).transpose(Image.FLIP_LEFT_RIGHT)
     spec = NPCS[name]
     c = Canvas()
     bob = [0, 1][phase]
@@ -1083,9 +1158,7 @@ def npc_frame(name: str, facing: str, phase: int, guarded: bool = False,
         c.stamp(head, 9, 2 + bob)
         _arm_side(c, 15, 18 + bob, 0.0, far_side=False, band=False, bare=bare)
     c.contact_shadows()
-    img = c.render(CAST[name])
-    colour, side = RIM[name]
-    return rim_light(img, colour, side)
+    return c.render(CAST[name])
 
 
 def rim_light(img: Image.Image, colour, side: str, strength: float = 0.4,
@@ -1370,6 +1443,31 @@ def sheets() -> dict[str, Image.Image]:
     return out
 
 
+def plane_report() -> bool:
+    """Per cast member: the darkest clothing base's luma (VALUE_FLOOR), and
+    per clothing material the share of texels on its base tone - a share
+    above BASE_SHARE_MAX is a flat fill where planes should be."""
+    ok = True
+    for name in ("worker", "mara", "rask", "holm"):
+        STATS.clear()
+        if name == "worker":
+            worker_sheet()
+        else:
+            npc_sheet(name)
+        ramps = CAST[name]
+        floor = min(_luma(ramps[m][0]) for m in PLANE_MATERIALS)
+        line = ["%-6s floor %4.1f" % (name, floor)]
+        ok &= floor >= VALUE_FLOOR - 0.5
+        for m in PLANE_MATERIALS:
+            total = sum(n for (mat, _t), n in STATS.items() if mat == m)
+            share = STATS.get((m, 0), 0) / total if total else 0.0
+            ok &= share <= BASE_SHARE_MAX
+            line.append("%s base %2.0f%%" % (m, share * 100))
+        print("  ".join(line))
+    print("PLANES_OK" if ok else "PLANES_FAILED")
+    return ok
+
+
 def main(argv: list[str]) -> int:
     built = sheets()
     if "--preview" in argv:
@@ -1377,7 +1475,7 @@ def main(argv: list[str]) -> int:
         for name, sheet in built.items():
             preview(sheet, out, name)
         print("preview", out)
-        return 0
+        return 0 if plane_report() else 1
     for name, sheet in built.items():
         sheet.save(ART / f"{name}.png")
         print("wrote", ART / f"{name}.png", sheet.size)
