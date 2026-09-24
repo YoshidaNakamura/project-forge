@@ -24,6 +24,7 @@ NAVY = (7, 11, 16, 255)
 INK = (237, 242, 247, 255)
 SHADOW = (3, 5, 9, 255)
 AMBER = (242, 184, 92, 255)
+HEAD = (158, 173, 194, 255)
 RULE = (92, 84, 72, 255)
 FAINT = (70, 82, 98, 255)
 
@@ -51,12 +52,13 @@ def line_image(text: str, scale: int, color, tracking: int = 0) -> Image.Image:
 
 def main() -> int:
     canvas = Image.new("RGBA", (640, 360), NAVY)
-    logo = line_image("PROJECT FORGE", 4, INK)
-    shadow = line_image("PROJECT FORGE", 4, SHADOW)
-    x = (640 - logo.width) // 2
-    canvas.alpha_composite(shadow, (x, 118 + 3))
-    canvas.alpha_composite(logo, (x, 118))
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, AMBER, tracking=2)
+    # The title's own drawn mark (tools/build_wordmark.py), at one canvas
+    # pixel a texel like on the title; the subtitle in the steel head ink -
+    # amber is the cost's (studio review, UI-01).
+    from build_wordmark import mark
+    logo = mark(1)
+    canvas.alpha_composite(logo, ((640 - logo.width) // 2, 92))
+    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
     canvas.alpha_composite(sub, ((640 - sub.width) // 2, 172))
     for px in range(296, 344):
         canvas.putpixel((px, 192), RULE)

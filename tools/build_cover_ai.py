@@ -17,7 +17,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_cover_image import LABEL_FONT, TITLE_FONT, letterspaced
+from build_cover_image import LABEL_FONT, letterspaced
+from build_wordmark import mark
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "build" / "store"
@@ -45,18 +46,15 @@ def main() -> int:
     cover = art.resize((630, 500), Image.LANCZOS)
 
     draw = ImageDraw.Draw(cover)
-    title_font = ImageFont.truetype(str(TITLE_FONT), 64)
     sub_font = ImageFont.truetype(str(LABEL_FONT), 16)
     centre = 315
-    # Type lives in the art's reserved dark upper third. A soft shadow pass
-    # keeps it legible over whatever pixels sit beneath.
-    for dx, dy in [(-2, 2), (2, 2), (0, 3), (0, 2)]:
-        letterspaced(draw, (centre + dx, 64 + dy), "PROJECT FORGE", title_font, SHADOW, 2.5)
-    letterspaced(draw, (centre, 64), "PROJECT FORGE", title_font, INK, 2.5)
-    draw.line([(centre - 112, 136), (centre + 112, 136)], fill=(96, 118, 138), width=1)
+    # The game's drawn mark (tools/build_wordmark.py) at twice, in the art's
+    # reserved dark upper third; its own two-pixel drop keeps it legible.
+    logo = mark(2)
+    cover.paste(logo, (centre - logo.width // 2, 8), logo)
     for dx, dy in [(0, 2), (1, 2)]:
-        letterspaced(draw, (centre + dx, 148 + dy), "A DUTY ROUTE MYSTERY", sub_font, SHADOW, 3.4)
-    letterspaced(draw, (centre, 148), "A DUTY ROUTE MYSTERY", sub_font, MUTED, 3.4)
+        letterspaced(draw, (centre + dx, 160 + dy), "A DUTY ROUTE MYSTERY", sub_font, SHADOW, 3.4)
+    letterspaced(draw, (centre, 160), "A DUTY ROUTE MYSTERY", sub_font, MUTED, 3.4)
 
     STORE.mkdir(parents=True, exist_ok=True)
     out = STORE / "project-forge-cover-630x500.png"

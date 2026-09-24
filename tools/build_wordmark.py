@@ -151,6 +151,14 @@ def build() -> Image.Image:
     return img
 
 
+def mark(scale: int = 1) -> Image.Image:
+    """The wordmark at a whole scale, by nearest neighbour - for the boot
+    splash, the store banner, the embed backdrop and the cover, so the game
+    has one mark wherever it is seen."""
+    img = build()
+    return img if scale == 1 else img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+
+
 def main() -> int:
     img = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)

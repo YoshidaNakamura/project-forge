@@ -21,7 +21,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_boot_splash import AMBER, INK, SHADOW, line_image  # noqa: E402
+from build_boot_splash import HEAD, line_image  # noqa: E402
+from build_wordmark import mark  # noqa: E402
 
 ART = ROOT / "assets" / "art" / "title_backdrop_key.png"
 # As wide as the page: a 1280 embed widens itch's column to 1280.
@@ -53,13 +54,12 @@ def main() -> int:
             edge = min(y, SIZE[1] - 1 - y) / (SIZE[1] / 2)
             veil.putpixel((x, y), NIGHT + (min(255, alpha + int(90 * (1.0 - edge) ** 2)),))
     banner = Image.alpha_composite(band, veil)
-    logo = line_image("PROJECT FORGE", 8, INK)
-    shadow = line_image("PROJECT FORGE", 8, SHADOW)
+    # The drawn mark (tools/build_wordmark.py) at twice.
+    logo = mark(2)
     x = (SIZE[0] - logo.width) // 2
-    y = 62
-    banner.alpha_composite(shadow, (x, y + 6))
+    y = 58
     banner.alpha_composite(logo, (x, y))
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, AMBER, tracking=2)
+    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)
     banner.alpha_composite(sub, ((SIZE[0] - sub.width) // 2, y + logo.height + 14))
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -73,13 +73,11 @@ def build_embed_backdrop() -> None:
     art = Image.open(ART).convert("RGBA").resize(EMBED_SIZE, Image.LANCZOS)
     dim = Image.new("RGBA", art.size, NIGHT + (110,))
     art = Image.alpha_composite(art, dim)
-    logo = line_image("PROJECT FORGE", 8, INK)
-    shadow = line_image("PROJECT FORGE", 8, SHADOW)
+    logo = mark(3)
     x = (art.width - logo.width) // 2
-    y = 116
-    art.alpha_composite(shadow, (x, y + 6))
+    y = 96
     art.alpha_composite(logo, (x, y))
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, AMBER, tracking=2)
+    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)
     art.alpha_composite(sub, ((art.width - sub.width) // 2, y + logo.height + 16))
     art.convert("RGB").save(EMBED_OUT)
