@@ -7,7 +7,8 @@ extends Control
 ## instrument panel instead of text dropped on the paint. Redrawn only when
 ## the HUD tells it something changed.
 
-const PLATE := Color(0.024, 0.035, 0.058, 0.8)
+# Near opaque (R2-08): the room never shows through a panel.
+const PLATE := Color(0.024, 0.035, 0.058, 0.96)
 const PLATE_EDGE := Color(0.22, 0.27, 0.35, 0.95)
 const ACCENT := UiPalette.COST
 const DIM := UiPalette.DIM
@@ -89,9 +90,9 @@ func _draw_status(font: Font) -> void:
 	draw_string(font, Vector2(x, baseline), "ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
 	x += label_w + 6.0
 	var lamp: Color = hud.state_color() if hud.has_method("state_color") else ACCENT
-	# Spent time takes the status colour: amber on a routine night, red once
-	# the shift has been locked down around you.
-	var fill := ACCENT if lamp.is_equal_approx(UiPalette.OK) else lamp
+	# Spent time is the cost's amber - through the caution step too - and
+	# red once the shift has been locked down around you.
+	var fill := lamp if lamp.is_equal_approx(UiPalette.ALERT) else ACCENT
 	var pip_lit := _flash(int(hud.get("pip_flash_msec"))) if "pip_flash_msec" in hud else -1.0
 	for i in budget:
 		var seg := Rect2(x + i * (SEGMENT_W + SEGMENT_GAP), baseline - 7.0, SEGMENT_W, SEGMENT_H)
@@ -135,7 +136,9 @@ func _draw_duties(font: Font) -> void:
 	var y := plate.position.y + 4.0
 	for entry in entries:
 		var done: bool = entry[0]
-		var box := Rect2(plate.position.x + 7.0, y + (line_h - BOX) / 2.0, BOX, BOX)
+		# The box on even canvas pixels, so its texels sit on the 2x2 grid.
+		var box_at := (Vector2(plate.position.x + 7.0, y + (line_h - BOX) / 2.0) / 2.0).floor() * 2.0
+		var box := Rect2(box_at, Vector2(BOX, BOX))
 		var lit := -1.0
 		if done and "duty_flash_msec" in hud and hud.duty_flash_msec.has(String(entry[1])):
 			lit = _flash(int(hud.duty_flash_msec[String(entry[1])]))
@@ -172,6 +175,13 @@ func _draw_lower_band(font: Font) -> void:
 	if words.begins_with("E · "):
 		key = InputGlyphs.key("E")
 		words = words.substr(4)
+	# What E is at, when the prompt names it (studio review round 2,
+	# R2-08): "[E] SEAL C-17 · COMMIT — TIME ADVANCES", the name in INK.
+	var named := ""
+	var parts := words.split(" · ", true, 1)
+	if parts.size() == 2:
+		named = parts[0]
+		words = parts[1]
 	var tint := STEEL_WORDS
 	if words.contains("COMMIT"):
 		tint = ACCENT
@@ -179,14 +189,22 @@ func _draw_lower_band(font: Font) -> void:
 		tint = FREE_WORDS
 	var cap_w := 13.0 if not key.is_empty() else 0.0
 	var gap := 6.0 if not key.is_empty() else 0.0
+	var dot := " · "
+	var named_w := font.get_string_size(named, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if not named.is_empty() else 0.0
+	var dot_w := font.get_string_size(dot, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if not named.is_empty() else 0.0
 	var words_w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var width := cap_w + gap + words_w + 18.0
+	var width := cap_w + gap + named_w + dot_w + words_w + 18.0
 	var plate := Rect2(floorf(320.0 - width / 2.0), 314.0, width, 17.0)
 	_plate(plate, false)
 	var x := plate.position.x + 9.0
 	if not key.is_empty():
 		UiDraw.draw_keycap(self, Rect2(x, plate.position.y + 2.0, cap_w, 12.0), key, INK, false, font, size)
 		x += cap_w + gap
+	if not named.is_empty():
+		draw_string(font, Vector2(x, plate.position.y + 13.0), named, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
+		x += named_w
+		draw_string(font, Vector2(x, plate.position.y + 13.0), dot, HORIZONTAL_ALIGNMENT_LEFT, -1, size, DIM)
+		x += dot_w
 	draw_string(font, Vector2(x, plate.position.y + 13.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
 

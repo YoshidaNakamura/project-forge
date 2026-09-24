@@ -45,7 +45,7 @@ var _rows: Array = []
 
 ## The house frame (studio review, UI-01), its tab cyan - the pause: time holds.
 func _ready() -> void:
-	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect, "free")
+	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect)
 
 func configure(settings_service) -> void:
 	settings = settings_service

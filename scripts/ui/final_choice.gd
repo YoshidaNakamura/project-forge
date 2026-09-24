@@ -25,7 +25,7 @@ var refused_msec := -100000
 
 ## The house frame (studio review, UI-01), its tab amber - the last decision.
 func _ready() -> void:
-	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect, "cost")
+	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect)
 
 func configure(prompt: Dictionary, offered: Array) -> void:
 	choices = offered

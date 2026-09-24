@@ -18,8 +18,9 @@ extends Control
 ## And what it costs (studio review, UI-01): a key written "ENTER!" spends
 ## the shift - its words are drawn in the cost's amber - and one written
 ## "ESC~" costs nothing - its words in the free cyan; a note opening with "~"
-## ("~time holds here") is a free note. Untagged words wear the row's ink.
-## The tags are grammar, never drawn.
+## ("~time holds here") is a free note. Untagged words, and notes, are DIM on
+## every screen (studio review round 2, R2-08); the row's own colour lends
+## only its alpha. The tags are grammar, never drawn.
 
 @export var source_path: NodePath
 
@@ -152,10 +153,10 @@ static func _untagged(word: String) -> String:
 static func pair_tint(pair: Array, ink: Color) -> Color:
 	var tag := String(pair[2]) if pair.size() > 2 else ""
 	if tag == "cost":
-		return UiPalette.COST
+		return Color(UiPalette.COST, ink.a)
 	if tag == "free":
-		return UiPalette.FREE
-	return ink if not (pair[0] as Array).is_empty() else Color(ink, ink.a * 0.7)
+		return Color(UiPalette.FREE, ink.a)
+	return Color(UiPalette.DIM, ink.a)
 
 
 static func _is_key_word(word: String) -> bool:

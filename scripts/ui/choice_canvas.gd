@@ -135,7 +135,7 @@ func _draw() -> void:
 			_draw_reason(font, rect, chosen)
 		else:
 			draw_string(font, rect.position + Vector2(PAD, CONSEQUENCE_BASE), String(choice.get("consequence", "")),
-				HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, Color(DIM, 0.95) if chosen else FAINT)
+				HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - PAD * 2.0, 12, DIM)
 		if chosen and not locked:
 			# The pick says what ENTER does to it, where the locked door says
 			# it will not.

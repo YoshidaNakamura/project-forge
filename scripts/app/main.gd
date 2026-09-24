@@ -602,7 +602,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _is_log_key(event) and shift_log != null and not shift_log.visible \
 			and not _is_modal_ui_open() and not _run_complete:
-		shift_log.configure(String(content.get("title", "")), _transcript)
+		shift_log.configure(String(content.get("title", "")), _transcript, _log_headings())
 		shift_log.open()
 		if not shift_log.closed.is_connected(_sync_player_controls):
 			shift_log.closed.connect(_sync_player_controls)
@@ -1535,12 +1535,15 @@ func _refresh_target_prompt() -> void:
 	if not _focused_target.is_empty() and not _is_modal_ui_open() \
 			and interaction != null and not content.is_empty():
 		var state := _target_state(_focused_target)
+		# The prompt names what E is at (studio review round 2, R2-08).
+		var named := _anchor_name(_focused_target)
+		var about := "%s · " % named if not named.is_empty() else ""
 		match state:
 			"commit":
-				hint = "E · COMMIT — TIME ADVANCES"
+				hint = "E · %sCOMMIT — TIME ADVANCES" % about
 				mode = TargetMarker.Mode.COMMIT
 			"free":
-				hint = "E · READ — FREE"
+				hint = "E · %sREAD — FREE" % about
 				mode = TargetMarker.Mode.FREE
 			"blocked":
 				hint = "NOT YET — SOMETHING ELSE COMES FIRST"
@@ -1649,6 +1652,50 @@ func _target_state(target_id: String) -> String:
 	if spent:
 		return "spent"
 	return ""
+
+
+## What the room calls a target's fitting (its anchor's display_name), or
+## "" when the room does not carry one.
+func _anchor_name(target_id: String) -> String:
+	if room == null or room.get_child_count() == 0:
+		return ""
+	var anchors: Node = room.get_child(0).get_node_or_null("InteractionAnchors")
+	if anchors == null:
+		return ""
+	for anchor in anchors.get_children():
+		if String(anchor.get_meta("target_id", "")) == target_id:
+			return String(anchor.get_meta("display_name", ""))
+	return ""
+
+
+## The shift log's headings (studio review round 2, R2-08): a record the
+## shift wrote about something is headed by what it found - the evidence's
+## title - or, when it found nothing, by the fitting's name. Keyed by the
+## record's own words, which are the action's text, so the lookup happens
+## when the log is drawn and the transcript and the save are untouched.
+func _log_headings() -> Dictionary:
+	var headings := {}
+	if interaction == null:
+		return headings
+	var titles := {}
+	for clue in content.get("clues", []):
+		if clue is Dictionary:
+			titles[String(clue.get("id", ""))] = String(clue.get("title", ""))
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		var text := String(action.get("text", ""))
+		if text.is_empty():
+			continue
+		var heading := ""
+		for clue_id in action.get("grant_clues", []):
+			heading = String(titles.get(String(clue_id), ""))
+			if not heading.is_empty():
+				break
+		if heading.is_empty():
+			heading = _anchor_name(String(action.get("target", "")))
+		if not heading.is_empty():
+			headings[text] = heading
+	return headings
 
 
 ## Where the target's anchor sits in the world, or Vector2.INF when the room

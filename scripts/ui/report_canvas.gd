@@ -10,6 +10,12 @@ const AMBER := UiPalette.COST
 const EDGE := Color(0.20, 0.25, 0.33)
 const CARD_FILL := Color(0.115, 0.15, 0.215)
 const CARD_FILL_DIM := Color(0.06, 0.08, 0.125)
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+## A conclusion's words wrap at MEASURE canvas px (studio review round 2,
+## R2-08): a line the eye can take in one pass.
+const MEASURE := 440.0
+## How to choose, as keycaps like every other screen's.
+const CHOOSE := "UP/DOWN choose"
 
 var panel: Control
 
@@ -40,16 +46,19 @@ func _draw() -> void:
 		return
 	draw_string(font, Vector2(16, y), "FILE ONE CONCLUSION",
 		HORIZONTAL_ALIGNMENT_LEFT, 400, 12, UiPalette.HEAD)
-	draw_string(font, Vector2(16, y), "%d of %d   UP / DOWN to choose" % [
-		wrapi(panel.selected_index, 0, count) + 1, count,
-	], HORIZONTAL_ALIGNMENT_RIGHT, 608, 12, INK_DIM)
+	var keys_w := ceilf(KeyHintRow.line_width(font, CHOOSE, 12))
+	KeyHintRow.draw_line_of_keys(self, font, CHOOSE, Rect2(624.0 - keys_w, y - 11.0, keys_w, 14.0), 12, INK_DIM)
+	var where := "%d of %d" % [wrapi(panel.selected_index, 0, count) + 1, count]
+	var where_w := font.get_string_size(where, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(font, Vector2(624.0 - keys_w - 14.0 - where_w, y), where,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
 	y += 8.0
 	var pick := wrapi(panel.selected_index, 0, count)
 	for i in count:
 		var text := String(panel.hypotheses[i].get("label", ""))
 		var chosen := i == pick
 		var body := font.get_multiline_string_size(
-			text, HORIZONTAL_ALIGNMENT_LEFT, 572.0, 12, 3
+			text, HORIZONTAL_ALIGNMENT_LEFT, MEASURE, 12, 3
 		)
 		var height: float = body.y + 18.0
 		var rect := Rect2(16, y, 608, height)
@@ -59,9 +68,9 @@ func _draw() -> void:
 			# The focused conclusion (studio review, UI-01): near-white, its
 			# marker at the left; the amber is the filing bar's.
 			draw_rect(Rect2(rect.position.x, rect.position.y, UiPalette.FOCUS_MARKER, rect.size.y), UiPalette.FOCUS)
-			draw_string(font, Vector2(rect.position.x + 8, y + 24), ">",
-				HORIZONTAL_ALIGNMENT_LEFT, 12, 12, UiPalette.FOCUS)
+			draw_string(font, Vector2(rect.position.x + 9, y + 22), "▸",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.FOCUS)
 		draw_multiline_string(font, Vector2(rect.position.x + 24, y + 22), text,
-			HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 36.0, 12, 3,
+			HORIZONTAL_ALIGNMENT_LEFT, MEASURE, 12, 3,
 			INK if chosen else INK_DIM)
 		y += height + 8.0

@@ -20,7 +20,9 @@ extends Control
 
 const INK := UiPalette.INK
 const INK_DIM := UiPalette.DIM
-const INK_FAINT := UiPalette.FAINT
+# Unfocused labels and quiet notes: content, so DIM (R2-08) - FAINT is for
+# what is disabled or decorative.
+const INK_FAINT := UiPalette.DIM
 const AMBER := UiPalette.COST
 const GREEN := UiPalette.OK
 const PANE_FILL := Color(0.035, 0.05, 0.08, 0.92)

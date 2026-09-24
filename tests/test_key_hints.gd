@@ -47,7 +47,9 @@ func _test_cost_tags(a) -> void:
 	a.equals(note[1][1], "time holds here", "and its tag is not in its words")
 	a.equals(note[1][2], "free", "and it is free")
 	a.equals(note[0][2], "", "An untagged pair has no tag")
-	a.equals(KeyHintRow.pair_tint(note[0], Color.WHITE), Color.WHITE, "and keeps the row's ink")
+	# Neutral words are DIM on every screen (R2-08); the row lends its alpha.
+	a.equals(KeyHintRow.pair_tint(note[0], Color.WHITE), UiPalette.DIM, "and wears DIM")
+	a.equals(KeyHintRow.pair_tint(note[0], Color(1, 1, 1, 0.5)).a, 0.5, "at the row's alpha")
 	var either: Array = KeyHintRow.parse("L or ESC~ close")
 	a.equals(either[0][0], ["L", "ESC"], "A tag after 'or' still reads the key")
 	# The screens that ask for time say so.

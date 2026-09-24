@@ -23,7 +23,10 @@ const FOCUS_INK := Color(0.05, 0.06, 0.08)
 const SEG_OFF := Color(0.08, 0.10, 0.14)
 
 const METER_X := 156.0
-const METER_W := 210.0
+# Ten segments of 19 px with 2-px gaps (studio review round 2, R2-08): at
+# 210 they were 19.2 and fell off the pixel grid.
+const METER_W := 208.0
+const CHIP_GAP := 8.0
 const SEGMENTS := 10
 const ROW_H := 22.0
 
@@ -96,7 +99,7 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 			continue
 		var value: float = menu.settings.volume(String(row["bus"]))
 		var lit := int(round(value * SEGMENTS))
-		var seg_w := (METER_W - (SEGMENTS - 1) * 2.0) / SEGMENTS
+		var seg_w := floorf((METER_W - (SEGMENTS - 1) * 2.0) / SEGMENTS)
 		for i in SEGMENTS:
 			var seg := Rect2(x + i * (seg_w + 2.0), top + 7.0, seg_w, 7.0)
 			if i < lit:
@@ -123,10 +126,10 @@ func _draw_steps(font: Font, x: float, top: float, chosen: bool) -> void:
 
 ## A row of mutually exclusive choices as chips, the active one lit.
 func _draw_chips(font: Font, x: float, top: float, chosen: bool, labels: Array, active: int) -> void:
-	var chip_w := (METER_W - (labels.size() - 1) * 6.0) / labels.size()
+	var chip_w := floorf((METER_W - (labels.size() - 1) * CHIP_GAP) / labels.size())
 	for i in labels.size():
 		var on := i == active
-		var chip := Rect2(x + i * (chip_w + 6.0), top, chip_w, 14.0)
+		var chip := Rect2(x + i * (chip_w + CHIP_GAP), top, chip_w, 14.0)
 		if on:
 			draw_rect(chip, FOCUS if chosen else STEEL)
 		else:

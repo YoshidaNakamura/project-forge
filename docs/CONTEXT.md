@@ -2226,3 +2226,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   short and high, a warm eye white beside each pupil, a flat idle mouth;
   her hair ramp dimmed (base 168) and her key light 0.1, so it stays about
   205 luma under the bay's lamps, below the CCTV's 208.
+
+- 2026-09-25 (session 16, cont. 88): R2-08, the interface's tokens and
+  panels. CAUTION (228, 212, 104) is the HUD's middle alarm step (hud.gd
+  STATE_AMBER), never a cost; COST is left to what spends the shift (the
+  gauge fills in COST through caution, ALERT in lockdown; the report's
+  submit bar is "ENTER!"-tagged, exact COST; TargetHint COST; the
+  dialogue's continue marker FREE). Neutral hint words are DIM on every
+  screen (key_hint_row.pair_tint: the row lends only its alpha); FAINT only
+  for what is disabled or decorative - the board's unfocused labels, the
+  final choice's consequences, the title's 'credits', hint and flavour line,
+  the credits notice are DIM; test_ui_palette holds every content token to
+  4.5:1 on PANEL. A speaker whose colour sits within 20 degrees of COST's
+  hue (Mara) is written in INK, the colour going to a FOCUS_MARKER-px marker
+  on the name tab (speaker_name_color, _mark_tab). One panel frame
+  (panel_9.png; the cost/free variants and the tab fleck are gone): a
+  (42, 52, 70) outline, a two-texel 45-degree notch, a lit inner line top
+  and left, a dark one bottom and right, an opaque fill; the HUD plates at
+  0.96; the final choice's plate solid; the sound caption on a plate of its
+  own, 6 px round the words and the mark, fading with them. The log: its
+  records are headed by what they found (the evidence's title) or the
+  fitting's name (Main._log_headings, keyed by the record's words, so the
+  transcript and the save are untouched), a DIM marker alone otherwise;
+  headings DIM tracked caps, bodies INK, 6 px between entries; the
+  RichTextLabel's bar still scrolls but is invisible under a square one
+  drawn on whole pixels (a 1-px FAINT track, a 4-px steel grabber with a
+  HEAD top). Every interaction anchor carries metadata/display_name; the
+  play prompt reads "[E] SEAL C-17 · COMMIT — TIME ADVANCES", the name in
+  INK. The report: "1 of 2" and UP/DOWN keycaps with a DIM 'choose', a
+  FOCUS marker, the options wrapping at 440. Settings and pause meters are
+  ten 19-px segments (METER_W 208), the chips whole-pixel wide (CHIP_GAP 8):
+  u_settings/u_pause 100% on the 2-px grid. The title's scanline is left to
+  R2-01, which replaces the title art.

@@ -176,6 +176,7 @@ position = Vector2(72, 72)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "clearance_console"
+metadata/display_name = "CLEARANCE CONSOLE"
 metadata/frame_rect = Rect2(48, 48, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/ClearanceConsole" unique_id=466975672]
@@ -186,6 +187,7 @@ position = Vector2(72, 152)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "transfer_terminal"
+metadata/display_name = "TRANSFER TERMINAL"
 metadata/frame_rect = Rect2(48, 128, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/TransferTerminal" unique_id=1013650285]
@@ -196,6 +198,7 @@ position = Vector2(360, 168)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "cell_seven"
+metadata/display_name = "CELL 7"
 metadata/frame_rect = Rect2(399, 172, 18, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CellSeven" unique_id=212679022]
@@ -206,6 +209,7 @@ position = Vector2(88, 280)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "archive_index"
+metadata/display_name = "ARCHIVE INDEX"
 metadata/frame_rect = Rect2(64, 288, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/ArchiveIndex" unique_id=1974377738]
@@ -216,6 +220,7 @@ position = Vector2(296, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "holm"
+metadata/display_name = "HOLM"
 metadata/frame_rect = Rect2(288, 32, 16, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/Holm" unique_id=430659418]
@@ -226,6 +231,7 @@ position = Vector2(72, 328)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "row_board"
+metadata/display_name = "ROW BOARD"
 metadata/frame_rect = Rect2(32, 320, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/RowBoard" unique_id=594198378]
@@ -236,6 +242,7 @@ position = Vector2(152, 312)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "locker_row"
+metadata/display_name = "LOCKERS"
 metadata/frame_rect = Rect2(128, 320, 64, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/LockerRow" unique_id=565778329]
@@ -246,6 +253,7 @@ position = Vector2(216, 56)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "ration_notice"
+metadata/display_name = "RATION NOTICE"
 metadata/frame_rect = Rect2(225, 9, 14, 13)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/RationNotice" unique_id=942379953]
@@ -256,6 +264,7 @@ position = Vector2(312, 312)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "crew_listing"
+metadata/display_name = "CREW LISTING"
 metadata/frame_rect = Rect2(304, 320, 32, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CrewListing" unique_id=1861350489]

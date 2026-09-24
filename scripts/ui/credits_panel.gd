@@ -54,7 +54,7 @@ func _ready() -> void:
 	notice.scroll_active = true
 	notice.bbcode_enabled = false
 	notice.add_theme_font_size_override("normal_font_size", 12)
-	notice.add_theme_color_override("default_color", FAINT)
+	notice.add_theme_color_override("default_color", UiPalette.DIM)
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.text = Engine.get_license_text()
 	_root.add_child(notice)

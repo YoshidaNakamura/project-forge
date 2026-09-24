@@ -104,6 +104,7 @@ UI_TOKENS = {
     "FAINT": ((77, 92, 112), "Tertiary text, disabled keys, struck-through things."),
     "OK": ((140, 217, 158), "Done, routine, filed."),
     "DANGER": ((199, 117, 92), "Destroys something of the player's: locked doors, 'erases your record'."),
+    "CAUTION": ((228, 212, 104), "The HUD's middle alarm step. Never a cost."),
     "ALERT": ((237, 82, 71), "The shift in lockdown."),
     "PANEL": ((6, 9, 15), "Panel fill."),
     "EDGE": ((56, 69, 89), "Panel edge, rules."),

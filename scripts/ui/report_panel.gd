@@ -15,7 +15,7 @@ var clue_titles: Dictionary = {}
 
 ## The house frame (studio review, UI-01), its tab amber - the report: filing spends the shift.
 func _ready() -> void:
-	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect, "cost")
+	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect)
 
 func configure(reports: Array, clues: Array = []) -> void:
 	for clue in clues:

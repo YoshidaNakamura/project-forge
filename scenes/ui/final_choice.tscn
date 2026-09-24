@@ -28,7 +28,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Backdrop" type="NinePatchRect" parent="Root"]
-self_modulate = Color(1, 1, 1, 0.86)
+self_modulate = Color(1, 1, 1, 1)
 layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0

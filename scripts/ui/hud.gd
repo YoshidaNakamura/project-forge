@@ -36,7 +36,8 @@ const ROUTINE_TEXT := "GREEN — ROUTINE"
 ## Escalation is a traffic light: routine green, first threshold amber, the
 ## lockdown red. Severity comes from authored threshold ORDER, not keywords.
 const STATE_GREEN := UiPalette.OK
-const STATE_AMBER := UiPalette.COST
+# The middle alarm step is caution, not a cost (studio review round 2, R2-08).
+const STATE_AMBER := UiPalette.CAUTION
 const STATE_RED := UiPalette.ALERT
 var _threshold_order: Array[String] = []
 
@@ -186,6 +187,7 @@ func show_caption(text: String) -> void:
 		shown = text.substr(1, text.length() - 2)
 	caption_label.text = shown
 	_mark_caption(sound)
+	_plate_caption(sound)
 	# A caption is a subtitle, not a sign: it arrives, holds, and goes.
 	if caption_label.is_inside_tree() and not text.is_empty():
 		if _caption_tween != null and _caption_tween.is_valid():
@@ -194,6 +196,45 @@ func show_caption(text: String) -> void:
 		_caption_tween = caption_label.create_tween()
 		_caption_tween.tween_interval(4.0)
 		_caption_tween.tween_property(caption_label, "modulate:a", 0.0, 0.8)
+
+
+## The caption's plate (studio review round 2, R2-08): the HUD panels'
+## family - near-opaque fill, a one-pixel edge - CAPTION_PAD canvas px round
+## the words and the speaker mark; a child of the label, drawn behind it, so
+## it fades with it.
+const CAPTION_PAD := 6.0
+const CAPTION_FILL := Color(0.024, 0.035, 0.058, 0.96)
+const CAPTION_EDGE := Color(0.22, 0.27, 0.35, 0.95)
+
+
+func _plate_caption(sound: bool) -> void:
+	var plate := caption_label.get_node_or_null("CaptionPlate") as Panel
+	if plate == null:
+		plate = Panel.new()
+		plate.name = "CaptionPlate"
+		plate.show_behind_parent = true
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.bg_color = CAPTION_FILL
+		style.border_color = CAPTION_EDGE
+		style.set_border_width_all(1)
+		style.anti_aliasing = false
+		plate.add_theme_stylebox_override("panel", style)
+		caption_label.add_child(plate)
+		caption_label.move_child(plate, 0)
+	plate.visible = not caption_label.text.is_empty()
+	if not plate.visible:
+		return
+	var font := caption_label.get_theme_font("font")
+	var size := caption_label.get_theme_font_size("font_size")
+	var width := font.get_string_size(caption_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var left := floorf((caption_label.size.x - width) / 2.0)
+	var mark := caption_label.get_node_or_null("SoundMark") as Control
+	if sound and mark != null and mark.visible:
+		left = minf(left, mark.position.x)
+	var right := ceilf((caption_label.size.x + width) / 2.0)
+	plate.position = Vector2(left - CAPTION_PAD, -2.0).floor()
+	plate.size = Vector2(right - left + CAPTION_PAD * 2.0, caption_label.size.y + 4.0).round()
 
 
 ## The speaker mark before a sound caption: a child of the label, so it

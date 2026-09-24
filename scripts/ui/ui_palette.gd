@@ -22,6 +22,8 @@ const FAINT := Color(0.3020, 0.3608, 0.4392)
 const OK := Color(0.5490, 0.8510, 0.6196)
 ## Destroys something of the player's: locked doors, 'erases your record'.
 const DANGER := Color(0.7804, 0.4588, 0.3608)
+## The HUD's middle alarm step. Never a cost.
+const CAUTION := Color(0.8941, 0.8314, 0.4078)
 ## The shift in lockdown.
 const ALERT := Color(0.9294, 0.3216, 0.2784)
 ## Panel fill.

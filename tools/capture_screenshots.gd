@@ -150,7 +150,7 @@ func _stage(step: String) -> void:
 		"shift_log_panel":
 			# The log after the alarm: the recorded briefing, the finds, Mara.
 			_drain_dialogue()
-			main.shift_log.configure(String(main.content.get("title", "")), main._transcript)
+			main.shift_log.configure(String(main.content.get("title", "")), main._transcript, main._log_headings())
 			main.shift_log.open()
 			# As the L key does: the HUD steps out from under the log.
 			main._sync_player_controls()

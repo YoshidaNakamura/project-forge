@@ -176,7 +176,8 @@ func present(speaker: String, body: String) -> void:
 		_style_normal()
 	_sync_portrait(speaker)
 	speaker_label.text = speaker
-	speaker_label.add_theme_color_override("font_color", speaker_color(speaker))
+	speaker_label.add_theme_color_override("font_color", speaker_name_color(speaker))
+	_mark_tab(speaker)
 	_speaker = speaker
 	body_label.text = body
 	body_label.add_theme_color_override("default_color", INK)
@@ -200,6 +201,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 	# keeps its first words); the plate's line is the question.
 	speaker_label.text = String(interaction.get("confirmation", "")).get_slice(" \u2014 ", 0).get_slice(" - ", 0)
 	speaker_label.add_theme_color_override("font_color", UiPalette.COST)
+	_mark_tab("")
 	body_label.text = String(interaction.get("prompt", ""))
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = true
@@ -380,8 +382,7 @@ func _layout() -> void:
 		return
 
 	var line := 12.0 * _text_scale
-	# The house frame: a line being read is free, a commit's question costs.
-	UiFrame.apply(_backdrop as NinePatchRect, "cost" if awaiting_confirmation else "free")
+	UiFrame.apply(_backdrop as NinePatchRect)
 	if awaiting_confirmation:
 		_layout_plate(line)
 		return
@@ -419,6 +420,36 @@ func _layout() -> void:
 ## The name on a tab (studio review, UI-01): the speaker's portrait rim
 ## light, lifted to read; anyone without a face in the room - the log, a
 ## recording - in the steel head ink. A commit's tab wears its price.
+## The name's own colour on its tab: the speaker's, unless it would read as
+## the cost's amber (within COST_HUE_NEAR degrees of it) - then INK, and the
+## colour goes to the tab's marker alone (studio review round 2, R2-08).
+const COST_HUE_NEAR := 20.0
+
+
+static func speaker_name_color(speaker: String) -> Color:
+	var colour := speaker_color(speaker)
+	if colour == UiPalette.HEAD:
+		return colour
+	var apart := absf(fposmod(colour.h * 360.0 - UiPalette.COST.h * 360.0 + 180.0, 360.0) - 180.0)
+	return UiPalette.INK if apart <= COST_HUE_NEAR else colour
+
+
+## The tab's marker: FOCUS_MARKER px of the speaker's colour down its left
+## edge; none for a plain notice.
+func _mark_tab(speaker: String) -> void:
+	if speaker_label == null or not _tab_style is StyleBoxFlat:
+		return
+	var colour := speaker_color(speaker)
+	if speaker.is_empty() or colour == UiPalette.HEAD:
+		speaker_label.add_theme_stylebox_override("normal", _tab_style)
+		return
+	var marked := (_tab_style as StyleBoxFlat).duplicate() as StyleBoxFlat
+	marked.border_width_left = UiPalette.FOCUS_MARKER
+	marked.border_color = colour
+	marked.anti_aliasing = false
+	speaker_label.add_theme_stylebox_override("normal", marked)
+
+
 static func speaker_color(speaker: String) -> Color:
 	var name := speaker.to_upper()
 	if name.contains("MARA"):
