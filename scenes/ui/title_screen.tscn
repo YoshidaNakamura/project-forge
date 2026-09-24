@@ -11,8 +11,8 @@
 shader = ExtResource("shine")
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.012, 0.016, 0.027, 0.9, 0.012, 0.016, 0.027, 0.62, 0.012, 0.016, 0.027, 0)
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.012, 0.016, 0.027, 0.92, 0.012, 0.016, 0.027, 0.8, 0.012, 0.016, 0.027, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
 gradient = SubResource("Gradient_scrim")
@@ -44,7 +44,7 @@ stretch_mode = 6
 
 [node name="Scrim" type="TextureRect" parent="Root"]
 layout_mode = 0
-offset_right = 256.0
+offset_right = 320.0
 offset_bottom = 360.0
 mouse_filter = 2
 texture = SubResource("GradientTexture2D_scrim")

@@ -1,54 +1,64 @@
-"""The title screen wears the key art.
+"""The title screen wears the game itself.
 
-Store cover and title screen should be the same room at the same night -
-players recognise the page they came from. Crops the 16:9 upper region of
-the AI key-art master (dark sky zone keeps the wordmark legible), darkens it
-a touch, and adds a corner vignette.
+The title's backdrop was a crop of the AI key-art master - a hall of crates
+under arches the game never shows, near-black, off the pixel grid. It is now
+the cargo bay as the game draws it (studio review round 2, R2-01): the
+gallery's three figures over the belt and its four BIO-6 containers, the
+auditor on the deck above them, shot in engine by tools/capture_golden.gd's
+store mode (the key_cargo pose) at the follow zoom - four screen pixels a
+world pixel - and stitched to 1288x724 with no resampling.
 
-The title drifts the art by whole canvas pixels (studio review, TECH-01 - it
-used to swell it by a few per cent, which drew its texels at uneven widths),
-so the art is built a little larger than the screen - SIZE, 644x362 canvas
-pixels at two texels each - and box-averaged from the master, not Lanczos'd.
+The title drifts the art by whole canvas pixels (studio review, TECH-01), so
+the art is a little larger than the screen: 1288x724, 644x362 canvas pixels
+at two screen pixels each. This checks the capture - the size, and that at
+least UNIFORM of its 4x4 blocks are one colour (the room's texels; the cast
+and signs are the rest) - and writes it as it is. The title's scrim does the
+darkening for the type.
 
-Run: .venv/Scripts/python.exe tools/build_title_art.py
+Run: godot --path . --audio-driver Dummy --script res://tools/capture_golden.gd -- store store
+     .venv/Scripts/python.exe tools/build_title_art.py
 Out: assets/art/title_backdrop_key.png
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "build" / "golden" / "store" / "key_cargo.png"
+OUT = ROOT / "assets" / "art" / "title_backdrop_key.png"
 SIZE = (1288, 724)
+UNIFORM = 0.98
+
+
+def uniform_blocks(img: Image.Image, block: int = 4) -> float:
+    """The share of block x block cells (on the image's own grid) that are
+    one colour."""
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    h, w = (a.shape[0] // block) * block, (a.shape[1] // block) * block
+    cells = a[:h, :w].reshape(h // block, block, w // block, block, 3)
+    spread = cells.max(axis=(1, 3)) - cells.min(axis=(1, 3))
+    return float((spread.max(axis=-1) == 0).mean())
 
 
 def main() -> int:
-    master = Image.open(ROOT / "art_masters" / "cover_master.png").convert("RGB")
-    width, height = master.size  # 1152x928
-    crop_h = round(width * SIZE[1] / SIZE[0])
-    art = master.crop((0, 0, width, crop_h)).resize(SIZE, Image.BOX)
-
-    # Darken for type: multiply toward the game's night blue, stronger at the
-    # top where the title sits.
-    overlay = Image.new("RGB", art.size, (10, 13, 20))
-    art = Image.blend(art, overlay, 0.30)
-
-    vignette = Image.new("L", art.size, 0)
-    draw = ImageDraw.Draw(vignette)
-    steps = 70
-    for i in range(steps):
-        alpha = int(80 * (1.0 - i / steps))
-        x0, y0 = i * 6, i * 3
-        x1, y1 = art.size[0] - 1 - x0, art.size[1] - 1 - y0
-        if x1 <= x0 or y1 <= y0:
-            break
-        draw.rectangle([x0, y0, x1, y1], outline=alpha)
-    art = Image.composite(Image.new("RGB", art.size, (4, 6, 10)), art, vignette)
-
-    out = ROOT / "assets" / "art" / "title_backdrop_key.png"
-    art.save(out)
-    print("wrote %s" % out)
+    if not SOURCE.exists():
+        print("no capture at %s - run capture_golden.gd in store mode first" % SOURCE)
+        return 1
+    art = Image.open(SOURCE).convert("RGB")
+    if art.size != SIZE:
+        print("the capture is %dx%d, not %dx%d" % (*art.size, *SIZE))
+        return 1
+    share = uniform_blocks(art)
+    print("4x4 blocks one colour: %.2f%%" % (share * 100))
+    if share < UNIFORM:
+        print("under %.0f%%: the capture is off the room's grid" % (UNIFORM * 100))
+        return 1
+    art.save(OUT)
+    print("wrote %s" % OUT)
     return 0
 
 

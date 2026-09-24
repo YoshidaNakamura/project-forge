@@ -16,9 +16,16 @@ The studio review of 2026-09-24 set targets the eye cannot hold steady:
               outer tenth of the frame (the corners' darkness) median at
               most 20. It also reports the share of pixels above 204, the
               light that should belong to the work, the player and the signs.
+  plates      the store plates (studio review round 2, R2-01; capture_golden
+              store mode, no HUD): the same targets over the whole frame, and
+              the brightest 40x40 cell on the plate's subject (PLATE_SUBJECTS,
+              screen px): the SEAL console in cargo, the current fitting or
+              the lit bank beside it in the growth ring, DV-4's cell in
+              holding.
 
 Run:  .venv/Scripts/python.exe tools/art_metrics.py backdrops   (exit 1 on a failure)
       .venv/Scripts/python.exe tools/art_metrics.py captures build/screenshots/03_cargo_bay.png ...
+      .venv/Scripts/python.exe tools/art_metrics.py plates build/golden/store   (exit 1 on a failure)
 """
 from __future__ import annotations
 
@@ -41,6 +48,14 @@ HUD = [
     (300, 668, 980, 704),  # the ambient caption
 ]
 TARGETS = {"median": (35, 45), "p99": (200, 255), "corners": (0, 20)}
+# Where each store plate's subject sits in its frame (capture_golden
+# STORE_SHOTS framing), screen px: any of the boxes.
+PLATE_SUBJECTS = {
+    "08_plate_bay.png": [(136, 296, 312, 472)],  # SEAL C-17's console
+    "09_plate_ring.png": [(32, 0, 352, 252)],  # the dosing manifold and the bank beside it
+    "plate_holding.png": [(516, 328, 828, 632)],  # DV-4's cell
+}
+CELL = 40
 MOSS_COVER = (0.40, 0.50)
 MOSS_EDGE_RUN = 6
 MOSS_REPEAT = 0.5
@@ -174,7 +189,49 @@ def capture_report(path: Path) -> dict:
     }
 
 
+def plate_report(path: Path) -> dict:
+    """The capture targets over the whole frame, each corner's median, and
+    where the brightest CELL x CELL cell is (a 20-px stride)."""
+    value = np.asarray(Image.open(path).convert("RGB")).astype(np.float32).max(axis=-1)
+    h, w = value.shape
+    bx, by = int(w * 0.1), int(h * 0.1)
+    quads = {"tl": value[:by, :bx], "tr": value[:by, -bx:], "bl": value[-by:, :bx], "br": value[-by:, -bx:]}
+    best = (-1.0, 0, 0)
+    for y in range(0, h - CELL + 1, 20):
+        for x in range(0, w - CELL + 1, 20):
+            mean = float(value[y:y + CELL, x:x + CELL].mean())
+            if mean > best[0]:
+                best = (mean, x, y)
+    return {
+        "median": float(np.median(value)),
+        "p99": float(np.percentile(value, 99)),
+        "corners": float(np.median(np.concatenate([q.ravel() for q in quads.values()]))),
+        "quads": {k: float(np.median(q)) for k, q in quads.items()},
+        "brightest": best,
+    }
+
+
 def main() -> int:
+    if len(sys.argv) >= 3 and sys.argv[1] == "plates":
+        ok = True
+        for name, boxes in PLATE_SUBJECTS.items():
+            path = Path(sys.argv[2]) / name
+            if not path.exists():
+                print("%-20s MISSING" % name)
+                ok = False
+                continue
+            r = plate_report(path)
+            _, bx, by = r["brightest"]
+            centre = (bx + CELL / 2, by + CELL / 2)
+            on_subject = any(x0 <= centre[0] <= x1 and y0 <= centre[1] <= y1 for x0, y0, x1, y1 in boxes)
+            marks = {key: lo <= r[key] <= hi for key, (lo, hi) in TARGETS.items()}
+            marks["subject"] = on_subject
+            ok &= all(marks.values())
+            print("%-20s median %5.1f  p99 %5.1f  corners %5.1f (%s)  brightest %.0f at (%d, %d)  | %s" % (
+                name, r["median"], r["p99"], r["corners"],
+                " ".join("%s %.0f" % kv for kv in r["quads"].items()), *r["brightest"],
+                "OK" if all(marks.values()) else "FAIL (%s)" % ", ".join(k for k, v in marks.items() if not v)))
+        return 0 if ok else 1
     if len(sys.argv) < 2 or sys.argv[1] not in ("backdrops", "captures"):
         print(__doc__)
         return 2

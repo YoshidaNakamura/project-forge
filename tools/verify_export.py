@@ -146,9 +146,7 @@ BANNED_FILTERS = ("GaussianBlur", "LANCZOS")
 # Builders exempt from the lint, and why.
 LINT_ALLOW = {
     # Store and marketing images: downscaled photographs of the game.
-    "build_cover_ai.py": "store cover",
-    "build_cover_image.py": "store cover",
-    "build_store_banner.py": "store banner",
+    "build_cover_ai.py": "store cover (the AI key art's; the store cover is build_cover_image.py)",
     "build_trailer_gif.py": "store GIF",
     # In-game, and on the list to be made pixel-clean (studio plan CAST-02,
     # UI-01, TECH-01); remove each entry when its pass lands.

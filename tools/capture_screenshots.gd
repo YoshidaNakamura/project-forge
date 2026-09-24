@@ -55,8 +55,6 @@ func _initialize() -> void:
 		{"name": "05_case_board", "step": "board_with_evidence"},
 		{"name": "06_growth_ring", "step": "chapter_two_room"},
 		{"name": "07_holding_row", "step": "chapter_three_room"},
-		{"name": "08_plate_bay", "step": "plate_bay"},
-		{"name": "09_plate_ring", "step": "plate_ring"},
 		{"name": "08_final_choice", "step": "final_choice_panel"},
 		{"name": "10_mara_alarm", "step": "mara_alarm"},
 		{"name": "11_shift_log_panel", "step": "shift_log_panel"},
@@ -159,19 +157,6 @@ func _stage(step: String) -> void:
 			if main.report_ui != null:
 				main.report_ui.show()
 			main._sync_player_controls()
-		"plate_bay":
-			_teardown()
-			_boot("res://content/chapter_1.json")
-			main._dismiss_title()
-			_dismiss_dialogue()
-			_plate(Vector2(140, 112))
-		"plate_ring":
-			_teardown()
-			_boot("res://content/chapter_2.json")
-			main._dismiss_title()
-			_dismiss_dialogue()
-			# On the worn walk line, clear of the grow lamps (growth ring review, F6).
-			_plate(Vector2(170, 180))
 		"chapter_two_room":
 			_teardown()
 			_boot("res://content/chapter_2.json")
@@ -264,16 +249,6 @@ func _add_relation(index: int) -> void:
 	main.board_ui.focus_index = focus
 	main.board_ui.option_index = index
 	main.board_ui._accept_current()
-
-
-## A plate for the store cover: the player where the composition wants them and
-## no HUD, because a cover carrying an action counter is a screenshot, not a
-## cover.
-func _plate(where: Vector2) -> void:
-	if main.player != null:
-		main.player.global_position = where
-	if main.hud != null:
-		main.hud.visible = false
 
 
 func _dismiss_dialogue() -> void:

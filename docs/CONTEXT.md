@@ -2285,3 +2285,38 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   (test_run_ending_flow asserts hud.visible is false). Shots: the final
   choice and a real ending mid-typing 100% on the 2-px grid, the typing
   shot 98% PANEL.
+
+- 2026-09-25 (session 16, cont. 90): R2-01, the key art and the store
+  images from the game itself - no AI. capture_golden.gd has a store mode
+  ("-- <label> store"): STORE_SHOTS, each booting its chapter afresh (a
+  key pose's hero light and vignette leaked into the next plate before),
+  the HUD, the bracket and the glints hidden every frame, RoomLife and the
+  lights steady on their first frame, the first duty current; "hero" adds a
+  capture-only pool where no duty's is in frame, "vignette": false turns
+  the lens off. key_cargo: the cargo bay at the follow zoom, centre
+  (300, 104), the auditor at (313, 150) facing the four BIO-6 containers
+  under a capture-only warm pool, the gallery's three figures above;
+  1288x724 stitched from four frames with the camera moved (2,0), (0,1),
+  (2,1) world px (overlaps agree 98.5%; the rest is the gallery figures'
+  and the vents' own motion, away from the seams). build_title_art.py
+  checks it (99.3% of 4x4 blocks one colour) and writes it as the title's
+  backdrop as it is; the title's scrim is 320 px wide and darker (0.92 /
+  0.8 at 70%) so FORGE holds over the lit pipe run. 01: median 39, p99
+  212, corners 14. The store cover is a native 630x500 crop of the key art
+  (build_cover_image.py): the auditor over the lit containers, the
+  wordmark block top left at title size on a PANEL 80% scrim fading over
+  32 px in a 2x2 ordered dither - not the spec's right-flush crop with the
+  gallery and the belt: 436 px part them at this scale, and a 500-px cover
+  cannot hold both; FORGE and the subject hold at 315x250 (a check image
+  beside it). The banner (1280x320, the band through the gallery window,
+  the mark at left on the same scrim) and the embed backdrop (1280x720,
+  the frame dimmed, the mark top left) are native crops too;
+  build_cover_image and build_store_banner left verify_export's lint
+  allow-list. Plates (store mode, framed by measurement over a grid of
+  camera centres): 08_plate_bay centre (200, 90), 09_plate_ring (160, 195),
+  plate_holding (400, 150); art_metrics.py plates: the subject is the
+  brightest 40x40 cell in all three, medians 41/36/37, corners 18/25/20,
+  p99 165/199/174 - short of 200: frame-0 life (the grow lamps' dim step)
+  and no glints cost the highlights the old follow-camera plates had, and
+  the ring's manifold sits at the room's left wall, its pool in the
+  frame's corner. capture_screenshots no longer shoots plates.
