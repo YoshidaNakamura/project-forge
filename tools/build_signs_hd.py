@@ -374,7 +374,7 @@ def build_signs() -> dict:
     lines = ['  "%s": [%d, %d, %d, %d]' % ((name,) + tuple(r)) for name, r in regions.items()]
     (ART / "signs_hd.json").write_text(
         '{\n "_source": "tools/build_signs_hd.py",\n "regions": {\n' + ",\n".join(lines) + "\n }\n}\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     return regions
 
 
