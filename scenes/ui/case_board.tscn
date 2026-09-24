@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/case_board.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_9.png" id="ui_plate"]
 [ext_resource type="Script" path="res://scripts/ui/board_canvas.gd" id="bc1"]
 [ext_resource type="Script" path="res://scripts/ui/key_hint_row.gd" id="khr"]
 
@@ -86,7 +86,7 @@ offset_top = 335.0
 offset_right = 624.0
 offset_bottom = 358.0
 theme_override_font_sizes/font_size = 12
-text = "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · time holds here"
+text = "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"
 
 [node name="BoardCanvas" type="Control" parent="."]
 anchors_preset = 15

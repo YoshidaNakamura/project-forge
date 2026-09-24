@@ -39,10 +39,10 @@ const PORTRAITS := {
 }
 const FACE := 80.0
 
-const INK := Color(0.878, 0.902, 0.929)
-const AMBER := Color(0.95, 0.72, 0.36)
+const INK := UiPalette.INK
+const AMBER := UiPalette.COST
 const KEY_CONTINUE := "▼"
-const KEY_CONFIRM := "ENTER  commit    ESC  back"
+const KEY_CONFIRM := "ENTER!  commit    ESC~  back"
 
 ## Box geometry at text scale 1.0, in the 640x360 frame. The box grows upward
 ## with the accessibility text size so larger text never loses its last line.
@@ -176,6 +176,7 @@ func present(speaker: String, body: String) -> void:
 		_style_normal()
 	_sync_portrait(speaker)
 	speaker_label.text = speaker
+	speaker_label.add_theme_color_override("font_color", speaker_color(speaker))
 	_speaker = speaker
 	body_label.text = body
 	body_label.add_theme_color_override("default_color", INK)
@@ -198,6 +199,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 	# The tab names the act in the cost's amber ("COMMIT - TIME ADVANCES"
 	# keeps its first words); the plate's line is the question.
 	speaker_label.text = String(interaction.get("confirmation", "")).get_slice(" \u2014 ", 0).get_slice(" - ", 0)
+	speaker_label.add_theme_color_override("font_color", UiPalette.COST)
 	body_label.text = String(interaction.get("prompt", ""))
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = true
@@ -341,7 +343,7 @@ func _style_normal() -> void:
 	_reveal_speed = 300.0
 	if speaker_label != null:
 		speaker_label.add_theme_font_size_override("font_size", roundi(12.0 * _text_scale))
-		speaker_label.add_theme_color_override("font_color", AMBER)
+		speaker_label.add_theme_color_override("font_color", UiPalette.HEAD)
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		speaker_label.remove_theme_color_override("font_shadow_color")
 		speaker_label.remove_theme_constant_override("shadow_offset_y")
@@ -378,6 +380,8 @@ func _layout() -> void:
 		return
 
 	var line := 12.0 * _text_scale
+	# The house frame: a line being read is free, a commit's question costs.
+	UiFrame.apply(_backdrop as NinePatchRect, "cost" if awaiting_confirmation else "free")
 	if awaiting_confirmation:
 		_layout_plate(line)
 		return
@@ -410,6 +414,20 @@ func _layout() -> void:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
 	_layout_confirmation(body_left, top, line)
+
+
+## The name on a tab (studio review, UI-01): the speaker's portrait rim
+## light, lifted to read; anyone without a face in the room - the log, a
+## recording - in the steel head ink. A commit's tab wears its price.
+static func speaker_color(speaker: String) -> Color:
+	var name := speaker.to_upper()
+	if name.contains("MARA"):
+		return UiPalette.SPEAKER_MARA
+	if name.contains("RASK"):
+		return UiPalette.SPEAKER_RASK
+	if name.contains("HOLM"):
+		return UiPalette.SPEAKER_HOLM
+	return UiPalette.HEAD
 
 
 ## The reading column's width for `text`: MEASURE (at the text size) when

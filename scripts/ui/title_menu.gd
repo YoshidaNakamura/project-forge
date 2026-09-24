@@ -23,10 +23,10 @@ const HINT_Y := 298.0
 const CARD_W := 300.0
 const PLATE := Color(0.02, 0.03, 0.05, 0.62)
 
-const INK := Color(0.88, 0.90, 0.93)
-const INK_DIM := Color(0.50, 0.57, 0.64)
-const INK_FAINT := Color(0.34, 0.40, 0.47)
-const AMBER := Color(0.95, 0.72, 0.36)
+const INK := UiPalette.INK
+const INK_DIM := UiPalette.DIM
+const INK_FAINT := UiPalette.FAINT
+const AMBER := UiPalette.COST
 const CARD_FILL := Color(0.09, 0.12, 0.17, 0.82)
 const CARD_EDGE := Color(0.28, 0.34, 0.43)
 

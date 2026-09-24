@@ -19,7 +19,7 @@ var lower_band_hidden := false
 ## Until when (ticks, ms) the first-shift controls strip shows. 0 = never.
 var controls_until_msec := 0
 var _caption_tween: Tween
-var _current_state_color := Color(0.55, 0.85, 0.62)
+var _current_state_color := UiPalette.OK
 ## When the newest pip was spent and when each duty was ticked (ticks, ms):
 ## the canvas lights them for a moment, so the change is seen, not just there.
 var pip_flash_msec := -100000
@@ -35,9 +35,9 @@ const ROUTINE_TEXT := "GREEN — ROUTINE"
 
 ## Escalation is a traffic light: routine green, first threshold amber, the
 ## lockdown red. Severity comes from authored threshold ORDER, not keywords.
-const STATE_GREEN := Color(0.55, 0.85, 0.62)
-const STATE_AMBER := Color(0.95, 0.66, 0.23)
-const STATE_RED := Color(0.93, 0.32, 0.28)
+const STATE_GREEN := UiPalette.OK
+const STATE_AMBER := UiPalette.COST
+const STATE_RED := UiPalette.ALERT
 var _threshold_order: Array[String] = []
 
 
@@ -294,7 +294,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	card.add_child(stack)
 	var head := Label.new()
 	head.text = "NEW EVIDENCE"
-	head.add_theme_color_override("font_color", Color(0.95, 0.72, 0.36))
+	head.add_theme_color_override("font_color", UiPalette.FREE)
 	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
 		head.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
 	stack.add_child(head)
@@ -316,7 +316,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		icon.custom_minimum_size = Vector2(EvidenceIcon.SIZE, 13)
-		icon.self_modulate = Color(0.95, 0.72, 0.36)
+		icon.self_modulate = UiPalette.FREE
 		line.add_child(icon)
 		line.add_child(name_label)
 		stack.add_child(line)

@@ -14,10 +14,18 @@ extends Control
 ## UP, DOWN, ENTER, ESC, TAB, SPACE, or a single capital letter), joined by
 ## "/" or "or", and the rest is what they do. A segment with no keys is drawn
 ## as a quiet note.
+##
+## And what it costs (studio review, UI-01): a key written "ENTER!" spends
+## the shift - its words are drawn in the cost's amber - and one written
+## "ESC~" costs nothing - its words in the free cyan; a note opening with "~"
+## ("~time holds here") is a free note. Untagged words wear the row's ink.
+## The tags are grammar, never drawn.
 
 @export var source_path: NodePath
 
 const KEYS := ["LEFT", "RIGHT", "UP", "DOWN", "ENTER", "ESC", "TAB", "SPACE"]
+const COST_TAG := "!"
+const FREE_TAG := "~"
 const ARROWS := UiDraw.ARROWS
 const CAP_INK := UiDraw.CAP_INK
 const CAP_H := 12.0
@@ -92,8 +100,9 @@ static func draw_line_of_keys(canvas: CanvasItem, font: Font, text: String, rect
 		x = _draw_pair(canvas, font, x, top, pair, font_size, ink) + PAIR_GAP
 
 
-## "LEFT/RIGHT tab · ENTER to commit · time holds here" ->
-## [[["LEFT", "RIGHT"], "tab"], [["ENTER"], "commit"], [[], "time holds here"]]
+## "LEFT/RIGHT tab · ENTER! to commit · ~time holds here" ->
+## [[["LEFT", "RIGHT"], "tab", ""], [["ENTER"], "commit", "cost"],
+##  [[], "time holds here", "free"]]
 static func parse(text: String) -> Array:
 	var out: Array = []
 	var spaced := text
@@ -104,23 +113,49 @@ static func parse(text: String) -> Array:
 		if words.is_empty():
 			continue
 		var keys: Array = []
+		var tag := ""
 		var i := 0
 		while i < words.size():
 			var word := String(words[i])
 			if (word == "or" or word == "/") and not keys.is_empty() \
-					and i + 1 < words.size() and _is_key_word(String(words[i + 1])):
+					and i + 1 < words.size() and _is_key_word(_untagged(String(words[i + 1]))):
 				i += 1
 				continue
-			if not _is_key_word(word):
+			var bare := _untagged(word)
+			if not _is_key_word(bare):
 				break
-			for key in word.split("/", false):
+			if word.ends_with(COST_TAG):
+				tag = "cost"
+			elif word.ends_with(FREE_TAG):
+				tag = "free"
+			for key in bare.split("/", false):
 				keys.append(String(key))
 			i += 1
 		var rest := " ".join(words.slice(i))
 		if rest.begins_with("to "):
 			rest = rest.substr(3)
-		out.append([keys, rest])
+		if keys.is_empty() and rest.begins_with(FREE_TAG):
+			tag = "free"
+			rest = rest.substr(1)
+		elif keys.is_empty() and rest.begins_with(COST_TAG):
+			tag = "cost"
+			rest = rest.substr(1)
+		out.append([keys, rest, tag])
 	return out
+
+
+static func _untagged(word: String) -> String:
+	return word.trim_suffix(COST_TAG).trim_suffix(FREE_TAG)
+
+
+## The ink a pair's words wear: its tag's token, else the row's own.
+static func pair_tint(pair: Array, ink: Color) -> Color:
+	var tag := String(pair[2]) if pair.size() > 2 else ""
+	if tag == "cost":
+		return UiPalette.COST
+	if tag == "free":
+		return UiPalette.FREE
+	return ink if not (pair[0] as Array).is_empty() else Color(ink, ink.a * 0.7)
 
 
 static func _is_key_word(word: String) -> bool:
@@ -148,8 +183,8 @@ static func _draw_pair(canvas: CanvasItem, font: Font, x: float, top: float, pai
 	if not (pair[0] as Array).is_empty():
 		x += WORD_GAP - KEY_GAP
 	var words := String(pair[1])
-	var tint := ink if not (pair[0] as Array).is_empty() else Color(ink, ink.a * 0.7)
-	canvas.draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, tint)
+	canvas.draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
+		pair_tint(pair, ink))
 	return x + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 

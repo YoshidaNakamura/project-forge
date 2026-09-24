@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/report_panel.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_9.png" id="ui_plate"]
 [ext_resource type="Script" path="res://scripts/ui/report_canvas.gd" id="rc1"]
 [ext_resource type="Script" path="res://scripts/ui/key_hint_row.gd" id="khr"]
 

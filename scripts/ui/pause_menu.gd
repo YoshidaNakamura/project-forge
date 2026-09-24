@@ -23,9 +23,9 @@ const ROW_HEIGHT := 22
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
 
-const INK := Color(0.878, 0.902, 0.925)
-const DIM := Color(0.478, 0.588, 0.647)
-const AMBER := Color(0.816, 0.741, 0.514)
+const INK := UiPalette.INK
+const DIM := UiPalette.DIM
+const AMBER := UiPalette.COST
 const TRACK := Color(0.15, 0.19, 0.23)
 
 var settings
@@ -33,6 +33,11 @@ var selected := 0
 
 var _rows: Array = []
 
+
+
+## The house frame (studio review, UI-01), its tab cyan - the pause: time holds.
+func _ready() -> void:
+	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect, "free")
 
 func configure(settings_service) -> void:
 	settings = settings_service
@@ -112,7 +117,7 @@ func _build_rows() -> void:
 		host.add_child(track)
 
 		var fill := ColorRect.new()
-		fill.color = AMBER
+		fill.color = UiPalette.FOCUS
 		fill.position = Vector2(156, top + 7)
 		fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
 		fill.visible = false
@@ -167,7 +172,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String, kind := "
 	host.add_child(track)
 
 	var fill := ColorRect.new()
-	fill.color = AMBER
+	fill.color = UiPalette.FOCUS
 	fill.position = Vector2(156, top + 7)
 	fill.size = Vector2(TRACK_WIDTH, BAR_HEIGHT)
 	fill.visible = false
@@ -216,7 +221,7 @@ func _refresh() -> void:
 			value = settings.volume(String(row["bus"]))
 		var chosen := index == selected
 		(row["fill"] as ColorRect).size = Vector2(maxf(1.0, TRACK_WIDTH * value), BAR_HEIGHT)
-		(row["fill"] as ColorRect).color = AMBER if chosen else DIM
+		(row["fill"] as ColorRect).color = UiPalette.FOCUS if chosen else DIM
 		if String(row.get("kind", "bus")) == "text":
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
 		elif String(row.get("kind", "bus")) == "display":

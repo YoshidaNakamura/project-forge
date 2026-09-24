@@ -861,7 +861,7 @@ func _withdraw_camera() -> void:
 
 
 ## A shift's closing card: amber, the colour of time spent - neither verdict.
-const SHIFT_END_ACCENT := Color(0.95, 0.72, 0.36)
+const SHIFT_END_ACCENT := UiPalette.COST
 ## A filed conclusion, read back at the end of the run: steel, a record.
 const RECORD_ACCENT := Color(0.62, 0.72, 0.84)
 
@@ -1194,7 +1194,7 @@ func _apply_room_alert() -> void:
 	# Called once the room stands, so its duty pools are lit from the start.
 	_light_objectives()
 	var fired: Array = chapter.triggered_thresholds
-	var color := Color(0.95, 0.66, 0.23)
+	var color := UiPalette.COST
 	if not fired.is_empty() and hud != null and hud.has_method("severity_color"):
 		color = hud.severity_color(String(fired[fired.size() - 1]))
 	lighting.set_alert(color, fired.size())

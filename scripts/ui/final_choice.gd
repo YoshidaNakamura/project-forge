@@ -9,10 +9,10 @@ extends CanvasLayer
 
 signal choice_committed(choice_id: String)
 
-const INK := Color(0.878, 0.902, 0.925)
-const DIM := Color(0.435, 0.51, 0.549)
-const AMBER := Color(0.816, 0.741, 0.514)
-const LOCKED := Color(0.62, 0.42, 0.40)
+const INK := UiPalette.INK
+const DIM := UiPalette.DIM
+const AMBER := UiPalette.COST
+const LOCKED := UiPalette.DANGER
 
 var choices: Array = []
 var index := 0
@@ -22,13 +22,18 @@ var locked_note := ""
 var refused_msec := -100000
 
 
+
+## The house frame (studio review, UI-01), its tab amber - the last decision.
+func _ready() -> void:
+	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect, "cost")
+
 func configure(prompt: Dictionary, offered: Array) -> void:
 	choices = offered
 	index = 0
 	locked_note = String(prompt.get("locked_note", ""))
 	_set_text("Root/Title", String(prompt.get("title", "END OF SHIFT")))
 	_set_text("Root/Body", String(prompt.get("body", "")))
-	_set_text("Root/Hint", String(prompt.get("hint", "LEFT / RIGHT to consider   ENTER to commit")))
+	_set_text("Root/Hint", String(prompt.get("hint", "LEFT / RIGHT to consider   ENTER! to commit")))
 	_refresh()
 
 
@@ -60,7 +65,7 @@ func _refresh() -> void:
 	var label := get_node_or_null("Root/ChoiceLabel") as Label
 	if label != null:
 		label.text = String(choice.get("label", ""))
-		label.add_theme_color_override("font_color", LOCKED if is_locked else AMBER)
+		label.add_theme_color_override("font_color", LOCKED if is_locked else UiPalette.FOCUS)
 
 	_set_text("Root/ChoiceDetail", String(choice.get("detail", "")))
 

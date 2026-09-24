@@ -22,9 +22,9 @@ const FADE_OUT := 0.6
 ## up cell by cell (2 interface pixels a cell) onto the room beneath.
 const DitherFade := preload("res://scripts/presentation/dither_fade.gdshader")
 const WORDS_OUT := 0.2
-const AMBER := Color(0.95, 0.72, 0.36)
-const INK := Color(0.93, 0.95, 0.97)
-const DIM := Color(0.56, 0.63, 0.70)
+const AMBER := UiPalette.COST
+const INK := UiPalette.FOCUS
+const DIM := UiPalette.DIM
 
 var _root: Control
 var _black: ColorRect

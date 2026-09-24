@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_9.png" id="ui_plate"]
 
 [sub_resource type="StyleBoxTexture" id="plate_box"]
 texture = ExtResource("ui_plate")

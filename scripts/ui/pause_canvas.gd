@@ -8,13 +8,18 @@ extends Control
 ## as keycaps beside what they do. The menu's rows, labels and adjust logic
 ## are untouched; this layer paints behind them.
 
-const INK := Color(0.878, 0.902, 0.929)
-const DIM := Color(0.50, 0.57, 0.64)
-const FAINT := Color(0.30, 0.36, 0.44)
-const AMBER := Color(0.95, 0.72, 0.36)
-const WARN := Color(0.87, 0.52, 0.32)
+const INK := UiPalette.INK
+const DIM := UiPalette.DIM
+const FAINT := UiPalette.FAINT
+const AMBER := UiPalette.COST
+const WARN := UiPalette.DANGER
 const STEEL := Color(0.52, 0.62, 0.72)
 const PICK_FILL := Color(0.14, 0.11, 0.07)
+## The focused row (studio review, UI-01): near-white with a FOCUS_MARKER
+## bar, on a neutral fill - amber is for what spends the shift.
+const FOCUS := UiPalette.FOCUS
+const FOCUS_FILL := Color(0.10, 0.12, 0.16)
+const FOCUS_INK := Color(0.05, 0.06, 0.08)
 const SEG_OFF := Color(0.08, 0.10, 0.14)
 
 const METER_X := 156.0
@@ -62,8 +67,8 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 		var chosen: bool = int(menu.selected) == index
 		var top: float = origin.y + index * ROW_H
 		if chosen:
-			draw_rect(Rect2(origin.x - 6.0, top + 1.0, METER_X + METER_W + 90.0, ROW_H - 3.0), PICK_FILL)
-			draw_rect(Rect2(origin.x - 6.0, top + 1.0, 2.0, ROW_H - 3.0), AMBER)
+			draw_rect(Rect2(origin.x - 6.0, top + 1.0, METER_X + METER_W + 90.0, ROW_H - 3.0), FOCUS_FILL)
+			draw_rect(Rect2(origin.x - 6.0, top + 1.0, UiPalette.FOCUS_MARKER, ROW_H - 3.0), FOCUS)
 		var x: float = origin.x + METER_X
 		var base: float = top + 14.0
 		if String(row.get("kind", "bus")) == "text":
@@ -84,10 +89,10 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 		for i in SEGMENTS:
 			var seg := Rect2(x + i * (seg_w + 2.0), top + 7.0, seg_w, 7.0)
 			if i < lit:
-				draw_rect(seg, AMBER if chosen else STEEL)
+				draw_rect(seg, FOCUS if chosen else STEEL)
 			else:
 				draw_rect(seg, SEG_OFF)
-				draw_rect(seg, Color(FAINT, 0.6), false, 1.0)
+				UiDraw.frame(self, seg, Color(FAINT, 0.6))
 		var label := "OFF" if lit == 0 else "%d%%" % int(round(value * 100.0))
 		draw_string(font, Vector2(x + METER_W + 12.0, base), label,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK if chosen else DIM)
@@ -112,13 +117,12 @@ func _draw_chips(font: Font, x: float, top: float, chosen: bool, labels: Array, 
 		var on := i == active
 		var chip := Rect2(x + i * (chip_w + 6.0), top, chip_w, 14.0)
 		if on:
-			draw_rect(chip, AMBER if chosen else STEEL)
+			draw_rect(chip, FOCUS if chosen else STEEL)
 		else:
 			draw_rect(chip, SEG_OFF)
-			draw_rect(chip, Color(FAINT, 0.8), false, 1.0)
+			UiDraw.frame(self, chip, Color(FAINT, 0.8))
 		draw_string(font, Vector2(chip.position.x, chip.position.y + 11.0), String(labels[i]),
-			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 12,
-			Color(0.07, 0.06, 0.05) if on else DIM)
+			HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 12, FOCUS_INK if on else DIM)
 
 
 func _draw_keys(font: Font, y: float, rows: Array) -> void:
@@ -141,7 +145,8 @@ func _draw_footer(font: Font, y: float) -> void:
 	width -= 34.0
 	var x := (size.x - width) / 2.0
 	for item in foot:
-		x = _pair(font, x, y, item[0], item[1], WARN if bool(item[2]) else AMBER) + 34.0
+		# Back to the shift costs nothing; a new game destroys the record.
+		x = _pair(font, x, y, item[0], item[1], WARN if bool(item[2]) else UiPalette.FREE) + 34.0
 
 
 func _pair_width(font: Font, keys: Array, action: String) -> float:

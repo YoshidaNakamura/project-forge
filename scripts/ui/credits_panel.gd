@@ -14,10 +14,10 @@ extends CanvasLayer
 
 signal closed
 
-const INK := Color(0.88, 0.90, 0.93)
-const DIM := Color(0.56, 0.63, 0.70)
-const FAINT := Color(0.40, 0.46, 0.54)
-const AMBER := Color(0.95, 0.72, 0.36)
+const INK := UiPalette.INK
+const DIM := UiPalette.DIM
+const FAINT := UiPalette.FAINT
+const AMBER := UiPalette.COST
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
 const MADE_FOR := "Music, sound, type, interface, characters, rooms and code: made for this game."

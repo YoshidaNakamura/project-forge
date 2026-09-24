@@ -15,14 +15,14 @@ extends Control
 ## footer "ENTER locked", struck through. Pressing ENTER at it shakes the
 ## card two pixels three times and flashes the padlock: the refusal is felt.
 
-const INK := Color(0.878, 0.902, 0.929)
-const DIM := Color(0.50, 0.57, 0.64)
-const FAINT := Color(0.30, 0.36, 0.44)
-const AMBER := Color(0.95, 0.72, 0.36)
-const RUST := Color(0.78, 0.46, 0.36)
+const INK := UiPalette.INK
+const DIM := UiPalette.DIM
+const FAINT := UiPalette.FAINT
+const AMBER := UiPalette.COST
+const RUST := UiPalette.DANGER
 const FLASH := Color(1.0, 0.86, 0.74)
 const CARD_FILL := Color(0.035, 0.05, 0.08, 0.94)
-const PICK_FILL := Color(0.14, 0.11, 0.07, 0.97)
+const PICK_FILL := Color(0.10, 0.12, 0.16, 0.97)
 const LOCK_FILL := Color(0.10, 0.06, 0.05, 0.94)
 const EDGE := Color(0.22, 0.27, 0.35)
 
@@ -88,7 +88,8 @@ func _draw() -> void:
 		var rect := Rect2(MARGIN + i * (card_w + GAP), ROW_TOP - (LIFT if chosen else 0.0), card_w, CARD_H)
 		if locked and chosen:
 			rect.position.x += _shake(refusal)
-		var edge := (RUST if locked else AMBER) if chosen else (Color(RUST, 0.55) if locked else EDGE)
+		# The pick is near-white (studio review, UI-01); the locked door rust.
+		var edge := (RUST if locked else UiPalette.FOCUS) if chosen else (Color(RUST, 0.55) if locked else EDGE)
 		draw_rect(rect, PICK_FILL if chosen and not locked else (LOCK_FILL if locked else CARD_FILL))
 		if locked:
 			draw_texture_rect(_hatch, rect.grow(-1.0), true)
@@ -97,7 +98,7 @@ func _draw() -> void:
 			UiDraw.frame(self, rect.grow(-1.0), edge)
 		# The number, top left; the padlock, top right, on the gated door.
 		draw_string(font, rect.position + Vector2(PAD, 13.0), str(i + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, (RUST if locked else AMBER) if chosen else FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, (RUST if locked else UiPalette.FOCUS) if chosen else FAINT)
 		if locked:
 			var lock := RUST if chosen else Color(RUST, 0.7)
 			if chosen and refusal < FLASH_MS:
@@ -120,7 +121,7 @@ func _draw() -> void:
 			var mid := floorf(rect.position.x + rect.size.x / 2.0)
 			var y := rect.end.y + 3.0
 			for row in 3:
-				draw_rect(Rect2(mid - 4.0 + row, y + row, 9.0 - row * 2.0, 1.0), RUST if locked else AMBER)
+				draw_rect(Rect2(mid - 4.0 + row, y + row, 9.0 - row * 2.0, 1.0), RUST if locked else UiPalette.FOCUS)
 
 
 ## The locked door's reason under its label, and its footer: "ENTER locked"

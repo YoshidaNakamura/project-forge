@@ -12,10 +12,10 @@ extends Control
 
 const SCREEN := Color(0.025, 0.035, 0.05)
 const GRID := Color(0.10, 0.14, 0.18)
-const WAVE := Color(0.95, 0.72, 0.36)
+const WAVE := UiPalette.FREE
 const WAVE_DIM := Color(0.95, 0.72, 0.36, 0.35)
 const REC := Color(0.93, 0.32, 0.28)
-const DIM := Color(0.45, 0.52, 0.60)
+const DIM := UiPalette.DIM
 
 const BARS := 13
 const BAR_W := 3.0

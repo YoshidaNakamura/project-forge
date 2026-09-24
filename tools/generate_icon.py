@@ -8,9 +8,14 @@ head and shoulders, cut from the worker's own sprite (tools/build_cast_hd.py)
 at 1:1 on a 32x32 plate: the dark crop, the face, the amber reflective bands
 on the shoulders that are the player's colour everywhere in the game, and a
 stepped steel-blue backlight behind the head so the dark hair's silhouette
-holds on a dark taskbar (an amber one was the hair's own brown at 16 px). Sizes that are whole multiples of 32 are that master scaled by
-nearest neighbour - pixel art stays pixel art; 16, 24 and 48 are boxed down
-from the largest.
+holds on a dark taskbar (an amber one was the hair's own brown at 16 px).
+
+Nothing is resampled (studio review, UI-01): 32, 64, 128 and 256 are the
+32 master by nearest neighbour; 16 and 24 are drawn by hand - the head's
+silhouette, the hair mass, the amber collar bars and the one cyan badge
+texel, placed pixel by pixel, because boxing the 256 down smeared a halo
+round the head - and 48 is the 16 at three. The figure is authored; the
+plate, its rim and the backlight ring round the head are drawn round it.
 
 Same rules as every asset: procedural, original, the game's own art.
 
@@ -72,13 +77,94 @@ def master() -> Image.Image:
     return img
 
 
+# The small icons' figures, one letter per colour ('.' is the plate).
+SMALL_COLOURS = {
+    "H": (56, 42, 36), "h": (88, 66, 52),           # hair, its sheen
+    "S": (196, 140, 106), "s": (145, 83, 70),       # skin, its shade
+    "e": (30, 22, 23), "m": (120, 64, 58),          # eyes and brows, mouth
+    "J": (54, 68, 88), "j": (37, 45, 65),           # the jacket, its shade
+    "A": (242, 170, 60), "C": (140, 224, 230),      # collar bars, the badge
+}
+HEAD = set("HhSsem")
+FIGURE_16 = [
+    "................",
+    "................",
+    "................",
+    ".....HHHHHH.....",
+    "....HhhHHHHH....",
+    "....HHHHHHHH....",
+    "....HSSSSSSH....",
+    "....HSeSSeSH....",
+    ".....SSSSSS.....",
+    ".....sSSSSs.....",
+    "......sSSs......",
+    "..JJJjJSSJjJJJ..",
+    ".JJJJJJJJJJCJJJ.",
+    ".AAJJJJJJJJJJAA.",
+    ".JJJJJJJJJJJJJJ.",
+    "................",
+]
+FIGURE_24 = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........HHHHHHHH........",
+    ".......HhhhHHHHHH.......",
+    "......HHhhHHHHHHHH......",
+    "......HHHHHHHHHHHH......",
+    "......HHSSSSSSSSHH......",
+    "......HSSSSSSSSSSH......",
+    "......HSeeSSSSeeSH......",
+    "......HSSeSSSSeSSH......",
+    ".......SSSSSSSSSS.......",
+    ".......sSSSmmSSSs.......",
+    "........sSSSSSSs........",
+    ".........sSSSSs.........",
+    "..........SSSS..........",
+    "....JJJJJJjSSjJJJJJJ....",
+    "..JJJJJJJJJjjJJJJJJJJJ..",
+    ".JJJJJJJJJJJJJJJCJJJJJJ.",
+    ".AAAAJJJJJJJJJJJJJJAAAA.",
+    ".JJJJJJJJJJJJJJJJJJJJJJ.",
+    ".jJJJJJJJJJJJJJJJJJJJJj.",
+    "........................",
+]
+
+
+def small(figure: list[str], radius: int) -> Image.Image:
+    """A hand-drawn size: the dark rounded plate with its lit top rim, a
+    two-step backlight ring round the head, then the figure, clipped to the
+    plate's inside."""
+    n = len(figure)
+    assert all(len(row) == n for row in figure), n
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle([0, 0, n - 1, n - 1], radius=radius, fill=PLATE, outline=PLATE_EDGE)
+    for x in range(radius + 1, n - radius - 1):
+        img.putpixel((x, 1), PLATE_RIM)
+    head = {(x, y) for y, row in enumerate(figure) for x, ch in enumerate(row) if ch in HEAD}
+    ring1 = {(x + dx, y + dy) for x, y in head for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - head
+    ring2 = {(x + dx, y + dy) for x, y in ring1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - head - ring1
+    inside = lambda x, y: 1 <= x < n - 1 and 2 <= y < n - 1 and img.getpixel((x, y)) == PLATE
+    for ring, colour in ((ring2, (27, 35, 47, 255)), (ring1, (44, 56, 73, 255))):
+        for x, y in ring:
+            if inside(x, y):
+                img.putpixel((x, y), colour)
+    for y, row in enumerate(figure):
+        for x, ch in enumerate(row):
+            if ch != "." and 1 <= x < n - 1 and 1 <= y < n - 1:
+                img.putpixel((x, y), SMALL_COLOURS[ch] + (255,))
+    return img
+
+
 def sizes(base: Image.Image) -> dict[int, Image.Image]:
     out = {}
     for scale in (1, 2, 4, 8):
         out[MASTER * scale] = base.resize((MASTER * scale, MASTER * scale), Image.NEAREST)
-    large = out[256]
-    for size in (16, 24, 48):
-        out[size] = large.resize((size, size), Image.LANCZOS)
+    out[16] = small(FIGURE_16, 2)
+    out[24] = small(FIGURE_24, 3)
+    out[48] = out[16].resize((48, 48), Image.NEAREST)
     return out
 
 

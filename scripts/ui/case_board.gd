@@ -27,6 +27,11 @@ const VERB_WORDS := {
 }
 
 
+
+## The house frame (studio review, UI-01), its tab cyan - the board: time holds here.
+func _ready() -> void:
+	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect, "free")
+
 func verb_words(id: String) -> String:
 	return String(VERB_WORDS.get(id, id.replace("_", " ")))
 

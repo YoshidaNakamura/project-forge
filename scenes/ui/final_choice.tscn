@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/final_choice.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/ui_panel.png" id="ui_plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_9.png" id="ui_plate"]
 [ext_resource type="Texture2D" path="res://assets/art/title_backdrop_key.png" id="key_art"]
 [ext_resource type="Script" path="res://scripts/ui/choice_canvas.gd" id="cc1"]
 [ext_resource type="Script" path="res://scripts/ui/key_hint_row.gd" id="khr"]

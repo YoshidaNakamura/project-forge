@@ -32,6 +32,11 @@ const WIDE_FONT := "res://assets/fonts/forge_pixel_wide.tres"
 var entries: Array = []
 
 
+
+## The house frame (studio review, UI-01), its tab cyan - the log: reading is free.
+func _ready() -> void:
+	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect, "free")
+
 func configure(chapter_title: String, transcript: Array) -> void:
 	entries = transcript
 	var title := get_node_or_null("Root/Title") as Label

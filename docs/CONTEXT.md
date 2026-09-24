@@ -624,7 +624,7 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   frugal filer would stand in a shift that refuses to end - falsified.
   The optional clues are decorative (spec 11, `valid_for_report: false`):
   no board node, excluded from the unreviewed warning, re-readable in the
-  shift log. Ch2's Rask culls his own programme; ch3's Holm names the
+  shift log. Ch2's Rask culls their own programme; ch3's Holm names the
   unerasable store - the same store the Redirect ending uses, so the good
   ending's mechanism is now seeded in play. Falsification note: two breaks
   aimed at ch1 turned out genuinely harmless because the funnel alone

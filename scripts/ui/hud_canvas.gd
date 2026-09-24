@@ -9,17 +9,17 @@ extends Control
 
 const PLATE := Color(0.024, 0.035, 0.058, 0.8)
 const PLATE_EDGE := Color(0.22, 0.27, 0.35, 0.95)
-const ACCENT := Color(0.95, 0.66, 0.23)
-const DIM := Color(0.45, 0.52, 0.60)
+const ACCENT := UiPalette.COST
+const DIM := UiPalette.DIM
 const SEGMENT_OFF := Color(0.09, 0.12, 0.17)
 const SEGMENT_W := 7.0
 const SEGMENT_H := 5.0
 const SEGMENT_GAP := 2.0
-const INK := Color(0.82, 0.87, 0.91)
-const DONE := Color(0.38, 0.87, 0.62)
+const INK := UiPalette.INK
+const DONE := UiPalette.OK
 const BOX := 7.0
-const FREE_WORDS := Color(0.55, 0.88, 0.90)
-const STEEL_WORDS := Color(0.62, 0.68, 0.76)
+const FREE_WORDS := UiPalette.FREE
+const STEEL_WORDS := UiPalette.HEAD
 ## How long a newly spent pip or a newly ticked duty stays lit.
 const FLASH_MS := 700.0
 
@@ -91,7 +91,7 @@ func _draw_status(font: Font) -> void:
 	var lamp: Color = hud.state_color() if hud.has_method("state_color") else ACCENT
 	# Spent time takes the status colour: amber on a routine night, red once
 	# the shift has been locked down around you.
-	var fill := ACCENT if lamp.is_equal_approx(Color(0.55, 0.85, 0.62)) else lamp
+	var fill := ACCENT if lamp.is_equal_approx(UiPalette.OK) else lamp
 	var pip_lit := _flash(int(hud.get("pip_flash_msec"))) if "pip_flash_msec" in hud else -1.0
 	for i in budget:
 		var seg := Rect2(x + i * (SEGMENT_W + SEGMENT_GAP), baseline - 7.0, SEGMENT_W, SEGMENT_H)

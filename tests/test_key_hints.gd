@@ -29,6 +29,30 @@ func run(a) -> void:
 	a.equals(choice.size(), 2, "A run of spaces separates segments too")
 	a.equals(choice[0][1], "consider", "A leading 'to' is dropped from the action")
 	a.equals(choice[1][0], ["ENTER"], "ENTER commits the choice")
+	_test_cost_tags(a)
+
+
+## Studio review, UI-01: "!" marks a key that spends the shift, "~" one - or
+## a note - that costs nothing; the words take the cost's amber or the free
+## cyan, the tags are never drawn, and untagged words keep the row's ink.
+func _test_cost_tags(a) -> void:
+	var confirm: Array = KeyHintRow.parse("ENTER!  commit    ESC~  back")
+	a.equals(confirm[0][0], ["ENTER"], "The tag is not part of the key")
+	a.equals(confirm[0][2], "cost", "ENTER! spends the shift")
+	a.equals(confirm[1][2], "free", "ESC~ costs nothing")
+	a.equals(KeyHintRow.pair_tint(confirm[0], Color.WHITE), UiPalette.COST, "a cost's words are amber")
+	a.equals(KeyHintRow.pair_tint(confirm[1], Color.WHITE), UiPalette.FREE, "a free key's words are cyan")
+	var note: Array = KeyHintRow.parse("ESC close · ~time holds here")
+	a.equals(note[1][0], [], "A tagged note has no keys")
+	a.equals(note[1][1], "time holds here", "and its tag is not in its words")
+	a.equals(note[1][2], "free", "and it is free")
+	a.equals(note[0][2], "", "An untagged pair has no tag")
+	a.equals(KeyHintRow.pair_tint(note[0], Color.WHITE), Color.WHITE, "and keeps the row's ink")
+	var either: Array = KeyHintRow.parse("L or ESC~ close")
+	a.equals(either[0][0], ["L", "ESC"], "A tag after 'or' still reads the key")
+	# The screens that ask for time say so.
+	var panel_script = load("res://scripts/ui/dialogue_panel.gd")
+	a.equals(KeyHintRow.parse(panel_script.KEY_CONFIRM)[0][2], "cost", "A commit's ENTER is a cost")
 
 
 ## A commit's question: its keys as keycaps and its price as a gauge, both

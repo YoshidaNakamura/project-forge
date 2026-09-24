@@ -152,7 +152,6 @@ LINT_ALLOW = {
     "build_trailer_gif.py": "store GIF",
     # In-game, and on the list to be made pixel-clean (studio plan CAST-02,
     # UI-01, TECH-01); remove each entry when its pass lands.
-    "generate_icon.py": "app icon: UI-01",
 }
 
 

@@ -9,9 +9,17 @@ Drawn white with a grey second tone so the board tints them with its own
 ink (bright for the pick and the pinned, dim for the rest). 10x10 on the
 interface's grid, the size of a line of its text.
 
+And the panels' frame (studio review, UI-01): one 9-slice for every panel -
+a two-pixel bevel lit from the top left, corners notched two pixels, and a
+header tab on the top edge in what the panel means: the cost's amber (the
+report, the final choice, a commit's question) or the free cyan (the log,
+the board, a line being read, the pause). No scan texture.
+
 Run: .venv/Scripts/python.exe tools/build_ui_icons.py
 Out: assets/ui/evidence_icons.png (70x10: ORDER, left to right)
      assets/ui/sound_icon.png (9x7: the sound captions' mark)
+     assets/ui/panel_9.png, panel_9_cost.png, panel_9_free.png (48x48,
+     PANEL_MARGIN-px patches; scripts/ui/ui_frame.gd applies them)
 """
 from __future__ import annotations
 
@@ -139,8 +147,68 @@ def build_sound() -> None:
     print("wrote", SOUND_OUT)
 
 
+PANEL = 48
+PANEL_MARGIN = 12
+PANEL_OUT = ROOT / "assets" / "ui"
+# From tools/palette.py's interface tokens and the old plate's steel.
+KEYLINE = (4, 6, 10, 255)
+BEVEL_HI = (82, 102, 132, 255)
+BEVEL_MID = (52, 64, 86, 255)
+BEVEL_LO = (22, 28, 40, 255)
+BEVEL_DARK = (14, 18, 27, 255)
+GAP = (5, 7, 12, 255)
+FILL = (10, 14, 24, 250)
+TABS = {"": None, "cost": (242, 169, 59, 255), "free": (140, 224, 230, 255)}
+NOTCH = 2
+TAB_X, TAB_W = 5, 7
+
+
+def panel_frame(tab) -> Image.Image:
+    """The frame: a keyline round a notched outline, a two-pixel bevel (the
+    outer row lit on the top and left, dark on the bottom and right, the
+    inner row a step in), a pixel of gap, the fill; the tab on the top edge
+    past the notch, inside the corner patch so it never stretches."""
+    img = Image.new("RGBA", (PANEL, PANEL), (0, 0, 0, 0))
+    last = PANEL - 1
+    for y in range(PANEL):
+        for x in range(PANEL):
+            # Distance in from each side; the notch cuts the corners.
+            d = min(x, y, last - x, last - y)
+            corner = min(x, last - x) + min(y, last - y)
+            if corner < NOTCH:
+                continue
+            if d == 0 or corner == NOTCH:
+                img.putpixel((x, y), KEYLINE)
+                continue
+            lit = y <= last - y and x <= last - x
+            lit_side = (y < x and y < last - x) or (x < y and x < last - y)
+            if d == 1:
+                top_or_left = y == 1 or x == 1
+                img.putpixel((x, y), BEVEL_HI if top_or_left else BEVEL_LO)
+            elif d == 2:
+                top_or_left = y == 2 or x == 2
+                img.putpixel((x, y), BEVEL_MID if top_or_left else BEVEL_DARK)
+            elif d == 3:
+                img.putpixel((x, y), GAP)
+            else:
+                img.putpixel((x, y), FILL)
+    if tab is not None:
+        for x in range(TAB_X, TAB_X + TAB_W):
+            img.putpixel((x, 1), tab)
+            img.putpixel((x, 2), tab[:3] + (255,) if x < TAB_X + TAB_W - 1 else BEVEL_MID)
+    return img
+
+
+def build_panels() -> None:
+    for kind, tab in TABS.items():
+        out = PANEL_OUT / ("panel_9%s.png" % ("_" + kind if kind else ""))
+        panel_frame(tab).save(out)
+        print("wrote", out)
+
+
 def main() -> int:
     build_sound()
+    build_panels()
     img = Image.new("RGBA", (10 * len(ORDER), 10), (0, 0, 0, 0))
     for index, name in enumerate(ORDER):
         rows = ICONS[name]

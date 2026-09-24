@@ -18,15 +18,21 @@ extends Control
 ## Pure look: case_board.gd keeps the state machine and every label's text.
 ## Redrawn once per _refresh(), never per frame.
 
-const INK := Color(0.878, 0.902, 0.929)
-const INK_DIM := Color(0.56, 0.62, 0.69)
-const INK_FAINT := Color(0.34, 0.40, 0.47)
-const AMBER := Color(0.95, 0.72, 0.36)
-const GREEN := Color(0.55, 0.85, 0.62)
+const INK := UiPalette.INK
+const INK_DIM := UiPalette.DIM
+const INK_FAINT := UiPalette.FAINT
+const AMBER := UiPalette.COST
+const GREEN := UiPalette.OK
 const PANE_FILL := Color(0.035, 0.05, 0.08, 0.92)
 const PANE_EDGE := Color(0.20, 0.25, 0.33)
 const PICK_FILL := Color(0.14, 0.11, 0.07)
 const TAB_FILL := Color(0.05, 0.07, 0.11)
+## The focused tab, slot or row (studio review, UI-01): near-white, on a
+## neutral fill, with a FOCUS_MARKER-px bar at its left. Amber stays for
+## what spends the shift - here, filing.
+const FOCUS := UiPalette.FOCUS
+const FOCUS_FILL := Color(0.10, 0.12, 0.16)
+const MARK := float(UiPalette.FOCUS_MARKER)
 
 const TABS_Y := 26.0
 const TAB_H := 15.0
@@ -81,11 +87,13 @@ func _draw_tabs(font: Font, order: Array, focus: String) -> void:
 		var price_w := 0.0 if price.is_empty() else font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0
 		var rect := Rect2(x, TABS_Y, name_w + price_w + 14.0, TAB_H)
 		var on := id == focus
-		draw_rect(rect, PICK_FILL if on else TAB_FILL)
-		draw_rect(rect, AMBER if on else PANE_EDGE, false, 1.0)
+		draw_rect(rect, FOCUS_FILL if on else TAB_FILL)
+		UiDraw.frame(self, rect, FOCUS if on else PANE_EDGE)
+		if on:
+			draw_rect(Rect2(rect.position.x, rect.position.y, MARK, rect.size.y), FOCUS)
 		var base := rect.position.y + 11.0
 		draw_string(font, Vector2(rect.position.x + 7.0, base), name,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER if on else INK_DIM)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS if on else INK_DIM)
 		if not price.is_empty():
 			draw_string(font, Vector2(rect.position.x + 7.0 + name_w + 6.0, base), price,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, _price_color(id))
@@ -140,9 +148,9 @@ func _draw_case(font: Font, focus: String) -> void:
 			break
 		var on := id == focus
 		if on:
-			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
 		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), id.to_upper(),
-			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, AMBER if on else INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, FOCUS if on else INK_FAINT)
 		var pinned := _placed_in(id)
 		if pinned.is_empty():
 			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y), "—",
@@ -160,9 +168,9 @@ func _draw_case(font: Font, focus: String) -> void:
 		var made := _placed_relations().size()
 		var on := focus == "relations"
 		if on:
-			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
 		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), "LINKS",
-			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, AMBER if on else INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, FOCUS if on else INK_FAINT)
 		draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y),
 			"%d made" % made if made > 0 else "—",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK if made > 0 else INK_FAINT)
@@ -192,19 +200,19 @@ func _draw_offers(font: Font, focus: String) -> void:
 		var node_id := String(options[i])
 		var chosen := i == pick
 		if chosen:
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW), PICK_FILL)
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, 2, ROW), AMBER)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW), FOCUS_FILL)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
 			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS)
 		var is_pinned: bool = node_id in pinned
 		_draw_icon(node_id, Vector2(RIGHT_PANE.position.x + 18.0, y - 9.0),
-			AMBER if chosen else (INK if is_pinned else INK_FAINT))
+			FOCUS if chosen else (INK if is_pinned else INK_FAINT))
 		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0 + ICON_STEP, y), _title_of(node_id),
 			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0 - ICON_STEP, 12,
 			INK if chosen or is_pinned else INK_DIM)
 		if is_pinned:
 			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "PINNED",
-				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, AMBER)
+				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN)
 		y += ROW
 	if first + fits < options.size():
 		_more_mark(font, RIGHT_PANE)
@@ -225,19 +233,19 @@ func _draw_relation_offers(font: Font) -> void:
 		var relation: Dictionary = options[i]
 		var chosen := i == pick
 		if chosen:
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW * 2.0), PICK_FILL)
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, 2, ROW * 2.0), AMBER)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW * 2.0), FOCUS_FILL)
+			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, MARK, ROW * 2.0), FOCUS)
 			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS)
 		var tint := INK if chosen else INK_DIM
 		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0, y), _title_of(String(relation.get("from", ""))),
 			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0, 12, tint)
 		draw_string(font, Vector2(RIGHT_PANE.position.x + 26.0, y + ROW),
 			"%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))],
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 34.0, 12, AMBER if chosen else INK_FAINT)
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 34.0, 12, INK if chosen else INK_FAINT)
 		if _relation_key(relation) in made:
 			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "MADE",
-				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, AMBER)
+				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN)
 		y += ROW * 2.0
 	if first + fits < options.size():
 		_more_mark(font, RIGHT_PANE)
@@ -256,13 +264,13 @@ func _draw_file(font: Font) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
 		draw_string(font, Vector2(RIGHT_PANE.position.x + VALUE_X, y),
 			"%d / %d  %s" % [have, minimum, "holds" if holds else "short"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else AMBER)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else UiPalette.DANGER)
 		y += ROW
 	y += 6.0
 	var call := "ENTER  open the report" if ready else "ENTER  review - it cannot be filed yet"
 	var box := Rect2(RIGHT_PANE.position.x + 8.0, y - 10.0, RIGHT_PANE.size.x - 16.0, 17.0)
 	draw_rect(box, PICK_FILL)
-	draw_rect(box, AMBER if ready else PANE_EDGE, false, 1.0)
+	UiDraw.frame(self, box, AMBER if ready else PANE_EDGE)
 	draw_string(font, Vector2(box.position.x, y + 1.0), call,
 		HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 12, AMBER if ready else INK_DIM)
 
@@ -271,7 +279,7 @@ func _draw_file(font: Font) -> void:
 
 func _pane(rect: Rect2) -> void:
 	draw_rect(rect, PANE_FILL)
-	draw_rect(rect, PANE_EDGE, false, 1.0)
+	UiDraw.frame(self, rect, PANE_EDGE)
 
 
 func _pane_header(rect: Rect2, text: String) -> float:
