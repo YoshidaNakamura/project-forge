@@ -1254,7 +1254,7 @@ C_HEAD = part([
     ".HGHHHHHh.",
     "hHHHHHHHHh",
     "hSSSSSSSSh",
-    "sSSSSSSSSs",
+    "sSESSSSESs",
     "sSSSSSSSSs",
     ".sSSSSSSs.",
     "..sSSSSs..",
@@ -1266,7 +1266,7 @@ C_CAP = part([
     ".hHGHHHHh.",
     "hHHHHHHHHh",
     "qqqqqqqqqq",
-    "sSSSSSSSSs",
+    "sSESSSSESs",
     "sSSSSSSSSs",
     ".sSSSSSSs.",
     "..sSSSSs..",
@@ -1278,7 +1278,7 @@ C_BUN = part([
     ".hHHHHHHh.",
     "hHGHHHHHHh",
     "hHSSSSSSHh",
-    "hSSSSSSSSh",
+    "hSESSSSESh",
     "sSSSSSSSSs",
     ".sSSSSSSs.",
     "..sSSSSs..",
@@ -1317,9 +1317,18 @@ CROWD_BASE = {
 }
 
 
+# The gallery's crowd stands behind glass with a sill at the waist: the
+# figures are cut below this texel row (build_backdrops.WINDOW_BAND), so
+# nothing hangs past the sill whatever the step.
+CROWD_WAIST = 26
+# The gallery's own warm light, caught on the figures' left edges.
+CROWD_RIM = (228, 176, 118)
+
+
 def crowd_figure(head, ramps: dict, phase: int) -> Image.Image:
     """One worker on the gallery, 24x40, walking in place: a four-beat step,
-    the body dipping on the passing beats, arms against the legs."""
+    the body dipping on the passing beats, arms against the legs. Eyes, the
+    gallery's warm light on the left edge, and cut at the waist."""
     c = Canvas(24, 40)
     bob = [0, 1, 0, 1][phase]
     left = [1, 0, -1, 0][phase]
@@ -1333,7 +1342,12 @@ def crowd_figure(head, ramps: dict, phase: int) -> Image.Image:
     c.contact_shadows()
     full = dict(CROWD_BASE)
     full.update(ramps)
-    return c.render(full)
+    img = rim_light(c.render(full), CROWD_RIM, "left", strength=0.3, lowest=CROWD_WAIST)
+    px = img.load()
+    for y in range(CROWD_WAIST, img.height):
+        for x in range(img.width):
+            px[x, y] = CLEAR
+    return img
 
 
 def crowd_sheet() -> Image.Image:

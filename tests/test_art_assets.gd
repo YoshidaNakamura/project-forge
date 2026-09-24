@@ -14,6 +14,10 @@ func run(a) -> void:
 	# The bay's signs, icons and CCTV still at the rooms' density (tools/build_signs_hd.py).
 	_assert_png_size(a, "res://assets/art/signs_hd.png", 256, 64)
 	_assert_png_size(a, "res://assets/art/surveillance.png", 128, 72)
+	_assert_png_size(a, "res://assets/art/crowd_hd.png", 144, 160)
+	# The glass over the gallery crowd (tools/build_backdrops.py), one texel
+	# per world pixel like the room around it.
+	_assert_png_size(a, "res://assets/art/gallery_pane.png", 80, 16)
 	var room := load("res://scenes/cargo_room.tscn") as PackedScene
 	a.is_true(room != null, "cargo_room.tscn loads")
 	if room == null:
@@ -32,6 +36,16 @@ func run(a) -> void:
 			continue
 		a.equals(area.collision_layer, 2, "%s layer 2" % node_name)
 		a.equals(String(area.get_meta("target_id", "")), expected[node_name], "%s target_id" % node_name)
+	# The gallery: the crowd stands behind the glass, cut at the waist, and
+	# the pane's opaque sill covers the cut - nobody hangs over the window.
+	var crowd := root.get_node_or_null("CrowdBehindGlass") as Node2D
+	var pane := root.get_node_or_null("GalleryPane") as Sprite2D
+	a.is_true(crowd != null and pane != null, "the gallery crowd and its glass exist")
+	if crowd != null and pane != null:
+		a.is_true(pane.z_index > crowd.z_index, "the glass draws over the crowd")
+		var cut := crowd.position.y - 10.0 + 13.0  # frame 20 world px tall, cut 13 below its top
+		var sill := pane.position.y + pane.texture.get_height() - 2.0
+		a.is_true(cut <= sill + 0.5, "the crowd ends at the sill (cut %.1f, sill %.1f)" % [cut, sill])
 	var lights := 0
 	for child in root.get_children():
 		if child is PointLight2D:

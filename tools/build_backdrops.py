@@ -56,6 +56,7 @@ import palette  # noqa: E402
 import room_tilemap  # noqa: E402
 
 OUT = ROOT / "assets" / "art" / "backdrops"
+PANE_OUT = ROOT / "assets" / "art" / "gallery_pane.png"
 MASTERS = ROOT / "art_masters"
 ATLAS = ROOT / "assets" / "art" / "cargo_tiles.png"
 
@@ -151,6 +152,29 @@ TUFTS = [
     ["433"],
     ["4.", "23"],
 ]
+
+# The north wall seen in 3/4: a face this tall stands directly above the
+# first walkable row of each column, a lit ledge on top, panel seams every
+# SEAM_EVERY px, a panel break at half height and a stepped shadow where it
+# meets the floor. Viewports cut into it keep a lit frame and a dark sill.
+FACE_MAX = {"cargo": 32}  # per room; the rest take FACE_DEFAULT
+FACE_DEFAULT = 24
+FACE_STEP = 3  # the panel's step on the room's steel ramp
+SEAM_EVERY = 32
+STARS_PER_BAY = 3
+# The bay's north face is an observation window: one band of glass (world
+# px rows, opening then sill) across the columns whose face is full height,
+# looking out at space - except the gallery, whose glass looks into a lit
+# room where the crowd stands (world px: x0, x1). The crowd sprite is cut at
+# the waist (build_cast_hd.CROWD_WAIST) so it ends at the sill, and
+# GalleryPane (tools/build_gallery_pane.py) draws the glass, mullions and
+# sill over the figures.
+WINDOW_BAND = {"cargo": (38, 52)}
+GALLERY = {"cargo": (280, 360)}
+# Wall fixtures, per room: lamp housings under the painted lamps (their x
+# from the scene's RoomLighting), an irrigation manifold with valve wheels,
+# cell-number plates over the pens.
+VALVE_EVERY = 96
 
 OBJECT_MARGIN = 1  # texels of paint kept around everything standing on a floor
 PLATE_DARKER = 0.2  # share of corridor plates laid a step darker
@@ -675,16 +699,294 @@ def vote_out_specks(canvas: EnvCanvas, mask: np.ndarray) -> None:
         canvas.ramp[y, x], canvas.step[y, x] = winner // 16, winner % 16
 
 
+def face_geometry(scene: str, room: str) -> tuple[np.ndarray, np.ndarray]:
+    """Per world column: the top and bottom (world px) of the north wall's
+    face, or -1 where the column has no wall above a walkable row."""
+    fw = cells(scene, "FloorAndWalls")
+    tops = np.full(W, -1, np.int32)
+    bottoms = np.full(W, -1, np.int32)
+    tallest = FACE_MAX.get(room, FACE_DEFAULT)
+    for cx in range(W // TILE):
+        first = None
+        for cy in range(H // TILE + 1):
+            cell = fw.get((cx, cy))
+            if cell is not None and ((cell[1], cell[2]) in FLOOR_PANELS or (cell[1], cell[2]) in FLAT):
+                first = cy
+                break
+        if not first:
+            continue
+        bottom = first * TILE
+        tops[cx * TILE:(cx + 1) * TILE] = bottom - min(tallest, bottom)
+        bottoms[cx * TILE:(cx + 1) * TILE] = bottom
+    return tops, bottoms
+
+
+def face_mask(tops: np.ndarray, bottoms: np.ndarray) -> np.ndarray:
+    ys = np.arange(H)[:, None]
+    return (tops[None, :] >= 0) & (ys >= tops[None, :]) & (ys < bottoms[None, :])
+
+
+def scene_lamps(scene: str) -> list[float]:
+    text = (ROOT / "scenes" / ("%s.tscn" % scene)).read_text(encoding="utf-8")
+    found = re.search(r"\nlamps = PackedVector2Array\(([^)]*)\)", text)
+    if not found:
+        return []
+    values = [float(v) for v in found.group(1).split(",") if v.strip()]
+    return values[0::2]
+
+
+DIGITS_3X5 = {
+    "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
+    "2": ["111", "001", "111", "100", "111"], "3": ["111", "001", "011", "001", "111"],
+    "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"],
+    "6": ["011", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"],
+    "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "110"],
+}
+
+
+def draw_face(canvas: EnvCanvas, room: str, scene: str, masks: dict, tops, bottoms) -> np.ndarray:
+    """The north wall's face in steel steps, its window band and fixtures;
+    returns the room's new space mask (the face is wall, not void, except
+    where its window band looks out)."""
+    face = face_mask(tops, bottoms)
+    steel = canvas.index("steel")
+    top = np.maximum(tops, 0)[None, :]
+    bottom = bottoms[None, :]
+    ys = np.arange(H)[:, None]
+    xs = np.arange(W)[None, :]
+    step = np.full((H, W), FACE_STEP, np.int16)
+    step = np.where(ys == top, FACE_STEP + 2, step)
+    step = np.where(ys == top + (bottom - top) // 2, FACE_STEP - 1, step)
+    body = (ys > top) & (ys < bottom - 3)
+    step = np.where(body & (xs % SEAM_EVERY == 0), FACE_STEP - 2, step)
+    step = np.where(body & (xs % SEAM_EVERY == 1), FACE_STEP + 1, step)
+    for k in (1, 2, 3):
+        step = np.where(ys == bottom - 4 + k, FACE_STEP - k, step)
+    canvas.ramp[face] = steel
+    canvas.step[face] = np.clip(step, 0, 8)[face]
+    space = masks["space"] & ~face
+    if room in WINDOW_BAND:
+        y0, sill = WINDOW_BAND[room]
+        full = (bottoms - np.maximum(tops, 0)) >= FACE_MAX.get(room, FACE_DEFAULT)
+        band = np.zeros((H, W), bool)
+        band[y0:sill, :] = full[None, :]
+        band &= face
+        space |= band
+        canvas.ramp[y0 - 1, full] = steel
+        canvas.step[y0 - 1, full] = FACE_STEP + 2
+        canvas.ramp[sill, full] = steel
+        canvas.step[sill, full] = max(0, FACE_STEP - 3)
+        canvas.step[sill + 1, full] = FACE_STEP + 1
+    fixtures(canvas, room, scene, tops, bottoms)
+    return space
+
+
+def _window_tiles(scene: str) -> np.ndarray:
+    """Texels of WINDOW tiles."""
+    mask = np.zeros((H, W), bool)
+    for (x, y), (_src, ax, ay, _alt) in cells(scene, "FloorAndWalls").items():
+        if (ax, ay) in WINDOW and x * TILE < W and y * TILE < H:
+            mask[y * TILE:(y + 1) * TILE, x * TILE:(x + 1) * TILE] = True
+    return mask
+
+
+def pen_groups(scene: str) -> list[tuple[int, int]]:
+    """World x ranges of the pens, from the columns their floor tiles fill."""
+    columns = sorted({x for (x, _y), (_s, ax, ay, _a) in cells(scene, "FloorAndWalls").items()
+                      if (ax, ay) == PEN_FLOOR})
+    groups = []
+    for x in columns:
+        if groups and x == groups[-1][1]:
+            groups[-1] = (groups[-1][0], x + 1)
+        else:
+            groups.append((x, x + 1))
+    return [(a * TILE, b * TILE) for a, b in groups]
+
+
+def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
+    steel = canvas.index("steel")
+    accent = canvas.index(palette.ROOM_ACCENT[room])
+
+    def put(x, y, ramp, step):
+        if 0 <= x < W and 0 <= y < H:
+            canvas.ramp[y, x], canvas.step[y, x] = ramp, step
+
+    if room == "cargo":
+        # Lamp housings under the ledge: a dark hood with lit ends, and the
+        # amber lens row the lamp's pool falls from.
+        for lx in scene_lamps(scene):
+            x0 = int(round(lx)) - 4
+            t = int(tops[min(W - 1, max(0, int(lx)))])
+            if t < 0:
+                continue
+            for dx in range(8):
+                put(x0 + dx, t + 1, steel, 1)
+                put(x0 + dx, t + 2, steel, 5 if dx in (0, 7) else 2)
+                put(x0 + dx, t + 3, steel, 1)
+                if 1 <= dx <= 6:
+                    put(x0 + dx, t + 4, accent, 5 if 2 <= dx <= 5 else 4)
+    elif room == "growth":
+        # The irrigation manifold: a pipe along the face, clamped every
+        # SEAM_EVERY px, with a valve wheel every VALVE_EVERY px and a damp
+        # stain running down under each.
+        for x in range(W):
+            t, b = int(tops[x]), int(bottoms[x])
+            if t < 0 or b - t < 12:
+                continue
+            py = t + (b - t) * 2 // 3 - 1
+            clamp = x % SEAM_EVERY in (15, 16)
+            put(x, py, steel, 7 if not clamp else 3)
+            put(x, py + 1, steel, 5 if not clamp else 2)
+            put(x, py + 2, steel, 1)
+        wheel = ["..545..", ".5...5.", "5..4..5", "4.424.4", "5..4..5", ".5...5.", "..545.."]
+        for vx in range(48, W - 32, VALVE_EVERY):
+            t, b = int(tops[vx]), int(bottoms[vx])
+            if t < 0 or b - t < 12:
+                continue
+            cy = t + (b - t) * 2 // 3
+            for dy, row in enumerate(wheel):
+                for dx, ch in enumerate(row):
+                    if ch != ".":
+                        put(vx - 3 + dx, cy - 4 + dy, accent, int(ch))
+            for dy in range(4, 4 + 3):
+                if cy + dy < b - 3:
+                    put(vx, cy + dy, accent, 1)
+    elif room == "holding":
+        # Cell-number plates over each pen: a dark plate with a lit top
+        # edge, the number in the room's cold accent.
+        for number, (x0, x1) in enumerate(pen_groups(scene), start=1):
+            cx = (x0 + x1) // 2
+            t = int(tops[min(W - 1, cx)])
+            if t < 0:
+                continue
+            px, py = cx - 5, t + 3
+            for dy in range(7):
+                for dx in range(11):
+                    edge = dy in (0, 6) or dx in (0, 10)
+                    put(px + dx, py + dy, steel, 6 if dy == 0 else (2 if edge else 0))
+            for i, ch in enumerate("%02d" % number):
+                for dy, row in enumerate(DIGITS_3X5[ch]):
+                    for dx, bit in enumerate(row):
+                        if bit == "1":
+                            put(px + 2 + i * 4 + dx, py + 1 + dy, accent, 4)
+
+
+def frame_viewports(canvas: EnvCanvas, space: np.ndarray, face: np.ndarray) -> None:
+    """Every big stretch of open space outside the face reads as a window: a
+    lit frame on its top edge (and its left, if it stands upright), a dark
+    sill under it (and a dark right edge), two-texel mullions every
+    SEAM_EVERY px across its length (a lit texel and a dark one), and no
+    more than STARS_PER_BAY stars between two mullions. Small panes in
+    window tiles keep their paint."""
+    steel = canvas.index("steel")
+    void = canvas.index("void")
+    for region in _regions(space):
+        if len(region) < 64:
+            continue
+        ys = np.array([y for y, _ in region])
+        xs = np.array([x for _, x in region])
+        mask = np.zeros((H, W), bool)
+        mask[ys, xs] = True
+        upright = (ys.max() - ys.min()) > (xs.max() - xs.min())
+        edges = [(_shift(mask, 0, -1), FACE_STEP + 2), (_shift(mask, 0, 1), max(0, FACE_STEP - 3))]
+        if upright:
+            edges += [(_shift(mask, -1, 0), FACE_STEP + 1), (_shift(mask, 1, 0), max(0, FACE_STEP - 2))]
+        for ring, step in edges:
+            ring = ring & ~mask & ~face
+            canvas.ramp[ring] = steel
+            canvas.step[ring] = step
+        along = (np.arange(H)[:, None] if upright else np.arange(W)[None, :]) % SEAM_EVERY
+        bars = mask & (along < 2)
+        canvas.ramp[bars] = steel
+        canvas.step[bars & (along == 0)] = FACE_STEP + 1
+        canvas.step[bars & (along == 1)] = max(0, FACE_STEP - 1)
+        glass = mask & ~bars
+        for bay in _regions(glass):
+            lit = [(y, x) for y, x in bay if canvas.ramp[y, x] == void and canvas.step[y, x] >= 3]
+            for y, x in lit[STARS_PER_BAY:]:
+                canvas.step[y, x] = 1
+
+
+def gallery(canvas: EnvCanvas, room: str, space: np.ndarray) -> np.ndarray:
+    """The crowd's window in the band: a dim warm gallery behind the glass -
+    its back wall darker above, a lit rail, the deck lighter below - and no
+    stars. The glass, mullions and sill over the figures are GalleryPane's."""
+    if room not in GALLERY:
+        return space
+    x0, x1 = GALLERY[room]
+    y0, sill = WINDOW_BAND[room]
+    warm = canvas.index("warm")
+    box = (slice(y0, sill), slice(x0, x1))
+    canvas.ramp[box] = warm
+    canvas.step[box] = 0
+    rail = y0 + (sill - y0) * 2 // 3
+    canvas.step[rail, x0:x1] = 2
+    canvas.step[rail + 1:sill, x0:x1] = 1
+    out = space.copy()
+    out[y0:sill, x0:x1] = False
+    return out
+
+
+def gallery_pane(canvas: EnvCanvas, room: str) -> Image.Image:
+    """The glass in front of the gallery crowd, drawn over the figures at
+    one texel per world pixel: a faint cool tint, two 45-degree sheen
+    streaks, the band's mullions, and the sill and its lit lip, opaque,
+    covering the figures' cut waists. Placed at (x0, band top) in the
+    scene (GalleryPane, z above the crowd)."""
+    x0, x1 = GALLERY[room]
+    y0, sill = WINDOW_BAND[room]
+    steel = canvas.table["steel"]
+    w, h = x1 - x0, sill + 2 - y0
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(sill - y0):
+        for x in range(w):
+            px[x, y] = steel[6] + (40,)
+    for offset in (14, 18):
+        for y in range(sill - y0):
+            x = offset + (sill - y0 - 1 - y)
+            if 0 <= x < w:
+                px[x, y] = steel[FACE_STEP + 4] + (104,)
+    for x in range(w):
+        along = (x0 + x) % SEAM_EVERY
+        if along < 2:
+            for y in range(sill - y0):
+                px[x, y] = steel[FACE_STEP + 1 if along == 0 else max(0, FACE_STEP - 1)] + (255,)
+        px[x, sill - y0] = steel[max(0, FACE_STEP - 3)] + (255,)
+        px[x, sill - y0 + 1] = steel[FACE_STEP + 1] + (255,)
+    return img
+
+
+def band_mullions(canvas: EnvCanvas, room: str, tops, bottoms) -> None:
+    """The window band's mullions - two texels every SEAM_EVERY px, a lit one
+    and a dark one - and no more than STARS_PER_BAY stars in a bay."""
+    if room not in WINDOW_BAND:
+        return
+    y0, sill = WINDOW_BAND[room]
+    steel = canvas.index("steel")
+    void = canvas.index("void")
+    full = (bottoms - np.maximum(tops, 0)) >= FACE_MAX.get(room, FACE_DEFAULT)
+    band = np.zeros((H, W), bool)
+    band[y0:sill, :] = full[None, :]
+    along = np.arange(W)[None, :] % SEAM_EVERY
+    bars = band & (along < 2)
+    canvas.ramp[bars] = steel
+    canvas.step[bars & (along == 0)] = FACE_STEP + 1
+    canvas.step[bars & (along == 1)] = max(0, FACE_STEP - 1)
+    glass = band & ~bars & (canvas.ramp == void)
+    for bay in _regions(glass):
+        lit = [(y, x) for y, x in bay if canvas.step[y, x] >= 3]
+        for y, x in lit[STARS_PER_BAY:]:
+            canvas.step[y, x] = 1
+
+
 def deep_space(canvas: EnvCanvas, space: np.ndarray, seed: int) -> None:
-    """Dark navy, a step lighter toward the top in ordered dither, and sparse
-    single-texel stars of three brightnesses."""
-    ys = np.arange(H, dtype=np.float32)[:, None] * np.ones((1, W), np.float32)
-    threshold = (BAYER4[np.arange(H)[:, None] % 4, np.arange(W)[None, :] % 4] + 0.5) / 16.0
-    upper = (1.0 - ys / H) > threshold
-    sky = np.where(upper, 2, 1)
+    """Flat dark navy - through a window no taller than a hand, a dithered
+    fall-off only read as mesh - and sparse single-texel stars of three
+    brightnesses."""
     void = canvas.index("void")
     canvas.ramp[space] = void
-    canvas.step[space] = sky[space]
+    canvas.step[space] = 1
     rng = np.random.RandomState(seed)
     count = int(W * H * STAR_DENSITY)
     xs, sy = rng.randint(0, W, count), rng.randint(0, H, count)
@@ -714,7 +1016,13 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     contact_shadow(canvas, masks)
     calm_hazard(canvas, anchors(scene), emissive)
     vote_out_specks(canvas, masks["wall"] & ~emissive)
+    tops, bottoms = face_geometry(scene, room)
+    face = face_mask(tops, bottoms)
+    masks["space"] = draw_face(canvas, room, scene, masks, tops, bottoms)
+    masks["space"] = gallery(canvas, room, masks["space"])
     deep_space(canvas, masks["space"], seed + 100)
+    band_mullions(canvas, room, tops, bottoms)
+    frame_viewports(canvas, masks["space"] & ~face, face)
     return canvas, lab, masks
 
 
@@ -772,6 +1080,9 @@ def main() -> int:
         out = OUT / ("%s_backdrop.png" % room)
         Image.fromarray(img).save(out)
         print("wrote %s" % out)
+        if room in GALLERY:
+            gallery_pane(canvas, room).save(PANE_OUT)
+            print("wrote %s" % PANE_OUT)
     return 0
 
 

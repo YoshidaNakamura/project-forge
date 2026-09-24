@@ -1677,3 +1677,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   pixel-art lint in verify_export.py, docs/gemini_briefs.md. Moss arrived
   early (plan ENV-04 step 2): locking the mats without it made them static.
   Suite green; RUN_CERT keyboard + pad, walk audit 18/18.
+
+- 2026-09-24 (session 16, cont. 66): ENV-02, the north wall stands up. The
+  gallery crowd stood on the wall's top with its legs over the star band -
+  people floating in space. build_backdrops.py now draws the north wall as
+  a face in 3/4: per column, the rows directly above the first walkable row
+  (24 px; 32 in the bay) in steel steps - a lit ledge, panels with a seam
+  every 32 px, a break at half height, a three-step shadow at the floor.
+  Fixtures from the palette: the bay's lamp housings under the painted
+  lamps (x read from the scene's RoomLighting) with an amber lens row; the
+  growth ring's irrigation manifold, clamped, with a valve wheel every 96
+  px; a cell-number plate over each holding pen (01-03, from the pen floor
+  columns). The bay's face is an observation window: one band of glass
+  (rows 38-51, sill at 52) with two-texel mullions and at most three stars
+  a bay; in it, the gallery (x 280-360) looks into a dim warm room. The
+  crowd moved down to (320, 49), cut at the waist in build_cast_hd (eyes and
+  the gallery's warm rim added), and GalleryPane (gallery_pane.png, 80x16,
+  z 2) draws the glass tint, sheen, mullions and an opaque sill over the
+  figures. The east slits are framed as tall windows with transoms. Space
+  in windows is flat navy now (a dither fall-off read as mesh). The cargo
+  builder (tools/build_cargo_room.gd) is far behind the scene - running it
+  would undo the painted rooms and the HD cast - so the pane was added to
+  the scene directly, as the earlier presentation passes were; plan item
+  BUG-01 settles who owns what. test_art_assets checks the pane's size and
+  that the crowd ends at the sill. Suite, RUN_CERT keyboard + pad, walk
+  audit 18/18.
