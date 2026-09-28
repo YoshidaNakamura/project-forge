@@ -100,7 +100,13 @@ somewhere else tonight.
 
 `WASD` or arrow keys to move · `E` to interact · `B` for the case board ·
 `L` for the shift log · `Enter` to confirm · `Esc` to close a panel, or pause ·
-after your first ending, `1 / 2 / 3` to replay a shift
+`F11` for full screen · after your first ending, `1 / 2 / 3` to replay a shift.
+The title menu and the dialogue answer a click too.
+
+A gamepad works throughout: the left stick or D-pad to move, A to interact and
+confirm, B to go back, Y for the case board, X for the shift log, Start to
+pause. The on-screen hints switch to the pad's buttons as soon as you pick it
+up.
 
 Your shift is saved as you go, so you can close the tab and come back. `Esc`
 also opens the settings: a volume for each channel, a window or full screen
