@@ -2432,3 +2432,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   column (x 116), so the keys stay still while the words after them change;
   every note fits the 436-px line. Layout: Rows 64-240, RowsHint 242-260,
   the CONTROLS legend 268-322, the footer unmoved at 334.
+
+- 2026-09-28 (session 16, cont. 95): studio review round 3 - five leads
+  (art, UI/UX, narrative/puzzle, feel/SFX, QA/release) read-only, a
+  producer's ranked list R3-01..R3-10 and a skeptic's check (all ten hold).
+  The full list, evidence, fix plans and acceptance criteria are in
+  docs/reviews/round3.md - work from it. Order planned: R3-02 (end-of-run
+  keys can wipe a run: R/SELECT/1-3 act from the last closing card on, the
+  board opens under the final choice, a finished run comes back as
+  CONTINUE, Alt+Enter confirms panels), R3-01 (a refused filing is hidden
+  under the report; the board prices every pin, not valid evidence; the
+  report opens on the right answer), R3-06 part A (Rask's pronouns in
+  chapter_2.json, 'Bank C', 'authoriz', ' - ', ch1 title, 'current build';
+  keep camera_2314's source label or make EvidenceRegistry._valid_record
+  compare source kind/id only - check whether cont. 93's 'Dosing station'
+  label rename already trips it), R3-05, R3-09, R3-08, R3-10 (SFX only;
+  every assets/audio/*.ogg must stay byte-identical), R3-03, R3-07 (prop
+  repaints and luma metrics now; the night lift only with before/after
+  pairs for the founder), R3-04 last. Founder decisions pending: R3-06
+  part B (story edits) and R3-04 (itch media and copy; an AI cover or not).
+  Nothing of R3 is implemented yet.
