@@ -33,6 +33,7 @@ func run(a) -> void:
 	_test_settings_survive_garbage(a, "user://settings_bad_%d.json" % stamp)
 	_test_display_mode(a, "user://settings_display_%d.json" % stamp)
 	_test_steady_camera(a, "user://settings_steady_%d.json" % stamp)
+	_test_captions(a, "user://settings_captions_%d.json" % stamp)
 	_test_near_whole_scale(a)
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
@@ -166,6 +167,75 @@ func _test_steady_camera(a, path: String) -> void:
 	a.is_true(twice.is_equal_approx(twice.round()), "The camera rests on half a world pixel")
 	tree.root.remove_child(room)
 	room.free()
+
+## Sound captions can be switched off (studio review round 2, deferred): the
+## choice outlives a run, sits in the pause menu before TEXT SIZE, and the
+## HUD then shows none - and drops the one already on screen.
+func _test_captions(a, path: String) -> void:
+	var settings = SettingsService.new(path)
+	a.equals(settings.captions(), true, "Captions are on by default")
+	settings.set_captions(false)
+	settings.save_settings()
+	var reloaded = SettingsService.new(path)
+	reloaded.load_settings()
+	a.equals(reloaded.captions(), false, "Captions off survives save and reload")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string('{"volumes": {}, "captions": "no"}')
+	file.close()
+	var garbled = SettingsService.new(path)
+	garbled.load_settings()
+	a.equals(garbled.captions(), true, "A non-bool captions value is ignored")
+	garbled.clear()
+
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu_settings = SettingsService.new(path)
+	var menu = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	tree.root.add_child(menu)
+	menu.configure(menu_settings)
+	var fired := [0]
+	menu.captions_changed.connect(func() -> void: fired[0] += 1)
+	var row := -1
+	for index in menu._rows.size():
+		if String(menu._rows[index].get("kind", "")) == "captions":
+			row = index
+	a.is_true(row >= 0, "The pause menu should offer a CAPTIONS row")
+	if row >= 0:
+		menu.selected = row
+		menu._refresh()
+		var hint := String((menu.get_node("Root/RowsHint") as Label).text)
+		a.is_true(hint.contains("written on screen"), "The hint says what CAPTIONS is for")
+		menu._adjust(1)
+		a.equals(menu_settings.captions(), false, "RIGHT on CAPTIONS turns them off")
+		menu._adjust(-1)
+		a.equals(menu_settings.captions(), true, "LEFT turns them back on")
+		a.equals(fired[0], 2, "Each switch announces itself so Main can tell the HUD")
+		a.equals(row, menu._rows.size() - 2, "CAPTIONS sits just above TEXT SIZE")
+	for index in menu._rows.size():
+		if String(menu._rows[index].get("kind", "")) == "display":
+			menu.selected = index
+			menu._refresh()
+			var hint := String((menu.get_node("Root/RowsHint") as Label).text)
+			a.is_true(hint.contains("CRISP"), "On DISPLAY the hint tells FILL from CRISP")
+			a.is_true(hint.begins_with("UP / DOWN"), "The hint keeps its keys first")
+	menu_settings.clear()
+	tree.root.remove_child(menu)
+	menu.free()
+
+	var hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	tree.root.add_child(hud)
+	hud.show_caption("[Amber klaxon]")
+	var caption: Label = hud.caption_label
+	a.equals(caption.text, "Amber klaxon", "A caption shows while captions are on")
+	hud.set_captions_enabled(false)
+	a.equals(caption.text, "", "Switching captions off drops the one on screen")
+	hud.show_caption("[Bulkhead lock]")
+	a.equals(caption.text, "", "With captions off none is shown")
+	hud.set_captions_enabled(true)
+	hud.show_caption("[Bulkhead lock]")
+	a.equals(caption.text, "Bulkhead lock", "Back on, captions show again")
+	tree.root.remove_child(hud)
+	hud.free()
+
 
 func _test_near_whole_scale(a) -> void:
 	a.is_true(SettingsService.near_whole_scale(Vector2i(1280, 720)), "A 1280x720 canvas scales whole (2x)")

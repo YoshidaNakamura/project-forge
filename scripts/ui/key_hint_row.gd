@@ -25,6 +25,10 @@ extends Control
 ## only its alpha. The tags are grammar, never drawn.
 
 @export var source_path: NodePath
+## Drawn from the label's left edge rather than centred: a line whose keys
+## open it and whose words change (the pause menu's row notes) keeps its
+## keys still.
+@export var align_left := false
 
 const KEYS := ["LEFT", "RIGHT", "UP", "DOWN", "ENTER", "ESC", "TAB", "SPACE"]
 const COST_TAG := "!"
@@ -73,8 +77,13 @@ func _follow() -> void:
 func _draw() -> void:
 	if _source == null or _shown.is_empty():
 		return
-	draw_line_of_keys(self, get_theme_default_font(), _shown, Rect2(Vector2.ZERO, size),
-		_source.get_theme_font_size("font_size"), _source.get_theme_color("font_color"))
+	var font := get_theme_default_font()
+	var font_size := _source.get_theme_font_size("font_size")
+	var rect := Rect2(Vector2.ZERO, size)
+	if align_left:
+		# Centred in a box exactly its own width is flush left.
+		rect.size.x = line_width(font, _shown, font_size)
+	draw_line_of_keys(self, font, _shown, rect, font_size, _source.get_theme_color("font_color"))
 
 
 ## How wide draw_line_of_keys draws `text`, for a caller laying it out

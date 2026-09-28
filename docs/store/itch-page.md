@@ -29,8 +29,8 @@ A night-shift detective game about paperwork. Three shifts, one decision, four e
 **Uploads**
 | File | Setting |
 |---|---|
-| `project-forge-web.zip` (13 MB) | tick **This file will be played in the browser** |
-| `project-forge-windows.zip` (40 MB) | platform: Windows |
+| `project-forge-web.zip` (17 MB) | tick **This file will be played in the browser** |
+| `project-forge-windows.zip` (44 MB) | platform: Windows |
 
 **Embed options** for the web upload:
 - Viewport dimensions: **1280 × 720**
@@ -43,7 +43,7 @@ A night-shift detective game about paperwork. Three shifts, one decision, four e
 **Cover image**: `build/store/project-forge-cover-630x500.png`
 **Screenshots**, in this order:
 1. `project-forge-screenshot-1-cargo-bay-1280x720.png`
-2. `project-forge-screenshot-2-shift-log-1280x720.png`
+2. `project-forge-screenshot-2-mara-alarm-1280x720.png`
 3. `project-forge-screenshot-3-case-board-1280x720.png`
 4. `project-forge-screenshot-4-growth-ring-1280x720.png`
 5. `project-forge-screenshot-5-final-choice-1280x720.png` — the locked door; it sells the replay
@@ -102,7 +102,10 @@ somewhere else tonight.
 `L` for the shift log · `Enter` to confirm · `Esc` to close a panel, or pause ·
 after your first ending, `1 / 2 / 3` to replay a shift
 
-Your shift is saved as you go, so you can close the tab and come back.
+Your shift is saved as you go, so you can close the tab and come back. `Esc`
+also opens the settings: a volume for each channel, a window or full screen
+(stretched, or in crisp whole pixels), a steady camera for players whom motion
+makes unwell, captions on or off, and three text sizes.
 
 ### Honest notes
 
@@ -112,11 +115,13 @@ as consequence rather than as a score. A full run is forty minutes or so;
 seeing every ending takes more than one, and the replay keys make the second
 run shorter than the first.
 
-The music, sound, UI, characters, level design and code are original and
-generated procedurally from this project's own repository. The room backdrops
-and cover art are AI-assisted: our own procedural room renders, repainted by
-an image model under an art-directed brief (disclosed below). Nothing is
-traced or taken from an asset pack.
+The music, sound, UI, character sprites, level design and code are original
+and generated procedurally from this project's own repository. Two kinds of
+art are AI-assisted (disclosed below): the room backdrops - our own procedural
+room renders, repainted by an image model under an art-directed brief - and
+the three dialogue portraits, generated from our character briefs and cut down
+to the game's palette. The cover and banner are frames from the game itself.
+Nothing is traced or taken from an asset pack.
 
 Made with Godot 4.
 
@@ -124,13 +129,18 @@ Made with Godot 4.
 
 ## AI disclosure (required - do this honestly)
 
-The cover art and the three room backdrops are AI-generated (Google Gemini):
-the backdrops are repaints of this project's own procedural room renders
-under a strict keep-the-layout brief, and all title text is set by hand.
-Music, sound effects, UI, character sprites, level design and code are
-original. On the itch edit page, under "AI generated assets", answer **Yes**
-and note: "Cover and room backdrops are AI-repainted from the project's own
-renders; music, audio, UI, characters and design are original."
+The three room backdrops and the three dialogue portraits are AI-generated
+(Google Gemini): the backdrops are repaints of this project's own procedural
+room renders under a strict keep-the-layout brief; the portraits were made
+from the character briefs and reduced to the game's palette. The cover,
+banner and title art are captured from the game (since 2026-09-25), so they
+show those backdrops; all title text is set by hand. Music, sound effects,
+UI, character sprites, level design and code are original - see
+`assets/provenance.csv`. On the itch edit page, under "AI generated assets",
+answer **Yes** and note: "Room backdrops are AI-repainted from the project's
+own renders and the dialogue portraits are AI-generated; the cover is a frame
+from the game. Music, audio, UI, character sprites and design are
+original."
 
 ## Upload steps
 
@@ -153,6 +163,10 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 & $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForge.exe
 .venv/Scripts/python.exe tools/verify_export.py
 & $Godot --path . --script res://tools/capture_screenshots.gd
+# The key art and the cover's scene: frames of the game itself (store mode).
+& $Godot --path . --script res://tools/capture_golden.gd -- store store
+.venv/Scripts/python.exe tools/build_title_art.py
 .venv/Scripts/python.exe tools/build_cover_image.py
+.venv/Scripts/python.exe tools/build_store_banner.py
 .venv/Scripts/python.exe tools/package_store_assets.py
 ```

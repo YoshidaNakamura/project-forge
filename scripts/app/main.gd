@@ -170,6 +170,7 @@ func boot() -> void:
 	if not OS.has_feature("web"):
 		settings.apply_display()
 	_apply_text_scale()
+	_apply_captions_setting()
 	var ending_content: Dictionary = endings.load_content()
 	if not ending_content.get("ok", false):
 		push_error("endings: %s" % str(ending_content.get("error", "unknown")))
@@ -528,8 +529,12 @@ func _wire_pause_menu() -> void:
 		pause_menu.configure(settings)
 		if not pause_menu.text_scale_changed.is_connected(_apply_text_scale):
 			pause_menu.text_scale_changed.connect(_apply_text_scale)
-		if pause_menu.has_signal("camera_changed") 				and not pause_menu.camera_changed.is_connected(_apply_motion_setting):
+		if pause_menu.has_signal("camera_changed") \
+				and not pause_menu.camera_changed.is_connected(_apply_motion_setting):
 			pause_menu.camera_changed.connect(_apply_motion_setting)
+		if pause_menu.has_signal("captions_changed") \
+				and not pause_menu.captions_changed.is_connected(_apply_captions_setting):
+			pause_menu.captions_changed.connect(_apply_captions_setting)
 	if pause_menu.has_signal("restart_requested") \
 			and not pause_menu.restart_requested.is_connected(_restart_run):
 		pause_menu.restart_requested.connect(_restart_run)
@@ -1515,6 +1520,12 @@ func _apply_text_scale() -> void:
 		hud.set_text_scale(scale)
 	if dialogue != null and dialogue.has_method("set_text_scale"):
 		dialogue.set_text_scale(scale)
+
+
+## Sound captions on or off (the pause menu's CAPTIONS row).
+func _apply_captions_setting() -> void:
+	if settings != null and hud != null and hud.has_method("set_captions_enabled"):
+		hud.set_captions_enabled(settings.captions())
 
 
 func _sync_player_controls() -> void:

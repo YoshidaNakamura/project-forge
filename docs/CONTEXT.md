@@ -2415,3 +2415,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   (centre (160, 180), the auditor at (88, 176) facing it): the subject the
   brightest cell, p99 200, corners 21, median 33; 06: p99 236 (was 195).
   WALK_AUDIT reaches it in 5.3 s from the spawn.
+
+- 2026-09-28 (session 16, cont. 94): the last two deferred items of the
+  round 2 sign-off - a captions setting and clearer DISPLAY labels. The
+  pause menu (and the title's SETTINGS) has an eighth row, CAPTIONS, ON or
+  OFF as chips, just above TEXT SIZE (still the last row); ON sits left like
+  every row's default, RIGHT turns them off. SettingsService.captions()
+  persists it ("captions", a bool; anything else is ignored), Main applies
+  it at boot and on the menu's captions_changed through
+  hud.set_captions_enabled(), and the HUD then shows no caption and drops
+  the one on screen (the threshold state and the NPC line still carry an
+  alarm). The row hint now says what the chosen row is for, after its keys
+  (pause_menu ROW_NOTES): DISPLAY "full screen: FILL stretches to the
+  edges, CRISP stays sharp", CAMERA, CAPTIONS, TEXT SIZE and each bus have
+  one. KeyHintRow gained align_left: the hint is drawn from the rows' label
+  column (x 116), so the keys stay still while the words after them change;
+  every note fits the 436-px line. Layout: Rows 64-240, RowsHint 242-260,
+  the CONTROLS legend 268-322, the footer unmoved at 334.

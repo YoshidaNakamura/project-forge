@@ -59,6 +59,7 @@ func _initialize() -> void:
 		{"name": "10_mara_alarm", "step": "mara_alarm"},
 		{"name": "11_shift_log_panel", "step": "shift_log_panel"},
 		{"name": "12_report_panel", "step": "report_panel"},
+		{"name": "13_settings", "step": "settings"},
 	]
 	_boot("res://content/chapter_1.json")
 
@@ -157,6 +158,16 @@ func _stage(step: String) -> void:
 			if main.report_ui != null:
 				main.report_ui.show()
 			main._sync_player_controls()
+		"settings":
+			# The pause menu on its DISPLAY row, whose note tells FILL from CRISP.
+			if main.report_ui != null:
+				main.report_ui.hide()
+			main._sync_player_controls()
+			main.pause_menu.open(false)
+			for index in main.pause_menu._rows.size():
+				if String(main.pause_menu._rows[index].get("kind", "")) == "display":
+					main.pause_menu.selected = index
+			main.pause_menu._refresh()
 		"chapter_two_room":
 			_teardown()
 			_boot("res://content/chapter_2.json")

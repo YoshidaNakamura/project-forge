@@ -46,6 +46,9 @@ var _display := "window"
 ## The full-screen style F11 returns to.
 var _last_full := "fill"
 var _steady_camera := false
+## Sound captions - the alarms and the rooms written out on screen. On by
+## default: a player who cannot hear the klaxon still needs to know it went.
+var _captions := true
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -100,6 +103,14 @@ func steady_camera() -> bool:
 
 func set_steady_camera(value: bool) -> void:
 	_steady_camera = value
+
+
+func captions() -> bool:
+	return _captions
+
+
+func set_captions(value: bool) -> void:
+	_captions = value
 
 
 ## Full screen or a window. The desktop build applies it at boot; a browser
@@ -207,6 +218,9 @@ func load_settings() -> Dictionary:
 	var steady: Variant = (parsed as Dictionary).get("steady_camera", false)
 	if typeof(steady) == TYPE_BOOL:
 		_steady_camera = steady
+	var captioned: Variant = (parsed as Dictionary).get("captions", true)
+	if typeof(captioned) == TYPE_BOOL:
+		_captions = captioned
 	return {"ok": true, "existed": true}
 
 
@@ -214,6 +228,7 @@ func save_settings() -> Dictionary:
 	var payload := {
 		"volumes": _volumes, "text_scale": _text_scale,
 		"display": _display, "fullscreen": fullscreen(), "steady_camera": _steady_camera,
+		"captions": _captions,
 	}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)

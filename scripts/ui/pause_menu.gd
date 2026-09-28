@@ -19,9 +19,28 @@ signal title_requested
 ## Fired after the text-size step changes, so Main can restyle the surfaces.
 signal camera_changed
 signal text_scale_changed
+## Fired after CAPTIONS is switched, so Main can tell the HUD.
+signal captions_changed
 
-# 22, not 26: five rows (four buses + text size) must fit the 112px tray.
+# 22, not 26: eight rows (four buses, display, camera, captions, text size)
+# fill the 176-px tray.
 const ROW_HEIGHT := 22
+
+## The line under the rows: the keys, then what the chosen row is for. The
+## round 2 sign-off found WINDOW / FILL / CRISP read as three names for one
+## thing; the row now says what sets them apart. The line is anchored at the
+## rows' label column, so the keys stay put while the words change.
+const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"
+const ROW_NOTES := {
+	"Master": "every sound at once",
+	"Ambience": "the rooms' hum and machinery",
+	"Music": "the score, and the tension under an alarm",
+	"SFX": "the cues: time spent, clues, alarms, menus",
+	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",
+	"camera": "STEADY holds the camera, the lights and the machines still",
+	"captions": "the alarms and the rooms' sounds, written on screen",
+	"text": "the size of the dialogue and the status text",
+}
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
 
@@ -175,7 +194,8 @@ func _build_rows() -> void:
 		})
 	_rows.append(_build_stepper_row(host, buses.size(), "DISPLAY", "display"))
 	_rows.append(_build_stepper_row(host, buses.size() + 1, "CAMERA", "camera"))
-	_rows.append(_build_stepper_row(host, buses.size() + 2, "TEXT SIZE"))
+	_rows.append(_build_stepper_row(host, buses.size() + 2, "CAPTIONS", "captions"))
+	_rows.append(_build_stepper_row(host, buses.size() + 3, "TEXT SIZE"))
 
 
 ## A row for a stepped value rather than a bus: same furniture, its fill
@@ -244,6 +264,8 @@ func _refresh() -> void:
 			value = float(settings.DISPLAY_MODES.find(settings.display_mode())) / 2.0
 		elif String(row.get("kind", "bus")) == "camera":
 			value = 1.0 if settings.steady_camera() else 0.0
+		elif String(row.get("kind", "bus")) == "captions":
+			value = 0.0 if settings.captions() else 1.0
 		else:
 			value = settings.volume(String(row["bus"]))
 		var chosen := index == selected
@@ -255,11 +277,19 @@ func _refresh() -> void:
 			(row["value"] as Label).text = settings.display_mode().to_upper()
 		elif String(row.get("kind", "bus")) == "camera":
 			(row["value"] as Label).text = "STEADY" if settings.steady_camera() else "MOVING"
+		elif String(row.get("kind", "bus")) == "captions":
+			(row["value"] as Label).text = "ON" if settings.captions() else "OFF"
 		else:
 			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["name"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
 		(row["cursor"] as Label).visible = chosen
+	var hint := get_node_or_null("Root/RowsHint") as Label
+	if hint != null and selected >= 0 and selected < _rows.size():
+		var chosen_row: Dictionary = _rows[selected]
+		var kind := String(chosen_row.get("kind", "bus"))
+		var note := String(ROW_NOTES.get(String(chosen_row.get("bus", "")) if kind == "bus" else kind, ""))
+		hint.text = ROWS_KEYS if note.is_empty() else "%s · %s" % [ROWS_KEYS, note]
 	var canvas := get_node_or_null("Root/PauseCanvas") as Control
 	if canvas != null:
 		canvas.queue_redraw()
@@ -320,6 +350,10 @@ func _adjust(direction: int) -> void:
 	elif String(row.get("kind", "bus")) == "camera":
 		settings.set_steady_camera(direction > 0)
 		camera_changed.emit()
+	elif String(row.get("kind", "bus")) == "captions":
+		# ON sits left, like every row's default: RIGHT turns them off.
+		settings.set_captions(direction < 0)
+		captions_changed.emit()
 	else:
 		settings.nudge(String(row["bus"]), direction)
 	# Written on every nudge rather than on close, because the browser build can

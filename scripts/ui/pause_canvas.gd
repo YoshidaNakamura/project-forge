@@ -47,8 +47,9 @@ const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]
 const TITLE_FOOT := [[["ESC"], "back"]]
 const MARGIN := 36.0
 ## The controls legend: a framed reference, not live keys - flat caps with a
-## faint outline and no lip, the words in the dim ink.
-const LEGEND := Rect2(88, 258, 464, 54)
+## faint outline and no lip, the words in the dim ink. Under the eighth row
+## (CAPTIONS) and the row hint.
+const LEGEND := Rect2(88, 268, 464, 54)
 
 var menu: Node
 
@@ -96,6 +97,10 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 		if String(row.get("kind", "bus")) == "camera":
 			_draw_chips(font, x, top + 4.0, chosen, ["MOVING", "STEADY"],
 				1 if menu.settings.steady_camera() else 0)
+			continue
+		if String(row.get("kind", "bus")) == "captions":
+			_draw_chips(font, x, top + 4.0, chosen, ["ON", "OFF"],
+				0 if menu.settings.captions() else 1)
 			continue
 		var value: float = menu.settings.volume(String(row["bus"]))
 		var lit := int(round(value * SEGMENTS))

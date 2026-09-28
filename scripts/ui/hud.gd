@@ -19,6 +19,8 @@ var lower_band_hidden := false
 ## Until when (ticks, ms) the first-shift controls strip shows. 0 = never.
 var controls_until_msec := 0
 var _caption_tween: Tween
+## Sound captions on or off - the pause menu's CAPTIONS row, through Main.
+var captions_enabled := true
 var _current_state_color := UiPalette.OK
 ## When the newest pip was spent and when each duty was ticked (ticks, ms):
 ## the canvas lights them for a moment, so the change is seen, not just there.
@@ -174,22 +176,30 @@ func show_duties(duties: Array, flags: Dictionary) -> void:
 	_redraw()
 
 
+## Off, no caption is shown, and the one on screen goes at once.
+func set_captions_enabled(value: bool) -> void:
+	captions_enabled = value
+	if not value:
+		show_caption("")
+
+
 func show_caption(text: String) -> void:
 	_resolve_nodes()
 	if caption_label == null:
 		return
+	var heard := text if captions_enabled else ""
 	# Sound captions are authored in brackets, the subtitle convention; on
 	# screen the brackets give way to a speaker mark (the pixel face's serifed
 	# I beside a "[" read as "[["). The text contract is untouched.
-	var shown := text
-	var sound := text.begins_with("[") and text.ends_with("]")
+	var shown := heard
+	var sound := heard.begins_with("[") and heard.ends_with("]")
 	if sound:
-		shown = text.substr(1, text.length() - 2)
+		shown = heard.substr(1, heard.length() - 2)
 	caption_label.text = shown
 	_mark_caption(sound)
 	_plate_caption(sound)
 	# A caption is a subtitle, not a sign: it arrives, holds, and goes.
-	if caption_label.is_inside_tree() and not text.is_empty():
+	if caption_label.is_inside_tree() and not heard.is_empty():
 		if _caption_tween != null and _caption_tween.is_valid():
 			_caption_tween.kill()
 		caption_label.modulate.a = 1.0
