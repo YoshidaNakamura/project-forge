@@ -144,6 +144,7 @@ func snap_to_target() -> void:
 func _frame() -> void:
 	var z := lerpf(1.0, follow_zoom, _establish)
 	zoom = Vector2(z, z)
+	HeroLod.set_zoom(z)
 	var at := (room_size / 2.0).lerp(_pos, _establish) + jolt + _kick
 	if _establish <= 0.0 or _establish >= 1.0:
 		at = (at * SNAP).round() / SNAP

@@ -478,6 +478,8 @@ func _wire_signals() -> void:
 			dialogue.dismissed.connect(_on_dialogue_dismissed)
 		if dialogue.has_signal("ceremony_started"):
 			dialogue.ceremony_started.connect(_sync_player_controls)
+		if "kind_lookup" in dialogue:
+			dialogue.kind_lookup = _log_kind_for
 		# Whoever opens the box, the HUD's lower band must clear out from under
 		# it - not only the paths that happen to call _sync_player_controls.
 		if dialogue.has_signal("visibility_changed"):
@@ -885,17 +887,21 @@ func _withdraw_camera() -> void:
 		camera.withdraw(7.0)
 
 
-## A shift's closing card: amber, the colour of time spent - neither verdict.
-const SHIFT_END_ACCENT := UiPalette.COST
+## A ceremony's colour rides its rule under the INK title, in the
+## interface's tokens (round 3 polish: an off-token orange title read as
+## "this cost you"). A shift's closing card: steel, neither verdict - amber
+## is the cost's alone.
+const SHIFT_END_ACCENT := UiPalette.HEAD
 ## A filed conclusion, read back at the end of the run: steel, a record.
-const RECORD_ACCENT := Color(0.62, 0.72, 0.84)
+const RECORD_ACCENT := UiPalette.HEAD
 
 
-## Verdict colour: the one good ending closes warm; every other one rusts.
+## Verdict colour: the one good ending closes in the done green; every other
+## one in the rust of what was lost.
 func _ending_accent() -> Color:
 	if bool(_ending.get("is_good", false)):
-		return Color(0.38, 0.87, 0.62)
-	return Color(0.87, 0.52, 0.32)
+		return UiPalette.OK
+	return UiPalette.DANGER
 
 
 ## How the run is summed up, without ever having told the player which of
@@ -1690,6 +1696,18 @@ func _anchor_name(target_id: String) -> String:
 	return ""
 
 
+## The case board's icon kind for a record's words (the action they are
+## the text of): the log face's corner icon. "" when no action wrote them.
+func _log_kind_for(text: String) -> String:
+	if interaction == null:
+		return ""
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		if String(action.get("text", "")) == text:
+			return EvidenceIcon.kind_for("", String(action.get("kind", "")))
+	return ""
+
+
 ## The shift log's headings (studio review round 2, R2-08): a record the
 ## shift wrote about something is headed by what it found - the evidence's
 ## title - or, when it found nothing, by the fitting's name. Keyed by the
@@ -2176,6 +2194,8 @@ func _give_room_life(instance: Node) -> void:
 		return
 	instance.add_child(life)
 	life.steady = settings != null and settings.steady_camera()
+	# The hero layer at the room's density at the establishing zoom.
+	HeroLod.dress(instance)
 
 
 ## A person is somewhere: a small solid circle where they stand, so the

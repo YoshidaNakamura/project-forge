@@ -1994,6 +1994,41 @@ PIPE_TOP_ROW = 4
 VINE_TILES = {(9, 1), (10, 1)}
 PLANTER_TILE = (8, 1)
 FROND_INK = {(35, 74, 57): ("foliage", 2), (99, 168, 91): ("foliage", 4)}
+# Every planter grew the tile's one straight stalk, leaning the same way: at
+# the establishing zoom a row of identical green wedges (round 3 polish).
+# Each frond is drawn now from its own seed: FROND_LENGTH texels of stem
+# arching out as it rises, a leaflet every other texel on alternating sides,
+# the tip lit - and held within FROND_OVERHANG of its own pot.
+FROND_LENGTH = (8, 13)
+FROND_ARCH = (0.15, 0.55)
+FROND_OVERHANG = 2
+
+
+def frond_shape(rng: random.Random, right: bool) -> list:
+    """[(dy, dx, (ramp, step))] from the root, dy up (negative): a fern
+    frond - a stem arching out as it rises, pairs of pinnae on every other
+    row shortening to the tip, their upper edges lit."""
+    lean = 1.0 if right else -1.0
+    length = rng.randint(*FROND_LENGTH)
+    arch = rng.uniform(*FROND_ARCH)
+    start = rng.uniform(0.1, 0.3)
+    widest = rng.choice((2, 3, 3))
+    phase = rng.randint(0, 1)
+    out = {}
+    x = 0.0
+    for i in range(length):
+        t = i / max(1, length - 1)
+        x += lean * (start + arch * t * t * 2.0)
+        sx, sy = int(round(x)), -i
+        out[(sy, sx)] = ("foliage", 2 if t < 0.6 else 3)
+        if i >= 1 and i < length - 1 and (i + phase) % 2 == 0:
+            reach = max(1, int(round(widest * (1.0 - t) ** 0.7)))
+            for k in range(1, reach + 1):
+                # The pinna on the lean's side catches the light.
+                out.setdefault((sy, sx + int(lean) * k), ("foliage", 4 if k == reach else 3))
+                out.setdefault((sy, sx - int(lean) * k), ("foliage", 3 if k == reach else 2))
+    out[(-(length - 1), int(round(x)))] = ("foliage", 4)
+    return [(dy, dx, v) for (dy, dx), v in out.items()]
 
 
 def grow_fronds(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndarray,
@@ -2011,33 +2046,24 @@ def grow_fronds(canvas: EnvCanvas, scene: str, layers: list[str], atlas: np.ndar
         if not vine or not pots:
             continue
         px, py = pots[0]
-        tile = tile_pixels(atlas, vine[0])
         right = cx > px or (cx == px and rng.random() < 0.5)
-        frond = []
-        for ty in range(TILE):
-            for tx in range(TILE):
-                colour = tuple(int(v) for v in tile[ty, tx, :3])
-                if tile[ty, tx, 3] >= 128 and colour in FROND_INK:
-                    # The tile's stalk leans up-left from its base: mirrored
-                    # for a frond that leans right.
-                    frond.append((ty, TILE - 1 - tx if right else tx, FROND_INK[colour]))
-        if not frond:
-            continue
-        base = max(frond, key=lambda f: (f[0], f[1] if not right else -f[1]))
         bush = [(y, x) for y in range(py * TILE, py * TILE + TILE // 2)
                 for x in range(px * TILE, (px + 1) * TILE) if canvas.ramp[y, x] == foliage]
         if not bush:
             continue
         top = min(y for y, _ in bush)
         crown = sorted(x for y, x in bush if y == top)
-        root_y, root_x = top + 1, (crown[-1] if right else crown[0])
-        oy, ox = root_y - base[0], root_x - base[1]
+        # Rooted in the crown near its middle, so the frond can arch either
+        # way and still end over its own pot.
+        root_y = top + 1
+        root_x = crown[len(crown) // 2] + rng.choice((-1, 0, 1))
         pot = (slice(py * TILE, (py + 1) * TILE), slice(px * TILE, (px + 1) * TILE))
         in_pot = np.zeros((H, W), bool)
         in_pot[pot] = True
-        for ty, tx, (ramp, step) in frond:
-            y, x = ty + oy, tx + ox
-            if not (0 <= y < H and 0 <= x < W):
+        left_edge, right_edge = px * TILE - FROND_OVERHANG, (px + 1) * TILE - 1 + FROND_OVERHANG
+        for ty, tx, (ramp, step) in frond_shape(random.Random(seed * 7919 + cx * 131 + cy), right):
+            y, x = root_y + ty, root_x + tx
+            if not (0 <= y < H and 0 <= x < W) or not left_edge <= x <= right_edge:
                 continue
             # Over the deck or its own bush - never over another fitting.
             if masks["covered"][y, x] and not in_pot[y, x]:
@@ -2426,6 +2452,40 @@ def wall_fittings(scene: str) -> list[tuple[int, int]]:
     return out
 
 
+# The lamp's head over the ledge, in steel steps ('.' keeps the wall): a
+# cap, a rim lit from above, the shade darkening down to where it meets the
+# ledge. The repaint's domes were brown, with a bright dot on top and a red
+# band across - over the amber lens under the ledge they read as faces
+# peering over the rail (round 3 polish). The lens stays the one warm line.
+LAMP_HEAD = [
+    "......6666......",
+    "....67777776....",
+    "...6555555554...",
+    "..655555555443..",
+    ".64444444444332.",
+    "6333333333333221",
+]
+LAMP_HEAD_CLEAR = (10, 8)  # half-width and height of the painted dome cleared
+
+
+def lamp_head(canvas: EnvCanvas, lx: int, ledge: int) -> None:
+    """Clear the repaint's dome over the ledge back to the wall (each row
+    from the wall beside it) and draw LAMP_HEAD on the ledge, centred on lx."""
+    steel = canvas.index("steel")
+    half, height = LAMP_HEAD_CLEAR
+    for y in range(max(0, ledge - height), ledge):
+        src = max(0, lx - half - 3)
+        for x in range(max(0, lx - half), min(W, lx + half + 1)):
+            canvas.ramp[y, x], canvas.step[y, x] = canvas.ramp[y, src], canvas.step[y, src]
+    w = len(LAMP_HEAD[0])
+    for dy, row in enumerate(LAMP_HEAD):
+        y = ledge - len(LAMP_HEAD) + dy
+        for dx, ch in enumerate(row):
+            x = lx - w // 2 + dx
+            if ch != "." and 0 <= x < W and 0 <= y < H:
+                canvas.ramp[y, x], canvas.step[y, x] = steel, int(ch)
+
+
 def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
     steel = canvas.index("steel")
     accent = canvas.index(palette.ROOM_ACCENT[room])
@@ -2455,6 +2515,7 @@ def fixtures(canvas: EnvCanvas, room: str, scene: str, tops, bottoms) -> None:
             t = int(tops[min(W - 1, max(0, int(lx)))])
             if t < 0:
                 continue
+            lamp_head(canvas, int(round(lx)), t)
             for dx in range(8):
                 put(x0 + dx, t + 1, steel, 1)
                 put(x0 + dx, t + 2, steel, 5 if dx in (0, 7) else 2)

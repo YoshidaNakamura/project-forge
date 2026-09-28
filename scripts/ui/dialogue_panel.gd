@@ -45,6 +45,8 @@ const FACE := 80.0
 const INK := UiPalette.INK
 const AMBER := UiPalette.COST
 const KEY_CONTINUE := "▼"
+## A ceremony's way on, once its words are out: keycaps, like every screen's.
+const CEREMONY_CONTINUE := "ENTER continue"
 const KEY_CONFIRM := "ENTER!  commit    ESC~  back"
 
 ## Box geometry at text scale 1.0, in the 640x360 frame. The box grows upward
@@ -96,6 +98,11 @@ var _backdrop: Control
 var _frame: Control
 ## The recorded briefings' face: a scope and a waveform in the portrait slot.
 var _recording: Control
+## The shift log's own lines get a record's face (log_face.gd); `kind_lookup`
+## (set by Main) names the icon kind for a line's words.
+var _log_face: Control
+var kind_lookup: Callable
+var log_kind := ""
 var _key_hint: Label
 var _tab_style: StyleBox
 var _no_style := StyleBoxEmpty.new()
@@ -134,6 +141,7 @@ var _plain := ""
 ## the pip this spends, lit. The words stay in KeyHint for the tests and the
 ## screen reader; the keycaps are drawn over it.
 var _confirm_keys: Control
+var _ceremony_keys: Control
 var _cost_preview: Control
 var _cost := {}
 const GAUGE_W := 7.0
@@ -149,11 +157,17 @@ var _speaker := ""
 func _process(delta: float) -> void:
 	if _recording != null and _recording.visible:
 		_recording.speaking = _revealing and visible
+	if _log_face != null and _log_face.visible and body_label != null:
+		var total := maxi(1, body_label.get_total_character_count())
+		var share := 1.0 if not _revealing else _revealed / float(total)
+		_log_face.set_state(_revealing and visible, share, log_kind)
 	if _key_hint != null and visible:
 		# The mark only appears once the line is fully out, then breathes.
 		var done := not _revealing and not _veiling
 		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
-		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation else 0.0
+		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation and not _ceremony else 0.0
+	if _ceremony_keys != null:
+		_ceremony_keys.visible = _ceremony and visible and not _revealing and not _veiling
 	if awaiting_confirmation and _cost_preview != null and _cost_preview.visible:
 		_cost_preview.queue_redraw()
 	if not _revealing or body_label == null:
@@ -199,6 +213,7 @@ func _present(speaker: String, body: String, pop: bool) -> void:
 		return
 	if _ceremony:
 		_style_normal()
+	log_kind = String(kind_lookup.call(body)) if speaker.to_upper() == "SHIFT LOG" and kind_lookup.is_valid() else ""
 	_sync_portrait(speaker)
 	speaker_label.text = speaker
 	speaker_label.add_theme_color_override("font_color", speaker_name_color(speaker))
@@ -352,7 +367,7 @@ func present_ceremony(title: String, body: String, accent: Color) -> void:
 	if speaker_label != null:
 		speaker_label.add_theme_font_size_override("font_size", 36)
 		speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		speaker_label.add_theme_color_override("font_color", accent)
+		speaker_label.add_theme_color_override("font_color", UiPalette.INK)
 		speaker_label.add_theme_stylebox_override("normal", _no_style)
 		speaker_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 		speaker_label.add_theme_constant_override("shadow_offset_y", 3)
@@ -453,6 +468,9 @@ func _layout() -> void:
 		if _key_hint != null:
 			_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_place(_key_hint, CEREMONY_KEY)
+		if _ceremony_keys != null:
+			_place(_ceremony_keys, CEREMONY_KEY.grow_individual(0, 1, 0, 2))
+			_ceremony_keys.queue_redraw()
 		return
 
 	var line := 12.0 * _text_scale
@@ -485,6 +503,8 @@ func _layout() -> void:
 		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
 		if _recording != null:
 			_place(_recording, Rect2(22.0, top + 12.0, FACE, FACE))
+		if _log_face != null:
+			_place(_log_face, Rect2(22.0, top + 12.0, FACE, FACE))
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
@@ -645,9 +665,12 @@ func _sync_portrait(speaker: String) -> void:
 		return
 	# A recorded voice has no face in the room; it gets a recording's face.
 	var recorded := speaker.to_lower().ends_with("recorded")
+	var logged := speaker.to_upper() == "SHIFT LOG"
 	if _recording != null:
 		_recording.visible = recorded
-	if recorded:
+	if _log_face != null:
+		_log_face.visible = logged
+	if recorded or logged:
 		portrait.texture = null
 		portrait.visible = true
 		return
@@ -684,6 +707,15 @@ func _resolve_nodes() -> void:
 		_frame = get_node_or_null("PortraitFrame") as Control
 	if _key_hint == null:
 		_key_hint = get_node_or_null("KeyHint") as Label
+	if _ceremony_keys == null:
+		_ceremony_keys = Control.new()
+		_ceremony_keys.name = "CeremonyKeys"
+		_ceremony_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ceremony_keys.visible = false
+		add_child(_ceremony_keys)
+		_ceremony_keys.draw.connect(func() -> void:
+			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), CEREMONY_CONTINUE,
+				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
 	if _confirm_keys == null:
 		_confirm_keys = Control.new()
 		_confirm_keys.name = "ConfirmKeys"
@@ -704,3 +736,9 @@ func _resolve_nodes() -> void:
 		_recording.visible = false
 		add_child(_recording)
 		move_child(_recording, portrait.get_index() + 1)
+	if _log_face == null and portrait != null:
+		_log_face = preload("res://scripts/ui/log_face.gd").new()
+		_log_face.name = "LogFace"
+		_log_face.visible = false
+		add_child(_log_face)
+		move_child(_log_face, portrait.get_index() + 1)

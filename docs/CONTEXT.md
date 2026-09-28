@@ -2357,3 +2357,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   and collision); fern variants and the gallery lamp housings (backdrop
   repaint); hold-to-confirm; a captions setting and a split display row;
   the ceremony title's colour; the SHIFT LOG card's empty gutter.
+
+- 2026-09-28 (session 16, cont. 92): polish on the sign-off's deferred
+  list. The shift log's own lines have a face: log_face.gd, in the portrait
+  slot like the recording's scope - a log sheet on the dark screen, its
+  ruled lines written in as the words come (the dialogue feeds it the
+  reveal's share), a tick stamped in the done green when the entry is out,
+  and the case board's icon for what the entry is about in its corner
+  (Main._log_kind_for: the action whose text the line is). No more empty
+  gutter on ~20 cards a run. The ceremony: its title in INK, its colour on
+  the rule alone and in tokens (the good ending OK, the others DANGER, a
+  shift's close and the filed conclusions HEAD - the orange title read as
+  a cost), and "ENTER continue" as keycaps once the words are out. The bay's
+  gallery lamps: the repaint's brown domes (a bright dot and a red band over
+  the amber lens - faces peering over the rail) are cleared back to the
+  wall and drawn as steel heads (LAMP_HEAD), the lens the one warm line.
+  Cargo ferns: frond_shape grows each from its own seed - a stem arching
+  out as it rises, pairs of pinnae on every other row shortening to the
+  tip, lit on the lean's side - held within FROND_OVERHANG of its pot. The
+  cast at the establishing zoom: hero_lod.gd/.gdshader - the people (every
+  AnimatedSprite2D at 0.5 and the player's sprite) share a material the
+  room camera turns coarse under zoom 1.5; each 2x2 block of screen pixels
+  then shows one texel, the opaque one nearest the block's mean (fewer than
+  two opaque: clear), found from FRAGCOORD so a sprite on a quarter pixel
+  still lands on the room's grid; zoom 1 cast 100% on the 2-px grid, zoom
+  2 unchanged. Signs, icons and screens keep their texels (at the room's
+  density "EXIT" is a smear). Shader lessons on the Compatibility renderer:
+  a canvas fragment's COLOR comes in already multiplied by the texture at
+  UV (take the modulate from the vertex stage), and TEXTURE passed into a
+  helper function read wrong (inline the fetches). Still deferred: the
+  manifold as a landmark (layout), a captions setting and clearer DISPLAY
+  labels.
