@@ -76,7 +76,7 @@ const STORE_SHOTS := [
 	{"name": "cover_mara", "chapter": 1, "at": "mara", "beside": true, "focus": Vector2(430, 212),
 		"hero": Vector2(410, 200), "vignette": false},
 	{"name": "08_plate_bay", "chapter": 1, "player": Vector2(140, 112), "face": "S", "focus": Vector2(200, 90)},
-	{"name": "09_plate_ring", "chapter": 2, "player": Vector2(170, 180), "face": "S", "focus": Vector2(160, 195)},
+	{"name": "09_plate_ring", "chapter": 2, "player": Vector2(88, 176), "face": "W", "focus": Vector2(160, 180)},
 	{"name": "plate_holding", "chapter": 3, "at": "cell_seven", "offset": Vector2(-14, 0), "face": "E", "focus": Vector2(400, 150)},
 ]
 const KEY_SIZE := Vector2i(1288, 724)

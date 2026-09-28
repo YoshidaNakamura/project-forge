@@ -60,7 +60,7 @@
       "source": {
         "kind": "object",
         "id": "dosing_manifold",
-        "label": "Dosing manifold"
+        "label": "Dosing station"
       },
       "node_type": "Evidence",
       "supports": [
@@ -166,7 +166,7 @@
       "source": {
         "kind": "object",
         "id": "dosing_manifold",
-        "label": "Dosing manifold"
+        "label": "Dosing station"
       },
       "node_type": "Evidence",
       "supports": [],

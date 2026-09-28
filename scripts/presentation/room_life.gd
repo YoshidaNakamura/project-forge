@@ -178,7 +178,7 @@ func _draw_glow(canvas: Node2D) -> void:
 				canvas.draw_rect(Rect2(float(lamp[0]), float(lamp[1]), float(lamp[2]), 1), bright)
 		_lamp_bars(canvas, BAR_ALPHA.y if second else BAR_ALPHA.x)
 	# Texels that glow where they are, [x, y, r, g, b]: cell 7's number
-	# (R2-07), the dosing manifold's lamp head and feed line (F1).
+	# (R2-07), the dosing station's sight glasses, gauges and lamp (round 3).
 	for texel in _cfg.get("glow", []):
 		canvas.draw_rect(Rect2(float(texel[0]), float(texel[1]), 1, 1), _colour(texel.slice(2, 5)))
 	var chase: Dictionary = _cfg.get("chase", {})

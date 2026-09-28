@@ -52,7 +52,7 @@ TARGETS = {"median": (35, 45), "p99": (200, 255), "corners": (0, 20)}
 # STORE_SHOTS framing), screen px: any of the boxes.
 PLATE_SUBJECTS = {
     "08_plate_bay.png": [(136, 296, 312, 472)],  # SEAL C-17's console
-    "09_plate_ring.png": [(32, 0, 352, 252)],  # the dosing manifold and the bank beside it
+    "09_plate_ring.png": [(104, 256, 280, 432)],  # the dosing station
     "plate_holding.png": [(516, 328, 828, 632)],  # DV-4's cell
 }
 CELL = 40
@@ -60,6 +60,9 @@ MOSS_COVER = (0.40, 0.50)
 MOSS_EDGE_RUN = 6
 MOSS_REPEAT = 0.5
 MOSS_REPEAT_REACH = 12
+# A mat is a stretch of mat floor at least a tile's area: the slivers a
+# fitting leaves against a wall (the dosing station's riser strip) are deck.
+MOSS_MIN_MAT = 256
 
 
 def backdrop_report(path: Path) -> dict:
@@ -141,6 +144,8 @@ def moss_report() -> dict:
     mats = masks["mats"] & ~masks["covered"]
     report = {"mats": [], "straight": 0, "repeat": 0.0, "green_on_mat": 0}
     for part in bb._regions(mats, four=True):
+        if len(part) < MOSS_MIN_MAT:
+            continue
         ys, xs = np.array(part).T
         report["mats"].append(float(moss[ys, xs].mean()))
         box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))

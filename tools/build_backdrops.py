@@ -729,6 +729,14 @@ def room_masks(scene: str, layers: list[str], atlas: np.ndarray) -> dict:
                 m["casters"][box] |= opaque
             if (ax, ay) in LUMINOUS:
                 m["luminous"][box] |= opaque
+    # The dosing station covers its whole footprint (the dead-tray tiles it is
+    # painted over leave their corners clear).
+    room = next((r for r, (s, _l) in ROOMS.items() if s == scene), None)
+    if room in DOSING_STATION:
+        ox, oy = DOSING_STATION[room]
+        station = (slice(oy, oy + DOSING_SIZE), slice(ox, ox + DOSING_SIZE))
+        m["covered"][station] = True
+        m["casters"][station] = True
     m["wall"] &= ~m["space"]
     # The repaint wanders a texel off the grid: keep a margin of paint around
     # every object so an edge is never shaved off.
@@ -1907,47 +1915,34 @@ PLUG_POCKETS = ((3, 6, 9, 12), (2, 6))
 PLUG_CRACKS = (3, 5)
 
 
-# The dosing manifold (chapter 2; studio review of the growth ring, F1): it
-# read as a second screen showing '00'. Now plumbing on the bench beside the
-# terminal, world px from DOSING_AT: the header pipe (lit top, collars every
-# 16 px) comes out from behind the terminal and runs on along the back of
-# Bank A's first tray, where it drops into the soil; upstream a tee and a
-# flanged spool turn down toward Bank B - the bypass - under a rust-red
-# hand-wheel; the injector below the header carries an ochre wheel and a
-# sight glass with the dyed feed to half height; a work lamp leans over it.
-# The terminal stays as the readout. Letters: 0-8 steel steps; the wheels'
-# lit/mid/dark rim, spokes and hub (rust L M D S H, hazard l m d s h); the
-# feed 'f'/'F' (hazard 3/4); 'E' the lamp head. DOSING_GLOW lists the
-# letters drawn again above the light map (build_life -> room_life).
-DOSING_CELL = {"growth": (3, 8)}
-DOSING_AT = {"growth": (46, 121)}
-DOSING_MANIFOLD = [
-    "..............6677................",
-    "..............6EE5................",
-    "...............56.................",
-    "...LLM...llm....5.................",
-    "..L.S.M.l.s.m...5.................",
-    "..LSHSD.lshsd...5.................",
-    "..M.S.D.m.s.d...5.................",
-    "...MDD...mdd....5.................",
-    "....3.....3.....5.................",
-    "..87777777777778777777777777778...",
-    "..54444444444445444444444444445...",
-    "..21122111111112111111111111112...",
-    "...32..........66667...........3..",
-    "...32..........61227...........3..",
-    "...32..........6FfF4...........2..",
-    "...32..........6fff4..............",
-    "..7777.........64443..............",
-    "..5335.........22222..............",
-]
-DOSING_INK = {
-    "L": ("rust", 4), "M": ("rust", 3), "D": ("rust", 1), "S": ("rust", 2), "H": ("rust", 5),
-    "l": ("hazard", 4), "m": ("hazard", 3), "d": ("hazard", 1), "s": ("hazard", 2), "h": ("hazard", 5),
-    "f": ("hazard", 3), "F": ("hazard", 4), "E": ("hazard", 5),
-}
-DOSING_GLOW = {"E", "F"}
-DOSING_BENCH_STEP = 4  # the bench top the fittings stand on
+# The dosing station (chapter 2): the growth ring's landmark. It stood as a
+# manifold fused onto the head of Bank A's third row, a tray and a half wide,
+# lost among a hundred trays at the establishing zoom (round 2 sign-off). It
+# stands now at the head of the aisle against the west wall, a row clear of
+# Bank A, on tiles (2..3, 10..11) - DOSING_STATION, world px, DOSING_SIZE a
+# side - with the riser running down from its foot: a dose tank two tiles
+# tall (collars painted, a return gauge on its face, a sight glass with the
+# dyed dose a little over half way), a rack on a back plate - the header out
+# of the tank's shoulder, the bypass tee and flanged spool under the rust
+# hand-wheel upstream of the injector with its ochre wheel and sight glass
+# of the dyed feed - the cold return from the tank's foot to a capped
+# offtake with its gauge, and a work lamp leaning in from the corner post.
+# Everything stays inside the footprint: a tall part painted over a
+# walkable tile would stand in front of the player. The glass, the dose and
+# the lamp's lens are drawn again above the light map (dosing_glow ->
+# build_life -> room_life). DOSING_CELL is the footprint's front-right cell
+# (the moss is held off the station's foot).
+DOSING_CELL = {"growth": (3, 11)}
+DOSING_STATION = {"growth": (32, 160)}
+DOSING_SIZE = 32
+# The terminal at Bank A's head keeps its readout of the feed.
+DOSING_TERMINAL = {"growth": (2, 8)}
+DOSING_WHEEL = ["..LLM..",
+                ".L.S.M.",
+                "LSSHSSD",
+                ".M.S.D.",
+                "..MDD.."]
+DOSING_WHEEL_STEPS = {"L": 5, "M": 3, "D": 1, "S": 2, "H": 5}
 # The terminal beside it shows its readout (it was a dead black screen): two
 # lines of figures and a trace on the glass ramp, drawn into the screen at
 # this offset in the terminal's cell. Letters: glass steps.
@@ -2192,51 +2187,147 @@ def plug_trays(canvas: EnvCanvas, scene: str, layers: list[str], seed: int) -> N
 
 
 def dosing_glow(room: str) -> list[list[int]]:
-    """The manifold's texels that glow, [x, y, r, g, b]: its lamp head and the
-    feed's line in the sight glass (room_life draws them above the map)."""
-    if room not in DOSING_AT:
+    """The station's texels that glow, [x, y, r, g, b]: the sight glasses,
+    the gauges and the lamp's lens (room_life draws them above the map)."""
+    if room not in DOSING_STATION:
         return []
     table = palette.ramps(room)
-    ax, ay = DOSING_AT[room]
-    out = []
-    for dy, row in enumerate(DOSING_MANIFOLD):
-        for dx, ch in enumerate(row):
-            if ch in DOSING_GLOW:
-                ramp, step = DOSING_INK[ch]
-                out.append([ax + dx, ay + dy] + list(table[ramp][step]))
-    return out
+    glow: list = []
+    dosing_station(EnvCanvas(room), room, glow)
+    return [[x, y] + list(table[ramp][step]) for x, y, ramp, step in glow]
 
 
-def dosing_manifold(canvas: EnvCanvas, room: str) -> None:
-    """The dosing manifold over its cell (see DOSING_MANIFOLD). The bench's
-    front runs on from the terminal's cell beside it, and its top is bare
-    steel between the fittings - no backplate."""
-    if room not in DOSING_CELL:
+def dosing_station(canvas: EnvCanvas, room: str, glow: list | None = None) -> None:
+    """The dosing station over its footprint (see DOSING_STATION), and the
+    terminal's readout. `glow` collects (x, y, ramp, step) of what glows."""
+    if room not in DOSING_STATION:
         return
-    cx, cy = DOSING_CELL[room]
-    x0, y0 = cx * TILE, cy * TILE
-    steel = canvas.index("steel")
-    for dy in range(11, TILE):
-        canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - TILE:x0]
-        canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - TILE:x0]
-    # The bench top behind the fittings; its back edge as the terminal's.
-    for dy in range(2):
-        canvas.ramp[y0 + dy, x0:x0 + TILE] = canvas.ramp[y0 + dy, x0 - 1]
-        canvas.step[y0 + dy, x0:x0 + TILE] = canvas.step[y0 + dy, x0 - 1]
-    canvas.ramp[y0 + 2:y0 + 11, x0:x0 + TILE] = steel
-    canvas.step[y0 + 2:y0 + 11, x0:x0 + TILE] = DOSING_BENCH_STEP
-    ax, ay = DOSING_AT[room]
-    for dy, row in enumerate(DOSING_MANIFOLD):
-        for dx, ch in enumerate(row):
-            if ch == ".":
-                continue
-            ramp, step = DOSING_INK.get(ch, ("steel", int(ch) if ch.isdigit() else 0))
-            canvas.ramp[ay + dy, ax + dx], canvas.step[ay + dy, ax + dx] = canvas.index(ramp), step
-    glass = canvas.index("glass")
-    sx, sy = x0 - TILE + DOSING_READOUT_AT[0], y0 + DOSING_READOUT_AT[1]
-    for dy, row in enumerate(DOSING_READOUT):
-        for dx, ch in enumerate(row):
-            canvas.ramp[sy + dy, sx + dx], canvas.step[sy + dy, sx + dx] = glass, int(ch)
+    ox, oy = DOSING_STATION[room]
+    size = DOSING_SIZE
+    foot = oy + size - 1
+
+    def put(x, y, ramp, step, lit=False):
+        step = max(0, min(int(step), len(canvas.table[ramp]) - 1))
+        canvas.ramp[y, x], canvas.step[y, x] = canvas.index(ramp), step
+        if lit and glow is not None:
+            glow.append((x, y, ramp, step))
+
+    def stamp(x0, y0, rows, ink):
+        for dy, row in enumerate(rows):
+            for dx, ch in enumerate(row):
+                if ch != ".":
+                    ramp, step, lit = ink.get(ch, ("steel", int(ch) if ch.isdigit() else 0, False))
+                    put(x0 + dx, y0 + dy, ramp, step, lit)
+
+    def pipe_h(x0, x1, y, lit=7):
+        for x in range(x0, x1):
+            put(x, y, "steel", lit)
+            put(x, y + 1, "steel", lit - 2)
+            put(x, y + 2, "steel", 2)
+
+    def pipe_v(x, y0, y1):
+        for y in range(y0, y1):
+            put(x, y, "steel", 6)
+            put(x + 1, y, "steel", 3)
+
+    def flange(x, y):
+        for dx in range(-1, 3):
+            put(x + dx, y, "steel", 7)
+            put(x + dx, y + 1, "steel", 2)
+
+    rust = {k: ("rust", v, False) for k, v in DOSING_WHEEL_STEPS.items()}
+    ochre = {k: ("hazard", v, False) for k, v in DOSING_WHEEL_STEPS.items()}
+    # The deck under it.
+    for y in range(oy, oy + size):
+        for x in range(ox, ox + size):
+            put(x, y, "steel", 2)
+    # The dose tank against the wall.
+    tx0, tx1 = ox + 1, ox + 13
+    shade = [2, 4, 6, 7, 7, 6, 5, 5, 4, 3, 2, 1]
+    for y in range(oy + 3, foot - 1):
+        for i, x in enumerate(range(tx0, tx1)):
+            put(x, y, "steel", shade[i])
+    for y in (oy + 6, oy + 17, foot - 4):
+        for i, x in enumerate(range(tx0, tx1)):
+            put(x, y, "hazard", 3 if 2 <= i <= 5 else 2)
+    for row, (a, b, step) in enumerate([(3, 9, 8), (2, 10, 7), (1, 11, 6)]):
+        for x in range(tx0 + a, tx0 + b):
+            put(x, oy + row, "steel", step)
+    for i, x in enumerate(range(tx0 + 1, tx1 - 1)):
+        put(x, foot - 1, "steel", 3 if i < 6 else 1)
+    # Its sight glass: the dyed dose a little over half way.
+    gx, level = tx0 + 7, oy + 14
+    for y in range(oy + 8, foot - 5):
+        put(gx - 1, y, "steel", 1)
+        put(gx + 2, y, "steel", 2)
+        if y == level:
+            put(gx, y, "hazard", 5, True)
+            put(gx + 1, y, "hazard", 5, True)
+        elif y > level:
+            put(gx, y, "hazard", 4, True)
+            put(gx + 1, y, "hazard", 3, True)
+        else:
+            put(gx, y, "glass", 0)
+            put(gx + 1, y, "glass", 1)
+    # The return gauge on its face.
+    stamp(tx0 + 2, oy + 9, [".ggg.", "g.gng", "gggg.", ".ggg."],
+          {"g": ("glass", 5, True), "n": ("steel", 0, False)})
+    put(tx0 + 2, oy + 9, "steel", 6)
+    put(tx0 + 6, oy + 9, "steel", 6)
+    put(tx0 + 2, oy + 12, "steel", 3)
+    put(tx0 + 6, oy + 12, "steel", 3)
+    # The rack's back plate.
+    lx = ox + size - 1
+    for y in range(oy + 5, foot - 1):
+        for x in range(tx1 + 1, lx):
+            put(x, y, "steel", 4 if y == oy + 5 else (3 if (x + y) % 11 else 4))
+    for x in range(tx1 + 2, lx, 6):
+        put(x, oy + 7, "steel", 5)
+        put(x, foot - 3, "steel", 5)
+    # The header, its collars unbroken.
+    hy = oy + 9
+    pipe_h(tx1, ox + size - 2, hy)
+    for x in range(tx1 + 3, ox + size - 2, 6):
+        for y in range(hy - 1, hy + 4):
+            put(x, y, "hazard", 3 if y == hy - 1 else 2)
+    # The bypass: tee, spool, flanges, under the rust hand-wheel.
+    bx = ox + 15
+    stamp(bx - 3, hy - 7, DOSING_WHEEL, rust)
+    put(bx, hy - 2, "steel", 5)
+    put(bx, hy - 1, "steel", 4)
+    pipe_v(bx, hy + 3, foot - 2)
+    flange(bx, hy + 9)
+    flange(bx, foot - 3)
+    # The injector, its ochre wheel, its sight glass of the dyed feed.
+    ix = ox + 20
+    stamp(ix - 1, hy - 7, DOSING_WHEEL, ochre)
+    put(ix + 2, hy - 2, "steel", 5)
+    put(ix + 2, hy - 1, "steel", 4)
+    stamp(ix, hy + 3, ["66666", "67FF6", "6FFF5", "6fff4", "64443", "22222"],
+          {"F": ("hazard", 5, True), "f": ("hazard", 4, True)})
+    pipe_v(ix + 2, hy + 9, foot - 2)
+    flange(ix + 2, foot - 3)
+    # The cold return to its capped offtake and gauge.
+    ry = foot - 9
+    pipe_h(tx1, ox + size - 3, ry, lit=6)
+    stamp(ox + size - 4, ry - 2, ["777", "7g7", "555", "222"], {"g": ("glass", 4, True)})
+    # The work lamp.
+    for y in range(oy, foot):
+        put(lx, y, "steel", 5 if y < foot - 1 else 2)
+    for x in range(lx - 5, lx):
+        put(x, oy, "steel", 6)
+    stamp(lx - 6, oy + 1, ["66775", "6EEE5"], {"E": ("hazard", 5, True)})
+    # The seam along the deck.
+    for x in range(ox, ox + size):
+        put(x, foot, "steel", 0)
+    # The terminal at Bank A's head: its readout.
+    if room in DOSING_TERMINAL:
+        tx, ty = DOSING_TERMINAL[room]
+        sx, sy = tx * TILE + DOSING_READOUT_AT[0], ty * TILE + DOSING_READOUT_AT[1]
+        glass = canvas.index("glass")
+        for dy, row in enumerate(DOSING_READOUT):
+            for dx, ch in enumerate(row):
+                canvas.ramp[sy + dy, sx + dx], canvas.step[sy + dy, sx + dx] = glass, int(ch)
 
 
 def wear_noise(w: int, h: int, cell: int, rng: random.Random) -> np.ndarray:
@@ -2843,9 +2934,9 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     tray_shadows(canvas, scene, layers, masks)
     bank_lips(canvas, scene, layers)
     calm_hazard(canvas, frame_rects(scene), emissive, masks)
-    # After the stripes are calmed: its wheels and feed are hazard paint on
-    # purpose, the room's warm accent on the duty.
-    dosing_manifold(canvas, room)
+    # After the stripes are calmed: its wheels, collars and dose are hazard
+    # paint on purpose, the room's warm accent on the duty.
+    dosing_station(canvas, room)
     gate_glass(canvas, room)
     floor_stencil(canvas, room)
     vote_out_specks(canvas, masks["wall"] & ~emissive)

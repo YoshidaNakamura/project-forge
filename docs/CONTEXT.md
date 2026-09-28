@@ -2388,3 +2388,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   helper function read wrong (inline the fetches). Still deferred: the
   manifold as a landmark (layout), a captions setting and clearer DISPLAY
   labels.
+
+- 2026-09-28 (session 16, cont. 93): the growth ring's dosing station -
+  the relayout the founder approved. The manifold was fused onto the head of
+  Bank A's third row (cell (3, 8), a tray and a half wide) and lost among
+  the trays at the establishing zoom. The station stands now at the head of
+  the aisle against the west wall on tiles (2..3, 10..11), a row clear of
+  Bank A and of the lower banks, the riser running down from its foot: a
+  dose tank two tiles tall (painted collars, a return gauge on its face, a
+  sight glass with the dyed dose a little over half way), a rack on a back
+  plate (the header, the bypass tee and flanged spool under the rust
+  hand-wheel upstream of the injector with its ochre wheel and sight glass),
+  the cold return to a capped offtake with its gauge, and a work lamp -
+  the story's parts (check_supply_loop, trace_return_line) all on show.
+  Everything is inside its footprint (a tall part over a walkable tile
+  would stand in front of the player). Scene: Banks dead-tray tiles (2,2)
+  under the station (solid; build_backdrops.dosing_station paints over
+  them, room_masks covers the whole footprint), the riser's top tile
+  (2, 11) gone, the anchor at (72, 176) east of it, frame_rect (32, 160,
+  32, 32), hero_scale 1.5, display name DOSING STATION (the clues' source
+  label too). Cell (3, 8) is a tray again: Bank A's third row is five like
+  the two above it; the terminal at its head keeps the feed's readout
+  (DOSING_TERMINAL). dosing_glow collects the lit texels from the painter
+  itself. art_metrics' mats ignore slivers under a tile's area (the strip
+  between the wall and the riser). The ring plate is framed on the station
+  (centre (160, 180), the auditor at (88, 176) facing it): the subject the
+  brightest cell, p99 200, corners 21, median 33; 06: p99 236 (was 195).
+  WALK_AUDIT reaches it in 5.3 s from the spawn.
