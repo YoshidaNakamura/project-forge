@@ -242,7 +242,7 @@ const REFERENCE_KEYS := [
 ## player-facing string under `root`, so the next slip fails here and not in
 ## a reader's hands.
 func _test_the_words(a, root: String = "res://content") -> void:
-	var pronouns := RegEx.create_from_string("(?i)\\b(he|she|his|her|him)\\b")
+	var pronouns := RegEx.create_from_string("(?i)\\b(he|she|his|hers|him|her|himself|herself)\\b")
 	var files := _json_files(root)
 	a.is_true(files.size() >= 5, "%s should hold the chapters and the endings (found %d files)" % [root, files.size()])
 	for path in files:
@@ -276,8 +276,12 @@ func _test_the_words(a, root: String = "res://content") -> void:
 				_lint_pronouns(a, String(entry[0]), String(entry[1]), pronouns)
 
 
+## 'Bank C' in any case: a terminal readout shouts in capitals.
+var _bank_c := RegEx.create_from_string("(?i)\\bbank c\\b")
+
+
 func _lint_words(a, where: String, text: String) -> void:
-	a.is_true(not text.contains("Bank C"), "%s: the ring has Bank A and Bank B, no 'Bank C'" % where)
+	a.is_true(_bank_c.search(text) == null, "%s: the ring has Bank A and Bank B, no 'Bank C'" % where)
 	var lower := text.to_lower()
 	for banned in ["prototype", "current build", "this build"]:
 		a.is_true(not lower.contains(banned), "%s: the game does not call itself a '%s'" % [where, banned])
