@@ -72,6 +72,43 @@ func run(a) -> void:
 		"The title card should offer to continue into it"
 	)
 	_cleanup(relaunched)
+	_test_a_finished_shift_resumes_on_its_closing_card(a)
+
+
+## Closing the tab on the closing card itself: the shift is complete and saved
+## so. CONTINUE must not replay the shift's title card and briefing over a
+## shift with nothing left in it (R3-02); it opens on the closing card.
+func _test_a_finished_shift_resumes_on_its_closing_card(a) -> void:
+	var save_root := "user://saves_test_boundary_closed_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	var first_id := String(main.content.get("id", ""))
+	_work_the_shift(main)
+	a.equals(main.chapter.is_prototype_complete(), true, "The shift is worked to its end")
+	_shutdown(main)
+
+	var relaunched = _boot(a, save_root)
+	if relaunched == null:
+		return
+	a.equals(relaunched._had_save_at_boot, true, "The relaunch finds the record")
+	relaunched._dismiss_title()
+	var closing: Dictionary = relaunched.content.get("chapter_end", {})
+	a.equals(relaunched.dialogue.visible, true, "CONTINUE opens on a card")
+	a.equals(
+		relaunched.dialogue.speaker_label.text,
+		String(closing.get("title", "END OF SHIFT")),
+		"...the closing card, not the briefing"
+	)
+	a.equals(relaunched._chapter_end_shown, true, "and the game knows it has shown it")
+	relaunched.dialogue.dismiss()
+	relaunched._on_dialogue_dismissed()
+	a.is_true(
+		String(relaunched.content.get("id", "")) != first_id,
+		"Dismissing it moves on to the next shift"
+	)
+	_cleanup(relaunched)
 
 
 func _boot(a, save_root: String):

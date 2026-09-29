@@ -157,11 +157,11 @@ func _draw_legend(font: Font) -> void:
 	for line in KEY_ROWS:
 		var width := 0.0
 		for item in line:
-			width += _pair_width(font, item[0], item[1]) + 22.0
+			width += _pair_width(font, InputGlyphs.keys(item[0]), item[1]) + 22.0
 		width -= 22.0
 		var x := floorf(frame.position.x + (frame.size.x - width) / 2.0)
 		for item in line:
-			x = _pair(font, x, y, item[0], item[1], DIM, true) + 22.0
+			x = _pair(font, x, y, InputGlyphs.keys(item[0]), item[1], DIM, true) + 22.0
 		y += 20.0
 
 
@@ -176,29 +176,46 @@ func _notched_frame(rect: Rect2, colour: Color) -> void:
 		draw_rect(Rect2(r.position + corner, Vector2.ONE), colour)
 
 
+## The footer's pairs as drawn - [keys, words, side] - in the words of the
+## device in the player's hands: on a pad the keys are its buttons (Q is Y),
+## and the new-game line is dropped - a pad has no R, and its SELECT resumes;
+## NEW GAME stays on the title (R3-02). `side` is "left", the free ways back,
+## or "right", the record's erasure in the danger rust.
+static func footer(armed: bool, from_title: bool) -> Array:
+	var pairs: Array = []
+	var left: Array = TITLE_FOOT if from_title else (ARMED_LEFT if armed else FOOT_LEFT)
+	for item in left:
+		pairs.append([InputGlyphs.keys(item[0]), item[1], "left"])
+	if from_title or InputGlyphs.pad:
+		return pairs
+	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
+	pairs.append([InputGlyphs.keys(right[0]), right[1], "right"])
+	return pairs
+
+
 func _draw_footer(font: Font, y: float) -> void:
 	var armed: bool = menu.has_method("erase_armed") and bool(menu.erase_armed())
-	var left: Array = TITLE_FOOT if bool(menu.get("from_title")) else (ARMED_LEFT if armed else FOOT_LEFT)
 	var x := MARGIN
-	for item in left:
-		# The ways back cost nothing.
-		x = _pair(font, x, y, item[0], item[1], UiPalette.FREE) + 34.0
-	if bool(menu.get("from_title")):
-		return
-	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
-	var width := _pair_width(font, right[0], right[1])
-	_pair(font, floorf(size.x - MARGIN - width), y, right[0], right[1], WARN)
+	for pair in footer(armed, bool(menu.get("from_title"))):
+		if String(pair[2]) == "right":
+			var width := _pair_width(font, pair[0], pair[1])
+			_pair(font, floorf(size.x - MARGIN - width), y, pair[0], pair[1], WARN)
+		else:
+			# The ways back cost nothing.
+			x = _pair(font, x, y, pair[0], pair[1], UiPalette.FREE) + 34.0
 
 
+## `keys` already in the device's words (InputGlyphs.keys): a word run
+## through twice would turn ESC's B into the board's Y.
 func _pair_width(font: Font, keys: Array, action: String) -> float:
 	var w := 0.0
-	for key in InputGlyphs.keys(keys):
+	for key in keys:
 		w += _cap_width(font, String(key)) + 3.0
 	return w + 5.0 + font.get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 
 
 func _pair(font: Font, x: float, y: float, keys: Array, action: String, tint: Color, flat := false) -> float:
-	for key in InputGlyphs.keys(keys):
+	for key in keys:
 		x = (_flat_cap(font, x, y, String(key)) if flat else _cap(font, x, y, String(key))) + 3.0
 	x += 5.0
 	draw_string(font, Vector2(x, y + 10.0), action, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, tint)

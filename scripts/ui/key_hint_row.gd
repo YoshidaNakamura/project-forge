@@ -11,9 +11,9 @@ extends Control
 ##
 ## The grammar it understands is the one the hints are written in: segments
 ## split by " · " or a run of spaces; each opens with its keys (LEFT, RIGHT,
-## UP, DOWN, ENTER, ESC, TAB, SPACE, or a single capital letter), joined by
-## "/" or "or", and the rest is what they do. A segment with no keys is drawn
-## as a quiet note.
+## UP, DOWN, ENTER, ESC, TAB, SPACE, a single capital letter or a single
+## digit), joined by "/" or "or", and the rest is what they do. A segment with
+## no keys is drawn as a quiet note.
 ##
 ## And what it costs (studio review, UI-01): a key written "ENTER!" spends
 ## the shift - its words are drawn in the cost's amber - and one written
@@ -181,7 +181,9 @@ static func _is_key_word(word: String) -> bool:
 	for key in word.split("/", false):
 		var token := String(key)
 		var single := token.length() == 1 and token.to_upper() == token and token.to_lower() != token
-		if not (KEYS.has(token) or single):
+		# A digit is a key too: the sign-off's replay keys, one per shift.
+		var digit := token.length() == 1 and token.is_valid_int()
+		if not (KEYS.has(token) or single or digit):
 			return false
 	return not word.is_empty()
 

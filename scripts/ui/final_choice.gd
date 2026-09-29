@@ -103,20 +103,33 @@ func _refresh() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if take(event):
+		_mark_handled()
+
+
+## Act on the event if it is the decision's - and while the decision is up,
+## every key and pad press is: R, SELECT, the digits, L, B, ESC, nothing
+## reaches the run-level keys under it (R3-02). True when it was taken.
+func take(event: InputEvent) -> bool:
 	if not visible or choices.is_empty():
-		return
+		return false
+	var numbered := _digit_of(event)
 	if event.is_action_pressed("ui_right"):
 		index = wrapi(index + 1, 0, choices.size())
 		_refresh()
-		_mark_handled()
 	elif event.is_action_pressed("ui_left"):
 		index = wrapi(index - 1, 0, choices.size())
 		_refresh()
-		_mark_handled()
-	elif event.is_action_pressed("ui_accept"):
+	elif numbered > 0:
+		# The cards are numbered; a digit picks its card (R3-02: on a replay
+		# run, 2 at the card numbered 2 fell through to Main's replay keys and
+		# wiped the run).
+		if numbered <= choices.size():
+			index = numbered - 1
+			_refresh()
+	elif event.is_action_pressed("ui_accept", false, true):
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
-			_mark_handled()
-			return
+			return true
 		var choice := current()
 		# A locked choice refuses rather than resolving. The refusal is the
 		# information: you could have had this.
@@ -128,7 +141,30 @@ func _unhandled_input(event: InputEvent) -> void:
 			var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
 			if canvas != null:
 				canvas.queue_redraw()
-		_mark_handled()
+	elif not _is_press(event):
+		return false
+	return true
+
+
+## The card a digit names - the top row's 1-4 or the keypad's - or 0.
+func _digit_of(event: InputEvent) -> int:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return 0
+	for first in [KEY_1, KEY_KP_1]:
+		var numbered := int(key.keycode) - int(first) + 1
+		if numbered >= 1 and numbered <= 4:
+			return numbered
+	return 0
+
+
+## A key or a pad button going down.
+func _is_press(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key != null:
+		return key.pressed
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed
 
 
 func _set_text(path: String, text: String) -> void:

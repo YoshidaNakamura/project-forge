@@ -44,7 +44,9 @@ const FACE := 80.0
 
 const INK := UiPalette.INK
 const AMBER := UiPalette.COST
-const KEY_CONTINUE := "▼"
+## A plain line's way on, as a keycap row like every screen's (R3-02): the
+## key and the mark. KeyHint keeps the words; ContinueKeys draws them.
+const KEY_CONTINUE := "ENTER ▼"
 ## A ceremony's way on, once its words are out: keycaps, like every screen's.
 const CEREMONY_CONTINUE := "ENTER continue"
 const KEY_CONFIRM := "ENTER!  commit    ESC~  back"
@@ -120,6 +122,9 @@ func _ready() -> void:
 func refresh_glyphs() -> void:
 	if _key_hint != null and awaiting_confirmation:
 		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
+	for keys in [_continue_keys, _ceremony_keys, _confirm_keys]:
+		if keys != null:
+			(keys as Control).queue_redraw()
 
 
 ## Characters per second for the decorative text reveal. Fast enough that
@@ -142,8 +147,20 @@ var _plain := ""
 ## screen reader; the keycaps are drawn over it.
 var _confirm_keys: Control
 var _ceremony_keys: Control
+var _continue_keys: Control
 var _cost_preview: Control
 var _cost := {}
+## The key row under a ceremony (present_ceremony's `keys`), and whether the
+## card holds against ENTER and ESC once its words are out (`hold`) - the
+## sign-off, whose ways out are its keys (R3-02).
+var ceremony_keys := CEREMONY_CONTINUE
+var _held := false
+## The commit plate takes no key for OPEN_GUARD_MS after it opens (the
+## report's pattern, R3-02): on a pad A is interact and confirm at once, and
+## the A that opened the question must not be the A that answers it. Actions
+## sent by code - the tests - are not keys.
+const OPEN_GUARD_MS := 350
+var _opened_msec := -100000
 const GAUGE_W := 7.0
 const GAUGE_H := 5.0
 const GAUGE_GAP := 2.0
@@ -162,10 +179,14 @@ func _process(delta: float) -> void:
 		var share := 1.0 if not _revealing else _revealed / float(total)
 		_log_face.set_state(_revealing and visible, share, log_kind)
 	if _key_hint != null and visible:
-		# The mark only appears once the line is fully out, then breathes.
+		# The mark only appears once the line is fully out, then breathes. Its
+		# words stay in KeyHint, unseen; ContinueKeys draws them as keycaps.
 		var done := not _revealing and not _veiling
 		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
-		_key_hint.modulate.a = (pulse if done else 0.0) if not awaiting_confirmation and not _ceremony else 0.0
+		_key_hint.modulate.a = 0.0
+		if _continue_keys != null:
+			_continue_keys.visible = not awaiting_confirmation and not _ceremony
+			_continue_keys.modulate.a = pulse if done else 0.0
 	if _ceremony_keys != null:
 		_ceremony_keys.visible = _ceremony and visible and not _revealing and not _veiling
 	if awaiting_confirmation and _cost_preview != null and _cost_preview.visible:
@@ -222,6 +243,7 @@ func _present(speaker: String, body: String, pop: bool) -> void:
 	body_label.text = body
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = false
+	_held = false
 	if _key_hint != null:
 		_key_hint.text = KEY_CONTINUE
 	_layout()
@@ -250,6 +272,8 @@ func present_confirmation(interaction: Dictionary) -> void:
 	body_label.text = String(interaction.get("prompt", ""))
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = true
+	_held = false
+	_opened_msec = Time.get_ticks_msec()
 	if _key_hint != null:
 		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
 	_cost = {"spent": int(interaction.get("spent", -1)), "budget": int(interaction.get("budget", 0))}
@@ -288,7 +312,13 @@ func set_text_scale(scale: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var advance := event.is_action_pressed("ui_accept") or _is_click(event)
+	# Matched exactly: ALT+ENTER is the full-screen key, not ENTER (R3-02).
+	var accept := event.is_action_pressed("ui_accept", false, true)
+	var plain := not awaiting_confirmation and not _ceremony
+	# E moves a conversation on. It never commits a plate - only the key that
+	# says commit does - and never touches a ceremony.
+	var advance := accept or _is_click(event) \
+		or (plain and event.is_action_pressed("interact", false, true))
 	if advance and _veiling:
 		# Pressed while the cover steps in: it is whole now, and the line
 		# is out.
@@ -303,10 +333,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_finish_reveal()
 		_mark_input_handled()
 		return
+	if _held and _ceremony and (advance or event.is_action_pressed("ui_cancel")):
+		# The sign-off: its words are out and its ways on are its keys. ENTER
+		# and ESC do nothing - no re-present, no retype (R3-02).
+		_mark_input_handled()
+		return
 	if awaiting_confirmation:
 		# Committing spends the shift: only the key does it, never a stray
 		# click on the panel.
-		if event.is_action_pressed("ui_accept"):
+		if accept:
+			if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
+				_mark_input_handled()
+				return
 			# Clear awaiting before emit so Main sync handlers see a dismissed modal.
 			dismiss()
 			confirmed.emit()
@@ -358,11 +396,16 @@ func is_revealing() -> bool:
 	return _revealing and visible
 
 
-func present_ceremony(title: String, body: String, accent: Color) -> void:
+## `keys`: the row under the card once its words are out, in the hint
+## grammar; `hold`: the card takes no ENTER or ESC after that - the sign-off.
+func present_ceremony(title: String, body: String, accent: Color, keys := CEREMONY_CONTINUE,
+		hold := false) -> void:
 	var covered := _ceremony and not _veiling \
 		and (visible or Time.get_ticks_msec() - _ceremony_dismissed_msec < VEIL_HELD_MS)
 	_present(title, body, false)
 	_ceremony = true
+	ceremony_keys = keys
+	_held = hold
 	_reveal_speed = 90.0
 	if speaker_label != null:
 		speaker_label.add_theme_font_size_override("font_size", 36)
@@ -459,6 +502,8 @@ func _layout() -> void:
 		_rule.visible = _ceremony
 	if _backdrop != null:
 		_backdrop.visible = not _ceremony
+	if _continue_keys != null:
+		_continue_keys.visible = not _ceremony and not awaiting_confirmation
 	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	if _ceremony:
@@ -508,6 +553,9 @@ func _layout() -> void:
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
+		if _continue_keys != null:
+			_place(_continue_keys, Rect2(_key_hint.position, _key_hint.size))
+			_continue_keys.queue_redraw()
 	_layout_confirmation(body_left, top, line)
 
 
@@ -621,6 +669,18 @@ func _draw_confirm_keys() -> void:
 		Rect2(_confirm_keys.size.x - width, 0.0, width, _confirm_keys.size.y), size, UiPalette.DIM)
 
 
+## The continue mark, right-aligned where KeyHint's words sat; the row's own
+## modulate carries the breathing.
+func _draw_continue_keys() -> void:
+	if _key_hint == null:
+		return
+	var font := _key_hint.get_theme_font("font")
+	var size := _key_hint.get_theme_font_size("font_size")
+	var width := KeyHintRow.line_width(font, KEY_CONTINUE, size)
+	KeyHintRow.draw_line_of_keys(_continue_keys, font, KEY_CONTINUE,
+		Rect2(_continue_keys.size.x - width, 0.0, width, _continue_keys.size.y), size, UiPalette.DIM)
+
+
 func _draw_cost() -> void:
 	var spent := int(_cost.get("spent", 0))
 	var budget := int(_cost.get("budget", 0))
@@ -714,8 +774,15 @@ func _resolve_nodes() -> void:
 		_ceremony_keys.visible = false
 		add_child(_ceremony_keys)
 		_ceremony_keys.draw.connect(func() -> void:
-			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), CEREMONY_CONTINUE,
+			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_keys,
 				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
+	if _continue_keys == null:
+		_continue_keys = Control.new()
+		_continue_keys.name = "ContinueKeys"
+		_continue_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_continue_keys.visible = false
+		add_child(_continue_keys)
+		_continue_keys.draw.connect(_draw_continue_keys)
 	if _confirm_keys == null:
 		_confirm_keys = Control.new()
 		_confirm_keys.name = "ConfirmKeys"

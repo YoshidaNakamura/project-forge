@@ -111,7 +111,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_disarm()
 		_refresh()
 		_mark_input_handled()
-	elif event.is_action_pressed("ui_accept"):
+	elif event.is_action_pressed("ui_accept", false, true):
+		# Exact: ALT+ENTER is the full-screen key, not a filing (R3-02).
 		_mark_input_handled()
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 			return

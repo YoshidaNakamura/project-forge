@@ -373,9 +373,15 @@ func _is_pad_back(event: InputEvent) -> bool:
 	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
 
 
+## Q, or a pad's Y (R3-02: the footer drew "[Q] title" to a pad, which has
+## no Q). Y is the board's button in play; over the pause nothing else
+## answers it.
 func _is_title_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_Q
+	if key != null:
+		return key.pressed and not key.echo and key.keycode == KEY_Q
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_Y
 
 
 ## A key or a button going down - what disarms a waiting R.

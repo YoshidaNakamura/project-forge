@@ -54,3 +54,57 @@ func run(a) -> void:
 		for event in InputMap.action_get_events(action):
 			stick = stick or event is InputEventJoypadMotion
 		a.is_true(stick, "%s should answer the left stick" % action)
+
+	_test_the_pause_footer_on_a_pad(a)
+
+
+## Every button the pause footer names on a pad is one the pause menu answers
+## with that very action (R3-02: it drew "[Q] title", which no pad has, and
+## "[SELECT] new game" while SELECT resumed).
+func _test_the_pause_footer_on_a_pad(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var was: bool = InputGlyphs.pad
+	InputGlyphs.pad = true
+	var canvas_script = load("res://scripts/ui/pause_canvas.gd")
+	var settings_script = load("res://scripts/app/settings_service.gd")
+	var buttons := {
+		"A": JOY_BUTTON_A, "B": JOY_BUTTON_B, "X": JOY_BUTTON_X, "Y": JOY_BUTTON_Y,
+		"SELECT": JOY_BUTTON_BACK, "START": JOY_BUTTON_START,
+	}
+	# What each footer word must do; "keep it" only disarms a waiting R.
+	var answers := {"resume shift": "resume_requested", "title": "title_requested", "keep it": ""}
+	for armed in [false, true]:
+		var pairs: Array = canvas_script.footer(armed, false)
+		a.is_true(not pairs.is_empty(), "The pad footer names a way out (armed: %s)" % armed)
+		for pair in pairs:
+			var action := String(pair[1])
+			a.is_true(answers.has(action), "'%s' is a footer action the menu answers" % action)
+			for word in pair[0]:
+				a.is_true(buttons.has(String(word)), "'%s' is a pad button" % String(word))
+				if not buttons.has(String(word)) or not answers.has(action):
+					continue
+				var menu = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+				tree.root.add_child(menu)
+				var settings = settings_script.new("user://glyph_pause_%d_settings.json" % Time.get_ticks_usec())
+				menu.configure(settings)
+				menu.open()
+				if armed:
+					menu._erase_until = Time.get_ticks_msec() + menu.ERASE_WINDOW_MS
+				var fired: Array = []
+				menu.resume_requested.connect(func() -> void: fired.append("resume_requested"))
+				menu.title_requested.connect(func() -> void: fired.append("title_requested"))
+				menu.restart_requested.connect(func() -> void: fired.append("restart_requested"))
+				var press := InputEventJoypadButton.new()
+				press.button_index = buttons[String(word)]
+				press.pressed = true
+				press.pressure = 1.0
+				menu._unhandled_input(press)
+				var expected: Array = [] if String(answers[action]).is_empty() else [answers[action]]
+				a.equals(fired, expected, "%s on a pad does '%s'" % [String(word), action])
+				a.equals(menu.erase_armed(), false, "%s leaves no erase armed" % String(word))
+				settings.clear()
+				tree.root.remove_child(menu)
+				menu.free()
+	InputGlyphs.pad = was

@@ -148,7 +148,9 @@ func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
 	a.equals(main._run_complete, true, "The closing card of the last chapter ends the run")
 	# Where the run goes from here - the filed conclusions, the final choice and
 	# the ending - is walked end to end by tests/test_run_ending_flow.gd. What
-	# matters to the title card is only that R is the way back.
+	# matters to the title card is that R is the way back - and only from the
+	# sign-off card (R3-02): on the closing card, the filed conclusions and the
+	# decision, R wipes nothing.
 	var restart := InputEventKey.new()
 	restart.keycode = KEY_R
 	restart.pressed = true
@@ -157,6 +159,29 @@ func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
 	other.keycode = KEY_B
 	other.pressed = true
 	a.equals(main._is_restart_key(other), false, "Only R should read as the restart key")
+	a.equals(main._sign_off_up, false, "The last shift's closing card is not yet the sign-off")
+	main._unhandled_input(restart)
+	a.equals(
+		String(main.saves.peek_chapter_id().get("chapter_id", "")).is_empty(),
+		false,
+		"R before the sign-off must not wipe the run"
+	)
+	main._present_ending_close()
+	a.equals(main._sign_off_up, true, "The sign-off is where R acts")
+	a.is_true(
+		String(main.dialogue.ceremony_keys).contains("new game"),
+		"and its key row names the way back"
+	)
+	# Out of the tree for the press itself: a restart reloads the scene, and
+	# the harness has none to reload.
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.root.remove_child(main)
+	main._unhandled_input(restart)
+	a.equals(
+		String(main.saves.peek_chapter_id().get("chapter_id", "")),
+		"",
+		"R at the sign-off starts over"
+	)
 	_cleanup(main, true)
 
 

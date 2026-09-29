@@ -155,8 +155,11 @@ func _process(_delta: float) -> bool:
 			_tap_code(KEY_ENTER)
 		8:
 			var body := "" if main.dialogue == null or main.dialogue.body_label == null else String(main.dialogue.body_label.text)
-			var named := body.contains("Press R") or body.contains("Press SELECT")
-			var holding: bool = main.dialogue != null and main.dialogue.visible and main._dialogue_queue.is_empty() and named
+			# The sign-off (R3-02): its ways out are its key row - R (SELECT on
+			# a pad) for a new game - and it takes no ENTER once its words are out.
+			var named: bool = main.dialogue != null and String(main.dialogue.ceremony_keys).contains("new game")
+			var holding: bool = main.dialogue != null and main.dialogue.visible and main._dialogue_queue.is_empty() \
+				and bool(main._sign_off_up) and named
 			if not holding:
 				_walkout += 1
 				if _walkout > 60:

@@ -54,16 +54,19 @@ func run(a) -> void:
 		"The ending should be on the permanent record"
 	)
 
-	# The sign-off names the new way back.
-	a.equals(
-		_dismiss_until_text(first, first.REPLAY_PROMPT),
-		true,
-		"The sign-off should name the replay keys"
+	# The sign-off names the new way back - in its key row (R3-02).
+	a.equals(_dismiss_until_sign_off(first), true, "The run should end on the sign-off card")
+	a.is_true(
+		String(first.dialogue.ceremony_keys).contains("replay"),
+		"The sign-off's key row should name the replay keys"
 	)
 
 	# --- ask, at the hold card, to go back to shift two -------------------
+	# Out of the tree first: the request reloads the scene, and the harness
+	# has none to reload.
+	_detach(first)
 	first._unhandled_input(_digit_key(KEY_2))
-	_shutdown(first)
+	first.free()
 
 	# --- the next boot honours the request --------------------------------
 	var second = _boot(a, save_root)
@@ -94,44 +97,130 @@ func run(a) -> void:
 		"The request is spent in the taking - a later boot must not replay again"
 	)
 
-	# --- refile the wrong shift; the refused door opens -------------------
-	_play_run(a, second, "")
-	_dismiss_until_choice(second)
-	a.equals(second.final_choice.visible, true, "The replayed run should reach the decision")
-	for entry in second.final_choice.choices:
+	# --- refile the wrong shift right, move on, then go back again --------
+	# A replay from inside an unfinished replay must carry the corrected
+	# conclusion, not the last finished run's wrong one (R3-02).
+	_play_shift(second, true)
+	a.equals(second.advance_to_next_chapter(), true, "Shift three follows the refiled shift two")
+	a.equals(second.pillars.size(), 2, "Two conclusions are on file")
+	_detach(second)
+	second._request_replay(2)
+	second.free()
+
+	var third = _boot(a, save_root)
+	if third == null:
+		return
+	a.equals(String(third.content.get("id", "")), "genetics_common_stock", "Replay boots into shift three")
+	a.equals(third.pillars.size(), 2, "The two shifts before it are inherited")
+	if third.pillars.size() == 2:
+		a.equals(
+			bool((third.pillars[1] as Dictionary).get("is_canonical", false)),
+			true,
+			"The corrected shift two is what is inherited, not the first run's"
+		)
+
+	# --- the run's keys are deaf until the sign-off -----------------------
+	_play_run(a, third, "")
+	a.equals(_dismiss_until_speaker(third, "ON FILE"), true, "The filed conclusions are read back")
+	var card_body := String(third.dialogue.body_label.text)
+	_push_run_keys(a, third)
+	a.equals(third.dialogue.visible, true, "The run keys at an ON FILE card leave it up")
+	a.equals(String(third.dialogue.body_label.text), card_body, "...unchanged")
+	a.equals(_replay_requested_on_disk(save_root), false, "...and write no replay request")
+	a.equals(_has_checkpoint(third), true, "...and keep the checkpoint")
+	a.equals(third.board_ui.visible, false, "...and open no board")
+
+	_dismiss_until_choice(third)
+	a.equals(third.final_choice.visible, true, "The replayed run should reach the decision")
+	_push_run_keys(a, third)
+	a.equals(third.final_choice.visible, true, "The run keys at the decision leave it up")
+	a.equals(third.final_choice.index, 1, "2 picks the card numbered 2")
+	a.equals(_replay_requested_on_disk(save_root), false, "2 at the decision requests no replay")
+	a.equals(_has_checkpoint(third), true, "R and SELECT at the decision wipe nothing")
+	a.equals(third.board_ui.visible, false, "B at the decision opens no board")
+
+	# --- the refused door opens -------------------------------------------
+	for entry in third.final_choice.choices:
 		a.equals(
 			bool((entry as Dictionary).get("locked", false)),
 			false,
 			"A corrected record should have nothing locked"
 		)
 	var good_index := -1
-	for index in second.final_choice.choices.size():
-		var probe: Dictionary = second.endings.resolve(
-			second.pillars, String((second.final_choice.choices[index] as Dictionary)["id"])
+	for index in third.final_choice.choices.size():
+		var probe: Dictionary = third.endings.resolve(
+			third.pillars, String((third.final_choice.choices[index] as Dictionary)["id"])
 		)
 		if probe.get("ok", false) and bool(probe.get("is_good", false)):
 			good_index = index
 	a.is_true(good_index >= 0, "The good ending should now be reachable")
 	if good_index >= 0:
-		second.final_choice.index = good_index
-		second.final_choice._unhandled_input(_accept())
-		a.equals(bool(second._ending.get("is_good", false)), true, "And it should resolve")
+		third.final_choice.index = good_index
+		third.final_choice._unhandled_input(_accept())
+		a.equals(bool(third._ending.get("is_good", false)), true, "And it should resolve")
 
-	var seen: Array = second.progress.endings_seen()
+	var seen: Array = third.progress.endings_seen()
 	a.is_true(seen.has(first_ending), "Going back never erases having arrived")
 	a.is_true(seen.size() >= 2, "The record should now hold both endings")
 
 	# --- and the digit map itself -----------------------------------------
-	a.equals(second._replay_key_index(_digit_key(KEY_1)), 0, "1 names the first shift")
-	a.equals(second._replay_key_index(_digit_key(KEY_3)), 2, "3 names the third shift")
+	a.equals(third._replay_key_index(_digit_key(KEY_1)), 0, "1 names the first shift")
+	a.equals(third._replay_key_index(_digit_key(KEY_3)), 2, "3 names the third shift")
 	a.equals(
-		second._replay_key_index(_digit_key(KEY_4)),
+		third._replay_key_index(_digit_key(KEY_4)),
 		-1,
 		"A digit past the registered chapters names nothing"
 	)
 
-	second.progress.clear()
-	_cleanup(second)
+	third.progress.clear()
+	_cleanup(third)
+
+
+## The run's keys - 2, R, a pad's SELECT, then B - in the order the window
+## sends them: the decision first when it is up (and it must take every one),
+## then the card, then Main. Main is given each of them regardless: the
+## harness has no live viewport to stop at a handled event, and the gate in
+## Main has to hold on its own even if the decision's swallowing regressed.
+func _push_run_keys(a, main) -> void:
+	var restart := InputEventKey.new()
+	restart.keycode = KEY_R
+	restart.pressed = true
+	var back := InputEventJoypadButton.new()
+	back.button_index = JOY_BUTTON_BACK
+	back.pressed = true
+	back.pressure = 1.0
+	for event in [_digit_key(KEY_2), restart, back]:
+		if main.final_choice != null and main.final_choice.visible:
+			a.is_true(main.final_choice.take(event), "The decision takes %s" % event.as_text())
+		elif main.dialogue != null and main.dialogue.visible:
+			main.dialogue._unhandled_input(event)
+		main._unhandled_input(event)
+	var open_board := InputEventAction.new()
+	open_board.action = "open_board"
+	open_board.pressed = true
+	main._unhandled_input(open_board)
+
+
+func _replay_requested_on_disk(save_root: String) -> bool:
+	var path := save_root + "_progress.json"
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed is Dictionary and (parsed as Dictionary).has("replay_request")
+
+
+func _has_checkpoint(main) -> bool:
+	return not String(main.saves.peek_chapter_id().get("chapter_id", "")).is_empty()
+
+
+## Work one shift to its report and file it; the caller advances.
+func _play_shift(main, canonical: bool) -> void:
+	_drain(main)
+	_work_the_shift(main, false)
+	main._record_pillar(_hypothesis(main, canonical))
+	var report_action: Dictionary = main._find_interaction("submit_report")
+	if not report_action.is_empty():
+		main.commit_interaction(InteractionResult.from_content(report_action))
 
 
 ## Play every remaining chapter to its report. wrong_chapter_id files the
@@ -194,9 +283,18 @@ func _dismiss_until_choice(main) -> void:
 		main._on_dialogue_dismissed()
 
 
-func _dismiss_until_text(main, needle: String) -> bool:
+func _dismiss_until_sign_off(main) -> bool:
 	for _step in 12:
-		if main.dialogue.visible and main.dialogue.body_label.text.contains(needle):
+		if main.dialogue.visible and main._sign_off_up:
+			return true
+		main.dialogue.dismiss()
+		main._on_dialogue_dismissed()
+	return false
+
+
+func _dismiss_until_speaker(main, prefix: String) -> bool:
+	for _step in 12:
+		if main.dialogue.visible and String(main.dialogue.speaker_label.text).begins_with(prefix):
 			return true
 		main.dialogue.dismiss()
 		main._on_dialogue_dismissed()
@@ -253,11 +351,17 @@ func _boot(a, save_root: String):
 	return main
 
 
-## Drop the Main but keep every file - this is the tab closing.
-func _shutdown(main) -> void:
+## Take the Main out of the tree but keep it and every file: what a key that
+## reloads the scene needs from the harness, which has no scene to reload.
+func _detach(main) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null and main.get_parent() == tree.root:
 		tree.root.remove_child(main)
+
+
+## Drop the Main but keep every file - this is the tab closing.
+func _shutdown(main) -> void:
+	_detach(main)
 	main.free()
 
 

@@ -55,6 +55,17 @@ func _test_cost_tags(a) -> void:
 	# The screens that ask for time say so.
 	var panel_script = load("res://scripts/ui/dialogue_panel.gd")
 	a.equals(KeyHintRow.parse(panel_script.KEY_CONFIRM)[0][2], "cost", "A commit's ENTER is a cost")
+	# The sign-off's key row (R3-02): digits are keys too, one per shift.
+	var sign_off: Array = KeyHintRow.parse("R new game · 1/2/3~ replay")
+	a.equals(sign_off.size(), 2, "The sign-off row is two pairs")
+	a.equals(sign_off[0][0], ["R"], "R starts over")
+	a.equals(sign_off[0][1], "new game", "...in so many words")
+	a.equals(sign_off[1][0], ["1", "2", "3"], "The digits are keycaps")
+	a.equals(sign_off[1][2], "free", "and replaying is free")
+	var mark: Array = KeyHintRow.parse(panel_script.KEY_CONTINUE)
+	a.equals(mark.size(), 1, "The continue mark is one pair")
+	a.equals(mark[0][0], ["ENTER"], "ENTER moves a line on")
+	a.equals(mark[0][1], "▼", "with the mark for its word")
 
 
 ## A commit's question: its keys as keycaps and its price as a gauge, both
@@ -77,5 +88,7 @@ func _test_confirmation(a) -> void:
 	panel.present("SHIFT LOG", "A plain line.")
 	a.is_true(not panel._confirm_keys.visible and not panel._cost_preview.visible,
 		"A plain line wears neither")
+	a.is_true(panel._continue_keys.visible, "A plain line's continue mark is a keycap row")
+	a.equals(panel._key_hint.text, panel.KEY_CONTINUE, "KeyHint keeps its words")
 	tree.root.remove_child(panel)
 	panel.free()

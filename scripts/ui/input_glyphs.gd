@@ -10,9 +10,10 @@ extends RefCounted
 ## (every such node joins GROUP and answers refresh_glyphs()).
 ##
 ## The pad names follow the Xbox layout, the one most pads report and most
-## players read: A confirms and interacts, B backs out, Y opens the board,
-## X the shift log (and the credits on the title), START pauses, SELECT
-## starts a new game from the pause menu, the left stick and the D-pad move.
+## players read: A confirms and interacts, B backs out, Y opens the board
+## (and, over the pause, goes to the title), X the shift log (and the credits
+## on the title), START pauses, SELECT starts a new game from the sign-off,
+## the left stick and the D-pad move.
 
 const GROUP := "input_glyphs"
 
@@ -25,6 +26,7 @@ const PAD_NAMES := {
 	"B": "Y",
 	"L": "X",
 	"C": "X",
+	"Q": "Y",
 	"R": "SELECT",
 }
 

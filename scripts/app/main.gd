@@ -56,11 +56,15 @@ var content: Dictionary = {}
 var captions: Dictionary = {}
 
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
-const RESTART_PROMPT := "Press R to start a new shift."
-const REPLAY_PROMPT := "Press 1, 2 or 3 to replay from that shift, keeping what came before it."
-## A pad has no digits: SELECT starts a new shift, and the title it returns to
-## lists a REPLAY entry per shift.
-const PAD_REPLAY_PROMPT := "Then pick a REPLAY SHIFT on the title, keeping what came before it."
+## The sign-off card (studio review round 3, R3-02): its ways out are its key
+## row - R for a new game (SELECT on a pad, through the glyphs), a digit per
+## registered shift to replay from there - and ENTER does nothing on it.
+const SIGN_OFF_TITLE := "THE RECORD CLOSES"
+const NEW_GAME_KEYS := "R new game"
+const REPLAY_KEYS := "%s~ replay"
+## A pad has no digits: its card says in words where the replays are - the
+## title SELECT returns to lists a REPLAY entry per shift.
+const PAD_REPLAY_PROMPT := "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
@@ -88,9 +92,14 @@ var _title_dismissed := false
 var _had_save_at_boot := false
 ## The first-shift controls strip is offered once per launch, to a fresh run.
 var _controls_offered := false
-# Set when the closing card of the last chapter is on screen, which is the
-# one place the player has nothing left to do but start again.
+# Set when the closing card of the last chapter is on screen: the run is
+# walking out (the filed conclusions, the decision, the ending).
 var _run_complete := false
+# True only while the sign-off card - the run's last, from
+# _present_ending_close - is up. The one place R, a pad's SELECT and the
+# replay digits act (R3-02): keyed to _run_complete, they wiped a run from the
+# decision, or from the card numbered 2.
+var _sign_off_up := false
 # Whether the world is stopped. Mirrored here rather than read back from the
 # tree, because the pause has to be observable where there is no tree to ask:
 # the headless harness runs Main outside one.
@@ -276,22 +285,34 @@ func boot() -> void:
 		title_screen.show()
 		_sync_player_controls()
 	else:
-		_present_briefing()
+		_open_shift()
 
 	_sync_tension_bed()
 	_show_ambience_caption()
 
 
+## Into the shift: its card and its briefing - unless the record was saved on
+## the closing card, with nothing left in the shift. Then straight to that
+## card (R3-02): CONTINUE used to replay the card and the briefing first.
+func _open_shift() -> void:
+	if chapter.is_prototype_complete():
+		_chapter_end_shown = true
+		_present_chapter_end()
+		return
+	_present_briefing()
+
+
 func _present_briefing() -> void:
 	if dialogue == null or not dialogue.has_method("present"):
 		return
+	_sign_off_up = false
 	_show_chapter_card()
 	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
-	_log_line(
-		String(briefing.get("speaker", "")),
-		"%s" % String(briefing.get("text", ""))
-	)
+	# On the record once: CONTINUE presents the briefing again over a
+	# transcript that already opens with it (R3-02).
+	if _transcript.is_empty():
+		_log_line(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
 	dialogue.present(
 		String(briefing.get("speaker", "")),
 		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
@@ -434,7 +455,7 @@ func _dismiss_title() -> void:
 	_title_dismissed = true
 	if title_screen != null:
 		title_screen.hide()
-	_present_briefing()
+	_open_shift()
 
 
 ## Wipes the record and launches again from the first chapter. Reloading the
@@ -452,6 +473,7 @@ func _return_to_title() -> void:
 
 func _restart_run() -> void:
 	_set_paused(false)
+	_sign_off_up = false
 	_ending = {}
 	_ending_offered = false
 	if saves != null and saves.has_method("clear_saves"):
@@ -560,12 +582,18 @@ func _set_paused(value: bool) -> void:
 		get_tree().paused = value
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## F11 and ALT+ENTER, the full-screen keys, are taken here, before any
+## panel's _unhandled_input (R3-02): matched loosely, ALT+ENTER read as ENTER
+## to whatever was up - it confirmed a commit, filed a report, committed the
+## final choice.
+func _input(event: InputEvent) -> void:
 	if _is_display_key(event) and settings != null:
 		settings.set_fullscreen(not settings.fullscreen())
 		settings.save_settings()
 		_mark_input_handled()
-		return
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	if title_screen != null and title_screen.visible:
 		if _credits != null and is_instance_valid(_credits):
 			return
@@ -627,11 +655,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_player_controls()
 		_mark_input_handled()
 		return
-	if _run_complete and (_is_restart_key(event) or _is_pad_restart(event)):
+	# Only on the sign-off card. Everything before it - the closing card, the
+	# filed conclusions, the decision - is still the run.
+	if _sign_off_up and (_is_restart_key(event) or _is_pad_restart(event)):
 		_restart_run()
 		_mark_input_handled()
 		return
-	if _run_complete and progress.replay_unlocked() and _replay_key_index(event) >= 0:
+	if _sign_off_up and progress.replay_unlocked() and _replay_key_index(event) >= 0:
 		_request_replay(_replay_key_index(event))
 		_mark_input_handled()
 		return
@@ -729,6 +759,7 @@ func _present_next_queued() -> bool:
 	var next: Dictionary = _dialogue_queue.pop_front()
 	if dialogue == null or not dialogue.has_method("present"):
 		return false
+	_sign_off_up = false
 	var accent: Color = next.get("accent", Color(0, 0, 0, 0))
 	if not _ending.is_empty() and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(
@@ -743,6 +774,9 @@ func _present_next_queued() -> bool:
 
 
 func _on_dialogue_dismissed() -> void:
+	# Whatever went down, the sign-off is no longer up (it comes back below
+	# if it was, and says so again).
+	_sign_off_up = false
 	if _present_next_queued():
 		return
 	_offer_controls()
@@ -813,6 +847,11 @@ func _queue_synthesis_cards(closing: Dictionary) -> void:
 ## to do about it. This is the only question the run ever puts to them.
 func _offer_final_choice() -> void:
 	_ending_offered = true
+	_sign_off_up = false
+	# The decision covers the screen; a board left open would sit under it,
+	# unseen, and take ENTER (R3-02).
+	if board_ui != null:
+		board_ui.hide()
 	if final_choice == null or endings.content.is_empty():
 		# Nothing authored to offer. Close the run rather than stranding them.
 		_present_ending_close()
@@ -837,10 +876,17 @@ func _on_final_choice(choice_id: String) -> void:
 		_present_ending_close()
 		return
 	_ending = resolved
+	if board_ui != null:
+		board_ui.hide()
 	_withdraw_camera()
 	# The run is on the record the moment it resolves - found endings and the
 	# right to replay must survive whatever the player does next.
 	progress.record_ending(String(resolved.get("id", "")), pillars)
+	# And the checkpoint goes: a finished run has nothing to CONTINUE into. Left
+	# on disk, the next launch offered shift three again, briefing and all,
+	# and the decision a second time (R3-02).
+	if saves != null and saves.has_method("clear_saves"):
+		saves.clear_saves()
 	var title := String(resolved.get("title", "END OF RUN"))
 	for card in resolved.get("cards", []):
 		_queue_dialogue(title, String(card))
@@ -848,23 +894,31 @@ func _on_final_choice(choice_id: String) -> void:
 	_sync_player_controls()
 
 
-## The last card of the run, re-presented on every further dismissal so the
-## ending holds rather than dropping the player into a silent room.
+## The last card of the run: the sign-off. Its ways out are its key row, it
+## holds against ENTER and ESC once its words are out (no re-present, no
+## retype), and if something does take it down it comes back, so the ending
+## never drops the player into a silent room.
 func _present_ending_close() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
-	var title := String(_ending.get("title", closing.get("title", "END OF SHIFT")))
-	var tail := String(closing.get(
+	var body := String(closing.get(
 		"final_line", "This is the end of the current build. Thank you for playing."
 	))
 	if not _ending.is_empty():
-		tail = _closing_line()
-	var ways_back := InputGlyphs.line(RESTART_PROMPT)
+		body = _closing_line()
+	var keys := NEW_GAME_KEYS
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
-		ways_back += "\n" + (PAD_REPLAY_PROMPT if InputGlyphs.pad else REPLAY_PROMPT)
+		if InputGlyphs.pad:
+			body += "\n\n" + PAD_REPLAY_PROMPT
+		else:
+			var digits: Array[String] = []
+			for index in chapter_paths.size():
+				digits.append(str(index + 1))
+			keys += " · " + REPLAY_KEYS % "/".join(digits)
+	_sign_off_up = true
 	if dialogue != null and dialogue.has_method("present_ceremony"):
-		dialogue.present_ceremony(title, "%s\n\n%s" % [tail, ways_back], _ending_accent())
+		dialogue.present_ceremony(SIGN_OFF_TITLE, body, _ending_accent(), keys, true)
 	elif dialogue != null and dialogue.has_method("present"):
-		dialogue.present(title, "%s\n\n%s" % [tail, ways_back])
+		dialogue.present(SIGN_OFF_TITLE, body)
 	_sync_player_controls()
 
 
@@ -1424,8 +1478,8 @@ func _frame_dialogue() -> void:
 			and not bool(dialogue.get("awaiting_confirmation"))
 
 
-## SELECT on a pad: a new game, where the screen offers one (the pause menu,
-## the closing card). Not on the title - the menu's NEW GAME entry is there.
+## SELECT on a pad: a new game, on the sign-off card alone (in the pause menu
+## it resumes; R3-02). Not on the title - the menu's NEW GAME entry is there.
 ## NEW GAME on the title erases the record, so it asks twice (studio review,
 ## R2-10): the first ENTER or R arms it for three seconds and the entry says
 ## so in the danger rust; the second starts over. Moving disarms it.
@@ -1471,7 +1525,10 @@ func _replay_key_index(event: InputEvent) -> int:
 ## boot forgets everything in memory.
 func _request_replay(chapter_index: int) -> void:
 	_set_paused(false)
-	progress.request_replay(chapter_index)
+	_sign_off_up = false
+	# This run's own record goes with the request: a conclusion corrected in
+	# an unfinished replay must not revert to the last finished run's (R3-02).
+	progress.request_replay(chapter_index, pillars)
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
 	if is_inside_tree():
@@ -1503,12 +1560,14 @@ func _is_modal_ui_open() -> bool:
 	return false
 
 
+## B opens the board over the room alone, and closes it from wherever it is
+## open. One rule for every modal, present and future (R3-02: it checked two
+## of them, and opened the board under the final choice, unseen, where it took
+## ENTER for pin and unpin).
 func _can_toggle_board() -> bool:
-	if dialogue != null and dialogue.visible:
-		return false
-	if report_ui != null and report_ui.visible:
-		return false
-	return true
+	if board_ui != null and board_ui.visible:
+		return true
+	return not _is_modal_ui_open()
 
 
 ## Spec 17.3: the chosen text size reaches every surface a player reads

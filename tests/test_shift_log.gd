@@ -128,6 +128,56 @@ func run(a) -> void:
 	)
 
 	_cleanup(main)
+	_test_the_briefing_is_logged_once(a)
+
+
+## CONTINUE restores the record and presents the briefing again; the record
+## already holds it, so it must not be written twice (R3-02). Two relaunches,
+## one briefing.
+func _test_the_briefing_is_logged_once(a) -> void:
+	var save_root := "user://saves_test_log_once_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	_drain(main)
+	main.player.interaction_requested.emit("seal_c17")
+	main.dialogue.dismiss()
+	main.dialogue.confirmed.emit()
+	_drain(main)
+	a.equals(_briefings(main), 1, "One boot, one briefing on the record")
+	_shutdown(main)
+
+	var second = _boot(a, save_root)
+	if second == null:
+		return
+	a.equals(second._had_save_at_boot, true, "The relaunch finds the record")
+	second._dismiss_title()
+	a.equals(_briefings(second), 1, "CONTINUE does not log the briefing again")
+	_shutdown(second)
+
+	var third = _boot(a, save_root)
+	if third == null:
+		return
+	third._dismiss_title()
+	a.equals(_briefings(third), 1, "Nor does a second CONTINUE")
+	_cleanup(third)
+
+
+func _briefings(main) -> int:
+	var count := 0
+	for body in _log_bodies(main):
+		if String(body).contains("Night shift, Bay C"):
+			count += 1
+	return count
+
+
+## Drop the Main but keep every file - this is the tab closing.
+func _shutdown(main) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and main.get_parent() == tree.root:
+		tree.root.remove_child(main)
+	main.free()
 
 
 func _log_bodies(main) -> Array:

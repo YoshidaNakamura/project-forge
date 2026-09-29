@@ -52,12 +52,36 @@ func record_ending(ending_id: String, pillars: Array) -> void:
 
 ## Ask the next boot to start at chapter_index, keeping only the conclusions
 ## filed BEFORE that shift - everything from it onward is being retried.
-func request_replay(chapter_index: int) -> void:
+## `current` is the run in progress: when it holds a pillar for every earlier
+## shift - matched by chapter_id, in chapter order, against the last finished
+## run's - that is what is kept, so a conclusion corrected in an unfinished
+## replay does not revert to the last finished run's (R3-02). Otherwise the
+## last finished run's stand in.
+func request_replay(chapter_index: int, current: Array = []) -> void:
 	var inherited: Array = []
-	for entry in range(mini(chapter_index, _last_run_pillars.size())):
-		inherited.append(_last_run_pillars[entry])
+	if _covers(current, chapter_index):
+		for entry in range(chapter_index):
+			inherited.append((current[entry] as Dictionary).duplicate(true))
+	else:
+		for entry in range(mini(chapter_index, _last_run_pillars.size())):
+			inherited.append(_last_run_pillars[entry])
 	_replay_request = {"chapter_index": chapter_index, "pillars": inherited}
 	save_progress()
+
+
+## Whether `current` has a pillar for each of the first `count` shifts, in the
+## order the last finished run filed them - the chapter order.
+func _covers(current: Array, count: int) -> bool:
+	if count <= 0 or current.size() < count or _last_run_pillars.size() < count:
+		return false
+	for entry in count:
+		if typeof(current[entry]) != TYPE_DICTIONARY:
+			return false
+		var chapter_id := String((current[entry] as Dictionary).get("chapter_id", ""))
+		var expected := String((_last_run_pillars[entry] as Dictionary).get("chapter_id", ""))
+		if chapter_id.is_empty() or chapter_id != expected:
+			return false
+	return true
 
 
 ## The pending request, removed in the taking. Empty when there is none.

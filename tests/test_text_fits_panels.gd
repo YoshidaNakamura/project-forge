@@ -174,18 +174,18 @@ func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 				longest = label
 		_check(a, ceremony_box, String(chapter.get("id", "")), "filed conclusion card", longest)
 
+	# The sign-off's ways out live in its key row (R3-02); its body is the
+	# verdict's line, or the chapter's final line when no ending resolved -
+	# the longer of the two, so that is what is measured.
 	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
 	var closing: Dictionary = last.get("chapter_end", {})
-	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card", "%s\n\n%s\n%s" % [
-		String(closing.get("final_line", "")),
-		"Press R to start a new shift.",
-		"Press 1, 2 or 3 to replay from that shift, keeping what came before it.",
-	])
-	# The same card on a pad: SELECT for R, and the title's REPLAY entries.
+	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card",
+		String(closing.get("final_line", "")))
+	# The same card on a pad, which has no digits: it points at the title's
+	# REPLAY entries in words.
 	var main_script = load("res://scripts/app/main.gd")
-	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card (pad)", "%s\n\n%s\n%s" % [
+	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card (pad)", "%s\n\n%s" % [
 		String(closing.get("final_line", "")),
-		"Press SELECT to start a new shift.",
 		String(main_script.PAD_REPLAY_PROMPT),
 	])
 

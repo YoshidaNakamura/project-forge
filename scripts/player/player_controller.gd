@@ -10,7 +10,16 @@ signal focus_changed(target_id: String)
 const StepDust := preload("res://scripts/presentation/step_dust.gd")
 
 @export var speed := 96.0
-var controls_enabled := true
+var controls_enabled := true:
+	set(value):
+		if value and not controls_enabled:
+			_controls_back_msec = Time.get_ticks_msec()
+		controls_enabled = value
+## E is ignored for this long after the controls come back (R3-02): the press
+## that closed a line must not be the press that opens the next thing - on a
+## pad, A is both. Actions sent by code (the tests, the certs) are not keys.
+const INTERACT_GUARD_MS := 250
+var _controls_back_msec := -100000
 var nearby_targets: Array[String] = []
 ## Targets that are people (Main fills it from the room's cast): E at a
 ## person turns the worker to them to talk - hands stay down; a reach is for
@@ -188,6 +197,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled:
 		return
 	if event.is_action_pressed("interact") and not nearby_targets.is_empty():
+		if not event is InputEventAction \
+				and Time.get_ticks_msec() - _controls_back_msec < INTERACT_GUARD_MS:
+			return
 		_face_target(nearby_targets[0])
 		_reach = -1.0 if nearby_targets[0] in people else 0.0
 		interaction_requested.emit(nearby_targets[0])

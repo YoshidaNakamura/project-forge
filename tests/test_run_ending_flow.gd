@@ -30,7 +30,8 @@ func run(a) -> void:
 
 
 func _test_a_flawed_record_reaches_a_bad_ending(a) -> void:
-	var main = _boot(a, "user://saves_test_ending_bad_%d" % Time.get_ticks_usec())
+	var save_root := "user://saves_test_ending_bad_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
 	if main == null:
 		return
 	_reach_the_end(main, false)
@@ -71,14 +72,72 @@ func _test_a_flawed_record_reaches_a_bad_ending(a) -> void:
 	# A verdict stands alone (R2-09): nothing of the HUD behind a ceremony.
 	a.equals(main.dialogue.is_ceremony(), true, "The ending plays as a ceremony")
 	a.equals(main.hud.visible, false, "The HUD is hidden while a ceremony holds the screen")
+	# The run is closed the moment it resolves (R3-02): nothing is left on disk
+	# for the next launch to offer as CONTINUE.
+	a.equals(
+		String(main.saves.peek_chapter_id().get("chapter_id", "")),
+		"",
+		"An ending clears the checkpoint"
+	)
 
 	var restart_seen := _dismiss_until_restart(main)
 	a.equals(restart_seen, true, "The ending must end by naming the way back to the start")
+	_check_the_closing_card(a, main)
 	# And it holds: dismissing again must not drop the player into a silent room.
 	main.dialogue.dismiss()
 	main._on_dialogue_dismissed()
 	a.equals(main.dialogue.visible, true, "The last card of the run should hold, not vanish")
-	_cleanup(main)
+	var endings_before: int = main.progress.endings_seen().size()
+	_shutdown(main)
+
+	# The next launch: the front door offers no CONTINUE into a finished run,
+	# does offer the replays the ending unlocked, and records nothing new.
+	var second = _boot(a, save_root)
+	if second == null:
+		return
+	a.equals(second.title_screen.visible, true, "A relaunch after an ending opens on the title")
+	var labels: Array = []
+	var replays := 0
+	for entry in second.title_screen.entries:
+		labels.append(String((entry as Dictionary).get("label", "")))
+		if String((entry as Dictionary).get("action", "")) == "replay":
+			replays += 1
+	a.equals(
+		labels.any(func(label: String) -> bool: return label.contains("CONTINUE")),
+		false,
+		"A finished run must not come back as CONTINUE (got %s)" % str(labels)
+	)
+	a.is_true(replays > 0, "The title offers the replays the ending unlocked")
+	a.equals(second.progress.endings_seen().size(), endings_before, "Relaunching records no ending")
+	_cleanup(second)
+
+
+## The sign-off card (R3-02): titled for what it is, its ways out in the key
+## row, and deaf to ENTER and ESC once its words are out - no re-present, no
+## retype.
+func _check_the_closing_card(a, main) -> void:
+	a.equals(main.dialogue.speaker_label.text, main.SIGN_OFF_TITLE, "The sign-off has its own title")
+	var keys := String(main.dialogue.ceremony_keys)
+	a.is_true(keys.contains("replay"), "Its key row names the replay keys (got '%s')" % keys)
+	a.equals(keys.contains("continue"), false, "and does not promise a continue that is not there")
+	# Get the words out: a press ends the cover, the next the typing.
+	main.dialogue._unhandled_input(_accept())
+	main.dialogue._unhandled_input(_accept())
+	a.equals(main.dialogue.body_label.visible_characters, -1, "The words are out")
+	var ceremonies: Array = []
+	main.dialogue.ceremony_started.connect(func() -> void: ceremonies.append(true))
+	var dismissals: Array = []
+	main.dialogue.dismissed.connect(func() -> void: dismissals.append(true))
+	main.dialogue._unhandled_input(_accept())
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	main.dialogue._unhandled_input(cancel)
+	a.equals(main.dialogue.body_label.visible_characters, -1, "ENTER does not retype the card")
+	a.equals(ceremonies.size(), 0, "ENTER does not re-present it")
+	a.equals(dismissals.size(), 0, "ENTER and ESC do not dismiss it")
+	a.equals(main.dialogue.visible, true, "It holds")
+	a.equals(main._sign_off_up, true, "and the run keys are live on it")
 
 
 func _test_a_clean_record_unlocks_the_good_one(a) -> void:
@@ -164,9 +223,11 @@ func _dismiss_until_choice(main) -> void:
 		main._on_dialogue_dismissed()
 
 
+## The sign-off: the card whose key row names the way back to the start.
 func _dismiss_until_restart(main) -> bool:
 	for _step in 12:
-		if main.dialogue.visible and main.dialogue.body_label.text.contains(main.RESTART_PROMPT):
+		if main.dialogue.visible and main._sign_off_up \
+				and String(main.dialogue.ceremony_keys).contains("new game"):
 			return true
 		main.dialogue.dismiss()
 		main._on_dialogue_dismissed()
@@ -223,15 +284,22 @@ func _boot(a, save_root: String):
 	return main
 
 
+## Drop the Main but keep every file - this is the tab closing.
+func _shutdown(main) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and main.get_parent() == tree.root:
+		tree.root.remove_child(main)
+	main.free()
+
+
 func _cleanup(main) -> void:
 	if main.saves != null and main.saves.has_method("clear_saves"):
 		main.saves.clear_saves()
 	if main.settings != null and main.settings.has_method("clear"):
 		main.settings.clear()
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree != null and main.get_parent() == tree.root:
-		tree.root.remove_child(main)
-	main.free()
+	if main.progress != null and main.progress.has_method("clear"):
+		main.progress.clear()
+	_shutdown(main)
 
 
 ## Work the shift the way the game allows it to be worked: keep taking the

@@ -159,7 +159,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		option_index -= 1
 		_refresh()
 		_mark_input_handled()
-	elif event.is_action_pressed("ui_accept"):
+	elif event.is_action_pressed("ui_accept", false, true):
+		# Exact: ALT+ENTER is the full-screen key, not a pin (R3-02).
 		_accept_current()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_cancel"):
