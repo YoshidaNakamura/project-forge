@@ -2452,3 +2452,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   pairs for the founder), R3-04 last. Founder decisions pending: R3-06
   part B (story edits) and R3-04 (itch media and copy; an AI cover or not).
   Nothing of R3 is implemented yet.
+
+- 2026-09-29 (session 16, cont. 96): round 3 sprint A, run as nine agents
+  (implement + skeptic verify per code item, the founder's ten-agent cap).
+  On main, all gates green (suite, RUN_CERT keyboard + pad, WALK_AUDIT 18):
+  61c4506 + cd64ddd R3-02 (sign-off keys only on THE RECORD CLOSES card,
+  the decision swallows every press and takes 1-4, saves cleared after
+  record_ending, briefing logged once, replay inherits the current
+  pillars, F11/Alt+Enter before the panels, exact ui_accept, open guards
+  on the commit plate and interact, pad pause footer, new game boots into
+  shift one); 2dd0f21 R3-01 (report_readiness + _next_step, NOT READY bar
+  and compact reasons in ReviewWarning, the report opens with nothing
+  chosen, board prices by valid_evidence_count, slot tabs offer only what
+  they accept, camera_2314 -> sequence, REPORT FILED titles, store board
+  staged truthfully); 44bd7d3 + 9ff983d R3-06 part A (Rask they/them,
+  Bank B, authorisation, dashes, CCTV monitor label, "The shift record
+  closes.", a words lint in test_content_loader). Verifier minors left:
+  case_board keeps a stale refusal line on reopen (fold into R3-05).
+  UNMERGED branches, pushed: r3-art (a018156 R3-07 prop repaints + cold
+  muster light + luma metrics as WARN, 351c21e R3-03 chapter 1's case
+  drawn; report docs/reviews/r3-07-art-report.md; NOTE: after
+  build_backdrops run `godot --headless --path . --import` before any
+  capture), r3-audio (4562714 SFX re-voiced, sfx_levels.json,
+  tools/audio_metrics.py, commit.wav; .ogg MD5s unchanged; wiring list in
+  docs/reviews/r3-10-audio-report.md), r3-store (86d9453 + 04bd3dd GIF
+  split palette, 91-96% chroma kept, GIF_OK gate). Web DPR check done on
+  the founder's machine: DPR 1.25, the 1280x720 embed renders a 1600x900
+  canvas (scale 2.5) - R3-04 step 3 confirmed; fix in sprint B. Next:
+  merge the three branches into main (regenerate backdrops/belt on
+  conflict), re-run every gate, export, butler push; then sprint B
+  (R3-05, R3-09, R3-08, R3-10 wiring, web integer stretch, R3-04
+  captures); R3-06 part B and the itch page wait for the founder.
