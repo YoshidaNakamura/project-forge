@@ -290,8 +290,8 @@ func _make_room(tileset: TileSet) -> Node2D:
 	_add_anchor(root, anchors, "IndexTerminal", Vector2i(33, 19), "index_terminal", shape)
 	_add_anchor(root, anchors, "SampleBay", Vector2i(33, 3), "sample_bay", shape)
 
-	# Rask at her bench. Reuses the existing character sheet, tinted to a lab coat
-	# so she reads as a different person from Chapter 1's cargo worker.
+	# Rask at their bench. Reuses the existing character sheet, tinted to a lab coat
+	# so they read as a different person from Chapter 1's cargo worker.
 	var rask := AnimatedSprite2D.new()
 	rask.name = "RaskSprite"
 	rask.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -222,6 +222,122 @@ func run(a) -> void:
 		)
 	_test_other_chapter_shapes_load(a)
 	_test_every_clue_slot_takes_its_node(a)
+	_test_the_words(a)
+
+
+## Values under these keys are ids and references, which the loader checks
+## by other means; every other string in content/ is the player's to read.
+const REFERENCE_KEYS := [
+	"id", "kind", "target", "requires", "forbids", "set", "set_flags", "complete_duties",
+	"grant_clues", "supports", "slots", "node_type", "relation", "from", "to", "evidence_id",
+	"accepts", "required_clues", "required_slots", "complete_flag", "room_scene",
+	"ambience_audio", "music_audio", "chapters", "mapping", "emblem",
+]
+
+
+## The words, checked against the house (R3-06 part A): Rask is they/them
+## wherever a line is theirs or a clue names them; the ring has Bank A and
+## Bank B and no Bank C; the game does not call itself a prototype or a
+## build; the spelling is British; a dash is an em dash, not ' - '. Every
+## player-facing string under `root`, so the next slip fails here and not in
+## a reader's hands.
+func _test_the_words(a, root: String = "res://content") -> void:
+	var pronouns := RegEx.create_from_string("(?i)\\b(he|she|his|her|him)\\b")
+	var files := _json_files(root)
+	a.is_true(files.size() >= 5, "%s should hold the chapters and the endings (found %d files)" % [root, files.size()])
+	for path in files:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		a.is_true(parsed != null, "%s should parse" % path)
+		if parsed == null:
+			continue
+		var file := path.get_file()
+		var prose: Array = []
+		_prose(parsed, file, prose)
+		for entry in prose:
+			_lint_words(a, String(entry[0]), String(entry[1]))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			continue
+		# Rask's lines, and the clues that name them.
+		for interaction in (parsed as Dictionary).get("interactions", []):
+			if typeof(interaction) != TYPE_DICTIONARY or String(interaction.get("target", "")) != "rask":
+				continue
+			var lines: Array = []
+			_prose(interaction, "%s interaction %s" % [file, String(interaction.get("id", "?"))], lines)
+			for entry in lines:
+				_lint_pronouns(a, String(entry[0]), String(entry[1]), pronouns)
+		for clue in (parsed as Dictionary).get("clues", []):
+			if typeof(clue) != TYPE_DICTIONARY:
+				continue
+			if not String(clue.get("body", "")).contains("Rask") and not String(clue.get("title", "")).contains("Rask"):
+				continue
+			var lines: Array = []
+			_prose(clue, "%s clue %s" % [file, String(clue.get("id", "?"))], lines)
+			for entry in lines:
+				_lint_pronouns(a, String(entry[0]), String(entry[1]), pronouns)
+
+
+func _lint_words(a, where: String, text: String) -> void:
+	a.is_true(not text.contains("Bank C"), "%s: the ring has Bank A and Bank B, no 'Bank C'" % where)
+	var lower := text.to_lower()
+	for banned in ["prototype", "current build", "this build"]:
+		a.is_true(not lower.contains(banned), "%s: the game does not call itself a '%s'" % [where, banned])
+	a.is_true(not lower.contains("authoriz"), "%s: British spelling - 'authoris', not 'authoriz'" % where)
+	a.is_true(not _has_hyphen_dash(text), "%s: a dash is an em dash (' — '), not ' - '" % where)
+
+
+func _lint_pronouns(a, where: String, text: String, pronouns: RegEx) -> void:
+	var hit := pronouns.search(text)
+	a.is_true(hit == null, "%s: Rask is they/them, not '%s'" % [where, hit.get_string() if hit != null else ""])
+
+
+## ' - ' as a dash: not one between two digits (a range like 23:14 - 23:18).
+func _has_hyphen_dash(text: String) -> bool:
+	var at := text.find(" - ")
+	while at >= 0:
+		var before := text[at - 1] if at > 0 else ""
+		var after := text[at + 3] if at + 3 < text.length() else ""
+		if not (before.is_valid_int() and after.is_valid_int()):
+			return true
+		at = text.find(" - ", at + 3)
+	return false
+
+
+## Every string under `value` that is the player's to read, with the path of
+## keys that leads to it. Reference keys and authoring notes ("_...") are skipped.
+func _prose(value: Variant, path: String, out: Array) -> void:
+	match typeof(value):
+		TYPE_STRING:
+			out.append([path, value])
+		TYPE_DICTIONARY:
+			for key in value:
+				var name := String(key)
+				if name.begins_with("_") or name in REFERENCE_KEYS:
+					continue
+				_prose(value[key], "%s.%s" % [path, name], out)
+		TYPE_ARRAY:
+			for index in value.size():
+				_prose(value[index], "%s[%d]" % [path, index], out)
+
+
+## The .json files under `root`, subfolders included, in a stable order.
+func _json_files(root: String) -> Array[String]:
+	var found: Array[String] = []
+	var dir := DirAccess.open(root)
+	if dir == null:
+		return found
+	dir.list_dir_begin()
+	var name := dir.get_next()
+	while not name.is_empty():
+		var path := root.path_join(name)
+		if dir.current_is_dir():
+			if not name.begins_with("."):
+				found.append_array(_json_files(path))
+		elif name.ends_with(".json"):
+			found.append(path)
+		name = dir.get_next()
+	dir.list_dir_end()
+	found.sort()
+	return found
 
 
 ## Every registered chapter loads, and in each, every slot a clue names

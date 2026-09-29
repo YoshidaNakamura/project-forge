@@ -136,7 +136,7 @@
     {
       "id": "holm_taxonomy",
       "title": "A count that does not match",
-      "body": "Holm sorts absence for a living. A media fault leaves the row present and flagged unreadable. A retention purge leaves a tombstone, number kept, title replaced. An authorization layer leaves no row at all and a header count that will not match. The OH series header reads 117. The listing renders 116, and there is no tombstone anywhere in it.",
+      "body": "Holm sorts absence for a living. A media fault leaves the row present and flagged unreadable. A retention purge leaves a tombstone, number kept, title replaced. An authorisation layer leaves no row at all and a header count that will not match. The OH series header reads 117. The listing renders 116, and there is no tombstone anywhere in it.",
       "source": {
         "kind": "person",
         "id": "holm",
@@ -596,7 +596,7 @@
     "title": "END OF SHIFT THREE",
     "body": "The holding row is logged and closed. The board over the lock has read the same thing all shift: BLOCK G — HOLDING ROW — WITHIN TOLERANCE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
-    "final_line": "That is the end of this build. Three shifts are on file in your name, and nothing has told you whether any of them was right."
+    "final_line": "The shift record closes."
   },
   "action_budget": 7,
   "music_audio": "res://assets/audio/holding_music.ogg"

@@ -148,7 +148,7 @@
     {
       "id": "rask_culls",
       "title": "Die-off, scheduled in advance",
-      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. He has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by raising the dose.",
+      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by raising the dose.",
       "source": {
         "kind": "dialogue",
         "id": "rask",
@@ -271,7 +271,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Ask Rask what \"second growth\" means in the trial file?",
-      "text": "She does not look up. Second growth is a forestry word, she says. It is not what a field does when it recovers. It is what stands there after the first thing is gone."
+      "text": "Rask does not look up. Second growth is a forestry word, they say. It is not what a field does when it recovers. It is what stands there after the first thing is gone."
     },
     {
       "id": "press_rask",
@@ -296,7 +296,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Stay while Rask does the midnight cull?",
-      "text": "He kills the strongest third of Bank C while you watch and logs it as die-off. Fourth cull this cycle. A slower success, he says, is the only kind this ring survives — and he writes tomorrow's die-off rate before tonight's is counted. He does not ask you to leave. He asks you not to round his numbers up."
+      "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. They do not ask you to leave. They ask you not to round their numbers up."
     },
     {
       "id": "read_index_terminal",
@@ -511,7 +511,7 @@
     "title": "END OF SHIFT TWO",
     "body": "Ring B is logged and sealed for survey. The status board over the lock has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
-    "final_line": "This is the end of the current build. Thank you for playing."
+    "final_line": "The shift record closes."
   },
   "ambience_caption": "[Irrigation ticking, grow-light hum, and the drip of a cold return line]",
   "ambience_audio": "res://assets/audio/growth_ambience.ogg",

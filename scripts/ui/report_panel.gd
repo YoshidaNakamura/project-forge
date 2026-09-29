@@ -225,7 +225,10 @@ func _refresh_warning() -> void:
 	elif _unread_names.is_empty():
 		warning.text = ""
 	else:
-		warning.text = "NOT YET READ: %s. You can still submit." % ", ".join(_unread_names)
+		# The offer belongs to a bar that files. Before a pick the bar asks
+		# for one and ENTER is inert, so the note is the fact alone.
+		var note := "NOT YET READ: %s." % ", ".join(_unread_names)
+		warning.text = note + " You can still submit." if chosen() else note
 
 
 var central_question := ""

@@ -931,7 +931,7 @@ func _on_final_choice(choice_id: String) -> void:
 func _present_ending_close() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get(
-		"final_line", "This is the end of the current build. Thank you for playing."
+		"final_line", "The shift record closes."
 	))
 	if not _ending.is_empty():
 		body = _closing_line()

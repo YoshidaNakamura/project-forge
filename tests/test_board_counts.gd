@@ -182,8 +182,15 @@ func _check_refusal(a, main, id: String) -> void:
 	var readout := main.board_ui.get_node("EvidenceText") as Label
 	a.is_true(readout.text.contains(slot_id.to_upper()), "%s: the readout names the slot (got '%s')" % [id, readout.text])
 	a.equals(readout.get_theme_color("font_color"), UiPalette.DIM, "%s: in DIM" % id)
-	# The next press, with the board up as it is for any press, clears it.
+	# A key coming back up or the mouse moving over the board is not a press:
+	# the line stays until one (it used to go with the ENTER's own release).
 	main.board_ui.show()
+	main.board_ui._unhandled_input(InputEventMouseMotion.new())
+	main.board_ui._unhandled_input(_release("ui_accept"))
+	main.board_ui._refresh()
+	a.is_true(readout.text.contains(" does not take "),
+		"%s: a release or the mouse does not take it down (got '%s')" % [id, readout.text])
+	# The next press, with the board up as it is for any press, clears it.
 	main.board_ui._unhandled_input(_press("ui_right"))
 	a.equals(readout.text.contains(" does not take "), false, "%s: and it goes with the next press" % id)
 	main.board_ui.hide()
@@ -262,6 +269,14 @@ func _press(action: String) -> InputEventAction:
 	var event := InputEventAction.new()
 	event.action = action
 	event.pressed = true
+	return event
+
+
+## The same key coming back up.
+func _release(action: String) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = false
 	return event
 
 

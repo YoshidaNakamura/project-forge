@@ -29,6 +29,7 @@ const VERB_WORDS := {
 	"occurred_before_after": "before / after",
 	"moved_accessed": "moved / accessed",
 	"was_at": "was at",
+	"authorized": "authorised",
 }
 
 
@@ -173,7 +174,11 @@ func _node_label(node_id: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	_refused_line = ""
+	# A refusal shows until the next press the board takes. A key coming back
+	# up or the mouse moving is not one - the ENTER's own release used to
+	# clear it, and the readout kept stale words until the next refresh.
+	if _is_press(event):
+		_refused_line = ""
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left") \
 			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
@@ -202,6 +207,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		hide()
 		_mark_input_handled()
+
+
+## One of the presses the handler above answers (ui_accept exact, as there).
+func _is_press(event: InputEvent) -> bool:
+	for action in ["ui_right", "ui_left", "ui_up", "ui_down", "ui_cancel"]:
+		if event.is_action_pressed(action):
+			return true
+	return event.is_action_pressed("ui_accept", false, true)
 
 
 func _accept_current() -> void:

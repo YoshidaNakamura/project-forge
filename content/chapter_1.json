@@ -1,6 +1,6 @@
 {
   "id": "cargo_seal_breach",
-  "title": "Cargo / Seal Breach",
+  "title": "Cargo Bay C — Seal Breach",
   "room_scene": "res://scenes/cargo_room.tscn",
   "central_question": "Who caused the seal breach, and why do the records point to Mara Vale?",
   "aha": "Cradle 2-4 was empty at 23:14 and seal C-17 was re-certified at 23:16, both of them before the 23:19 breach the record is built on.",
@@ -97,7 +97,7 @@
       "source": {
         "kind": "image",
         "id": "surveillance_station",
-        "label": "Surveillance station"
+        "label": "CCTV monitor"
       },
       "node_type": "Time",
       "supports": [
@@ -487,7 +487,7 @@
     "title": "END OF SHIFT ONE",
     "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The board over the lock has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
-    "final_line": "This is the end of the current build. Thank you for playing."
+    "final_line": "The shift record closes."
   },
   "ambience_caption": "[Ventilation, cargo belts, and distant shift traffic]",
   "ambience_audio": "res://assets/audio/cargo_ambience.ogg",

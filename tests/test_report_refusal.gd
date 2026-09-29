@@ -63,7 +63,10 @@ func run(a) -> void:
 		a.equals(main.report_ui.armed(), false, "ENTER over a conclusion that is not ready arms nothing")
 	a.equals(main.report_ui.visible, true, "The report stays up")
 	a.equals(main.dialogue.visible, false, "and no line is drawn under it")
-	a.equals(warning.visible, true, "The warning box is on show")
+	a.is_true(
+		warning.visible and not warning.text.strip_edges().is_empty(),
+		"The warning box is on show, with words in it"
+	)
 	var reasons: String = warning.text
 	a.is_true(reasons.contains("ACTOR 0/1"), "It prices the short slot the way the board does (got '%s')" % reasons)
 	a.is_true(reasons.contains("SEQUENCE 0/2") and reasons.contains("MOTIVE 0/1"), "every short slot on the one line")
@@ -107,6 +110,10 @@ func run(a) -> void:
 	)
 	main._open_report()
 	a.equals(main.report_ui.visible, true, "The report opens")
+	# Four clues in, none reviewed: the box says so before a pick - as a fact,
+	# not with the offer of a filing that ENTER will not take yet.
+	a.is_true(warning.text.begins_with("NOT YET READ:"), "Before a pick, the box names what is unread (got '%s')" % warning.text)
+	a.equals(warning.text.contains("You can still submit"), false, "without promising a filing while the bar asks for a pick")
 	_pick(main, wrong)
 	a.equals(submit.text, main.report_ui.NOT_READY_TEXT, "A conclusion behind a chain gap is not ready")
 	a.is_true(warning.text.contains("CARGO TERMINAL"), "and the warning names the fitting to use next (got '%s')" % warning.text)
@@ -124,6 +131,7 @@ func run(a) -> void:
 	_pick(main, canonical)
 	a.equals(main.report_ui.can_file(), true, "A ready conclusion would file")
 	a.equals(submit.text, main.report_ui.SUBMIT_TEXT, "and offers the filing bar")
+	a.is_true(warning.text.ends_with("You can still submit."), "and now the unread note offers the filing too (got '%s')" % warning.text)
 	OS.delay_msec(guard)
 	main.report_ui._unhandled_input(_key(KEY_ENTER))
 	a.equals(main.report_ui.armed(), true, "The first ENTER arms the filing")
