@@ -121,7 +121,8 @@ def main() -> int:
         print("no frames in %s - run tools/capture_trailer.gd first" % FRAMES)
         return 1
     # The captures are the 640x360 canvas at 2x: NEAREST takes one pixel of
-    # each 2x2 block. LANCZOS averaged the few off-grid pixels into blur.
+    # each 2x2 block. A resampling filter averaged the few off-grid pixels
+    # into blur, and the export lint bans those filters in a builder.
     frames = [Image.open(p).convert("RGB").resize(SIZE, Image.NEAREST) for p in paths]
     # The room fades in from black; a loop that opens on black frames reads as
     # a stall. Start on the first frame with the room in it.
