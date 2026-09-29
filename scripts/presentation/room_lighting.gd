@@ -83,7 +83,11 @@ const LUMINOUS_TILES := {
 	Vector2i(12, 2): {"name": "glass", "color": Color(0.20, 0.83, 0.78), "energy": 0.2, "scale": 0.60, "mode": BREATHE, "offset": Vector2(8, 0)},
 	Vector2i(14, 2): {"name": "monitors", "color": Color(0.16, 0.84, 0.82), "energy": 0.45, "scale": 0.55, "mode": FLICKER},
 	Vector2i(5, 3): {"name": "frost", "color": Color(0.66, 0.83, 0.94), "energy": 0.28, "scale": 0.50, "mode": STEADY},
-	Vector2i(1, 3): {"name": "muster", "color": Color(0.95, 0.66, 0.23), "energy": 0.32, "scale": 0.50, "mode": STEADY},
+	# Muster plates are floor markers nobody interacts with: cold and faint,
+	# the window's colour (R3-07). Warm light marks the work and amber marks
+	# a cost; these plates are neither (test_pen_lights keeps the hue clear
+	# of COST's).
+	Vector2i(1, 3): {"name": "muster", "color": Color(0.62, 0.72, 0.91), "energy": 0.15, "scale": 0.50, "mode": STEADY},
 	Vector2i(8, 3): {"name": "board", "color": Color(0.91, 0.75, 0.48), "energy": 0.28, "scale": 0.45, "mode": STEADY},
 }
 

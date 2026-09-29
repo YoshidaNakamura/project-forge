@@ -11,21 +11,33 @@ The studio review of 2026-09-24 set targets the eye cannot hold steady:
               green on a mat but the moss ramp, the moss darker on average
               than the trays' fronts, and no two trays side by side alike.
   captures    over the gameplay area (the 1280x720 frame minus the HUD plates
-              and the caption line), using each pixel's brightest channel:
-              median 35-45 of 255, 99th percentile at least 200, and the
-              outer tenth of the frame (the corners' darkness) median at
-              most 20. It also reports the share of pixels above 204, the
-              light that should belong to the work, the player and the signs.
+              and the caption line), in Rec.709 luma (round 3, R3-07: the
+              brightest channel read ~35 on these blue frames where luma
+              was ~23): median 28-38 of 255, 99th percentile at least 170,
+              and the outer tenth of the frame (the corners' darkness)
+              median at most 14. It also reports the share of pixels above
+              204, the light that should belong to the work, the player and
+              the signs. Shots named for it get more: deck separation - the
+              three commonest luma values in a window of unlit deck
+              (DECK_WINDOWS) at least DECK_SEPARATION apart, so plates,
+              seams and lips are not one black; the cast's floor - a named
+              NPC's median at least CAST_FLOOR_LUMA over the deck beside
+              them (CAST_FLOOR); and the bay's brightness order - the pipe
+              run's mean luma at most PIPE_SHARE of the subject pool's
+              (BRIGHTNESS_ORDER: 03 and the key art). All of these print
+              PASS or WARN and never fail the run this round: the luma
+              targets wait on a night lift the founder decides with
+              before/after pairs.
   plates      the store plates (studio review round 2, R2-01; capture_golden
-              store mode, no HUD): the same targets over the whole frame, and
-              the brightest 40x40 cell on the plate's subject (PLATE_SUBJECTS,
-              screen px): the SEAL console in cargo, the current fitting or
-              the lit bank beside it in the growth ring, DV-4's cell in
-              holding.
+              store mode, no HUD): the luma targets over the whole frame
+              (PASS/WARN, as above) and - enforced - the brightest 40x40
+              cell on the plate's subject (PLATE_SUBJECTS, screen px): the
+              SEAL console in cargo, the dosing station in the growth ring,
+              DV-4's cell in holding.
 
 Run:  .venv/Scripts/python.exe tools/art_metrics.py backdrops   (exit 1 on a failure)
       .venv/Scripts/python.exe tools/art_metrics.py captures build/screenshots/03_cargo_bay.png ...
-      .venv/Scripts/python.exe tools/art_metrics.py plates build/golden/store   (exit 1 on a failure)
+      .venv/Scripts/python.exe tools/art_metrics.py plates build/golden/store   (exit 1 when a subject is not the brightest cell)
 """
 from __future__ import annotations
 
@@ -47,7 +59,26 @@ HUD = [
     (470, 620, 810, 668),  # the prompt
     (300, 668, 980, 704),  # the ambient caption
 ]
-TARGETS = {"median": (35, 45), "p99": (200, 255), "corners": (0, 20)}
+# Luma targets (R3-07); they were 35-45 / 200 / 20 on the brightest channel.
+TARGETS = {"median": (28, 38), "p99": (170, 255), "corners": (0, 14)}
+# Whole-room shots: a window of unlit deck, screen px, whose three commonest
+# luma values should sit at least DECK_SEPARATION apart - at one to three
+# apart the plates, seams and lips are one black.
+DECK_WINDOWS = {"12_room_cargo_whole.png": (400, 470, 520, 560)}
+DECK_SEPARATION = 4
+# A named NPC at the establishing zoom and the open deck beside them, screen
+# px: the cast needs a floor of CAST_FLOOR_LUMA over the deck to read as
+# people rather than as darker deck.
+CAST_FLOOR = {"12_room_cargo_whole.png": {"name": "Mara", "cast": (785, 385, 815, 430), "deck": (830, 385, 900, 430)}}
+CAST_FLOOR_LUMA = 8
+# The work stays the brightest thing: the bay's pipe run (a band, screen px)
+# against the subject's pool (the brightest CELL x CELL cell inside its box),
+# mean luma, at most PIPE_SHARE of it.
+BRIGHTNESS_ORDER = {
+    "03_cargo_bay.png": {"band": (780, 125, 1280, 160), "subject": (300, 160, 470, 320)},
+    "key_cargo.png": {"band": (480, 210, 1250, 250), "subject": (760, 560, 1080, 700)},
+}
+PIPE_SHARE = 0.6
 # Where each store plate's subject sits in its frame (capture_golden
 # STORE_SHOTS framing), screen px: any of the boxes.
 PLATE_SUBJECTS = {
@@ -170,10 +201,58 @@ def moss_report() -> dict:
     return report
 
 
+def _box(value: np.ndarray, box) -> np.ndarray:
+    x0, y0, x1, y1 = box
+    return value[y0:y1, x0:x1]
+
+
+def _brightest_cell(value: np.ndarray, box=None) -> tuple[float, int, int]:
+    """The mean and top-left of the brightest CELL x CELL cell (a 20-px
+    stride) in the frame, or inside box (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box if box else (0, 0, value.shape[1], value.shape[0])
+    best = (-1.0, 0, 0)
+    for y in range(y0, y1 - CELL + 1, 20):
+        for x in range(x0, x1 - CELL + 1, 20):
+            mean = float(value[y:y + CELL, x:x + CELL].mean())
+            if mean > best[0]:
+                best = (mean, x, y)
+    return best
+
+
+def shot_checks(name: str, value: np.ndarray) -> list[tuple[str, bool, str]]:
+    """The checks a capture is named for: (label, passed, the numbers)."""
+    out = []
+    if name in DECK_WINDOWS:
+        vals, counts = np.unique(np.round(_box(value, DECK_WINDOWS[name])).astype(int), return_counts=True)
+        top = sorted(int(v) for _c, v in sorted(zip(counts, vals), reverse=True)[:3])
+        gap = min(b - a for a, b in zip(top, top[1:])) if len(top) > 1 else 0
+        out.append(("deck separation", gap >= DECK_SEPARATION,
+                    "commonest luma %s in %s, %d apart (>= %d)" % (top, DECK_WINDOWS[name], gap, DECK_SEPARATION)))
+    if name in CAST_FLOOR:
+        spec = CAST_FLOOR[name]
+        cast = float(np.median(_box(value, spec["cast"])))
+        deck = float(np.median(_box(value, spec["deck"])))
+        out.append(("cast floor", cast >= deck + CAST_FLOOR_LUMA,
+                    "%s median %.1f, the deck beside %.1f, %+.1f (>= +%d)" % (spec["name"], cast, deck, cast - deck, CAST_FLOOR_LUMA)))
+    if name in BRIGHTNESS_ORDER:
+        spec = BRIGHTNESS_ORDER[name]
+        band = float(_box(value, spec["band"]).mean())
+        pool, px, py = _brightest_cell(value, spec["subject"])
+        share = band / pool if pool > 0 else 1.0
+        out.append(("brightness order", share <= PIPE_SHARE,
+                    "pipe run mean %.1f, subject pool %.1f at (%d, %d), %.2fx (<= %.2fx)" % (band, pool, px, py, share, PIPE_SHARE)))
+    return out
+
+
+def _marks(r: dict) -> str:
+    """The luma targets as PASS/WARN: advisory this round (R3-07)."""
+    return "  ".join("%s %s" % (key, "PASS" if lo <= r[key] <= hi else "WARN") for key, (lo, hi) in TARGETS.items())
+
+
 def capture_report(path: Path) -> dict:
     img = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     h, w = img.shape[:2]
-    value = img.max(axis=-1)
+    value = _luma(img)
     play = np.ones((h, w), bool)
     sx, sy = w / 1280.0, h / 720.0
     for x0, y0, x1, y1 in HUD:
@@ -191,28 +270,23 @@ def capture_report(path: Path) -> dict:
         "above_204": float((v > 204).mean()),
         "edge_median": float(np.median(value[edge & play])),
         "corners": float(np.median(value[corners & play])),
+        "checks": shot_checks(path.name, value),
     }
 
 
 def plate_report(path: Path) -> dict:
     """The capture targets over the whole frame, each corner's median, and
     where the brightest CELL x CELL cell is (a 20-px stride)."""
-    value = np.asarray(Image.open(path).convert("RGB")).astype(np.float32).max(axis=-1)
+    value = _luma(np.asarray(Image.open(path).convert("RGB")).astype(np.float32))
     h, w = value.shape
     bx, by = int(w * 0.1), int(h * 0.1)
     quads = {"tl": value[:by, :bx], "tr": value[:by, -bx:], "bl": value[-by:, :bx], "br": value[-by:, -bx:]}
-    best = (-1.0, 0, 0)
-    for y in range(0, h - CELL + 1, 20):
-        for x in range(0, w - CELL + 1, 20):
-            mean = float(value[y:y + CELL, x:x + CELL].mean())
-            if mean > best[0]:
-                best = (mean, x, y)
     return {
         "median": float(np.median(value)),
         "p99": float(np.percentile(value, 99)),
         "corners": float(np.median(np.concatenate([q.ravel() for q in quads.values()]))),
         "quads": {k: float(np.median(q)) for k, q in quads.items()},
-        "brightest": best,
+        "brightest": _brightest_cell(value),
     }
 
 
@@ -229,13 +303,11 @@ def main() -> int:
             _, bx, by = r["brightest"]
             centre = (bx + CELL / 2, by + CELL / 2)
             on_subject = any(x0 <= centre[0] <= x1 and y0 <= centre[1] <= y1 for x0, y0, x1, y1 in boxes)
-            marks = {key: lo <= r[key] <= hi for key, (lo, hi) in TARGETS.items()}
-            marks["subject"] = on_subject
-            ok &= all(marks.values())
-            print("%-20s median %5.1f  p99 %5.1f  corners %5.1f (%s)  brightest %.0f at (%d, %d)  | %s" % (
+            ok &= on_subject
+            print("%-20s median %5.1f  p99 %5.1f  corners %5.1f (%s)  brightest %.0f at (%d, %d)  | subject %s  | %s" % (
                 name, r["median"], r["p99"], r["corners"],
                 " ".join("%s %.0f" % kv for kv in r["quads"].items()), *r["brightest"],
-                "OK" if all(marks.values()) else "FAIL (%s)" % ", ".join(k for k, v in marks.items() if not v)))
+                "OK" if on_subject else "FAIL", _marks(r)))
         return 0 if ok else 1
     if len(sys.argv) < 2 or sys.argv[1] not in ("backdrops", "captures"):
         print(__doc__)
@@ -265,13 +337,12 @@ def main() -> int:
                   "OK" if all(checks.values()) else "FAIL (%s)" % ", ".join(k for k, v in checks.items() if not v)))
     else:
         for arg in sys.argv[2:]:
-            r = capture_report(Path(arg))
-            marks = []
-            for key, (lo, hi) in TARGETS.items():
-                marks.append("%s %s" % (key, "ok" if lo <= r[key] <= hi else "off"))
+            path = Path(arg)
+            r = capture_report(path)
             print("%-26s median %5.1f  p99 %5.1f  >204 %5.2f%%  edge %5.1f  corners %5.1f  | %s" % (
-                Path(arg).name, r["median"], r["p99"], r["above_204"] * 100, r["edge_median"],
-                r["corners"], ", ".join(marks)))
+                path.name, r["median"], r["p99"], r["above_204"] * 100, r["edge_median"], r["corners"], _marks(r)))
+            for label, passed, numbers in r["checks"]:
+                print("%-26s   %s: %s  %s" % ("", label, numbers, "PASS" if passed else "WARN"))
     return 0 if ok else 1
 
 

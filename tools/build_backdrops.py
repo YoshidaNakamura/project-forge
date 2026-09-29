@@ -42,6 +42,7 @@ Run: .venv/Scripts/python.exe tools/build_backdrops.py [raw_dir] [--fit]
 """
 from __future__ import annotations
 
+import math
 import random
 import re
 import sys
@@ -91,6 +92,7 @@ MATS = {(5, 2), (6, 2)}
 # Hazard stripe tiles: the repaint could not hold two-texel stripes on the
 # world grid, so these cells are stamped from our own tile art instead.
 STRIPES = {(3, 0), (4, 0)}
+HAZ_V = (4, 0)  # the upright stripe
 FLOOR_PANELS = {
     (0, 0): 32,  # FLOOR
     (1, 0): 32,  # SEAM_H
@@ -567,7 +569,14 @@ PEN_FIRST_NUMBER = 7
 PEN_MAT_STEP = 3
 PEN_GROOVE_EVERY = 4
 PEN_GRATE = ["141", "141", "141"]
-PEN_PATH_WIDTH = 2.4
+# The worn path (R3-07): a band 5-7 texels wide - its half-width wandering
+# between these with coarse noise - a step up from the mat, its outer
+# PEN_PATH_EDGE texels broken by finer noise so no edge runs straight, and
+# the grooves scuffed shallower at its edge and out under its middle. At a
+# 2.4-px half-width cut by noise it read as a crack.
+PEN_PATH_WIDTH = (2.5, 3.5)
+PEN_PATH_EDGE = 1.5
+PEN_PATH_BREAK = 0.4  # share of the edge zone left at the mat's own step
 PEN_LAYOUT_SEED = 11  # one layout for the mat, the props and the plates
 
 # One landmark per room, so each has a silhouette to remember it by, all
@@ -1073,9 +1082,16 @@ def lay_pen_mats(canvas: EnvCanvas, scene: str, masks: dict, seed: int) -> None:
         if not pen["empty"]:
             (gx, gy), (tx, ty) = pen["gate"], pen["trough"]
             mid = ((gx + tx + 5) // 2 + rng.randint(-5, 5), (gy + ty) // 2 + rng.randint(-4, 4))
-            worn = _near_polyline([(gx, gy), mid, (tx + 5, ty + 5)], PEN_PATH_WIDTH)
-            worn &= _value_noise(seed + pen["number"], 4) > 0.3
-            canvas.step[mat & worn] = base + 1
+            dist = _polyline_distance([(gx, gy), mid, (tx + 5, ty + 5)])
+            wide = _value_noise(seed + pen["number"], 8)
+            half = PEN_PATH_WIDTH[0] + (PEN_PATH_WIDTH[1] - PEN_PATH_WIDTH[0]) * wide
+            band = mat & (dist <= half)
+            edge = band & (dist > half - PEN_PATH_EDGE)
+            broken = edge & (_value_noise(seed * 7 + pen["number"], 3) < PEN_PATH_BREAK)
+            # The grooves go with the band: gone under it, and where its edge
+            # breaks the mat shows at its own step, the groove scuffed out.
+            canvas.step[band & ~broken] = base + 1
+            canvas.step[broken] = base
         drain = np.zeros((H, W), bool)
         drain[top + 1, left + 1:right - 1] = True
         canvas.step[mat & drain] = 1
@@ -1113,14 +1129,19 @@ def _edge_distance(mask: np.ndarray, reach: int) -> np.ndarray:
     return out + np.where(mask, 0.5, -0.5)
 
 
-def _near_polyline(points, width: float) -> np.ndarray:
+def _polyline_distance(points) -> np.ndarray:
+    """Each texel's distance to the nearest point of the polyline."""
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-    near = np.zeros((H, W), bool)
+    dist = np.full((H, W), np.inf, np.float32)
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
         vx, vy = x1 - x0, y1 - y0
         t = np.clip(((xs - x0) * vx + (ys - y0) * vy) / (vx * vx + vy * vy), 0, 1)
-        near |= np.hypot(xs - (x0 + t * vx), ys - (y0 + t * vy)) <= width
-    return near
+        dist = np.minimum(dist, np.hypot(xs - (x0 + t * vx), ys - (y0 + t * vy)))
+    return dist
+
+
+def _near_polyline(points, width: float) -> np.ndarray:
+    return _polyline_distance(points) <= width
 
 
 def _break_runs(mask: np.ndarray, longest: int) -> np.ndarray:
@@ -1660,6 +1681,48 @@ def dress_pens(canvas: EnvCanvas, scene: str, seed: int) -> None:
                 _scuff(put, gx + rng.randint(-10, 8), gy - rng.randint(4, 10), rng)
 
 
+# The muster plates (holding row, Fittings (1, 3)): lit floor markers at
+# the assembly point, nothing anyone interacts with. The repaint gave each
+# two lit squares, and ten of them - a 3x2 block and a row - read as a grid
+# of faces (R3-07). One lamp per plate: a round lens in a framed plate, the
+# room's steel (cold, like the light room_lighting gives it), a glint at
+# its top-left; the frame in lay_plates' language, a lit lip up and left,
+# a dark one down and right, a seam all round. Steel steps.
+MUSTER_TILE = (1, 3)
+MUSTER_PLATE = [
+    "2222222222222222",
+    "2555555555555532",
+    "2544444444444432",
+    "2545444444445432",
+    "2544444444444432",
+    "2544446666444432",
+    "2544468877644432",
+    "2544468777644432",
+    "2544467777644432",
+    "2544467777644432",
+    "2544446666444432",
+    "2544444444444432",
+    "2545444444445432",
+    "2544444444444432",
+    "2333333333333332",
+    "2222222222222222",
+]
+
+
+def muster_plates(canvas: EnvCanvas, scene: str, layers: list[str]) -> None:
+    """Every muster plate cell painted from MUSTER_PLATE, one lamp each."""
+    steel = canvas.index("steel")
+    for layer in ["FloorAndWalls"] + layers:
+        for (cx, cy), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) != MUSTER_TILE or cx * TILE >= W or cy * TILE >= H:
+                continue
+            for dy, row in enumerate(MUSTER_PLATE):
+                for dx, ch in enumerate(row):
+                    x, y = cx * TILE + dx, cy * TILE + dy
+                    if x < W and y < H:
+                        canvas.ramp[y, x], canvas.step[y, x] = steel, int(ch)
+
+
 def pen_plates(canvas: EnvCanvas, scene: str, seed: int) -> None:
     """Each cell's plate on the bar - or, for a top cell, the wall face - over
     it: drawn after the face, which would paint over the top cells' plates."""
@@ -1751,46 +1814,72 @@ def _feed_tray(put, x, y, rng, askew=False):
     _shadow(put, x + (1 if askew else 0), y, 8, 5)
 
 
+# A quilted pad, 12x8, warm steps: the top and left edges lit (5), the
+# bottom and right dark (3), a stitched border of dashes inside them, a
+# sheen on each of its two puffs - and no dark centre. The soft-cornered
+# oval with a warm 2 hollow it replaces read as a bread roll (R3-07).
 BEDDING = [
-    "..55555555..",
-    ".5544444443.",
-    "554434343443",
-    "544332223443",
-    "543322222343",
-    "544332223443",
-    ".4443434443.",
-    "..33333333..",
+    "555555555555",
+    "543443443443",
+    "544444444443",
+    "534544444433",
+    "544444445443",
+    "534444444433",
+    "543443443443",
+    "333333333333",
 ]
 
 
 def _bedding(put, x, y, rng):
-    """A bedding pad, 12x8, soft-cornered: a tan cushion (warm 4) with a lit
-    rim (warm 5) up and left, quilting, the hollow it is pressed into (warm
-    2-3), a few loose strands - and its shadow."""
+    """A bedding pad from BEDDING, a couple of loose strands - and its shadow."""
     for dy, row in enumerate(BEDDING):
         for dx, ch in enumerate(row):
-            if ch != ".":
-                put(x + dx, y + dy, "warm", int(ch))
-    for _ in range(3):
+            put(x + dx, y + dy, "warm", int(ch))
+    for _ in range(2):
         put(x + rng.choice((-1, 12)), y + rng.randint(2, 6), "warm", 4)
     _shadow(put, x, y, 12, 8)
 
 
+NEST_STRANDS = 11
+
+
 def _nest(put, x, y, rng):
-    """DV-4's bedding, pushed into the corner and heaped: straw strands
-    (warm 4-5) over a warm 3 heap with a ragged rim, the hollow it lies in
-    (warm 2), and strands dragged out across the mat."""
+    """DV-4's bedding, pushed into the corner and heaped, 15x11: a warm 3
+    heap with a ragged rim, straw strands radiating from the shallow hollow
+    it lies in - lit (warm 4) toward the light, up and left, dark (warm 2)
+    on the far side - the hollow a step below the heap and no deeper, and
+    strands dragged out across the mat. The heap round a warm 2 dish half
+    its width read as a burnt hole (R3-07)."""
+    cx, cy, rx, ry = x + 7, y + 5, 7.5, 5.5
+
+    def inside(px, py, slack=0.0):
+        nx, ny = (px - cx) / rx, (py - cy) / ry
+        return nx * nx + ny * ny <= 1.0 + slack
+
     for py in range(y, y + 11):
         for px in range(x, x + 15):
-            nx, ny = (px - x - 7) / 7.5, (py - y - 5) / 5.5
-            if nx * nx + ny * ny > 1.0 + rng.uniform(-0.2, 0.1):
-                continue
-            step = 3
-            if nx * nx * 1.6 + (ny - 0.1) ** 2 * 2.2 < 0.4:
-                step = 2
-            elif rng.random() < 0.45:
-                step = 5 if ny < 0 else 4
-            put(px, py, "warm", step)
+            if inside(px, py, rng.uniform(-0.2, 0.1)):
+                put(px, py, "warm", 3)
+    # The hollow: a shallow 5x3 dish where it lies.
+    for py in range(cy - 1, cy + 2):
+        for px in range(cx - 2, cx + 3):
+            if (px - cx) ** 2 / 6.25 + (py - cy) ** 2 / 2.25 <= 1.0:
+                put(px, py, "warm", 2)
+    # Straw from the dish's rim out to the heap's edge, a texel past it
+    # here and there.
+    for k in range(NEST_STRANDS):
+        angle = (k + rng.uniform(-0.3, 0.3)) * math.tau / NEST_STRANDS
+        dx, dy = math.cos(angle), math.sin(angle)
+        # Lit toward the light, dark only where the heap shades itself, and
+        # left as heap between - all dark on one side spun a pinwheel.
+        step = 4 if dx + dy < 0.1 else (2 if dx + dy > 0.9 else 3)
+        reach = rx * rng.uniform(0.8, 1.15)
+        t = 2.6
+        while t <= reach:
+            px, py = int(round(cx + dx * t)), int(round(cy + dy * t * ry / rx))
+            if inside(px, py, 0.15):
+                put(px, py, "warm", step)
+            t += 0.7
     for _ in range(8):
         sx, sy = x + rng.randint(-5, 14), y + rng.randint(10, 15)
         put(sx, sy, "warm", 4)
@@ -1889,6 +1978,22 @@ def calm_hazard(canvas: EnvCanvas, frames, emissive: np.ndarray, masks: dict) ->
     near = np.zeros((H, W), bool)
     for fx, fy, fw, fh in frames:
         near[max(0, fy - HAZARD_NEAR):min(H, fy + fh + HAZARD_NEAR), max(0, fx - HAZARD_NEAR):min(W, fx + fw + HAZARD_NEAR)] = True
+    # An upright stripe run that touches nothing frames nothing - the bay's
+    # free-standing post (R3-07) - and takes the near step whatever its
+    # distance from a fitting: it kept the loud step for framing nothing.
+    posts = sorted((x, y) for x, y, coords, _floor in masks["stripes"] if coords == HAZ_V)
+    runs: list[list[tuple[int, int]]] = []
+    for cell in posts:
+        if runs and runs[-1][-1] == (cell[0], cell[1] - 1):
+            runs[-1].append(cell)
+        else:
+            runs.append([cell])
+    for run in runs:
+        if any(masks["casters"][max(0, y * TILE - 1):min(H, (y + 1) * TILE + 1),
+                                max(0, x * TILE - 1):min(W, (x + 1) * TILE + 1)].any() for x, y in run):
+            continue
+        for x, y in run:
+            near[y * TILE:(y + 1) * TILE, x * TILE:(x + 1) * TILE] = True
     down = stripes & near
     canvas.step[down] = np.maximum(canvas.step[down].astype(np.int32) - 2, 0).astype(canvas.step.dtype)
 
@@ -1937,12 +2042,17 @@ DOSING_STATION = {"growth": (32, 160)}
 DOSING_SIZE = 32
 # The terminal at Bank A's head keeps its readout of the feed.
 DOSING_TERMINAL = {"growth": (2, 8)}
-DOSING_WHEEL = ["..LLM..",
-                ".L.S.M.",
-                "LSSHSSD",
+# A hand-wheel, 7x7: a rim lit on top (L), darkening round to its foot (M,
+# D), four spokes (S) into a darker hub (H). The 7x5 rosette before it had
+# the brightest texel at its hub and read as a flower (R3-07).
+DOSING_WHEEL = ["..LLL..",
+                ".L.S.L.",
+                "L..S..M",
+                "LSSHSSM",
+                "M..S..D",
                 ".M.S.D.",
-                "..MDD.."]
-DOSING_WHEEL_STEPS = {"L": 5, "M": 3, "D": 1, "S": 2, "H": 5}
+                "..DDD.."]
+DOSING_WHEEL_STEPS = {"L": 5, "M": 4, "D": 2, "S": 3, "H": 1}
 # The terminal beside it shows its readout (it was a dead black screen): two
 # lines of figures and a trace on the glass ramp, drawn into the screen at
 # this offset in the terminal's cell. Letters: glass steps.
@@ -2154,6 +2264,40 @@ def bank_lips(canvas: EnvCanvas, scene: str, layers: list[str]) -> None:
     canvas.step[lift] = np.minimum(canvas.step[lift] + RIM_LIFT, top)
 
 
+# The bay's pipe runs took the paint's highlight at the steel ramp's step 7
+# on two rows the length of the wall: the longest bright band in 03 and in
+# the key art, over the work (R3-07). Their top step goes one down, room by
+# room - the inverse of bank_lips, which lifts the ring's pipes inside a
+# bank's pool.
+PIPE_RUN_DOWN = {"cargo": 1}
+PIPE_TOP_SHARE = 0.1  # the top step is a band, not a flange's stray texel
+
+
+def dim_pipe_runs(canvas: EnvCanvas, room: str, scene: str, layers: list[str], atlas: np.ndarray) -> None:
+    """The steel of every horizontal pipe cell at or above the runs' top
+    step - the highest step at least PIPE_TOP_SHARE of the runs' texels
+    share - down by PIPE_RUN_DOWN; the tile's own texels only, not the deck
+    round it."""
+    if room not in PIPE_RUN_DOWN:
+        return
+    run = np.zeros((H, W), bool)
+    for layer in layers:
+        for (cx, cy), (_s, ax, ay, _a) in cells(scene, layer).items():
+            if (ax, ay) not in PIPES_H or cx * TILE >= W or cy * TILE >= H:
+                continue
+            opaque = tile_pixels(atlas, (ax, ay))[..., 3] >= 128
+            box = (slice(cy * TILE, (cy + 1) * TILE), slice(cx * TILE, (cx + 1) * TILE))
+            h, w = run[box].shape
+            run[box] |= opaque[:h, :w]
+    run &= canvas.ramp == canvas.index("steel")
+    if not run.any():
+        return
+    counts = np.bincount(canvas.step[run], minlength=16)
+    top = max(s for s in range(16) if counts[s] >= PIPE_TOP_SHARE * counts.sum())
+    high = run & (canvas.step >= top)
+    canvas.step[high] = np.maximum(canvas.step[high].astype(np.int32) - PIPE_RUN_DOWN[room], 0).astype(canvas.step.dtype)
+
+
 def plug_trays(canvas: EnvCanvas, scene: str, layers: list[str], seed: int) -> None:
     """The replant plug trays as dead ground where nothing came up: they
     read as a lit grille, then as more wilted trays (growth ring review)."""
@@ -2241,9 +2385,11 @@ def dosing_station(canvas: EnvCanvas, room: str, glow: list | None = None) -> No
     for y in range(oy, oy + size):
         for x in range(ox, ox + size):
             put(x, y, "steel", 2)
-    # The dose tank against the wall.
+    # The dose tank against the wall: a cylinder with a specular line at the
+    # ramp's top step (R3-07: the station is the plate's work, and in luma
+    # its pool sat a point under a lit tray's).
     tx0, tx1 = ox + 1, ox + 13
-    shade = [2, 4, 6, 7, 7, 6, 5, 5, 4, 3, 2, 1]
+    shade = [2, 4, 6, 7, 8, 7, 5, 5, 4, 3, 2, 1]
     for y in range(oy + 3, foot - 1):
         for i, x in enumerate(range(tx0, tx1)):
             put(x, y, "steel", shade[i])
@@ -2291,17 +2437,16 @@ def dosing_station(canvas: EnvCanvas, room: str, glow: list | None = None) -> No
         for y in range(hy - 1, hy + 4):
             put(x, y, "hazard", 3 if y == hy - 1 else 2)
     # The bypass: tee, spool, flanges, under the rust hand-wheel.
+    # Each wheel sits on its spindle, one texel of stem showing under it.
     bx = ox + 15
-    stamp(bx - 3, hy - 7, DOSING_WHEEL, rust)
-    put(bx, hy - 2, "steel", 5)
+    stamp(bx - 3, hy - 8, DOSING_WHEEL, rust)
     put(bx, hy - 1, "steel", 4)
     pipe_v(bx, hy + 3, foot - 2)
     flange(bx, hy + 9)
     flange(bx, foot - 3)
     # The injector, its ochre wheel, its sight glass of the dyed feed.
     ix = ox + 20
-    stamp(ix - 1, hy - 7, DOSING_WHEEL, ochre)
-    put(ix + 2, hy - 2, "steel", 5)
+    stamp(ix - 1, hy - 8, DOSING_WHEEL, ochre)
     put(ix + 2, hy - 1, "steel", 4)
     stamp(ix, hy + 3, ["66666", "67FF6", "6FFF5", "6fff4", "64443", "22222"],
           {"F": ("hazard", 5, True), "f": ("hazard", 4, True)})
@@ -2926,6 +3071,7 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     pipe_ends(canvas, scene, layers, seed + 4)
     lay_pen_mats(canvas, scene, masks, seed + 1)
     dress_pens(canvas, scene, seed + 5)
+    muster_plates(canvas, scene, layers)
     grow_moss(canvas, room, masks, seed + 2)
     stamp_stripes(canvas, masks, atlas)
     extrude_faces(canvas, prop_footprints(scene, layers, atlas))
@@ -2933,6 +3079,7 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     plug_trays(canvas, scene, layers, seed + 6)
     tray_shadows(canvas, scene, layers, masks)
     bank_lips(canvas, scene, layers)
+    dim_pipe_runs(canvas, room, scene, layers, atlas)
     calm_hazard(canvas, frame_rects(scene), emissive, masks)
     # After the stripes are calmed: its wheels, collars and dose are hazard
     # paint on purpose, the room's warm accent on the duty.
