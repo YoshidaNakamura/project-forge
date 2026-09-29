@@ -299,12 +299,23 @@ static func load_chapter(path: String) -> Dictionary:
 				% [node["id"], node["evidence_id"]]
 			)
 
+	var slots_by_id: Dictionary = {}
+	for slot in slots:
+		slots_by_id[slot["id"]] = slot
 	for clue in clues:
 		for slot_id in clue["slots"]:
 			if not slot_ids.has(slot_id):
 				return _failure(
 					"clue %s slots references unknown board slot %s"
 					% [clue["id"], slot_id]
+				)
+			# The evidence card points the player at a clue's slot, so a slot
+			# that refuses the clue's own node is a promise the board breaks
+			# (the 23:14 still, a Time node, was sent to ACTOR).
+			if not (slots_by_id[slot_id]["accepts"] as Array).has(clue["node_type"]):
+				return _failure(
+					"clue %s slots names %s, which does not accept a %s node"
+					% [clue["id"], slot_id, clue["node_type"]]
 				)
 
 	for relation in relations:

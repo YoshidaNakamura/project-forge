@@ -35,6 +35,7 @@ const TAB_FILL := Color(0.05, 0.07, 0.11)
 const FOCUS := UiPalette.FOCUS
 const FOCUS_FILL := Color(0.10, 0.12, 0.16)
 const MARK := float(UiPalette.FOCUS_MARKER)
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
 const TABS_Y := 26.0
 const TAB_H := 15.0
@@ -119,14 +120,33 @@ func _tab_price(id: String) -> String:
 	var minimum := int(panel.slot_minimums.get(id, 0))
 	if minimum <= 0:
 		return ""
-	return "%d/%d" % [_placed_in(id).size(), minimum]
+	return "%d/%d" % [_valid_in(id), minimum]
 
 
 func _price_color(id: String) -> Color:
 	if id == "relations":
 		return INK if _placed_relations().size() > 0 else INK_FAINT
 	var minimum := int(panel.slot_minimums.get(id, 0))
-	return GREEN if _placed_in(id).size() >= minimum else INK_FAINT
+	return GREEN if _valid_in(id) >= minimum else INK_FAINT
+
+
+## What a slot holds by the gate's count - collected, report-valid evidence,
+## each piece once (case_board_state.valid_evidence_count). A pin is not a
+## piece: Mara Vale alone in ACTOR priced it 1/1 in green, and the filing was
+## refused for a slot that held 0 of 1 (R3-01).
+func _valid_in(slot_id: String) -> int:
+	if panel.board == null or not panel.board.has_method("valid_evidence_count"):
+		return 0
+	return int(panel.board.valid_evidence_count(slot_id, panel.evidence))
+
+
+## The tag beside a pinned entry: PINNED for evidence; for a person or a
+## place, which the gate does not count, what it is.
+func _pinned_tag(node_id: String) -> String:
+	var node: Dictionary = panel.node_definitions.get(node_id, {})
+	if String(node.get("evidence_id", "")).is_empty():
+		return "named — not evidence"
+	return "PINNED"
 
 
 func _draw_prompt(font: Font, focus: String) -> void:
@@ -163,8 +183,10 @@ func _draw_case(font: Font, focus: String) -> void:
 			if y > limit:
 				break
 			_draw_icon(String(node_id), Vector2(LEFT_PANE.position.x + VALUE_X, y - 9.0), INK_DIM)
+			# A person or a place on a slot is named there, not counted: DIM.
+			var counts := _pinned_tag(String(node_id)) == "PINNED"
 			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X + ICON_STEP, y), _title_of(String(node_id)),
-				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - ICON_STEP - 8.0, 12, INK)
+				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - ICON_STEP - 8.0, 12, INK if counts else INK_DIM)
 			y += ROW
 	if y <= limit:
 		var made := _placed_relations().size()
@@ -189,7 +211,8 @@ func _draw_offers(font: Font, focus: String) -> void:
 		_draw_relation_offers(font)
 		return
 	var y := _pane_header(RIGHT_PANE, "EVIDENCE")
-	var options: Array = panel._available_nodes()
+	# Only what the focused slot takes (case_board._offered_nodes).
+	var options: Array = panel._offered_nodes(focus) if panel.has_method("_offered_nodes") else panel._available_nodes()
 	if options.is_empty():
 		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), "Nothing gathered yet.",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
@@ -207,14 +230,21 @@ func _draw_offers(font: Font, focus: String) -> void:
 			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS)
 		var is_pinned: bool = node_id in pinned
+		var tag := _pinned_tag(node_id) if is_pinned else ""
+		var counts := tag == "PINNED"
 		_draw_icon(node_id, Vector2(RIGHT_PANE.position.x + 18.0, y - 9.0),
 			FOCUS if chosen else (INK if is_pinned else INK_FAINT))
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0 + ICON_STEP, y), _title_of(node_id),
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0 - ICON_STEP, 12,
-			INK if chosen or is_pinned else INK_DIM)
+		# The title stops short of the tag, whichever tag it is.
+		var title_limit := RIGHT_PANE.size.x - 64.0 - ICON_STEP
 		if is_pinned:
-			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "PINNED",
-				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN)
+			var tag_w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			title_limit = minf(title_limit, RIGHT_PANE.size.x - 8.0 - tag_w - 6.0 - 18.0 - ICON_STEP)
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0 + ICON_STEP, y), _title_of(node_id),
+			HORIZONTAL_ALIGNMENT_LEFT, title_limit, 12,
+			INK if chosen or (is_pinned and counts) else INK_DIM)
+		if is_pinned:
+			draw_string(font, Vector2(RIGHT_PANE.position.x, y), tag,
+				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN if counts else INK_DIM)
 		y += ROW
 	if first + fits < options.size():
 		_more_mark(font, RIGHT_PANE)
@@ -253,28 +283,40 @@ func _draw_relation_offers(font: Font) -> void:
 		_more_mark(font, RIGHT_PANE)
 
 
+## The FILE pane: each slot by the gate's count, "short" a quiet DIM (nothing
+## is lost by it), and the call as keycaps like every other hint. Whether any
+## conclusion would file, and if none the shift's next step, is Main's one
+## readiness source (case_board.filing_readiness), so this pane and the
+## report never disagree. Opening the report spends nothing, so no amber:
+## the frame goes OK-green when the case holds.
+const FILE_OPEN := "ENTER open the report"
+const FILE_REVIEW := "ENTER review — it cannot be filed yet"
+
+
 func _draw_file(font: Font) -> void:
 	var y := _pane_header(RIGHT_PANE, "FILE THE REPORT")
-	var ready := true
 	for slot in panel.slot_order:
 		var id := String(slot)
 		var minimum := int(panel.slot_minimums.get(id, 0))
-		var have := _placed_in(id).size()
+		var have := _valid_in(id)
 		var holds := have >= minimum
-		ready = ready and holds
 		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), id.to_upper(),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
 		draw_string(font, Vector2(RIGHT_PANE.position.x + VALUE_X, y),
 			"%d / %d  %s" % [have, minimum, "holds" if holds else "short"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else UiPalette.DANGER)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else INK_DIM)
 		y += ROW
 	y += 6.0
-	var call := "ENTER  open the report" if ready else "ENTER  review - it cannot be filed yet"
+	var filing: Dictionary = panel.filing_readiness() if panel.has_method("filing_readiness") else {}
+	var ready := bool(filing.get("ok", false))
 	var box := Rect2(RIGHT_PANE.position.x + 8.0, y - 10.0, RIGHT_PANE.size.x - 16.0, 17.0)
 	draw_rect(box, PICK_FILL)
-	UiDraw.frame(self, box, AMBER if ready else PANE_EDGE)
-	draw_string(font, Vector2(box.position.x, y + 1.0), call,
-		HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 12, AMBER if ready else INK_DIM)
+	UiDraw.frame(self, box, GREEN if ready else PANE_EDGE)
+	KeyHintRow.draw_line_of_keys(self, font, FILE_OPEN if ready else FILE_REVIEW, box, 12, INK_DIM)
+	var step := String(filing.get("step", ""))
+	if not ready and not step.is_empty():
+		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y + 22.0), "next: %s" % step,
+			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 18.0, 12, INK_DIM)
 
 
 # --- furniture ----------------------------------------------------------------

@@ -6,8 +6,10 @@ extends SceneTree
 ## This probe plays an entire run - all three shifts to the good ending -
 ## in a real window, so every draw layer (board columns, filing cards,
 ## ceremony, toasts, fades) renders across every chapter's real states.
-## It fails loudly if any milestone does not appear, and saves a shot of
-## each so the run can be reviewed like a filmstrip.
+## Each shift is filed through the report itself, by key (R3-01): FILE on
+## the board, a pick, ENTER to arm, ENTER to file. It fails loudly if any
+## milestone does not appear, and saves a shot of each so the run can be
+## reviewed like a filmstrip.
 ##
 ## Run:  godot --path . --script res://tools/playtest_run.gd
 ##       add `-- --pad` to play the same run on a gamepad: every key the
@@ -98,21 +100,56 @@ func _process(_delta: float) -> bool:
 		4:
 			_check(main.board_ui == null or not main.board_ui.visible, "chapter %d board closes on ESC" % (_chapter + 1))
 			_work_the_shift()
-			main._record_pillar(_hypothesis(true))
-			var report_action: Dictionary = main._find_interaction("submit_report")
-			if report_action.is_empty():
-				_check(false, "chapter %d has a submit_report interaction" % (_chapter + 1))
-			else:
-				main.commit_interaction(InteractionResult.from_content(report_action))
+			# The case built to every slot's minimum, then filed the way a
+			# player files it (R3-01): B, FILE, ENTER, a pick, ENTER, ENTER.
+			_fill_board()
+			_tap_physical(KEY_B)
+		5:
+			_check(main.board_ui != null and main.board_ui.visible, "chapter %d board opens to file" % (_chapter + 1))
+			# RIGHT to the FILE tab from whichever tab the board kept (it
+			# remembers its focus across ESC), then ENTER.
+			var tabs: int = main.board_ui.focus_order.size()
+			for _step in posmod(main.board_ui.focus_order.find("report") - int(main.board_ui.focus_index), tabs):
+				_tap_code(KEY_RIGHT)
+		6:
+			var on_file: bool = main.board_ui.focus_order[int(main.board_ui.focus_index)] == "report"
+			_check(on_file, "chapter %d RIGHT reaches the FILE tab" % (_chapter + 1))
+			_shot("ch%d_file_pane" % (_chapter + 1))
+			_tap_code(KEY_ENTER)
+		7:
+			_check(main.report_ui != null and main.report_ui.visible, "chapter %d ENTER on FILE opens the report" % (_chapter + 1))
+			_check(main.board_ui == null or not main.board_ui.visible, "chapter %d board goes down under the report" % (_chapter + 1))
+			_check(int(main.report_ui.selected_index) < 0, "chapter %d report opens with nothing chosen" % (_chapter + 1))
+			var ids: Array = main.report_ui.hypothesis_ids()
+			for _step in ids.find(_hypothesis(true)) + 1:
+				_tap_code(KEY_DOWN)
+		8:
+			# The report takes no key in its first moments (report_panel.OPEN_GUARD_MS).
+			if Time.get_ticks_msec() - int(main.report_ui.get("_opened_msec")) < int(main.report_ui.OPEN_GUARD_MS) + 50:
+				_wait = SETTLE - 6
+				return false
+			_check(String(main.report_ui._selected_id()) == _hypothesis(true), "chapter %d DOWN reaches the canonical conclusion" % (_chapter + 1))
+			_check(bool(main.report_ui.can_file()), "chapter %d the built case is ready to file" % (_chapter + 1))
+			_shot("ch%d_report" % (_chapter + 1))
+			_tap_code(KEY_ENTER)
+		9:
+			_check(bool(main.report_ui.armed()), "chapter %d the first ENTER arms the filing" % (_chapter + 1))
+			_tap_code(KEY_ENTER)
+		10:
+			_check(main.chapter.flags.has("report_submitted"), "chapter %d the second ENTER files it" % (_chapter + 1))
+			_check(main.report_ui == null or not main.report_ui.visible, "chapter %d report goes down once filed" % (_chapter + 1))
+			var title := "" if main.dialogue == null or main.dialogue.speaker_label == null else String(main.dialogue.speaker_label.text)
+			_check(title.begins_with("REPORT FILED"), "chapter %d payoff card is titled REPORT FILED (got '%s')" % [_chapter + 1, title])
+			_shot("ch%d_filed" % (_chapter + 1))
 			if main.advance_to_next_chapter():
 				_chapter += 1
 				_stage = 1
 				_wait = SETTLE - 12  # catch the save toast while it still shows
 				_shot("ch%d_advance_toast" % (_chapter + 1))
 				return false
-			# Last shift: the walk-out happens in stage 5, one dismissal per
+			# Last shift: the walk-out happens in stage 11, one dismissal per
 			# tick, because the closing cards present themselves deferred.
-		5:
+		11:
 			if main.final_choice != null and main.final_choice.visible:
 				# A player reads the decision before pressing: the panel takes
 				# no key in its first moments (final_choice.OPEN_GUARD_MS).
@@ -123,7 +160,7 @@ func _process(_delta: float) -> bool:
 				_walkout += 1
 				if _walkout > 60:
 					_check(false, "run ends at the final choice")
-					_stage = 9
+					_stage = 15
 					return false
 				if main.dialogue != null and main.dialogue.visible:
 					_tap_code(KEY_ENTER)
@@ -145,15 +182,15 @@ func _process(_delta: float) -> bool:
 			_check(good >= 0, "a clean record offers the good ending")
 			main.final_choice.index = maxi(good, 0)
 			_tap_code(KEY_ENTER)
-		6:
+		12:
 			_check(not main._ending.is_empty(), "committing resolves an ending")
 			_check(bool(main._ending.get("is_good", false)), "the resolved ending is the good one")
 			_check(main.dialogue != null and main.dialogue.visible, "the ending starts playing")
 			_shot("ending_ceremony")
 			_tap_code(KEY_ENTER)
-		7:
+		13:
 			_tap_code(KEY_ENTER)
-		8:
+		14:
 			var body := "" if main.dialogue == null or main.dialogue.body_label == null else String(main.dialogue.body_label.text)
 			# The sign-off (R3-02): its ways out are its key row - R (SELECT on
 			# a pad) for a new game - and it takes no ENTER once its words are out.
@@ -164,7 +201,7 @@ func _process(_delta: float) -> bool:
 				_walkout += 1
 				if _walkout > 60:
 					_check(false, "the closing card holds the screen")
-					_stage = 9
+					_stage = 15
 					return false
 				if main.dialogue != null and main.dialogue.visible:
 					_tap_code(KEY_ENTER)
@@ -175,7 +212,7 @@ func _process(_delta: float) -> bool:
 			_check(true, "the closing card holds the screen")
 			_check(body.contains("held") or named, "the closing card names the way back")
 			_shot("closing_card")
-		9:
+		15:
 			if main.saves != null:
 				main.saves.clear_saves()
 			if main.progress != null and main.progress.has_method("clear"):
@@ -228,6 +265,25 @@ func _work_the_shift() -> void:
 			break
 		if not moved:
 			return
+
+
+## The case built to every slot's minimum from what the shift gathered; the
+## board's own rule (place_node) decides what goes where. The keys then file
+## it through the report, so the panel is played, not bypassed.
+func _fill_board() -> void:
+	for slot in main.content.get("board", {}).get("slots", []):
+		var slot_id := String((slot as Dictionary).get("id", ""))
+		var accepts: Array = (slot as Dictionary).get("accepts", [])
+		var minimum := int((slot as Dictionary).get("minimum", 0))
+		var counted := 0
+		for node in main.content.get("board", {}).get("nodes", []):
+			if counted >= minimum:
+				break
+			var node_def: Dictionary = node
+			if not accepts.has(String(node_def.get("type", ""))) or String(node_def.get("evidence_id", "")).is_empty():
+				continue
+			if main.board.place_node(slot_id, String(node_def.get("id", ""))):
+				counted += 1
 
 
 func _hypothesis(canonical: bool) -> String:

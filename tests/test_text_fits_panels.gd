@@ -121,6 +121,67 @@ func run(a) -> void:
 	_check_closing_run(a, dialogue_box, ceremony_box)
 	_check_endings(a, tree, ceremony_box)
 	_check_held_initials(a, dialogue_box)
+	var warning_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "ReviewWarning")
+	a.is_true(warning_box.has("font"), "Report warning label should be measurable")
+	if warning_box.has("font"):
+		_check_readiness(a, tree, warning_box)
+
+
+const AUDIO_PLAYERS := [
+	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+]
+
+
+## The report's warning box holds why a conclusion is not ready (R3-01), and
+## the worst case is second zero: the shift not begun, every clue uncollected,
+## every slot short - three lines. Each chapter's, for each of its conclusions,
+## with the chain line at the longest step the chapter can name, has to fit.
+## Built through Main, since the lines are Main's (report_readiness).
+func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	var main = packed.instantiate()
+	for player_name in AUDIO_PLAYERS:
+		var player := main.get_node_or_null(player_name)
+		if player != null:
+			main.remove_child(player)
+			player.free()
+	main.configure_for_test("user://saves_test_fit_%d" % Time.get_ticks_usec())
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	main._dismiss_title()
+	var checked := 0
+	while true:
+		for _step in 12:
+			if main.dialogue == null or not main.dialogue.visible:
+				break
+			main.dialogue.dismiss()
+			main._on_dialogue_dismissed()
+		var id := String(main.content.get("id", ""))
+		var longest_step := ""
+		for entry in main.content.get("interactions", []):
+			var words: String = main._step_words(entry)
+			if words.length() > longest_step.length():
+				longest_step = words
+		for report in main.content.get("reports", []):
+			var report_id := String((report as Dictionary).get("id", ""))
+			var state: Dictionary = main.report_readiness(report_id)
+			a.equals(state.get("ok", true), false, "%s: %s is not ready at second zero" % [id, report_id])
+			var lines: Array = (state.get("lines", []) as Array).duplicate()
+			if not lines.is_empty() and String(lines[0]).begins_with("The shift is not done"):
+				lines[0] = main.CHAIN_LINE % longest_step
+			a.is_true(lines.size() <= 3, "%s: %s's readiness is at most three lines (%d)" % [id, report_id, lines.size()])
+			_check(a, box, id, "readiness for %s" % report_id, "\n".join(PackedStringArray(lines)))
+		checked += 1
+		if not main.advance_to_next_chapter():
+			break
+	a.equals(checked, main.chapter_paths.size(), "Every registered chapter's readiness text was measured")
+	if main.saves != null:
+		main.saves.clear_saves()
+	if main.settings != null and main.settings.has_method("clear"):
+		main.settings.clear()
+	tree.root.remove_child(main)
+	main.free()
 
 
 ## "I. Ilyan" is one name (studio review, BUG-02): the writing joins an

@@ -31,11 +31,14 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	# The filing bar: full width, lit edge - the one irreversible press on
 	# this screen gets the plate the keycap row sits on.
+	# Amber only over a conclusion the record would take: with nothing chosen,
+	# or one it refuses, nothing will be spent and the bar is a quiet note.
+	var can_file: bool = not panel.has_method("can_file") or panel.can_file()
 	var submit := (panel as Node).get_node_or_null("Submit") as Control
 	if submit != null:
 		var bar := Rect2(submit.position, submit.size)
 		draw_rect(bar, CARD_FILL)
-		UiDraw.frame(self, bar, AMBER)
+		UiDraw.frame(self, bar, AMBER if can_file else EDGE)
 	var y := 26.0
 	if not String(panel.central_question).is_empty():
 		draw_string(font, Vector2(16, y), String(panel.central_question),
@@ -48,12 +51,13 @@ func _draw() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, 400, 12, UiPalette.HEAD)
 	var keys_w := ceilf(KeyHintRow.line_width(font, CHOOSE, 12))
 	KeyHintRow.draw_line_of_keys(self, font, CHOOSE, Rect2(624.0 - keys_w, y - 11.0, keys_w, 14.0), 12, INK_DIM)
-	var where := "%d of %d" % [wrapi(panel.selected_index, 0, count) + 1, count]
+	# No card is focused until the player picks one (R3-01).
+	var pick: int = -1 if int(panel.selected_index) < 0 else wrapi(int(panel.selected_index), 0, count)
+	var where := "%d of %d" % [pick + 1, count] if pick >= 0 else "none chosen"
 	var where_w := font.get_string_size(where, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(font, Vector2(624.0 - keys_w - 14.0 - where_w, y), where,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
 	y += 8.0
-	var pick := wrapi(panel.selected_index, 0, count)
 	for i in count:
 		var text := String(panel.hypotheses[i].get("label", ""))
 		var chosen := i == pick

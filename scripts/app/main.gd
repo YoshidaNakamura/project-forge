@@ -529,12 +529,17 @@ func _wire_signals() -> void:
 			board_ui.report_requested.connect(_open_report)
 		if board_ui.has_signal("visibility_changed"):
 			board_ui.visibility_changed.connect(_sync_player_controls)
+		# One readiness source for the FILE pane and the report (R3-01).
+		if "readiness" in board_ui:
+			board_ui.readiness = filing_readiness
 
 	if report_ui != null:
 		if report_ui.has_signal("submit_requested"):
 			report_ui.submit_requested.connect(_on_report_requested)
 		if report_ui.has_signal("visibility_changed"):
 			report_ui.visibility_changed.connect(_sync_player_controls)
+		if "readiness" in report_ui:
+			report_ui.readiness = report_readiness
 
 	presentation.committed.connect(_on_committed)
 	presentation.threshold_changed.connect(_on_threshold_changed)
@@ -1895,7 +1900,10 @@ func _open_report() -> void:
 		report_ui.show_review_warning(evidence.unreviewed_ids())
 	if should_emit_report_ready():
 		presentation.report_ready.emit()
-	report_ui.show()
+	if report_ui.has_method("open"):
+		report_ui.open()
+	else:
+		report_ui.show()
 	UiMotion.pop(report_ui)
 	if board_ui != null:
 		board_ui.hide()
@@ -1905,9 +1913,13 @@ func _open_report() -> void:
 func _on_report_requested(hypothesis_id: String) -> void:
 	var result: Dictionary = submit_report(hypothesis_id)
 	if not result.get("ok", false):
-		# "required clues missing" is a developer's sentence. The player gets
-		# the gap itself: which evidence is uncollected, which slot is short.
-		if dialogue != null and dialogue.has_method("present"):
+		# The bar does not arm for a conclusion that is not ready, so this is
+		# the backstop, and it lands in the report's own warning box: a line
+		# presented under the report's plate was covered by it and lost its
+		# ENTER to it, and nothing seemed to happen (R3-01).
+		if report_ui != null and report_ui.has_method("show_refusal"):
+			report_ui.show_refusal(_refusal_text(hypothesis_id))
+		elif dialogue != null and dialogue.has_method("present"):
 			dialogue.present("REPORT BLOCKED", _refusal_text(hypothesis_id))
 		_sync_player_controls()
 		return
@@ -1927,20 +1939,42 @@ func _on_report_requested(hypothesis_id: String) -> void:
 	_sync_player_controls()
 
 
-## Why the record will not take this conclusion, named so the player can go
-## and fix it. Counts through the board's own counting rule, so this message
-## and the actual gate can never disagree.
-func _refusal_text(hypothesis_id: String) -> String:
+## The chain line of a readiness, with the next step's words in it.
+const CHAIN_LINE := "The shift is not done: %s first."
+const CHAIN_LINE_SHUT := "The shift is not done."
+
+## Whether the record would take this conclusion now and, if not, why - in
+## the player's words, and compact: three lines at most, so the report's
+## warning box holds them. The ONE place readiness is decided (R3-01): the
+## report's bar and warning, the board's FILE pane and the refusal all ask
+## here, and it counts through the board's own rule, so none of them can
+## disagree with the gate (report.can_submit).
+## {ok, lines, step}: `step` is the next chain step's words when the shift is
+## not far enough along to file at all ("" once it is).
+func report_readiness(hypothesis_id: String) -> Dictionary:
+	var lines: Array[String] = []
+	var step := ""
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty() or interaction == null \
+			or not interaction.conditions_met(report_content, chapter.flags):
+		step = _step_words(_next_step(report_content))
+		lines.append(CHAIN_LINE % step if not step.is_empty() else CHAIN_LINE_SHUT)
 	var definition: Dictionary = {}
 	for report_def in content.get("reports", []):
 		if String((report_def as Dictionary).get("id", "")) == hypothesis_id:
 			definition = report_def
 	if definition.is_empty():
-		return "The record will not take this conclusion."
-	var lines: Array[String] = []
+		lines.append("The record will not take this conclusion.")
+		return {"ok": false, "lines": lines, "step": step}
+	var missing: Array[String] = []
 	for clue_id in definition.get("required_clues", []):
-		if evidence.get_record(String(clue_id)).is_empty():
-			lines.append("· evidence not yet collected — %s" % _clue_title(String(clue_id)))
+		var record: Dictionary = evidence.get_record(String(clue_id))
+		if record.is_empty() or not bool(record.get("valid_for_report", false)):
+			missing.append(_clue_title(String(clue_id)))
+	if not missing.is_empty():
+		var more := "" if missing.size() == 1 else " (+%d more)" % (missing.size() - 1)
+		lines.append("Not yet collected: %s%s" % [missing[0], more])
+	var short: Array[String] = []
 	for slot in content.get("board", {}).get("slots", []):
 		var slot_id := String((slot as Dictionary).get("id", ""))
 		if not (definition.get("required_slots", []) as Array).has(slot_id):
@@ -1950,10 +1984,79 @@ func _refusal_text(hypothesis_id: String) -> String:
 		if board.has_method("valid_evidence_count"):
 			have = int(board.valid_evidence_count(slot_id, evidence))
 		if have < minimum:
-			lines.append("· %s holds %d of %d pieces of evidence" % [slot_id.to_upper(), have, minimum])
+			short.append("%s %d/%d" % [slot_id.to_upper(), have, minimum])
+	if not short.is_empty():
+		lines.append("Short: %s" % " · ".join(short))
+	var ok: bool = lines.is_empty() and bool(report.can_submit(hypothesis_id, board, evidence).get("ok", false))
+	if not ok and lines.is_empty():
+		lines.append("The record will not take this conclusion yet.")
+	return {"ok": ok, "lines": lines, "step": step}
+
+
+## The board's FILE pane asks one question of report_readiness: would any
+## conclusion file, and if none, what is the shift's next step.
+func filing_readiness() -> Dictionary:
+	var step := ""
+	for report_def in content.get("reports", []):
+		var state: Dictionary = report_readiness(String((report_def as Dictionary).get("id", "")))
+		if bool(state.get("ok", false)):
+			return {"ok": true, "step": ""}
+		if step.is_empty():
+			step = String(state.get("step", ""))
+	return {"ok": false, "step": step}
+
+
+## The step a player takes next towards `action`: for each flag it requires
+## and the shift has not set, the interaction whose `set` provides it - and
+## when that one is not open yet, the same question of it - until one whose
+## conditions are met is found. {} when there is none: the chain is cut, or
+## shut by a flag like report_only. Breadth-first, each interaction asked
+## once, so a cycle in the content cannot hang it. The report's warning and
+## the FILE pane name its words; R3-05's fitting prompt reuses it, so it
+## stays general: any action, any chapter.
+func _next_step(action: Dictionary) -> Dictionary:
+	if interaction == null or action.is_empty():
+		return {}
+	var seen: Dictionary = {String(action.get("id", "")): true}
+	var frontier: Array = [action]
+	while not frontier.is_empty():
+		var step: Dictionary = frontier.pop_front()
+		for flag in step.get("requires", []):
+			if chapter.flags.has(flag):
+				continue
+			for entry in content.get("interactions", []):
+				var provider: Dictionary = entry
+				var provider_id := String(provider.get("id", ""))
+				if seen.has(provider_id) or not (provider.get("set", []) as Array).has(flag):
+					continue
+				seen[provider_id] = true
+				if interaction.conditions_met(provider, chapter.flags):
+					return provider
+				frontier.append(provider)
+	return {}
+
+
+## A step in words for a prompt or a warning: its verb and the room's name
+## for its fitting ("USE CARGO TERMINAL"), the target id in capitals when the
+## room carries no name. "" for no step.
+func _step_words(step: Dictionary) -> String:
+	if step.is_empty():
+		return ""
+	var target := String(step.get("target", ""))
+	var name := _anchor_name(target)
+	if name.is_empty():
+		name = target.replace("_", " ").to_upper()
+	var verb := String(TARGET_VERBS.get(String(step.get("kind", "")), ""))
+	return ("%s %s" % [verb, name]).strip_edges()
+
+
+## Why the record will not take this conclusion, for the report's warning box:
+## report_readiness's lines, one under the other.
+func _refusal_text(hypothesis_id: String) -> String:
+	var lines: Array = report_readiness(hypothesis_id).get("lines", [])
 	if lines.is_empty():
 		return "The record will not take this conclusion yet."
-	return "This conclusion is not ready to file:\n\n%s" % "\n".join(lines)
+	return "\n".join(lines)
 
 
 func _show_evidence_card(clue_id: String) -> void:
@@ -1963,15 +2066,25 @@ func _show_evidence_card(clue_id: String) -> void:
 		var clue: Dictionary = entry
 		if String(clue.get("id", "")) != clue_id:
 			continue
-		var slots: Array = clue.get("slots", [])
 		var source: Dictionary = clue.get("source", {})
 		hud.show_evidence(
 			String(clue.get("title", clue_id)),
 			String(source.get("label", "")),
-			String(slots[0]) if not slots.is_empty() else "",
+			evidence_card_slot(clue),
 			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", "")))
 		)
 		return
+
+
+## The slot the evidence card points at: the first of the clue's slots that
+## takes the clue's own board node, "" when none does. The 23:14 still, a
+## Time node, was sent to ACTOR, which refuses it (R3-01).
+func evidence_card_slot(clue: Dictionary) -> String:
+	var node_type := String(clue.get("node_type", "Evidence"))
+	for slot_id in clue.get("slots", []):
+		if board.has_method("accepts") and (board.accepts(String(slot_id)) as Array).has(node_type):
+			return String(slot_id)
+	return ""
 
 
 func _clue_title(clue_id: String) -> String:

@@ -12,6 +12,7 @@ func run(a) -> void:
 	_test_json_round_trip(a)
 	_test_transactional_restore(a)
 	_test_forged_metadata_restore(a)
+	_test_restore_outlives_a_rewrite(a)
 	_test_reconfigure(a)
 
 
@@ -291,6 +292,49 @@ func _test_forged_metadata_restore(a) -> void:
 		baseline,
 		"Forged report validity should reject the entire restore transaction"
 	)
+
+
+## A mid-shift checkpoint outlives a rewrite of the clue it holds: the
+## source's label, the slots, the title are the writer's to change between
+## builds (R3-01 moved camera_2314 to SEQUENCE; cont. 93 renamed the dosing
+## station's label). Only the provenance - the source's kind and id - has to
+## agree, and the restored record wears the new words.
+func _test_restore_outlives_a_rewrite(a) -> void:
+	var registry := EvidenceRegistry.new()
+	registry.configure(_clues())
+	registry.apply_committed_event({"action_count": 3, "grant_clues": ["seal_marks", "camera_2314"]})
+	registry.mark_reviewed("seal_marks")
+	var saved: Dictionary = registry.snapshot()
+
+	var rewritten: Array = _clues()
+	rewritten[0]["title"] = "Seal C-17, rebuilt after the fact"
+	rewritten[0]["source"]["label"] = "Seal C-17 (west face)"
+	rewritten[0]["slots"] = ["actor", "sequence"]
+	rewritten[1]["slots"] = ["sequence"]
+	rewritten[1]["source"]["label"] = "Surveillance station"
+	var next := EvidenceRegistry.new()
+	next.configure(rewritten)
+	next.restore(saved)
+	a.equals(next.collected_ids(), ["camera_2314", "seal_marks"], "Both records survive the rewrite")
+	var seal: Dictionary = next.get_record("seal_marks")
+	a.equals(seal.get("reviewed"), true, "and keep their review state")
+	a.equals(seal.get("collected_at_action"), 3, "and when they were found")
+	a.equals(seal.get("source", {}).get("label"), "Seal C-17 (west face)", "wearing the source's new label")
+	a.equals(seal.get("source", {}).get("id"), "seal_c17", "over the same provenance")
+
+	# A different provenance is still another clue, not a rewrite.
+	var moved: Array = _clues()
+	moved[0]["source"]["id"] = "seal_c18"
+	var other := EvidenceRegistry.new()
+	other.configure(moved)
+	other.restore(saved)
+	a.equals(other.collected_ids(), [], "A record from another source does not restore")
+	var rekinded: Array = _clues()
+	rekinded[0]["source"]["kind"] = "terminal"
+	var third := EvidenceRegistry.new()
+	third.configure(rekinded)
+	third.restore(saved)
+	a.equals(third.collected_ids(), [], "nor one from another kind of source")
 
 
 func _test_reconfigure(a) -> void:

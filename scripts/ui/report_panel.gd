@@ -8,8 +8,17 @@ var hypotheses: Array[Dictionary] = [
 	{"id": "command_coverup", "label": "command_coverup"},
 	{"id": "mara_sabotage", "label": "mara_sabotage"},
 ]
-var selected_index := 0
+## Nothing chosen until the player picks (R3-01: the panel opened on its
+## first conclusion, and the first was the right answer in every shift).
+var selected_index := -1
 var clue_titles: Dictionary = {}
+## Main's report_readiness: hypothesis_id -> {ok, lines}. Left unset - the
+## panel on its own, in a test - every conclusion is ready.
+var readiness: Callable
+var _unread_names: Array[String] = []
+var _ready_state: Dictionary = {"ok": true, "lines": []}
+## A refusal from the gate itself (Main's backstop), up until the pick moves.
+var _refusal := ""
 
 
 
@@ -37,7 +46,8 @@ func configure(reports: Array, clues: Array = []) -> void:
 	if next.is_empty():
 		return
 	hypotheses = next
-	selected_index = 0
+	selected_index = -1
+	_refusal = ""
 	_refresh()
 
 
@@ -49,19 +59,29 @@ func hypothesis_ids() -> Array[String]:
 
 
 func show_review_warning(unreviewed: Array) -> void:
-	var warning := get_node_or_null("ReviewWarning") as Label
-	var names: Array[String] = []
+	_unread_names.clear()
 	for item in unreviewed:
 		var clue_id := String(item)
-		names.append(String(clue_titles.get(clue_id, clue_id)))
-	if warning != null:
-		if names.is_empty():
-			warning.text = ""
-		else:
-			warning.text = (
-				"NOT YET READ: %s. You can still submit." % ", ".join(names)
-			)
+		_unread_names.append(String(clue_titles.get(clue_id, clue_id)))
 	_refresh()
+
+
+## The gate's own refusal, in the warning box (Main's backstop behind a bar
+## that would not arm) - never a line under this plate, which covered it.
+func show_refusal(text: String) -> void:
+	_refusal = text
+	_disarm()
+	_refresh()
+
+
+## A conclusion is picked.
+func chosen() -> bool:
+	return selected_index >= 0 and not hypotheses.is_empty()
+
+
+## The picked conclusion would file: the bar is amber and ENTER arms.
+func can_file() -> bool:
+	return chosen() and bool(_ready_state.get("ok", true))
 
 
 ## Filing cannot be undone (round 2 sign-off): the panel takes no ENTER for
@@ -72,14 +92,33 @@ const OPEN_GUARD_MS := 350
 const ARM_MS := 3000
 const SUBMIT_TEXT := "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"
 const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"
+## The bar with nothing picked, and over a conclusion the record will not
+## take: quiet notes in DIM - no amber, since nothing will be spent (R3-01).
+const CHOOSE_TEXT := "UP/DOWN choose a conclusion"
+const NOT_READY_TEXT := "NOT READY TO FILE"
 var _opened_msec := -100000
 var _armed_until := 0
+
+
+## Every opening starts with nothing chosen and asks readiness afresh. Main
+## opens the report through here; a bare show() (the capture tool) is caught
+## by the visibility notification below, which the tree sends.
+func open() -> void:
+	selected_index = -1
+	_refusal = ""
+	_opened_msec = Time.get_ticks_msec()
+	_disarm()
+	show()
+	_refresh()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
 		_opened_msec = Time.get_ticks_msec()
+		selected_index = -1
+		_refusal = ""
 		_disarm()
+		_refresh()
 
 
 ## True while the next ENTER files.
@@ -89,9 +128,7 @@ func armed() -> bool:
 
 func _disarm() -> void:
 	_armed_until = 0
-	var submit := get_node_or_null("Submit") as Label
-	if submit != null:
-		submit.text = SUBMIT_TEXT
+	_refresh_bar()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,27 +137,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _armed_until > 0 and not armed():
 		_disarm()
 	# The conclusions stand in a column, so UP/DOWN move through them too -
-	# a player who sees a stack presses the vertical keys first.
+	# a player who sees a stack presses the vertical keys first. From nothing
+	# chosen, DOWN lands on the first card and UP on the last.
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_up"):
-		selected_index = wrapi(selected_index - 1, 0, hypotheses.size())
-		_disarm()
-		_refresh()
+		selected_index = hypotheses.size() - 1 if selected_index < 0 \
+			else wrapi(selected_index - 1, 0, hypotheses.size())
+		_move_pick()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):
-		selected_index = wrapi(selected_index + 1, 0, hypotheses.size())
-		_disarm()
-		_refresh()
+		selected_index = 0 if selected_index < 0 else wrapi(selected_index + 1, 0, hypotheses.size())
+		_move_pick()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_accept", false, true):
 		# Exact: ALT+ENTER is the full-screen key, not a filing (R3-02).
 		_mark_input_handled()
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 			return
+		# Nothing chosen, or a conclusion the record will not take: ENTER does
+		# nothing - the bar and the warning under it say why.
+		if not can_file():
+			return
 		if not armed():
 			_armed_until = Time.get_ticks_msec() + ARM_MS
-			var submit := get_node_or_null("Submit") as Label
-			if submit != null:
-				submit.text = ARMED_TEXT
 			_refresh()
 			return
 		_disarm()
@@ -130,6 +168,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 
 
+func _move_pick() -> void:
+	_refusal = ""
+	_armed_until = 0
+	_refresh()
+
+
 
 func _mark_input_handled() -> void:
 	var viewport := get_viewport()
@@ -137,10 +181,51 @@ func _mark_input_handled() -> void:
 		viewport.set_input_as_handled()
 
 func _selected_id() -> String:
-	if hypotheses.is_empty():
+	if not chosen():
 		return ""
 	var index := wrapi(selected_index, 0, hypotheses.size())
 	return String(hypotheses[index].get("id", ""))
+
+
+## Ask Main whether the picked conclusion would file - on open and on every
+## move of the pick, so the bar and the warning are never a press behind.
+func _check_readiness() -> void:
+	if not chosen() or not readiness.is_valid():
+		_ready_state = {"ok": true, "lines": []}
+		return
+	var state: Variant = readiness.call(_selected_id())
+	_ready_state = state if typeof(state) == TYPE_DICTIONARY else {"ok": true, "lines": []}
+
+
+func _refresh_bar() -> void:
+	var submit := get_node_or_null("Submit") as Label
+	if submit == null:
+		return
+	if not chosen():
+		submit.text = CHOOSE_TEXT
+	elif not can_file():
+		submit.text = NOT_READY_TEXT
+	elif armed():
+		submit.text = ARMED_TEXT
+	else:
+		submit.text = SUBMIT_TEXT
+
+
+## The warning box: the gate's refusal if there is one; else why the picked
+## conclusion is not ready (report_readiness's lines - the unread note would
+## say "you can still submit", which is not so); else the unread note.
+func _refresh_warning() -> void:
+	var warning := get_node_or_null("ReviewWarning") as Label
+	if warning == null:
+		return
+	if not _refusal.is_empty():
+		warning.text = _refusal
+	elif chosen() and not can_file():
+		warning.text = "\n".join(_ready_state.get("lines", []))
+	elif _unread_names.is_empty():
+		warning.text = ""
+	else:
+		warning.text = "NOT YET READ: %s. You can still submit." % ", ".join(_unread_names)
 
 
 var central_question := ""
@@ -152,14 +237,20 @@ func set_question(question: String) -> void:
 
 
 func _refresh() -> void:
+	_check_readiness()
+	_refresh_bar()
+	_refresh_warning()
 	var canvas := get_node_or_null("ReportCanvas")
 	if canvas != null:
 		canvas.queue_redraw()
 	var hypothesis_label := get_node_or_null("HypothesisLabel") as Label
 	if hypothesis_label == null or hypotheses.is_empty():
 		return
-	var index := wrapi(selected_index, 0, hypotheses.size())
 	var question_line := "" if central_question.is_empty() else central_question + "\n\n"
+	if not chosen():
+		hypothesis_label.text = question_line + "CHOOSE A CONCLUSION  (UP / DOWN to choose)"
+		return
+	var index := wrapi(selected_index, 0, hypotheses.size())
 	hypothesis_label.text = question_line + "CONCLUSION %d OF %d  (LEFT / RIGHT to change)
 
 %s" % [

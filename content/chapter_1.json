@@ -106,7 +106,6 @@
         "contradicts"
       ],
       "slots": [
-        "actor",
         "sequence"
       ]
     },
@@ -479,7 +478,7 @@
     }
   ],
   "conclusion_copy": {
-    "title": "Prototype conclusion",
+    "title": "REPORT FILED — SHIFT ONE",
     "body": "Your report enters the Command chain. Bay C stays sealed and C-17 keeps the stripe somebody else laid. BIO-6 is signed onto the cold line at 04:40 as sublot 6-C, intake class K-BLACK, receiving ring Growth Ring B.",
     "command_line": "COMMAND: Bay C is within programme tolerance. Incident SB-17 stands against badge MV-04 pending review, and your report has been attached to it as supporting material.",
     "npc_line": "MARA: What I carried out of there is still not written down anywhere, and that is the only reason it still exists. Do not come looking for it."

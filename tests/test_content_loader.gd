@@ -154,6 +154,19 @@ func run(a) -> void:
 		"Dangling clue slot should be rejected"
 	)
 
+	# A clue's slot has to take the clue's own board node: camera_2314 is a
+	# Time node, and ACTOR takes people and evidence (R3-01 - the evidence
+	# card sent the player to a slot that refused the card).
+	var refusing_slot: Dictionary = chapter.duplicate(true)
+	a.equals(String(refusing_slot["clues"][2]["id"]), "camera_2314", "clues[2] is the 23:14 still")
+	refusing_slot["clues"][2]["slots"] = ["actor", "sequence"]
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_refusing_slot.json", refusing_slot),
+		"actor",
+		"A clue slot that does not accept the clue's node type should be rejected"
+	)
+
 	var dangling_relation: Dictionary = chapter.duplicate(true)
 	dangling_relation["board"]["allowed_relations"][0]["to"] = "missing_node"
 	_assert_rejected(
@@ -208,6 +221,33 @@ func run(a) -> void:
 			"Fixture should be removed after loading: %s" % fixture_path
 		)
 	_test_other_chapter_shapes_load(a)
+	_test_every_clue_slot_takes_its_node(a)
+
+
+## Every registered chapter loads, and in each, every slot a clue names
+## accepts the type of that clue's board node - the check above, asked of
+## the shipped content.
+func _test_every_clue_slot_takes_its_node(a) -> void:
+	var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://content/chapters.json"))
+	var paths: Array = (listed as Dictionary).get("chapters", []) if typeof(listed) == TYPE_DICTIONARY else []
+	a.is_true(paths.size() >= 3, "Three chapters should be registered")
+	for path in paths:
+		var result: Dictionary = ContentLoader.load_chapter(String(path))
+		a.is_true(result.get("ok", false), "%s should load: %s" % [path, result.get("error", "")])
+		if not result.get("ok", false):
+			continue
+		var loaded: Dictionary = result["value"]
+		var accepts_by_slot: Dictionary = {}
+		for slot in loaded["board"]["slots"]:
+			accepts_by_slot[slot["id"]] = slot["accepts"]
+		for clue in loaded["clues"]:
+			for slot_id in clue["slots"]:
+				a.is_true(
+					(accepts_by_slot.get(slot_id, []) as Array).has(clue["node_type"]),
+					"%s: clue %s names slot %s, which does not take a %s node" % [
+						loaded["id"], clue["id"], slot_id, clue["node_type"],
+					]
+				)
 
 
 func _assert_rejected(a, result: Dictionary, error_fragment: String, message: String) -> void:

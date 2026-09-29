@@ -107,8 +107,10 @@ func _stage(step: String) -> void:
 				return
 			main.board_ui.show()
 			# Build a case worth looking at. An empty board is an honest picture
-			# of second zero and a useless picture of the game.
-			_place("actor", "mara")
+			# of second zero and a useless picture of the game. Evidence in
+			# ACTOR, not Mara: the tabs price what the gate counts (R3-01), and
+			# the store's board has to be truthfully green.
+			_place("actor", "command_access")
 			_place("sequence", "time_2314")
 			_place("sequence", "seal_marks")
 			_place("motive", "command_access")
@@ -243,7 +245,9 @@ func _focus_card(slot: String, node_id: String) -> bool:
 		print("BOARD no slot %s" % slot)
 		return false
 	main.board_ui.focus_index = focus
-	var available: Array = main.board_ui._available_nodes()
+	# The tab's own list: only what the slot takes is on offer (R3-01).
+	var available: Array = main.board_ui._offered_nodes(slot) \
+		if main.board_ui.has_method("_offered_nodes") else main.board_ui._available_nodes()
 	var index: int = available.find(node_id)
 	if index < 0:
 		print("BOARD %s not available for %s" % [node_id, slot])

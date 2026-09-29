@@ -325,6 +325,12 @@ func _process(delta: float) -> void:
 	_evidence_card.position.x = roundf(x)
 
 
+## The evidence card's way to the board, in the hint grammar: the key, and
+## the slot the clue goes to when it names one.
+static func evidence_hint(slot: String) -> String:
+	return "B case board" + (" · %s" % slot.to_upper() if not slot.is_empty() else "")
+
+
 func show_evidence(title: String, source: String, slot: String = "", kind: String = "") -> void:
 	if not is_inside_tree() or title.is_empty():
 		return
@@ -379,8 +385,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
 		stack.add_child(where)
 	# The way to the board, as keycaps like every other hint in the game.
-	var hint_text := "B case board" + (" · %s" % slot.to_upper() if not slot.is_empty() else "")
-	stack.add_child(_key_line(hint_text, Color(0.4, 0.46, 0.54), name_label.get_theme_font("font")))
+	stack.add_child(_key_line(evidence_hint(slot), Color(0.4, 0.46, 0.54), name_label.get_theme_font("font")))
 	add_child(card)
 	_evidence_card = card
 	card.reset_size()

@@ -107,7 +107,12 @@ func _valid_record(
 		return false
 	if not record.has("source") or typeof(record["source"]) != TYPE_DICTIONARY:
 		return false
-	if record["source"] != definition["source"]:
+	# The source's kind and id are the record's provenance; its label is the
+	# writer's, re-spelt between builds (cont. 93's dosing station), and a
+	# whole-dictionary match dropped every mid-shift record on restore.
+	var source: Dictionary = record["source"]
+	var authored: Dictionary = definition["source"]
+	if source.get("kind") != authored.get("kind") or source.get("id") != authored.get("id"):
 		return false
 	if not record.has("collected_at_action"):
 		return false

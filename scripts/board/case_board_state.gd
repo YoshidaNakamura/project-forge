@@ -34,6 +34,15 @@ func node_count() -> int:
 	return _nodes.size()
 
 
+## The node types a slot takes ([] for a slot the schema does not have): the
+## board's tabs offer only what would place, and the evidence card points at
+## a slot that takes the clue.
+func accepts(slot_id: String) -> Array:
+	if not _slots.has(slot_id):
+		return []
+	return ((_slots[slot_id] as Dictionary).get("accepts", []) as Array).duplicate()
+
+
 func place_node(slot_id: String, node_id: String) -> bool:
 	if not _slots.has(slot_id) or not _nodes.has(node_id):
 		return false

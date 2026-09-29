@@ -17,6 +17,11 @@ var central_question := ""
 var focus_order: Array[String] = ["actor", "sequence", "motive", "relations", "report"]
 var focus_index := 0
 var option_index := 0
+## Main's filing_readiness: () -> {ok, step}, for the FILE pane. Left unset
+## - the board on its own, in a test - the pane reads its own counts.
+var readiness: Callable
+## What the last press was refused for, shown in the readout until the next.
+var _refused_line := ""
 
 ## Authored relation verbs are ids. This is the one place they become words:
 ## the board's panes, the readout and the tests all ask here.
@@ -46,6 +51,7 @@ func configure(model, schema: Dictionary, registry, clues: Array) -> void:
 	slot_order.clear()
 	slot_prompts.clear()
 	slot_minimums.clear()
+	_refused_line = ""
 	for slot in schema.get("slots", []):
 		if typeof(slot) != TYPE_DICTIONARY:
 			continue
@@ -117,6 +123,35 @@ func _available_nodes() -> Array[String]:
 	return available
 
 
+## What a slot's tab offers: the available nodes of a type the slot takes.
+## Every tab used to offer people and places that no slot of shifts two and
+## three accepts, and the pin they refused still played board_pin (R3-01).
+## People and places stay on offer where they belong, in CONNECTIONS.
+func _offered_nodes(slot_id: String) -> Array[String]:
+	if board == null or not board.has_method("accepts"):
+		return _available_nodes()
+	var accepts: Array = board.accepts(slot_id)
+	var offered: Array[String] = []
+	for node_id in _available_nodes():
+		if accepts.has(String((node_definitions[node_id] as Dictionary).get("type", ""))):
+			offered.append(node_id)
+	return offered
+
+
+## The FILE pane's question - would any conclusion file, and if none, what
+## is the next step - put to Main when it is wired, else read off the counts.
+func filing_readiness() -> Dictionary:
+	if readiness.is_valid():
+		var state: Variant = readiness.call()
+		if typeof(state) == TYPE_DICTIONARY:
+			return state
+	var holds: bool = board != null and board.has_method("valid_evidence_count")
+	for slot_id in slot_order:
+		if not holds or int(board.valid_evidence_count(slot_id, evidence)) < int(slot_minimums.get(slot_id, 0)):
+			holds = false
+	return {"ok": holds, "step": ""}
+
+
 ## A relation is only offered once both of its endpoints are available, so the
 ## relation list cannot spell out a conclusion the player has not earned.
 func _available_relations() -> Array[Dictionary]:
@@ -138,6 +173,7 @@ func _node_label(node_id: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	_refused_line = ""
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left") \
 			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
@@ -173,21 +209,17 @@ func _accept_current() -> void:
 		return
 	var focus: String = focus_order[focus_index]
 	if focus in slot_order:
-		var available := _available_nodes()
-		if available.is_empty():
+		var offered := _offered_nodes(focus)
+		if offered.is_empty():
 			return
-		var node_id := available[wrapi(option_index, 0, available.size())]
+		var node_id := offered[wrapi(option_index, 0, offered.size())]
 		# Accept toggles: a card already on this slot comes back off, so a wrong
 		# placement is never permanent.
 		if board.has_method("is_placed") and board.is_placed(focus, node_id):
 			board.remove_node(focus, node_id)
 			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
 		else:
-			board.place_node(focus, node_id)
-			UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
-			var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
-			if not evidence_id.is_empty() and evidence != null:
-				evidence.mark_reviewed(evidence_id)
+			_pin(focus, node_id)
 	elif focus == "relations":
 		var offered := _available_relations()
 		if offered.is_empty():
@@ -202,6 +234,21 @@ func _accept_current() -> void:
 	else:
 		report_requested.emit()
 	_refresh()
+
+
+## Pin a node to a slot, or say why not. The board's own rule decides
+## (place_node); a refusal is a tick, a DIM line in the readout and no review
+## mark - it used to be the pin's own sound over nothing (R3-01).
+func _pin(slot_id: String, node_id: String) -> bool:
+	if not board.place_node(slot_id, node_id):
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+		_refused_line = "%s does not take %s." % [slot_id.to_upper(), _node_label(node_id)]
+		return false
+	UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
+	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
+	if not evidence_id.is_empty() and evidence != null:
+		evidence.mark_reviewed(evidence_id)
+	return true
 
 
 func _refresh() -> void:
@@ -222,12 +269,12 @@ func _refresh() -> void:
 	else:
 		focus_label.text = "%s  %s" % [focus.to_upper(), prompt]
 	if focus in slot_order:
-		var available := _available_nodes()
-		if available.is_empty():
+		var offered := _offered_nodes(focus)
+		if offered.is_empty():
 			option_label.text = "NOTHING GATHERED YET"
 			evidence_text.text = ""
 		else:
-			var node_id := available[wrapi(option_index, 0, available.size())]
+			var node_id := offered[wrapi(option_index, 0, offered.size())]
 			var on_slot: bool = board != null and board.has_method("is_placed") and board.is_placed(focus, node_id)
 			option_label.text = "NODE: %s   [%s]" % [
 				String(node_definitions[node_id].get("label", node_id)),
@@ -256,6 +303,12 @@ func _refresh() -> void:
 	else:
 		option_label.text = "OPEN REPORT"
 		evidence_text.text = ""
+	# A refused pin: its reason, quietly, where the readout was.
+	if _refused_line.is_empty():
+		evidence_text.remove_theme_color_override("font_color")
+	else:
+		evidence_text.text = _refused_line
+		evidence_text.add_theme_color_override("font_color", UiPalette.DIM)
 
 	var placements: Dictionary = {}
 	var relation_count := 0
@@ -284,7 +337,8 @@ func _placed_relations_text() -> String:
 
 ## Each slot carries its count against the chapter's authored minimum, so the
 ## only way to learn whether the case is complete is no longer to fire the
-## irreversible submit and see what happens.
+## irreversible submit and see what happens. The count is the gate's -
+## collected, report-valid evidence, each piece once - not the pins' (R3-01).
 func _placement_summary(placements: Dictionary) -> String:
 	var parts: Array[String] = []
 	for slot_id in slot_order:
@@ -296,9 +350,12 @@ func _placement_summary(placements: Dictionary) -> String:
 			else:
 				names.append(key)
 		var minimum: int = int(slot_minimums.get(slot_id, 0))
+		var counted := 0
+		if board != null and board.has_method("valid_evidence_count"):
+			counted = int(board.valid_evidence_count(slot_id, evidence))
 		parts.append("%s %d/%d: %s" % [
 			slot_id.to_upper(),
-			names.size(),
+			counted,
 			minimum,
 			", ".join(names) if not names.is_empty() else "-",
 		])
