@@ -28,6 +28,8 @@ func run(a) -> void:
 	_test_interact_waits_after_the_controls_return(a)
 	_test_the_decision_owns_every_key(a)
 	_test_the_board_stays_shut_under_the_decision(a)
+	_test_the_display_keys_work_through_the_pause(a)
+	_test_the_sign_off_reads_the_keypad(a)
 
 
 ## ALT+ENTER with a commit plate up: the window changes, the shift does not.
@@ -233,12 +235,79 @@ func _test_the_board_stays_shut_under_the_decision(a) -> void:
 	_cleanup(main)
 
 
-## The window's order: _input first, and only what that leaves goes on to
-## the panels' _unhandled_input (the dialogue's, here) and then Main's. The
-## panels mark nothing observable outside a live viewport, so every link is
-## given the event: each must hold on its own.
+## F11 with the pause menu up: Main is pausable and stops with the world, so
+## the key is taken by a child that does not (Main.DisplayKeys). The harness
+## has no live tree to pause, so what is checked is what the engine reads: the
+## child's process mode, Main's own, and that the child alone handles the key.
+func _test_the_display_keys_work_through_the_pause(a) -> void:
+	var main = _boot(a, "user://saves_test_guards_pause_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	main._dismiss_title()
+	_drain(main)
+	var escape := InputEventAction.new()
+	escape.action = "ui_cancel"
+	escape.pressed = true
+	main._unhandled_input(escape)
+	a.equals(main._paused, true, "ESC in the room opens the pause menu")
+	a.is_true(main._display_keys != null, "Main carries a display-key child")
+	if main._display_keys == null:
+		_cleanup(main)
+		return
+	a.equals(main._display_keys.process_mode, Node.PROCESS_MODE_ALWAYS, "which processes through the pause")
+	a.equals(main.process_mode, Node.PROCESS_MODE_INHERIT, "while Main itself stops with the world")
+	a.equals(main._display_keys.get_parent(), main, "and hangs under Main")
+	var own: Array[String] = []
+	for method in (main.get_script() as Script).get_script_method_list():
+		own.append(String(method.get("name", "")))
+	a.equals(own.has("_input"), false, "Main has no _input of its own to double the toggle")
+	var was_full: bool = main.settings.fullscreen()
+	var f11 := InputEventKey.new()
+	f11.keycode = KEY_F11
+	f11.pressed = true
+	main._display_keys._input(f11)
+	a.equals(main.settings.fullscreen(), not was_full, "F11 changes the window while the game is paused")
+	a.equals(main.pause_menu.visible, true, "and the menu stays up")
+	var alt_enter := InputEventKey.new()
+	alt_enter.keycode = KEY_ENTER
+	alt_enter.alt_pressed = true
+	alt_enter.pressed = true
+	main._display_keys._input(alt_enter)
+	a.equals(main.settings.fullscreen(), was_full, "ALT+ENTER toggles it back")
+	main.pause_menu._unhandled_input(alt_enter)
+	a.equals(main.pause_menu.visible, true, "and the menu does not read it as ENTER")
+	a.equals(main._paused, true, "or resume on it")
+	main.pause_menu.close()
+	main._set_paused(false)
+	_cleanup(main)
+
+
+## The sign-off's replay digits: the keypad's count too, like the decision's
+## cards, and a digit past the registered shifts names nothing.
+func _test_the_sign_off_reads_the_keypad(a) -> void:
+	var main = _boot(a, "user://saves_test_guards_keypad_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	var shifts: int = main.chapter_paths.size()
+	a.is_true(shifts >= 2, "Chapters should be registered")
+	a.equals(main._replay_key_index(_key(KEY_2)), 1, "2 on the top row names shift two")
+	a.equals(main._replay_key_index(_key(KEY_KP_2)), 1, "and so does 2 on the keypad")
+	a.equals(main._replay_key_index(_key(KEY_KP_1)), 0, "keypad 1 names shift one")
+	a.equals(main._replay_key_index(_key(KEY_1 + shifts)), -1, "a digit past the shifts names nothing")
+	a.equals(main._replay_key_index(_key(KEY_KP_1 + shifts)), -1, "on the keypad too")
+	a.equals(main._replay_key_index(_key(KEY_R)), -1, "R is not a digit")
+	var release := _key(KEY_KP_2)
+	release.pressed = false
+	a.equals(main._replay_key_index(release), -1, "a key coming up names nothing")
+	_cleanup(main)
+
+
+## The window's order: _input first - Main's display-key child - and only
+## what that leaves goes on to the panels' _unhandled_input (the dialogue's,
+## here) and then Main's. The panels mark nothing observable outside a live
+## viewport, so every link is given the event: each must hold on its own.
 func _send(main, event: InputEvent) -> void:
-	main._input(event)
+	main._display_keys._input(event)
 	if main.dialogue != null and main.dialogue.visible:
 		main.dialogue._unhandled_input(event)
 	main._unhandled_input(event)

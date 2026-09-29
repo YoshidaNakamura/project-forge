@@ -182,6 +182,16 @@ func _test_final_card_offers_a_way_back(a, save_root: String) -> void:
 		"",
 		"R at the sign-off starts over"
 	)
+	# And starts over means shift one's briefing, not the title with NEW GAME a
+	# press further on: the request rides progress.json to the reload's boot.
+	var again = _boot(a, save_root)
+	if again != null:
+		a.equals(again._title_dismissed, true, "The boot after 'new game' comes in past the title")
+		a.equals(again.title_screen.visible, false, "which is not shown")
+		a.equals(again.chapter_path, String(again.chapter_paths[0]), "into shift one")
+		a.equals(again.pillars, [], "with nothing filed before it")
+		a.equals(again.progress.consume_replay_request(), {}, "and the request is spent")
+		_cleanup(again, true)
 	_cleanup(main, true)
 
 

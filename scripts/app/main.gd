@@ -122,6 +122,8 @@ var _glints := {}
 var _transcript: Array = []
 var _signals_wired := false
 var _suppress_cue_captions := false
+# The full-screen keys' handler, a child that runs through the pause.
+var _display_keys: Node
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
@@ -164,6 +166,12 @@ func _on_window_resized() -> void:
 
 func boot() -> void:
 	_resolve_children()
+	if _display_keys == null:
+		_display_keys = DisplayKeys.new()
+		_display_keys.name = "DisplayKeys"
+		_display_keys.main = self
+		_display_keys.process_mode = PROCESS_MODE_ALWAYS
+		add_child(_display_keys)
 	if presentation == null or interaction == null:
 		push_error("Main boot requires PresentationEvents and InteractionController")
 		return
@@ -194,6 +202,7 @@ func boot() -> void:
 	# the briefing - they came through the front door already.
 	var replay: Dictionary = progress.consume_replay_request()
 	if not replay.is_empty():
+		# A new game is the same request for shift one with nothing before it.
 		var replay_index := clampi(int(replay.get("chapter_index", 0)), 0, chapter_paths.size() - 1)
 		chapter_path = chapter_paths[replay_index]
 		var inherited: Array = replay.get("pillars", [])
@@ -458,9 +467,6 @@ func _dismiss_title() -> void:
 	_open_shift()
 
 
-## Wipes the record and launches again from the first chapter. Reloading the
-## scene rather than resetting in place means nothing can survive a restart
-## that would not have survived closing the tab.
 ## Q in the pause menu (studio review, R2-10): the shift is saved where it
 ## stands and the game goes back to its front door, which offers to continue.
 func _return_to_title() -> void:
@@ -471,6 +477,14 @@ func _return_to_title() -> void:
 		get_tree().reload_current_scene()
 
 
+## Wipes the record and launches again from the first chapter - into its
+## briefing, not the title: the key that asked said "new game" (the sign-off's
+## R, the pause menu's, the title's own entry), and a title with NEW GAME a
+## press further on was the old "Press R to start a new shift" under a new
+## name. The request rides progress.json the way a replay's does, because the
+## reload between here and the next boot forgets everything in memory.
+## Reloading the scene rather than resetting in place means nothing can
+## survive a restart that would not have survived closing the tab.
 func _restart_run() -> void:
 	_set_paused(false)
 	_sign_off_up = false
@@ -478,6 +492,8 @@ func _restart_run() -> void:
 	_ending_offered = false
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
+	if progress != null and progress.has_method("request_replay"):
+		progress.request_replay(0, [])
 	if is_inside_tree():
 		get_tree().reload_current_scene()
 
@@ -582,11 +598,20 @@ func _set_paused(value: bool) -> void:
 		get_tree().paused = value
 
 
-## F11 and ALT+ENTER, the full-screen keys, are taken here, before any
+## F11 and ALT+ENTER, the full-screen keys, are taken in _input, before any
 ## panel's _unhandled_input (R3-02): matched loosely, ALT+ENTER read as ENTER
 ## to whatever was up - it confirmed a commit, filed a report, committed the
-## final choice.
-func _input(event: InputEvent) -> void:
+## final choice. By this child, not Main itself: Main is pausable, so with
+## the pause menu up its own _input stopped with the world and the keys did
+## nothing there.
+class DisplayKeys extends Node:
+	var main: Node
+
+	func _input(event: InputEvent) -> void:
+		main._take_display_key(event)
+
+
+func _take_display_key(event: InputEvent) -> void:
 	if _is_display_key(event) and settings != null:
 		settings.set_fullscreen(not settings.fullscreen())
 		settings.save_settings()
@@ -1508,16 +1533,18 @@ func _is_restart_key(event: InputEvent) -> bool:
 	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
 
 
-## Which shift a digit key names, or -1. KEY_1 upward, one per registered
-## chapter, so a fourth chapter gets its key by existing.
+## Which shift a digit key names, or -1. KEY_1 upward, and the keypad's
+## KP_1 upward like the decision's cards (final_choice._digit_of), one per
+## registered chapter, so a fourth chapter gets its key by existing.
 func _replay_key_index(event: InputEvent) -> int:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return -1
-	var index := int(key.keycode) - int(KEY_1)
-	if index < 0 or index >= chapter_paths.size():
-		return -1
-	return index
+	for first in [KEY_1, KEY_KP_1]:
+		var index := int(key.keycode) - int(first)
+		if index >= 0 and index < chapter_paths.size():
+			return index
+	return -1
 
 
 ## Go back to a shift, keeping only what was filed before it. The request
