@@ -1743,11 +1743,14 @@ def pen_plate_at(pen: dict) -> tuple[int, int]:
     return (left + right) // 2 - 5, top - 11
 
 
-def plate_digits(x: int, y: int, number: int) -> list[tuple[int, int]]:
-    """The texels of a plate's number (3x5 digits), plate at (x, y)."""
+def plate_digits(x: int, y: int, label) -> list[tuple[int, int]]:
+    """The texels of a plate's label (3x5 glyphs, four texels to a glyph),
+    plate at (x, y): a cell's number, two digits, or a string of letters
+    and digits (the containers' "B6", R3-03)."""
+    text = "%02d" % label if isinstance(label, int) else label
     out = []
-    for i, ch in enumerate("%02d" % number):
-        for dy, row in enumerate(DIGITS_3X5[ch]):
+    for i, ch in enumerate(text):
+        for dy, row in enumerate(GLYPHS_3X5[ch]):
             out += [(x + 2 + i * 4 + dx, y + 1 + dy) for dx, bit in enumerate(row) if bit == "1"]
     return out
 
@@ -1996,6 +1999,188 @@ def calm_hazard(canvas: EnvCanvas, frames, emissive: np.ndarray, masks: dict) ->
             near[y * TILE:(y + 1) * TILE, x * TILE:(x + 1) * TILE] = True
     down = stripes & near
     canvas.step[down] = np.maximum(canvas.step[down].astype(np.int32) - 2, 0).astype(canvas.step.dtype)
+
+
+# ---------------------------------------------------------------------------
+# Chapter 1's case, drawn (round 3, R3-03). What the seal log and the CCTV
+# still say was words only: the stripe laid over C-17's hazard mark, the
+# melt line from cradle 2-4 to the transfer lock, one set of boot prints in
+# and out, the boundary Mara stood behind, and the containers' name. Paint
+# only, in the bay, after the stripes are calmed - no tile, collision,
+# anchor or frame_rect moves. World px and cells.
+CASE_ROOM = "cargo"
+BIO6_TILE = (2, 1)
+# (a) The seal stripe: one warm run, hazard 3, over the lower ends of the
+# chevrons, corner to corner of C-17's stripe row; the console stands on it.
+CASE_BAND = {"x": (48, 159), "y": (107, 108)}
+# (b) Cradle 2-4: a belt cell on lane 2 (row 11; the containers' row 10 is
+# lane 1 - build_life.LANES), beside lane 2's one held container. build_life
+# holds this cell and the hatch's so no slat crawls through them.
+CASE_CRADLE = (17, 11)
+# (c) The transfer lock: lane 2 runs west, so its lock shuts the belt's west
+# end, the lane's first cell, over the end post.
+CASE_HATCH = (4, 11)
+# The melt line's deck row: the first below the rail's foot (rows 189-191)
+# and its lip (192). Cells 6-7's planters hang their fronds over it; they
+# stay in front. The line reaches from the hatch's edge to the cradle's middle.
+CASE_LINE_Y = 193
+# (e) The boundary across the aisle, painted: east of the free-standing post,
+# west of where Mara stands (her frame starts at x 392), from the belt's
+# shadow to the deck plates' seam.
+CASE_BOUNDARY = {"x": (340, 341), "y": (193, 255)}
+# (d) Boot prints, PRINT_SIZE each, a pair as ((x, y), (x, y)) of top-left
+# texels: in along the line from the cage side (east), on the deck south of
+# it; the stop pair on the rail's foot at the cradle, north of it; then back
+# out toward the aisle. A print is a step above what it stands on, never
+# above PRINT_TOP, the deck's lit step.
+CASE_PRINTS = [
+    ((313, 195), (317, 196)), ((302, 195), (306, 196)), ((291, 195), (295, 196)),
+    ((275, 190), (281, 190)),
+    ((284, 196), (288, 197)), ((298, 200), (302, 201)), ((311, 203), (315, 204)),
+]
+PRINT_SIZE = (2, 3)
+# Two steps up: one step over the deck's plate (steel 3 to 4) is six points
+# of luma on this blue steel and vanished at the follow zoom; two is the
+# lip's and the bolts' step, the deck's lit step, and PRINT_TOP holds it there.
+PRINT_LIFT = 2
+PRINT_TOP = 5
+RAIL_FOOT = (189, 192)  # lane 2's rail foot and lip: the one covered place a print may stand
+# (f) The containers' faces: the clean face in its cell (x, y, w, h), the
+# stencil's top-left, the HOLD tag (rust 3). room_life's status lamp sits at
+# the face's top right, (13, 3).
+CASE_LABEL = (2, 3, 12, 8)
+CASE_STENCIL = ("B6", (3, 4))
+CASE_TAG = (11, 6, 2, 3)
+
+
+def bio6_cells(scene: str, layers: list[str]) -> list[tuple[int, int]]:
+    return sorted((x, y) for layer in layers for (x, y), (_s, ax, ay, _a) in cells(scene, layer).items()
+                  if (ax, ay) == BIO6_TILE)
+
+
+def case_geometry(scene: str, layers: list[str]) -> dict:
+    """Where the case's marks are, world px, for art_metrics' case check:
+    the cradle's frame, the hatch, the line (x0, y, x1), the prints, the
+    band, the boundary and the containers' faces (x, y, w, h each)."""
+    cx, cy = CASE_CRADLE
+    hx, hy = CASE_HATCH
+    lx, ly, lw, lh = CASE_LABEL
+    return {
+        # A container's body in its cell: rim row 2, the band to row 13, its
+        # shadow on 14 - the frame is the footprint the body left.
+        "cradle": (cx * TILE + 2, cy * TILE + 2, 12, 12),
+        "hatch": (hx * TILE, hy * TILE + 1, TILE, 14),
+        "line": (hx * TILE + TILE, CASE_LINE_Y, cx * TILE + TILE // 2 - 1),
+        "prints": CASE_PRINTS,
+        "band": CASE_BAND,
+        "boundary": CASE_BOUNDARY,
+        "labels": [(x * TILE + lx, y * TILE + ly, lw, lh) for x, y in bio6_cells(scene, layers)],
+    }
+
+
+def case_dressing(canvas: EnvCanvas, room: str, scene: str, layers: list[str], masks: dict) -> None:
+    """Chapter 1's case on the bay's deck (see CASE_*): the stripe over the
+    hazard mark, the empty cradle with its clamps open, the shut transfer
+    lock, the melt line between them, the boot prints, the boundary, and
+    the containers' clean B6 faces. The line and the prints stay at or
+    below the deck's lit step; the work keeps the light."""
+    if room != CASE_ROOM:
+        return
+    steel = canvas.index("steel")
+    covered = masks["covered"]
+    geo = case_geometry(scene, layers)
+
+    def put(x, y, ramp, step):
+        if 0 <= x < W and 0 <= y < H:
+            canvas.ramp[y, x], canvas.step[y, x] = canvas.index(ramp), step
+
+    def deck(x, y):
+        """Open deck: the room's steel with nothing standing on it. The
+        rail's foot counts - the stop pair stands on it."""
+        return (0 <= x < W and 0 <= y < H and canvas.ramp[y, x] == steel
+                and (not covered[y, x] or RAIL_FOOT[0] <= y <= RAIL_FOOT[1]))
+
+    # (a) The stripe over the hazard mark: laid over the chevrons, not under.
+    (bx0, bx1), (by0, by1) = CASE_BAND["x"], CASE_BAND["y"]
+    for y in range(by0, by1 + 1):
+        for x in range(bx0, bx1 + 1):
+            if not covered[y, x]:
+                put(x, y, "hazard", 3)
+    # (b) Cradle 2-4: the frame, a dark bed, the two rails the container sat
+    # on, and the clamp jaws standing open - a tick swung out from each
+    # corner over the rail's dark rows (beside the lane's lit edge a tick
+    # was lost).
+    fx, fy, fw, fh = geo["cradle"]
+    fx1, fy1 = fx + fw - 1, fy + fh - 1
+    for y in range(fy, fy1 + 1):
+        for x in range(fx, fx1 + 1):
+            put(x, y, "steel", 6 if x in (fx, fx1) or y in (fy, fy1) else 2)
+    for y in (fy + 3, fy1 - 3):
+        for x in range(fx + 1, fx1):
+            put(x, y, "steel", 4)
+    for ex, sx in ((fx, -1), (fx1, 1)):
+        for cy, sy in ((fy, -1), (fy1, 1)):
+            for k in range(3):
+                put(ex + k * sx, cy + k * sy, "steel", 7)
+    # (c) The transfer lock: a shut hatch across the lane's end - two leaves
+    # in a frame, a lock bar across both, hinge knuckles on the frame.
+    hx, hy, hw, hh = geo["hatch"]
+    hx1, hy1 = hx + hw - 1, hy + hh - 1
+    for y in range(hy, hy1 + 1):
+        for x in range(hx, hx1 + 1):
+            put(x, y, "steel", 6 if x in (hx, hx1) or y in (hy, hy1) else 3)
+    for y in range(hy + 1, hy1):
+        put(hx + 7, y, "steel", 1)
+        put(hx + 8, y, "steel", 1)
+    for y in (hy + 6, hy + 7):
+        for x in range(hx + 2, hx1 - 1):
+            put(x, y, "hazard_calm", 4)
+        put(hx + 1, y, "steel", 7)
+        put(hx1 - 1, y, "steel", 7)
+    for y in (hy + 2, hy1 - 2):
+        put(hx, y, "steel", 7)
+        put(hx1, y, "steel", 7)
+    # (d) The melt line: one texel of rust, its scorch a void texel under it,
+    # dead straight from under the cradle to the hatch's foot. Where a frond
+    # hangs over the deck the line passes behind it.
+    lx0, ly, lx1 = geo["line"]
+    for x in range(lx0, lx1 + 1):
+        if deck(x, ly) and not covered[ly, x]:
+            put(x, ly, "rust", 1)
+        if deck(x, ly + 1) and not covered[ly + 1, x]:
+            put(x, ly + 1, "void", 1)
+    # (e) The boot prints: a pair shares one step, PRINT_LIFT over the
+    # brightest deck under it.
+    pw, ph = PRINT_SIZE
+    for pair in CASE_PRINTS:
+        boxes = [[(px + dx, py + dy) for dy in range(ph) for dx in range(pw)] for px, py in pair]
+        assert all(deck(x, y) for box in boxes for x, y in box), ("a boot print off the deck", pair)
+        step = min(PRINT_TOP, int(max(canvas.step[y, x] for box in boxes for x, y in box)) + PRINT_LIFT)
+        for box in boxes:
+            for x, y in box:
+                put(x, y, "steel", step)
+    # (f) The boundary: two texels of the calmed hazard paint across the
+    # aisle, bridging the plate seams rather than filling them.
+    (bx0, bx1), (by0, by1) = CASE_BOUNDARY["x"], CASE_BOUNDARY["y"]
+    for y in range(by0, by1 + 1):
+        for x in range(bx0, bx1 + 1):
+            if deck(x, y) and not covered[y, x] and canvas.step[y, x] > 0:
+                put(x, y, "hazard_calm", 4)
+    # (g) The containers' faces: the paint's garbled glyphs and ochre smears
+    # cleared to the body's step, a stencilled B6, a HOLD tag.
+    text, (sx, sy) = CASE_STENCIL
+    tx, ty, tw, th = CASE_TAG
+    lx, ly = CASE_LABEL[:2]
+    for x0, y0, w, h in geo["labels"]:
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                put(x, y, "steel", 8)
+        cell_x, cell_y = x0 - lx, y0 - ly
+        for x, y in plate_digits(cell_x + sx - 2, cell_y + sy - 1, text):
+            put(x, y, "steel", 1)
+        for y in range(cell_y + ty, cell_y + ty + th):
+            for x in range(cell_x + tx, cell_x + tx + tw):
+                put(x, y, "rust", 3)
 
 
 def gate_glass(canvas: EnvCanvas, room: str) -> None:
@@ -2591,6 +2776,9 @@ DIGITS_3X5 = {
     "6": ["011", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"],
     "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "110"],
 }
+# One face for every 3x5 label: the column letters (B is what the
+# containers' stencil needs) and the digits.
+GLYPHS_3X5 = {**LETTERS_3X5, **DIGITS_3X5}
 
 
 def draw_face(canvas: EnvCanvas, room: str, scene: str, masks: dict, tops, bottoms) -> np.ndarray:
@@ -3081,8 +3269,10 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     bank_lips(canvas, scene, layers)
     dim_pipe_runs(canvas, room, scene, layers, atlas)
     calm_hazard(canvas, frame_rects(scene), emissive, masks)
-    # After the stripes are calmed: its wheels, collars and dose are hazard
-    # paint on purpose, the room's warm accent on the duty.
+    # After the stripes are calmed: the case's stripe is laid over them.
+    case_dressing(canvas, room, scene, layers, masks)
+    # Its wheels, collars and dose are hazard paint on purpose, the room's
+    # warm accent on the duty.
     dosing_station(canvas, room)
     gate_glass(canvas, room)
     floor_stencil(canvas, room)
