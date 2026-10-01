@@ -350,9 +350,14 @@ SCREEN_GLOW = (22, 96, 100, 255)
 
 def build_surveillance() -> None:
     """The station's CCTV, 64x48: a monitor on a stand behind the desk,
-    holding a monochrome overhead still of lane 2 - BIO-6 on its lane, the
-    boundary, Mara standing outside it - with the camera's marks, STILL and
-    the time. Scanlines and a vignette on the picture, never on its labels."""
+    holding a monochrome overhead still of lane 2 at 23:14:02 - cradle 2-4
+    an empty outline with its clamps standing open, the lane lock shut
+    across the lane's end, the boundary, Mara outside it with a hand cart -
+    with the camera's marks, STILL and the time. Scanlines and a vignette
+    on the picture, never on its labels. (Until round 3, R3-03, the still
+    showed a lit box marked BIO-6 on the lane the clue calls empty: the one
+    drawn clue contradicted the written one, from action 0 and on the
+    store cover.)"""
     w, h = MONITOR
     img = Image.new("RGBA", (w, h), CLEAR)
     body = MONITOR_BODY
@@ -394,22 +399,37 @@ def build_surveillance() -> None:
     for x in range(2, 42, 5):
         put(pic, x, 21, faint)
         put(pic, x + 1, 21, faint)
-    glyphs(pic, "L2", 1, 10, ink)
-    # BIO-6 on lane 2.
-    rect(pic, 11, 8, 33, 16, (84, 98, 116, 255))
-    for x in range(11, 34):
-        put(pic, x, 8, bright)
-        put(pic, x, 16, (40, 50, 64, 255))
-    for y in range(8, 17):
-        put(pic, 11, y, bright)
-        put(pic, 33, y, (40, 50, 64, 255))
-    glyphs(pic, "BIO-6", 13, 10, bg)
-    # The boundary, and Mara outside it, from above.
+    # The lane lock, shut: lane 2 runs west, so a bright two-texel bar
+    # stands across the picture's west edge, the lane's end.
+    rect(pic, 1, 7, 2, 25, bright)
+    glyphs(pic, "L2", 4, 10, ink)
+    # Cradle 2-4, empty: a faint outline in the lane colour round nothing,
+    # its tag where the container's name was, and the retention clamps
+    # standing open - a tick swung out from each corner.
+    cradle = (12, 8, 33, 16)
+    rect(pic, *cradle, bg)
+    for x in range(cradle[0], cradle[2] + 1):
+        put(pic, x, cradle[1], lane)
+        put(pic, x, cradle[3], lane)
+    for y in range(cradle[1], cradle[3] + 1):
+        put(pic, cradle[0], y, lane)
+        put(pic, cradle[2], y, lane)
+    glyphs(pic, "2-4", 17, 10, ink)
+    for cx, sx in ((cradle[0], -1), (cradle[2], 1)):
+        for cy, sy in ((cradle[1], -1), (cradle[3], 1)):
+            put(pic, cx, cy, bright)
+            put(pic, cx + sx, cy + sy, bright)
+            put(pic, cx + 2 * sx, cy + 2 * sy, bright)
+    # The boundary, and Mara outside it with her hand cart, from above.
     for y in range(7, 26):
         put(pic, 44, y, bright)
     rect(pic, 48, 11, 50, 16, (84, 98, 116, 255))
     rect(pic, 48, 9, 50, 10, bright)
     put(pic, 51, 10, (150, 160, 172, 255))
+    rect(pic, 52, 12, 54, 13, lane)
+    put(pic, 52, 12, (150, 160, 172, 255))
+    put(pic, 53, 14, faint)
+    put(pic, 54, 14, faint)
     # Scanlines and a vignette on the picture rows only; the label rows
     # above and below stay clean.
     px = pic.load()

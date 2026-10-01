@@ -2,13 +2,19 @@ extends RefCounted
 
 ## The holding row's cells are lit one by one (studio review, R2-07): every
 ## occupied cell has a light of its own over its floor, DV-4's cell a warm
-## one, and the cell that stands empty none.
+## one, and the cell that stands empty none. The muster plates beside them
+## are not the work and cost nothing, so their light is neither warm nor
+## COST's amber (R3-07).
 
 const EXPECTED_LIT := 13  # fourteen cells, one empty
+const MUSTER_TILE := Vector2i(1, 3)
+const MUSTER_MAX_ENERGY := 0.15
+const HUE_CLEARANCE_DEG := 30.0
 const Lighting := preload("res://scripts/presentation/room_lighting.gd")
 
 
 func run(a) -> void:
+	_test_muster_light(a)
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		a.is_true(false, "Headless runner should provide a SceneTree")
@@ -40,3 +46,20 @@ func run(a) -> void:
 	a.equals(lit, EXPECTED_LIT, "every occupied cell has its light")
 	a.equals(warm_lights, 1, "one cell - DV-4's - is lit warm")
 	room.free()
+
+
+## The muster plates' light: faint, and its hue at least HUE_CLEARANCE_DEG
+## from COST's, so nothing that is not a cost glows like one.
+func _test_muster_light(a) -> void:
+	a.is_true(Lighting.LUMINOUS_TILES.has(MUSTER_TILE), "the muster plate tile is a luminous tile")
+	if not Lighting.LUMINOUS_TILES.has(MUSTER_TILE):
+		return
+	var muster: Dictionary = Lighting.LUMINOUS_TILES[MUSTER_TILE]
+	a.is_true(float(muster["energy"]) <= MUSTER_MAX_ENERGY,
+		"the muster light is faint (energy %.2f <= %.2f)" % [float(muster["energy"]), MUSTER_MAX_ENERGY])
+	var colour: Color = muster["color"]
+	var apart: float = absf(colour.h - UiPalette.COST.h) * 360.0
+	apart = minf(apart, 360.0 - apart)
+	a.is_true(apart >= HUE_CLEARANCE_DEG,
+		"the muster light's hue is %.0f degrees from COST's (at least %.0f)" % [apart, HUE_CLEARANCE_DEG])
+	a.is_true(colour.b > colour.r, "the muster light is cold, not warm")

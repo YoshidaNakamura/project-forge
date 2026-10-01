@@ -63,12 +63,13 @@ def tiles(scene: str, layer: str, name: str) -> list[tuple[int, int]]:
 def belt_strip() -> Image.Image:
     """The belt's slats, FRAMES frames stacked: a dark seam and its lit edge
     every SLAT px on each lane's surface, one px further along each frame,
-    and nothing where a container stands."""
+    and nothing where a container stands - nor through the empty cradle or
+    the shut transfer lock the backdrop paints on lane 2 (R3-03)."""
     steel = palette.ramps("cargo")["steel"]
     seam, edge = steel[0] + (255,), steel[5] + (255,)
     w, h = BELT_X[1] - BELT_X[0], BELT_Y[1] - BELT_Y[0]
     held = set()
-    for cx, cy in tiles("cargo_room", "MachineryAndGreenery", "BIO6"):
+    for cx, cy in tiles("cargo_room", "MachineryAndGreenery", "BIO6") + [bb.CASE_CRADLE, bb.CASE_HATCH]:
         for y in range(cy * TILE, (cy + 1) * TILE):
             for x in range(cx * TILE, (cx + 1) * TILE):
                 held.add((x, y))
