@@ -22,6 +22,12 @@ const SAVE_ROOT := "user://saves_screenshot_capture"
 # Frames to let the engine settle before each capture. Rooms fade lights in and
 # the dialogue panel sizes itself on the first frame it is visible.
 const SETTLE_FRAMES := 30
+# Settled, a shot still waits for the line on screen to finish typing: the
+# briefing and Mara's alarm run three to four seconds at 300 chars/s with the
+# punctuation holds, and a shot taken at frame 30 cut her off at "a hearin"
+# (studio review, R3-04). Past this many more frames the shot is taken anyway
+# and the error says so - a hung reveal must not hang the tool.
+const REVEAL_CAP_FRAMES := 400
 
 var _shots: Array = []
 var _index := 0
@@ -79,6 +85,13 @@ func _process(_delta: float) -> bool:
 		_snap_camera()
 	if _settle < SETTLE_FRAMES:
 		return false
+	# Whole lines only: the typewriter runs at its own pace and the continue
+	# mark comes out in its natural state once it is done.
+	if _dialogue_revealing():
+		if _settle < SETTLE_FRAMES + REVEAL_CAP_FRAMES:
+			return false
+		push_error("%s: the line was still typing after %d frames - capturing anyway"
+			% [String(shot["name"]), REVEAL_CAP_FRAMES])
 	_capture(String(shot["name"]))
 	_index += 1
 	_staged = false
@@ -157,8 +170,13 @@ func _stage(step: String) -> void:
 			main._sync_player_controls()
 		"report_panel":
 			main.shift_log.close()
+			# Through Main's own door - the board's FILE - so the review warning
+			# and the readiness bar come with it, as they do for a player. The
+			# report opens with nothing chosen (R3-01); one DOWN, the first key
+			# a player presses at a column, puts a card in focus.
+			main._open_report()
 			if main.report_ui != null:
-				main.report_ui.show()
+				main.report_ui._unhandled_input(_action("ui_down"))
 			main._sync_player_controls()
 		"settings":
 			# The pause menu on its DISPLAY row, whose note tells FILL from CRISP.
@@ -266,6 +284,15 @@ func _add_relation(index: int) -> void:
 	main.board_ui._accept_current()
 
 
+## A key as the player presses it, sent down the panel's own input path. An
+## action event, not a keycode: the open guards let those through (6b-2).
+func _action(action: String) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	return event
+
+
 func _dismiss_dialogue() -> void:
 	if main.dialogue != null and main.dialogue.visible:
 		main.dialogue.dismiss()
@@ -324,7 +351,19 @@ func _snap_camera() -> void:
 		camera.snap_to_target()
 
 
+## True while a line is still typing out in the booted Main. False with no
+## Main up - the final choice is staged from its panel alone.
+func _dialogue_revealing() -> bool:
+	if main == null or not is_instance_valid(main) or main.dialogue == null:
+		return false
+	return bool(main.dialogue.is_revealing())
+
+
 func _capture(name: String) -> void:
+	# A screenshot on a store page is a promise, and a line cut at "hearin"
+	# breaks it: the shot must never catch the typewriter.
+	if _dialogue_revealing():
+		push_error("%s captured while the dialogue was still typing" % name)
 	var texture := root.get_texture()
 	if texture == null:
 		push_error("no viewport texture for %s" % name)
