@@ -45,6 +45,9 @@ const DISPLAY_MODES := ["window", "fill", "crisp"]
 var _display := "window"
 ## The full-screen style F11 returns to.
 var _last_full := "fill"
+## True while apply_window_mode() is inside the display server's switch, so
+## the resize it causes is not read as the player leaving full screen.
+var _switching := false
 var _steady_camera := false
 ## Sound captions - the alarms and the rooms written out on screen. On by
 ## default: a player who cannot hear the klaxon still needs to know it went.
@@ -120,17 +123,62 @@ func set_fullscreen(value: bool) -> void:
 	set_display_mode(_last_full if value else "window")
 
 
+## Both halves of the display setting, in the order a change needs them: how
+## the art meets the canvas, then whether the canvas is the whole screen. The
+## pause menu and F11 come through here, inside a keypress.
 func apply_display() -> void:
+	apply_stretch()
+	apply_window_mode()
+
+
+## The stretch half: whole pixels or a fractional fit for the canvas as it is
+## now. It touches no window mode, so it is safe on every platform at any
+## moment - Main runs it at boot and again on every resize.
+func apply_stretch() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var tree := Engine.get_main_loop() as SceneTree
-	if tree != null and tree.root != null:
-		var whole := _display == "crisp" or (_display == "window" and near_whole_scale(tree.root.size))
-		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if whole \
-			else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	if tree == null or tree.root == null:
+		return
+	tree.root.content_scale_stretch = stretch_for(tree.root.size, _display, OS.has_feature("web"))
+
+
+## The window-mode half. Never from a resize handler: a browser refuses the
+## screen outside a keypress or a click, and asking again from the resize
+## that follows an ESC would be refused a second time.
+func apply_window_mode() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != mode:
-		DisplayServer.window_set_mode(mode)
+	if DisplayServer.window_get_mode() == mode:
+		return
+	# The switch resizes the window, on Windows sometimes through a windowed
+	# step (a maximized window is restored first); note_window_mode() must
+	# not take that step for the player leaving full screen.
+	_switching = true
+	DisplayServer.window_set_mode(mode)
+	_switching = false
+
+
+## Called from the resize that follows a window-mode change we did not make.
+## In a browser, ESC drops the canvas back into the page without asking: the
+## setting would otherwise stay on FILL, the menu would say so, and F11 would
+## do nothing. The setting follows the window; the style the player had is
+## kept in _last_full for the next F11.
+func note_window_mode() -> void:
+	if _switching or DisplayServer.get_name() == "headless":
+		return
+	_display = display_after_window_mode(_display, DisplayServer.window_get_mode())
+
+
+## The display setting once the window reports `mode`: a window that reports
+## windowed while the setting says full screen has left it without us, so the
+## setting follows. Nothing promotes the other way - the setting takes the
+## screen, never the window.
+static func display_after_window_mode(display: String, mode: DisplayServer.WindowMode) -> String:
+	if display != "window" and mode == DisplayServer.WINDOW_MODE_WINDOWED:
+		return "window"
+	return display
 
 
 ## In a window - on the web, the browser's canvas - whole-pixel scaling is
@@ -145,6 +193,26 @@ static func near_whole_scale(size: Vector2i) -> bool:
 	var scale := minf(size.x / 640.0, size.y / 360.0)
 	var whole := roundf(scale)
 	return whole >= 1.0 and absf(scale - whole) <= NEAR_WHOLE * whole
+
+
+## Which stretch a canvas of `size` gets under `display`. Whole pixels
+## (INTEGER) for CRISP anywhere; in a window when the canvas is near a whole
+## multiple of 640x360; and in a browser whenever the canvas is 2x or more
+## (studio review, R3-04). A browser canvas is sized in device pixels, so a
+## 1280x720 embed on a 125% laptop is 1600x900 - a 2.5x fit whose texels
+## alternate between two and three pixels wide and crawl under the camera.
+## A 2x picture bordered inside it is the only whole-pixel one, and it beats
+## the crawl; this holds for FILL too, since on the web FILL is still the
+## way to take the screen, and the screen is where the fraction shows. Under
+## 2x a 1x picture would waste most of the canvas, so the fraction stays.
+static func stretch_for(size: Vector2i, display: String, web: bool) -> Window.ContentScaleStretch:
+	if display == "crisp":
+		return Window.CONTENT_SCALE_STRETCH_INTEGER
+	if display == "window" and near_whole_scale(size):
+		return Window.CONTENT_SCALE_STRETCH_INTEGER
+	if web and minf(size.x / 640.0, size.y / 360.0) >= 2.0:
+		return Window.CONTENT_SCALE_STRETCH_INTEGER
+	return Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 
 
 func volume(bus: String) -> float:

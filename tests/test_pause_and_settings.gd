@@ -242,6 +242,39 @@ func _test_near_whole_scale(a) -> void:
 	a.is_true(SettingsService.near_whole_scale(Vector2i(1350, 760)), "A canvas a little over 2x scales whole, bordered")
 	a.is_true(not SettingsService.near_whole_scale(Vector2i(1536, 864)), "A 2.4x laptop screen keeps fractional scaling")
 	a.is_true(SettingsService.near_whole_scale(Vector2i(1920, 1080)), "A 1080p screen is exactly 3x")
+	a.is_true(not SettingsService.near_whole_scale(Vector2i(1600, 900)),
+		"A 1280x720 embed on a 125% laptop is a 1600x900 canvas, 2.5x - not near whole")
+
+	# The stretch itself (studio review, R3-04). A browser canvas is sized in
+	# device pixels and a fractional fit crawls there; from 2x up it takes
+	# whole pixels, bordered. The desktop keeps FILL's fraction - the player's
+	# explicit choice - and a window keeps the near-whole rule.
+	var whole := Window.CONTENT_SCALE_STRETCH_INTEGER
+	var fraction := Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	a.equals(SettingsService.stretch_for(Vector2i(1600, 900), "window", true), whole,
+		"A 2.5x browser canvas draws at 2x in whole pixels, bordered")
+	a.equals(SettingsService.stretch_for(Vector2i(1600, 900), "fill", true), whole,
+		"...and FILL on the web, the way to take the screen there, draws whole pixels too")
+	a.equals(SettingsService.stretch_for(Vector2i(1600, 900), "fill", false), fraction,
+		"FILL on the desktop keeps the fraction the player asked for")
+	a.equals(SettingsService.stretch_for(Vector2i(1536, 864), "window", false), fraction,
+		"A 2.4x laptop keeps fractional scaling on the desktop")
+	a.equals(SettingsService.stretch_for(Vector2i(1280, 720), "window", false), whole,
+		"A 1280x720 window is exactly 2x")
+	a.equals(SettingsService.stretch_for(Vector2i(1536, 864), "crisp", false), whole,
+		"CRISP is whole pixels anywhere")
+	a.equals(SettingsService.stretch_for(Vector2i(960, 540), "window", true), fraction,
+		"Under 2x a browser canvas keeps the fraction - a 1x picture would waste it")
+
+	# ESC out of browser full screen: the window reports windowed while the
+	# setting still says FILL, and the setting follows the window - never the
+	# other way round.
+	a.equals(SettingsService.display_after_window_mode("fill", DisplayServer.WINDOW_MODE_WINDOWED), "window",
+		"A window that left full screen without us puts the setting back to WINDOW")
+	a.equals(SettingsService.display_after_window_mode("crisp", DisplayServer.WINDOW_MODE_FULLSCREEN), "crisp",
+		"A full-screen window keeps its setting")
+	a.equals(SettingsService.display_after_window_mode("window", DisplayServer.WINDOW_MODE_FULLSCREEN), "window",
+		"The window never promotes the setting to full screen")
 
 
 func _test_settings_round_trip(a, path: String) -> void:

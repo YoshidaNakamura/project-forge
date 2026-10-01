@@ -161,7 +161,11 @@ func _ready() -> void:
 
 func _on_window_resized() -> void:
 	if settings != null:
-		settings.apply_display()
+		# Only the stretch is re-picked here - a page cannot take the screen
+		# back from inside a resize. First the setting follows the window: a
+		# browser's ESC leaves full screen without asking (R3-04).
+		settings.note_window_mode()
+		settings.apply_stretch()
 
 
 func boot() -> void:
@@ -183,9 +187,13 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
-	# A browser only gives the page the screen from inside a keypress or click.
+	# The stretch on every platform - a browser canvas on a 125% laptop is a
+	# 2.5x fit until it is told otherwise (R3-04). The window mode only on the
+	# desktop: a browser gives the page the screen from inside a keypress or
+	# a click, never at load.
+	settings.apply_stretch()
 	if not OS.has_feature("web"):
-		settings.apply_display()
+		settings.apply_window_mode()
 	_apply_text_scale()
 	_apply_captions_setting()
 	var ending_content: Dictionary = endings.load_content()
