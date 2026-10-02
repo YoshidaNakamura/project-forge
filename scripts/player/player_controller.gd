@@ -35,6 +35,12 @@ var _focus := ""
 ## something - a slow breath with a blink every few seconds when still, the
 ## stride when moving - and pressing E at something turns the worker to it
 ## and puts their hands to it for as long as what it opened stays open.
+## The stride follows the motion, not the keys (R3-05): pushed into a
+## console, a wall or a person the body covers nothing, so it stands - the
+## full stride with its footsteps and dust over a body going nowhere was the
+## other loud tell, and the commit targets are solid, so it showed at
+## nearly every interaction. Sliding along a wall, the stride slows to the
+## share of speed really covered.
 const FACING_ROWS := {"S": 0, "E": 1, "N": 2, "W": 3}
 const COLUMNS := 14
 const WALK_FIRST := 4
@@ -45,6 +51,9 @@ const WALK_FRAMES := 8
 ## 14: 18 skates least, and reads as walking, not marching. Speed never
 ## changes with it (the walk audit's reach depends on speed alone).
 const WALK_FPS := 18.0
+## Below this share of speed really covered the body is standing, whatever
+## the keys say.
+const WALK_FLOOR := 0.2
 const REACH_FIRST := 12
 const REACH_FPS := 2.5
 ## A reach lasts at least this long, even when E opened nothing that holds.
@@ -81,11 +90,36 @@ func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * speed
 	move_and_slide()
+	_stride(delta, direction, _real_speed())
+
+
+## How fast the body really went this tick, after the walls had their say.
+## Outside a running physics world (the test harness) the engine reports
+## nothing finite; that is standing still, not a poisoned clock.
+func _real_speed() -> float:
+	var moved := get_real_velocity().length()
+	return moved if is_finite(moved) else 0.0
+
+
+## The keys turn the worker and end a reach; the motion drives the stride.
+## `moved` is the speed really covered: under WALK_FLOOR of `speed` the body
+## stands, above it the stride runs at that share of its cadence, so the
+## feet keep time with the floor going by. Steps and dust follow the stride,
+## as before.
+func _stride(delta: float, direction: Vector2, moved: float) -> void:
 	if direction.length_squared() > 0.01:
 		_facing = _facing_of(direction)
 		_reach = -1.0
-	_animate(delta, direction.length_squared() > 0.01)
+	var walking := speed > 0.0 and moved > speed * WALK_FLOOR
+	_animate(delta, walking, clampf(moved / speed, 0.0, 1.0) if walking else 0.0)
 	_snap_sprite()
+
+
+## The press was refused (R3-05): the hands come down at once, the facing
+## stays on the thing that said no.
+func cancel_reach() -> void:
+	_reach = -1.0
+	_idle_clock = 0.0
 
 
 ## The body moves in floats (physics, the walk audit and the camera's ease
@@ -104,7 +138,9 @@ func _facing_of(direction: Vector2) -> String:
 	return "S" if direction.y > 0.0 else "N"
 
 
-func _animate(delta: float, moving: bool) -> void:
+## `pace` is the stride's share of its full cadence: 1 at full speed, less
+## when the body is held back by a wall it slides along.
+func _animate(delta: float, moving: bool, pace: float = 1.0) -> void:
 	var sprite := $Sprite2D as Sprite2D
 	if sprite == null:
 		return
@@ -120,7 +156,7 @@ func _animate(delta: float, moving: bool) -> void:
 			_last_stride = -1
 			return
 	if moving:
-		_anim_clock += delta * WALK_FPS
+		_anim_clock += delta * WALK_FPS * pace
 		var stride := int(_anim_clock) % WALK_FRAMES
 		sprite.frame = row * COLUMNS + WALK_FIRST + stride
 		# A boot lands on frames 0 and 4 of the stride - two alternating taps.

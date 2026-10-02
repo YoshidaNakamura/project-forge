@@ -165,6 +165,9 @@ func _check_refusal(a, main, id: String) -> void:
 		return
 	var slot_id := String(pair[0])
 	var node_id := String(pair[1])
+	# A pin is refused with the board up, as it only ever is in play; opening
+	# the board is what starts it clean (R3-05's reopen rule, below).
+	main.board_ui.show()
 	var before: Dictionary = main.board.snapshot()
 	var pins_before := _board_pin_players(main.board_ui)
 	var evidence_id := String(main.board_ui.node_definitions[node_id].get("evidence_id", ""))
@@ -193,6 +196,16 @@ func _check_refusal(a, main, id: String) -> void:
 	# The next press, with the board up as it is for any press, clears it.
 	main.board_ui._unhandled_input(_press("ui_right"))
 	a.equals(readout.text.contains(" does not take "), false, "%s: and it goes with the next press" % id)
+	# Closed on a refusal and opened again, the board starts clean: the last
+	# visit's refused pin is not this visit's (sprint A's verifier; R3-05).
+	a.equals(main.board_ui._pin(slot_id, node_id), false, "%s: refused again" % id)
+	main.board_ui._refresh()
+	a.is_true(readout.text.contains(" does not take "), "%s: the line is up when the board closes" % id)
+	main.board_ui.hide()
+	main.board_ui.show()
+	a.equals(main.board_ui._refused_line, "", "%s: reopened, the refusal is gone" % id)
+	a.equals(readout.text.contains(" does not take "), false, "%s: and the readout no longer carries it" % id)
+	a.equals(readout.has_theme_color_override("font_color"), false, "%s: nor its DIM" % id)
 	main.board_ui.hide()
 
 

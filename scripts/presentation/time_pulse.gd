@@ -7,9 +7,10 @@ extends Node2D
 ## Two amber rings run out from the object and fade, drawn on the art's own
 ## texel grid (half a world pixel per dot, the painted rooms' density) so
 ## they read as part of the room, not a vector overlay laid on top of it.
-## Above the light map, like every other source of light.
+## Above the light map, like every other source of light. The rings are the
+## cost's amber - UiPalette's, the one the gauge and the commit key wear.
 
-const COLOR := Color(0.95, 0.66, 0.23)
+const COLOR := UiPalette.COST
 const DURATION := 0.7
 const REACH := 30.0
 const TEXEL := 0.5

@@ -381,6 +381,9 @@ func _apply_motion_setting() -> void:
 	var life: Node = room.get_child(0).get_node_or_null("RoomLife")
 	if life != null and "steady" in life:
 		life.steady = settings.steady_camera()
+	# And the bracket: no acquire step, no knock on a refusal (R3-05).
+	if _target_marker != null and is_instance_valid(_target_marker) and "steady" in _target_marker:
+		_target_marker.steady = settings.steady_camera()
 	_room_camera()
 
 
@@ -724,8 +727,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	_mark_input_handled()
 
 
+## E at a target. When nothing here takes the press - blocked, closed or
+## spent - the room answers instead of the silence it used to give (R3-05):
+## the reach is called off, the bracket knocks and dulls, and the refusal
+## sounds. A press while a commit question is already standing is not a
+## refusal: the question has the controls, and the request keeps it.
 func _on_interaction_requested(target_id: String) -> void:
-	interaction.request_target(target_id, chapter.flags)
+	if interaction.request_target(target_id, chapter.flags):
+		return
+	if not interaction.pending_id.is_empty():
+		return
+	if player != null and player.has_method("cancel_reach"):
+		player.cancel_reach()
+	if _target_marker != null and is_instance_valid(_target_marker) and _target_marker.has_method("refuse"):
+		_target_marker.refuse()
+	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 
 
 func _on_confirmation_requested(interaction_data: Dictionary) -> void:
@@ -1134,42 +1150,78 @@ func _rumble(strength: float, seconds: float) -> void:
 
 func _refresh_duty_panel() -> void:
 	if hud != null and hud.has_method("show_duties"):
-		hud.show_duties(content.get("duties", []), chapter.flags)
+		hud.show_duties(content.get("duties", []), chapter.flags, filing_ready())
 	_light_objectives()
 
 
-## The room lights the work (studio review, LIGHT-02): the anchor of the
-## first duty still open gets the warm hero pool, the other open duties a
-## dimmer one, and a done duty's pool drops low. Duties name no anchor, so
-## each is traced through the interaction that completes it.
+## Whether the shift is far enough along to file: submit_report's own
+## conditions - its chain of flags - or report_only. Not whether the board
+## would take a conclusion; report_readiness decides that. The HUD's fourth
+## duty line and the closed targets' pointer to the board ask here (R3-05).
+func filing_ready() -> bool:
+	if chapter.flags.has("report_only"):
+		return true
+	var report_content: Dictionary = _find_interaction("submit_report")
+	if report_content.is_empty() or interaction == null:
+		return false
+	return interaction.conditions_met(report_content, chapter.flags)
+
+
+## The room lights the work (studio review, LIGHT-02; R3-05): the warm hero
+## pool goes to the step the player takes next - the first open duty's
+## completing interaction when it is open, else the open step on the way to
+## it (Mara, while the CCTV wants her first), and once every duty is ticked
+## the way to the report. The other open duties' anchors get a dimmer pool,
+## a done duty's drops low; a step with no fitting in the room (the report
+## itself) lights nothing, so no pool is left on a finished fitting. Duties
+## name no anchor, so each is traced through the interaction that completes
+## it.
 func _light_objectives() -> void:
 	if room == null or room.get_child_count() == 0 or chapter == null:
 		return
 	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
 	if lights == null or not lights.has_method("set_objectives"):
 		return
-	var targets := {}
+	var completers := {}
 	for item in content.get("interactions", []):
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
 		for duty in item.get("complete_duties", []):
-			targets[String(duty)] = String(item.get("target", ""))
-	var current := ""
+			completers[String(duty)] = item
+	var goal: Dictionary = {}
 	var open: Array = []
 	var done: Array = []
 	for entry in content.get("duties", []):
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
-		var target := String(targets.get(String(entry.get("id", "")), ""))
+		var action: Dictionary = completers.get(String(entry.get("id", "")), {})
+		var target := String(action.get("target", ""))
 		if target == "":
 			continue
 		if chapter.flags.has(String(entry.get("complete_flag", ""))):
 			done.append(target)
-		elif current == "":
-			current = target
 		else:
 			open.append(target)
+			if goal.is_empty():
+				goal = action
+	if goal.is_empty():
+		goal = _find_interaction("submit_report")
+	var current := _step_target(goal)
+	open.erase(current)
 	lights.set_objectives(current, open, done)
+
+
+## The fitting the player works at next on the way to `action`: its own
+## target when it is open, else its next step's; "" when there is no step,
+## or the step has no anchor in the room (the report panel).
+func _step_target(action: Dictionary) -> String:
+	if action.is_empty() or interaction == null:
+		return ""
+	var step: Dictionary = action if interaction.conditions_met(action, chapter.flags) else _next_step(action)
+	var target := String(step.get("target", ""))
+	if target.is_empty() or _anchor_position(target) == Vector2.INF:
+		return ""
+	return target
 
 
 func _on_caption_requested(text: String) -> void:
@@ -1673,10 +1725,10 @@ func _refresh_target_prompt() -> void:
 				hint = "E · %sREAD — FREE" % about
 				mode = TargetMarker.Mode.FREE
 			"blocked":
-				hint = "NOT YET — SOMETHING ELSE COMES FIRST"
+				hint = _blocked_line(_focused_target)
 				mode = TargetMarker.Mode.LOCKED
 			"closed":
-				hint = "THE SHIFT MOVED PAST THIS"
+				hint = CLOSED_LINE + (CLOSED_FILE if filing_ready() else "")
 				mode = TargetMarker.Mode.SPENT
 			"spent":
 				hint = "ALREADY LOGGED — NOTHING MORE HERE"
@@ -1786,6 +1838,41 @@ const TARGET_VERBS := {
 	"object": "INSPECT", "terminal": "USE", "image": "VIEW",
 	"dialogue": "TALK TO", "person": "TALK TO", "report": "FILE",
 }
+
+## The blocked prompt when no step can be named, and the one that names it.
+const BLOCKED_LINE := "NOT YET — SOMETHING ELSE COMES FIRST"
+const BLOCKED_STEP_LINE := "NOT YET — %s FIRST"
+## A target the shift moved past, and - once the shift can file - the way it
+## ends, in the hint grammar: the canvas draws the B as a keycap (Y on a pad).
+## Only once filing_ready(): a side-channel closed at action 2 must not
+## point at a report four steps away.
+const CLOSED_LINE := "THE SHIFT MOVED PAST THIS"
+const CLOSED_FILE := " · B FILE THE REPORT"
+
+
+## The blocked prompt names the step that opens the target (R3-05): the
+## first action here still waiting on a flag, asked for its next open step
+## (_next_step), worded as any target's prompt words it - "NOT YET — TALK TO
+## MARA VALE FIRST". Today's line when no step is found, or the step's
+## fitting has no name in the room.
+func _blocked_line(target_id: String) -> String:
+	for entry in content.get("interactions", []):
+		var action: Dictionary = entry
+		if String(action.get("target", "")) != target_id \
+				or String(action.get("id", "")) in chapter.applied_interactions:
+			continue
+		var waiting := false
+		for flag in action.get("requires", []):
+			if not chapter.flags.has(flag):
+				waiting = true
+		if not waiting:
+			continue
+		var step := _next_step(action)
+		var verb := String(TARGET_VERBS.get(String(step.get("kind", "")), ""))
+		var named := _anchor_name(String(step.get("target", "")))
+		if not verb.is_empty() and not named.is_empty():
+			return BLOCKED_STEP_LINE % ("%s %s" % [verb, named])
+	return BLOCKED_LINE
 
 
 ## The kind of the action E would take at a target now ("" if none).
@@ -2364,6 +2451,7 @@ func _spawn_room() -> void:
 	_target_marker.z_index = 50
 	_target_marker.visible = false
 	_target_marker.avoid = player
+	_target_marker.steady = settings != null and settings.steady_camera()
 	instance.add_child(_target_marker)
 	_focused_target = ""
 	_glints.clear()

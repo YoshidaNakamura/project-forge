@@ -32,6 +32,16 @@ var duty_flash_msec := {}
 ## The duties' last state, so a tick can be told from a load.
 var _duty_done := {}
 var _duties_seen := false
+## Whether the last look offered the filing line, so its arrival can light.
+var _filing_offered := false
+
+## The way a shift ends, as the fourth duty line once the shift can file
+## (R3-05): three ticked boxes used to look like a finished HUD, and nothing
+## said the shift ends at the board's FILE tab. Written in keyboard words;
+## the canvas draws the B as a keycap, Y on a pad.
+const FILE_LINE := "[B] File the report"
+## Where the evidence card rests, at the least: under three duty lines.
+const CARD_TOP := 60.0
 
 ## What the state line says when nothing has escalated. Without the reset
 ## in configure(), chapter 2 opened still wearing chapter 1's "Bay C
@@ -74,6 +84,7 @@ func configure(budget: int, thresholds: Array) -> void:
 	_duty_done.clear()
 	duty_flash_msec.clear()
 	_duties_seen = false
+	_filing_offered = false
 	if action_label != null:
 		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
 	if state_label != null:
@@ -160,9 +171,11 @@ func show_target_hint(text: String) -> void:
 	_redraw()
 
 
-## The shift's duties, ticked off as their flags land. This is the panel that
-## answers "what does the shift want from me" without opening anything.
-func show_duties(duties: Array, flags: Dictionary) -> void:
+## The shift's duties, ticked off as their flags land, and - once the shift
+## is far enough along to file (`filing_ready`, Main's word) - the way it
+## ends. This is the panel that answers "what does the shift want from me"
+## without opening anything.
+func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> void:
 	_resolve_nodes()
 	if duty_label == null:
 		return
@@ -179,6 +192,12 @@ func show_duties(duties: Array, flags: Dictionary) -> void:
 			duty_flash_msec[label] = Time.get_ticks_msec()
 		_duty_done[label] = done
 		lines.append("[%s] %s" % ["x" if done else " ", label])
+	if filing_ready:
+		# Offered since the last look, the line arrives lit like a tick.
+		if _duties_seen and not _filing_offered:
+			duty_flash_msec[FILE_LINE.substr(4)] = Time.get_ticks_msec()
+		lines.append(FILE_LINE)
+	_filing_offered = filing_ready
 	_duties_seen = true
 	duty_label.text = "\n".join(lines)
 	_redraw()
@@ -403,10 +422,11 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	card.visible = not transients_hidden
 
 
-## Where the evidence card rests: under the duty plate, which grows with the
-## text size (R3-09), and never higher than its usual 60.
+## Where the evidence card rests: under the duty plate, which grows a line
+## when filing opens (R3-05) and with the text size (R3-09), never above
+## CARD_TOP.
 func evidence_card_top() -> float:
-	var top := 60.0
+	var top := CARD_TOP
 	var canvas := get_node_or_null("HudCanvas")
 	if canvas != null and canvas.has_method("duty_plate_rect"):
 		var duties: Rect2 = canvas.duty_plate_rect()

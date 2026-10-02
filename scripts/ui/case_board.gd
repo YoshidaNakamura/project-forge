@@ -38,6 +38,15 @@ const VERB_WORDS := {
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect)
 
+
+## Reopened, the board starts clean: the last visit's refused pin is not
+## this visit's (sprint A's verifier; as report_panel does on open). Sent
+## for show() and for Main's visible toggle alike, in and out of the tree.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		_refused_line = ""
+		_refresh()
+
 func verb_words(id: String) -> String:
 	return String(VERB_WORDS.get(id, id.replace("_", " ")))
 
