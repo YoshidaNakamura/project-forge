@@ -62,7 +62,12 @@ func _initialize() -> void:
 		{"name": "06_growth_ring", "step": "chapter_two_room"},
 		{"name": "07_holding_row", "step": "chapter_three_room"},
 		{"name": "08_final_choice", "step": "final_choice_panel"},
-		{"name": "10_mara_alarm", "step": "mara_alarm"},
+		# Shot once the klaxon's caption has gone: while a line is up the
+		# caption plate sits above the box, right-aligned (R3-08), which in
+		# this frame is exactly over the CAM 04 monitor's picture - the
+		# empty-cradle still R3-03 drew. The HUD's alarm state and Mara's
+		# words carry the alarm; the monitor is the shot's second subject.
+		{"name": "10_mara_alarm", "step": "mara_alarm", "clear_caption": true},
 		{"name": "11_shift_log_panel", "step": "shift_log_panel"},
 		{"name": "12_report_panel", "step": "report_panel"},
 		{"name": "13_settings", "step": "settings"},
@@ -91,6 +96,13 @@ func _process(_delta: float) -> bool:
 		if _settle < SETTLE_FRAMES + REVEAL_CAP_FRAMES:
 			return false
 		push_error("%s: the line was still typing after %d frames - capturing anyway"
+			% [String(shot["name"]), REVEAL_CAP_FRAMES])
+	# A shot that asks for it waits for the sound caption's clock (4 s and a
+	# fade) as well, under the same cap: its plate covered a prop.
+	if bool(shot.get("clear_caption", false)) and _caption_up():
+		if _settle < SETTLE_FRAMES + REVEAL_CAP_FRAMES:
+			return false
+		push_error("%s: a caption still stood after %d frames - capturing anyway"
 			% [String(shot["name"]), REVEAL_CAP_FRAMES])
 	_capture(String(shot["name"]))
 	_index += 1
@@ -357,6 +369,19 @@ func _dialogue_revealing() -> bool:
 	if main == null or not is_instance_valid(main) or main.dialogue == null:
 		return false
 	return bool(main.dialogue.is_revealing())
+
+
+## True while a sound caption stands on the booted Main's HUD: its label has
+## words and has not faded (hud.show_caption holds it 4 s, then 0.8 s out).
+func _caption_up() -> bool:
+	if main == null or not is_instance_valid(main) or main.hud == null:
+		return false
+	if not ("caption_label" in main.hud):
+		return false
+	var label := main.hud.caption_label as Label
+	if label == null or not label.visible or label.text.is_empty():
+		return false
+	return label.modulate.a > 0.0
 
 
 func _capture(name: String) -> void:
