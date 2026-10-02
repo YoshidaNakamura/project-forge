@@ -2510,3 +2510,45 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   scratchpad/sprint_b2.js), then the store set (key art re-staged at the
   empty cradle, cover, banner, GIF, screenshots) and the page - the page's
   media/copy still wait for the founder's yes.
+
+- 2026-10-02/03 (session 17, cont. 98): sprint B landed on main and
+  shipped - itch builds 43 (Draft), EXPORT_VERIFIED, every gate green
+  (suite, AUDIO_METRICS_OK, RUN_CERT keyboard + pad at 23 shots, WALK_AUDIT
+  18). R3-05 (9eb5290 + f884de8): the warm pool and the prompt follow
+  Main._next_step ("NOT YET — TALK TO MARA VALE FIRST"), a fourth duty line
+  "[B] File the report" once filing is open, closed targets add "· B FILE
+  THE REPORT" only then, a refused press knocks the bracket and plays
+  ui_refuse, the marker and the pulse take UiPalette tokens, the walk
+  stride follows get_real_velocity() with the body FLOATING (WALK_AUDIT
+  unchanged), the board clears a stale refusal line on reopen. R3-09
+  (d3e6d5f + 6a06646): the dialogue box and column are sized from the
+  measured text at the current scale (helpers + box_top()), capped with a
+  scroll fallback; the HUD plates, chip and duty plate measure at their
+  labels' sizes; test_text_fits_panels runs at 1.0/1.25/1.5; the body
+  keeps its descender row and no line runs under the ENTER cap. Known gaps
+  recorded: the board and the report do not scale; the 12-px bitmap at
+  125% is uneven. The r3-05 x r3-09 merge (5f807b9) was resolved by hand in
+  hud.gd / hud_canvas.gd (R3-09's structure carrying R3-05's keyed duty
+  line and the chip's leading keycap). R3-08 + R3-10 wiring (f987e4a +
+  89a9ffb + 2c214e1): commit.wav on every commit via TimeAdvanceCue
+  (time_advance.wav and stamp.wav deleted), the klaxon 0.25 s after the
+  stamp, a 0.35 s hold before the SHIFT LOG line (a press ends the hold and
+  shows the line; UiMotion.settle stops a running pop), _punch without
+  overshoot, _flash gone, hero pools tween, the camera lifts from the
+  subjects' rects against the box's real top (test_room_camera), the clue
+  cue and caption fire when the card slides in, captions sit above the box
+  while a line is up, UiMotion.pop no longer scales (test_ui_motion), the
+  FILED stamp holds 0.45 s, the chapter card draws in HEAD/INK with
+  PROGRESS SAVED after it lifts, RoomLife.set_alert stops the bay's belt,
+  and every new cue is wired (test_cue_wiring; sfx_levels.json flags
+  true). The verifier's major: the ring was silent at plate commits
+  because the plate stands the bracket down - fixed (89a9ffb). Trailer
+  measured: the player's screen y moves -4 px across the commit (was
+  ~108), the box is absent for 3 frames; GIF_OK 1.52 MB. Harness facts
+  for test writers: nothing added from _initialize is inside the tree
+  (no _ready, is_inside_tree() false, UiMotion.pop returns null), and a
+  SCRIPT ERROR does not fail the suite - read the log. Left for sprint C:
+  the FILED hold's input ordering (a triple-tap can dismiss the conclusion
+  unseen), the two create_timer beats are not pausable, the FILED stamp
+  has never been captured, and the store set re-staged (key art at the
+  empty cradle, title art, banner, plates, screenshots, GIF, package).
