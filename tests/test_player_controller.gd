@@ -8,6 +8,87 @@ func run(a) -> void:
 	_test_reach(a)
 	_test_glance(a)
 	_test_sprite_snap(a)
+	_test_blocked_walk(a)
+
+
+## The stride follows the motion, not the keys (R3-05): pushed into a wall
+## the worker stands, and sliding along one the stride slows to the share of
+## speed really covered. The harness runs before the tree is live, so there
+## is no physics world to step: the body is bound to a space of its own and
+## moved against a real static wall with move_and_collide, and what it really
+## covered goes into the stride the way _physics_process hands it
+## move_and_slide's real velocity.
+func _test_blocked_walk(a) -> void:
+	var player = (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	var sprite := player.get_node("Sprite2D") as Sprite2D
+	# A slab across the top of the body, already touching: 80 x 8 world px,
+	# its underside at y 90, the capsule's top (radius 5, height 12) at 96 - 6.
+	player.position = Vector2(100, 96)
+	var space := PhysicsServer2D.space_create()
+	PhysicsServer2D.space_set_active(space, true)
+	PhysicsServer2D.body_set_space(player.get_rid(), space)
+	var wall := PhysicsServer2D.body_create()
+	PhysicsServer2D.body_set_mode(wall, PhysicsServer2D.BODY_MODE_STATIC)
+	var slab := PhysicsServer2D.rectangle_shape_create()
+	PhysicsServer2D.shape_set_data(slab, Vector2(40, 4))
+	PhysicsServer2D.body_add_shape(wall, slab)
+	PhysicsServer2D.body_set_collision_layer(wall, 1)
+	PhysicsServer2D.body_set_space(wall, space)
+	PhysicsServer2D.body_set_state(wall, PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, Vector2(100, 86)))
+	var dt := 1.0 / 60.0
+
+	# Held into the wall for thirty ticks: no stride frame, so no footstep.
+	Input.action_press("move_up")
+	var covered := 0.0
+	for _tick in 30:
+		covered = maxf(covered, _tick_against_the_wall(player, dt))
+	Input.action_release("move_up")
+	a.is_true(covered < player.speed * player.WALK_FLOOR,
+		"Pushed into a wall the body covers nothing (%.1f px/s)" % covered)
+	a.equals(player._anim_clock, 0.0, "...so the stride never runs")
+	a.equals(player._last_stride, -1, "...no boot lands (a footstep plays only on a stride frame)")
+	a.is_true(sprite.frame % player.COLUMNS < player.WALK_FIRST, "...and the sprite stands on an idle column")
+	a.equals(player._facing, "N", "The keys still turn the worker to the wall")
+
+	# Sliding along it, up and right: the stride runs at the share covered.
+	# Mid-stride to start, so no boot lands outside a running tree.
+	player._anim_clock = 1.0
+	Input.action_press("move_up")
+	Input.action_press("move_right")
+	var ratio := 0.0
+	var ticks := 10
+	for _tick in ticks:
+		ratio = maxf(ratio, _tick_against_the_wall(player, dt) / player.speed)
+	Input.action_release("move_up")
+	Input.action_release("move_right")
+	var advanced: float = player._anim_clock - 1.0
+	var full: float = player.WALK_FPS * ticks * dt
+	a.is_true(ratio > player.WALK_FLOOR and ratio < 0.8,
+		"Along the wall the body covers a share of its speed (%.2f)" % ratio)
+	a.is_true(advanced > 0.0, "Sliding, the stride runs")
+	a.is_true(advanced <= ratio * full + 0.001,
+		"...no faster than the share of speed really covered (%.3f of %.3f)" % [advanced, ratio * full])
+	a.is_true(advanced < full * 0.8, "...and well under the full cadence (%.3f of %.3f)" % [advanced, full])
+	a.is_true(sprite.frame % player.COLUMNS >= player.WALK_FIRST, "...on a stride column")
+
+	player.free()
+	PhysicsServer2D.free_rid(wall)
+	PhysicsServer2D.free_rid(slab)
+	PhysicsServer2D.free_rid(space)
+
+
+## One physics tick by hand: the held keys as _physics_process reads them,
+## the motion against the wall (with the one slide move_and_slide would
+## take), and the speed really covered into the stride. Returns that speed.
+func _tick_against_the_wall(player, dt: float) -> float:
+	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var from: Vector2 = player.global_position
+	var hit: KinematicCollision2D = player.move_and_collide(direction * player.speed * dt)
+	if hit != null:
+		player.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+	var moved: float = (player.global_position - from).length() / dt
+	player._stride(dt, direction, moved)
+	return moved
 
 
 ## Left standing, the worker glances aside after a while and looks back; a

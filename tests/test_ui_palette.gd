@@ -3,6 +3,12 @@ extends RefCounted
 ## Every token the interface writes content in reads on its panels (studio
 ## review round 2, R2-08): at least 4.5:1 against PANEL (WCAG's AA for body
 ## text). FAINT is for what is disabled or decorative and is not held to it.
+## And the room's own marks wear the same tokens (round 3, R3-05): the
+## bracket's FREE used to be a cyan of its own, not the one the glint and
+## the prompt under it use.
+
+const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
+const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 
 const CONTENT := ["INK", "DIM", "HEAD", "OK", "CAUTION", "ALERT", "DANGER", "COST", "FREE"]
 const MINIMUM := 4.5
@@ -16,6 +22,17 @@ func run(a) -> void:
 			continue
 		var ratio := _contrast(tokens[token], UiPalette.PANEL)
 		a.is_true(ratio >= MINIMUM, "%s reads on PANEL (%.2f:1)" % [token, ratio])
+	_test_room_marks_wear_the_tokens(a)
+
+
+## The bracket and the time pulse are drawn in the interface's words for
+## what they mean: the cost's amber, the free cyan, the two steps down.
+func _test_room_marks_wear_the_tokens(a) -> void:
+	a.equals(TargetMarker.COLORS[TargetMarker.Mode.FREE], UiPalette.FREE, "The bracket's FREE is UiPalette.FREE")
+	a.equals(TargetMarker.COLORS[TargetMarker.Mode.COMMIT], UiPalette.COST, "Its COMMIT is the cost's amber")
+	a.equals(TargetMarker.COLORS[TargetMarker.Mode.LOCKED], UiPalette.DIM, "LOCKED is DIM")
+	a.equals(TargetMarker.COLORS[TargetMarker.Mode.SPENT], UiPalette.FAINT, "SPENT is FAINT")
+	a.equals(TimePulse.COLOR, UiPalette.COST, "The time pulse's rings are the cost's amber")
 
 
 static func _contrast(a: Color, b: Color) -> float:
