@@ -695,10 +695,14 @@ func _test_dialogue_box_grows_with_the_words(a, dialogue) -> void:
 		String(conclusion.get("npc_line", "")),
 	])
 	dialogue.present(String(conclusion.get("title", "")), conclusion_text)
-	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 246, 616, 108),
-		"At 100% the conclusion's box is the one it always was")
-	a.equals(Rect2(body.position, body.size), Rect2(25, 256, 590, 94),
-		"At 100% the conclusion still takes the whole box's width, as it did")
+	# The conclusion's nine lines of 12 need 108: the box grows to hold them
+	# in the reading column (R3-08's leftovers). It used to take the whole
+	# width in the floor box, eight lines in a 94-px body, and the eighth's
+	# descenders and the seventh's end went under the ENTER cap.
+	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 232, 616, 122),
+		"At 100% the conclusion's box grows to hold its nine lines")
+	a.equals(Rect2(body.position, body.size), Rect2(120, 242, 400, 108),
+		"At 100% the conclusion reads in the MEASURE column, every line in the body")
 
 	# 150%: the briefing's nine lines of 18 px need 162; the box grows to
 	# hold them (176 with its padding) under the cap, and nothing scrolls.

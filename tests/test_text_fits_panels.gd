@@ -134,6 +134,7 @@ func run(a) -> void:
 	_check_closing_run(a, dialogue_box, ceremony_box)
 	_check_endings(a, tree, ceremony_box)
 	_check_held_initials(a, dialogue_box)
+	_check_key_row_reserve(a, dialogue_box)
 	var warning_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "ReviewWarning")
 	a.is_true(warning_box.has("font"), "Report warning label should be measurable")
 	if warning_box.has("font"):
@@ -195,6 +196,38 @@ func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
 		main.settings.clear()
 	tree.root.remove_child(main)
 	main.free()
+
+
+## A line that would run under the ENTER cap gets the key row's room (R3-08's
+## leftovers, b): built here, since no authored line needs it today - six
+## short lines and a long one, at 100%: the floor box holds them only at its
+## full width, and the seventh line crosses the cap's rows. The body then
+## ends above the cap, and the box grows by the key row to hold it.
+func _check_key_row_reserve(a, box: Dictionary) -> void:
+	var font: Font = box["font"]
+	var size := int(AUTHORED_SIZE)
+	var available: float = DialoguePanelScript.BODY_RIGHT - DialoguePanelScript.BODY_LEFT_PLAIN
+	var keys_x: float = DialoguePanelScript.keys_left(font)
+	var left: float = DialoguePanelScript.column_left(available, available)
+	# A last line long enough to end past the cap, short enough to stay one
+	# line at the full width - in words, so the MEASURE column has to wrap it.
+	var long_line := "W"
+	while left + font.get_string_size(long_line + " W", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x < available + left - 2.0 \
+			and left + font.get_string_size(long_line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= keys_x:
+		long_line += " W"
+	var text := "x\nx\nx\nx\nx\nx\n" + long_line
+	var laid: Dictionary = DialoguePanelScript.fit(font, text, size, available, 1.0)
+	a.equals(laid["width"], available, "The seven-line text takes the box's full width")
+	a.is_true(left + font.get_string_size(long_line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > keys_x,
+		"...and its last line ends past the ENTER cap's left edge (%d)" % int(keys_x))
+	a.is_true(float(laid["reserve"]) > 0.0, "A last line under the cap reserves the key row")
+	var cap: Vector2 = DialoguePanelScript.cap_rows(font, size, float(laid["box"]))
+	a.is_true(DialoguePanelScript.BODY_TOP + float(laid["body"]) <= cap.x,
+		"...so the body ends above the cap's rows (%d, cap at %d)" % [int(DialoguePanelScript.BODY_TOP + float(laid["body"])), int(cap.x)])
+	a.is_true(float(laid["body"]) >= DialoguePanelScript.lines_height(font, text, size, float(laid["width"])),
+		"...and still holds every line")
+	a.equals(laid["box"], 7.0 * 12.0 + DialoguePanelScript.BODY_PAD + 12.0 + DialoguePanelScript.KEY_ROW_PAD,
+		"The box grew by the lines, its padding and the key row")
 
 
 ## "I. Ilyan" is one name (studio review, BUG-02): the writing joins an
@@ -324,9 +357,13 @@ func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 
 
 ## A dialogue line: laid out as the panel would lay it out at every text
-## size - the column's width and the box's height from the panel's own
-## helpers, at the font size the panel sets for that step, in the room the
-## body has under `speaker` (narrower beside a face).
+## size - the column's width and the body's height from the panel's own
+## fit, at the font size the panel sets for that step, in the room the
+## body has under `speaker` (narrower beside a face). No slack here: the
+## panel and this test measure with the same metrics, and the two texels a
+## line was allowed past the body were its descenders, lost to the label's
+## clip (R3-08's leftovers). And no line may run under the continue mark's
+## ENTER cap.
 func _check_dialogue(a, box: Dictionary, chapter_id: String, what: String, text: String,
 		speaker: String) -> void:
 	if text.is_empty():
@@ -337,13 +374,37 @@ func _check_dialogue(a, box: Dictionary, chapter_id: String, what: String, text:
 	for step in SettingsService.TEXT_SCALES:
 		var scale := float(step)
 		var size := roundi(AUTHORED_SIZE * scale)
+		var laid: Dictionary = DialoguePanelScript.fit(box["font"], text, size, available, scale)
 		var column := box.duplicate()
 		column["font_size"] = size
-		column["width"] = DialoguePanelScript.column_width(box["font"], text, size, available, scale)
-		column["height"] = DialoguePanelScript.box_height(box["font"], text, size, available, scale) \
-			- DialoguePanelScript.BODY_PAD
+		column["width"] = laid["width"]
+		column["height"] = laid["body"]
 		column["label"] = "%s at %d%%" % [String(box["label"]), roundi(scale * 100.0)]
-		_check(a, column, chapter_id, what, text)
+		_check(a, column, chapter_id, what, text, 0.0)
+		_check_clear_of_keys(a, box["font"], laid, chapter_id, "%s at %d%%" % [what, roundi(scale * 100.0)], text, size)
+
+
+## No line of the body shares rows with the continue mark's keycap and runs
+## under it (R3-08's leftovers, b): chapter 1's conclusion's seventh line at
+## 100% dipped its descender three px into the ENTER cap. Measured on the
+## panel's own layout - the lines as the engine breaks them, the cap's rows
+## as KeyHintRow draws them, the body as the label clips it.
+func _check_clear_of_keys(a, font: Font, laid: Dictionary, chapter_id: String, what: String,
+		text: String, size: int) -> void:
+	var line: float = DialoguePanelScript.line_height(font, size)
+	var cap: Vector2 = DialoguePanelScript.cap_rows(font, size, float(laid["box"]))
+	var keys_x: float = DialoguePanelScript.keys_left(font)
+	var widths: PackedFloat32Array = DialoguePanelScript.line_widths(font, text, size, float(laid["width"]))
+	var body_end: float = DialoguePanelScript.BODY_TOP + float(laid["body"])
+	for index in widths.size():
+		var top: float = DialoguePanelScript.BODY_TOP + index * line
+		if top >= body_end:
+			break
+		var crosses := minf(top + line, body_end) > cap.x and top < cap.y
+		var right: float = float(laid["left"]) + widths[index]
+		a.is_true(not crosses or right <= keys_x,
+			"%s: %s line %d runs under the ENTER keycap (it ends at %d, the cap starts at %d)" % [
+				chapter_id, what, index + 1, int(right), int(keys_x)])
 
 
 ## A ceremony card: the same column at every text size.
@@ -358,7 +419,8 @@ func _check_ceremony(a, box: Dictionary, chapter_id: String, what: String, text:
 		_check(a, column, chapter_id, what, text)
 
 
-func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:
+func _check(a, box: Dictionary, chapter_id: String, what: String, text: String,
+		tolerance: float = TOLERANCE_PX) -> void:
 	if text.is_empty():
 		return
 	var font: Font = box["font"]
@@ -366,7 +428,7 @@ func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) 
 		text, HORIZONTAL_ALIGNMENT_LEFT, float(box["width"]), int(box["font_size"])
 	).y
 	a.is_true(
-		height <= float(box["height"]) + TOLERANCE_PX,
+		height <= float(box["height"]) + tolerance,
 		"%s: %s needs %dpx but %s gives %dpx - it will be cut off on screen" % [
 			chapter_id, what, int(height), String(box["label"]), int(box["height"]),
 		]

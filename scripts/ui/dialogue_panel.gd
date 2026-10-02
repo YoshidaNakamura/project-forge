@@ -59,11 +59,21 @@ const BOX_LEFT := 12.0
 const BOX_RIGHT := 628.0
 const BOX_BOTTOM := 354.0
 const BOX_HEIGHT := 108.0
-## The body's room inside the box: 10 px above it, 4 below.
+## The body's room inside the box: BODY_TOP px above it, 4 below.
 const BODY_PAD := 14.0
+const BODY_TOP := 10.0
 const BODY_LEFT_PLAIN := 26.0
 const BODY_LEFT_PORTRAIT := 114.0
 const BODY_RIGHT := 616.0
+## The continue mark's row: its keycaps are drawn at the hint's own KEYS_SIZE
+## whatever the text size, right-aligned to BODY_RIGHT, in a row a line tall
+## whose bottom sits KEY_ROW_DROP px above the box's bottom. A body whose
+## lines would run under the caps ends above the row instead (fit): the box
+## grows by the row - a line plus KEY_ROW_PAD, the row's drop less the
+## body's own 4 px below.
+const KEYS_SIZE := 12
+const KEY_ROW_DROP := 6.0
+const KEY_ROW_PAD := 2.0
 ## The reading column (studio review, BUG-02): at most MEASURE px at text
 ## size 1 - some sixty-five characters of the pixel face, a line the eye can
 ## travel back from - centred in the box when no face stands beside it. The
@@ -72,12 +82,11 @@ const BODY_RIGHT := 616.0
 const MEASURE := 400.0
 ## The box grows for a line the TEXT SIZE setting makes too tall for it
 ## (R3-09), up to BOX_CAP canvas px - the room still shows above it. Past the
-## cap the body scrolls instead, and the ▼ pages it. FIT_SLACK is the pixel
-## or two by which the measured lines and the engine's own breaking may
-## disagree - the fit test's tolerance - so a line that slack short of the
-## box keeps the box it has, as it did before the box could grow.
+## cap the body scrolls instead, and the ▼ pages it. The body gets every row
+## its lines measure (R3-08's leftovers): the two-texel slack that once let
+## an eight-line body keep a box two rows short of it cost those lines their
+## descenders to the label's clip.
 const BOX_CAP := 190.0
-const FIT_SLACK := 2.0
 
 ## Ceremony: a film title card. No box - the whole screen goes to the
 ## panel's fill and the verdict stands in the middle of it, the words under
@@ -565,12 +574,13 @@ func _layout() -> void:
 	var body_font := body_label.get_theme_font("normal_font")
 	var body_size := body_label.get_theme_font_size("normal_font_size")
 	var body_text := body_label.get_parsed_text()
-	var height := box_height(body_font, body_text, body_size, BODY_RIGHT - has_face_left, _text_scale)
+	var laid := fit(body_font, body_text, body_size, BODY_RIGHT - has_face_left, _text_scale)
+	var height: float = laid["box"]
 	var top := BOX_BOTTOM - height
 	_box_top = top
 	_place(_backdrop, Rect2(BOX_LEFT, top, BOX_RIGHT - BOX_LEFT, height))
 	# Only a line the capped box cannot hold scrolls; the ▼ then pages it.
-	body_label.scroll_active = overflows(body_font, body_text, body_size, BODY_RIGHT - has_face_left, _text_scale)
+	body_label.scroll_active = bool(laid["scrolls"])
 	if body_label.scroll_active:
 		body_label.scroll_to_line(0)
 
@@ -584,11 +594,8 @@ func _layout() -> void:
 	speaker_label.visible = not speaker_label.text.is_empty()
 	_place(speaker_label, Rect2(BOX_LEFT + 10.0, top - line - 3.0, tab_w, line + 4.0))
 
-	var body_left := has_face_left
-	var measure := column_width(body_font, body_text, body_size, BODY_RIGHT - body_left, _text_scale)
-	if not has_face:
-		body_left = floorf(BOX_LEFT + (BOX_RIGHT - BOX_LEFT - measure) / 2.0)
-	_place(body_label, Rect2(body_left, top + 10.0, measure, height - BODY_PAD))
+	var body_left: float = laid["left"]
+	_place(body_label, Rect2(body_left, top + BODY_TOP, float(laid["width"]), float(laid["body"])))
 	if has_face:
 		_place(_frame, Rect2(21.0, top + 11.0, FACE + 2.0, FACE + 2.0))
 		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
@@ -598,7 +605,7 @@ func _layout() -> void:
 			_place(_log_face, Rect2(22.0, top + 12.0, FACE, FACE))
 	if _key_hint != null:
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - 6.0, 218.0, line))
+		_place(_key_hint, Rect2(BOX_RIGHT - 230.0, BOX_BOTTOM - line - KEY_ROW_DROP, BODY_RIGHT - (BOX_RIGHT - 230.0), line))
 		if _continue_keys != null:
 			_place(_continue_keys, Rect2(_key_hint.position, _key_hint.size))
 			_continue_keys.queue_redraw()
@@ -662,12 +669,30 @@ static func lines_height(font: Font, text: String, font_size: int, width: float)
 	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
 
 
+## A line's height at `font_size`: the face's own, ascent and descent.
+static func line_height(font: Font, font_size: int) -> float:
+	return font.get_height(font_size) if font != null else float(font_size)
+
+
+## Each line's width at `width`, as the engine breaks the text - what says
+## whether a line runs under the continue mark's caps.
+static func line_widths(font: Font, text: String, font_size: int, width: float) -> PackedFloat32Array:
+	var widths := PackedFloat32Array()
+	if font == null or text.is_empty():
+		return widths
+	var paragraph := TextParagraph.new()
+	paragraph.width = width
+	paragraph.add_string(text, font, font_size)
+	for index in paragraph.get_line_count():
+		widths.append(paragraph.get_line_width(index))
+	return widths
+
+
 ## The reading column's width for `text`, `available` being all the body can
 ## have (narrower beside a face). The width is chosen first and the height
 ## follows from it (round 3's sharper fix), so nothing is circular:
 ## - the box every line had (box_floor) when the text fits it, at MEASURE
-##   (at the text size) or, failing that, at the full width - the rule from
-##   before the box could grow, kept so 100% lays out exactly as it did;
+##   (at the text size) or, failing that, at the full width;
 ## - else the box grows: MEASURE's width unless the text at it needs more
 ##   than the capped box, in which case the full width.
 ## Shared with the text-fit test.
@@ -676,33 +701,102 @@ static func column_width(font: Font, text: String, font_size: int, available: fl
 	var measure := minf(available, MEASURE * scale)
 	if font == null or text.is_empty():
 		return measure
-	var floor_body := box_floor(scale) - BODY_PAD + FIT_SLACK
+	var floor_body := box_floor(scale) - BODY_PAD
 	var at_measure := lines_height(font, text, font_size, measure)
 	if at_measure <= floor_body:
 		return measure
 	if lines_height(font, text, font_size, available) <= floor_body:
 		return available
-	return measure if at_measure <= BOX_CAP - BODY_PAD + FIT_SLACK else available
+	return measure if at_measure <= BOX_CAP - BODY_PAD else available
 
 
-## The box's height for `text` at a text scale: its floor when the lines fit
-## it at the chosen width, else the lines plus the body's padding, capped at
-## BOX_CAP. Shared with the text-fit test.
-static func box_height(font: Font, text: String, font_size: int, available: float,
-		scale: float = 1.0) -> float:
+## Where a `width`-wide column starts in `available`: beside a face, at the
+## face's edge; else centred in the box.
+static func column_left(width: float, available: float) -> float:
+	if available < BODY_RIGHT - BODY_LEFT_PLAIN:
+		return BODY_RIGHT - available
+	return floorf(BOX_LEFT + (BOX_RIGHT - BOX_LEFT - width) / 2.0)
+
+
+## Where the continue mark's caps begin, in canvas x.
+static func keys_left(font: Font) -> float:
+	if font == null:
+		return BODY_RIGHT
+	return BODY_RIGHT - ceilf(KeyHintRow.line_width(font, KEY_CONTINUE, KEYS_SIZE))
+
+
+## The rows the continue mark's caps cover in a `box_h` box, from its top:
+## the row is the box's last line + KEY_ROW_DROP px, and the cap (CAP_H
+## tall) sits centred in it, as KeyHintRow draws it.
+static func cap_rows(font: Font, font_size: int, box_h: float) -> Vector2:
+	var line := line_height(font, font_size)
+	var cap_top := box_h - line - KEY_ROW_DROP + floorf((line - KeyHintRow.CAP_H) / 2.0)
+	return Vector2(cap_top, cap_top + KeyHintRow.CAP_H)
+
+
+## Whether a line of `text` shares rows with the caps of a `box_h` box and
+## runs under them (R3-08's leftovers): the body starts BODY_TOP down, and
+## a line from `left` that crosses the cap's rows and ends past `keys_x`
+## clashes - its descender dipped three px into the ENTER cap.
+static func keys_clash(font: Font, text: String, font_size: int, width: float, left: float,
+		box_h: float, keys_x: float) -> bool:
+	var line := line_height(font, font_size)
+	var cap := cap_rows(font, font_size, box_h)
+	var widths := line_widths(font, text, font_size, width)
+	for index in widths.size():
+		var top := BODY_TOP + index * line
+		if top + line <= cap.x:
+			continue
+		if top >= cap.y:
+			break
+		if left + widths[index] > keys_x:
+			return true
+	return false
+
+
+## The body's layout for `text` at a text scale, in one place for the panel
+## and the text-fit test: the column's width and left edge, the box - its
+## floor when the lines fit it, else grown to hold them, capped at BOX_CAP -
+## the body's height inside the box, the key row's reserve, and whether the
+## body scrolls. The body gets every row its lines measure (a); when a line
+## would run under the continue mark's caps, or the body scrolls, the box
+## grows by the key row so the body ends above it (b).
+static func fit(font: Font, text: String, font_size: int, available: float,
+		scale: float = 1.0) -> Dictionary:
 	var floor_h := box_floor(scale)
 	var width := column_width(font, text, font_size, available, scale)
+	var left := column_left(width, available)
 	var needed := lines_height(font, text, font_size, width)
-	if needed <= floor_h - BODY_PAD + FIT_SLACK:
-		return floor_h
-	return minf(BOX_CAP, ceilf(needed) + BODY_PAD)
+	var box := floor_h if needed <= floor_h - BODY_PAD else minf(BOX_CAP, ceilf(needed) + BODY_PAD)
+	var scrolls := needed > BOX_CAP - BODY_PAD
+	var reserve := 0.0
+	if scrolls or keys_clash(font, text, font_size, width, left, box, keys_left(font)):
+		reserve = line_height(font, font_size) + KEY_ROW_PAD
+		if not scrolls:
+			box = minf(BOX_CAP, maxf(floor_h, ceilf(needed) + BODY_PAD + reserve))
+			scrolls = needed > box - BODY_PAD - reserve
+	return {
+		"width": width, "left": left, "box": box,
+		"body": box - BODY_PAD - reserve, "reserve": reserve, "scrolls": scrolls,
+	}
+
+
+## The box's height for `text` at a text scale (fit).
+static func box_height(font: Font, text: String, font_size: int, available: float,
+		scale: float = 1.0) -> float:
+	return float(fit(font, text, font_size, available, scale)["box"])
+
+
+## The body's height inside that box: what the label clips its lines to.
+static func body_height(font: Font, text: String, font_size: int, available: float,
+		scale: float = 1.0) -> float:
+	return float(fit(font, text, font_size, available, scale)["body"])
 
 
 ## True when `text` needs more than the capped box: the body scrolls.
 static func overflows(font: Font, text: String, font_size: int, available: float,
 		scale: float = 1.0) -> bool:
-	var width := column_width(font, text, font_size, available, scale)
-	return lines_height(font, text, font_size, width) > BOX_CAP - BODY_PAD + FIT_SLACK
+	return bool(fit(font, text, font_size, available, scale)["scrolls"])
 
 
 ## The top edge of what the panel holds at the bottom of the screen, in
