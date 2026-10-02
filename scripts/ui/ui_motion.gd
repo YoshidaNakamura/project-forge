@@ -11,18 +11,23 @@ const OPEN_CUE := "res://assets/audio/ui_open.wav"
 const CLOSE_CUE := "res://assets/audio/ui_close.wav"
 
 
-## Fire-and-forget one-shot on any in-tree node. The transient player frees
-## itself; a missing file is silently nothing (headless, partial checkouts).
-static func cue(node: Node, path: String, volume_db: float = -8.0) -> void:
-	if node == null or not node.is_inside_tree() or not ResourceLoader.exists(path):
-		return
+## Fire-and-forget one-shot on any node. The transient player frees itself
+## once it has played; a missing file is silently nothing (partial
+## checkouts). Out of a tree - the headless harness runs before the tree
+## does - the player is added and never played: the record the cue tests
+## read (test_cue_wiring), under the node that asked, at the gain it asked.
+static func cue(node: Node, path: String, volume_db: float = -8.0) -> AudioStreamPlayer:
+	if node == null or not ResourceLoader.exists(path):
+		return null
 	var player := AudioStreamPlayer.new()
 	player.stream = load(path)
 	player.bus = "SFX"
 	player.volume_db = volume_db
 	node.add_child(player)
-	player.finished.connect(player.queue_free)
-	player.play()
+	if node.is_inside_tree():
+		player.finished.connect(player.queue_free)
+		player.play()
+	return player
 
 
 static func closed(node: Node) -> void:
