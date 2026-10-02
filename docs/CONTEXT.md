@@ -2483,3 +2483,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   conflict), re-run every gate, export, butler push; then sprint B
   (R3-05, R3-09, R3-08, R3-10 wiring, web integer stretch, R3-04
   captures); R3-06 part B and the itch page wait for the founder.
+
+- 2026-10-02 (session 17, cont. 97): sprint A merged into main (0545384
+  store, 056b51c audio, e29e5dc art; no conflicts), every gate green on the
+  merge (suite, RUN_CERT keyboard + pad, WALK_AUDIT 18, art_metrics
+  backdrops, audio_metrics), exported, EXPORT_VERIFIED, butler-pushed
+  (itch builds 42, still Draft). Then sprint B: f5f2dfe R3-04 web -
+  SettingsService.stretch_for(size, display, web): INTEGER for CRISP, for a
+  near-whole window, and in a browser from 2x up; apply_stretch() at boot
+  on every platform, apply_window_mode() off the web only; an ESC out of
+  browser fullscreen puts the setting back to "window". CONFIRMED in the
+  built-in browser on the founder's machine (DPR 1.25, 1280x720 viewport):
+  the game is a 2x whole-pixel frame letterboxed in the embed (the first
+  look showed the old pck from the browser cache - use a fresh origin when
+  re-checking). 1bfa38b R3-04 captures: capture_screenshots waits for the
+  typewriter (02/04/10 end on the last word) and the report shot has a card
+  in focus. The founder approved an AI-painted cover (brief C, Gemini via
+  his Chrome, 2026-10-02): one 1024x765 4:3 candidate exists in his Gemini
+  chat "Pixel Art Ark Ship Cover"; downloading it waits for his word; then
+  tools/build_cover_ai.py (adapt WATERMARK_BOX/size), provenance row,
+  itch AI disclosure unchanged (already Yes). In flight: R3-05 (worktree
+  forge-r3-b05, branch r3-05) and R3-09 (forge-r3-b09, branch r3-09), each
+  implement + verify; a session cut interrupted both mid-way and they were
+  resumed on their partial diffs. Next: merge r3-05 + r3-09, gates, then
+  sprint B2 = R3-08 + the R3-10 cue wiring (script drafted:
+  scratchpad/sprint_b2.js), then the store set (key art re-staged at the
+  empty cradle, cover, banner, GIF, screenshots) and the page - the page's
+  media/copy still wait for the founder's yes.
