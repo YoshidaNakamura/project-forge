@@ -628,9 +628,8 @@ def warning(rng: np.random.Generator) -> np.ndarray:
 
 
 # Every one-shot the game plays, by the file name the code loads. stamp.wav
-# is not here on purpose: R3-08 retires main.gd's stamp one-shot, and the
-# shipped file stays frozen until that call goes (sfx_levels.json marks it
-# deprecated).
+# and time_advance.wav are gone (R3-08): TimeAdvanceCue plays commit.wav on
+# every commit, and main.gd's stamp one-shot with it.
 SFX_JOBS = [
     ("footstep_a", lambda rng: footstep(0.0, rng)),
     ("footstep_b", lambda rng: footstep(1.0, rng)),
@@ -647,10 +646,6 @@ SFX_JOBS = [
     ("board_ready", board_ready),
     ("warning", warning),
 ]
-# time_advance.wav is commit.wav under the name main.tscn's TimeAdvanceCue
-# still loads, so the commit voice plays today; delete the alias when R3-08
-# points the node at commit.wav.
-SFX_ALIASES = {"time_advance": "commit"}
 # The band rule, per cue: (most of the energy allowed under 120 Hz, least
 # required in 120-1000 Hz). The score generator's numbers, and no cue above
 # has needed an exception.
@@ -686,8 +681,6 @@ def render_sfx() -> None:
     rendered: dict[str, np.ndarray] = {}
     for name, voice in SFX_JOBS:
         rendered[name] = tail_fade(voice(job_rng(name)))
-    for name, source in SFX_ALIASES.items():
-        rendered[name] = rendered[source]
     for name, samples in rendered.items():
         samples = settle_rms50(samples, float(levels[name]["file_db"]))
         verify_sfx(name, samples, float(levels[name]["file_db"]))

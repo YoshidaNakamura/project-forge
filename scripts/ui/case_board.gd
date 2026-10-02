@@ -214,6 +214,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_accept_current()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_cancel"):
+		# Closed by ESC as by B (main.gd): with the closing cue (R3-10).
+		UiMotion.closed(self)
 		hide()
 		_mark_input_handled()
 

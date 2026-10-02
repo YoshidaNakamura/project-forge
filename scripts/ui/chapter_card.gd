@@ -22,12 +22,18 @@ const FADE_OUT := 0.6
 ## up cell by cell (2 interface pixels a cell) onto the room beneath.
 const DitherFade := preload("res://scripts/presentation/dither_fade.gdshader")
 const WORDS_OUT := 0.2
-const AMBER := UiPalette.COST
-const INK := UiPalette.FOCUS
+## The card's inks (studio review round 3, R3-08): the shift's number and
+## its rule in the head steel, the title in the body ink, the question in
+## the secondary ink. The cost's amber is for what spends the shift, and a
+## title card spends nothing.
+const LABEL := UiPalette.HEAD
+const TITLE := UiPalette.INK
+const RULE := UiPalette.HEAD
 const DIM := UiPalette.DIM
 
 var _root: Control
 var _black: ColorRect
+var _rule: ColorRect
 var _leaving := false
 
 
@@ -45,19 +51,24 @@ func present(shift_label: String, title: String, question: String) -> void:
 	_root.add_child(black)
 	_black = black
 
-	_line(shift_label, 128, 12, AMBER, true)
-	_line(title.to_upper(), 146, 24, INK, false)
+	_line(shift_label, 128, 12, LABEL, true)
+	_line(title.to_upper(), 146, 24, TITLE, false)
 	var rule := ColorRect.new()
-	rule.color = Color(AMBER, 0.7)
+	rule.color = Color(RULE, 0.7)
 	rule.position = Vector2(290, 182)
 	rule.size = Vector2(60, 1)
 	_root.add_child(rule)
+	_rule = rule
 	var ask := _line(question, 194, 12, DIM, false)
 	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ask.position.x = 130
 	ask.size = Vector2(380, 40)
 
 	_root.modulate.a = 1.0
+	# Out of a tree (a test) there is nothing to tween: the words stand, and
+	# the card waits to be lifted.
+	if not is_inside_tree():
+		return
 	for child in _root.get_children():
 		if child is Label or (child is ColorRect and child != black):
 			(child as CanvasItem).modulate.a = 0.0
@@ -99,6 +110,9 @@ func _leave(duration: float = FADE_OUT) -> void:
 		return
 	_leaving = true
 	lifted.emit()
+	if not is_inside_tree():
+		queue_free()
+		return
 	var tween := create_tween().set_parallel(true)
 	for child in _root.get_children():
 		if child != _black:

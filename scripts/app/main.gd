@@ -124,6 +124,21 @@ var _signals_wired := false
 var _suppress_cue_captions := false
 # The full-screen keys' handler, a child that runs through the pause.
 var _display_keys: Node
+## A cue started, by its player's name: what the harness can hear, having
+## no tree to play anything in (the cue tests).
+signal cue_started(player_name: String)
+## The commit moment (studio review round 3, R3-08): the SHIFT LOG line holds
+## unseen for COMMIT_BEAT_S while the stamp, the ring, the pip and the light
+## answer; a threshold commit's klaxon waits KLAXON_AFTER_S behind the stamp.
+## Live tree only - headless every beat lands at once.
+const COMMIT_BEAT_S := 0.35
+const KLAXON_AFTER_S := 0.25
+## Whether the evidence card on its way arrives without its cue and caption:
+## its clue came with a threshold, whose klaxon owns that moment.
+var _evidence_cue_quiet := false
+## The save receipt, waiting for the chapter card to lift; shown at once
+## where no card is up (the harness, the photographing tools).
+var _toast_pending := ""
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
@@ -326,9 +341,11 @@ func _open_shift() -> void:
 
 func _present_briefing() -> void:
 	if dialogue == null or not dialogue.has_method("present"):
+		_flush_toast()
 		return
 	_sign_off_up = false
-	_show_chapter_card()
+	if not _show_chapter_card():
+		_flush_toast()
 	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
 	# On the record once: CONTINUE presents the briefing again over a
@@ -372,7 +389,11 @@ func _room_camera() -> Node:
 ## breathing lights hold still on it too. Applied when a room loads and
 ## whenever the setting changes.
 func _apply_motion_setting() -> void:
-	if settings == null or room == null or room.get_child_count() == 0:
+	if settings == null:
+		return
+	# The panels' arrival too (UiMotion.pop): the fade alone on a steady camera.
+	UiMotion.steady = settings.steady_camera()
+	if room == null or room.get_child_count() == 0:
 		return
 	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
 	if lights != null and "steady" in lights:
@@ -389,23 +410,38 @@ func _apply_motion_setting() -> void:
 
 ## Each shift opens on its title card - number, name, the question it is
 ## about. Presentation only: skipped when Main is not in a live tree (the
-## headless harness), and it never holds up the briefing it covers.
-func _show_chapter_card() -> void:
+## headless harness), and it never holds up the briefing it covers. True
+## when a card went up.
+func _show_chapter_card() -> bool:
 	if not chapter_cards or not is_inside_tree():
-		return
+		return false
 	var card = load("res://scripts/ui/chapter_card.gd").new()
 	add_child(card)
-	# The briefing is already open under the card; it is read out as the card
-	# lifts, so its first words (and the recording's waveform) are seen.
-	card.lifted.connect(func() -> void:
-		if dialogue != null and dialogue.has_method("restart_reveal"):
-			dialogue.restart_reveal()
-	)
+	card.lifted.connect(_on_card_lifted)
 	card.present(
 		_shift_name(chapter_paths.find(chapter_path)),
 		String(content.get("title", "")),
 		String(content.get("central_question", ""))
 	)
+	return true
+
+
+## The card lifts: the briefing under it is read out from its first words
+## (so they, and the recording's waveform, are seen), and the save receipt
+## shows now - under the card it played unseen (R3-08).
+func _on_card_lifted() -> void:
+	if dialogue != null and dialogue.has_method("restart_reveal"):
+		dialogue.restart_reveal()
+	_flush_toast()
+
+
+func _flush_toast() -> void:
+	if _toast_pending.is_empty():
+		return
+	var text := _toast_pending
+	_toast_pending = ""
+	if hud != null and hud.has_method("show_toast"):
+		hud.show_toast(text)
 
 
 ## What the title card offers to continue into, or "" when there is nothing to
@@ -539,6 +575,15 @@ func _wire_signals() -> void:
 		# it - not only the paths that happen to call _sync_player_controls.
 		if dialogue.has_signal("visibility_changed"):
 			dialogue.visibility_changed.connect(_sync_hud_visibility)
+		# A held line arrives: the camera lifts for it then (R3-08).
+		if dialogue.has_signal("hold_ended"):
+			dialogue.hold_ended.connect(_sync_player_controls)
+
+	# The evidence card's moment: its cue and caption play as it slides in,
+	# not at the commit (R3-08). A test's stub HUD has no such signal.
+	if hud != null and hud.has_signal("evidence_shown") \
+			and not hud.evidence_shown.is_connected(_on_evidence_shown):
+		hud.evidence_shown.connect(_on_evidence_shown)
 
 	if board_ui != null:
 		if board_ui.has_signal("report_requested"):
@@ -775,12 +820,25 @@ func _on_interaction_confirmed() -> void:
 			and dialogue != null
 			and dialogue.has_method("present")
 		):
-			# Presented directly rather than queued, so it logs for itself.
+			# Presented directly rather than queued, so it logs for itself -
+			# and held for the beat: the stamp, the ring, the pip and the
+			# light answer first (R3-08).
 			_log_line(
 				String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", ""))
 			)
-			dialogue.present(String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")))
+			_present_after_beat(
+				String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")), COMMIT_BEAT_S
+			)
 	_sync_player_controls()
+
+
+## A line held unseen for `hold` seconds before it arrives (the panel's
+## present_held, live tree only); a panel without it presents at once.
+func _present_after_beat(speaker: String, body: String, hold: float) -> void:
+	if dialogue.has_method("present_held"):
+		dialogue.present_held(speaker, body, hold)
+	else:
+		dialogue.present(speaker, body)
 
 
 func _on_dialogue_cancelled() -> void:
@@ -1079,8 +1137,8 @@ func advance_to_next_chapter() -> bool:
 	# their first action in the next one comes back to the shift they already
 	# finished - which is exactly where people stop playing.
 	var carry_save: Dictionary = saves.save_stable(make_snapshot())
-	if hud != null and hud.has_method("show_toast"):
-		hud.show_toast("PROGRESS SAVED")
+	# The receipt waits for the chapter card to lift (_present_briefing).
+	_toast_pending = "PROGRESS SAVED"
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
@@ -1102,16 +1160,18 @@ func _post_commit_dialogue(event: Dictionary) -> Dictionary:
 	return {"speaker": "SHIFT LOG", "body": String(event.get("text", ""))}
 
 
+## The stamp itself is TimeAdvanceCue (commit.wav, _on_audio_committed): one
+## sound at a commit, thresholds included (R3-08).
 func _on_committed(event: Dictionary) -> void:
 	if hud != null and hud.has_method("show_committed"):
 		hud.show_committed(event)
 	_refresh_duty_panel()
-	UiMotion.cue(self, "res://assets/audio/stamp.wav", -6.0)
 	_punch(2.0, 0.14)
 
 
-## Decorative screen impact: the room container jolts and settles. Small for
-## a commit, larger for a threshold. State never waits on it.
+## Decorative screen impact: the room container jolts and settles - sharp
+## down, a plain ease back, no elastic overshoot (R3-08). Small for a
+## commit, larger for a threshold. State never waits on it.
 func _punch(strength: float, seconds: float) -> void:
 	if room == null or not is_inside_tree():
 		return
@@ -1126,15 +1186,15 @@ func _punch(strength: float, seconds: float) -> void:
 	if camera != null and "jolt" in camera:
 		var jolt := camera.create_tween()
 		var down := jolt.tween_property(camera, "jolt", Vector2(0, strength * 0.5), seconds * 0.3)
-		down.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		down.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		var back := jolt.tween_property(camera, "jolt", Vector2.ZERO, seconds * 0.7)
-		back.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		back.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		return
 	var tween := room.create_tween()
 	tween.tween_property(room, "position", Vector2(0, strength), seconds * 0.3)\
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tween.tween_property(room, "position", Vector2.ZERO, seconds * 0.7)\
-		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## On a pad the impact is felt too: a light buzz for a commit, a heavier
@@ -1231,10 +1291,10 @@ func _on_caption_requested(text: String) -> void:
 
 func _on_threshold_changed(threshold_id: String) -> void:
 	play_threshold_audio(threshold_id)
+	# The room's own throb carries the alarm's colour (room_lighting); no
+	# screen-wide flash over it (R3-08).
 	_apply_room_alert()
 	_punch(4.0, 0.3)
-	if hud != null and hud.has_method("severity_color"):
-		_flash(hud.severity_color(threshold_id))
 	if hud != null and hud.has_method("show_threshold"):
 		hud.show_threshold(threshold_id)
 	for threshold in content.get("thresholds", []):
@@ -1260,8 +1320,11 @@ func _on_threshold_changed(threshold_id: String) -> void:
 ## Where the shift just moved forward, the room answers: a ring off the
 ## object the player committed to, and a small push of the camera. The marker
 ## still stands on that object. Decorative - the commit already happened.
+## Nothing when the marker is hidden (the report filed from its panel): the
+## ring used to land on whichever fitting was focused last (R3-08).
 func _time_pulse() -> void:
-	if not is_inside_tree() or _target_marker == null or not is_instance_valid(_target_marker):
+	if not is_inside_tree() or _target_marker == null or not is_instance_valid(_target_marker) \
+			or not _target_marker.visible:
 		return
 	var ring := TimePulse.new()
 	ring.position = _target_marker.position.round()
@@ -1278,36 +1341,36 @@ func _time_pulse() -> void:
 		lights.flash()
 
 
-## One breath of the alert colour over the whole screen. Decorative.
-func _flash(color: Color) -> void:
-	if hud == null or not is_inside_tree():
-		return
-	var veil := ColorRect.new()
-	veil.color = Color(color.r, color.g, color.b, 0.20)
-	veil.size = Vector2(640, 360)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(veil)
-	var tween := veil.create_tween()
-	tween.tween_property(veil, "color:a", 0.0, 0.45)
-	tween.tween_callback(veil.queue_free)
-
-
+## The commit's sound (TimeAdvanceCue plays commit.wav, every commit) and its
+## ring. The filing is the one commit that answers otherwise: its heavy
+## stamp comes from the report (commit_heavy) and its FILED mark from the
+## report's canvas, and its marker is hidden under the panel anyway.
 func _on_audio_committed(event: Dictionary) -> void:
 	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
-	_play_cue(time_advance_cue)
-	if bool(event.get("advances_time", false)):
-		_time_pulse()
+	if String(event.get("interaction_id", "")) != "submit_report":
+		_play_cue(time_advance_cue)
+		if bool(event.get("advances_time", false)):
+			_time_pulse()
 	var caption_key := cue_caption_key_for_committed(event)
 	if not caption_key.is_empty():
 		_show_caption_key(caption_key)
 
 
-func _on_audio_clue_acquired(_clue_id: String) -> void:
+## The clue's cue and caption wait for its card (hud.evidence_shown): the
+## stamp has the commit, the card has its own moment when the screen is the
+## room's again. Whether that moment is kept quiet - the clue came with a
+## threshold - is decided here, while the commit is known.
+func _on_audio_clue_acquired(clue_id: String) -> void:
+	_evidence_cue_quiet = _suppress_cue_captions
+	_show_evidence_card(clue_id)
+
+
+func _on_evidence_shown() -> void:
+	var caption_key := cue_caption_key_for_clue_acquired(_evidence_cue_quiet)
+	if caption_key.is_empty():
+		return
 	_play_cue(clue_cue)
-	_show_evidence_card(_clue_id)
-	var caption_key := cue_caption_key_for_clue_acquired(_suppress_cue_captions)
-	if not caption_key.is_empty():
-		_show_caption_key(caption_key)
+	_show_caption_key(caption_key)
 
 
 func _on_audio_report_ready() -> void:
@@ -1372,10 +1435,15 @@ func _sync_tension_bed() -> void:
 func _apply_room_alert() -> void:
 	if room == null or room.get_child_count() == 0 or chapter == null:
 		return
-	var lighting: Node = room.get_child(0).get_node_or_null("AutoLights")
+	var instance: Node = room.get_child(0)
+	_apply_motion_setting()
+	# The room's machinery hears it too: the bay's belt stops (R3-08).
+	var life: Node = instance.get_node_or_null("RoomLife")
+	if life != null and life.has_method("set_alert"):
+		life.set_alert(chapter.triggered_thresholds.size())
+	var lighting: Node = instance.get_node_or_null("AutoLights")
 	if lighting == null or not lighting.has_method("set_alert"):
 		return
-	_apply_motion_setting()
 	# Called once the room stands, so its duty pools are lit from the start.
 	_light_objectives()
 	var fired: Array = chapter.triggered_thresholds
@@ -1399,7 +1467,12 @@ func _sync_music_duck() -> void:
 func play_threshold_audio(threshold_id: String) -> void:
 	# Audio only. The caption is the chapter's business and is emitted by
 	# _on_threshold_changed - this used to announce "Bay C sealed" in every room.
-	_play_cue(warning_cue)
+	# The klaxon waits KLAXON_AFTER_S behind the commit's stamp (R3-08), in a
+	# live tree; at once where there is none to wait in.
+	if _live():
+		get_tree().create_timer(KLAXON_AFTER_S).timeout.connect(_play_cue.bind(warning_cue))
+	else:
+		_play_cue(warning_cue)
 	_sync_music_duck()
 
 	if tension_bed == null:
@@ -1454,9 +1527,14 @@ func _show_caption_key(key: String) -> void:
 		hud.show_caption(_caption_text(key))
 
 
+## Start a cue's player, and say so (cue_started). Playback needs a tree;
+## the harness, which has none, hears the signal.
 func _play_cue(player_node: AudioStreamPlayer) -> void:
-	if player_node != null:
+	if player_node == null:
+		return
+	if player_node.is_inside_tree():
 		player_node.play()
+	cue_started.emit(String(player_node.name))
 
 
 func _load_captions() -> Dictionary:
@@ -1488,7 +1566,9 @@ func _apply_chapter_ambience() -> void:
 	if cargo_ambience.stream == stream:
 		return
 	cargo_ambience.stream = stream
-	cargo_ambience.play()
+	# As the music bed: a player out of the tree (the harness) cannot play.
+	if cargo_ambience.is_inside_tree():
+		cargo_ambience.play()
 	if tension_bed != null:
 		_enable_stream_loop(tension_bed.stream)
 
@@ -1532,6 +1612,12 @@ func _mark_input_handled() -> void:
 		viewport.set_input_as_handled()
 
 
+## Whether a timed beat can run: inside a live tree, not headless. Out of
+## one every beat lands at once, so the harness sees what it always saw.
+func _live() -> bool:
+	return is_inside_tree() and DisplayServer.get_name() != "headless"
+
+
 ## The case board and the report panel cover the whole screen, and the HUD is
 ## a CanvasLayer above them - it printed the action counter straight through
 ## the board's title until this hid it.
@@ -1551,7 +1637,10 @@ func _sync_hud_visibility() -> void:
 		or not _ending.is_empty()
 	hud.visible = not covered
 	if hud.has_method("set_lower_band_hidden"):
-		hud.set_lower_band_hidden(dialogue != null and dialogue.visible)
+		var box_top := 360.0
+		if dialogue != null and dialogue.has_method("box_top"):
+			box_top = float(dialogue.box_top())
+		hud.set_lower_band_hidden(dialogue != null and dialogue.visible, box_top)
 	# What comes and goes (the evidence card) stands aside while anything
 	# modal is up, and waits for the room (studio review, BUG-02).
 	if hud.has_method("clear_transients"):
@@ -1562,15 +1651,66 @@ func _sync_hud_visibility() -> void:
 
 
 ## The room camera lifts its frame while the dialogue panel holds the bottom
-## of the screen, so whoever is talking stands above the panel, not behind it.
+## of the screen, so whoever is talking stands above the panel, not behind it
+## - as far as they need to, from the box's real top edge (R3-08).
 func _frame_dialogue() -> void:
 	var camera := _room_camera()
 	if camera != null and "dialogue_open" in camera:
 		# The ending's ceremony fills the screen; nothing to lift the frame over.
 		# A commit's question sits on its own small plate below the player
-		# (studio review, BUG-02): the frame stays where it is for that.
-		camera.dialogue_open = dialogue != null and dialogue.visible and _ending.is_empty() \
-			and not bool(dialogue.get("awaiting_confirmation"))
+		# (studio review, BUG-02): the frame stays where it is for that. A line
+		# still held after a commit is not up yet.
+		var open: bool = dialogue != null and dialogue.visible and _ending.is_empty() \
+			and not bool(dialogue.get("awaiting_confirmation")) \
+			and not (dialogue.has_method("is_holding") and dialogue.is_holding())
+		if open and camera.has_method("frame_line"):
+			var rows := 114.0
+			if dialogue.has_method("box_top"):
+				rows = 360.0 - float(dialogue.box_top())
+			camera.frame_line(_line_subjects(), rows)
+		camera.dialogue_open = open
+
+
+## What the line on screen is about, besides the player, as world rects: the
+## speaking cast member's sprite (NpcPresence's voice is the name their lines
+## are presented under), else the focused fitting's frame.
+func _line_subjects() -> Array:
+	var rects: Array = []
+	if room == null or room.get_child_count() == 0 or dialogue == null:
+		return rects
+	var instance: Node = room.get_child(0)
+	var speaker := String(dialogue.line_speaker()) if dialogue.has_method("line_speaker") else ""
+	if not speaker.is_empty():
+		for child in instance.get_children():
+			var sprite := child as AnimatedSprite2D
+			if sprite == null:
+				continue
+			var presence: Node = sprite.get_node_or_null("Presence")
+			if presence != null and "voice" in presence and String(presence.voice) == speaker:
+				rects.append(_sprite_rect(sprite))
+				return rects
+	if not _focused_target.is_empty():
+		var frame := _anchor_frame(_focused_target)
+		if frame.has_area():
+			rects.append(frame)
+	return rects
+
+
+## A cast sprite's footprint in the world: its frame at its scale about its
+## position (the sheets are drawn centred).
+func _sprite_rect(sprite: AnimatedSprite2D) -> Rect2:
+	var size: Vector2 = NpcPresence.FRAME_SIZE
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(sprite.animation) \
+			and sprite.sprite_frames.get_frame_count(sprite.animation) > sprite.frame:
+		var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+		if texture != null:
+			size = texture.get_size()
+	var scale := sprite.global_scale.abs()
+	size *= scale
+	var corner := sprite.global_position + sprite.offset * scale
+	if sprite.centered:
+		corner -= size / 2.0
+	return Rect2(corner, size)
 
 
 ## SELECT on a pad: a new game, on the sign-off card alone (in the pause menu
@@ -2021,20 +2161,30 @@ func _on_report_requested(hypothesis_id: String) -> void:
 			report_ui.show_refusal(_refusal_text(hypothesis_id))
 		elif dialogue != null and dialogue.has_method("present"):
 			dialogue.present("REPORT BLOCKED", _refusal_text(hypothesis_id))
+		# And it sounds like a refusal (R3-10), as a shut fitting's press does.
+		UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 		_sync_player_controls()
 		return
+	# Filed: the report stamps the chosen card FILED and holds it a moment
+	# before it goes (live tree only; at once where there is none), and the
+	# payoff card arrives as it goes (R3-08).
+	var hold := 0.0
 	if report_ui != null:
-		report_ui.hide()
+		if report_ui.has_method("close_filed"):
+			hold = float(report_ui.close_filed())
+		else:
+			report_ui.hide()
 	var conclusion: Dictionary = result.get("conclusion_copy", {})
 	if dialogue != null and dialogue.has_method("present"):
-		dialogue.present(
+		_present_after_beat(
 			String(conclusion.get("title", "")),
 			"%s\n\n%s\n\n%s"
 			% [
 				String(conclusion.get("body", "")),
 				String(conclusion.get("command_line", "")),
 				String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
-			]
+			],
+			hold
 		)
 	_sync_player_controls()
 

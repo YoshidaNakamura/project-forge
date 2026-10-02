@@ -43,6 +43,13 @@ const ROW_NOTES := {
 }
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
+## The keys' sounds (studio review round 3, R3-10), at sfx_levels.json's
+## gains: a row move and every value nudge - after the nudge, so the SFX
+## row can be judged by ear - and the R that arms a new game. The one-shot
+## players inherit this layer's PROCESS_MODE_ALWAYS (pause_menu.tscn), so
+## they sound while the world is stopped.
+const MOVE_CUE := "res://assets/audio/ui_move.wav"
+const ARM_CUE := "res://assets/audio/ui_arm.wav"
 
 const INK := UiPalette.INK
 const DIM := UiPalette.DIM
@@ -319,10 +326,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_down"):
 		selected = wrapi(selected + 1, 0, maxi(1, _rows.size()))
 		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 		_mark_handled()
 	elif event.is_action_pressed("ui_up"):
 		selected = wrapi(selected - 1, 0, maxi(1, _rows.size()))
 		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 		_mark_handled()
 	elif event.is_action_pressed("ui_right"):
 		_adjust(1)
@@ -333,6 +342,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _is_restart_key(event) and not from_title:
 		_erase_until = Time.get_ticks_msec() + ERASE_WINDOW_MS
 		_redraw_canvas()
+		UiMotion.cue(self, ARM_CUE, -8.0)
 		_mark_handled()
 
 
@@ -360,6 +370,8 @@ func _adjust(direction: int) -> void:
 	# lose the tab without ever reaching a close.
 	settings.save_settings()
 	_refresh()
+	# After the nudge: on the SFX row this is the level just set.
+	UiMotion.cue(self, MOVE_CUE, -8.0)
 
 
 func _is_restart_key(event: InputEvent) -> bool:

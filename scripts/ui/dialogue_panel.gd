@@ -20,6 +20,13 @@ signal dismissed
 ## A ceremony is coming up: Main clears the HUD, the marker, the glints, the
 ## prompt and the captions from behind it.
 signal ceremony_started
+## A held line has arrived (present_held): Main lifts the camera for it then,
+## not while it was unseen.
+signal hold_ended
+
+## How a line comes on: the usual pop; a ceremony's cover; or held unseen
+## for a beat after a commit (present_held).
+enum Arrival { POP, COVER, HELD }
 
 var speaker_label: Label
 var body_label: RichTextLabel
@@ -133,6 +140,12 @@ var _no_style := StyleBoxEmpty.new()
 var _veiling := false
 var _veil_tween: Tween
 var _ceremony_dismissed_msec := -100000
+## The beat after a commit (studio review round 3, R3-08): the line is
+## presented at once - the log and the tests see it - but the panel holds
+## at modulate 0 with its reveal waiting, so the stamp, the ring, the pip
+## and the light answer first; then it arrives as every line does.
+var _holding := false
+var _hold_tween: Tween
 
 
 func _ready() -> void:
@@ -203,7 +216,7 @@ func _process(delta: float) -> void:
 	if _key_hint != null and visible:
 		# The mark only appears once the line is fully out, then breathes. Its
 		# words stay in KeyHint, unseen; ContinueKeys draws them as keycaps.
-		var done := not _revealing and not _veiling
+		var done := not _revealing and not _veiling and not _holding
 		var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
 		_key_hint.modulate.a = 0.0
 		if _continue_keys != null:
@@ -244,16 +257,29 @@ func _begin_reveal() -> void:
 
 
 func present(speaker: String, body: String) -> void:
-	_present(speaker, body, true)
+	_present(speaker, body, Arrival.POP)
 
 
-## `pop`: the panel's usual arrival (UiMotion.pop). A ceremony arrives by its
-## cover instead - a scaling, fading panel would pull the cover off the grid
-## and show the room through it.
-func _present(speaker: String, body: String, pop: bool) -> void:
+## A line after a commit: presented now, held unseen for `hold` seconds,
+## then arriving as any line does. Live tree only - headless, and out of a
+## tree, the line is up at once, as it always was. A press during the hold
+## ends it and shows the whole line (as the veil's press does); it never
+## dismisses a line nobody saw.
+func present_held(speaker: String, body: String, hold: float) -> void:
+	if hold <= 0.0 or not _live():
+		present(speaker, body)
+		return
+	_present(speaker, body, Arrival.HELD, hold)
+
+
+## How the panel comes on: the usual pop (UiMotion.pop); a ceremony's cover
+## - a moving, fading panel would pull the cover off the grid and show the
+## room through it; or the beat's hold.
+func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
+	_cancel_hold()
 	if _ceremony:
 		_style_normal()
 	log_kind = String(kind_lookup.call(body)) if speaker.to_upper() == "SHIFT LOG" and kind_lookup.is_valid() else ""
@@ -271,12 +297,62 @@ func _present(speaker: String, body: String, pop: bool) -> void:
 	_layout()
 	show()
 	_begin_reveal()
-	if pop:
-		UiMotion.pop(self)
-	else:
-		scale = Vector2.ONE
+	match arrival:
+		Arrival.POP:
+			UiMotion.pop(self)
+		Arrival.COVER:
+			UiMotion.settle(self)
+			modulate.a = 1.0
+			UiMotion.cue(self, UiMotion.OPEN_CUE, -8.0)
+		Arrival.HELD:
+			_begin_hold(hold)
+
+
+## Hold the panel unseen, its reveal waiting, for `seconds`. (`_hold` is
+## the typewriter's pause at a full stop; this is the beat's.)
+func _begin_hold(seconds: float) -> void:
+	# A pop still running (the commit plate's, when it was confirmed the
+	# instant it opened) would fade the panel in under the hold.
+	UiMotion.settle(self)
+	_holding = true
+	_revealing = false
+	modulate.a = 0.0
+	_hold_tween = create_tween()
+	_hold_tween.tween_interval(seconds)
+	_hold_tween.tween_callback(_end_hold.bind(false))
+
+
+## The hold ends and the line arrives - whole, for a press; else typing, by
+## the usual pop - and Main hears of it (the camera's lift waits on this).
+func _end_hold(whole: bool) -> void:
+	if not _holding:
+		return
+	_cancel_hold()
+	if whole:
 		modulate.a = 1.0
-		UiMotion.cue(self, UiMotion.OPEN_CUE, -8.0)
+		_finish_reveal()
+	else:
+		_begin_reveal()
+		UiMotion.pop(self)
+	hold_ended.emit()
+
+
+func _cancel_hold() -> void:
+	if _hold_tween != null and _hold_tween.is_valid():
+		_hold_tween.kill()
+	_hold_tween = null
+	_holding = false
+
+
+## True while a held line waits unseen.
+func is_holding() -> bool:
+	return _holding and visible
+
+
+## Whether a timed beat can run: inside a live tree, not headless. Out of
+## one every beat lands at once, so the harness sees what it always saw.
+func _live() -> bool:
+	return is_inside_tree() and DisplayServer.get_name() != "headless"
 
 
 func present_confirmation(interaction: Dictionary) -> void:
@@ -308,7 +384,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 ## Start the line's reveal again from its first character - for a line that
 ## was presented under a title card and should be read out as the card lifts.
 func restart_reveal() -> void:
-	if visible and body_label != null and not _veiling:
+	if visible and body_label != null and not _veiling and not _holding:
 		_begin_reveal()
 
 
@@ -317,6 +393,9 @@ func dismiss() -> void:
 	if _ceremony:
 		_ceremony_dismissed_msec = Time.get_ticks_msec()
 	_end_veil(false)
+	if _holding:
+		_cancel_hold()
+		modulate.a = 1.0
 	hide()
 
 
@@ -346,6 +425,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		# is out.
 		_end_veil(true)
 		_finish_reveal()
+		_mark_input_handled()
+		return
+	if _holding and (advance or event.is_action_pressed("ui_cancel")):
+		# Pressed during the beat's hold: the line arrives whole. Never a
+		# dismissal of a line nobody saw.
+		_end_hold(true)
 		_mark_input_handled()
 		return
 	if advance and _revealing:
@@ -436,9 +521,10 @@ func line_speaker() -> String:
 	return _speaker
 
 
-## True while the line is still typing out.
+## True while the line is still typing out - or still held, before it has
+## begun: the photographing tools wait for a whole line either way.
 func is_revealing() -> bool:
-	return _revealing and visible
+	return (_revealing or _holding) and visible
 
 
 ## `keys`: the row under the card once its words are out, in the hint
@@ -447,7 +533,7 @@ func present_ceremony(title: String, body: String, accent: Color, keys := CEREMO
 		hold := false) -> void:
 	var covered := _ceremony and not _veiling \
 		and (visible or Time.get_ticks_msec() - _ceremony_dismissed_msec < VEIL_HELD_MS)
-	_present(title, body, false)
+	_present(title, body, Arrival.COVER)
 	_ceremony = true
 	ceremony_keys = keys
 	_held = hold

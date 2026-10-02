@@ -3,6 +3,12 @@ extends CanvasLayer
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 const CanvasScript := preload("res://scripts/ui/hud_canvas.gd")
 
+## The evidence card starts to slide in: its cue and its caption belong to
+## this moment, not to the commit it came from (studio review round 3,
+## R3-08) - the card waits for the room, and the commit's own stamp has
+## the first beat.
+signal evidence_shown
+
 var action_label: Label
 var state_label: Label
 var caption_label: Label
@@ -14,9 +20,17 @@ var action_budget := 6
 var threshold_text: Dictionary = {}
 ## Spent actions this shift, for the gauge. The label keeps the words.
 var action_count := 0
-## True while a dialogue owns the bottom of the screen: the key chip and the
-## caption would sit under the box, so they stand down until it closes.
+## True while a dialogue owns the bottom of the screen: the key chip would
+## sit under the box, so it stands down until the box closes. The caption
+## stays, above the box's top edge (R3-08): hidden under the box, the
+## klaxon's and the evidence's captions used to expire unseen.
 var lower_band_hidden := false
+## The dialogue box's top edge (canvas y) while a line is up, from Main.
+var _box_top := 360.0
+## Where the caption lies when the room has the screen (hud.tscn), and the
+## right edge its plate keeps to above the box - the box's own, less six.
+const CAPTION_Y := 337.0
+const CAPTION_RIGHT := 622.0
 ## Until when (ticks, ms) the first-shift controls strip shows. 0 = never.
 var controls_until_msec := 0
 var _caption_tween: Tween
@@ -66,6 +80,7 @@ func configure(budget: int, thresholds: Array) -> void:
 	if _evidence_card != null and is_instance_valid(_evidence_card):
 		_evidence_card.queue_free()
 		_evidence_card = null
+	_evidence_announced = true
 	if budget > 0:
 		action_budget = budget
 	threshold_text.clear()
@@ -225,6 +240,7 @@ func show_caption(text: String) -> void:
 	caption_label.text = shown
 	_mark_caption(sound)
 	_plate_caption(sound)
+	_place_caption()
 	# A caption is a subtitle, not a sign: it arrives, holds, and goes.
 	if caption_label.is_inside_tree() and not heard.is_empty():
 		if _caption_tween != null and _caption_tween.is_valid():
@@ -286,8 +302,6 @@ func _mark_caption(sound: bool) -> void:
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption_label.add_child(mark)
 	mark.visible = sound and not caption_label.text.is_empty()
-	# The mark and the words centred together, not the words alone.
-	caption_label.position.x = floorf((mark.texture.get_size().x + 5.0) / 2.0) if mark.visible else 0.0
 	if not mark.visible:
 		return
 	var font := caption_label.get_theme_font("font")
@@ -297,6 +311,37 @@ func _mark_caption(sound: bool) -> void:
 	mark.size = mark.texture.get_size()
 	mark.position = Vector2(roundf(left - mark.size.x - 5.0), roundf((caption_label.size.y - mark.size.y) / 2.0))
 	mark.self_modulate = caption_label.get_theme_color("font_color")
+
+
+## Where the caption lies. With the room on screen: along the bottom, the
+## mark and the words centred together, not the words alone. While a line
+## is up: above the dialogue box's name tab - which rides the box's top
+## edge - its plate right-aligned to the box, so it stands clear of the tab
+## at every text size, and its clock keeps running. The label is a
+## full-width centred line whose plate and mark hang off its text, so the
+## label is moved as a whole.
+func _place_caption() -> void:
+	if caption_label == null:
+		return
+	var mark := caption_label.get_node_or_null("SoundMark") as Control
+	var mark_w := mark.size.x + 5.0 if mark != null and mark.visible else 0.0
+	if not lower_band_hidden:
+		caption_label.position = Vector2(floorf(mark_w / 2.0), CAPTION_Y)
+		return
+	var font := caption_label.get_theme_font("font")
+	var size := caption_label.get_theme_font_size("font_size")
+	var width := font.get_string_size(caption_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var right := ceilf((caption_label.size.x + width) / 2.0)
+	var height := maxf(caption_label.size.y, float(size))
+	var tab_top := _box_top - 12.0 * _text_scale - 3.0
+	caption_label.position = Vector2(CAPTION_RIGHT - CAPTION_PAD - right, tab_top - 4.0 - height).floor()
+
+
+## The caption's rect on the canvas - the label as placed (tests).
+func caption_rect() -> Rect2:
+	if caption_label == null:
+		return Rect2()
+	return Rect2(caption_label.position, caption_label.size)
 
 
 ## Evidence arrives as a card: it slides in under the duty plate, says what
@@ -312,6 +357,8 @@ func _mark_caption(sound: bool) -> void:
 var _evidence_card: Control
 var _evidence_age := 0.0
 var _evidence_rest := 0.0
+## Whether the card on its way has had its moment (evidence_shown).
+var _evidence_announced := true
 var transients_hidden := false
 const CARD_IN := 0.28
 const CARD_HOLD := 3.0
@@ -336,6 +383,10 @@ func restore_transients() -> void:
 func _process(delta: float) -> void:
 	if _evidence_card == null or not is_instance_valid(_evidence_card) or transients_hidden:
 		return
+	if not _evidence_announced:
+		# The card starts to slide in: its cue and caption are Main's to play now.
+		_evidence_announced = true
+		evidence_shown.emit()
 	_evidence_age += delta
 	var x := _evidence_rest
 	if _evidence_age < CARD_IN:
@@ -418,6 +469,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	card.reset_size()
 	_evidence_rest = roundf(640.0 - card.size.x - 8.0)
 	_evidence_age = 0.0
+	_evidence_announced = false
 	card.position = Vector2(CARD_AWAY, evidence_card_top())
 	card.visible = not transients_hidden
 
@@ -450,18 +502,19 @@ func _key_line(text: String, ink: Color, font: Font) -> Control:
 	return line
 
 
-## Main calls this whenever a dialogue opens or closes.
-func set_lower_band_hidden(hidden: bool) -> void:
+## Main calls this whenever a dialogue opens or closes, with the box's top
+## edge (canvas y) while one is up.
+func set_lower_band_hidden(hidden: bool, box_top: float = 360.0) -> void:
 	_resolve_nodes()
-	if lower_band_hidden == hidden:
+	if lower_band_hidden == hidden and is_equal_approx(_box_top, box_top):
 		return
 	lower_band_hidden = hidden
+	_box_top = box_top
 	if hidden:
 		clear_transients()
 	# The hint's chip is drawn by the canvas, which reads lower_band_hidden;
-	# its label stays hidden either way.
-	if caption_label != null:
-		caption_label.visible = not hidden
+	# its label stays hidden either way. The caption moves above the box.
+	_place_caption()
 	_redraw()
 
 
@@ -506,6 +559,7 @@ func set_text_scale(scale: float) -> void:
 		var size := state_label.get_theme_font_size("font_size")
 		state_label.position.y = 6.0 + CanvasScript.state_line_offset(size)
 		state_label.size.y = float(size)
+	_place_caption()
 	_redraw()
 
 

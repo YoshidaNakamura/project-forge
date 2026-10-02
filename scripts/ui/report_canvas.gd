@@ -16,6 +16,12 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 const MEASURE := 440.0
 ## How to choose, as keycaps like every other screen's.
 const CHOOSE := "UP/DOWN choose · ESC back"
+## Filed (studio review round 3, R3-08): FILED in wide caps in a 1-px box
+## of the cost's amber, on the chosen card, for the moment the panel holds
+## before it goes - the one press that spent the shift, stamped.
+const FILED := "FILED"
+const STAMP_PAD := 6.0
+const STAMP_H := 18.0
 
 var panel: Control
 
@@ -77,4 +83,24 @@ func _draw() -> void:
 		draw_multiline_string(font, Vector2(rect.position.x + 24, y + 22), text,
 			HORIZONTAL_ALIGNMENT_LEFT, MEASURE, 12, 3,
 			INK if chosen else INK_DIM)
+		if chosen and panel.has_method("filed") and panel.filed():
+			_stamp(rect, font)
 		y += height + 8.0
+
+
+## The FILED stamp at the card's right end, vertically centred, clear of
+## the words (which wrap at MEASURE from the card's left).
+func _stamp(card: Rect2, font: Font) -> void:
+	var face: Font = font
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		face = load("res://assets/fonts/forge_pixel_wide.tres")
+	var width := ceilf(face.get_string_size(FILED, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
+	var box := Rect2(
+		card.end.x - 12.0 - width - STAMP_PAD * 2.0,
+		card.position.y + floorf((card.size.y - STAMP_H) / 2.0),
+		width + STAMP_PAD * 2.0, STAMP_H
+	)
+	draw_rect(box, CARD_FILL)
+	UiDraw.frame(self, box, AMBER)
+	draw_string(face, Vector2(box.position.x + STAMP_PAD, box.position.y + 13.0), FILED,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, AMBER)

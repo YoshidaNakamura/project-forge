@@ -39,6 +39,10 @@ const GROW_STEP_S := 0.8
 const BAR_ALPHA := Vector2(0.82, 1.0)
 const CHASE_STEP_S := 0.18
 const FAN_FPS := 10.0
+## "That tone means the bay stops" (studio review round 3, R3-08): at the
+## first threshold the belt eases from its fps to none over BELT_STOP_S, in
+## whole frames, and stays stopped; on a steady camera it stops at once.
+const BELT_STOP_S := 1.2
 ## A four-bladed fan at three angles (0, 30, 60 degrees), 5x5 about its hub.
 const FAN := [
 	[Vector2i(2, 0), Vector2i(2, 1), Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 4), Vector2i(2, 3), Vector2i(0, 2), Vector2i(1, 2)],
@@ -51,6 +55,11 @@ var room_key := ""
 var _cfg: Dictionary = {}
 var _t := 0.0
 var _belt: Sprite2D
+## The belt's frames turned so far (fractional), and the shift's alarm
+## level with the seconds since it sounded.
+var _belt_phase := 0.0
+var _alert := 0
+var _stopping := 0.0
 var _lit: Node2D
 var _glow: Node2D
 ## Per lamp and per drip: [period, phase], seeded so every room is the same
@@ -99,6 +108,17 @@ func _layer(layer_name: String, z: int, painter: Callable) -> Node2D:
 	return node
 
 
+## The shift's alarm level, from Main (0 = routine). In the bay the belt
+## stops for it, as Mara says it does.
+func set_alert(level: int) -> void:
+	if level >= 1 and _alert < 1:
+		# Mid-shift the belt runs down from where it was; a room entered
+		# after the alarm (a resumed shift) stands with its belt already
+		# stopped.
+		_stopping = 0.0 if _t > 0.0 else BELT_STOP_S
+	_alert = level
+
+
 func _process(delta: float) -> void:
 	if room_key.is_empty():
 		return
@@ -106,7 +126,13 @@ func _process(delta: float) -> void:
 		_t += delta
 	if _belt != null:
 		var belt: Dictionary = _cfg.get("belt", {})
-		_belt.frame = 0 if steady else int(_t * float(belt.get("fps", 8))) % maxi(1, _belt.vframes)
+		var fps := float(belt.get("fps", 8))
+		if _alert >= 1:
+			_stopping += delta
+			fps *= clampf(1.0 - _stopping / BELT_STOP_S, 0.0, 1.0)
+		if not steady:
+			_belt_phase += delta * fps
+		_belt.frame = 0 if steady else int(_belt_phase) % maxi(1, _belt.vframes)
 	if _lit != null:
 		_lit.queue_redraw()
 	if _glow != null:

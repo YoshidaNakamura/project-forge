@@ -96,8 +96,19 @@ const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"
 ## take: quiet notes in DIM - no amber, since nothing will be spent (R3-01).
 const CHOOSE_TEXT := "UP/DOWN choose a conclusion"
 const NOT_READY_TEXT := "NOT READY TO FILE"
+## Filed (studio review round 3, R3-08): the chosen card wears a FILED
+## stamp (report_canvas) for FILED_HOLD_S before the panel goes - in a live
+## tree; where there is none the panel goes at once, as it always did. No
+## key is taken while the stamp stands.
+const FILED_HOLD_S := 0.45
+## The cues the keys answer with (R3-10), at sfx_levels.json's gains.
+const MOVE_CUE := "res://assets/audio/ui_move.wav"
+const ARM_CUE := "res://assets/audio/ui_arm.wav"
+const REFUSE_CUE := "res://assets/audio/ui_refuse.wav"
+const FILE_CUE := "res://assets/audio/commit_heavy.wav"
 var _opened_msec := -100000
 var _armed_until := 0
+var _filed := false
 
 
 ## Every opening starts with nothing chosen and asks readiness afresh. Main
@@ -106,6 +117,7 @@ var _armed_until := 0
 func open() -> void:
 	selected_index = -1
 	_refusal = ""
+	_filed = false
 	_opened_msec = Time.get_ticks_msec()
 	_disarm()
 	show()
@@ -117,8 +129,28 @@ func _notification(what: int) -> void:
 		_opened_msec = Time.get_ticks_msec()
 		selected_index = -1
 		_refusal = ""
+		_filed = false
 		_disarm()
 		_refresh()
+
+
+## The report is filed: stamp the chosen card and hold it FILED_HOLD_S, then
+## go; out of a live tree, go at once. Returns how long the panel stays.
+func close_filed() -> float:
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		hide()
+		return 0.0
+	_filed = true
+	_refresh()
+	get_tree().create_timer(FILED_HOLD_S).timeout.connect(func() -> void:
+		_filed = false
+		hide())
+	return FILED_HOLD_S
+
+
+## True while the FILED stamp stands on the chosen card.
+func filed() -> bool:
+	return _filed
 
 
 ## True while the next ENTER files.
@@ -134,6 +166,10 @@ func _disarm() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if _filed:
+		# Filed and stamped: the panel is on its way out and takes no key.
+		_mark_input_handled()
+		return
 	if _armed_until > 0 and not armed():
 		_disarm()
 	# The conclusions stand in a column, so UP/DOWN move through them too -
@@ -143,27 +179,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		selected_index = hypotheses.size() - 1 if selected_index < 0 \
 			else wrapi(selected_index - 1, 0, hypotheses.size())
 		_move_pick()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):
 		selected_index = 0 if selected_index < 0 else wrapi(selected_index + 1, 0, hypotheses.size())
 		_move_pick()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_accept", false, true):
 		# Exact: ALT+ENTER is the full-screen key, not a filing (R3-02).
 		_mark_input_handled()
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 			return
-		# Nothing chosen, or a conclusion the record will not take: ENTER does
-		# nothing - the bar and the warning under it say why.
+		# Nothing chosen, or a conclusion the record will not take: ENTER
+		# files nothing - the bar and the warning under it say why, and the
+		# press is refused aloud (R3-10).
 		if not can_file():
+			UiMotion.cue(self, REFUSE_CUE, -8.0)
 			return
 		if not armed():
 			_armed_until = Time.get_ticks_msec() + ARM_MS
 			_refresh()
+			UiMotion.cue(self, ARM_CUE, -8.0)
 			return
 		_disarm()
+		UiMotion.cue(self, FILE_CUE, 0.0)
 		submit_requested.emit(_selected_id())
 	elif event.is_action_pressed("ui_cancel"):
+		UiMotion.closed(self)
 		hide()
 		_mark_input_handled()
 

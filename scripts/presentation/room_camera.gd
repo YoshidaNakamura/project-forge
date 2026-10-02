@@ -7,8 +7,8 @@ extends Camera2D
 ## seen from across the room. Pixel-art games frame the character at four
 ## screen pixels to the art pixel and let the room unfold as they walk. The
 ## camera follows with a short ease, never shows past the room's edge, and
-## lifts the frame while a conversation holds the bottom of the screen, so
-## the speakers stand above the panel rather than behind it.
+## lifts the frame while a conversation holds the bottom of the screen - as
+## far as the speakers need to stand above the panel, and no further.
 
 ## Zoom on the 640x360 world: 2 puts a quarter of the room in view at four
 ## screen pixels per art pixel (1280x720). Whole numbers keep pixels square.
@@ -16,9 +16,22 @@ extends Camera2D
 ## How fast the frame catches the player; higher is tighter.
 @export var ease_speed := 7.0
 
-## Rows of the view the dialogue panel covers, in world pixels at zoom 2:
-## the panel's 210 of 720 screen rows.
-const PANEL_WORLD := 52.0
+## The canvas (640x360) rows the dialogue box covers while a line is up:
+## Main sets box_rows from the panel's real top edge (dialogue_panel.box_top,
+## taller at a larger text size); BOX_ROWS is the 100% box with its name
+## tab. Converted to world units at the current zoom.
+const CANVAS_ROWS := 360.0
+const BOX_ROWS := 114.0
+## A line lifts the frame only as far as its subjects need to stand
+## LIFT_CLEAR world px above the box's top edge, never past LIFT_MAX
+## (studio review round 3, R3-08): every line used to lift the whole frame
+## 26 world px - some 50 canvas px - a wall fitting already above the box
+## included.
+const LIFT_MAX := 26.0
+const LIFT_CLEAR := 6.0
+## The player's sprite about the body's origin (player.tscn: 16x24 world
+## px, drawn 4 px above the body) - the subject every line has.
+const PLAYER_RECT := Rect2(-8, -16, 16, 24)
 ## Seconds the establishing shot takes to settle from the whole room onto
 ## the player.
 const ESTABLISH_EASE := 2.2
@@ -41,6 +54,10 @@ var dialogue_open := false:
 	set(value):
 		dialogue_open = value
 		_apply_limits()
+## What the line is about besides the player, as world rects (Main,
+## frame_line): the speaker's sprite, or the fitting worked on.
+var subjects: Array = []
+var box_rows := BOX_ROWS
 ## 0 = the whole room in view, 1 = close on the player. Only an establishing
 ## shot moves it.
 var _establish := 1.0
@@ -149,16 +166,47 @@ func _frame() -> void:
 	if _establish <= 0.0 or _establish >= 1.0:
 		at = (at * SNAP).round() / SNAP
 	global_position = at
+	if dialogue_open:
+		_apply_limits()
+
+
+## A line is up: what it is about (world rects; the player is always one)
+## and the canvas rows its box covers. Main calls it before dialogue_open.
+func frame_line(rects: Array, rows: float) -> void:
+	subjects = rects.duplicate()
+	box_rows = rows
+	_apply_limits()
+
+
+## How far the frame lifts for the line on screen, in world pixels: only
+## as far as the lowest subject needs to stand LIFT_CLEAR above the box's
+## top edge, never past LIFT_MAX, on half world pixels - 0 for a wall
+## fitting the player already stands under. The box's top edge in the world
+## is the view's bottom (the room's floor at the lowest) less the box's
+## rows at the current zoom.
+func lift() -> float:
+	if not dialogue_open or target == null or not is_instance_valid(target):
+		return 0.0
+	var z := maxf(zoom.y, 0.01)
+	var half := CANVAS_ROWS / z / 2.0
+	var aim_y := target.global_position.y + _lead.y
+	var view_bottom := minf(aim_y + half, room_size.y)
+	var box_top := view_bottom - box_rows / z
+	var bottom := target.global_position.y + PLAYER_RECT.end.y
+	for rect in subjects:
+		bottom = maxf(bottom, (rect as Rect2).end.y)
+	var needed := clampf(bottom + LIFT_CLEAR - box_top, 0.0, LIFT_MAX)
+	return ceilf(needed * SNAP) / SNAP
 
 
 func _aim() -> Vector2:
-	var lift := PANEL_WORLD / 2.0 if dialogue_open else 0.0
-	return target.global_position + Vector2(0, lift) + _lead
+	return target.global_position + Vector2(0, lift()) + _lead
 
 
 func _apply_limits() -> void:
 	limit_left = 0
 	limit_top = 0
 	limit_right = int(room_size.x)
-	# Under the panel the view may run past the floor: the panel covers it.
-	limit_bottom = int(room_size.y + (PANEL_WORLD if dialogue_open else 0.0))
+	# Under the box the view may run past the floor by the lift alone: the
+	# box covers it.
+	limit_bottom = int(ceilf(room_size.y + lift()))

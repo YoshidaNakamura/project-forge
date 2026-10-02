@@ -29,6 +29,10 @@ var _chapter := 0
 var _shot_index := 0
 var _walkout := 0
 var _pad := false
+## Ticks spent waiting for the report's FILED stamp to go, and whether the
+## payoff card has had its settle after it.
+var _linger := 0
+var _filed_settled := false
 
 ## Keyboard key -> the pad button a pad player presses for it.
 const PAD_FOR_KEY := {
@@ -136,6 +140,18 @@ func _process(_delta: float) -> bool:
 			_check(bool(main.report_ui.armed()), "chapter %d the first ENTER arms the filing" % (_chapter + 1))
 			_tap_code(KEY_ENTER)
 		10:
+			# The report holds its FILED stamp for a moment before it goes
+			# (R3-08): wait for it, then a settle, so the payoff card is up
+			# and typing when it is shot.
+			if main.report_ui != null and main.report_ui.visible and _linger < 60:
+				_linger += 1
+				_wait = SETTLE - 6
+				return false
+			if not _filed_settled:
+				_filed_settled = true
+				return false
+			_linger = 0
+			_filed_settled = false
 			_check(main.chapter.flags.has("report_submitted"), "chapter %d the second ENTER files it" % (_chapter + 1))
 			_check(main.report_ui == null or not main.report_ui.visible, "chapter %d report goes down once filed" % (_chapter + 1))
 			var title := "" if main.dialogue == null or main.dialogue.speaker_label == null else String(main.dialogue.speaker_label.text)
@@ -143,9 +159,10 @@ func _process(_delta: float) -> bool:
 			_shot("ch%d_filed" % (_chapter + 1))
 			if main.advance_to_next_chapter():
 				_chapter += 1
-				_stage = 1
-				_wait = SETTLE - 12  # catch the save toast while it still shows
-				_shot("ch%d_advance_toast" % (_chapter + 1))
+				# The bookends (R3-08): the chapter card with its words in, then
+				# the briefing under it with the save receipt, once it lifts.
+				_stage = 16
+				_wait = SETTLE - 30
 				return false
 			# Last shift: the walk-out happens in stage 11, one dismissal per
 			# tick, because the closing cards present themselves deferred.
@@ -226,7 +243,50 @@ func _process(_delta: float) -> bool:
 					print("RUN_CERT FAIL " + failure)
 				print("RUN_CERT FAILED: %d problems" % _failures.size())
 			return true
+		16:
+			# Half a second into the next shift: the title card, its words in.
+			_check(_chapter_card() != null, "chapter %d opens on its title card" % (_chapter + 1))
+			_shot("ch%d_card" % (_chapter + 1))
+			_wait = SETTLE - 6
+		17:
+			# The card holds, lifts on its own and dithers away, and the save
+			# receipt comes up as it lifts. Polled until the card is gone, not
+			# counted: the harness counts frames, and a parked window's rate
+			# is not the clock's - a counted wait overshot the 2-s receipt.
+			if _chapter_card(true) != null and _linger < 600:
+				_linger += 1
+				_wait = SETTLE - 6
+				return false
+			_linger = 0
+			_check(_chapter_card(true) == null, "chapter %d card lifts on its own" % (_chapter + 1))
+			_check(main.dialogue != null and main.dialogue.visible, "chapter %d briefing stands under the lifted card" % (_chapter + 1))
+			_check(_toast_up("PROGRESS SAVED"), "chapter %d save receipt shows once the card has lifted" % (_chapter + 1))
+			_shot("ch%d_briefing" % (_chapter + 1))
+			_stage = 0  # on to stage 1: the briefing drains
 	_stage += 1
+	return false
+
+
+## The chapter card over the room, if one is up: chapter_card.gd, a child
+## of Main while it shows, the one layer there with a `lifted` signal. A
+## card on its way out (lifted, dithering away) counts only with
+## `leaving_too`.
+func _chapter_card(leaving_too := false) -> Node:
+	for child in main.get_children():
+		if child is CanvasLayer and child.has_signal("lifted") \
+				and (leaving_too or not bool(child.get("_leaving"))):
+			return child
+	return null
+
+
+## A toast with these words (hud.show_toast), visible.
+func _toast_up(text: String) -> bool:
+	if main.hud == null:
+		return false
+	for child in main.hud.get_children():
+		var label := child as Label
+		if label != null and label.text == text and label.modulate.a > 0.5:
+			return true
 	return false
 
 

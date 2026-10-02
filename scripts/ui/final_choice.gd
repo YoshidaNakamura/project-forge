@@ -18,6 +18,12 @@ const LOCKED := UiPalette.DANGER
 ## amber on screen while a door is shut.
 const HINT_OPEN := "LEFT/RIGHT~ consider · ENTER! commit"
 const HINT_LOCKED := "LEFT/RIGHT~ consider · ENTER# locked"
+## The keys' sounds (studio review round 3, R3-10), at sfx_levels.json's
+## gains: a move, the locked door's refusal, and the decision's heavy
+## stamp - the last thing the run spends.
+const MOVE_CUE := "res://assets/audio/ui_move.wav"
+const REFUSE_CUE := "res://assets/audio/ui_refuse.wav"
+const COMMIT_CUE := "res://assets/audio/commit_heavy.wav"
 
 var choices: Array = []
 var index := 0
@@ -117,9 +123,11 @@ func take(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_right"):
 		index = wrapi(index + 1, 0, choices.size())
 		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 	elif event.is_action_pressed("ui_left"):
 		index = wrapi(index - 1, 0, choices.size())
 		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
 	elif numbered > 0:
 		# The cards are numbered; a digit picks its card (R3-02: on a replay
 		# run, 2 at the card numbered 2 fell through to Main's replay keys and
@@ -127,6 +135,7 @@ func take(event: InputEvent) -> bool:
 		if numbered <= choices.size():
 			index = numbered - 1
 			_refresh()
+			UiMotion.cue(self, MOVE_CUE, -8.0)
 	elif event.is_action_pressed("ui_accept", false, true):
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 			return true
@@ -134,10 +143,12 @@ func take(event: InputEvent) -> bool:
 		# A locked choice refuses rather than resolving. The refusal is the
 		# information: you could have had this.
 		if not bool(choice.get("locked", false)):
+			UiMotion.cue(self, COMMIT_CUE, 0.0)
 			close()
 			choice_committed.emit(String(choice.get("id", "")))
 		else:
 			refused_msec = Time.get_ticks_msec()
+			UiMotion.cue(self, REFUSE_CUE, -8.0)
 			var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
 			if canvas != null:
 				canvas.queue_redraw()

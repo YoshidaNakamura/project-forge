@@ -58,6 +58,7 @@ var steady := false
 @export var hero_color := Color(0.98, 0.80, 0.52)
 var _heroes := {}  # target_id -> PointLight2D
 var _objectives := {}  # target_id -> "current" / "open" / "done"
+var _energy_tweens := {}  # light instance id -> Tween
 
 const FLICKER := "flicker"  # small fast wobble - failing fixtures, old screens
 const BREATHE := "breathe"  # slow swell - living things, glass under current
@@ -167,6 +168,11 @@ const BANK_SQUASH_Y := 0.55
 # on the rest and dimmer still once done. Set a little north of the anchor,
 # between where the player stands and the thing they work on.
 const HERO_ENERGY := {"current": 1.3, "open": 0.8, "done": 0.5}
+## A pool settles to its new energy over OBJECTIVE_EASE_S (studio review
+## round 3, R3-08) - the light answers the step rather than snapping to it.
+## At once where nothing can be eased: out of a live tree, on a steady
+## camera.
+const OBJECTIVE_EASE_S := 0.6
 ## The pool sits on the fitting itself (studio review, R2-04): the centre of
 ## its anchor's frame_rect, scaled by the anchor's hero_scale meta (else
 ## HERO_SCALE) so the brightest band covers the fitting. HERO_OFFSET is for
@@ -723,7 +729,8 @@ func _spawn_bank(layer: TileMapLayer, run: Array, params: Dictionary) -> void:
 
 
 ## The commit's answer in the light: the map's gain up a tenth for two
-## frames. Not on the steady camera.
+## frames. Not on the steady camera. (The room's throb carries an alarm's
+## colour; the screen-wide flash that used to go with it is gone, R3-08.)
 func flash() -> void:
 	if steady or _map_material == null:
 		return
@@ -764,6 +771,8 @@ func _apply_objectives() -> void:
 					light.color = HERO_COLOURS.get(String(get_parent().name), hero_color)
 					light.texture = load("res://assets/art/light_cookie.png")
 					light.texture_scale = float(anchor.get_meta("hero_scale", HERO_SCALE))
+					# A new pool comes up from dark.
+					light.energy = 0.0
 					add_child(light)
 					_mirror(light, 1.0)
 					_heroes[target] = light
@@ -772,9 +781,28 @@ func _apply_objectives() -> void:
 			var energy: float = HERO_ENERGY[_objectives[target]]
 			if String(_objectives[target]) == "current":
 				energy = float(HERO_CURRENT.get(String(get_parent().name), energy))
-			light.energy = energy * energy_scale / 2.0
+			_ease_energy(light, energy * energy_scale / 2.0)
 	for target in _heroes:
 		(_heroes[target] as PointLight2D).visible = _objectives.has(target)
+
+
+## The pool's energy to `energy` over OBJECTIVE_EASE_S; at once where there
+## is no live tree to ease in, or on a steady camera.
+func _ease_energy(light: PointLight2D, energy: float) -> void:
+	var key := light.get_instance_id()
+	var running: Variant = _energy_tweens.get(key)
+	if running is Tween and (running as Tween).is_valid():
+		(running as Tween).kill()
+	_energy_tweens.erase(key)
+	if is_equal_approx(light.energy, energy):
+		return
+	if steady or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		light.energy = energy
+		return
+	var tween := create_tween()
+	tween.tween_property(light, "energy", energy, OBJECTIVE_EASE_S) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_energy_tweens[key] = tween
 
 
 ## Fill lights over a room's dark stretches (ROOM_FILLS), shaped to them.
