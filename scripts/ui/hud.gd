@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+const CanvasScript := preload("res://scripts/ui/hud_canvas.gd")
 
 var action_label: Label
 var state_label: Label
@@ -21,6 +22,8 @@ var controls_until_msec := 0
 var _caption_tween: Tween
 ## Sound captions on or off - the pause menu's CAPTIONS row, through Main.
 var captions_enabled := true
+## The TEXT SIZE step the labels wear (set_text_scale).
+var _text_scale := 1.0
 var _current_state_color := UiPalette.OK
 ## When the newest pip was spent and when each duty was ticked (ticks, ms):
 ## the canvas lights them for a moment, so the change is seen, not just there.
@@ -130,10 +133,15 @@ func show_toast(text: String) -> void:
 		return
 	var toast := Label.new()
 	toast.text = text
-	toast.add_theme_font_size_override("font_size", 12)
+	toast.add_theme_font_size_override("font_size", roundi(12.0 * _text_scale))
 	toast.add_theme_color_override("font_color", Color(0.62, 0.72, 0.78))
-	# Under the status plate, clear of the key chip at the bottom.
-	toast.position = Vector2(10, 44)
+	# Under the status plate - which grows with the text size - and clear of
+	# the key chip at the bottom.
+	var under := 44.0
+	var canvas := get_node_or_null("HudCanvas")
+	if canvas != null and canvas.has_method("status_plate_rect"):
+		under = maxf(under, canvas.status_plate_rect().end.y + 4.0)
+	toast.position = Vector2(10, under)
 	add_child(toast)
 	toast.modulate.a = 0.0
 	var tween := toast.create_tween()
@@ -391,8 +399,20 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	card.reset_size()
 	_evidence_rest = roundf(640.0 - card.size.x - 8.0)
 	_evidence_age = 0.0
-	card.position = Vector2(CARD_AWAY, 60.0)
+	card.position = Vector2(CARD_AWAY, evidence_card_top())
 	card.visible = not transients_hidden
+
+
+## Where the evidence card rests: under the duty plate, which grows with the
+## text size (R3-09), and never higher than its usual 60.
+func evidence_card_top() -> float:
+	var top := 60.0
+	var canvas := get_node_or_null("HudCanvas")
+	if canvas != null and canvas.has_method("duty_plate_rect"):
+		var duties: Rect2 = canvas.duty_plate_rect()
+		if duties.size.y > 0.0:
+			top = maxf(top, duties.end.y + 6.0)
+	return top
 
 
 ## A hint line drawn as keycaps, left-aligned: sized to what it draws.
@@ -449,6 +469,7 @@ func _redraw() -> void:
 
 func set_text_scale(scale: float) -> void:
 	_resolve_nodes()
+	_text_scale = maxf(scale, 1.0)
 	# Each label scales from its own authored size - the hint and the duty list
 	# are deliberately smaller than the counters, and accessibility scaling
 	# should keep that relationship, not flatten it.
@@ -459,6 +480,13 @@ func set_text_scale(scale: float) -> void:
 		var label: Label = pair[0]
 		if label != null:
 			label.add_theme_font_size_override("font_size", roundi(float(pair[1]) * scale))
+	# The state line keeps its place in the status plate as both grow
+	# (R3-09): the canvas draws the plate round it, at the line's own size.
+	if state_label != null:
+		var size := state_label.get_theme_font_size("font_size")
+		state_label.position.y = 6.0 + CanvasScript.state_line_offset(size)
+		state_label.size.y = float(size)
+	_redraw()
 
 
 func _resolve_nodes() -> void:
