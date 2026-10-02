@@ -127,6 +127,10 @@ var _display_keys: Node
 ## A cue started, by its player's name: what the harness can hear, having
 ## no tree to play anything in (the cue tests).
 signal cue_started(player_name: String)
+## The commit's pulse started - the ring off the fitting, the camera's kick,
+## the light's flash - at its world position: what the harness can see,
+## having no tree to put a ring in (the commit tests).
+signal pulse_started(at: Vector2)
 ## The commit moment (studio review round 3, R3-08): the SHIFT LOG line holds
 ## unseen for COMMIT_BEAT_S while the stamp, the ring, the pip and the light
 ## answer; a threshold commit's klaxon waits KLAXON_AFTER_S behind the stamp.
@@ -1319,15 +1323,22 @@ func _on_threshold_changed(threshold_id: String) -> void:
 
 ## Where the shift just moved forward, the room answers: a ring off the
 ## object the player committed to, and a small push of the camera. The marker
-## still stands on that object. Decorative - the commit already happened.
-## Nothing when the marker is hidden (the report filed from its panel): the
-## ring used to land on whichever fitting was focused last (R3-08).
+## still stands on that object - stood down, since the commit's plate had
+## the controls, but where it was - and the ring goes off it whether or not
+## it shows. (A guard on the marker's visibility here silenced the ring, the
+## kick and the light at every commit.) The filing from the report is the
+## one commit that gets no pulse, and _on_audio_committed keeps it from
+## here by its id: its ring used to land on whichever fitting was focused
+## last (R3-08).
 func _time_pulse() -> void:
-	if not is_inside_tree() or _target_marker == null or not is_instance_valid(_target_marker) \
-			or not _target_marker.visible:
+	if _target_marker == null or not is_instance_valid(_target_marker):
+		return
+	var at: Vector2 = _target_marker.position.round()
+	pulse_started.emit(at)
+	if not is_inside_tree():
 		return
 	var ring := TimePulse.new()
-	ring.position = _target_marker.position.round()
+	ring.position = at
 	_target_marker.get_parent().add_child(ring)
 	var camera := _room_camera()
 	if camera != null and camera.has_method("punch"):

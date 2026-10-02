@@ -41,6 +41,7 @@ func run(a) -> void:
 	_test_cue_caption_policy(a)
 	_test_boot_requests_ambience_caption(a)
 	_test_commit_cues(a)
+	_test_commit_ring(a)
 
 
 ## Main, booted into shift one with its real HUD and its cue players, past
@@ -99,6 +100,42 @@ func _open_action(main) -> Dictionary:
 		if main.interaction.conditions_met(action, main.chapter.flags):
 			return action
 	return {}
+
+
+## The room's answer at a commit (R3-08): the pulse - the ring off the
+## fitting, the camera's kick, the light's flash - heard through
+## Main.pulse_started (the harness has no tree to put a ring in), at a
+## commit made the way every commit is made: from the plate, which clears
+## the bracket while it stands (a modal has the controls). The pulse must
+## not stand down with the bracket: for a while it did, and the stamp and
+## the pip were all that was left of the moment.
+func _test_commit_ring(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var main = _boot_main(tree, "user://saves_test_commit_ring_%d" % Time.get_ticks_usec())
+	var pulses: Array = []
+	main.pulse_started.connect(func(at: Vector2) -> void: pulses.append(at))
+	# At the seal, the bracket on it; E asks the commit question.
+	main._focused_target = "seal_c17"
+	main._refresh_target_prompt()
+	a.is_true(main._target_marker != null and main._target_marker.visible, "The bracket stands on the seal")
+	var stood: Vector2 = main._target_marker.position.round()
+	main._on_interaction_requested("seal_c17")
+	a.is_true(main.dialogue.visible and bool(main.dialogue.awaiting_confirmation),
+		"E at the seal asks the commit question")
+	a.is_true(not main._target_marker.visible, "...and the bracket stands down under the plate")
+	a.equals(pulses, [], "No pulse before the commit")
+	# The words out, ENTER commits - the plate's own path: dismissed, confirmed.
+	if main.dialogue.is_revealing():
+		main.dialogue._finish_reveal()
+	var accept := InputEventAction.new()
+	accept.action = "ui_accept"
+	accept.pressed = true
+	main.dialogue._unhandled_input(accept)
+	a.is_true(main.chapter.flags.has("seal_logged"), "ENTER on the plate commits the seal")
+	a.equals(pulses, [stood], "...and the pulse goes off the seal, bracket or no bracket, where the bracket stood")
+	_free_main(tree, main)
 
 
 ## The cues at a commit, heard through Main.cue_started (the harness has no
