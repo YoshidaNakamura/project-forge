@@ -43,6 +43,17 @@ static func closed(node: Node) -> void:
 	cue(node, CLOSE_CUE, -10.0)
 
 
+## A timed beat the pause holds. SceneTree.create_timer's default is
+## process_always, which runs through a pause: a pause opened inside the
+## window let the klaxon sound and the FILED report go while the world was
+## stopped (R3-08). Every beat passes false for it, and for the physics
+## tick; test_timed_beats pins the arguments at the source, since a
+## SceneTreeTimer shows nothing but its time_left. Live tree only - the
+## callers land the beat at once where there is no tree to wait in.
+static func beat(node: Node, seconds: float) -> SceneTreeTimer:
+	return node.get_tree().create_timer(seconds, false, false)
+
+
 ## Out of a tree (the headless harness) nothing moves and nothing sounds.
 ## A pop over a pop still running starts again from the panel's rest.
 ## Returns the tween, or null.

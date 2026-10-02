@@ -1,6 +1,13 @@
 extends Control
 
 signal submit_requested(hypothesis_id: String)
+## The filed report has gone (close_filed): after its FILED hold in a live
+## tree, in the same call where there is none. Main presents the payoff
+## card on this, never under the stamp - the panels take unhandled input in
+## reverse tree order, so a line held under the report saw the fast ENTER
+## the stamp refused: one press showed it whole under the report, a second
+## dismissed it before the report had gone (R3-08).
+signal filed_closed
 
 # Authored hypotheses as {id, label}. Populated from chapter content via
 # configure(); the defaults only keep the panel usable if it is shown unconfigured.
@@ -96,6 +103,11 @@ const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"
 ## take: quiet notes in DIM - no amber, since nothing will be spent (R3-01).
 const CHOOSE_TEXT := "UP/DOWN choose a conclusion"
 const NOT_READY_TEXT := "NOT READY TO FILE"
+## Under the FILED stamp the bar says what just happened, quietly, and the
+## warning box is empty: asked afresh, readiness answers for a shift that
+## has just been filed - NOT READY TO FILE and "The shift is not done." -
+## which the first stamp frames showed under the stamp (R3-08).
+const FILED_TEXT := "FILED — TIME ADVANCES"
 ## Filed (studio review round 3, R3-08): the chosen card wears a FILED
 ## stamp (report_canvas) for FILED_HOLD_S before the panel goes - in a live
 ## tree; where there is none the panel goes at once, as it always did. No
@@ -135,16 +147,21 @@ func _notification(what: int) -> void:
 
 
 ## The report is filed: stamp the chosen card and hold it FILED_HOLD_S, then
-## go; out of a live tree, go at once. Returns how long the panel stays.
+## go; out of a live tree, go at once. filed_closed follows the hide either
+## way. The hold is a beat the pause holds (UiMotion.beat): the engine's
+## default timer ran through a pause opened inside the window. Returns how
+## long the panel stays.
 func close_filed() -> float:
 	if not is_inside_tree() or DisplayServer.get_name() == "headless":
 		hide()
+		filed_closed.emit()
 		return 0.0
 	_filed = true
 	_refresh()
-	get_tree().create_timer(FILED_HOLD_S).timeout.connect(func() -> void:
+	UiMotion.beat(self, FILED_HOLD_S).timeout.connect(func() -> void:
 		_filed = false
-		hide())
+		hide()
+		filed_closed.emit())
 	return FILED_HOLD_S
 
 
@@ -244,7 +261,9 @@ func _refresh_bar() -> void:
 	var submit := get_node_or_null("Submit") as Label
 	if submit == null:
 		return
-	if not chosen():
+	if _filed:
+		submit.text = FILED_TEXT
+	elif not chosen():
 		submit.text = CHOOSE_TEXT
 	elif not can_file():
 		submit.text = NOT_READY_TEXT
@@ -261,7 +280,9 @@ func _refresh_warning() -> void:
 	var warning := get_node_or_null("ReviewWarning") as Label
 	if warning == null:
 		return
-	if not _refusal.is_empty():
+	if _filed:
+		warning.text = ""
+	elif not _refusal.is_empty():
 		warning.text = _refusal
 	elif chosen() and not can_file():
 		warning.text = "\n".join(_ready_state.get("lines", []))

@@ -29,9 +29,11 @@ var _chapter := 0
 var _shot_index := 0
 var _walkout := 0
 var _pad := false
-## Ticks spent waiting for the report's FILED stamp to go, and whether the
+## Ticks spent waiting for the report's FILED stamp to go, frames the stamp
+## has been seen standing (shot on its second, once drawn), and whether the
 ## payoff card has had its settle after it.
 var _linger := 0
+var _stamp_frames := 0
 var _filed_settled := false
 
 ## Keyboard key -> the pad button a pad player presses for it.
@@ -139,18 +141,30 @@ func _process(_delta: float) -> bool:
 		9:
 			_check(bool(main.report_ui.armed()), "chapter %d the first ENTER arms the filing" % (_chapter + 1))
 			_tap_code(KEY_ENTER)
+			# The stamp stands FILED_HOLD_S (0.45 s): back in two frames, then
+			# every frame, so it is caught standing and shot before it goes.
+			_wait = SETTLE - 2
 		10:
-			# The report holds its FILED stamp for a moment before it goes
-			# (R3-08): wait for it, then a settle, so the payoff card is up
-			# and typing when it is shot.
-			if main.report_ui != null and main.report_ui.visible and _linger < 60:
+			# The report stamps the chosen card FILED and holds it a moment
+			# before it goes (R3-08): shoot the stamp while it stands - on its
+			# second frame up, once the canvas has drawn it - then wait the
+			# report down, then a settle, so the payoff card is up and typing
+			# when it is shot. Polled every frame, not counted: a parked
+			# window's rate is not the clock's.
+			if main.report_ui != null and main.report_ui.visible and _linger < 600:
+				if main.report_ui.has_method("filed") and bool(main.report_ui.filed()):
+					_stamp_frames += 1
+					if _stamp_frames == 2:
+						_shot("ch%d_stamp" % (_chapter + 1))
 				_linger += 1
-				_wait = SETTLE - 6
+				_wait = SETTLE - 1
 				return false
 			if not _filed_settled:
 				_filed_settled = true
 				return false
+			_check(_stamp_frames >= 2, "chapter %d the chosen card wore its FILED stamp (seen %d frames)" % [_chapter + 1, _stamp_frames])
 			_linger = 0
+			_stamp_frames = 0
 			_filed_settled = false
 			_check(main.chapter.flags.has("report_submitted"), "chapter %d the second ENTER files it" % (_chapter + 1))
 			_check(main.report_ui == null or not main.report_ui.visible, "chapter %d report goes down once filed" % (_chapter + 1))

@@ -143,6 +143,10 @@ var _evidence_cue_quiet := false
 ## The save receipt, waiting for the chapter card to lift; shown at once
 ## where no card is up (the harness, the photographing tools).
 var _toast_pending := ""
+## A filing's payoff card ({speaker, body}), waiting for the report to go
+## (report_panel.filed_closed): after its FILED hold in a live tree, in the
+## same call where the report goes at once (the harness, the tools).
+var _filed_card := {}
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
@@ -601,6 +605,9 @@ func _wire_signals() -> void:
 	if report_ui != null:
 		if report_ui.has_signal("submit_requested"):
 			report_ui.submit_requested.connect(_on_report_requested)
+		# The payoff card waits for the filed report to go (R3-08).
+		if report_ui.has_signal("filed_closed"):
+			report_ui.filed_closed.connect(_on_report_filed_closed)
 		if report_ui.has_signal("visibility_changed"):
 			report_ui.visibility_changed.connect(_sync_player_controls)
 		if "readiness" in report_ui:
@@ -1479,9 +1486,10 @@ func play_threshold_audio(threshold_id: String) -> void:
 	# Audio only. The caption is the chapter's business and is emitted by
 	# _on_threshold_changed - this used to announce "Bay C sealed" in every room.
 	# The klaxon waits KLAXON_AFTER_S behind the commit's stamp (R3-08), in a
-	# live tree; at once where there is none to wait in.
+	# live tree; at once where there is none to wait in. A beat the pause
+	# holds: the engine's default timer sounded it through a pause.
 	if _live():
-		get_tree().create_timer(KLAXON_AFTER_S).timeout.connect(_play_cue.bind(warning_cue))
+		UiMotion.beat(self, KLAXON_AFTER_S).timeout.connect(_play_cue.bind(warning_cue))
 	else:
 		_play_cue(warning_cue)
 	_sync_music_duck()
@@ -2176,27 +2184,40 @@ func _on_report_requested(hypothesis_id: String) -> void:
 		UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 		_sync_player_controls()
 		return
-	# Filed: the report stamps the chosen card FILED and holds it a moment
-	# before it goes (live tree only; at once where there is none), and the
-	# payoff card arrives as it goes (R3-08).
-	var hold := 0.0
-	if report_ui != null:
-		if report_ui.has_method("close_filed"):
-			hold = float(report_ui.close_filed())
-		else:
-			report_ui.hide()
+	# Filed: the payoff card waits for the report to go. In a live tree the
+	# report stamps the chosen card FILED and holds it a moment first; a card
+	# presented under the stamp, held unseen, took the fast ENTER the stamp
+	# refused (the panels take unhandled input in reverse tree order), and a
+	# triple tap filed and dismissed the conclusion unseen (R3-08). The card
+	# is set aside before the close: a report with no hold goes, and says so,
+	# inside the call.
 	var conclusion: Dictionary = result.get("conclusion_copy", {})
+	_filed_card = {
+		"speaker": String(conclusion.get("title", "")),
+		"body": "%s\n\n%s\n\n%s" % [
+			String(conclusion.get("body", "")),
+			String(conclusion.get("command_line", "")),
+			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
+		],
+	}
+	if report_ui != null and report_ui.has_method("close_filed") and report_ui.has_signal("filed_closed"):
+		report_ui.close_filed()
+	else:
+		if report_ui != null:
+			report_ui.hide()
+		_on_report_filed_closed()
+	_sync_player_controls()
+
+
+## The filed report has gone: the payoff card comes up with nothing over it,
+## whole and unread, as any line does.
+func _on_report_filed_closed() -> void:
+	if _filed_card.is_empty():
+		return
+	var card: Dictionary = _filed_card
+	_filed_card = {}
 	if dialogue != null and dialogue.has_method("present"):
-		_present_after_beat(
-			String(conclusion.get("title", "")),
-			"%s\n\n%s\n\n%s"
-			% [
-				String(conclusion.get("body", "")),
-				String(conclusion.get("command_line", "")),
-				String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
-			],
-			hold
-		)
+		dialogue.present(String(card.get("speaker", "")), String(card.get("body", "")))
 	_sync_player_controls()
 
 
