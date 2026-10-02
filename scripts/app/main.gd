@@ -190,7 +190,12 @@ func boot() -> void:
 	# The stretch on every platform - a browser canvas on a 125% laptop is a
 	# 2.5x fit until it is told otherwise (R3-04). The window mode only on the
 	# desktop: a browser gives the page the screen from inside a keypress or
-	# a click, never at load.
+	# a click, never at load - so there a saved FILL or CRISP is already
+	# stale when the page comes up, and the setting follows the window in
+	# before the menu can say otherwise and F11 can spend a press turning it
+	# off. The style itself waits in _last_full for that press.
+	if OS.has_feature("web"):
+		settings.note_window_mode()
 	settings.apply_stretch()
 	if not OS.has_feature("web"):
 		settings.apply_window_mode()
