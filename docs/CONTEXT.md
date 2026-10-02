@@ -2552,3 +2552,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   unseen), the two create_timer beats are not pausable, the FILED stamp
   has never been captured, and the store set re-staged (key art at the
   empty cradle, title art, banner, plates, screenshots, GIF, package).
+
+- 2026-10-03 (session 17, cont. 99): sprint C shipped - itch builds 44
+  (Draft), EXPORT_VERIFIED, suite green (certs ran on the sprint's code:
+  RUN_CERT keyboard + pad 26 shots incl. the three FILED stamps). af30899:
+  the filed conclusion's card waits for report_panel's filed_closed (a fast
+  ENTER inside the 0.45 s hold reaches only the report, which swallows
+  it; under the stamp the bar reads FILED — TIME ADVANCES), UiMotion.beat
+  = create_timer(s, false, false) for the klaxon delay and the FILED hold
+  (pause holds them; test_timed_beats is a source lint - the synchronous
+  runner cannot tick timers), playtest_run shoots ch*_stamp. efda7ac +
+  8ad8266: the store set re-run (13 screenshots, 10_mara_alarm waits for
+  the klaxon caption to fade so the CAM 04 still shows; GIF_OK 1.53 MB;
+  plates subject OK x3), build_title_art takes a golden label. 89b25c3 -
+  an art-direction call: the key art re-staged at the empty cradle read
+  weaker than round 2's composition (the auditor small at the bottom
+  edge with cut boots, the lamps and the gallery out of frame, the melt
+  line a thin red stroke), so capture_golden's key_cargo, the banner band
+  and the brightness-order windows went back to round 2's values and the
+  set was re-shot as build/golden/r3d (overlaps 99.0-99.1%, 4x4 98.74%,
+  key_cargo median 37.3 / p99 175.4 / corners 18.3 WARN, pipe 0.58x).
+  Round 3 code is complete: R3-01, 02, 03, 05, 06A, 07 (props + luma
+  measure), 08, 09, 10 and R3-04's tools, GIF and web stretch. Still
+  open: the AI cover (approved; one 1024x765 candidate in the founder's
+  Gemini chat, download awaiting his word, then build_cover_ai.py and a
+  provenance row), the itch page's media and copy (R3-04 step 6, his
+  yes), R3-06 part B (his yes), the night lift of R3-07 (his yes with
+  before/after pairs). R4 candidates: InputGlyphs flips to pad glyphs on
+  a drifting connected controller mid-keyboard-run (raise STICK_WAKE or
+  require a button); the board and the report do not scale with TEXT
+  SIZE; a native larger font cut for 125%; the report_only blocked
+  prompt; the report header's choose/back hints during the FILED hold;
+  the night lift.
