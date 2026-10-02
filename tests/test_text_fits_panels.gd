@@ -13,6 +13,8 @@ extends RefCounted
 ## rather than truncating in front of a player.
 
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+const DialoguePanelScript := preload("res://scripts/ui/dialogue_panel.gd")
 
 ## The header the report panel prints above the selected conclusion.
 const REPORT_HEADER := "CONCLUSION 1 OF 2  (LEFT / RIGHT to change)"
@@ -20,6 +22,11 @@ const REPORT_HEADER := "CONCLUSION 1 OF 2  (LEFT / RIGHT to change)"
 # A little slack, because font metrics and the engine's own line breaking can
 # disagree by a pixel or two. Not enough to hide a lost line.
 const TOLERANCE_PX := 2.0
+
+## The dialogue box and the ceremony column scale with the TEXT SIZE setting
+## (R3-09): every line is measured at each step, at the size the panel would
+## set - 12 px at 100%, and roundi(12 * scale) past it.
+const AUTHORED_SIZE := 12.0
 
 
 func run(a) -> void:
@@ -29,12 +36,12 @@ func run(a) -> void:
 		return
 
 	var dialogue_box := _measure_label(tree, "res://scenes/ui/dialogue_panel.tscn", "BodyLabel")
-	# The box lays its body out at run time (dialogue_panel.column_width): a
-	# MEASURE-wide reading column, or the whole box beside the face for a
-	# text too long for it. The face's box is the narrower one: the worst case.
+	# The box lays its body out at run time (dialogue_panel.column_width and
+	# box_height): a MEASURE-wide reading column in a box that grows for a
+	# long line, or the whole box - narrower beside a face - for a text too
+	# long for it. _check_dialogue derives each line's column from the
+	# speaker Main presents it under.
 	if dialogue_box.has("font"):
-		var panel_script = load("res://scripts/ui/dialogue_panel.gd")
-		dialogue_box["width"] = panel_script.BODY_RIGHT - panel_script.BODY_LEFT_PORTRAIT
 		dialogue_box["label"] = "the dialogue box's reading column"
 	var evidence_box := _measure_label(tree, "res://scenes/ui/case_board.tscn", "EvidenceText")
 	var report_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "HypothesisLabel")
@@ -49,8 +56,11 @@ func run(a) -> void:
 	# ceremony: the body in a centred column, not in the dialogue box. They
 	# used to be measured against the dialogue box, which is wider and lower -
 	# a card could fit the test and still lose its last line on screen.
+	# The column keeps its rect at every text size (the title and the key row
+	# stand above and below it); only the words grow, so _check_ceremony
+	# measures each card at each size.
 	var ceremony_box := dialogue_box.duplicate()
-	var ceremony_rect: Rect2 = load("res://scripts/ui/dialogue_panel.gd").CEREMONY_BODY
+	var ceremony_rect: Rect2 = DialoguePanelScript.CEREMONY_BODY
 	ceremony_box["width"] = ceremony_rect.size.x
 	ceremony_box["height"] = ceremony_rect.size.y
 	ceremony_box["label"] = "dialogue_panel.gd CEREMONY_BODY"
@@ -62,32 +72,35 @@ func run(a) -> void:
 			continue
 		var id := String(chapter.get("id", chapter_path))
 
+		# Each line under the speaker Main presents it with (main.gd): the
+		# briefing under its recorded voice, an action's text as a SHIFT LOG
+		# line, a threshold under its NPC, the conclusion under its title.
 		var briefing: Dictionary = chapter.get("briefing", {})
 		_check_dialogue(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
 			String(briefing.get("text", "")), String(briefing.get("time_rule", "")),
-		])
+		], String(briefing.get("speaker", "")))
 
 		for interaction in chapter.get("interactions", []):
 			var action := interaction as Dictionary
 			_check_dialogue(a, dialogue_box, id, "interaction %s" % str(action.get("id", "")),
-				String(action.get("text", "")))
+				String(action.get("text", "")), "SHIFT LOG")
 
 		for threshold in chapter.get("thresholds", []):
 			var moment := threshold as Dictionary
 			_check_dialogue(a, dialogue_box, id, "threshold %s" % str(moment.get("id", "")),
-				String(moment.get("npc_line", "")))
+				String(moment.get("npc_line", "")), String(moment.get("npc_speaker", "MARA")))
 
 		var conclusion: Dictionary = chapter.get("conclusion_copy", {})
 		_check_dialogue(a, dialogue_box, id, "conclusion", "\n\n".join([
 			String(conclusion.get("body", "")),
 			String(conclusion.get("command_line", "")),
 			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
-		]))
+		]), String(conclusion.get("title", "")))
 
 		# The closing card carries its own body plus the invitation to the next
 		# shift. The last chapter has no next shift and is measured separately.
 		var closing: Dictionary = chapter.get("chapter_end", {})
-		_check(a, ceremony_box, id, "chapter end", "%s\n\n%s" % [
+		_check_ceremony(a, ceremony_box, id, "chapter end", "%s\n\n%s" % [
 			String(closing.get("body", "")), String(closing.get("continue_line", "")),
 		])
 
@@ -233,19 +246,19 @@ func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 			var label := String((report as Dictionary).get("label", ""))
 			if label.length() > longest.length():
 				longest = label
-		_check(a, ceremony_box, String(chapter.get("id", "")), "filed conclusion card", longest)
+		_check_ceremony(a, ceremony_box, String(chapter.get("id", "")), "filed conclusion card", longest)
 
 	# The sign-off's ways out live in its key row (R3-02); its body is the
 	# verdict's line, or the chapter's final line when no ending resolved -
 	# the longer of the two, so that is what is measured.
 	var last: Dictionary = _load_json(String(paths[paths.size() - 1]))
 	var closing: Dictionary = last.get("chapter_end", {})
-	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card",
+	_check_ceremony(a, ceremony_box, String(last.get("id", "")), "sign-off card",
 		String(closing.get("final_line", "")))
 	# The same card on a pad, which has no digits: it points at the title's
 	# REPLAY entries in words.
 	var main_script = load("res://scripts/app/main.gd")
-	_check(a, ceremony_box, String(last.get("id", "")), "sign-off card (pad)", "%s\n\n%s" % [
+	_check_ceremony(a, ceremony_box, String(last.get("id", "")), "sign-off card (pad)", "%s\n\n%s" % [
 		String(closing.get("final_line", "")),
 		String(main_script.PAD_REPLAY_PROMPT),
 	])
@@ -306,18 +319,43 @@ func _check_endings(a, tree: SceneTree, ceremony_box: Dictionary) -> void:
 	for ending_id in authored.keys():
 		var cards: Array = (authored[ending_id] as Dictionary).get("cards", [])
 		for index in cards.size():
-			_check(a, ceremony_box, "endings", "%s card %d" % [str(ending_id), index + 1],
+			_check_ceremony(a, ceremony_box, "endings", "%s card %d" % [str(ending_id), index + 1],
 				String(cards[index]))
 
 
-## A dialogue line: laid out at the width the panel would give it.
-func _check_dialogue(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:
+## A dialogue line: laid out as the panel would lay it out at every text
+## size - the column's width and the box's height from the panel's own
+## helpers, at the font size the panel sets for that step, in the room the
+## body has under `speaker` (narrower beside a face).
+func _check_dialogue(a, box: Dictionary, chapter_id: String, what: String, text: String,
+		speaker: String) -> void:
 	if text.is_empty():
 		return
-	var column := box.duplicate()
-	column["width"] = load("res://scripts/ui/dialogue_panel.gd").column_width(
-		box["font"], text, int(box["font_size"]), float(box["width"]), float(box["height"]))
-	_check(a, column, chapter_id, what, text)
+	var left: float = DialoguePanelScript.BODY_LEFT_PORTRAIT \
+		if DialoguePanelScript.speaker_has_face(speaker) else DialoguePanelScript.BODY_LEFT_PLAIN
+	var available: float = DialoguePanelScript.BODY_RIGHT - left
+	for step in SettingsService.TEXT_SCALES:
+		var scale := float(step)
+		var size := roundi(AUTHORED_SIZE * scale)
+		var column := box.duplicate()
+		column["font_size"] = size
+		column["width"] = DialoguePanelScript.column_width(box["font"], text, size, available, scale)
+		column["height"] = DialoguePanelScript.box_height(box["font"], text, size, available, scale) \
+			- DialoguePanelScript.BODY_PAD
+		column["label"] = "%s at %d%%" % [String(box["label"]), roundi(scale * 100.0)]
+		_check(a, column, chapter_id, what, text)
+
+
+## A ceremony card: the same column at every text size.
+func _check_ceremony(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:
+	if text.is_empty():
+		return
+	for step in SettingsService.TEXT_SCALES:
+		var scale := float(step)
+		var column := box.duplicate()
+		column["font_size"] = roundi(AUTHORED_SIZE * scale)
+		column["label"] = "%s at %d%%" % [String(box["label"]), roundi(scale * 100.0)]
+		_check(a, column, chapter_id, what, text)
 
 
 func _check(a, box: Dictionary, chapter_id: String, what: String, text: String) -> void:

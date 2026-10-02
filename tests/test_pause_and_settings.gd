@@ -514,6 +514,7 @@ func _test_text_scale(a, path: String) -> void:
 		roundi(12.0 * 1.5),
 		"HUD counters scale from their authored size"
 	)
+	_test_hud_plates_follow_the_words(a, hud)
 	tree.root.remove_child(hud)
 	hud.free()
 
@@ -526,6 +527,7 @@ func _test_text_scale(a, path: String) -> void:
 		roundi(12.0 * 1.25),
 		"Dialogue speaker line scales"
 	)
+	_test_dialogue_box_grows_with_the_words(a, dialogue)
 	tree.root.remove_child(dialogue)
 	dialogue.free()
 
@@ -545,3 +547,161 @@ func _test_text_scale(a, path: String) -> void:
 	menu_settings.clear()
 	tree.root.remove_child(menu)
 	menu.free()
+
+
+## The status plate's width at 100%, as it was before R3-09, for each
+## chapter's state lines in order: GREEN - ROUTINE, then each threshold.
+const STATUS_PLATE_WIDTH_TODAY := {
+	"cargo_seal_breach": [147.0, 190.0, 225.0],
+	"hydroponics_second_growth": [147.0, 193.0, 218.0],
+	"genetics_common_stock": [147.0, 175.0, 246.0],
+}
+
+
+## The HUD's plates follow the words (R3-09). hud_canvas used to measure the
+## state line at 12 px whatever size the label wore, so at 150% a lockdown
+## line ran a third of the screen past its plate; the prompt chip kept a
+## 17-px plate under 18-px words; the duty plate grew down over the evidence
+## card. Now the status plate is measured at the state line's own size - for
+## every threshold line in every chapter, at least the words at 18 px plus
+## the lamp's 10 - and at 100% it is the plate it always was.
+func _test_hud_plates_follow_the_words(a, hud) -> void:
+	var canvas = hud.get_node("HudCanvas")
+	var font: Font = canvas.get_theme_default_font()
+	var listed: Dictionary = _load_json("res://content/chapters.json")
+	var checked := 0
+	for path in listed.get("chapters", []):
+		var chapter: Dictionary = _load_json(String(path))
+		var id := String(chapter.get("id", ""))
+		var thresholds: Array = chapter.get("thresholds", [])
+		var states: Array = [""]
+		for threshold in thresholds:
+			states.append(String((threshold as Dictionary).get("id", "")))
+		for scale in [1.0, 1.5]:
+			hud.configure(int(chapter.get("action_budget", 6)), thresholds)
+			hud.set_text_scale(scale)
+			for index in states.size():
+				if not String(states[index]).is_empty():
+					hud.show_threshold(String(states[index]))
+				var text: String = hud.state_label.text
+				var plate: Rect2 = canvas.status_plate_rect()
+				if scale == 1.0:
+					var today: Array = STATUS_PLATE_WIDTH_TODAY.get(id, [])
+					a.is_true(index < today.size(), "%s: a plate width on record for '%s'" % [id, text])
+					if index < today.size():
+						a.equals(plate, Rect2(6, 6, float(today[index]), 34),
+							"%s: at 100%% the status plate for '%s' is the one it always was" % [id, text])
+					a.equals(hud.state_label.position.y, 21.0, "%s: at 100%% the state line sits where it did" % id)
+				else:
+					var words := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+					a.equals(hud.state_label.get_theme_font_size("font_size"), 18, "%s: the state line wears 18 px at 150%%" % id)
+					a.is_true(plate.size.x >= words + 10.0,
+						"%s: at 150%% the status plate (%d px) holds '%s' at 18 px (%d) plus the lamp's 10" % [
+							id, int(plate.size.x), text, int(words)])
+					a.is_true(plate.end.y >= hud.state_label.position.y + 18.0 and plate.position.y < hud.state_label.position.y,
+						"%s: at 150%% the status plate holds the state line top to bottom" % id)
+				checked += 1
+	a.equals(checked, 18, "Every state line of every chapter was measured at both sizes")
+
+	# The prompt chip and its keycap at target_hint's size, bottom where it
+	# was; the duty plate at duty_label's size; the evidence card under it.
+	hud.set_text_scale(1.0)
+	hud.show_target_hint("E · SEAL C-17 · COMMIT — TIME ADVANCES")
+	var chip: Rect2 = canvas.prompt_chip_rect()
+	a.equals(chip.position.y, 314.0, "At 100% the prompt chip sits where it did")
+	a.equals(chip.size.y, 17.0, "...17 px tall")
+	hud.set_text_scale(1.5)
+	var tall: Rect2 = canvas.prompt_chip_rect()
+	a.equals(tall.end.y, 331.0, "At 150% the chip keeps its bottom edge")
+	a.is_true(tall.size.y >= 18.0 + 4.0, "...and is tall enough for 18-px words (%d)" % int(tall.size.y))
+	a.is_true(tall.size.x > chip.size.x, "...and wider, measured at the words' own size")
+	# show_evidence rests the card on evidence_card_top(). The card itself
+	# needs the tree, and this harness runs inside _initialize, before the
+	# root is in it (show_evidence returns without a card) - so the line is
+	# asserted here and the card is seen in the 150% capture.
+	var chapter_1: Dictionary = _load_json("res://content/chapter_1.json")
+	hud.set_text_scale(1.0)
+	hud.show_duties(chapter_1.get("duties", []), {})
+	var duties: Rect2 = canvas.duty_plate_rect()
+	a.equals(duties.size.y, 3.0 * 12.0 + 8.0, "At 100% the duty plate is a line a duty, plus 8")
+	a.equals(Vector2(duties.end.x, duties.position.y), Vector2(634, 6), "At 100% the duty plate hangs where it did")
+	a.equals(hud.evidence_card_top(), 60.0, "At 100% the evidence card arrives at 60")
+	hud.set_text_scale(1.5)
+	var duties_tall: Rect2 = canvas.duty_plate_rect()
+	a.equals(duties_tall.size.y, 3.0 * 18.0 + 8.0, "At 150% the duty plate is a row of 18 a duty")
+	a.is_true(duties_tall.size.x > duties.size.x, "...and wider, measured at the duties' own size")
+	a.equals(hud.evidence_card_top(), maxf(60.0, duties_tall.end.y + 6.0),
+		"At 150%% the evidence card arrives under the duty plate (%d under %d)" % [
+			int(hud.evidence_card_top()), int(duties_tall.end.y)])
+	a.is_true(hud.evidence_card_top() > 60.0, "...which is lower than its usual 60")
+	hud.set_text_scale(1.0)
+
+
+## The dialogue box grows for a line the text size makes too tall for it
+## (R3-09), capped; past the cap the body scrolls. At 100% nothing moves:
+## the box and the column are the rects they always were.
+func _test_dialogue_box_grows_with_the_words(a, dialogue) -> void:
+	var panel_script = load("res://scripts/ui/dialogue_panel.gd")
+	var chapter_1: Dictionary = _load_json("res://content/chapter_1.json")
+	var briefing: Dictionary = chapter_1.get("briefing", {})
+	var briefing_text := "%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
+	var backdrop: Control = dialogue.get_node("Backdrop")
+	var body: RichTextLabel = dialogue.body_label
+
+	dialogue.set_text_scale(1.0)
+	dialogue.present(String(briefing.get("speaker", "")), briefing_text)
+	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 246, 616, 108),
+		"At 100% the briefing's box is the one it always was")
+	a.equals(Rect2(body.position, body.size), Rect2(114, 256, 400, 94),
+		"At 100% the briefing's column is the one it always was")
+	a.equals(dialogue.box_top(), 246.0, "box_top() is the box's top edge")
+	a.equals(body.scroll_active, false, "A line that fits does not scroll")
+	var conclusion: Dictionary = chapter_1.get("conclusion_copy", {})
+	var conclusion_text := "\n\n".join([
+		String(conclusion.get("body", "")), String(conclusion.get("command_line", "")),
+		String(conclusion.get("npc_line", "")),
+	])
+	dialogue.present(String(conclusion.get("title", "")), conclusion_text)
+	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 246, 616, 108),
+		"At 100% the conclusion's box is the one it always was")
+	a.equals(Rect2(body.position, body.size), Rect2(25, 256, 590, 94),
+		"At 100% the conclusion still takes the whole box's width, as it did")
+
+	# 150%: the briefing's nine lines of 18 px need 162; the box grows to
+	# hold them (176 with its padding) under the cap, and nothing scrolls.
+	dialogue.set_text_scale(1.5)
+	dialogue.present(String(briefing.get("speaker", "")), briefing_text)
+	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 178, 616, 176),
+		"At 150% the briefing's box grows to hold its lines")
+	a.equals(Rect2(body.position, body.size), Rect2(114, 188, 502, 162),
+		"At 150% the briefing's column has every line")
+	a.equals(dialogue.box_top(), 178.0, "box_top() follows the taller box")
+	a.equals(body.scroll_active, false, "Under the cap nothing scrolls")
+	a.is_true(backdrop.size.y <= panel_script.BOX_CAP, "The box never passes its cap")
+
+	# 125%: the conclusion keeps its measure and grows the box instead.
+	dialogue.set_text_scale(1.25)
+	dialogue.present(String(conclusion.get("title", "")), conclusion_text)
+	a.equals(body.size, Vector2(500, 135), "At 125% the conclusion keeps a MEASURE-wide column, nine lines tall")
+	a.equals(backdrop.size.y, 149.0, "...in a box grown to hold it")
+	a.equals(body.scroll_active, false, "...without scrolling")
+
+	# Past the cap - a line no chapter has - the box stops at the cap and
+	# the body scrolls, with the ▼ paging it down before a press moves on.
+	dialogue.set_text_scale(1.5)
+	var long_line := ""
+	for _n in 14:
+		long_line += "A line that goes on for the length of the measure and a little more besides. "
+	dialogue.present("MARA", long_line)
+	a.equals(backdrop.size.y, panel_script.BOX_CAP, "Past the cap the box is the cap")
+	a.equals(body.scroll_active, true, "...and only then does the body scroll")
+	a.equals(dialogue.box_top(), 354.0 - panel_script.BOX_CAP, "box_top() at the cap")
+	dialogue.set_text_scale(1.0)
+	dialogue.dismiss()
+
+
+func _load_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}

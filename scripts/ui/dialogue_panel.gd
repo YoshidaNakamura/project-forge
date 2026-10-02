@@ -32,6 +32,8 @@ var portrait: TextureRect
 var _ceremony := false
 var _reveal_speed := 300.0
 var _text_scale := 1.0
+## Where the box (or the plate) begins, from the last layout - box_top().
+var _box_top := BOX_BOTTOM - BOX_HEIGHT
 
 ## Speaker faces, 160px masters drawn at 80 - 1:1 with the screen at the
 ## shipped 2x scale. Recorded supervisors stay voices on purpose.
@@ -57,14 +59,25 @@ const BOX_LEFT := 12.0
 const BOX_RIGHT := 628.0
 const BOX_BOTTOM := 354.0
 const BOX_HEIGHT := 108.0
+## The body's room inside the box: 10 px above it, 4 below.
+const BODY_PAD := 14.0
 const BODY_LEFT_PLAIN := 26.0
 const BODY_LEFT_PORTRAIT := 114.0
 const BODY_RIGHT := 616.0
 ## The reading column (studio review, BUG-02): at most MEASURE px at text
 ## size 1 - some sixty-five characters of the pixel face, a line the eye can
 ## travel back from - centred in the box when no face stands beside it. The
-## box keeps its height; a line that needs more room wraps into it.
+## box keeps its height for a line that fits it; a longer one wraps into the
+## box's full width, or grows the box (below).
 const MEASURE := 400.0
+## The box grows for a line the TEXT SIZE setting makes too tall for it
+## (R3-09), up to BOX_CAP canvas px - the room still shows above it. Past the
+## cap the body scrolls instead, and the ▼ pages it. FIT_SLACK is the pixel
+## or two by which the measured lines and the engine's own breaking may
+## disagree - the fit test's tolerance - so a line that slack short of the
+## box keeps the box it has, as it did before the box could grow.
+const BOX_CAP := 190.0
+const FIT_SLACK := 2.0
 
 ## Ceremony: a film title card. No box - the whole screen goes to the
 ## panel's fill and the verdict stands in the middle of it, the words under
@@ -333,6 +346,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_finish_reveal()
 		_mark_input_handled()
 		return
+	if advance and plain and _more_below():
+		# A line taller than the capped box (R3-09): the ▼ pages it down
+		# before it moves on, so no last line goes unread.
+		_scroll_page()
+		_mark_input_handled()
+		return
 	if _held and _ceremony and (advance or event.is_action_pressed("ui_cancel")):
 		# The sign-off: its words are out and its ways on are its keys. ENTER
 		# and ESC do nothing - no re-present, no retype (R3-02).
@@ -369,6 +388,23 @@ func _finish_reveal() -> void:
 	_revealing = false
 	if body_label != null:
 		body_label.visible_characters = -1
+
+
+## True while a scrolling body still has lines under its bottom edge.
+func _more_below() -> bool:
+	if body_label == null or not body_label.scroll_active:
+		return false
+	var bar := body_label.get_v_scroll_bar()
+	return bar != null and bar.value + bar.page < bar.max_value - 0.5
+
+
+## Down one body's worth, less a line, so the eye keeps its place.
+func _scroll_page() -> void:
+	var bar := body_label.get_v_scroll_bar()
+	if bar == null:
+		return
+	var line := 12.0 * _text_scale
+	bar.value = minf(bar.max_value - bar.page, bar.value + maxf(line, bar.page - line))
 
 
 func _mark_input_handled() -> void:
@@ -507,6 +543,8 @@ func _layout() -> void:
 	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	if _ceremony:
+		_box_top = 0.0
+		body_label.scroll_active = false
 		speaker_label.visible = true
 		_place(speaker_label, CEREMONY_TITLE)
 		_place(body_label, CEREMONY_BODY)
@@ -523,9 +561,18 @@ func _layout() -> void:
 	if awaiting_confirmation:
 		_layout_plate(line)
 		return
-	var height := BOX_HEIGHT + (_text_scale - 1.0) * 96.0
+	var has_face_left := BODY_LEFT_PORTRAIT if has_face else BODY_LEFT_PLAIN
+	var body_font := body_label.get_theme_font("normal_font")
+	var body_size := body_label.get_theme_font_size("normal_font_size")
+	var body_text := body_label.get_parsed_text()
+	var height := box_height(body_font, body_text, body_size, BODY_RIGHT - has_face_left, _text_scale)
 	var top := BOX_BOTTOM - height
+	_box_top = top
 	_place(_backdrop, Rect2(BOX_LEFT, top, BOX_RIGHT - BOX_LEFT, height))
+	# Only a line the capped box cannot hold scrolls; the ▼ then pages it.
+	body_label.scroll_active = overflows(body_font, body_text, body_size, BODY_RIGHT - has_face_left, _text_scale)
+	if body_label.scroll_active:
+		body_label.scroll_to_line(0)
 
 	# The name tab hugs its text and sits on the box's top edge.
 	var font := speaker_label.get_theme_font("font")
@@ -537,12 +584,11 @@ func _layout() -> void:
 	speaker_label.visible = not speaker_label.text.is_empty()
 	_place(speaker_label, Rect2(BOX_LEFT + 10.0, top - line - 3.0, tab_w, line + 4.0))
 
-	var body_left := BODY_LEFT_PORTRAIT if has_face else BODY_LEFT_PLAIN
-	var measure := column_width(body_label.get_theme_font("normal_font"), body_label.get_parsed_text(),
-		body_label.get_theme_font_size("normal_font_size"), BODY_RIGHT - body_left, height - 14.0, _text_scale)
+	var body_left := has_face_left
+	var measure := column_width(body_font, body_text, body_size, BODY_RIGHT - body_left, _text_scale)
 	if not has_face:
 		body_left = floorf(BOX_LEFT + (BOX_RIGHT - BOX_LEFT - measure) / 2.0)
-	_place(body_label, Rect2(body_left, top + 10.0, measure, height - 14.0))
+	_place(body_label, Rect2(body_left, top + 10.0, measure, height - BODY_PAD))
 	if has_face:
 		_place(_frame, Rect2(21.0, top + 11.0, FACE + 2.0, FACE + 2.0))
 		_place(portrait, Rect2(22.0, top + 12.0, FACE, FACE))
@@ -603,23 +649,76 @@ static func speaker_color(speaker: String) -> Color:
 	return UiPalette.HEAD
 
 
-## The reading column's width for `text`: MEASURE (at the text size) when
-## the text fits the box's height at that width, else all the box has - a
-## long conclusion keeps its last line before it keeps its measure. Shared
-## with the text-fit test.
-static func column_width(font: Font, text: String, font_size: int, available: float, height: float,
+## The box's height at a text scale when nothing asks for more: the box every
+## line had before it could grow (R3-09), so at 100% nothing moves.
+static func box_floor(scale: float) -> float:
+	return BOX_HEIGHT + (maxf(scale, 1.0) - 1.0) * 96.0
+
+
+## The lines `text` needs at `width`, in px.
+static func lines_height(font: Font, text: String, font_size: int, width: float) -> float:
+	if font == null or text.is_empty():
+		return 0.0
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
+
+
+## The reading column's width for `text`, `available` being all the body can
+## have (narrower beside a face). The width is chosen first and the height
+## follows from it (round 3's sharper fix), so nothing is circular:
+## - the box every line had (box_floor) when the text fits it, at MEASURE
+##   (at the text size) or, failing that, at the full width - the rule from
+##   before the box could grow, kept so 100% lays out exactly as it did;
+## - else the box grows: MEASURE's width unless the text at it needs more
+##   than the capped box, in which case the full width.
+## Shared with the text-fit test.
+static func column_width(font: Font, text: String, font_size: int, available: float,
 		scale: float = 1.0) -> float:
 	var measure := minf(available, MEASURE * scale)
 	if font == null or text.is_empty():
 		return measure
-	var needed := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, measure, font_size).y
-	return measure if needed <= height + 2.0 else available
+	var floor_body := box_floor(scale) - BODY_PAD + FIT_SLACK
+	var at_measure := lines_height(font, text, font_size, measure)
+	if at_measure <= floor_body:
+		return measure
+	if lines_height(font, text, font_size, available) <= floor_body:
+		return available
+	return measure if at_measure <= BOX_CAP - BODY_PAD + FIT_SLACK else available
+
+
+## The box's height for `text` at a text scale: its floor when the lines fit
+## it at the chosen width, else the lines plus the body's padding, capped at
+## BOX_CAP. Shared with the text-fit test.
+static func box_height(font: Font, text: String, font_size: int, available: float,
+		scale: float = 1.0) -> float:
+	var floor_h := box_floor(scale)
+	var width := column_width(font, text, font_size, available, scale)
+	var needed := lines_height(font, text, font_size, width)
+	if needed <= floor_h - BODY_PAD + FIT_SLACK:
+		return floor_h
+	return minf(BOX_CAP, ceilf(needed) + BODY_PAD)
+
+
+## True when `text` needs more than the capped box: the body scrolls.
+static func overflows(font: Font, text: String, font_size: int, available: float,
+		scale: float = 1.0) -> bool:
+	var width := column_width(font, text, font_size, available, scale)
+	return lines_height(font, text, font_size, width) > BOX_CAP - BODY_PAD + FIT_SLACK
+
+
+## The top edge of what the panel holds at the bottom of the screen, in
+## canvas px, from its last layout: the line's box (taller at a larger text
+## size), or the commit's plate; 0 under a ceremony, which has the screen.
+## The room camera clears it while a line is up.
+func box_top() -> float:
+	return _box_top
 
 
 ## The commit's plate: its size grows with the text size, its middle stays.
 func _layout_plate(line: float) -> void:
 	var plate_size := Vector2(minf(600.0, PLATE_SIZE.x * _text_scale), PLATE_SIZE.y * _text_scale).round()
 	var plate := Rect2((Vector2(320.0, PLATE_MID) - plate_size / 2.0).floor(), plate_size)
+	_box_top = plate.position.y
+	body_label.scroll_active = false
 	_place(_backdrop, plate)
 	var font := speaker_label.get_theme_font("font")
 	var size := speaker_label.get_theme_font_size("font_size")
@@ -718,6 +817,18 @@ func _place(node: Control, rect: Rect2) -> void:
 	node.size = rect.size
 
 
+## Whether a line under `speaker` stands beside a face - a portrait, the
+## recording's scope or the log's record - and so has the narrower column.
+## Shared with the text-fit test, which measures each line at its own width.
+static func speaker_has_face(speaker: String) -> bool:
+	if speaker.to_lower().ends_with("recorded") or speaker.to_upper() == "SHIFT LOG":
+		return true
+	for key in PORTRAITS:
+		if speaker.to_upper().contains(key) and ResourceLoader.exists(String(PORTRAITS[key])):
+			return true
+	return false
+
+
 ## The face beside the words. Speakers map by name; the shared silhouette
 ## with per-character tint is exactly how the rooms cast these people.
 func _sync_portrait(speaker: String) -> void:
@@ -740,7 +851,7 @@ func _sync_portrait(speaker: String) -> void:
 			portrait.modulate = Color.WHITE
 			portrait.visible = true
 			return
-	portrait.visible = false
+	portrait.visible = speaker_has_face(speaker)
 
 
 func _resolve_nodes() -> void:
