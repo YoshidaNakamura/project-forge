@@ -63,13 +63,23 @@ const STORE_SHOTS := [
 	{"name": "12_room_cargo_whole", "chapter": 1, "whole": true},
 	{"name": "13_room_growth_whole", "chapter": 2, "whole": true},
 	{"name": "14_room_holding_whole", "chapter": 3, "whole": true},
-	# The gallery's three figures over the belt and its four BIO-6
-	# containers, the auditor on the deck above them, facing them - all in
-	# the frame's right half, so the title's wordmark and menu stand over the
-	# dark window band and the wall, clear of the pipe runs (x 232: they
-	# start 480 px in; round 2 sign-off).
-	{"name": "key_cargo", "chapter": 1, "player": Vector2(313, 150), "face": "S",
-		"focus": Vector2(232, 104), "hero": Vector2(296, 166), "key": true, "vignette": false},
+	# Chapter 1's case, in one frame (studio review round 3, R3-04 after
+	# R3-03): the auditor on the deck under the empty cradle 2-4 (belt cell
+	# (17, 11), x 272..287, y 176..191), facing west along the melt line
+	# (deck row 193, x 80..279), the capture-only warm pool over the cradle
+	# as the key light - set a few px east and south of the slot's centre,
+	# so its light reaches the print trail (x 291..321, rows 195..207),
+	# painted at the deck's lit step and unreadable in shadow; the clean B6
+	# faces on lane 1 above the slot, the gallery's three figures along the
+	# top.
+	# The frame runs from the window band (y 36) to under the prints (y
+	# 217), its subject right of centre, so the title's wordmark and menu
+	# stand over the wall under the scrim, clear of the pipe runs (x 192:
+	# they start 504 px in). The player stands at (280, 211): their head
+	# clear of the line's scorch row (194), their boots at 219 - the frame
+	# cuts the last row, since the figures' heads (y 39) hold the top.
+	{"name": "key_cargo", "chapter": 1, "player": Vector2(280, 211), "face": "W",
+		"focus": Vector2(226, 127), "hero": Vector2(290, 188), "key": true, "vignette": false},
 	# The store cover's scene: Mara and the auditor face to face under a
 	# capture-only warm pool, the CAM 04 still on its monitor beside them
 	# (tools/build_cover_image.py crops it; round 2 sign-off).

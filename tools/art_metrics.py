@@ -87,7 +87,12 @@ CAST_FLOOR_LUMA = 8
 # mean luma, at most PIPE_SHARE of it.
 BRIGHTNESS_ORDER = {
     "03_cargo_bay.png": {"band": (780, 125, 1280, 160), "subject": (300, 160, 470, 320)},
-    "key_cargo.png": {"band": (480, 210, 1250, 250), "subject": (760, 560, 1080, 700)},
+    # The key art re-staged at the empty cradle (R3-04 after R3-03): the frame
+    # starts at world y 36, so the upper pipe run (world y 66-76, from x 192)
+    # is 120-160 px down from 504 px in, and the subject - the cradle under
+    # the warm pool, the B6 faces over it, the auditor under it - sits at
+    # world x 256-320, y 160-222.
+    "key_cargo.png": {"band": (504, 120, 1288, 160), "subject": (760, 496, 1016, 724)},
 }
 PIPE_SHARE = 0.6
 # Where each store plate's subject sits in its frame (capture_golden

@@ -5,11 +5,16 @@ This draws the same mark the title screen uses - the drawn PROJECT / FORGE
 wordmark (tools/build_wordmark.py) and the tracked subtitle - over the key
 art, so the store page opens looking like the game. The key art is the
 cargo bay as the game draws it (tools/build_title_art.py; studio review
-round 2, R2-01), and both images are native crops of it - nothing
-resampled: the banner a band through the gallery's lit window with the
-mark at its left, over the dark glass, clear of the three figures; the
-embed backdrop - what sits behind itch's "Run game" button until a player
-clicks it - the whole frame dimmed, the mark top left as on the title.
+round 2, R2-01; re-staged at the empty cradle in round 3, R3-04), and both
+images are native crops of it - nothing resampled: the banner the art's
+bottom band - the belt with its B6 faces, the empty cradle under its pool,
+the auditor and the melt line in the right half - with the mark at its
+left over the veiled slats (the top band put the SEAL C-17 sign under the
+subtitle, and its glyphs ghosted through the 80% scrim: a lit sign is not
+the dark glass the mark used to stand over); the embed backdrop - what
+sits behind itch's "Run game" button until a player clicks it - the whole
+frame dimmed, the mark top left as on the title, where the same sign sits
+under the subtitle, so its scrim goes on twice.
 
 Run: .venv/Scripts/python.exe tools/build_store_banner.py
 Out: build/store/project-forge-banner-1280x280.png
@@ -39,16 +44,22 @@ EMBED_OUT = ROOT / "build" / "store" / "project-forge-embed-bg-1280x720.png"
 EMBED_SIZE = (1280, 720)
 SIZE = (1280, 280)
 NIGHT = (5, 8, 13)
-# The banner's top left in the key art, and the mark's left edge.
-BAND_AT = (0, 0)
+# The banner's top left in the key art, and the mark's left edge and top.
+# The band is the art's last 280 rows (world y 148-218): the belt's slats
+# under the mark at the left, the slot and the auditor right of centre. In
+# the embed the mark sits top left as on the title, over the SEAL C-17
+# sign (art px 55-190, 172-228), hence SCRIM_PASSES there.
+BAND_AT = (0, 444)
 MARK_X = 64
-EMBED_MARK_Y = 72
+MARK_Y = 40
+EMBED_MARK_Y = 44
+EMBED_SCRIM_PASSES = 2
 
 
 def main() -> int:
     art = Image.open(ART).convert("RGBA")
-    # The band from the ceiling lamps down through the gallery window and
-    # the pipe runs: the room's top, where the watchers are.
+    # The band along the belt: the slats under the mark, the B6 faces, the
+    # empty cradle under its pool, the auditor and the melt line.
     band = art.crop((BAND_AT[0], BAND_AT[1], BAND_AT[0] + SIZE[0], BAND_AT[1] + SIZE[1]))
     veil = Image.new("RGBA", SIZE, NIGHT + (0,))
     px = veil.load()
@@ -61,7 +72,7 @@ def main() -> int:
     logo = mark(2)
     sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)  # whole-pixel 2x
-    y = (SIZE[1] - logo.height - 14 - sub.height) // 4 * 2  # even rows: the 2-px grid
+    y = MARK_Y  # even rows: the 2-px grid
     # The cover's scrim behind the mark: the pipe run crosses under it.
     box = (MARK_X - PAD, y - PAD, MARK_X + max(logo.width, sub.width) + PAD, y + logo.height + 14 + sub.height + PAD)
     banner = Image.alpha_composite(banner, scrim(SIZE, box))
@@ -89,7 +100,10 @@ def build_embed_backdrop() -> None:
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)
     x, y = MARK_X, EMBED_MARK_Y
     box = (x - PAD, y - PAD, x + max(logo.width, sub.width) + PAD, y + logo.height + 14 + sub.height + PAD)
-    art = Image.alpha_composite(art, scrim(EMBED_SIZE, box))
+    # Twice: the SEAL C-17 sign is lit, and one pass left its glyphs
+    # ghosting under the subtitle.
+    for _pass in range(EMBED_SCRIM_PASSES):
+        art = Image.alpha_composite(art, scrim(EMBED_SIZE, box))
     art.alpha_composite(logo, (x, y))
     art.alpha_composite(sub, (x, y + logo.height + 14))
     art.convert("RGB").save(EMBED_OUT)

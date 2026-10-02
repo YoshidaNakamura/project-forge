@@ -2,11 +2,14 @@
 
 The title's backdrop was a crop of the AI key-art master - a hall of crates
 under arches the game never shows, near-black, off the pixel grid. It is now
-the cargo bay as the game draws it (studio review round 2, R2-01): the
-gallery's three figures over the belt and its four BIO-6 containers, the
-auditor on the deck above them, shot in engine by tools/capture_golden.gd's
-store mode (the key_cargo pose) at the follow zoom - four screen pixels a
-world pixel - and stitched to 1288x724 with no resampling.
+the cargo bay as the game draws it (studio review round 2, R2-01; re-staged
+in round 3, R3-04): chapter 1's case in one frame - the auditor under the
+empty cradle 2-4, facing west along the melt line, under a warm pool, the
+clean B6 containers over the slot, the boot prints beside it and the
+gallery's three figures along the top - shot in engine by
+tools/capture_golden.gd's store mode (the key_cargo pose) at the follow
+zoom - four screen pixels a world pixel - and stitched to 1288x724 with no
+resampling.
 
 The title drifts the art by whole canvas pixels (studio review, TECH-01), so
 the art is a little larger than the screen: 1288x724, 644x362 canvas pixels
@@ -15,8 +18,8 @@ least UNIFORM of its 4x4 blocks are one colour (the room's texels; the cast
 and signs are the rest) - and writes it as it is. The title's scrim does the
 darkening for the type.
 
-Run: godot --path . --audio-driver Dummy --script res://tools/capture_golden.gd -- store store
-     .venv/Scripts/python.exe tools/build_title_art.py
+Run: godot --path . --audio-driver Dummy --script res://tools/capture_golden.gd -- <label> store
+     .venv/Scripts/python.exe tools/build_title_art.py [label]   (default: store)
 Out: assets/art/title_backdrop_key.png
 """
 from __future__ import annotations
@@ -28,7 +31,9 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "build" / "golden" / "store" / "key_cargo.png"
+# The golden label the capture was shot under: build/golden/<label>/key_cargo.png.
+LABEL = sys.argv[1] if len(sys.argv) > 1 else "store"
+SOURCE = ROOT / "build" / "golden" / LABEL / "key_cargo.png"
 OUT = ROOT / "assets" / "art" / "title_backdrop_key.png"
 SIZE = (1288, 724)
 UNIFORM = 0.98
