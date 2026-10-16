@@ -39,8 +39,12 @@ uniform float bands = 4.0;
 uniform float dither_width = 0.5;
 // The night's brightest channel: nothing at or below it is cut.
 uniform float ambient_level = 0.37;
-// How much cool light the darkest areas keep of their paint.
+// How much cool light the darkest areas keep of their paint: all of it
+// wherever the map is at the night or below, none in a pool. It fades out
+// between the night and LIFT_FADE times it - wide enough that a texel never
+// gets darker as more light reaches it (the lift's slope stays under one).
 uniform float shadow_lift = 0.08;
+const float LIFT_FADE = 1.5;
 
 void fragment() {
 	vec2 cell = floor(UV * map_texels);
@@ -57,9 +61,14 @@ void fragment() {
 	float lens = mix(1.0, vignette_corner, smoothstep(0.55, 1.0, reach));
 	vec3 lit = base * light * lens;
 	// The darks keep three or four readable values through a cool lift, not
-	// a brighter night: the paint's own value, a little, in blue.
+	// a brighter night: the paint's own value, a little, in blue - only below
+	// the night's own level (round 4, the night pairs). It used to fade from
+	// zero light, so the unlit deck, sitting at the night, kept a quarter of
+	// it and its steps rendered a luma or two apart. A pool past LIFT_FADE
+	// times the night gets none, as before.
 	float lit_level = max(light.r, max(light.g, light.b));
-	lit += base * shadow_lift * vec3(0.55, 0.62, 1.0) * (1.0 - smoothstep(0.0, ambient_level * 1.5, lit_level)) * lens;
+	float below_night = 1.0 - smoothstep(ambient_level, ambient_level * LIFT_FADE, lit_level);
+	lit += base * shadow_lift * vec3(0.55, 0.62, 1.0) * below_night * lens;
 	float peak = max(lit.r, max(lit.g, lit.b));
 	if (peak > shoulder) {
 		float room = 1.0 - shoulder;

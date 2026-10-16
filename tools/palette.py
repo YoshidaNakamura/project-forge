@@ -33,18 +33,27 @@ import numpy as np
 SHARED_DARKEST = (10, 11, 18)
 
 # Each room's metal: nine steps, the first the shared darkest.
+# The four darkest sit at least DARK_STEP_GAP OKLab L apart (round 4, the
+# night pairs): under a night of about a third, steps 0.03 apart rendered as
+# one black - the bay's unlit deck drew its seams, plates and lips about two
+# luma apart (6, 8, 10, 13). Step 0 (the cast's outline) and the lit metal
+# (7, 8) stay; 1-3 stand DARK_STEP_GAP apart up from 0, 4-6 share the rest
+# up to 7 evenly, each at the ramp's own hue and chroma for its lightness.
+# The paint locks to the nearest step, so the deck keeps its lightness - a
+# plate is step 2 now where it was 3 - and its seams and lips move apart.
+DARK_STEP_GAP = 0.045
 ROOM_STEEL = {
     "cargo": [
-        SHARED_DARKEST, (15, 19, 30), (20, 25, 38), (26, 32, 46), (33, 41, 56),
-        (43, 53, 70), (57, 68, 86), (76, 88, 106), (106, 118, 136),
+        SHARED_DARKEST, (17, 21, 33), (26, 32, 46), (35, 44, 59), (45, 55, 72),
+        (55, 66, 84), (66, 77, 95), (76, 88, 106), (106, 118, 136),
     ],
     "growth": [
-        SHARED_DARKEST, (11, 20, 28), (16, 28, 37), (22, 36, 46), (29, 45, 56),
-        (39, 57, 68), (54, 75, 88), (76, 98, 110), (106, 126, 136),
+        SHARED_DARKEST, (13, 23, 31), (21, 34, 44), (30, 46, 57), (41, 59, 70),
+        (51, 72, 85), (64, 85, 98), (76, 98, 110), (106, 126, 136),
     ],
     "holding": [
-        SHARED_DARKEST, (14, 19, 29), (19, 26, 38), (25, 33, 46), (32, 42, 57),
-        (42, 54, 71), (58, 72, 89), (80, 95, 113), (110, 124, 141),
+        SHARED_DARKEST, (16, 22, 33), (25, 33, 46), (34, 45, 60), (45, 57, 74),
+        (56, 70, 87), (68, 83, 100), (80, 95, 113), (110, 124, 141),
     ],
 }
 

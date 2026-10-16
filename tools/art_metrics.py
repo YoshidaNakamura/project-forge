@@ -4,6 +4,8 @@ The studio review of 2026-09-24 set targets the eye cannot hold steady:
 
   backdrops   at most 64 colours per room; every 2x2 block of the 1280x720
               asset one colour (the paint sits on the 640x360 world grid).
+              Each room's four darkest steel steps at least
+              palette.DARK_STEP_GAP OKLab L apart (round 4, the night pairs).
               The bay's case (round 3, R3-03; build_backdrops.CASE_*): a
               rust-1 melt line dead straight on one deck row from the empty
               cradle's frame to the hatch, its longest unbroken run at least
@@ -444,6 +446,16 @@ def main() -> int:
             ok &= good
             print("%-22s %3d colours  %5.1f%% uniform 2x2  %s" % (
                 path.name, r["colours"], r["uniform_2x2"] * 100, "OK" if good else "FAIL"))
+        # The steel's four darkest steps far enough apart to read as four
+        # values under the night (round 4, the night pairs; palette.py).
+        import palette
+        for room, steel in palette.ROOM_STEEL.items():
+            L = palette.to_oklab(np.array(steel[:4], float))[:, 0]
+            gaps = np.diff(L)
+            good = bool((gaps >= palette.DARK_STEP_GAP).all())
+            ok &= good
+            print("%-22s dark steel steps L gaps %s (>= %.3f)  %s" % (
+                room + " steel", " ".join("%.3f" % g for g in gaps), palette.DARK_STEP_GAP, "OK" if good else "FAIL"))
         m = moss_report()
         checks = {
             "cover": all(MOSS_COVER[0] <= c <= MOSS_COVER[1] for c in m["mats"]),

@@ -288,7 +288,12 @@ func _ground(character: Node2D) -> void:
 		# A character already standing in a lamp's pool can ask for less:
 		# a pale face under both reads as a white mask.
 		key.energy = float(character.get_meta("key_energy", KEY_LIGHT["energy"]))
-		key.texture_scale = KEY_LIGHT["scale"]
+		# And a key can be shaped to the figure (round 4, the night pairs):
+		# key_scale tightens the pool so it lifts the body and not the deck
+		# beside it; key_offset (world px) sets it lower, on the jacket and
+		# legs, so pale hair under a lamp is not lifted with them.
+		key.texture_scale = float(character.get_meta("key_scale", KEY_LIGHT["scale"]))
+		key.position = Vector2(character.get_meta("key_offset", Vector2.ZERO)) * inverse
 		character.add_child(key)
 
 

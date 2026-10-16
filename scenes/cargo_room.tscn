@@ -309,7 +309,9 @@ position = Vector2(400, 204)
 scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_u2lun")
 autoplay = "idle_s"
-metadata/key_energy = 0.1
+metadata/key_energy = 0.65
+metadata/key_scale = 0.3
+metadata/key_offset = Vector2(0, 8)
 
 [node name="SurveillanceScreen" type="Sprite2D" parent="." unique_id=2031067230]
 z_index = 2
