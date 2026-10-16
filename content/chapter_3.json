@@ -8,7 +8,7 @@
   "aha": "The standard that sets a worker's hours and the standard bolted to a cell were shelved under one accession, before there was anything to keep apart.",
   "briefing": {
     "speaker": "Block Supervisor Adeyemi, recorded",
-    "text": "Nine days on from Ring B. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
+    "text": "Adeyemi again — they moved me with the stock. Nine days on from Ring B. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
     "time_rule": "Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward."
   },
   "duties": [
@@ -194,7 +194,7 @@
       "advances_time": false,
       "confirmation": "",
       "prompt": "Read the board over the lock",
-      "text": "BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time."
+      "text": "BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time. Under it, the row camera's log: ninety seconds missing at 02:41, filed as a media fault."
     },
     {
       "id": "read_locker_row",
@@ -312,7 +312,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Confirm the holding row readings against the board?",
-      "text": "Eleven cells agree with the board. Cell 4 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing."
+      "text": "Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing."
     },
     {
       "id": "read_cell_names",
