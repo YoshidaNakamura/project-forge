@@ -17,7 +17,7 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 ### Briefing (Bay Supervisor Ilyan, recorded)
 
-> Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not re-open it. Log only what you can prove. Command wants the bay clear before wake cycle.
+> Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.
 
 > Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward.
 
@@ -53,11 +53,11 @@ Prompt: "Accept the BIO-6 transfer line into your shift log?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname.
+> MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced.
 
 *Evidence filed:* **Countersign under the transfer line** (from Cargo terminal)
 
-> BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK, and the operator field is not masked, it is blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. The block is in the open tray at his elbow, and taped to the terminal frame above it is his card of override classes: four with a desk extension in his handwriting, and K-BLACK with an extension struck through and never replaced.
+> BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is not masked but blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so his desk cannot clear a K-BLACK transfer.
 
 #### cargo_terminal (terminal, commit - advances time)
 
@@ -67,7 +67,7 @@ Prompt: "Pull the berth-transfer receipt from Ilyan's tray?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. You put it back at the angle you found it.
+> BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what it cost. You put it back at the angle you found it.
 
 *Evidence filed:* **Three berths, moved up, free** (from Cargo terminal)
 
@@ -81,7 +81,7 @@ Prompt: "Ask Mara about the boot prints inside C-17?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> She is sitting on the deck with her back against the cage frame, which is where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is the only thing her crew has, and the moment it is written down it belongs to them and then it stops existing.
+> She sits on the deck with her back against the cage frame, where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is all her crew has, and once it is written down it belongs to them and stops existing.
 
 #### mara (dialogue, commit - advances time)
 
@@ -91,7 +91,7 @@ Prompt: "Stay with Mara through the next klaxon cycle?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> She talks to the cage frame more than to you. Four stop-orders signed in two years — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal.
+> She talks to the cage frame more than to you. Four stop-orders signed since her transfer — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal.
 
 *Evidence filed:* **Four signatures, two alibis** (from Mara Vale)
 
@@ -119,11 +119,11 @@ Prompt: "Recover the protected authorisation cache?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate re-issued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here.
+> AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here.
 
 *Evidence filed:* **The operator field, one level up** (from Cargo terminal audit cache)
 
-> The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was re-issued at 23:16.
+> The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was reissued at 23:16.
 
 #### report_panel (report, commit - advances time)
 
@@ -142,14 +142,14 @@ Confirmation: "SUBMIT — TIME ADVANCES — CANNOT REVISE"
 *Caption:* [Amber klaxon: seal review declared on Bay C]
 
 MARA:
-> There it is. That tone means the bay stops and somebody signs for the stop — I have signed four, and I was not on shift for two of them, and I signed anyway, because the alternative is a hearing and a hearing costs the whole crew a rotation. This one they will want signed before wake cycle.
+> There it is. That tone means the bay stops and somebody signs for the stop, so nobody has to sit a hearing. This one they will want signed before wake cycle.
 
 **After action 6 - ACTION 6 — Bay C sealed for incident review**
 
 *Caption:* [Bulkhead lock: Bay C sealed for review]
 
 MARA:
-> They have shut us in with it, so whatever you write is the only version of tonight that leaves this bay. I took something out of C-17 at 23:18 and I am not handing it to you, because the minute it is in a report it is theirs and then it is nothing. Write what is on the deck. The deck is not mine and nobody can say I put it there.
+> They have shut us in with it. Whatever you write is the only version of tonight that leaves this bay, and what I took out of C-17 is not going in it. Write what is on the deck.
 
 ### The case board
 
@@ -161,8 +161,9 @@ Slots the player fills before filing:
 
 ### Conclusions offered on the report (the player files one)
 
-1. BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was rebuilt and re-certified behind it; the breach filed against MV-04 at 23:19 is not what caused the transfer but the record written to cover one that had already happened.
-2. Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.
+1. Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.
+2. BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was recertified at 23:16. The breach filed against Mara's badge at 23:19 came after both: a cover, not a cause.
+3. Supervisor Ilyan sent BIO-6 down Lane 2 himself at 23:12 on his own countersign, paid in the three berths on the receipt in his tray, and let the breach fall on Mara's badge.
 
 ### After filing - REPORT FILED — SHIFT ONE
 
@@ -175,7 +176,7 @@ COMMAND:
 
 ### Closing card - END OF SHIFT ONE
 
-> Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The board over the lock has read the same thing all shift: BAY C · LANE 2 · CLEAR.
+> Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The green lamp by the seal has read the same thing all shift: BAY C · LANE 2 · CLEAR.
 
 
 ---
@@ -226,7 +227,7 @@ Prompt: "Trace the cold return line to its offtake?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it.
+> The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it. Whoever holds the far side is measuring what the water carries out.
 
 *Evidence filed:* **An offtake past the junction** (from Dosing station)
 
@@ -268,11 +269,11 @@ Prompt: "Stay while Rask does the midnight cull?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. They do not ask you to leave. They ask you not to round their numbers up.
+> Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. The programme reads the losses as underperformance and plants more of the line. Rask does not ask you to leave. They ask you not to round their numbers up.
 
 *Evidence filed:* **Die-off, scheduled in advance** (from Rask)
 
-> Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by raising the dose.
+> Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by planting more of the line.
 
 #### index_terminal (terminal, commit - advances time)
 
@@ -300,7 +301,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 *Evidence filed:* **Tag stock printed before intake** (from Sample bay tag rack)
 
-> The SG-2 tray tags come off print lot 0447-S, dated twelve days before the stock arrived. The printed fields are CLOSURE ≤ 10 d, SUPPRESSION ≥ 95 per cent, DISPERSAL ≥ 2.0 m, SUBSTRATE un-dosed ≤ 12 °C. There is no field for edible mass and no field for protein.
+> The SG-2 tray tags come off print lot 0447-S, dated twelve days before the stock arrived. The printed fields are CLOSURE ≤ 10 d, COMPETITOR SUPPRESSION ≥ 95 per cent, DISPERSAL ≥ 2.0 m, SUBSTRATE un-dosed ≤ 12 °C. There is no field for edible mass and no field for protein.
 
 #### report_panel (report, commit - advances time)
 
@@ -319,7 +320,7 @@ Confirmation: "SUBMIT — TIME ADVANCES — CANNOT REVISE"
 *Caption:* [Amber klaxon: growth hold declared on Ring B]
 
 RASK:
-> Write contamination. Contamination has a procedure — sterilise, strip, re-seed, close the file. What is in Bank A has no procedure, because nothing in this ring is failing.
+> Write contamination. Contamination has a procedure — sterilise, strip, reseed, close the file. Write anything else and the file stays open, and Bank B keeps growing.
 
 **After action 6 - ACTION 6 — Contamination survey declared**
 
@@ -338,8 +339,8 @@ Slots the player fills before filing:
 
 ### Conclusions offered on the report (the player files one)
 
-1. SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target exactly.
-2. A sample line escaped the bay and contaminated the food beds, and the Bank A die-off is a handling failure to be sterilised, stripped and re-seeded.
+1. SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target.
+2. SG-2 is a food stock that failed its trial, 4.1 per cent edible against a minimum of 60, and it escaped into Bank A as a contaminant to be stripped and reseeded.
 
 ### After filing - REPORT FILED — SHIFT TWO
 
@@ -348,11 +349,11 @@ Slots the player fills before filing:
 COMMAND:
 > COMMAND: Growth Ring B remains within programme tolerance. Your Bay C report has been attached to incident HC-9 as supporting material.
 
-> RASK: They will re-seed Bank A in the morning. Come back in nine days and look at where the line is.
+> RASK: They will reseed Bank A in the morning. Come back in nine days and look at where the line is.
 
 ### Closing card - END OF SHIFT TWO
 
-> Ring B is logged and sealed for survey. The status board over the lock has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.
+> Ring B is logged and sealed for survey. Over TRIAL FAILED, the index terminal's header has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.
 
 
 ---
@@ -367,7 +368,7 @@ COMMAND:
 
 ### Briefing (Block Supervisor Adeyemi, recorded)
 
-> Nine days on from Ring B. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
+> Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
 
 > Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward.
 
@@ -385,19 +386,19 @@ Each entry is a fitting or a person in the room. *Commit* entries spend an actio
 
 Prompt: "Read the board over the lock"
 
-> BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time.
+> BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time. Under it, the row camera's log: ninety seconds missing at 02:41, filed as a media fault.
 
 #### locker_row (object, free)
 
 Prompt: "Read the locker numbers"
 
-> Eight PPE lockers, numbered one to eight, one per MV-series handler. The numbering does not restart on the pen side of the partition. The harness pegs in the handler aisle are nine to twelve.
+> Eight PPE lockers, one per MV-series handler: six plated 01 to 06, two plates blank. The numbering does not restart on the pen side of the partition. The first cell plate reads 07.
 
 #### ration_notice (object, free)
 
 Prompt: "Read the galley notice"
 
-> RATION LINE 9 — CYSTEINE SUPPLEMENTED — CONTINUOUS — WITHDRAWAL NOT AUTHORISED. Below it, in the same print, the feed schedule for the row. One notice, two populations, one line.
+> RATION LINE 9 — CYSTEINE SUPPLEMENTED — CONTINUOUS — WITHDRAWAL NOT AUTHORISED. Below it, in the same print, the feed schedule for the row. The notice is pinned in the crew galley.
 
 #### crew_listing (object, free)
 
@@ -413,7 +414,7 @@ Prompt: "Log the rack strips and release 6-E to the cold line?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip carries a shelf reference in a prefix this series stopped using years ago.
+> Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago.
 
 *Evidence filed:* **ORIG-ACC on the rack strip** (from Transfer terminal)
 
@@ -441,11 +442,11 @@ Prompt: "Confirm the holding row readings against the board?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Eleven cells agree with the board. Cell 4 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing.
+> Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing.
 
 *Evidence filed:* **Cell 7, clause 4** (from Cell 7 placard)
 
-> Bolted at chest height beside the window: STANDARD EV-0114, CLASS 3 ATMOSPHERE, CLAUSE 4 — CONTINUOUS EXPOSURE NOT TO EXCEED 40 h PER CYCLE. The revision stamp reads r1. It has never once been amended. A specimen does not work shifts.
+> Bolted at chest height beside the window: STANDARD EV-0114, CLASS 3 ATMOSPHERE, CLAUSE 4 — CONTINUOUS EXPOSURE NOT TO EXCEED 40 h PER CYCLE. Footer: ORIG-ACC VG-0009. The revision stamp reads r1. It has never once been amended. A specimen does not work shifts.
 
 #### cell_seven (object, commit - advances time)
 
@@ -469,11 +470,11 @@ Prompt: "Resolve the dead VG prefix against the current series?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> The index is filed as equipment rather than as records, so it answers. VG-0009 returns two live successors in two series that are not supposed to share one. Underneath sits a closure certificate that reads RESIDUE 0.
+> The index is filed as equipment rather than as records, so it answers. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0.
 
 *Evidence filed:* **Migration M-3, residue zero** (from Cold archive index)
 
-> M-3 CLOSURE CERTIFICATE. VG-0331 closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.
+> M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.
 
 #### holm (person, commit - advances time)
 
@@ -483,7 +484,7 @@ Prompt: "Ask Holm what kind of missing OH-0092 is?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. The ninety seconds missing off the row camera at 02:41 are hers, made to look like a fault, because a fault is the kind of missing nobody convenes over.
+> She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. She cut the ninety seconds off the row camera at 02:41 herself and filed them as a fault, because a fault is the kind of missing nobody convenes over.
 
 *Evidence filed:* **A count that does not match** (from Ester Holm)
 
@@ -527,7 +528,7 @@ HOLM:
 *Caption:* [Bulkhead lock: Block G sealed for audit]
 
 HOLM:
-> They will re-issue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.
+> They will reissue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.
 
 ### The case board
 
@@ -540,13 +541,13 @@ Slots the player fills before filing:
 
 ### Conclusions offered on the report (the player files one)
 
-1. The crew and the holding stock are two branches of one programme: the standard governing a handler's hours and the standard bolted to cell 7 were shelved under a single accession, before either series existed.
-2. Command is running the modified crew as live exposure subjects around the holding stock, cleared to a limit written for an animal and filed to purge at term of subject.
-3. Command falsified the migration certificate to hide that crew and stock records were ever filed together, exactly as it falsified the breach record in Bay C.
+1. Two programmes, one borrowing from the other: the stock's exposure limit was written after the series split and copied to the crew, so a handler is cleared to a limit written for an animal.
+2. The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-11's clearance names a standard that will not open.
+3. The crew and the stock are two branches of one programme: the standard that sets a handler's hours and the one bolted to cell 7 share an accession older than either series.
 
 ### After filing - REPORT FILED — SHIFT THREE
 
-> Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-11, whose clearance renews at wake cycle under the standard you named.
+> Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-11, whose clearance renews at wake cycle under OH-0092.
 
 COMMAND:
 > COMMAND: Series structure is an administrative matter and is not evidence of programme structure. Your Bay C and Ring B reports have been consolidated with this one under incident GC-6.
@@ -565,13 +566,13 @@ COMMAND:
 > Three shifts are written up in your name and none of them has been answered. At wake cycle the log leaves your hands. What happens to it before then is the last thing on this ship you decide.
 
 - **Submit the log as it stands** - It goes up the chain.
-  Send it up the chain the way every shift log goes up. It is accurate, it is signed, and it is Command's to read.
+  Send it up the chain the way every shift log goes up. It is complete, it is signed, and it is Command's to read.
 - **Countersign the incident reports** - A second name: yours.
   SB-17 against MV-04, and the two behind it. The paperwork is already written; all it needs is a second name under the first.
 - **Kill Growth Ring B tonight** - Nothing in it lives.
   Cut the dosing loop and open the ring to vacuum. Whatever is growing in there stops growing. So does everything else in it.
 - **Put it where it cannot be erased** *(open only if all three filed conclusions were true)* - Out of Command's reach.
-  The surveillance deck keeps an audit trail Command cannot reach into. Everything you have is timestamped. Copied there, it stops being your word.
+  Ester Holm's archive copies every write to a store Command cannot reach into. Everything you have is timestamped. Copied there, it stops being your word.
 
 ### ENDING — OBEDIENCE
 
@@ -587,21 +588,23 @@ COMMAND:
 
 > MARA: I thought you were reading the deck. It was on the deck the whole time and you signed the paper instead.
 
-> The programme loses nothing. It was never short of stock — that was the finding you filed in Block G, in your own words, three hours ago.
+> The programme loses nothing. It was never short of stock, and the crew were always stock. You released the strip that said so.
 
 ### ENDING — RUIN
 
 > You cut the dosing loop at 04:40 and vent Ring B at 04:44. The second growth dies in under a minute. So does Bank A, and the root mat under it, and eleven thousand litres of the water they were both cleaning.
 
-> You were right about what it was for. You were wrong about what else it was doing. The ring was the weapon and the lungs, and nobody wrote that down anywhere you were cleared to read.
+> The tag stock said what it was for. Nothing told you what else it was doing. The ring was the weapon and the lungs, and nobody wrote that down anywhere you were cleared to read.
 
 > The ship makes the crossing on stored air and reduced rations. The programme is rebuilt from the holding stock inside a year, because the holding stock was never in Ring B.
 
 ### ENDING — ON THE RECORD (the good ending)
 
-> The surveillance technician does not ask what it is. She takes the log, checks the timestamps against her own, and writes it to the trail Command has never been able to reach into. It takes eleven minutes.
+> Ester Holm does not ask what it is. She takes the log, checks the timestamps against her own, and files it by number in the store Command has never been able to reach into. It takes eleven minutes.
 
 > By wake cycle it is in four places. By the end of the week it is in a hearing, and the hearing is the first thing on this ship in six years that Command has to answer rather than acknowledge.
+
+> MARA: A hearing. Every modified badge in one room with Command, and this time it is Command that signs for the stop.
 
 > Nothing is undone. BIO-6 is still on the cold line, Ring B is still growing what it was built to grow, and the MV-series still badge in every wake cycle under an amended file.
 
@@ -612,22 +615,23 @@ COMMAND:
 
 ## Answer key (read last)
 
-- Shift 1, conclusion 1: **TRUE** (canonical); needs clues camera_2314, command_access
-- Shift 1, conclusion 2: false; needs clues seal_marks, manifest_override
+- Shift 1, conclusion 1: false; needs clues seal_marks, manifest_override
+- Shift 1, conclusion 2: **TRUE** (canonical); needs clues camera_2314, command_access
+- Shift 1, conclusion 3: false; needs clues manifest_override, command_access
   - clue "Seal C-17, rebuilt after the fact" supports: moved_accessed, contradicts
   - clue "Countersign under the transfer line" supports: authorized, supports
   - clue "Cradle 2-4, empty at 23:14" supports: was_at, occurred_before_after, contradicts
   - clue "The operator field, one level up" supports: authorized, occurred_before_after, supports, contradicts
 - Shift 2, conclusion 1: **TRUE** (canonical); needs clues index_fail, closure_tags
-- Shift 2, conclusion 2: false; needs clues growth_front, dosing_bypass
+- Shift 2, conclusion 2: false; needs clues index_fail, growth_front
   - clue "Un-dosed bypass feed" supports: supports, moved_accessed
   - clue "Advancing die-off front" supports: moved_accessed, contradicts, was_at
   - clue "A forestry word" supports: contradicts
   - clue "SG-2 assay: TRIAL FAILED" supports: supports, occurred_before_after, contradicts
   - clue "Tag stock printed before intake" supports: occurred_before_after, supports
-- Shift 3, conclusion 1: **TRUE** (canonical); needs clues custody_strip, concordance_hit
+- Shift 3, conclusion 1: false; needs clues cell_placard, clearance_pair
 - Shift 3, conclusion 2: false; needs clues clearance_pair, holm_taxonomy
-- Shift 3, conclusion 3: false; needs clues concordance_hit, holm_taxonomy
+- Shift 3, conclusion 3: **TRUE** (canonical); needs clues custody_strip, concordance_hit
   - clue "ORIG-ACC on the rack strip" supports: occurred_before_after, supports
   - clue "MV-11's governing standard" supports: authorized, contradicts
   - clue "Cell 7, clause 4" supports: was_at, supports
