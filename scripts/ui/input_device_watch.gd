@@ -22,6 +22,13 @@ func _input(event: InputEvent) -> void:
 	_sync_pointer(event)
 
 
+## A stick wakes the pad's words only once it has been held a moment, and a
+## stick held still sends nothing more to hear: the clock is asked here.
+func _process(_delta: float) -> void:
+	if InputGlyphs.tick() and is_inside_tree():
+		get_tree().call_group(InputGlyphs.GROUP, "refresh_glyphs")
+
+
 func _sync_pointer(event: InputEvent) -> void:
 	if DisplayServer.get_name() == "headless":
 		return

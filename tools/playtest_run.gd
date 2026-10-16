@@ -35,6 +35,18 @@ var _pad := false
 var _linger := 0
 var _stamp_frames := 0
 var _filed_settled := false
+## The keys on screen name the device the run plays on, on every frame (R4:
+## a pad left plugged in with a drifting stick flipped the keyboard run's
+## hints to "B back" mid-run). On a pad, from the first press it is heard.
+## Frames watched, frames in the wrong words, and where the first was.
+var _glyph_frames := 0
+var _glyph_wrong := 0
+var _glyph_first_wrong := ""
+var _pad_heard := false
+## Any pad plugged in while the run plays: the largest deflection each of
+## its axes reached ("device:axis" -> |value|), so the log says what drift
+## the run was played through.
+var _axis_peak := {}
 
 ## Keyboard key -> the pad button a pad player presses for it.
 const PAD_FOR_KEY := {
@@ -75,6 +87,7 @@ func _initialize() -> void:
 ## Frame-driven so tweens, typewriters, particles and fades really run
 ## between milestones. Each stage settles, checks, shoots, moves on.
 func _process(_delta: float) -> bool:
+	_watch_glyphs()
 	_wait += 1
 	if _wait < SETTLE:
 		return false
@@ -248,6 +261,7 @@ func _process(_delta: float) -> bool:
 				main.saves.clear_saves()
 			if main.progress != null and main.progress.has_method("clear"):
 				main.progress.clear()
+			_report_glyphs()
 			if _failures.is_empty():
 				print("RUN_CERT PASSED: full run to the good ending, %d shots%s" % [
 					_shot_index, " (on a gamepad)" if _pad else "",
@@ -302,6 +316,40 @@ func _toast_up(text: String) -> bool:
 		if label != null and label.text == text and label.modulate.a > 0.5:
 			return true
 	return false
+
+
+## Every frame: which words the keys on screen are drawn in, against the
+## device the run plays on; and the sticks of any pad plugged in.
+func _watch_glyphs() -> void:
+	for device in Input.get_connected_joypads():
+		for axis in JOY_AXIS_SDL_MAX:
+			var key := "%d:%d" % [device, axis]
+			var value := absf(Input.get_joy_axis(device, axis as JoyAxis))
+			if value > float(_axis_peak.get(key, 0.0)):
+				_axis_peak[key] = snappedf(value, 0.001)
+	if _pad:
+		_pad_heard = _pad_heard or InputGlyphs.pad
+		if not _pad_heard:
+			return
+	_glyph_frames += 1
+	if InputGlyphs.pad != _pad:
+		_glyph_wrong += 1
+		if _glyph_first_wrong.is_empty():
+			_glyph_first_wrong = " - first at stage %d, chapter %d" % [_stage, _chapter + 1]
+
+
+func _report_glyphs() -> void:
+	var pads: Array[String] = []
+	for device in Input.get_connected_joypads():
+		pads.append("%d '%s'" % [device, Input.get_joy_name(device)])
+	print("RUN_CERT note pads plugged in: %s; axis peaks %s" % [
+		", ".join(pads) if not pads.is_empty() else "none", str(_axis_peak),
+	])
+	if _pad:
+		_check(_pad_heard, "the pad's first press woke the pad's words")
+	_check(_glyph_wrong == 0, "the keys on screen named the %s on every frame (%d of %d wrong%s)" % [
+		"pad" if _pad else "keyboard", _glyph_wrong, _glyph_frames, _glyph_first_wrong,
+	])
 
 
 func _check(ok: bool, what: String) -> void:

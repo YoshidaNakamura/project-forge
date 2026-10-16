@@ -30,24 +30,74 @@ const PAD_NAMES := {
 	"R": "SELECT",
 }
 
-## A stick nudge smaller than this is drift, not a player picking up the pad.
-const STICK_WAKE := 0.5
+## A pad left plugged in drifts: a worn stick rests off-centre and wanders,
+## and woke the pad's words mid-way through a keyboard run when any nudge
+## past 0.5 counted (R4). A stick now wakes them only pushed past STICK_WAKE
+## and held there, one way, for STICK_HOLD_MS - a player walking, not a
+## stick settling. A button wakes them at once; a key or a click puts the
+## keyboard's back at once; the triggers, which some pads rest at full and
+## the game binds to nothing, never wake them.
+const STICK_WAKE := 0.75
+const STICK_HOLD_MS := 150
+const TRIGGERS := [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
 
 static var pad := false
+## Each stick axis now past STICK_WAKE: "device:axis" -> [since msec, side].
+static var _held := {}
 
 
 ## Record which device an input came from. True when that changed, so the
-## caller knows to have the interface redraw.
-static func note(event: InputEvent) -> bool:
+## caller knows to have the interface redraw. `now_msec` is the clock's for
+## the test; the game leaves it to Time.
+static func note(event: InputEvent, now_msec: int = -1) -> bool:
 	var was := pad
 	if event is InputEventJoypadButton:
-		pad = true
-	elif event is InputEventJoypadMotion:
-		if absf((event as InputEventJoypadMotion).axis_value) >= STICK_WAKE:
+		if (event as InputEventJoypadButton).pressed:
 			pad = true
-	elif event is InputEventKey or event is InputEventMouseButton:
+	elif event is InputEventJoypadMotion:
+		_note_stick(event as InputEventJoypadMotion, _now(now_msec))
+	elif (event is InputEventKey and (event as InputEventKey).pressed) \
+			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed):
 		pad = false
+		# A stick still held as the hands go back to the keys is not asked
+		# again until it moves.
+		_held.clear()
+	if pad:
+		_held.clear()
 	return was != pad
+
+
+## A stick pushed and held still sends no more events, so the device watch
+## asks the clock every frame too. True when that woke the pad.
+static func tick(now_msec: int = -1) -> bool:
+	if pad or _held.is_empty():
+		return false
+	var now := _now(now_msec)
+	for axis in _held:
+		if now - int((_held[axis] as Array)[0]) >= STICK_HOLD_MS:
+			pad = true
+			_held.clear()
+			return true
+	return false
+
+
+static func _note_stick(motion: InputEventJoypadMotion, now: int) -> void:
+	if pad or TRIGGERS.has(motion.axis):
+		return
+	var axis := "%d:%d" % [motion.device, motion.axis]
+	if absf(motion.axis_value) < STICK_WAKE:
+		_held.erase(axis)
+		return
+	var side := signf(motion.axis_value)
+	var held: Array = _held.get(axis, [])
+	if held.is_empty() or float(held[1]) != side:
+		_held[axis] = [now, side]
+	elif now - int(held[0]) >= STICK_HOLD_MS:
+		pad = true
+
+
+static func _now(now_msec: int) -> int:
+	return Time.get_ticks_msec() if now_msec < 0 else now_msec
 
 
 static func key(name: String) -> String:

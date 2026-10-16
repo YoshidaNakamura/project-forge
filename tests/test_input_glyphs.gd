@@ -56,6 +56,140 @@ func run(a) -> void:
 		a.is_true(stick, "%s should answer the left stick" % action)
 
 	_test_the_pause_footer_on_a_pad(a)
+	_test_drift_is_not_a_player(a)
+
+
+## A pad left plugged in with a drifting stick is not a player picking it up
+## (R4: the founder's drifting pad flipped the keyboard run's hints to "B
+## back" and "A" mid-run - any nudge past 0.5 woke the pad's words). A stick
+## wakes them only held past STICK_WAKE one way for STICK_HOLD_MS; a button
+## wakes them at once; a key or a click puts the keyboard's back at once; the
+## triggers never wake them.
+func _test_drift_is_not_a_player(a) -> void:
+	var was: bool = InputGlyphs.pad
+	var t := 100000
+	a.is_true(InputGlyphs.STICK_WAKE >= 0.75, "A stick wakes the pad only pushed well over (%.2f)" % InputGlyphs.STICK_WAKE)
+	a.is_true(InputGlyphs.STICK_HOLD_MS >= 120, "...and held there (%d ms)" % InputGlyphs.STICK_HOLD_MS)
+
+	# Drift: nudges of 0.5 to 0.7, on both sticks, alternating sides, for two
+	# seconds, the clock asked every frame between them.
+	_to_keyboard(t)
+	var flipped := false
+	var values := [0.5, -0.55, 0.62, -0.7, 0.68, -0.6, 0.7, 0.51]
+	for step in 120:
+		t += 16
+		var axis: int = [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y][step % 4]
+		flipped = InputGlyphs.note(_motion(axis, float(values[step % values.size()])), t) or flipped
+		flipped = InputGlyphs.tick(t + 8) or flipped
+	a.equals(flipped or InputGlyphs.pad, false, "Drift-sized nudges (0.5-0.7, alternating) never wake the pad")
+	# One axis resting off-centre, as a worn stick does, for a second.
+	for step in 60:
+		t += 16
+		flipped = InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 0.7), t) or flipped
+		flipped = InputGlyphs.tick(t) or flipped
+	a.equals(flipped or InputGlyphs.pad, false, "A stick resting at 0.7 never wakes the pad")
+	# A resting axis reporting its zero.
+	for step in 60:
+		t += 16
+		flipped = InputGlyphs.note(_motion(JOY_AXIS_LEFT_Y, 0.0), t) or flipped
+		flipped = InputGlyphs.tick(t) or flipped
+	a.equals(flipped or InputGlyphs.pad, false, "A resting axis never wakes the pad")
+	# A spike past the line that falls straight back, and a jitter across it.
+	InputGlyphs.note(_motion(JOY_AXIS_RIGHT_X, 0.95), t)
+	InputGlyphs.note(_motion(JOY_AXIS_RIGHT_X, 0.3), t + 16)
+	a.equals(InputGlyphs.tick(t + 1000) or InputGlyphs.pad, false, "A one-event spike past the line does not")
+	t += 1000
+	for step in 40:
+		t += 16
+		InputGlyphs.note(_motion(JOY_AXIS_RIGHT_Y, 0.78 if step % 2 == 0 else 0.72), t)
+	a.equals(InputGlyphs.tick(t + 8) or InputGlyphs.pad, false, "Jitter across the line resets the hold each time it dips")
+	# Over the line but flipping sides is a shake, not a push.
+	for step in 40:
+		t += 16
+		InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 0.9 if step % 2 == 0 else -0.9), t)
+	a.equals(InputGlyphs.tick(t + 8) or InputGlyphs.pad, false, "Full swings that flip side every event never settle into a hold")
+	InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 0.0), t + 16)
+	# The triggers, held all the way down for a second (some pads rest them at
+	# full; the game has no trigger binding).
+	for trigger in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		InputGlyphs.note(_motion(trigger, 1.0), t)
+		a.equals(InputGlyphs.note(_motion(trigger, 1.0), t + 500), false, "Trigger %d held down does not wake the pad" % trigger)
+		a.equals(InputGlyphs.tick(t + 1000) or InputGlyphs.pad, false, "...nor does the clock")
+	t += 1000
+
+	# A player pushing the stick: it climbs past the line and is held.
+	_to_keyboard(t)
+	a.equals(InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 0.4), t), false, "A push starts under the line")
+	a.equals(InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 0.85), t + 16), false, "...and past it is not yet a wake")
+	a.equals(InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 1.0), t + 32), false, "...nor at full, a moment in")
+	a.equals(InputGlyphs.tick(t + 16 + InputGlyphs.STICK_HOLD_MS - 1), false, "...nor just short of the hold")
+	a.equals(InputGlyphs.tick(t + 16 + InputGlyphs.STICK_HOLD_MS), true, "A full deflection held for the hold wakes the pad, by the clock")
+	a.equals(InputGlyphs.key("ESC"), "B", "...and the hints are in pad words")
+	# The same hold seen through the events alone (a stick never quite still).
+	_to_keyboard(t)
+	t += 16
+	var woke := false
+	for step in 12:
+		woke = InputGlyphs.note(_motion(JOY_AXIS_LEFT_Y, -0.9 - 0.005 * (step % 3)), t + step * 16) or woke
+	a.equals(woke and InputGlyphs.pad, true, "A held push wakes the pad through its own events")
+	# A held stick while the player goes back to the keys: the keys win, and
+	# the stick still standing there does not take them back.
+	_to_keyboard(t + 400)
+	a.equals(InputGlyphs.tick(t + 2000) or InputGlyphs.pad, false, "A key puts the keyboard's words back, and a stick left held does not undo it")
+
+	# A button wakes the pad at once; a key or a click puts the keys back at once.
+	_to_keyboard(t)
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_A
+	button.pressed = true
+	a.equals(InputGlyphs.note(button, t), true, "A pad button wakes the pad at once")
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.pressed = true
+	a.equals(InputGlyphs.note(key, t + 1), true, "A key flips back to the keyboard at once")
+	InputGlyphs.note(button, t + 2)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	a.equals(InputGlyphs.note(click, t + 3), true, "A click flips back too")
+	InputGlyphs.note(button, t + 4)
+	var glide := InputEventMouseMotion.new()
+	glide.relative = Vector2(3, 1)
+	a.equals(InputGlyphs.note(glide, t + 5), false, "A mouse sliding on the desk does not")
+	a.equals(InputGlyphs.pad, true, "...the pad's words stay")
+
+	# The watcher asks the clock every frame: a stick pushed and held still -
+	# no more events - wakes the pad all the same.
+	# On the real clock: early in a run it is under a second old, and a time
+	# before zero is no time at all.
+	_to_keyboard(Time.get_ticks_msec())
+	var watch = load("res://scripts/ui/input_device_watch.gd").new()
+	InputGlyphs.note(_motion(JOY_AXIS_LEFT_X, 1.0))
+	watch._process(1.0 / 60.0)
+	a.equals(InputGlyphs.pad, false, "The device watcher's frame does not wake the pad as the push begins")
+	OS.delay_msec(InputGlyphs.STICK_HOLD_MS + 20)
+	watch._process(1.0 / 60.0)
+	a.equals(InputGlyphs.pad, true, "...and a frame after the hold wakes it for a stick held still")
+	watch.free()
+
+	_to_keyboard(Time.get_ticks_msec())
+	InputGlyphs.pad = was
+
+
+func _motion(axis: int, value: float) -> InputEventJoypadMotion:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = axis as JoyAxis
+	motion.axis_value = value
+	return motion
+
+
+## Back to the keyboard as a player gets there: a key pressed. Any stick
+## hold half-counted is forgotten with it.
+func _to_keyboard(t: int) -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_SHIFT
+	key.pressed = true
+	InputGlyphs.note(key, t)
 
 
 ## Every button the pause footer names on a pad is one the pause menu answers
