@@ -90,9 +90,20 @@ func run(a) -> void:
 	a.equals(real.filed(), true, "The stamp stands while _filed")
 	a.equals((real.get_node("Submit") as Label).text, real.FILED_TEXT, "Under the stamp the bar reads FILED")
 	a.equals((real.get_node("ReviewWarning") as Label).text, "", "and the warning box is empty")
+	# The header's "UP/DOWN choose · ESC back" stood over the stamp, though the
+	# panel takes no key while it stands (R4): it names no keys then.
+	var canvas = real.get_node_or_null("ReportCanvas")
+	a.is_true(canvas != null and canvas.has_method("header_keys"), "The report's canvas says which keys its header names")
+	if canvas != null and canvas.has_method("header_keys"):
+		if canvas.panel == null:
+			canvas.panel = real  # its _ready, which finds the panel, does not run here
+		a.equals(canvas.header_keys(), "", "Under the stamp the header names no keys")
 	real._filed = false
 	real._refresh()
 	a.equals((real.get_node("Submit") as Label).text != real.FILED_TEXT, true, "and once it has gone the bar is itself again")
+	if canvas != null and canvas.has_method("header_keys"):
+		a.equals(canvas.header_keys(), canvas.CHOOSE, "and the header's keys are back")
+		a.is_true(String(canvas.CHOOSE).contains("ESC"), "(they are the choose and back keys)")
 
 	# --- the live hold, stood in for: the card waits for the report to go ----
 	var held := HeldReport.new()

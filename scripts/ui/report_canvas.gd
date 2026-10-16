@@ -29,6 +29,21 @@ var panel: Control
 func _ready() -> void:
 	panel = get_parent() as Control
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(InputGlyphs.GROUP)
+
+
+## The header's keycaps follow the device in hand, like every other row's.
+func refresh_glyphs() -> void:
+	queue_redraw()
+
+
+## The keys the header names: how to choose and how to back out - none while
+## the FILED stamp stands, when the panel takes no key (R4: they stood over
+## the stamp for its whole hold).
+func header_keys() -> String:
+	if panel != null and panel.has_method("filed") and bool(panel.filed()):
+		return ""
+	return CHOOSE
 
 
 func _draw() -> void:
@@ -55,8 +70,11 @@ func _draw() -> void:
 		return
 	draw_string(font, Vector2(16, y), "FILE ONE CONCLUSION",
 		HORIZONTAL_ALIGNMENT_LEFT, 400, 12, UiPalette.HEAD)
+	# Measured from CHOOSE either way, so "1 of 3" stays put as the keys go.
 	var keys_w := ceilf(KeyHintRow.line_width(font, CHOOSE, 12))
-	KeyHintRow.draw_line_of_keys(self, font, CHOOSE, Rect2(624.0 - keys_w, y - 11.0, keys_w, 14.0), 12, INK_DIM)
+	var keys := header_keys()
+	if not keys.is_empty():
+		KeyHintRow.draw_line_of_keys(self, font, keys, Rect2(624.0 - keys_w, y - 11.0, keys_w, 14.0), 12, INK_DIM)
 	# No card is focused until the player picks one (R3-01).
 	var pick: int = -1 if int(panel.selected_index) < 0 else wrapi(int(panel.selected_index), 0, count)
 	var where := "%d of %d" % [pick + 1, count] if pick >= 0 else "none chosen"
