@@ -28,10 +28,18 @@ const SETTLE_FRAMES := 30
 # (studio review, R3-04). Past this many more frames the shot is taken anyway
 # and the error says so - a hung reveal must not hang the tool.
 const REVEAL_CAP_FRAMES := 400
+# The line whole, the shot still waits this many frames. The panel lights its
+# continue mark at the top of a frame and only then types the last letters,
+# so the first frame with nothing typing still has the mark dark, and the
+# viewport saved then is a frame older still: 02_briefing and 04_shift_log
+# went out with the line whole and no ENTER under it (R4 verify).
+const MARK_FRAMES := 2
 
 var _shots: Array = []
 var _index := 0
 var _settle := 0
+## Frames since the line on screen finished typing.
+var _quiet := 0
 var _staged := false
 var main
 ## A panel staged on its own (the final choice) outlives Main's teardown
@@ -55,7 +63,9 @@ func _initialize() -> void:
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_shots = [
 		{"name": "01_title", "step": "title"},
-		{"name": "02_briefing", "step": "briefing"},
+		# Shot once the room's sound caption has gone: taken as it faded, its
+		# plate stood at half strength over the CARGO C sign (R4 verify).
+		{"name": "02_briefing", "step": "briefing", "clear_caption": true},
 		{"name": "03_cargo_bay", "step": "room_at_seal"},
 		{"name": "04_shift_log", "step": "first_clue"},
 		{"name": "05_case_board", "step": "board_with_evidence"},
@@ -84,19 +94,25 @@ func _process(_delta: float) -> bool:
 		_stage(String(shot["step"]))
 		_staged = true
 		_settle = 0
+		_quiet = 0
 		return false
 	_settle += 1
 	if _settle == SETTLE_FRAMES - 6:
 		_snap_camera()
 	if _settle < SETTLE_FRAMES:
 		return false
-	# Whole lines only: the typewriter runs at its own pace and the continue
-	# mark comes out in its natural state once it is done.
+	# Whole lines only: the typewriter runs at its own pace, and the continue
+	# mark is given MARK_FRAMES to come out in its natural state once it is
+	# done.
 	if _dialogue_revealing():
+		_quiet = 0
 		if _settle < SETTLE_FRAMES + REVEAL_CAP_FRAMES:
 			return false
 		push_error("%s: the line was still typing after %d frames - capturing anyway"
 			% [String(shot["name"]), REVEAL_CAP_FRAMES])
+	elif _quiet < MARK_FRAMES:
+		_quiet += 1
+		return false
 	# A shot that asks for it waits for the sound caption's clock (4 s and a
 	# fade) as well, under the same cap: its plate covered a prop.
 	if bool(shot.get("clear_caption", false)) and _caption_up():
