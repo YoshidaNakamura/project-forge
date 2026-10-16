@@ -194,7 +194,7 @@
       "advances_time": false,
       "confirmation": "",
       "prompt": "Read the board over the lock",
-      "text": "BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time."
+      "text": "BLOCK G — HOLDING ROW — WITHIN TOLERANCE. It has read that since before you came on shift, and the block has been held the whole time. Under it, the row camera's log: ninety seconds missing at 02:41, filed as a media fault."
     },
     {
       "id": "read_locker_row",
