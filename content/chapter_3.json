@@ -97,7 +97,7 @@
     {
       "id": "cell_placard",
       "title": "Cell 7, clause 4",
-      "body": "Bolted at chest height beside the window: STANDARD EV-0114, CLASS 3 ATMOSPHERE, CLAUSE 4 — CONTINUOUS EXPOSURE NOT TO EXCEED 40 h PER CYCLE. The revision stamp reads r1. It has never once been amended. A specimen does not work shifts.",
+      "body": "Bolted at chest height beside the window: STANDARD EV-0114, CLASS 3 ATMOSPHERE, CLAUSE 4 — CONTINUOUS EXPOSURE NOT TO EXCEED 40 h PER CYCLE. Footer: ORIG-ACC VG-0009. The revision stamp reads r1. It has never once been amended. A specimen does not work shifts.",
       "source": {
         "kind": "object",
         "id": "cell_seven",
@@ -117,7 +117,7 @@
     {
       "id": "concordance_hit",
       "title": "Migration M-3, residue zero",
-      "body": "M-3 CLOSURE CERTIFICATE. VG-0331 closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.",
+      "body": "M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.",
       "source": {
         "kind": "terminal",
         "id": "archive_index",
@@ -222,7 +222,7 @@
       "advances_time": false,
       "confirmation": "",
       "prompt": "Read the galley notice",
-      "text": "RATION LINE 9 — CYSTEINE SUPPLEMENTED — CONTINUOUS — WITHDRAWAL NOT AUTHORISED. Below it, in the same print, the feed schedule for the row. One notice, two populations, one line."
+      "text": "RATION LINE 9 — CYSTEINE SUPPLEMENTED — CONTINUOUS — WITHDRAWAL NOT AUTHORISED. Below it, in the same print, the feed schedule for the row. The notice is pinned in the crew galley."
     },
     {
       "id": "read_amended_file",
@@ -260,7 +260,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Log the rack strips and release 6-E to the cold line?",
-      "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip carries a shelf reference in a prefix this series stopped using years ago."
+      "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago."
     },
     {
       "id": "crosscheck_clearance",
@@ -360,7 +360,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Resolve the dead VG prefix against the current series?",
-      "text": "The index is filed as equipment rather than as records, so it answers. VG-0009 returns two live successors in two series that are not supposed to share one. Underneath sits a closure certificate that reads RESIDUE 0."
+      "text": "The index is filed as equipment rather than as records, so it answers. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0."
     },
     {
       "id": "question_holm",
@@ -560,10 +560,10 @@
     },
     {
       "id": "expendable_subjects",
-      "label": "Command is running the modified crew as live exposure subjects around the holding stock, cleared to a limit written for an animal and filed to purge at term of subject.",
+      "label": "Two programmes, one borrowing from the other: the stock's exposure limit was written after the series split and copied to the crew, so a handler is cleared to a limit written for an animal.",
       "required_clues": [
-        "clearance_pair",
-        "holm_taxonomy"
+        "cell_placard",
+        "clearance_pair"
       ],
       "required_slots": [
         "authority",
@@ -574,13 +574,13 @@
     },
     {
       "id": "records_forgery",
-      "label": "Command falsified the migration certificate to hide that crew and stock records were ever filed together, exactly as it falsified the breach record in Bay C.",
+      "label": "The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-11's clearance names a standard that will not open.",
       "required_clues": [
-        "concordance_hit",
+        "clearance_pair",
         "holm_taxonomy"
       ],
       "required_slots": [
-        "origin",
+        "authority",
         "mechanism"
       ],
       "is_canonical": false
