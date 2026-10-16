@@ -337,4 +337,4 @@ ambient = Color(0.31, 0.37, 0.55, 1)
 energy_scale = 2.0
 fixture_color = Color(0.62, 0.72, 0.90, 1)
 metadata/warm_pen = Vector2(408, 176)
-metadata/empty_pen = Vector2(512, 200)
+metadata/empty_pen = Vector2(424, 72)

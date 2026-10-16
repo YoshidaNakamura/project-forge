@@ -565,6 +565,9 @@ PIPE_ELBOW = (5, 1)
 # (chapter 3: "the numbering does not restart on the pen side"): DV-4's is
 # 07. Which cell is DV-4's and which stands empty comes from the scene's
 # AutoLights metadata (warm_pen, empty_pen), which room_lighting reads too.
+# The plates run in order down each column, the columns left to right,
+# from 07; the empty cell has no plate and takes no number (R3-06 part B:
+# it is the top of column A, so the column reads bare, 07, 08, 09).
 PEN_FIRST_NUMBER = 7
 PEN_MAT_STEP = 3
 PEN_GROOVE_EVERY = 4
@@ -1006,9 +1009,10 @@ def pen_meta(scene: str) -> dict:
 
 
 def pen_boxes(scene: str) -> list[dict]:
-    """Every cell: its box (world px), its number, whether it is DV-4's
-    ('warm') or the empty one, and where its trough, grate, bedding and feed
-    tray go - one seeded layout, shared by the mat and the props."""
+    """Every cell: its box (world px), its number (None for the empty one,
+    which has no plate), whether it is DV-4's ('warm') or the empty one, and
+    where its trough, grate, bedding and feed tray go - one seeded layout,
+    shared by the mat and the props."""
     fw = cells(scene, "FloorAndWalls")
     floor = {(x, y) for (x, y), (_s, ax, ay, _a) in fw.items() if (ax, ay) == PEN_FLOOR}
     groups, seen = [], set()
@@ -1037,13 +1041,17 @@ def pen_boxes(scene: str) -> list[dict]:
         pens.append({"box": box, "warm": holds(box, meta.get("warm_pen")),
                      "empty": holds(box, meta.get("empty_pen"))})
     pens.sort(key=lambda p: (p["box"][0], p["box"][1]))
-    number = PEN_FIRST_NUMBER + 1
+    number = PEN_FIRST_NUMBER
     for pen in pens:
-        if pen["warm"]:
-            pen["number"] = PEN_FIRST_NUMBER
+        if pen["empty"]:
+            pen["number"] = None
         else:
             pen["number"], number = number, number + 1
-        rng = random.Random(PEN_LAYOUT_SEED * 1000 + pen["number"])
+    warm = [pen["number"] for pen in pens if pen["warm"]]
+    assert not pens or warm == [PEN_FIRST_NUMBER], \
+        "DV-4's cell must be the first numbered one, %02d (it would be %s)" % (PEN_FIRST_NUMBER, warm)
+    for pen in pens:
+        rng = random.Random(PEN_LAYOUT_SEED * 1000 + (pen["number"] or 0))
         left, top, right, bottom = pen["box"]
         # The trough on the back wall, the grate on the other side of it,
         # the feed tray beside the trough, the bedding in a front corner.
