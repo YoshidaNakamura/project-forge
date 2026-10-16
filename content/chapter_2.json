@@ -490,8 +490,8 @@
       "id": "contamination_event",
       "label": "SG-2 is a food stock that failed its trial, 4.1 per cent edible against a minimum of 60, and it escaped into Bank A as a contaminant to be stripped and reseeded.",
       "required_clues": [
-        "growth_front",
-        "dosing_bypass"
+        "index_fail",
+        "growth_front"
       ],
       "required_slots": [
         "purpose",
