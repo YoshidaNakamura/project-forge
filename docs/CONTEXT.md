@@ -2584,3 +2584,50 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   SIZE; a native larger font cut for 125%; the report_only blocked
   prompt; the report header's choose/back hints during the FILED hold;
   the night lift.
+
+- 2026-10-16 (session 18, cont. 100): sprint D shipped - itch builds 45
+  (Draft), every gate green (suite, RUN_CERT keyboard + pad 26 shots,
+  WALK_AUDIT 18, EXPORT_VERIFIED). The session runs on the founder's HP
+  (LAPTOP-FTMP0P7B) - he follows it from his Asus through the app, so the
+  HP must stay on with its lid open (request_keep_awake for long jobs).
+  On main: 08de448 a drifting stick no longer flips the key hints (a stick
+  wakes the pad set only past 0.75 held 150 ms, InputGlyphs.tick() per
+  frame from the device watch; a button wakes at once, a key or click puts
+  the keyboard back; triggers never; RUN_CERT now checks the glyphs on
+  every frame and prints each pad's axis peaks); c48165b the report's
+  header names no keys under the FILED stamp; 17982ce Main._waiting(): an
+  action whose forbidding flag is already set ranks closed, never blocked
+  (flags are never cleared), so a fitting the lockdown shut reads THE
+  SHIFT MOVED PAST THIS · B FILE THE REPORT; f9f7acb the store shots wait
+  for the ENTER mark and the briefing's caption; 2fae55c + 8970f78 TEXT
+  SIZE reaches the case board and the report (board_canvas.frame /
+  report_canvas.layout at the font's own metrics, exactly today's rects at
+  1.0, readout MEASURE x s with a 3-row pane cap, lists scroll to the
+  focus with up/down marks, the report shows fewer cards at 150%;
+  test_text_fits_panels covers every clue, conclusion and worst-case
+  warning) - R3-09's known gap is closed. 4e29fd3 the AI cover (b67ed81):
+  art_masters/cover_master.png is Gemini's repaint of key_cargo +
+  12_room_cargo_whole (brief C, the prompt as sent in
+  docs/gemini_briefs.md, downloaded 2026-10-16 on the founder's word),
+  tools/build_cover_ai.py patches the sparkle, re-pixelates to 315x250
+  (per-cell median, the split 96-colour palette, strays voted out), draws
+  it at 2x and sets the game's wordmark on the PANEL scrim; provenance and
+  the store doc's disclosure updated; the tool left verify_export's lint
+  allowance. The founder also allowed using other AIs (Codex CLI etc.)
+  freely - he signs in himself, nothing paid without his yes.
+  Decision material, NOT merged: branch r4-night (a9c4ad7 A targeted:
+  ROOM_STEEL's dark steps >= 0.045 OKLab L apart, shadow_lift in full
+  under the night, Mara's key shaped (energy 0.65, scale 0.3, 8 px low) -
+  deck separation 4 apart, Mara +9.5; b93aca3 B fuller: A + night x1.4,
+  vignette 0.55, work lights x1.3 - medians 27-29 in 03/06/07, plates'
+  subject still brightest; docs/reviews/r4-night-pairs.md, sheets in
+  build/night_pairs; recommendation B with PEN_LIGHT back to 2.2 so DV-4's
+  cell keeps its lead) and branch r4-story (R3-06 part B, one commit per
+  founder item - 1=7146df3, 1b=c05d370, 2=33bfd66, 3=9a9a8bc, 4=ab26751,
+  5=7a2f589, 6=4079f0d - each with its test; preview with every before
+  and after in docs/reviews/r3-06b-preview.md; test-merged clean with
+  main). Both wait for the founder ("chọn A/B/giữ nguyên"; "đồng ý hết"
+  or numbers to drop). Verifier minors left: _waiting() looks one level
+  deep (latent, no chapter triggers it); at 150% the report shows one
+  card with an empty band under it when a warning is up; THE CASE's
+  scroll window can start on entries whose slot name is above it.
