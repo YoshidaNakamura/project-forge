@@ -509,7 +509,7 @@
   },
   "chapter_end": {
     "title": "END OF SHIFT TWO",
-    "body": "Ring B is logged and sealed for survey. The status board over the lock has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
+    "body": "Ring B is logged and sealed for survey. The index terminal has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },

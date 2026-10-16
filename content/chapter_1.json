@@ -485,7 +485,7 @@
   },
   "chapter_end": {
     "title": "END OF SHIFT ONE",
-    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The board over the lock has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
+    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The lamp by the seal has shown green all shift: BAY C · LANE 2 · CLEAR.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },
