@@ -148,7 +148,7 @@
     {
       "id": "rask_culls",
       "title": "Die-off, scheduled in advance",
-      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by raising the dose.",
+      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by planting more of the line.",
       "source": {
         "kind": "dialogue",
         "id": "rask",
@@ -222,7 +222,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Trace the cold return line to its offtake?",
-      "text": "The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it. Whoever holds that key is measuring what the water carries out."
+      "text": "The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it. Whoever holds the far side is measuring what the water carries out."
     },
     {
       "id": "walk_tray_banks",
@@ -296,7 +296,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Stay while Rask does the midnight cull?",
-      "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. The programme reads the losses as underperformance and raises the dose. They do not ask you to leave. They ask you not to round their numbers up."
+      "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. The programme reads the losses as underperformance and plants more of the line. Rask does not ask you to leave. They ask you not to round their numbers up."
     },
     {
       "id": "read_index_terminal",
@@ -509,7 +509,7 @@
   },
   "chapter_end": {
     "title": "END OF SHIFT TWO",
-    "body": "Ring B is logged and sealed for survey. The index terminal has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
+    "body": "Ring B is logged and sealed for survey. Over TRIAL FAILED, the index terminal's header has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },

@@ -36,7 +36,7 @@
       ],
       "hud_text": "ACTION 3 — Bay C under seal review",
       "caption": "[Amber klaxon: seal review declared on Bay C]",
-      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop. My badge opened the cage, so the sheet comes to me, and they will want it signed before wake cycle.",
+      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop, so nobody has to sit a hearing. This one they will want signed before wake cycle.",
       "npc_speaker": "MARA"
     },
     {
@@ -485,7 +485,7 @@
   },
   "chapter_end": {
     "title": "END OF SHIFT ONE",
-    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The lamp by the seal has shown green all shift: BAY C · LANE 2 · CLEAR.",
+    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The green lamp by the seal has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },

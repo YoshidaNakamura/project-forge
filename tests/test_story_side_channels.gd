@@ -4,8 +4,8 @@ extends RefCounted
 ## node), so the only words of it a player reads are the interaction's text
 ## (R3-06 part B, item 4). Its payoff has to be there: each phrase below is
 ## in the clue's body and in the text shown. Round 3 found three written and
-## never shown - Ilyan's family on the receipt, Rask raising the dose, the
-## return-line key. Every side channel in every chapter must be listed.
+## never shown - Ilyan's family on the receipt, the programme answering
+## Rask's culls, the return line's far side. Every side channel in every chapter must be listed.
 
 const Story := preload("res://tests/story_lookup.gd")
 
@@ -13,7 +13,9 @@ const PAYOFFS := {
 	"pull_berth_receipt": ["wife and two children", "That is what it cost."],
 	"linger_mara": ["a hearing stands the whole crew"],
 	"trace_return_line": ["measuring what the water carries out"],
-	"press_rask": ["underperformance", "the dose"],
+	# R4: Bank B is the un-dosed bank, so the programme plants more of the
+	# line rather than raising a dose it never gets.
+	"press_rask": ["underperformance", "more of the line"],
 	"read_cell_names": ["the older ones crossed out"],
 	"ask_holm_trail": ["her predecessors"],
 }

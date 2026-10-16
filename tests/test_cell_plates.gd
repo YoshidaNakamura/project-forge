@@ -87,6 +87,30 @@ func run(a) -> void:
 			last = number
 
 	_test_named_cells(a, painted)
+	_test_locker_sequence(a, painted)
+
+
+## The crew's lockers and the stock's cells are one sequence (R4: round 3
+## noticed the locker read numbering lockers 1-8 and pegs 9-12 "without a
+## restart" while the cells begin at 07, so 07-12 stood on both sides). The
+## locker read's plates end one short of the first cell, and the plate it
+## says the cells start from is the first one painted.
+func _test_locker_sequence(a, painted: Array[int]) -> void:
+	var chapter: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTER))
+	var read := ""
+	for entry in (chapter as Dictionary).get("interactions", []):
+		if String((entry as Dictionary).get("id", "")) == "read_locker_row":
+			read = String((entry as Dictionary).get("text", ""))
+	var lockers := RegEx.create_from_string("plated (\\d+) to (\\d+)").search(read)
+	var first_cell := RegEx.create_from_string("(?i)first cell plate reads (\\d+)").search(read)
+	a.is_true(lockers != null and first_cell != null,
+		"the locker read gives the lockers' plates and the first cell's: '%s'" % read)
+	if lockers == null or first_cell == null or painted.is_empty():
+		return
+	var lowest: int = painted.min()
+	a.equals(first_cell.get_string(1).to_int(), lowest, "the locker read's first cell is the lowest plate painted")
+	a.equals(lockers.get_string(2).to_int() + 1, lowest, "the lockers' plates end where the cells' begin")
+	a.equals(lockers.get_string(1).to_int(), 1, "and start from one")
 
 
 ## Every cell the chapter names by number ("cell 11", "Cell 7", "cell

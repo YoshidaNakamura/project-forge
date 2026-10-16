@@ -208,7 +208,7 @@
       "advances_time": false,
       "confirmation": "",
       "prompt": "Read the locker numbers",
-      "text": "Eight PPE lockers, numbered one to eight, one per MV-series handler. The numbering does not restart on the pen side of the partition. The harness pegs in the handler aisle are nine to twelve."
+      "text": "Eight PPE lockers, one per MV-series handler: six plated 01 to 06, two plates blank. The numbering does not restart on the pen side of the partition. The first cell plate reads 07."
     },
     {
       "id": "read_ration_notice",
