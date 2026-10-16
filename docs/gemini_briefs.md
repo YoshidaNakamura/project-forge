@@ -59,6 +59,33 @@ Upload an establishing capture of the cargo bay taken after the room passes
 > Match the pixel style, palette and 3/4 view of this reference capture.
 > Leave the top third calm for a title. No text, no logos. 16:9.
 
+**Used 2026-10-02** (founder: "cover AI vô tư"), Nano Banana 2 in the
+founder's Gemini, chat "Pixel Art Ark Ship Cover", aspect 4:3, with two
+uploads - build/golden/r3b/key_cargo.png and 12_room_cargo_whole.png. The
+first send failed ("something went wrong"); the second, "Please try again
+and generate the image: the 4:3 pixel-art cover key art described above,
+matching the two reference captures I attached", returned the 1200x896
+master now at art_masters/cover_master.png (downloaded 2026-10-16 on the
+founder's word). The prompt as sent:
+
+> Cover key art for a quiet pixel-art detective game set on the night shift
+> of an ark ship, in exactly the pixel style, palette, lighting and 3/4
+> top-down view of the two attached reference captures (they are frames
+> from the game itself). Composition, 4:3: a lone night-shift auditor - dark
+> navy work jacket with amber reflective bands, short dark hair, a clipboard
+> under one arm and a small torch - stands in the foreground, three-quarter
+> back view turned slightly toward us, filling the lower two thirds of the
+> frame. Behind them the vast cargo hall from the references: a sealed
+> conveyor lane with amber-and-black hazard stripes and a cyan SEAL lamp, a
+> row of white BIO-6 containers, a far warm doorway, near-black ambient with
+> warm lamp pools and a few cyan screens. Mood: quiet, bureaucratic,
+> suspicious. Keep the top third calm and dark for a title. Crisp pixel art
+> with visible square pixels, no anti-aliasing blur, no text, no letters, no
+> logos.
+
+tools/build_cover_ai.py redraws it on a 315x250 grid at 2x and sets the
+game's own wordmark over it.
+
 ## After the session (Claude)
 
 - Save each output to art_masters/ under its existing name (keep the old
