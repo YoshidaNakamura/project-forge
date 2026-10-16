@@ -449,20 +449,6 @@
   },
   "reports": [
     {
-      "id": "command_coverup",
-      "label": "BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was rebuilt and re-certified behind it; the breach filed against MV-04 at 23:19 is not what caused the transfer but the record written to cover one that had already happened.",
-      "required_clues": [
-        "camera_2314",
-        "command_access"
-      ],
-      "required_slots": [
-        "actor",
-        "sequence",
-        "motive"
-      ],
-      "is_canonical": true
-    },
-    {
       "id": "mara_sabotage",
       "label": "Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.",
       "required_clues": [
@@ -475,6 +461,20 @@
         "motive"
       ],
       "is_canonical": false
+    },
+    {
+      "id": "command_coverup",
+      "label": "BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was rebuilt and re-certified behind it; the breach filed against MV-04 at 23:19 is not what caused the transfer but the record written to cover one that had already happened.",
+      "required_clues": [
+        "camera_2314",
+        "command_access"
+      ],
+      "required_slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ],
+      "is_canonical": true
     }
   ],
   "conclusion_copy": {

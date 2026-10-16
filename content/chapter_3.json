@@ -545,20 +545,6 @@
   },
   "reports": [
     {
-      "id": "one_programme",
-      "label": "The crew and the holding stock are two branches of one programme: the standard governing a handler's hours and the standard bolted to cell 7 were shelved under a single accession, before either series existed.",
-      "required_clues": [
-        "custody_strip",
-        "concordance_hit"
-      ],
-      "required_slots": [
-        "origin",
-        "authority",
-        "mechanism"
-      ],
-      "is_canonical": true
-    },
-    {
       "id": "expendable_subjects",
       "label": "Two programmes, one borrowing from the other: the stock's exposure limit was written after the series split and copied to the crew, so a handler is cleared to a limit written for an animal.",
       "required_clues": [
@@ -584,6 +570,20 @@
         "mechanism"
       ],
       "is_canonical": false
+    },
+    {
+      "id": "one_programme",
+      "label": "The crew and the stock are two branches of one programme: the standard that sets a handler's hours and the one bolted to cell 7 share an accession older than either series.",
+      "required_clues": [
+        "custody_strip",
+        "concordance_hit"
+      ],
+      "required_slots": [
+        "origin",
+        "authority",
+        "mechanism"
+      ],
+      "is_canonical": true
     }
   ],
   "conclusion_copy": {

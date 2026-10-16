@@ -39,6 +39,7 @@ const REFUTED := {
 
 
 func run(a) -> void:
+	_test_no_tells(a)
 	for path in REFUTED:
 		var chapter := Story.load_json(path)
 		a.is_true(not chapter.is_empty(), "%s loads" % path)
@@ -58,6 +59,32 @@ func run(a) -> void:
 			if not bool((reports[report_id] as Dictionary).get("is_canonical", false)):
 				a.is_true((REFUTED[path] as Dictionary).has(report_id),
 					"%s: false conclusion %s names what refutes it" % [path, report_id])
+
+
+## The true conclusion gives itself away by its place or its length in no
+## run of shifts (R4, P2): it was listed first and was the longest in every
+## shift, so it could be picked without being read.
+func _test_no_tells(a) -> void:
+	var places := {}
+	var longest_everywhere := true
+	var shifts := 0
+	for path in Story.chapter_paths():
+		var reports: Array = Story.load_json(path).get("reports", [])
+		var canonical := -1
+		var longest := -1
+		for index in reports.size():
+			var label := String((reports[index] as Dictionary).get("label", ""))
+			if bool((reports[index] as Dictionary).get("is_canonical", false)):
+				canonical = index
+			if longest < 0 or label.length() > String((reports[longest] as Dictionary).get("label", "")).length():
+				longest = index
+		a.is_true(canonical >= 0, "%s offers a true conclusion" % path)
+		places[canonical] = true
+		longest_everywhere = longest_everywhere and canonical == longest
+		shifts += 1
+	a.is_true(shifts >= 3, "three shifts are registered")
+	a.is_true(places.size() > 1, "the true conclusion does not stand in the same place in every shift (%s)" % str(places.keys()))
+	a.is_true(not longest_everywhere, "the true conclusion is not the longest in every shift")
 
 
 ## The words a filer is guaranteed to have seen: the briefing; the prompt and

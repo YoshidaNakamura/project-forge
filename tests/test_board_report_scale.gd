@@ -42,16 +42,18 @@ const TABS_TODAY := {
 	],
 }
 ## Each chapter's conclusion cards with nothing chosen, and the FILED stamp
-## on the first, at 100%, as report_canvas drew them.
+## on the first, at 100%, as report_canvas drew them. A card is as tall as
+## its words, so these follow the content: the R4 story pass reordered the
+## conclusions (the true one is no longer first) and rewrote their labels.
 const CARDS_TODAY := {
-	"cargo_seal_breach": [Rect2(16, 56, 608, 54), Rect2(16, 118, 608, 42)],
+	"cargo_seal_breach": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 54)],
 	"hydroponics_second_growth": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 42)],
-	"genetics_common_stock": [Rect2(16, 56, 608, 54), Rect2(16, 118, 608, 42), Rect2(16, 168, 608, 42)],
+	"genetics_common_stock": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 42), Rect2(16, 156, 608, 42)],
 }
 const STAMP_TODAY := {
-	"cargo_seal_breach": Rect2(564, 74, 48, 18),
+	"cargo_seal_breach": Rect2(564, 68, 48, 18),
 	"hydroponics_second_growth": Rect2(564, 68, 48, 18),
-	"genetics_common_stock": Rect2(564, 74, 48, 18),
+	"genetics_common_stock": Rect2(564, 68, 48, 18),
 }
 ## The board's labels and the report's bar and warning box, as the scenes
 ## author them.
