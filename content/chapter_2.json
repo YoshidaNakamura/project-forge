@@ -36,7 +36,7 @@
       ],
       "hud_text": "ACTION 3 — Ring B under growth hold",
       "caption": "[Amber klaxon: growth hold declared on Ring B]",
-      "npc_line": "Write contamination. Contamination has a procedure — sterilise, strip, re-seed, close the file. What is in Bank A has no procedure, because nothing in this ring is failing.",
+      "npc_line": "Write contamination. Contamination has a procedure — sterilise, strip, re-seed, close the file. Write anything else and the file stays open, and Bank B keeps growing.",
       "npc_speaker": "RASK"
     },
     {
@@ -474,7 +474,7 @@
   "reports": [
     {
       "id": "replacement_trial",
-      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target exactly.",
+      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target.",
       "required_clues": [
         "index_fail",
         "closure_tags"
@@ -488,7 +488,7 @@
     },
     {
       "id": "contamination_event",
-      "label": "A sample line escaped the bay and contaminated the food beds, and the Bank A die-off is a handling failure to be sterilised, stripped and re-seeded.",
+      "label": "SG-2 is a food stock that failed its trial, 4.1 per cent edible against a minimum of 60, and it escaped into Bank A as a contaminant to be stripped and re-seeded.",
       "required_clues": [
         "growth_front",
         "dosing_bypass"

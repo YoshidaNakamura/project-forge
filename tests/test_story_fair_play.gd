@@ -18,6 +18,37 @@ extends RefCounted
 const Story := preload("res://tests/story_lookup.gd")
 
 const REFUTED := {
+	"res://content/chapter_1.json": {
+		# Mara pushed BIO-6 out: at 23:14 the cradle is empty with her outside
+		# the shut cage; the transfer (23:14) and the seal's certificate
+		# (23:16) come before her badge opens the cage at 23:18.
+		"mara_sabotage": [
+			"Cradle 2-4 empty, clamps standing open, lane lock shut. Mara Vale in the aisle beyond the boundary line with a hand cart, the cage between her and the cradle shut.",
+			"She went in at 23:18, she says, after the cradle was already empty",
+			"23:14 transfer verified | 23:16 seal C-17 certificate",
+			"23:18 outer cage, badge MV-04",
+		],
+		# Ilyan ran it himself on his countersign: he is off the floor from
+		# 23:00, his name was on the page before the transfer line, his card
+		# has lost K-BLACK, and the cache names the lane's key: C0-ASH.
+		"ilyan_transfer": [
+			"I am off the floor from twenty-three hundred",
+			"The transfer line is printed over the countersign ink, not under it.",
+			"K-BLACK is struck through and never replaced.",
+			"23:12 lane power, Lane 2, key C0-ASH, class K-BLACK",
+			"The operator field your manifest left blank is filled in here.",
+		],
+	},
+	"res://content/chapter_2.json": {
+		# A food stock that failed and escaped: its tags, printed before it
+		# arrived, have no line for food; its mat crosses dry deck against
+		# drain and air; its bank's un-dosed feed was built that way.
+		"contamination_event": [
+			"The tag stock was printed twelve days before the stock arrived, and there is no line on it for food.",
+			"The root mat crosses dry deck against the drain and against the air.",
+			"Nobody retrofitted this.",
+		],
+	},
 	"res://content/chapter_3.json": {
 		# Two programmes, the stock's limit written after the split and copied:
 		# both standards are successors of one VG accession, and the VG

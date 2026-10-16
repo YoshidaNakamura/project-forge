@@ -207,7 +207,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the BIO-6 transfer line into your shift log?",
-      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
+      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced."
     },
     {
       "id": "pull_berth_receipt",
@@ -475,6 +475,20 @@
         "motive"
       ],
       "is_canonical": true
+    },
+    {
+      "id": "ilyan_transfer",
+      "label": "Supervisor Ilyan sent BIO-6 down Lane 2 himself at 23:12 on his own countersign, paid in the three berths on the receipt in his tray, and let the breach fall on Mara's badge.",
+      "required_clues": [
+        "manifest_override",
+        "command_access"
+      ],
+      "required_slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ],
+      "is_canonical": false
     }
   ],
   "conclusion_copy": {

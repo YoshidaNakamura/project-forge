@@ -26,7 +26,8 @@ func run(a) -> void:
 	a.equals(threshold_actions, [3, 6], "Threshold actions should be 3 and 6")
 
 	a.equals(chapter["board"]["nodes"].size(), 6, "Board should have exactly six nodes")
-	a.equals(chapter["reports"].size(), 2, "Chapter should have exactly two reports")
+	# The true conclusion and two decoys, Mara's and Ilyan's (R4 story pass, P3).
+	a.equals(chapter["reports"].size(), 3, "Chapter should have exactly three reports")
 	a.equals(
 		chapter["interactions"][chapter["interactions"].size() - 1]["kind"],
 		"report",
@@ -443,7 +444,7 @@ func _test_other_chapter_shapes_load(a) -> void:
 	if result.get("ok", false):
 		var loaded: Dictionary = result["value"]
 		a.equals(loaded["duties"].size(), 4, "Four duties should survive validation")
-		a.equals(loaded["reports"].size(), 3, "Three hypotheses should survive validation")
+		a.equals(loaded["reports"].size(), 4, "Chapter 1's three hypotheses and the fixture's fourth should survive validation")
 		a.equals(
 			int(loaded.get("action_budget", 0)),
 			8,
