@@ -48,8 +48,9 @@ board - a filer must pin enough cards to fill the slots, not read every
 one. Board bodies are cited below as support only, marked *(board)*.
 
 tests/test_story_fair_play.gd computes exactly this set from the content
-and checks every refuting line quoted in the tables below against it, so
-a future edit that moves one out of reach fails the suite. It also checks
+and checks each false conclusion's refuting lines (the unmarked quotes
+below) against it, so a future edit that moves one out of reach fails the
+suite; a false conclusion with no listed refutation fails it too. It also checks
 the true conclusion is neither in one place in every shift nor the
 longest in every shift.
 
