@@ -38,13 +38,22 @@ const SHUT_TAG := "#"
 const SHUT_ALPHA := 0.45
 const ARROWS := UiDraw.ARROWS
 const CAP_INK := UiDraw.CAP_INK
+## The cap's face and the gaps at the hints' authored 12 px. A row drawn at
+## a larger size (the TEXT SIZE setting) scales every one of them with the
+## words - cap_height(), _gap() - so a keycap never sits small beside 18-px
+## words; at 12 px each is exactly this.
 const CAP_H := 12.0
 const PAIR_GAP := 14.0
 const KEY_GAP := 2.0
 const WORD_GAP := 4.0
+const CAP_MIN_W := 13.0
+const CAP_PAD := 8.0
+const AUTHORED_SIZE := 12.0
 
 var _source: Label
 var _shown := ""
+var _shown_rect := Rect2()
+var _shown_size := 0
 
 
 func _ready() -> void:
@@ -59,7 +68,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _source == null:
 		return
-	if _source.text != _shown:
+	# The words, and where and how big the label is: a panel that grows its
+	# hint row with the text size moves the label, and the caps follow it.
+	if _source.text != _shown or Rect2(_source.position, _source.size) != _shown_rect \
+			or _source.get_theme_font_size("font_size") != _shown_size:
 		_follow()
 
 
@@ -69,9 +81,36 @@ func refresh_glyphs() -> void:
 
 func _follow() -> void:
 	_shown = _source.text
+	_shown_rect = Rect2(_source.position, _source.size)
+	_shown_size = _source.get_theme_font_size("font_size")
 	position = _source.position
 	size = _source.size
 	queue_redraw()
+
+
+## A keycap's face height for words at `font_size`: CAP_H at 12, the words'
+## own size above it, on whole pixels.
+static func cap_height(font_size: int) -> float:
+	return roundf(CAP_H * float(font_size) / AUTHORED_SIZE)
+
+
+## A gap authored at 12 px, scaled with the words and kept whole.
+static func _gap(authored: float, font_size: int) -> float:
+	return roundf(authored * float(font_size) / AUTHORED_SIZE)
+
+
+## Where the words of a row of caps `top` px down sit: the baseline the cap
+## draws its own key name on (UiDraw.draw_keycap), so caps and words share
+## one line at every size - 10 px down at 12.
+static func words_baseline(top: float, font_size: int) -> float:
+	return top + floorf((cap_height(font_size) + float(font_size)) / 2.0) - 2.0
+
+
+## A run of words' width, up to the whole pixel: the 12-px face's advances
+## are whole, its scaled sizes' are not, and every cap after them would
+## land between pixels.
+static func text_width(font: Font, text: String, font_size: int) -> float:
+	return ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 
 func _draw() -> void:
@@ -91,10 +130,11 @@ func _draw() -> void:
 static func line_width(font: Font, text: String, font_size: int) -> float:
 	var pairs := parse(text)
 	var total := 0.0
+	var pair_gap := _gap(PAIR_GAP, font_size)
 	for pair in pairs:
 		pair[0] = InputGlyphs.keys(pair[0])
-		total += _pair_width(font, pair, font_size) + PAIR_GAP
-	return maxf(0.0, total - PAIR_GAP)
+		total += _pair_width(font, pair, font_size) + pair_gap
+	return maxf(0.0, total - pair_gap)
 
 
 ## Draw a hint line - in the grammar parse() reads - as keycaps, centred in
@@ -104,15 +144,16 @@ static func draw_line_of_keys(canvas: CanvasItem, font: Font, text: String, rect
 	var pairs := parse(text)
 	for pair in pairs:
 		pair[0] = InputGlyphs.keys(pair[0])
+	var pair_gap := _gap(PAIR_GAP, font_size)
 	var total := 0.0
 	for pair in pairs:
-		total += _pair_width(font, pair, font_size) + PAIR_GAP
-	total -= PAIR_GAP
+		total += _pair_width(font, pair, font_size) + pair_gap
+	total -= pair_gap
 	# On whole pixels: every width below is whole, so the line stays on them.
 	var x := floorf(rect.position.x + (rect.size.x - total) / 2.0)
-	var top := floorf(rect.position.y + (rect.size.y - CAP_H) / 2.0)
+	var top := floorf(rect.position.y + (rect.size.y - cap_height(font_size)) / 2.0)
 	for pair in pairs:
-		x = _draw_pair(canvas, font, x, top, pair, font_size, ink) + PAIR_GAP
+		x = _draw_pair(canvas, font, x, top, pair, font_size, ink) + pair_gap
 
 
 ## "LEFT/RIGHT tab · ENTER! to commit · ~time holds here" ->
@@ -190,40 +231,45 @@ static func _is_key_word(word: String) -> bool:
 
 static func _pair_width(font: Font, pair: Array, font_size: int) -> float:
 	var width := 0.0
+	var key_gap := _gap(KEY_GAP, font_size)
 	for key in pair[0]:
-		width += _cap_width(font, String(key), font_size) + KEY_GAP
+		width += _cap_width(font, String(key), font_size) + key_gap
 	if not (pair[0] as Array).is_empty():
-		width += WORD_GAP - KEY_GAP
-	return width + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		width += _gap(WORD_GAP, font_size) - key_gap
+	return width + text_width(font, String(pair[1]), font_size)
 
 
 static func _draw_pair(canvas: CanvasItem, font: Font, x: float, top: float, pair: Array,
 		font_size: int, ink: Color) -> float:
 	var shut := pair.size() > 2 and String(pair[2]) == "shut"
 	var start := x
+	var key_gap := _gap(KEY_GAP, font_size)
 	for key in pair[0]:
-		x = _draw_cap(canvas, font, x, top, String(key), font_size, SHUT_ALPHA if shut else 1.0) + KEY_GAP
+		x = _draw_cap(canvas, font, x, top, String(key), font_size, SHUT_ALPHA if shut else 1.0) + key_gap
 	if not (pair[0] as Array).is_empty():
-		x += WORD_GAP - KEY_GAP
+		x += _gap(WORD_GAP, font_size) - key_gap
 	var words := String(pair[1])
-	canvas.draw_string(font, Vector2(x, top + 10.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-		pair_tint(pair, ink))
-	var end := x + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	canvas.draw_string(font, Vector2(x, words_baseline(top, font_size)), words, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, font_size, pair_tint(pair, ink))
+	var end := x + text_width(font, words, font_size)
 	if shut:
 		# Struck through, cap and words, like the locked card's footer.
-		canvas.draw_rect(Rect2(start - 1.0, top + 6.0, end - start + 2.0, 1.0), pair_tint(pair, ink))
+		canvas.draw_rect(Rect2(start - 1.0, top + floorf(cap_height(font_size) / 2.0), end - start + 2.0, 1.0),
+			pair_tint(pair, ink))
 	return end
 
 
 static func _cap_width(font: Font, key: String, font_size: int) -> float:
+	var least := _gap(CAP_MIN_W, font_size)
 	if ARROWS.has(key):
-		return 13.0
-	return maxf(13.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 8.0)
+		return least
+	return maxf(least, text_width(font, key, font_size) + _gap(CAP_PAD, font_size))
 
 
-## A keycap (UiDraw.draw_keycap), the key on it.
+## A keycap (UiDraw.draw_keycap), the key on it, as tall as the words.
 static func _draw_cap(canvas: CanvasItem, font: Font, x: float, top: float, key: String,
 		font_size: int, alpha: float = 1.0) -> float:
 	var width := _cap_width(font, key, font_size)
-	UiDraw.draw_keycap(canvas, Rect2(x, top, width, CAP_H), key, CAP_INK, false, font, font_size, alpha)
+	UiDraw.draw_keycap(canvas, Rect2(x, top, width, cap_height(font_size)), key, CAP_INK, false, font,
+		font_size, alpha)
 	return x + width

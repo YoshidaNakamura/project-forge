@@ -15,6 +15,9 @@ extends RefCounted
 const CHAPTER_LIST_PATH := "res://content/chapters.json"
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const DialoguePanelScript := preload("res://scripts/ui/dialogue_panel.gd")
+const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
+const ReportCanvas := preload("res://scripts/ui/report_canvas.gd")
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
 ## The header the report panel prints above the selected conclusion.
 const REPORT_HEADER := "CONCLUSION 1 OF 2  (LEFT / RIGHT to change)"
@@ -138,7 +141,12 @@ func run(a) -> void:
 	var warning_box := _measure_label(tree, "res://scenes/ui/report_panel.tscn", "ReviewWarning")
 	a.is_true(warning_box.has("font"), "Report warning label should be measurable")
 	if warning_box.has("font"):
-		_check_readiness(a, tree, warning_box)
+		# The board and the report at every text size (R4): the worst warning
+		# each chapter can put up, and the longest step its FILE pane can
+		# name, come from Main.
+		var worst := _check_readiness(a, tree, warning_box)
+		_check_board_scales(a, tree, worst)
+		_check_report_scales(a, tree, worst)
 
 
 const AUDIO_PLAYERS := [
@@ -151,7 +159,10 @@ const AUDIO_PLAYERS := [
 ## every slot short - three lines. Each chapter's, for each of its conclusions,
 ## with the chain line at the longest step the chapter can name, has to fit.
 ## Built through Main, since the lines are Main's (report_readiness).
-func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
+## Returns, by chapter id, those warnings ("warnings") and the longest step
+## ("step"), for the checks at every text size.
+func _check_readiness(a, tree: SceneTree, box: Dictionary) -> Dictionary:
+	var worst := {}
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	var main = packed.instantiate()
 	for player_name in AUDIO_PLAYERS:
@@ -173,10 +184,17 @@ func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
 			main._on_dialogue_dismissed()
 		var id := String(main.content.get("id", ""))
 		var longest_step := ""
+		# And the widest, for the FILE pane's "next:" line.
+		var widest_step := ""
+		var font: Font = box["font"]
 		for entry in main.content.get("interactions", []):
 			var words: String = main._step_words(entry)
 			if words.length() > longest_step.length():
 				longest_step = words
+			if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x \
+					> font.get_string_size(widest_step, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x:
+				widest_step = words
+		var warnings: Array = []
 		for report in main.content.get("reports", []):
 			var report_id := String((report as Dictionary).get("id", ""))
 			var state: Dictionary = main.report_readiness(report_id)
@@ -186,6 +204,8 @@ func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
 				lines[0] = main.CHAIN_LINE % longest_step
 			a.is_true(lines.size() <= 3, "%s: %s's readiness is at most three lines (%d)" % [id, report_id, lines.size()])
 			_check(a, box, id, "readiness for %s" % report_id, "\n".join(PackedStringArray(lines)))
+			warnings.append("\n".join(PackedStringArray(lines)))
+		worst[id] = {"warnings": warnings, "step": widest_step}
 		checked += 1
 		if not main.advance_to_next_chapter():
 			break
@@ -196,6 +216,7 @@ func _check_readiness(a, tree: SceneTree, box: Dictionary) -> void:
 		main.settings.clear()
 	tree.root.remove_child(main)
 	main.free()
+	return worst
 
 
 ## A line that would run under the ENTER cap gets the key row's room (R3-08's
@@ -462,6 +483,314 @@ func _check_board_rows(a, tree: SceneTree) -> void:
 					"'%s' needs %dpx in the case pane, which gives %dpx" % [label, int(width), int(case_width)])
 	tree.root.remove_child(board)
 	board.free()
+
+
+## The case board at every text size (R4: TEXT SIZE reaches the board and
+## the report). Built as the fullest board each chapter can show - every
+## piece collected, every node pinned to each slot that takes it, every link
+## on the board - and measured on the frame the board lays itself out in
+## (board_canvas.frame) at each step: every clue in the readout, the links on
+## the board in it, the longest refusal; every tab, slot name, title, tag,
+## link, prompt and FILE line on its row; the question on its line; the keys
+## under it, on a keyboard and on a pad. The canvas clips a row rather than
+## wraps it, and a Label stops drawing at its bottom edge, so a word too many
+## is a word lost.
+func _check_board_scales(a, tree: SceneTree, worst: Dictionary) -> void:
+	for chapter_path in _chapter_paths():
+		var chapter: Dictionary = _load_json(String(chapter_path))
+		var id := String(chapter.get("id", ""))
+		var board = _full_board(tree, chapter)
+		var canvas = board.get_node("BoardCanvas")
+		var readout_label := board.get_node("EvidenceText") as Label
+		var font: Font = readout_label.get_theme_font("font")
+		var wide: Font = ReportCanvas.wide_font(font)
+		var spacing := float(readout_label.get_theme_constant("line_spacing"))
+		var longest_slot := ""
+		for slot_id in board.slot_order:
+			if String(slot_id).length() > longest_slot.length():
+				longest_slot = String(slot_id)
+		var longest_title := ""
+		for node_id in board.node_definitions:
+			var title: String = canvas._title_of(String(node_id))
+			if title.length() > longest_title.length():
+				longest_title = title
+		for step in SettingsService.TEXT_SCALES:
+			var scale := float(step)
+			var pct := "%d%%" % roundi(scale * 100.0)
+			board.set_text_scale(scale)
+			var size := BoardCanvas.font_size_for(scale)
+			# A slot's tab: its readout holds every clue the chapter has, and
+			# the longest refusal the board can word.
+			_focus_tab(board, String(board.slot_order[0]))
+			var f: Dictionary = board.board_frame()
+			var readout: Rect2 = f["readout"]
+			var where := "the board's readout at %s" % pct
+			for clue in chapter.get("clues", []):
+				_check_words(a, font, size, spacing, readout.size, id, "clue %s" % str((clue as Dictionary).get("id", "")),
+					String((clue as Dictionary).get("body", "")), where)
+			_check_words(a, font, size, spacing, readout.size, id, "the longest refusal",
+				"%s does not take %s." % [longest_slot.to_upper(), longest_title], where)
+			_check_board_rows_at(a, board, canvas, font, wide, f, id, pct, worst)
+			# CONNECTIONS: every allowed link on the board, in the readout.
+			_focus_tab(board, "relations")
+			f = board.board_frame()
+			readout = f["readout"]
+			_check_words(a, font, size, spacing, readout.size, id, "every link on the board",
+				board._placed_relations_text(), "the readout on CONNECTIONS at %s" % pct)
+			_check_board_rows_at(a, board, canvas, font, wide, f, id, pct, worst)
+			# FILE: the pane's lines, its keycap plate and the next step.
+			_focus_tab(board, "report")
+			_check_file_pane_at(a, board, font, board.board_frame(), id, pct, String(worst.get(id, {}).get("step", "")))
+		board.set_text_scale(1.0)
+		tree.root.remove_child(board)
+		board.free()
+
+
+## Every single line the board draws in frame `f` fits the room the canvas
+## gives it: the question, the tabs, the prompts, THE CASE's names and
+## entries, the evidence list's titles and tags, the links' lines, the panes'
+## headers and quiet notes, and the hint row's keys.
+func _check_board_rows_at(a, board, canvas, font: Font, wide: Font, f: Dictionary, id: String, pct: String,
+		_worst: Dictionary) -> void:
+	var size: int = f["size"]
+	var title: Rect2 = f["title"]
+	_check_line(a, font, size, String(board.central_question), title.size.x, id, "the question",
+		"the board's question line at %s" % pct)
+	# The tabs, at the full board's prices: inside the panes' span, and each
+	# tab's name and price inside its frame.
+	var entries: Array = canvas.tab_entries()
+	var strip := BoardCanvas.tab_strip(font, entries, f)
+	for index in strip.size():
+		var tab: Dictionary = strip[index]
+		var rect: Rect2 = tab["rect"]
+		var price := String(entries[index][1])
+		var end := float(tab["name_x"]) + _width(font, String(entries[index][0]), size) if price.is_empty() \
+			else float(tab["price_x"]) + _width(font, price, size)
+		a.is_true(end <= rect.end.x - 1.0 + TOLERANCE_PX,
+			"%s: the %s tab's words end at %d, its frame at %d, at %s" % [id, String(entries[index][0]), int(end), int(rect.end.x), pct])
+		a.is_true(rect.end.x <= BoardCanvas.SIDE + BoardCanvas.SPAN + TOLERANCE_PX,
+			"%s: the %s tab ends at %d, past the panes' span (%d), at %s" % [
+				id, String(entries[index][0]), int(rect.end.x), int(BoardCanvas.SIDE + BoardCanvas.SPAN), pct])
+	for focus in board.focus_order:
+		_check_line(a, font, size, canvas.prompt_text(String(focus)), BoardCanvas.SPAN, id,
+			"the %s prompt" % String(focus), "the prompt line at %s" % pct)
+	# THE CASE: each slot's name in its column, each entry beside or under it.
+	var left: Rect2 = f["left"]
+	var value_x: float = f["value_x"]
+	var entry_x: float = value_x if canvas.case_side_by_side(font, f) else BoardCanvas.CASE_INDENT
+	var names: Array = ["CONNECTIONS"]
+	for slot_id in board.slot_order:
+		names.append(String(slot_id).to_upper())
+	for slot_name in names:
+		_check_line(a, font, size, String(slot_name), value_x - 12.0, id, "slot name %s" % slot_name,
+			"THE CASE's name column at %s" % pct)
+	_check_line(a, font, size, "%d made" % board.relation_options.size(), left.size.x - value_x - 8.0, id,
+		"the connections' count", "THE CASE's value column at %s" % pct)
+	for node_id in board.node_definitions:
+		_check_line(a, font, size, canvas._title_of(String(node_id)), left.size.x - entry_x - BoardCanvas.ICON_STEP - 8.0,
+			id, "'%s' in THE CASE" % canvas._title_of(String(node_id)), "THE CASE at %s" % pct)
+		# The evidence list, picked and pinned: the title on its row, the tag
+		# beside it or on the row under it, clear of the icon.
+		for pinned in [false, true]:
+			var entry: Dictionary = canvas.evidence_entry(font, String(node_id), true, pinned, f)
+			_check_entry(a, font, size, entry, id, "'%s'%s" % [canvas._title_of(String(node_id)), " pinned" if pinned else ""],
+				"the evidence list at %s" % pct)
+	for relation in board.relation_options:
+		for made in [false, true]:
+			var entry: Dictionary = canvas.relation_entry(font, relation, true, made, f)
+			_check_entry(a, font, size, entry, id, "the link %s %s %s" % [
+				relation.get("from", ""), relation.get("relation", ""), relation.get("to", "")],
+				"the connections list at %s" % pct)
+	var right: Rect2 = f["right"]
+	for note in [BoardCanvas.NOTHING_YET, BoardCanvas.NO_LINKS_YET]:
+		_check_line(a, font, size, note, right.size.x - 9.0 - 8.0, id, "'%s'" % note, "the offers pane at %s" % pct)
+	for header in ["THE CASE", "EVIDENCE", "CONNECTIONS", "FILE THE REPORT"]:
+		_check_line(a, wide, size, header, right.size.x - 9.0 - 8.0, id, "the %s header" % header, "a pane header at %s" % pct)
+	# The keys under it all, as the board's hint row draws them, keyboard
+	# and pad.
+	var hint := (board.get_node("HintLabel") as Label).text
+	var was_pad := InputGlyphs.pad
+	for pad in [false, true]:
+		InputGlyphs.pad = pad
+		var keys_w := KeyHintRow.line_width(font, hint, size)
+		a.is_true(keys_w <= (f["hint"] as Rect2).size.x + TOLERANCE_PX,
+			"%s: the board's keys need %dpx (%s) but the hint row gives %dpx at %s" % [
+				id, int(keys_w), "pad" if pad else "keyboard", int((f["hint"] as Rect2).size.x), pct])
+	InputGlyphs.pad = was_pad
+
+
+## A list entry's lines each in its room: a title or a link's line inside its
+## clip; a tag right-aligned clear of the icon column.
+func _check_entry(a, font: Font, size: int, entry: Dictionary, id: String, what: String, where: String) -> void:
+	for item in entry["lines"]:
+		var line: Dictionary = item
+		var room: float = float(line["width"]) - (BoardCanvas.OFFER_X + BoardCanvas.ICON_STEP if bool(line["right"]) else 0.0)
+		_check_line(a, font, size, String(line["text"]), room, id, "%s (row %d)" % [what, int(line["row"]) + 1], where)
+
+
+## The FILE pane at a text size: each slot's name before the value column,
+## its count after it, the keycap line in its plate on a keyboard and a pad,
+## and the widest next step the chapter can name.
+func _check_file_pane_at(a, board, font: Font, f: Dictionary, id: String, pct: String, step_words: String) -> void:
+	var size: int = f["size"]
+	var pane: Rect2 = f["right"]
+	var value_x: float = f["value_x"]
+	var where := "the FILE pane at %s" % pct
+	for slot_id in board.slot_order:
+		_check_line(a, font, size, String(slot_id).to_upper(), value_x - 9.0 - 6.0, id, "slot name %s" % slot_id, where)
+		var minimum := int(board.slot_minimums.get(slot_id, 0))
+		_check_line(a, font, size, BoardCanvas.file_count_text(9, minimum), pane.size.x - value_x - 8.0, id,
+			"the %s count" % slot_id, where)
+	var y: float = BoardCanvas.first_row_y(pane, f) + float(board.slot_order.size()) * float(f["row"]) \
+		+ roundf(6.0 * float(f["scale"]))
+	var box := BoardCanvas.file_box(y, f)
+	var was_pad := InputGlyphs.pad
+	for pad in [false, true]:
+		InputGlyphs.pad = pad
+		for keys in [BoardCanvas.FILE_OPEN, BoardCanvas.FILE_REVIEW]:
+			var width := KeyHintRow.line_width(font, keys, size)
+			a.is_true(width <= box.size.x - 4.0 + TOLERANCE_PX,
+				"%s: '%s' needs %dpx (%s) of a %dpx plate in %s" % [id, keys, int(width), "pad" if pad else "keyboard", int(box.size.x), where])
+	InputGlyphs.pad = was_pad
+	if not step_words.is_empty():
+		_check_line(a, font, size, "next: %s" % step_words, pane.size.x - 18.0, id, "the widest next step", where)
+
+
+## The report at every text size, measured on report_canvas.layout: each
+## conclusion's card in the stack's room with the worst warning the chapter
+## can put up under it (second zero's readiness, every clue unread), the
+## warning's lines in its box, the words clear of the FILED stamp, the
+## header's count beside its keys, the bar's every line on its plate.
+func _check_report_scales(a, tree: SceneTree, worst: Dictionary) -> void:
+	for chapter_path in _chapter_paths():
+		var chapter: Dictionary = _load_json(String(chapter_path))
+		var id := String(chapter.get("id", ""))
+		var panel = (load("res://scenes/ui/report_panel.tscn") as PackedScene).instantiate()
+		tree.root.add_child(panel)
+		panel.configure(chapter.get("reports", []), chapter.get("clues", []))
+		panel.set_question(String(chapter.get("central_question", "")))
+		var warning_label := panel.get_node("ReviewWarning") as Label
+		var font: Font = warning_label.get_theme_font("font")
+		var wide: Font = ReportCanvas.wide_font(font)
+		var spacing := float(warning_label.get_theme_constant("line_spacing"))
+		var labels: Array = []
+		for report in chapter.get("reports", []):
+			labels.append(String((report as Dictionary).get("label", "")))
+		var unread: Array[String] = []
+		for clue in chapter.get("clues", []):
+			if bool((clue as Dictionary).get("valid_for_report", true)):
+				unread.append(String((clue as Dictionary).get("title", (clue as Dictionary).get("id", ""))))
+		var warnings: Array = (worst.get(id, {}) as Dictionary).get("warnings", []).duplicate()
+		warnings.append("NOT YET READ: %s. You can still submit." % ", ".join(unread))
+		for step in SettingsService.TEXT_SCALES:
+			var scale := float(step)
+			var pct := "%d%%" % roundi(scale * 100.0)
+			var size := roundi(12.0 * scale)
+			for warning in warnings:
+				var warned := ReportCanvas.layout(font, wide, scale, String(panel.central_question), labels,
+					String(warning), spacing)
+				var box: Rect2 = warned["warning"]
+				_check_words(a, font, size, spacing, box.size, id, "a warning", String(warning), "the report's warning box at %s" % pct)
+				var room := float(warned["cards_bottom"]) - float(warned["cards_top"])
+				for index in labels.size():
+					a.is_true(float(warned["heights"][index]) <= room + TOLERANCE_PX,
+						"%s: conclusion %d's card needs %dpx but the stack has %dpx over the warning at %s" % [
+							id, index + 1, int(warned["heights"][index]), int(room), pct])
+			var l := ReportCanvas.layout(font, wide, scale, String(panel.central_question), labels, "", spacing)
+			var body_room := Vector2(float(l["measure"]), 0.0)
+			for index in labels.size():
+				body_room.y = float(l["heights"][index]) - roundf(ReportCanvas.CARD_PAD_TOP * scale) - roundf(ReportCanvas.CARD_PAD_BOTTOM * scale)
+				_check(a, {"font": font, "font_size": size, "width": body_room.x, "height": body_room.y,
+					"label": "its card at %s" % pct}, id, "conclusion %d" % (index + 1), String(labels[index]))
+			a.is_true(float(l["text_x"]) + float(l["measure"]) < float(l["stamp_x"]),
+				"%s: the cards' words wrap short of the FILED stamp at %s" % [id, pct])
+			_check_line(a, wide, size, ReportCanvas.FILED, float(l["stamp_w"]) - 2.0 * float(l["stamp_pad"]), id, "FILED",
+				"the stamp at %s" % pct)
+			if int(l["question_lines"]) > 1:
+				a.is_true(false, "%s: the question takes %d lines at %s - the header was laid out for one" % [
+					id, int(l["question_lines"]), pct])
+			# The header: FILE ONE CONCLUSION, then the count, then the keys.
+			var keys: Rect2 = l["keys"]
+			var head_end := ReportCanvas.CARD_X + _width(font, "FILE ONE CONCLUSION", size) + roundf(14.0 * scale)
+			for where in [ReportCanvas.where_text(-1, labels.size()), ReportCanvas.where_text(labels.size() - 1, labels.size())]:
+				var where_x := keys.position.x - roundf(14.0 * scale) - _width(font, where, size)
+				a.is_true(head_end <= where_x + TOLERANCE_PX,
+					"%s: the header's '%s' starts at %d, over FILE ONE CONCLUSION (to %d), at %s" % [id, where, int(where_x), int(head_end), pct])
+			# The bar: each of its lines on its plate, keyboard and pad.
+			var bar: Rect2 = l["submit"]
+			var was_pad := InputGlyphs.pad
+			for pad in [false, true]:
+				InputGlyphs.pad = pad
+				for text in [panel.SUBMIT_TEXT, panel.ARMED_TEXT, panel.CHOOSE_TEXT, panel.NOT_READY_TEXT, panel.FILED_TEXT]:
+					var width := KeyHintRow.line_width(font, String(text), size)
+					a.is_true(width <= bar.size.x - 16.0 + TOLERANCE_PX,
+						"%s: '%s' needs %dpx (%s) of the %dpx bar at %s" % [id, text, int(width), "pad" if pad else "keyboard", int(bar.size.x), pct])
+			InputGlyphs.pad = was_pad
+			a.is_true(KeyHintRow.cap_height(size) + UiDraw.LIP + 2.0 <= bar.size.y,
+				"%s: the bar holds its keycap and lip at %s" % [id, pct])
+		tree.root.remove_child(panel)
+		panel.free()
+
+
+## A Label's words in its box: every line a font height, the Label's line
+## spacing between them (what EvidenceText and ReviewWarning draw), against
+## the box's height - in _check's style, with its tolerance.
+func _check_words(a, font: Font, size: int, spacing: float, box: Vector2, chapter_id: String, what: String,
+		text: String, where: String) -> void:
+	if text.is_empty():
+		return
+	var line := font.get_height(size)
+	var lines := int(roundf(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, box.x, size).y / line))
+	var needed := lines * line + maxf(0.0, lines - 1) * spacing
+	a.is_true(needed <= box.y + TOLERANCE_PX,
+		"%s: %s needs %dpx (%d lines) but %s gives %dpx - it will be cut off on screen" % [
+			chapter_id, what, int(needed), lines, where, int(box.y)])
+
+
+## A single drawn line in the room it is clipped to.
+func _check_line(a, font: Font, size: int, text: String, room: float, chapter_id: String, what: String,
+		where: String) -> void:
+	if text.is_empty():
+		return
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	a.is_true(width <= room + TOLERANCE_PX,
+		"%s: %s needs %dpx but %s gives %dpx - it will be clipped" % [chapter_id, what, int(width), where, int(room)])
+
+
+func _width(font: Font, text: String, size: int) -> float:
+	return ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+
+
+## A board with everything a chapter can put on it: every piece collected,
+## every node pinned to each slot that takes it, every allowed link made.
+## The harness has no live tree, so the canvas is told its panel.
+func _full_board(tree: SceneTree, chapter: Dictionary):
+	var board = (load("res://scenes/ui/case_board.tscn") as PackedScene).instantiate()
+	tree.root.add_child(board)
+	board.get_node("BoardCanvas").panel = board
+	var schema: Dictionary = chapter.get("board", {})
+	var model := CaseBoardState.new()
+	model.configure(schema)
+	var registry := EvidenceRegistry.new()
+	registry.configure(chapter.get("clues", []))
+	var ids: Array = []
+	for clue in chapter.get("clues", []):
+		ids.append(String((clue as Dictionary).get("id", "")))
+	registry.apply_committed_event({"action_count": 1, "grant_clues": ids})
+	for slot in schema.get("slots", []):
+		for node in schema.get("nodes", []):
+			model.place_node(String((slot as Dictionary).get("id", "")), String((node as Dictionary).get("id", "")))
+	for relation in schema.get("allowed_relations", []):
+		model.add_relation(String(relation.get("from", "")), String(relation.get("relation", "")), String(relation.get("to", "")))
+	board.configure(model, schema, registry, chapter.get("clues", []))
+	board.set_question(String(chapter.get("central_question", "")))
+	return board
+
+
+func _focus_tab(board, tab: String) -> void:
+	board.focus_index = maxi(0, board.focus_order.find(tab))
+	board.option_index = 0
+	board._refresh()
 
 
 func _measure_label(tree: SceneTree, scene_path: String, label_name: String) -> Dictionary:

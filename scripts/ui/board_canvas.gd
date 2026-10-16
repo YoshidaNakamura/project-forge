@@ -17,6 +17,16 @@ extends Control
 ##
 ## Pure look: case_board.gd keeps the state machine and every label's text.
 ## Redrawn once per _refresh(), never per frame.
+##
+## At a larger TEXT SIZE (case_board.set_text_scale) the board is measured
+## at the words' size (frame()): the tabs, the prompt, the rows, the pane
+## headers and the keycaps grow with them; the panes keep their x. The
+## readout takes the height the focused tab's words need, MEASURE x the
+## scale wide, and the panes what is left - never fewer than MIN_ROWS rows,
+## each list scrolling to its focused entry. THE CASE stacks a slot's
+## entries under its name once they no longer fit beside it, and an entry
+## whose tag no longer fits beside its title carries it on a row below. At
+## 100% every rect and every string sits where it always has.
 
 const INK := UiPalette.INK
 const INK_DIM := UiPalette.DIM
@@ -37,6 +47,7 @@ const FOCUS_FILL := Color(0.10, 0.12, 0.16)
 const MARK := float(UiPalette.FOCUS_MARKER)
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
+## The frame at the authored 12 px (frame() at 100%).
 const TABS_Y := 26.0
 const TAB_H := 15.0
 const PROMPT_Y := 53.0
@@ -47,10 +58,38 @@ const RIGHT_PANE := Rect2(320, PANE_TOP, 308, PANE_BOTTOM - PANE_TOP)
 const ROW := 13.0
 const HEADER := 17.0
 const VALUE_X := 86.0
+## The question's line (the Title label), the readout (EvidenceText, a
+## MEASURE-wide column under the panes), the rule over it and the hint row.
+const TITLE := Rect2(16, 6, 608, 23)
+const READOUT := Rect2(120, 208, 400, 125)
+const RULE_Y := 204.0
+const HINT := Rect2(16, 335, 608, 23)
+const MEASURE := 400.0
+## The panes' outer edges: the tabs, the prompt and the rule span them.
+const SIDE := 12.0
+const SPAN := 616.0
+## The fewest rows a pane keeps when a larger text size makes the readout
+## tall: its lists scroll to the focused entry instead.
+const MIN_ROWS := 3
+const AUTHORED_SIZE := 12.0
+## A Label's line spacing (the theme's default): the readout is one.
+const LINE_SPACING := 3.0
 ## EvidenceIcon's sheet: 10x10 each, white, tinted with the row's ink.
 const ICON := EvidenceIcon.SIZE
 ## What an icon adds to a row's text inset.
 const ICON_STEP := 14.0
+## Where a stacked slot's entries start in THE CASE (case_rows).
+const CASE_INDENT := 17.0
+## The offer lists' insets: the focus chevron, an entry's icon, a
+## connection's second line.
+const CHEVRON_X := 7.0
+const OFFER_X := 18.0
+const TAIL_X := 26.0
+const RELATIONS_PROMPT := "How do the pieces connect?"
+const FILE_PROMPT := "File when every slot holds. A filed report cannot be revised."
+const NOTHING_YET := "Nothing gathered yet."
+const NO_LINKS_YET := "Gather both ends of a link first."
+const MADE := "MADE"
 
 var panel: Control
 var _wide: Font
@@ -71,36 +110,209 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var focus := String(order[wrapi(int(panel.focus_index), 0, order.size())])
-	_draw_tabs(font, order, focus)
-	_draw_prompt(font, focus)
-	_draw_case(font, focus)
-	_draw_offers(font, focus)
-	draw_line(Vector2(12, 204), Vector2(628, 204), PANE_EDGE, 1.0)
+	var f := _frame(font)
+	_draw_tabs(font, order, focus, f)
+	_draw_prompt(font, focus, f)
+	_draw_case(font, focus, f)
+	_draw_offers(font, focus, f)
+	var rule_y: float = f["rule_y"]
+	if rule_y >= 0.0:
+		draw_line(Vector2(SIDE, rule_y), Vector2(SIDE + SPAN, rule_y), PANE_EDGE, 1.0)
+
+
+## The frame the board is laid out in at its text size (case_board.
+## board_frame - the readout's height is the panel's to know), or the 12-px
+## one for a canvas without a panel that says.
+func _frame(font: Font) -> Dictionary:
+	if panel.has_method("board_frame"):
+		return panel.board_frame()
+	return frame(font, 1.0)
+
+
+# --- the frame ----------------------------------------------------------------
+
+## The words' size at a TEXT SIZE step: 12 px at 100%.
+static func font_size_for(scale: float) -> int:
+	return roundi(AUTHORED_SIZE * maxf(scale, 1.0))
+
+
+## The board's frame at a text scale, every number measured at the words'
+## size and on whole canvas pixels - at 100% exactly the constants above:
+## the question's line; the tabs (TAB_H tall at 12, a line and three); the
+## prompt's baseline; the panes, their rows and headers; the readout, the
+## rule over it and the hint row at the bottom. `readout_h` is what the
+## focused tab's readout needs past 100% (case_board.readout_need): the
+## readout gets that, capped so each pane keeps MIN_ROWS rows, and the
+## panes the rest; 0 - the FILE tab reads nothing there - gives the panes
+## the whole height and draws no rule. At 100% the readout keeps the
+## 125 px it always had, whatever it shows.
+static func frame(font: Font, scale: float, readout_h: float = 0.0) -> Dictionary:
+	var step := maxf(scale, 1.0)
+	var size := font_size_for(step)
+	var line := ceilf(font.get_height(size))
+	var ascent := roundf(font.get_ascent(size))
+	var descent := ceilf(font.get_descent(size))
+	var tabs_y := TITLE.position.y + line + 8.0
+	var tab_h := line + 3.0
+	var prompt_y := tabs_y + tab_h + 3.0 + ascent
+	var pane_top := prompt_y + descent + 6.0
+	var row := line + 1.0
+	var header := line + 5.0
+	var hint_h := line + 11.0
+	var hint := Rect2(HINT.position.x, HINT.end.y - hint_h, HINT.size.x, hint_h)
+	var readout_bottom := hint.position.y - 2.0
+	# A pane's least height: its header, MIN_ROWS rows and their margin; the
+	# rule and its gaps sit between it and the readout.
+	var cap := readout_bottom - (pane_top + header + 1.0 + MIN_ROWS * row + 2.0) - 8.0
+	var height := READOUT.size.y if step <= 1.0 else clampf(ceilf(readout_h), 0.0, cap)
+	var width := readout_width(step)
+	var readout := Rect2(floorf(320.0 - width / 2.0), readout_bottom - height, width, height)
+	var rule_y := readout.position.y - 4.0 if height > 0.0 else -1.0
+	var pane_bottom := rule_y - 4.0 if height > 0.0 else readout_bottom - 2.0
+	return {
+		"size": size, "scale": step, "line": line, "ascent": ascent,
+		"title": Rect2(TITLE.position, Vector2(TITLE.size.x, line + 11.0)),
+		"tabs_y": tabs_y, "tab_h": tab_h, "prompt_y": prompt_y,
+		"left": Rect2(LEFT_PANE.position.x, pane_top, LEFT_PANE.size.x, pane_bottom - pane_top),
+		"right": Rect2(RIGHT_PANE.position.x, pane_top, RIGHT_PANE.size.x, pane_bottom - pane_top),
+		"row": row, "header": header, "lift": 1.0 + ascent,
+		"value_x": roundf(VALUE_X * step),
+		"readout": readout, "readout_cap": cap, "rule_y": rule_y, "hint": hint,
+	}
+
+
+## The readout's width at a text scale: MEASURE grown with the words, as the
+## dialogue's reading column grows, inside the panes' span.
+static func readout_width(scale: float) -> float:
+	return minf(SPAN - 16.0, roundf(MEASURE * maxf(scale, 1.0)))
+
+
+## `text`'s lines as a Label with smart word wrap breaks them at `width`.
+static func wrap_lines(font: Font, text: String, size: int, width: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if font == null or text.is_empty():
+		return lines
+	var paragraph := TextParagraph.new()
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.width = width
+	paragraph.add_string(text, font, size)
+	for index in paragraph.get_line_count():
+		var span := paragraph.get_line_range(index)
+		lines.append(text.substr(span.x, span.y - span.x).strip_edges())
+	return lines
+
+
+## The height a Label needs for `text` at `width`: each line a font height,
+## LINE_SPACING between them - what the readout and the report's warning
+## box clip their words to.
+static func words_height(font: Font, text: String, size: int, width: float,
+		spacing: float = LINE_SPACING) -> float:
+	var count := wrap_lines(font, text, size, width).size()
+	if count == 0:
+		return 0.0
+	return count * ceilf(font.get_height(size)) + (count - 1) * spacing
+
+
+## The window of a list that `room` px show, the picked entry always in it
+## and as near its middle as the ends allow: entries are added above and
+## below it in turn, above first, while they fit. For entries of one height
+## that is the centred window the lists always drew (pick - fits / 2,
+## clamped to the ends). Returns [first, end).
+static func list_window(heights: Array, pick: int, room: float) -> Vector2i:
+	var count := heights.size()
+	if count == 0:
+		return Vector2i.ZERO
+	var at := clampi(pick, 0, count - 1)
+	var first := at
+	var end := at + 1
+	var used := float(heights[at])
+	var above := true
+	var shut_above := false
+	var shut_below := false
+	while not (shut_above and shut_below):
+		if above and not shut_above:
+			if first > 0 and used + float(heights[first - 1]) <= room + 0.01:
+				first -= 1
+				used += float(heights[first])
+			else:
+				shut_above = true
+		elif not above and not shut_below:
+			if end < count and used + float(heights[end]) <= room + 0.01:
+				used += float(heights[end])
+				end += 1
+			else:
+				shut_below = true
+		above = not above
+	return Vector2i(first, end)
 
 
 # --- tabs -------------------------------------------------------------------
 
-func _draw_tabs(font: Font, order: Array, focus: String) -> void:
-	var x := 12.0
-	for entry in order:
-		var id := String(entry)
-		var name := _tab_name(id)
-		var price := _tab_price(id)
-		var name_w := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		var price_w := 0.0 if price.is_empty() else font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0
-		var rect := Rect2(x, TABS_Y, name_w + price_w + 14.0, TAB_H)
+## The tab strip in frame `f`: each tab's rect, where its name and price
+## start and their baseline, left to right from the panes' edge. `entries`
+## are [name, price]. Past 100% the padding grows with the words while the
+## strip still fits the panes' span; else it keeps its 12-px padding, and
+## tightens past that if it must (shift three's six tabs at 150%, a full
+## board's prices on them). At 100% it is the strip it always was.
+static func tab_strip(font: Font, entries: Array, f: Dictionary) -> Array:
+	var step: float = f["scale"]
+	var strip := _tab_strip(font, entries, f, roundf(7.0 * step), roundf(6.0 * step), roundf(5.0 * step))
+	if step <= 1.0:
+		return strip
+	for padding in [[7.0, 6.0, 5.0], [5.0, 5.0, 3.0]]:
+		if strip.is_empty() or (strip[strip.size() - 1]["rect"] as Rect2).end.x <= SIDE + SPAN:
+			break
+		strip = _tab_strip(font, entries, f, padding[0], padding[1], padding[2])
+	return strip
+
+
+static func _tab_strip(font: Font, entries: Array, f: Dictionary, pad: float, price_gap: float,
+		gap: float) -> Array:
+	var size: int = f["size"]
+	var height: float = f["tab_h"]
+	var strip: Array = []
+	var x := SIDE
+	for entry in entries:
+		var name_w := ceilf(font.get_string_size(String(entry[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+		var price := String(entry[1])
+		var price_w := 0.0 if price.is_empty() \
+			else ceilf(font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) + price_gap
+		var rect := Rect2(x, float(f["tabs_y"]), name_w + price_w + pad * 2.0, height)
+		strip.append({
+			"rect": rect, "name_x": x + pad, "price_x": x + pad + name_w + price_gap,
+			"base": rect.position.y + floorf((height + float(size)) / 2.0) - 2.0,
+		})
+		x += rect.size.x + gap
+	return strip
+
+
+func _draw_tabs(font: Font, order: Array, focus: String, f: Dictionary) -> void:
+	var size: int = f["size"]
+	var entries := tab_entries()
+	var strip := tab_strip(font, entries, f)
+	for index in strip.size():
+		var id := String(order[index])
+		var tab: Dictionary = strip[index]
+		var rect: Rect2 = tab["rect"]
 		var on := id == focus
 		draw_rect(rect, FOCUS_FILL if on else TAB_FILL)
 		UiDraw.frame(self, rect, FOCUS if on else PANE_EDGE)
 		if on:
 			draw_rect(Rect2(rect.position.x, rect.position.y, MARK, rect.size.y), FOCUS)
-		var base := rect.position.y + 11.0
-		draw_string(font, Vector2(rect.position.x + 7.0, base), name,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS if on else INK_DIM)
-		if not price.is_empty():
-			draw_string(font, Vector2(rect.position.x + 7.0 + name_w + 6.0, base), price,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, _price_color(id))
-		x += rect.size.x + 5.0
+		var base: float = tab["base"]
+		draw_string(font, Vector2(float(tab["name_x"]), base), String(entries[index][0]),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, FOCUS if on else INK_DIM)
+		if not String(entries[index][1]).is_empty():
+			draw_string(font, Vector2(float(tab["price_x"]), base), String(entries[index][1]),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, size, _price_color(id))
+
+
+## The tabs' entries as the board would draw them now: [name, price].
+func tab_entries() -> Array:
+	var entries: Array = []
+	for entry in panel.focus_order:
+		entries.append([_tab_name(String(entry)), _tab_price(String(entry))])
+	return entries
 
 
 func _tab_name(id: String) -> String:
@@ -149,138 +361,238 @@ func _pinned_tag(node_id: String) -> String:
 	return "PINNED"
 
 
-func _draw_prompt(font: Font, focus: String) -> void:
-	var text := String(panel.slot_prompts.get(focus, ""))
+## The line under the tabs: the focused slot's own question, or what the
+## connections and the file are for.
+func prompt_text(focus: String) -> String:
 	if focus == "relations":
-		text = "How do the pieces connect?"
-	elif focus == "report":
-		text = "File when every slot holds. A filed report cannot be revised."
-	draw_string(font, Vector2(12, PROMPT_Y), text, HORIZONTAL_ALIGNMENT_LEFT, 616, 12, INK_DIM)
+		return RELATIONS_PROMPT
+	if focus == "report":
+		return FILE_PROMPT
+	return String(panel.slot_prompts.get(focus, ""))
+
+
+func _draw_prompt(font: Font, focus: String, f: Dictionary) -> void:
+	draw_string(font, Vector2(SIDE, float(f["prompt_y"])), prompt_text(focus), HORIZONTAL_ALIGNMENT_LEFT,
+		SPAN, int(f["size"]), INK_DIM)
 
 
 # --- left: the case as built ------------------------------------------------
 
-func _draw_case(font: Font, focus: String) -> void:
-	_pane(LEFT_PANE)
-	var y := _pane_header(LEFT_PANE, "THE CASE")
-	var limit := LEFT_PANE.end.y - 4.0
+## Whether THE CASE sets a slot's entries beside its name, at the value
+## column: always at 100%, and past it while the chapter's widest entry still
+## fits there. Else each entry stacks on a row of its own under its slot.
+func case_side_by_side(font: Font, f: Dictionary) -> bool:
+	if float(f["scale"]) <= 1.0:
+		return true
+	var widest := 0.0
+	for node_id in panel.node_definitions:
+		widest = maxf(widest, ceilf(font.get_string_size(_title_of(String(node_id)),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"])).x))
+	return float(f["value_x"]) + ICON_STEP + widest + 8.0 <= LEFT_PANE.size.x
+
+
+## THE CASE, row by row: {slot, node, dash} - a row naming its slot (and,
+## side by side, the slot's first entry, or a dash for none), a row of an
+## entry alone, and last the connections' row (slot "relations").
+func case_rows(font: Font, f: Dictionary) -> Array:
+	var stacked := not case_side_by_side(font, f)
+	var rows: Array = []
 	for slot in panel.slot_order:
 		var id := String(slot)
-		if y > limit:
-			break
-		var on := id == focus
-		if on:
-			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
-		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), id.to_upper(),
-			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, FOCUS if on else INK_FAINT)
 		var pinned := _placed_in(id)
-		if pinned.is_empty():
-			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y), "—",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
-			y += ROW
-			continue
-		for node_id in pinned:
-			if y > limit:
-				break
-			_draw_icon(String(node_id), Vector2(LEFT_PANE.position.x + VALUE_X, y - 9.0), INK_DIM)
+		var first := 0 if pinned.is_empty() or stacked else 1
+		rows.append({"slot": id, "node": "" if first == 0 else String(pinned[0]), "dash": pinned.is_empty()})
+		for index in range(first, pinned.size()):
+			rows.append({"slot": "", "node": String(pinned[index]), "dash": false})
+	rows.append({"slot": "relations", "node": "", "dash": false})
+	return rows
+
+
+## The row THE CASE keeps in view: the focused slot's (or the connections');
+## the top for the file.
+func _case_anchor(rows: Array, focus: String) -> int:
+	for index in rows.size():
+		if String((rows[index] as Dictionary)["slot"]) == focus:
+			return index
+	return 0
+
+
+func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
+	var pane: Rect2 = f["left"]
+	_pane(pane)
+	var y := _pane_header(pane, "THE CASE", f)
+	var size: int = f["size"]
+	var row: float = f["row"]
+	var lift: float = f["lift"]
+	var value_x: float = f["value_x"]
+	var entry_x: float = value_x if case_side_by_side(font, f) else CASE_INDENT
+	var rows := case_rows(font, f)
+	# Every row whose baseline stands at least 4 px over the pane's bottom;
+	# more than that and the window keeps the focused slot in view.
+	var fits := maxi(1, int(floorf((pane.end.y - 4.0 - y) / row)) + 1)
+	var start := clampi(_case_anchor(rows, focus), 0, maxi(0, rows.size() - fits))
+	var end := mini(rows.size(), start + fits)
+	var made := _placed_relations().size()
+	for index in range(start, end):
+		var entry: Dictionary = rows[index]
+		var slot := String(entry["slot"])
+		var node_id := String(entry["node"])
+		if not slot.is_empty():
+			var on := slot == focus
+			if on:
+				draw_rect(Rect2(pane.position.x + 1, y - lift, MARK, row), FOCUS)
+			draw_string(font, Vector2(pane.position.x + 9.0, y),
+				"CONNECTIONS" if slot == "relations" else slot.to_upper(),
+				HORIZONTAL_ALIGNMENT_LEFT, value_x - 12.0, size, FOCUS if on else INK_FAINT)
+			if slot == "relations":
+				draw_string(font, Vector2(pane.position.x + value_x, y), "%d made" % made if made > 0 else "—",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK if made > 0 else INK_FAINT)
+			elif bool(entry["dash"]):
+				draw_string(font, Vector2(pane.position.x + value_x, y), "—",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_FAINT)
+		if not node_id.is_empty():
+			_draw_icon(node_id, Vector2(pane.position.x + entry_x, _icon_top(y, f)), INK_DIM)
 			# A person or a place on a slot is named there, not counted: DIM.
-			var counts := _pinned_tag(String(node_id)) == "PINNED"
-			draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X + ICON_STEP, y), _title_of(String(node_id)),
-				HORIZONTAL_ALIGNMENT_LEFT, LEFT_PANE.size.x - VALUE_X - ICON_STEP - 8.0, 12, INK if counts else INK_DIM)
-			y += ROW
-	if y <= limit:
-		var made := _placed_relations().size()
-		var on := focus == "relations"
-		if on:
-			draw_rect(Rect2(LEFT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
-		draw_string(font, Vector2(LEFT_PANE.position.x + 9.0, y), "CONNECTIONS",
-			HORIZONTAL_ALIGNMENT_LEFT, VALUE_X - 12.0, 12, FOCUS if on else INK_FAINT)
-		draw_string(font, Vector2(LEFT_PANE.position.x + VALUE_X, y),
-			"%d made" % made if made > 0 else "—",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK if made > 0 else INK_FAINT)
+			var counts := _pinned_tag(node_id) == "PINNED"
+			draw_string(font, Vector2(pane.position.x + entry_x + ICON_STEP, y), _title_of(node_id),
+				HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - entry_x - ICON_STEP - 8.0, size, INK if counts else INK_DIM)
+		y += row
+	_scroll_marks(font, pane, f, start > 0, end < rows.size())
 
 
 # --- right: what could go in the focused tab ---------------------------------
 
-func _draw_offers(font: Font, focus: String) -> void:
-	_pane(RIGHT_PANE)
+func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
+	var pane: Rect2 = f["right"]
+	_pane(pane)
 	if focus == "report":
-		_draw_file(font)
+		_draw_file(font, f)
 		return
 	if focus == "relations":
-		_draw_relation_offers(font)
+		_draw_relation_offers(font, f)
 		return
-	var y := _pane_header(RIGHT_PANE, "EVIDENCE")
+	var y := _pane_header(pane, "EVIDENCE", f)
 	# Only what the focused slot takes (case_board._offered_nodes).
 	var options: Array = panel._offered_nodes(focus) if panel.has_method("_offered_nodes") else panel._available_nodes()
 	if options.is_empty():
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), "Nothing gathered yet.",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
+		draw_string(font, Vector2(pane.position.x + 9.0, y), NOTHING_YET,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
 	var pick := wrapi(int(panel.option_index), 0, options.size())
-	var fits := maxi(1, int((RIGHT_PANE.end.y - y + 10.0) / ROW))
-	var first := clampi(pick - fits / 2, 0, maxi(0, options.size() - fits))
 	var pinned := _placed_in(focus)
-	for i in range(first, mini(options.size(), first + fits)):
-		var node_id := String(options[i])
-		var chosen := i == pick
-		if chosen:
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW), FOCUS_FILL)
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, MARK, ROW), FOCUS)
-			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS)
-		var is_pinned: bool = node_id in pinned
-		var tag := _pinned_tag(node_id) if is_pinned else ""
-		var counts := tag == "PINNED"
-		_draw_icon(node_id, Vector2(RIGHT_PANE.position.x + 18.0, y - 9.0),
-			FOCUS if chosen else (INK if is_pinned else INK_FAINT))
+	var entries: Array = []
+	for index in options.size():
+		var node_id := String(options[index])
+		entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f))
+	_draw_entries(font, pane, y, entries, pick, f)
+
+
+## An entry of the evidence list, as rows of lines: its icon and title, and
+## for a pinned one its tag - right-aligned beside the title while both fit
+## the row (always, at 100%), else on a row of its own under it. Lines are
+## {row, text, x, width (the clip), right, color}, the first with its icon.
+func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, f: Dictionary) -> Dictionary:
+	var size: int = f["size"]
+	var tag := _pinned_tag(node_id) if is_pinned else ""
+	var counts := tag == "PINNED"
+	var title := _title_of(node_id)
+	var room := RIGHT_PANE.size.x - OFFER_X - ICON_STEP - 8.0
+	var tag_w := ceilf(font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_pinned else 0.0
+	var title_w := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var beside := not is_pinned or title_w + 6.0 + tag_w <= room
+	var lines: Array = [{
+		"row": 0, "text": title, "x": OFFER_X + ICON_STEP, "right": false,
 		# The title stops short of the tag, whichever tag it is.
-		var title_limit := RIGHT_PANE.size.x - 64.0 - ICON_STEP
-		if is_pinned:
-			var tag_w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			title_limit = minf(title_limit, RIGHT_PANE.size.x - 8.0 - tag_w - 6.0 - 18.0 - ICON_STEP)
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0 + ICON_STEP, y), _title_of(node_id),
-			HORIZONTAL_ALIGNMENT_LEFT, title_limit, 12,
-			INK if chosen or (is_pinned and counts) else INK_DIM)
-		if is_pinned:
-			draw_string(font, Vector2(RIGHT_PANE.position.x, y), tag,
-				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN if counts else INK_DIM)
-		y += ROW
-	if first + fits < options.size():
-		_more_mark(font, RIGHT_PANE)
+		"width": room - (tag_w + 6.0 if is_pinned and beside else 0.0),
+		"color": INK if chosen or (is_pinned and counts) else INK_DIM,
+		"icon": node_id, "icon_tint": FOCUS if chosen else (INK if is_pinned else INK_FAINT),
+	}]
+	if is_pinned:
+		lines.append({"row": 0 if beside else 1, "text": tag, "x": 0.0, "right": true,
+			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN if counts else INK_DIM})
+	return {"rows": 1 if beside else 2, "lines": lines}
 
 
-func _draw_relation_offers(font: Font) -> void:
-	var y := _pane_header(RIGHT_PANE, "CONNECTIONS")
+func _draw_relation_offers(font: Font, f: Dictionary) -> void:
+	var pane: Rect2 = f["right"]
+	var y := _pane_header(pane, "CONNECTIONS", f)
 	var options: Array = panel._available_relations()
 	if options.is_empty():
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), "Gather both ends of a link first.",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
+		draw_string(font, Vector2(pane.position.x + 9.0, y), NO_LINKS_YET,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
 	var pick := wrapi(int(panel.option_index), 0, options.size())
-	var fits := maxi(1, int((RIGHT_PANE.end.y - y + 10.0) / (ROW * 2.0)))
-	var first := clampi(pick - fits / 2, 0, maxi(0, options.size() - fits))
 	var made := _placed_relation_keys()
-	for i in range(first, mini(options.size(), first + fits)):
-		var relation: Dictionary = options[i]
-		var chosen := i == pick
-		if chosen:
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, RIGHT_PANE.size.x - 2, ROW * 2.0), FOCUS_FILL)
-			draw_rect(Rect2(RIGHT_PANE.position.x + 1, y - 10.0, MARK, ROW * 2.0), FOCUS)
-			draw_string(font, Vector2(RIGHT_PANE.position.x + 7.0, y), "▸",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, FOCUS)
-		var tint := INK if chosen else INK_DIM
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 18.0, y), _title_of(String(relation.get("from", ""))),
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 64.0, 12, tint)
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 26.0, y + ROW),
-			"%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))],
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 34.0, 12, INK if chosen else INK_FAINT)
-		if _relation_key(relation) in made:
-			draw_string(font, Vector2(RIGHT_PANE.position.x, y), "MADE",
-				HORIZONTAL_ALIGNMENT_RIGHT, RIGHT_PANE.size.x - 8.0, 12, GREEN)
-		y += ROW * 2.0
-	if first + fits < options.size():
-		_more_mark(font, RIGHT_PANE)
+	var entries: Array = []
+	for index in options.size():
+		var relation: Dictionary = options[index]
+		entries.append(relation_entry(font, relation, index == pick, _relation_key(relation) in made, f))
+	_draw_entries(font, pane, y, entries, pick, f)
+
+
+## An entry of the connections list: the first piece on its row (MADE at its
+## right once the link is on the board), the verb and the second piece on
+## the next - wrapped onto more rows when a larger text size needs them, as
+## MADE takes a row of its own when it no longer fits beside the first.
+func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: bool, f: Dictionary) -> Dictionary:
+	var size: int = f["size"]
+	var head := _title_of(String(relation.get("from", "")))
+	var tail := "%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))]
+	var room := RIGHT_PANE.size.x - OFFER_X - 8.0
+	var made_w := ceilf(font.get_string_size(MADE, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_made else 0.0
+	var head_w := ceilf(font.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var beside := not is_made or head_w + 6.0 + made_w <= room
+	var lines: Array = [{"row": 0, "text": head, "x": OFFER_X, "right": false,
+		"width": room - (made_w + 6.0 if is_made and beside else 0.0), "color": INK if chosen else INK_DIM}]
+	var tail_room := RIGHT_PANE.size.x - TAIL_X - 8.0
+	var tail_lines := PackedStringArray([tail])
+	if ceilf(font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) > tail_room:
+		tail_lines = wrap_lines(font, tail, size, tail_room)
+	for index in tail_lines.size():
+		lines.append({"row": 1 + index, "text": tail_lines[index], "x": TAIL_X, "right": false,
+			"width": tail_room, "color": INK if chosen else INK_FAINT})
+	var rows := 1 + tail_lines.size()
+	if is_made:
+		lines.append({"row": 0 if beside else rows, "text": MADE, "x": 0.0, "right": true,
+			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN})
+		if not beside:
+			rows += 1
+	return {"rows": rows, "lines": lines}
+
+
+## A list's entries in `pane` from the baseline `y`: the window list_window
+## gives - the pick in it - the pick on the focus fill with its marker and
+## chevron, each line on its row, and a mark where entries are out of view.
+func _draw_entries(font: Font, pane: Rect2, y: float, entries: Array, pick: int, f: Dictionary) -> void:
+	var size: int = f["size"]
+	var row: float = f["row"]
+	var lift: float = f["lift"]
+	var heights: Array = []
+	for entry in entries:
+		heights.append(float((entry as Dictionary)["rows"]) * row)
+	var window := list_window(heights, pick, pane.end.y - (y - lift))
+	for index in range(window.x, window.y):
+		var entry: Dictionary = entries[index]
+		var height: float = heights[index]
+		if index == pick:
+			draw_rect(Rect2(pane.position.x + 1, y - lift, pane.size.x - 2, height), FOCUS_FILL)
+			draw_rect(Rect2(pane.position.x + 1, y - lift, MARK, height), FOCUS)
+			draw_string(font, Vector2(pane.position.x + CHEVRON_X, y), "▸",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, size, FOCUS)
+		for item in entry["lines"]:
+			var line: Dictionary = item
+			var at := y + float(line["row"]) * row
+			if line.has("icon"):
+				_draw_icon(String(line["icon"]), Vector2(pane.position.x + OFFER_X, _icon_top(at, f)),
+					line["icon_tint"])
+			if bool(line["right"]):
+				draw_string(font, Vector2(pane.position.x, at), String(line["text"]),
+					HORIZONTAL_ALIGNMENT_RIGHT, float(line["width"]), size, line["color"])
+			else:
+				draw_string(font, Vector2(pane.position.x + float(line["x"]), at), String(line["text"]),
+					HORIZONTAL_ALIGNMENT_LEFT, float(line["width"]), size, line["color"])
+		y += height
+	_scroll_marks(font, pane, f, window.x > 0, window.y < entries.size())
 
 
 ## The FILE pane: each slot by the gate's count, "short" a quiet DIM (nothing
@@ -293,30 +605,44 @@ const FILE_OPEN := "ENTER open the report"
 const FILE_REVIEW := "ENTER review — it cannot be filed yet"
 
 
-func _draw_file(font: Font) -> void:
-	var y := _pane_header(RIGHT_PANE, "FILE THE REPORT")
+func _draw_file(font: Font, f: Dictionary) -> void:
+	var pane: Rect2 = f["right"]
+	var size: int = f["size"]
+	var y := _pane_header(pane, "FILE THE REPORT", f)
 	for slot in panel.slot_order:
 		var id := String(slot)
 		var minimum := int(panel.slot_minimums.get(id, 0))
 		var have := _valid_in(id)
 		var holds := have >= minimum
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y), id.to_upper(),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
-		draw_string(font, Vector2(RIGHT_PANE.position.x + VALUE_X, y),
-			"%d / %d  %s" % [have, minimum, "holds" if holds else "short"],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN if holds else INK_DIM)
-		y += ROW
-	y += 6.0
+		draw_string(font, Vector2(pane.position.x + 9.0, y), id.to_upper(),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_DIM)
+		draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_count_text(have, minimum),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN if holds else INK_DIM)
+		y += float(f["row"])
+	y += roundf(6.0 * float(f["scale"]))
 	var filing: Dictionary = panel.filing_readiness() if panel.has_method("filing_readiness") else {}
 	var ready := bool(filing.get("ok", false))
-	var box := Rect2(RIGHT_PANE.position.x + 8.0, y - 10.0, RIGHT_PANE.size.x - 16.0, 17.0)
+	var box := file_box(y, f)
 	draw_rect(box, PICK_FILL)
 	UiDraw.frame(self, box, GREEN if ready else PANE_EDGE)
-	KeyHintRow.draw_line_of_keys(self, font, FILE_OPEN if ready else FILE_REVIEW, box, 12, INK_DIM)
+	KeyHintRow.draw_line_of_keys(self, font, FILE_OPEN if ready else FILE_REVIEW, box, size, INK_DIM)
 	var step := String(filing.get("step", ""))
 	if not ready and not step.is_empty():
-		draw_string(font, Vector2(RIGHT_PANE.position.x + 9.0, y + 22.0), "next: %s" % step,
-			HORIZONTAL_ALIGNMENT_LEFT, RIGHT_PANE.size.x - 18.0, 12, INK_DIM)
+		draw_string(font, Vector2(pane.position.x + 9.0, box.end.y + 6.0 + float(f["ascent"])), "next: %s" % step,
+			HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - 18.0, size, INK_DIM)
+
+
+## A slot's line in the FILE pane: the gate's count against the minimum.
+static func file_count_text(have: int, minimum: int) -> String:
+	return "%d / %d  %s" % [have, minimum, "holds" if have >= minimum else "short"]
+
+
+## The FILE pane's keycap plate, its row's baseline at `y`: the pane's width
+## less 8 a side, a line and five tall (17 at 12) - room for the cap and its
+## lip at every size.
+static func file_box(y: float, f: Dictionary) -> Rect2:
+	var pane: Rect2 = f["right"]
+	return Rect2(pane.position.x + 8.0, y - float(f["lift"]), pane.size.x - 16.0, float(f["line"]) + 5.0)
 
 
 # --- furniture ----------------------------------------------------------------
@@ -326,18 +652,39 @@ func _pane(rect: Rect2) -> void:
 	UiDraw.frame(self, rect, PANE_EDGE)
 
 
-func _pane_header(rect: Rect2, text: String) -> float:
+## A pane's header in the wide face, its rule under it; returns the first
+## row's baseline.
+func _pane_header(rect: Rect2, text: String, f: Dictionary) -> float:
 	var font: Font = _wide if _wide != null else get_theme_default_font()
-	draw_string(font, Vector2(rect.position.x + 9.0, rect.position.y + 12.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_FAINT)
-	draw_line(Vector2(rect.position.x + 8.0, rect.position.y + 16.0),
-		Vector2(rect.end.x - 8.0, rect.position.y + 16.0), Color(PANE_EDGE, 0.7), 1.0)
-	return rect.position.y + HEADER + 11.0
+	var rule := rect.position.y + float(f["line"]) + 4.0
+	draw_string(font, Vector2(rect.position.x + 9.0, rect.position.y + 3.0 + float(f["ascent"])), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
+	draw_line(Vector2(rect.position.x + 8.0, rule), Vector2(rect.end.x - 8.0, rule), Color(PANE_EDGE, 0.7), 1.0)
+	return first_row_y(rect, f)
 
 
-func _more_mark(font: Font, rect: Rect2) -> void:
-	draw_string(font, Vector2(rect.position.x, rect.end.y - 2.0), "▼",
-		HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 8.0, 12, INK_FAINT)
+## The first row's baseline in a pane: under the header and its rule.
+static func first_row_y(rect: Rect2, f: Dictionary) -> float:
+	return rect.position.y + float(f["header"]) + 1.0 + float(f["lift"])
+
+
+## Where a row's icon stands, its row's baseline at `y`: centred in the row.
+static func _icon_top(y: float, f: Dictionary) -> float:
+	return y - float(f["lift"]) + floorf((float(f["row"]) - ICON) / 2.0)
+
+
+## The marks for a pane's rows out of view: the ▼ at its foot for rows below,
+## as it always was; past 100%, where a pane can show as few as MIN_ROWS
+## rows, a ▲ at its header for rows above.
+func _scroll_marks(font: Font, rect: Rect2, f: Dictionary, above: bool, below: bool) -> void:
+	if below:
+		draw_string(font, Vector2(rect.position.x, rect.end.y - 2.0), "▼",
+			HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 8.0, int(f["size"]), INK_FAINT)
+	if above and float(f["scale"]) > 1.0:
+		# Drawn, not typed: the face has no ▲. Four rows, its base a pixel over
+		# the header's baseline, its right edge where the ▼'s is.
+		var base := rect.position.y + 3.0 + float(f["ascent"]) - 1.0
+		UiDraw.arrow(self, Vector2(rect.end.x - 8.0 - 4.0, base - 2.0), "UP", INK_FAINT, 4)
 
 
 func _verb(id: String) -> String:

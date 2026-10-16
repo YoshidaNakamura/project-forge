@@ -22,6 +22,10 @@ var option_index := 0
 var readiness: Callable
 ## What the last press was refused for, shown in the readout until the next.
 var _refused_line := ""
+## The TEXT SIZE step the board is drawn at (set_text_scale): 1.0, 1.25, 1.5.
+var text_scale := 1.0
+
+const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 
 ## Authored relation verbs are ids. This is the one place they become words:
 ## the board's panes, the readout and the tests all ask here.
@@ -49,6 +53,77 @@ func _notification(what: int) -> void:
 
 func verb_words(id: String) -> String:
 	return String(VERB_WORDS.get(id, id.replace("_", " ")))
+
+
+## The TEXT SIZE setting reaches the board (main._apply_text_scale): every
+## word the board shows - the question, the tabs, the panes, the readout and
+## the keys under it - at roundi(12 x scale), laid out by board_canvas.frame
+## at that size. At 100% every rect is the one the scene authored.
+func set_text_scale(scale: float) -> void:
+	text_scale = maxf(scale, 1.0)
+	var size := BoardCanvas.font_size_for(text_scale)
+	for label_name in ["Title", "EvidenceText", "HintLabel"]:
+		var label := get_node_or_null(String(label_name)) as Label
+		if label != null:
+			label.add_theme_font_size_override("font_size", size)
+	_refresh()
+
+
+## The board's frame at its text size (board_canvas.frame), with the readout
+## as tall as the focused tab's words need.
+func board_frame() -> Dictionary:
+	return BoardCanvas.frame(_board_font(), text_scale, readout_need())
+
+
+## What the focused tab's readout needs past 100%, in px: on a slot's tab
+## the tallest clue the chapter has - so the panes keep one height whichever
+## piece is picked - on CONNECTIONS the links on the board as they stand, on
+## FILE nothing. At least a line, for a refusal. 0 at 100%, where the readout
+## keeps its authored box.
+func readout_need() -> float:
+	if text_scale <= 1.0:
+		return 0.0
+	var focus: String = focus_order[wrapi(focus_index, 0, focus_order.size())] if not focus_order.is_empty() else ""
+	if focus == "report":
+		return 0.0
+	var font := _board_font()
+	var size := BoardCanvas.font_size_for(text_scale)
+	var width := BoardCanvas.readout_width(text_scale)
+	var spacing := _readout_spacing()
+	var need := BoardCanvas.words_height(font, "x", size, width, spacing)
+	if focus == "relations":
+		return maxf(need, BoardCanvas.words_height(font, _placed_relations_text(), size, width, spacing))
+	for clue_id in clue_definitions:
+		need = maxf(need, BoardCanvas.words_height(font,
+			String((clue_definitions[clue_id] as Dictionary).get("body", "")), size, width, spacing))
+	return maxf(need, BoardCanvas.words_height(font, _refused_line, size, width, spacing))
+
+
+func _board_font() -> Font:
+	var readout := get_node_or_null("EvidenceText") as Label
+	return readout.get_theme_font("font") if readout != null else get_theme_default_font()
+
+
+func _readout_spacing() -> float:
+	var readout := get_node_or_null("EvidenceText") as Label
+	return float(readout.get_theme_constant("line_spacing")) if readout != null else BoardCanvas.LINE_SPACING
+
+
+## The labels the frame places: the question's line, the readout and the
+## hint row (its keycaps follow it). A readout with no room - FILE, past
+## 100%, where the panes take the height - steps out rather than keep a
+## Label's least line over the hint row.
+func _place_labels() -> void:
+	var f := board_frame()
+	for pair in [["Title", f["title"]], ["EvidenceText", f["readout"]], ["HintLabel", f["hint"]]]:
+		var label := get_node_or_null(String(pair[0])) as Label
+		if label != null:
+			var rect: Rect2 = pair[1]
+			label.position = rect.position
+			label.size = rect.size
+	var readout := get_node_or_null("EvidenceText") as Label
+	if readout != null:
+		readout.visible = (f["readout"] as Rect2).size.y > 0.0
 
 
 func configure(model, schema: Dictionary, registry, clues: Array) -> void:
@@ -341,6 +416,9 @@ func _refresh() -> void:
 		placements = snap.get("placements", {})
 		relation_count = snap.get("relations", []).size()
 	placed_label.text = "%s | RELATIONS: %d" % [_placement_summary(placements), relation_count]
+	# The readout's box follows what the focused tab can show (at a larger
+	# text size; at 100% every label keeps its authored rect).
+	_place_labels()
 
 
 func _placed_relations_text() -> String:

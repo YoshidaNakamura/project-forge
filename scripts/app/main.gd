@@ -1827,14 +1827,19 @@ func _can_toggle_board() -> bool:
 
 
 ## Spec 17.3: the chosen text size reaches every surface a player reads
-## during play. Panels with their own fit logic (board, report) keep their
-## authored sizes - scaling them breaks the fit the tests guarantee.
+## during play - the HUD, the dialogue, and the case board and the report,
+## which lay themselves out at the words' size (their own fit logic,
+## measured at every step by test_text_fits_panels).
 func _apply_text_scale() -> void:
 	var scale: float = settings.text_scale()
 	if hud != null and hud.has_method("set_text_scale"):
 		hud.set_text_scale(scale)
 	if dialogue != null and dialogue.has_method("set_text_scale"):
 		dialogue.set_text_scale(scale)
+	if board_ui != null and board_ui.has_method("set_text_scale"):
+		board_ui.set_text_scale(scale)
+	if report_ui != null and report_ui.has_method("set_text_scale"):
+		report_ui.set_text_scale(scale)
 
 
 ## Sound captions on or off (the pause menu's CAPTIONS row).

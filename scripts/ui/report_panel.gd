@@ -26,6 +26,10 @@ var _unread_names: Array[String] = []
 var _ready_state: Dictionary = {"ok": true, "lines": []}
 ## A refusal from the gate itself (Main's backstop), up until the pick moves.
 var _refusal := ""
+## The TEXT SIZE step the report is drawn at (set_text_scale).
+var text_scale := 1.0
+
+const ReportCanvas := preload("res://scripts/ui/report_canvas.gd")
 
 
 
@@ -303,10 +307,50 @@ func set_question(question: String) -> void:
 	_refresh()
 
 
+## The TEXT SIZE setting reaches the report (main._apply_text_scale): the
+## question, the cards, the warning box and the filing bar at
+## roundi(12 x scale), laid out by report_canvas.layout at that size. At
+## 100% every rect is the one the scene authored.
+func set_text_scale(scale: float) -> void:
+	text_scale = maxf(scale, 1.0)
+	var size := roundi(12.0 * text_scale)
+	for label_name in ["ReviewWarning", "Submit"]:
+		var label := get_node_or_null(String(label_name)) as Label
+		if label != null:
+			label.add_theme_font_size_override("font_size", size)
+	_refresh()
+
+
+## The report's layout at its text size (report_canvas.layout), the warning
+## box measured round what it holds now.
+func report_layout() -> Dictionary:
+	var warning := get_node_or_null("ReviewWarning") as Label
+	var font: Font = warning.get_theme_font("font") if warning != null else get_theme_default_font()
+	var labels: Array = []
+	for entry in hypotheses:
+		labels.append(String(entry.get("label", "")))
+	return ReportCanvas.layout(font, ReportCanvas.wide_font(font), text_scale, central_question, labels,
+		warning.text if warning != null else "",
+		float(warning.get_theme_constant("line_spacing")) if warning != null else 3.0)
+
+
+## The warning box and the bar where the layout puts them (at 100%, the
+## scene's own rects).
+func _place_labels() -> void:
+	var l := report_layout()
+	for pair in [["ReviewWarning", l["warning"]], ["Submit", l["submit"]]]:
+		var label := get_node_or_null(String(pair[0])) as Label
+		if label != null:
+			var rect: Rect2 = pair[1]
+			label.position = rect.position
+			label.size = rect.size
+
+
 func _refresh() -> void:
 	_check_readiness()
 	_refresh_bar()
 	_refresh_warning()
+	_place_labels()
 	var canvas := get_node_or_null("ReportCanvas")
 	if canvas != null:
 		canvas.queue_redraw()

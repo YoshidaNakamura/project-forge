@@ -48,7 +48,8 @@ static func draw_keycap(canvas: CanvasItem, rect: Rect2, label: String, tint: Co
 	canvas.draw_rect(face.grow(-1.0), _fade(CAP_FACE, alpha))
 	canvas.draw_rect(Rect2(face.position.x + 1.0, face.position.y + 1.0, face.size.x - 2.0, 1), _fade(CAP_HIGHLIGHT, alpha * 0.5))
 	if ARROWS.has(label):
-		_arrow(canvas, (face.position + face.size / 2.0).floor(), label, _fade(tint, alpha))
+		_arrow(canvas, (face.position + face.size / 2.0).floor(), label, _fade(tint, alpha),
+			arrow_steps(font_size))
 		return
 	if label.is_empty():
 		return
@@ -59,20 +60,36 @@ static func draw_keycap(canvas: CanvasItem, rect: Rect2, label: String, tint: Co
 		face.size.x, font_size, _fade(tint, alpha))
 
 
-## A three-row pixel arrow pointing the key's way.
-static func _arrow(canvas: CanvasItem, center: Vector2, key: String, color: Color) -> void:
-	for step in 3:
-		var reach := 2 - step
+## How many rows a drawn arrow has on a cap for words at `font_size`: three
+## at the hints' 12 px, growing with the words (the TEXT SIZE setting) so the
+## arrow keeps its share of a taller cap - four at 15, five at 18.
+static func arrow_steps(font_size: int) -> int:
+	return maxi(3, roundi(3.0 * float(font_size) / 12.0))
+
+
+## A pixel arrow of `steps` rows, pointing LEFT, RIGHT, UP or DOWN, around
+## `center` - the keycaps' arrow, for a mark the face has no glyph for (the
+## board's ▲: Forge Pixel draws ▼ and ▸ only).
+static func arrow(canvas: CanvasItem, center: Vector2, key: String, color: Color, steps: int = 3) -> void:
+	_arrow(canvas, center.floor(), key, color, steps)
+
+
+## A pixel arrow of `steps` rows pointing the key's way, its middle row on
+## the cap's centre.
+static func _arrow(canvas: CanvasItem, center: Vector2, key: String, color: Color, steps: int = 3) -> void:
+	var back := steps / 2
+	for step in steps:
+		var reach := steps - 1 - step
 		var bar := Rect2()
 		match key:
 			"RIGHT":
-				bar = Rect2(center + Vector2(step - 1, -reach), Vector2(1, reach * 2 + 1))
+				bar = Rect2(center + Vector2(step - back, -reach), Vector2(1, reach * 2 + 1))
 			"LEFT":
-				bar = Rect2(center + Vector2(1 - step, -reach), Vector2(1, reach * 2 + 1))
+				bar = Rect2(center + Vector2(back - step, -reach), Vector2(1, reach * 2 + 1))
 			"UP":
-				bar = Rect2(center + Vector2(-reach, 1 - step), Vector2(reach * 2 + 1, 1))
+				bar = Rect2(center + Vector2(-reach, back - step), Vector2(reach * 2 + 1, 1))
 			"DOWN":
-				bar = Rect2(center + Vector2(-reach, step - 1), Vector2(reach * 2 + 1, 1))
+				bar = Rect2(center + Vector2(-reach, step - back), Vector2(reach * 2 + 1, 1))
 		canvas.draw_rect(bar, color)
 
 
