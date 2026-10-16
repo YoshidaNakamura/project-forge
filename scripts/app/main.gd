@@ -1962,6 +1962,11 @@ func _icon_near(instance: Node, spot: Vector2) -> bool:
 ## outranks "spent" because a road not taken is not a road travelled. The
 ## mutually exclusive side-channels made the difference matter: the one you
 ## passed over used to claim ALREADY LOGGED, which was flatly false.
+## "Come back later" holds only while the action can still open: one a set
+## flag forbids is closed whatever it still lacks - no flag is ever taken
+## back. Under report_only, which every world action forbids, a fitting short
+## of a requirement read NOT YET under the locked bracket while its
+## neighbours pointed at the board (R4).
 func _target_state(target_id: String) -> String:
 	var blocked := false
 	var closed := false
@@ -1975,11 +1980,7 @@ func _target_state(target_id: String) -> String:
 		if String(action.get("id", "")) in chapter.applied_interactions:
 			spent = true
 			continue
-		var missing_requirement := false
-		for flag in action.get("requires", []):
-			if not chapter.flags.has(flag):
-				missing_requirement = true
-		if missing_requirement:
+		if _waiting(action):
 			blocked = true
 		else:
 			closed = true
@@ -1990,6 +1991,18 @@ func _target_state(target_id: String) -> String:
 	if spent:
 		return "spent"
 	return ""
+
+
+## An action not open now that a later step can still open: it lacks a flag
+## it requires and no flag already set forbids it.
+func _waiting(action: Dictionary) -> bool:
+	for flag in action.get("forbids", []):
+		if chapter.flags.has(flag):
+			return false
+	for flag in action.get("requires", []):
+		if not chapter.flags.has(flag):
+			return true
+	return false
 
 
 ## The verb a prompt leads with, by the kind of the action E would take.
@@ -2020,11 +2033,8 @@ func _blocked_line(target_id: String) -> String:
 		if String(action.get("target", "")) != target_id \
 				or String(action.get("id", "")) in chapter.applied_interactions:
 			continue
-		var waiting := false
-		for flag in action.get("requires", []):
-			if not chapter.flags.has(flag):
-				waiting = true
-		if not waiting:
+		# The same test as _target_state's: a forbidden action has no step.
+		if not _waiting(action):
 			continue
 		var step := _next_step(action)
 		var verb := String(TARGET_VERBS.get(String(step.get("kind", "")), ""))

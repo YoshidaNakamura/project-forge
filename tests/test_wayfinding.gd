@@ -18,6 +18,7 @@ extends RefCounted
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
+const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 
 const AUDIO_PLAYERS := [
 	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
@@ -96,6 +97,7 @@ func _check_shift(a, main, id: String) -> void:
 		a.equals(main._target_state(third), "blocked", "%s: (it is the locked one)" % id)
 	_check_blocked_prompts(a, main, id, "with two duties done")
 	_check_exact_line(a, main, id, 2)
+	_check_report_only(a, main, id)
 
 	# E at a locked fitting (the third duty's where it is the locked one):
 	# refused in the open, nothing spent.
@@ -167,6 +169,41 @@ func _check_blocked_prompts(a, main, id: String, when: String) -> void:
 		a.is_true(not named.is_empty(), "%s: and names an open fitting %s (%s: '%s')" % [id, when, target, hint])
 		a.equals(main._target_marker.mode, TargetMarker.Mode.LOCKED, "%s: under the locked bracket" % id)
 	a.is_true(seen > 0, "%s: some fitting is blocked %s" % [id, when])
+
+
+## Under report_only every world action is forbidden, so nothing at a fitting
+## can open again: an action still short of a requirement is then closed,
+## not blocked. It read "NOT YET — SOMETHING ELSE COMES FIRST" under the
+## locked bracket while its neighbours read "THE SHIFT MOVED PAST THIS · B
+## FILE THE REPORT" (R4). The lockdown's flags are set early here, with
+## steps still undone, then taken back.
+func _check_report_only(a, main, id: String) -> void:
+	var before: Dictionary = main.chapter.flags.duplicate()
+	var was_blocked: Array = []
+	for target in _targets(main):
+		if main._target_state(target) == "blocked":
+			was_blocked.append(target)
+	a.is_true(not was_blocked.is_empty(), "%s: some fitting is blocked before the lockdown" % id)
+	main.chapter.flags["red_lockdown"] = true
+	main.chapter.flags["report_only"] = true
+	a.equals(main.filing_ready(), true, "%s: under report_only the report is open" % id)
+	for target in was_blocked:
+		a.equals(main._target_state(target), "closed", "%s: under report_only %s is closed, not blocked" % [id, target])
+	for target in _targets(main):
+		var state: String = main._target_state(target)
+		a.is_true(state != "blocked" and state != "commit",
+			"%s: under report_only %s takes nothing that spends the shift (%s)" % [id, target, state])
+		if state == "closed":
+			a.equals(_hint_at(main, target), main.CLOSED_LINE + main.CLOSED_FILE,
+				"%s: and %s points at the report" % [id, target])
+			a.equals(main._target_marker.mode, TargetMarker.Mode.SPENT, "%s: in the quiet bracket (%s)" % [id, target])
+	main.player.focus_changed.emit("")
+	for target in main._glints:
+		var glint = main._glints[target]
+		if glint != null and is_instance_valid(glint):
+			a.is_true(glint.kind != InterestGlint.Kind.LOCKED,"%s: no locked glint under report_only (%s)" % [id, target])
+	main.chapter.flags = before
+	main.player.focus_changed.emit("")
 
 
 ## The shift's own words, at the moment the review names.
