@@ -1,7 +1,7 @@
 # itch.io page — Project Forge
 
 Everything the page needs, ready to paste. Assets are built by
-`tools/capture_screenshots.gd` and `tools/build_cover_image.py` into
+`tools/capture_screenshots.gd` and `tools/build_cover_ai.py` into
 `build/store/`; rebuild them rather than editing the PNGs by hand.
 
 ---
@@ -126,7 +126,9 @@ and generated procedurally from this project's own repository. Two kinds of
 art are AI-assisted (disclosed below): the room backdrops - our own procedural
 room renders, repainted by an image model under an art-directed brief - and
 the three dialogue portraits, generated from our character briefs and cut down
-to the game's palette. The cover and banner are frames from the game itself.
+to the game's palette - and the cover, repainted from two of the game's own
+frames and redrawn on the game's pixel grid. The banner is a frame from the
+game itself.
 Nothing is traced or taken from an asset pack.
 
 Made with Godot 4.
@@ -138,15 +140,17 @@ Made with Godot 4.
 The three room backdrops and the three dialogue portraits are AI-generated
 (Google Gemini): the backdrops are repaints of this project's own procedural
 room renders under a strict keep-the-layout brief; the portraits were made
-from the character briefs and reduced to the game's palette. The cover,
-banner and title art are captured from the game (since 2026-09-25), so they
-show those backdrops; all title text is set by hand. Music, sound effects,
+from the character briefs and reduced to the game's palette. The cover is an
+AI repaint (2026-10-02) of two of the game's own frames, redrawn on the
+game's pixel grid by tools/build_cover_ai.py; the banner and title art are
+captured from the game, so they show the backdrops; all title text is the
+game's own wordmark, set by hand. Music, sound effects,
 UI, character sprites, level design and code are original - see
 `assets/provenance.csv`. On the itch edit page, under "AI generated assets",
 answer **Yes** and note: "Room backdrops are AI-repainted from the project's
-own renders and the dialogue portraits are AI-generated; the cover is a frame
-from the game. Music, audio, UI, character sprites and design are
-original."
+own renders, the dialogue portraits are AI-generated, and the cover is an AI
+repaint of two of the game's own frames. Music, audio, UI, character sprites
+and design are original."
 
 ## Upload steps
 
@@ -169,10 +173,12 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 & $Godot --headless --path . --export-release "Windows Prototype" build/windows/ProjectForge.exe
 .venv/Scripts/python.exe tools/verify_export.py
 & $Godot --path . --script res://tools/capture_screenshots.gd
-# The key art and the cover's scene: frames of the game itself (store mode).
+# The key art and the banner: frames of the game itself (store mode).
 & $Godot --path . --script res://tools/capture_golden.gd -- store store
 .venv/Scripts/python.exe tools/build_title_art.py
-.venv/Scripts/python.exe tools/build_cover_image.py
+# The cover: the AI master, redrawn on the game's grid (the in-engine
+# alternative is tools/build_cover_image.py - run one or the other).
+.venv/Scripts/python.exe tools/build_cover_ai.py
 .venv/Scripts/python.exe tools/build_store_banner.py
 .venv/Scripts/python.exe tools/package_store_assets.py
 ```
