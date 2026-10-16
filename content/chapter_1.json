@@ -36,7 +36,7 @@
       ],
       "hud_text": "ACTION 3 — Bay C under seal review",
       "caption": "[Amber klaxon: seal review declared on Bay C]",
-      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop — I have signed four, and I was not on shift for two of them, and I signed anyway, because the alternative is a hearing and a hearing costs the whole crew a rotation. This one they will want signed before wake cycle.",
+      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop. My badge opened the cage, so the sheet comes to me, and they will want it signed before wake cycle.",
       "npc_speaker": "MARA"
     },
     {
@@ -278,7 +278,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Stay with Mara through the next klaxon cycle?",
-      "text": "She talks to the cage frame more than to you. Four stop-orders signed in two years — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
+      "text": "She talks to the cage frame more than to you. Four stop-orders signed since her transfer — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
     },
     {
       "id": "inspect_camera",
