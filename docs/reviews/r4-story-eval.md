@@ -1,4 +1,4 @@
-# Story evaluation, R4 (2026-10-17)
+# Story evaluation, R4 (2026-10-16)
 
 The founder has not read the story and asked for it to be judged from many
 angles before any story edit lands. Seven independent readers looked at

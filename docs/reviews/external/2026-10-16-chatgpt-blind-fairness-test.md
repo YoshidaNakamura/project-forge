@@ -1,4 +1,4 @@
-# External review - ChatGPT (free tier), 2026-10-17: a blind fairness test
+# External review - ChatGPT (free tier), 2026-10-16: a blind fairness test
 
 Asked in the founder's ChatGPT (chat "Blind Fairness Test Review") with the
 script WITHOUT its answer key (docs/script/project_forge_script.md cut

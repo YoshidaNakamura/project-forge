@@ -1,4 +1,4 @@
-# External review - Google Gemini (Auto, Gemini 3), 2026-10-17
+# External review - Google Gemini (Auto, Gemini 3), 2026-10-16
 
 Asked in the founder's Gemini (chat "Detective Game Script Review") with
 docs/script/project_forge_script.md attached, as a mystery novelist/editor
