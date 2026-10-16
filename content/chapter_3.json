@@ -50,7 +50,7 @@
       ],
       "hud_text": "ACTION 6 — Archive access flagged; block sealed",
       "caption": "[Bulkhead lock: Block G sealed for audit]",
-      "npc_line": "They will re-issue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
+      "npc_line": "They will reissue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
       "npc_speaker": "HOLM"
     }
   ],
@@ -383,7 +383,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Ask Holm what kind of missing OH-0092 is?",
-      "text": "She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. The ninety seconds missing off the row camera at 02:41 are hers, made to look like a fault, because a fault is the kind of missing nobody convenes over."
+      "text": "She does not touch the terminal. A fault gets a work order, she says. A purge gets a stone with the number still on it. This one got a count. She cut the ninety seconds off the row camera at 02:41 herself and filed them as a fault, because a fault is the kind of missing nobody convenes over."
     },
     {
       "id": "ask_holm_trail",

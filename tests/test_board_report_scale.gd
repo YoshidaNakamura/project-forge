@@ -46,7 +46,7 @@ const TABS_TODAY := {
 ## its words, so these follow the content: the R4 story pass reordered the
 ## conclusions (the true one is no longer first) and rewrote their labels.
 const CARDS_TODAY := {
-	"cargo_seal_breach": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 54), Rect2(16, 168, 608, 42)],
+	"cargo_seal_breach": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 42), Rect2(16, 156, 608, 42)],
 	"hydroponics_second_growth": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 42)],
 	"genetics_common_stock": [Rect2(16, 56, 608, 42), Rect2(16, 106, 608, 42), Rect2(16, 156, 608, 42)],
 }

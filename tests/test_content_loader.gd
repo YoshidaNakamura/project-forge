@@ -279,6 +279,11 @@ func _test_the_words(a, root: String = "res://content") -> void:
 
 ## 'Bank C' in any case: a terminal readout shouts in capitals.
 var _bank_c := RegEx.create_from_string("(?i)\\bbank c\\b")
+## One 're-' form (R4 story pass, P5): the game wrote 're-issued' beside
+## 'Accessions are not reissued', and 're-open' beside 'reopens'. The closed
+## form, as the protected line has it, for every word that has been written
+## both ways or hyphenated.
+var _re_hyphen := RegEx.create_from_string("(?i)\\bre-(issu|open|seed|certif)")
 
 
 func _lint_words(a, where: String, text: String) -> void:
@@ -288,6 +293,9 @@ func _lint_words(a, where: String, text: String) -> void:
 		a.is_true(not lower.contains(banned), "%s: the game does not call itself a '%s'" % [where, banned])
 	a.is_true(not lower.contains("authoriz"), "%s: British spelling - 'authoris', not 'authoriz'" % where)
 	a.is_true(not _has_hyphen_dash(text), "%s: a dash is an em dash (' — '), not ' - '" % where)
+	var re_hit := _re_hyphen.search(text)
+	a.is_true(re_hit == null, "%s: one 're-' form - 'reissue', 'reopen', 'reseed', 'recertify', not '%s'" % [
+		where, re_hit.get_string() if re_hit != null else ""])
 
 
 func _lint_pronouns(a, where: String, text: String, pronouns: RegEx) -> void:
