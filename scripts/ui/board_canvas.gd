@@ -457,7 +457,7 @@ func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
 			draw_string(font, Vector2(pane.position.x + entry_x + ICON_STEP, y), _title_of(node_id),
 				HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - entry_x - ICON_STEP - 8.0, size, INK if counts else INK_DIM)
 		y += row
-	_scroll_marks(font, pane, f, start > 0, end < rows.size())
+	_scroll_marks(font, pane, f, start > 0, end < rows.size(), true)
 
 
 # --- right: what could go in the focused tab ---------------------------------
@@ -675,16 +675,23 @@ static func _icon_top(y: float, f: Dictionary) -> float:
 
 ## The marks for a pane's rows out of view: the ▼ at its foot for rows below,
 ## as it always was; past 100%, where a pane can show as few as MIN_ROWS
-## rows, a ▲ at its header for rows above.
-func _scroll_marks(font: Font, rect: Rect2, f: Dictionary, above: bool, below: bool) -> void:
+## rows, a ▲ at its header for rows above. THE CASE (`any_size`) marks its
+## rows above at 100% too: it scrolls to the focused slot at every size, and
+## an overflowing case would otherwise open on entries under no slot's name.
+func _scroll_marks(font: Font, rect: Rect2, f: Dictionary, above: bool, below: bool,
+		any_size: bool = false) -> void:
 	if below:
 		draw_string(font, Vector2(rect.position.x, rect.end.y - 2.0), "▼",
 			HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 8.0, int(f["size"]), INK_FAINT)
-	if above and float(f["scale"]) > 1.0:
-		# Drawn, not typed: the face has no ▲. Four rows, its base a pixel over
-		# the header's baseline, its right edge where the ▼'s is.
+	if above and (float(f["scale"]) > 1.0 or any_size):
+		# Drawn, not typed: the face has no ▲. Its base a pixel over the
+		# header's baseline, its right edge where the ▼'s is: four rows past
+		# 100%; at 12 px the face's own ▼ upturned, five wide and three rows.
 		var base := rect.position.y + 3.0 + float(f["ascent"]) - 1.0
-		UiDraw.arrow(self, Vector2(rect.end.x - 8.0 - 4.0, base - 2.0), "UP", INK_FAINT, 4)
+		if float(f["scale"]) > 1.0:
+			UiDraw.arrow(self, Vector2(rect.end.x - 8.0 - 4.0, base - 2.0), "UP", INK_FAINT, 4)
+		else:
+			UiDraw.arrow(self, Vector2(rect.end.x - 8.0 - 4.0, base - 1.0), "UP", INK_FAINT, 3)
 
 
 func _verb(id: String) -> String:
