@@ -2700,3 +2700,46 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   itch page's media and copy ("thay trang itch"), the human testers
   (docs/store/feedback-outreach.md; intfiction.org first - an account
   needs a week or two of activity before it can open a topic), Public.
+
+- 2026-10-17 (session 18, cont. 103): ROUND 4. A cloud routine ran a
+  five-lens studio review of builds 48 (first ten minutes, continuity,
+  blind fairness, code and tests, store honesty) with a skeptic per
+  P0/P1: docs/reviews/round4.md (P0 1, P1 2, P2 22, P3 14; a lens solved
+  all three shifts blind). The P0 was honesty: the store page and the
+  outreach drafts said "writing, code, music and sound are mine", while
+  every content commit and nearly every code commit carries the Claude
+  co-author line. 36693f0 fixes it everywhere it is said: itch-page.md
+  (a "How it was made" paragraph and an AI disclosure in three parts -
+  text and code written with Claude, images by Gemini, everything else
+  made by the repo's scripts; tick graphics, text and code on itch's
+  form), feedback-outreach.md (all drafts, the lecturer email - which
+  now says it plainly, a QUT reader must not find out after), and the
+  in-game credits (MADE_FOR / ASSISTED, measured in Forge Pixel 12 px:
+  one line and two). Same commit: the hook leads the page, tagline 117
+  chars, status In development, content notes, provenance.csv lists all
+  70 shipped files (22 added, time_advance.wav dropped). eb8bcb2 R4-13:
+  the settings answer a click (_input ahead of the GUI; left click
+  chooses a row and sets it on its track, right click goes back). A
+  second cloud routine built groups 2-7 on claude/round4-sprint (merged
+  here): 8ac04a4 the filing no longer queues the lockdown's NPC line
+  (REPORT FILED -> END OF SHIFT); b9265fe the board tells the truth (a
+  pin in a slot its clue does not name shows DOES NOT ANSWER THIS and
+  ticks, ACTOR takes no Person, holm_taxonomy also MECHANISM,
+  dosing_bypass also DESIGN, the board opens on the last card's slot or
+  FILE); 6fb4781 teach the one rule (a HOW THE SHIFT RUNS page with the
+  shift's real budget and the board key; a free SealLamp read in Bay C,
+  so WALK_AUDIT now counts 19 anchors; L shift log for side-scene
+  finds; ONE OF TWO on side-scene chips); 37af502 shift 3 text (the
+  handler is MV-06, all three conclusions ask the same four slots, the
+  OH-0092 hours line on the chain; a fresh blind solver filed all three
+  shifts right); 1997bc0 saves (the board saves on close, a save naming
+  an unknown clue falls back to the chapter start, no CONTINUE for a
+  save with nothing done); 78189df harness (run_tests fails on any
+  unexpected engine error through OS.add_logger, Bay C's empty tile
+  cell erased, the loader refuses a flag nothing sets, tools/* out of
+  the Windows pck). Gates here: suite, RUN_CERT keyboard and pad (26
+  shots), WALK_AUDIT 19, captures, EXPORT_VERIFIED; music byte-identical;
+  itch builds 50 (Draft). Left from round 4: group 8 (R4-29..R4-33,
+  R4-35). For the founder: the itch page itself still shows the old copy
+  and the old disclosure - updating it is his "thay trang itch"; no
+  outreach post goes out before that.
