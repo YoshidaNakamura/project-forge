@@ -9,7 +9,7 @@
   "briefing": {
     "speaker": "Block Supervisor Adeyemi, recorded",
     "text": "Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
-    "time_rule": "Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward. Before you file, there is room for one thing nobody asked you to do."
+    "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -76,8 +76,8 @@
     },
     {
       "id": "clearance_pair",
-      "title": "MV-11's governing standard",
-      "body": "HANDLER MV-11. Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Governing OH-0092. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.",
+      "title": "MV-06's governing standard",
+      "body": "HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.",
       "source": {
         "kind": "terminal",
         "id": "clearance_console",
@@ -149,6 +149,7 @@
       ],
       "slots": [
         "authority",
+        "mechanism",
         "intent"
       ]
     },
@@ -286,7 +287,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Mark the clearance cross-check for tonight's handlers?",
-      "text": "Eight badges, eight matches. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
+      "text": "Eight badges, eight matches. MV-06: Class 3, forty hours, governing OH-0092. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
     },
     {
       "id": "walk_holding_row",
@@ -337,7 +338,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Read what is scratched inside cell seven's frame?",
-      "text": "Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. The stock in seven watches you read them. It does not make a sound."
+      "text": "Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. Behind the dropped shutter, something in seven shifts its weight while you read them. It does not make a sound."
     },
     {
       "id": "resolve_concordance",
@@ -452,7 +453,7 @@
       {
         "id": "badge",
         "type": "Evidence",
-        "label": "MV-11's governing standard",
+        "label": "MV-06's governing standard",
         "evidence_id": "clearance_pair"
       },
       {
@@ -552,6 +553,7 @@
         "clearance_pair"
       ],
       "required_slots": [
+        "origin",
         "authority",
         "mechanism",
         "intent"
@@ -560,14 +562,16 @@
     },
     {
       "id": "records_forgery",
-      "label": "The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-11's clearance names a standard that will not open.",
+      "label": "The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-06's clearance names a standard that will not open.",
       "required_clues": [
         "clearance_pair",
         "holm_taxonomy"
       ],
       "required_slots": [
+        "origin",
         "authority",
-        "mechanism"
+        "mechanism",
+        "intent"
       ],
       "is_canonical": false
     },
@@ -581,14 +585,15 @@
       "required_slots": [
         "origin",
         "authority",
-        "mechanism"
+        "mechanism",
+        "intent"
       ],
       "is_canonical": true
     }
   ],
   "conclusion_copy": {
     "title": "REPORT FILED — SHIFT THREE",
-    "body": "Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-11, whose clearance renews at wake cycle under OH-0092.",
+    "body": "Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-06, whose clearance renews at wake cycle under OH-0092.",
     "command_line": "COMMAND: Series structure is an administrative matter and is not evidence of programme structure. Your Bay C and Ring B reports have been consolidated with this one under incident GC-6.",
     "npc_line": "HOLM: Do not put my name in the report. Put the number in."
   },

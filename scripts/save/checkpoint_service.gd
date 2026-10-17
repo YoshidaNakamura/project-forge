@@ -116,6 +116,24 @@ func load_with_recovery() -> Dictionary:
 	return {"ok": false, "source": "none", "damaged": damaged, "error": "no recoverable checkpoint"}
 
 
+## The chapter-start checkpoint alone: where a save that validates but will
+## not restore falls back to (Main, R4-21).
+func load_chapter_start() -> Dictionary:
+	var path := _path_chapter_start()
+	if not FileAccess.file_exists(path):
+		return {"ok": false, "error": "no chapter_start checkpoint"}
+	var read_result: Dictionary = _read_text(path)
+	if not read_result.get("ok", false):
+		return read_result
+	var parsed: Variant = JSON.parse_string(read_result["text"])
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "chapter_start is not a Dictionary"}
+	var validation: Dictionary = validate(parsed)
+	if not validation.get("ok", false):
+		return validation
+	return {"ok": true, "snapshot": parsed}
+
+
 func validate(snapshot: Dictionary) -> Dictionary:
 	for key in ["schema_version", "chapter_id", "chapter", "evidence", "board", "report"]:
 		if not snapshot.has(key):

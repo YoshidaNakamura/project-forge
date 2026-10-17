@@ -102,6 +102,23 @@ func run(a) -> void:
 		"A spent target gets the quiet bracket"
 	)
 
+	# A chain action's prompt and tab name no choice.
+	main.player.focus_changed.emit("seal_c17")
+	a.is_true(not main.hud.target_hint.text.contains("ONE OF TWO"), "A chain action is not ONE OF TWO")
+	# Shift 1's free read: the green lamp by the seal (R4-07), cheap and
+	# looking it, its words the closing card's.
+	main.player.focus_changed.emit("seal_lamp")
+	a.is_true(main.hud.target_hint.text.contains("READ — FREE"),
+		"The lamp by the seal is a free read (got '%s')" % main.hud.target_hint.text)
+	a.equals(main._target_marker.mode, TargetMarker.Mode.FREE, "with the free bracket")
+	var spent_before: int = main.chapter.action_count
+	main.player.interaction_requested.emit("seal_lamp")
+	a.equals(main.dialogue.visible, true, "Reading it shows its words")
+	a.is_true(String(main.dialogue.body_label.text).contains("BAY C · LANE 2 · CLEAR"),
+		"which are the lamp's (got '%s')" % main.dialogue.body_label.text)
+	_drain(main)
+	a.equals(main.chapter.action_count, spent_before, "and spend nothing")
+
 	# And the terminal that was blocked is now the open door.
 	main.player.focus_changed.emit("cargo_terminal")
 	a.equals(
@@ -141,9 +158,24 @@ func run(a) -> void:
 		main.player.focus_changed.emit(target)
 		a.equals(main._target_marker.mode, TargetMarker.Mode.COMMIT,
 			"With the chain done, the side channel at %s is open" % target)
+		# Each says it rules the other out before the keypress (R4-11).
+		a.is_true(main.hud.target_hint.text.ends_with("COMMIT — TIME ADVANCES · ONE OF TWO"),
+			"The side channel at %s says ONE OF TWO (got '%s')" % [target, main.hud.target_hint.text])
+		# And the longer chip stays on screen at the largest text size.
+		var canvas = main.hud.get_node_or_null("HudCanvas")
+		if canvas != null and canvas.has_method("prompt_chip_rect"):
+			main.hud.set_text_scale(1.5)
+			var chip: Rect2 = canvas.prompt_chip_rect()
+			a.is_true(chip.has_area() and chip.position.x >= 0.0 and chip.end.x <= 640.0,
+				"At 150%% the ONE OF TWO chip at %s stays on screen (%s)" % [target, chip])
+			main.hud.set_text_scale(1.0)
 	# The press at Mara now is the side-channel itself - taking it is what
-	# closes the terminal's.
+	# closes the terminal's. Its question's tab says so too.
 	main.player.interaction_requested.emit("mara")
+	a.equals(String(main.dialogue.speaker_label.text), "COMMIT · ONE OF TWO",
+		"The side scene's question is tabbed COMMIT · ONE OF TWO")
+	a.equals(main.dialogue.speaker_label.get_theme_color("font_color"), UiPalette.COST,
+		"in the cost's amber: it spends the shift")
 	main.dialogue.dismiss()
 	main.dialogue.confirmed.emit()
 	_drain(main)

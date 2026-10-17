@@ -79,21 +79,25 @@ func snapshot() -> Dictionary:
 	return {"records": _records.duplicate(true)}
 
 
-func restore(data: Dictionary) -> void:
+## Whether the saved records were taken: false, and nothing changed, for any
+## record this build cannot use - a clue id it does not know above all (R4-21:
+## the restore used to abort silently while the flags restored, and the clues
+## could never be collected again).
+func restore(data: Dictionary) -> bool:
 	if not data.has("records") or typeof(data["records"]) != TYPE_DICTIONARY:
-		return
+		return false
 
 	var next_records: Dictionary = {}
 	for clue_id in data["records"]:
 		if not clue_id is String or not _definitions.has(clue_id):
-			return
+			return false
 		var value: Variant = data["records"][clue_id]
 		if typeof(value) != TYPE_DICTIONARY:
-			return
+			return false
 		var record: Dictionary = value
 		var definition: Dictionary = _definitions[clue_id]
 		if not _valid_record(clue_id, record, definition):
-			return
+			return false
 		next_records[clue_id] = {
 			"id": record["id"],
 			"source": definition["source"].duplicate(true),
@@ -103,6 +107,7 @@ func restore(data: Dictionary) -> void:
 		}
 
 	_records = next_records
+	return true
 
 
 func _valid_record(

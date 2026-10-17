@@ -79,9 +79,11 @@ func run(a) -> void:
 		# briefing under its recorded voice, an action's text as a SHIFT LOG
 		# line, a threshold under its NPC, the conclusion under its title.
 		var briefing: Dictionary = chapter.get("briefing", {})
-		_check_dialogue(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
-			String(briefing.get("text", "")), String(briefing.get("time_rule", "")),
-		], String(briefing.get("speaker", "")))
+		_check_dialogue(a, dialogue_box, id, "briefing", String(briefing.get("text", "")),
+			String(briefing.get("speaker", "")))
+		# The time rule, on its own page (R4-08), at its widest number.
+		_check_dialogue(a, dialogue_box, id, "time rule",
+			String(briefing.get("time_rule", "")).replace("{actions}", "99"), "HOW THE SHIFT RUNS")
 
 		for interaction in chapter.get("interactions", []):
 			var action := interaction as Dictionary
@@ -603,6 +605,13 @@ func _check_board_rows_at(a, board, canvas, font: Font, wide: Font, f: Dictionar
 		for pinned in [false, true]:
 			var entry: Dictionary = canvas.evidence_entry(font, String(node_id), true, pinned, f)
 			_check_entry(a, font, size, entry, id, "'%s'%s" % [canvas._title_of(String(node_id)), " pinned" if pinned else ""],
+				"the evidence list at %s" % pct)
+		# Pinned where its clue does not name the slot: the longer tag (R4-02).
+		if not String((board.node_definitions[node_id] as Dictionary).get("evidence_id", "")).is_empty():
+			var uncounted: Dictionary = canvas.evidence_entry(font, String(node_id), true, true, f, "no_such_slot")
+			a.equals(String((uncounted["lines"] as Array).back()["text"]), BoardCanvas.UNCOUNTED,
+				"%s: '%s' pinned where it does not count is tagged so" % [id, canvas._title_of(String(node_id))])
+			_check_entry(a, font, size, uncounted, id, "'%s' pinned, not counted" % canvas._title_of(String(node_id)),
 				"the evidence list at %s" % pct)
 	for relation in board.relation_options:
 		for made in [false, true]:

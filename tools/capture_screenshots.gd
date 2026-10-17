@@ -135,7 +135,8 @@ func _stage(step: String) -> void:
 		"briefing":
 			main._dismiss_title()
 		"room_at_seal":
-			_dismiss_dialogue()
+			# The briefing, then the time rule's own page (R4-08).
+			_drain_dialogue()
 			_stand_at("seal_c17")
 		"first_clue":
 			_commit("seal_c17")
@@ -220,13 +221,13 @@ func _stage(step: String) -> void:
 			_teardown()
 			_boot("res://content/chapter_2.json")
 			main._dismiss_title()
-			_dismiss_dialogue()
+			_drain_dialogue()
 			_stand_at("dosing_manifold")
 		"chapter_three_room":
 			_teardown()
 			_boot("res://content/chapter_3.json")
 			main._dismiss_title()
-			_dismiss_dialogue()
+			_drain_dialogue()
 			_stand_at("cell_seven")
 
 

@@ -46,7 +46,7 @@ func run(a) -> void:
 		var lower := String(item[1]).to_lower()
 		for claim in CLAIMS:
 			a.is_true(not lower.contains(claim), "%s, open to any record, says '%s': '%s'" % [item[0], claim, item[1]])
-	# Shift three's copy names the standard MV-11 renews under, which is the
+	# Shift three's copy names the standard MV-06 renews under, which is the
 	# same whatever was filed.
 	var third := Story.load_json(String(Story.chapter_paths()[2]))
 	a.is_true(String((third.get("conclusion_copy", {}) as Dictionary).get("body", "")).contains("OH-0092"),

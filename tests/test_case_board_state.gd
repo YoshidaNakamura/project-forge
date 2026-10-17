@@ -30,42 +30,44 @@ func _test_configure_from_chapter(a) -> void:
 
 func _test_place_node_rules(a) -> void:
 	var board = _configured_board()
-	a.equals(board.place_node("actor", "mara"), true, "actor should accept mara")
+	# A person is context, not evidence: ACTOR takes evidence only (R4-17).
+	a.equals(board.place_node("actor", "mara"), false, "actor should reject Person")
 	a.equals(
 		board.place_node("actor", "command_access"),
 		true,
 		"actor should accept command_access"
 	)
+	a.equals(board.place_node("actor", "manifest_override"), true, "actor should accept a second card")
 	a.equals(board.place_node("actor", "bay_c"), false, "actor should reject Place node")
 	a.equals(board.place_node("sequence", "mara"), false, "sequence should reject Person")
 	a.equals(board.place_node("unknown_slot", "mara"), false, "unknown slot should reject")
 	a.equals(board.place_node("actor", "unknown_node"), false, "unknown node should reject")
 	a.equals(
-		board.place_node("actor", "mara"),
+		board.place_node("actor", "command_access"),
 		true,
 		"duplicate valid placement should be idempotent"
 	)
 	var snap: Dictionary = board.snapshot()
 	a.equals(
 		snap["placements"]["actor"],
-		["mara", "command_access"],
+		["command_access", "manifest_override"],
 		"Idempotent place should not duplicate nodes"
 	)
 
 
 func _test_remove_node_rules(a) -> void:
 	var board = _configured_board()
-	a.is_true(board.place_node("actor", "mara"), "Person should be placeable in actor")
-	a.is_true(board.is_placed("actor", "mara"), "is_placed should see a placed node")
-	a.is_true(board.remove_node("actor", "mara"), "A placed node should be removable")
-	a.is_true(not board.is_placed("actor", "mara"), "Removed node should no longer be placed")
+	a.is_true(board.place_node("actor", "command_access"), "Evidence should be placeable in actor")
+	a.is_true(board.is_placed("actor", "command_access"), "is_placed should see a placed node")
+	a.is_true(board.remove_node("actor", "command_access"), "A placed node should be removable")
+	a.is_true(not board.is_placed("actor", "command_access"), "Removed node should no longer be placed")
 	a.is_true(
 		not board.snapshot().get("placements", {}).has("actor"),
 		"Emptying a slot should drop it from placements, not leave an empty array"
 	)
-	a.is_true(not board.remove_node("actor", "mara"), "Removing an absent node should fail")
-	a.is_true(not board.remove_node("nope", "mara"), "Removing from an unknown slot should fail")
-	a.is_true(board.place_node("actor", "mara"), "A removed node should be placeable again")
+	a.is_true(not board.remove_node("actor", "command_access"), "Removing an absent node should fail")
+	a.is_true(not board.remove_node("nope", "command_access"), "Removing from an unknown slot should fail")
+	a.is_true(board.place_node("actor", "command_access"), "A removed node should be placeable again")
 	a.is_true(board.place_node("sequence", "time_2314"), "Second slot should accept Time")
 	a.is_true(board.place_node("sequence", "seal_marks"), "Second slot should accept Evidence")
 	a.is_true(board.remove_node("sequence", "time_2314"), "Removing one entry should succeed")

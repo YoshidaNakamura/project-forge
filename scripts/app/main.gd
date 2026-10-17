@@ -122,6 +122,15 @@ var _glints := {}
 var _transcript: Array = []
 var _signals_wired := false
 var _suppress_cue_captions := false
+## The commit in flight is the filing: a threshold it trips keeps its klaxon,
+## caption and red, but not its NPC line, which was written for a shift still
+## being worked ("Write what is on the deck." after REPORT FILED, R4-03).
+var _filing_commit := false
+## Where the board opens next (R4-27): the slot the last evidence card named,
+## once; FILE, once, when the case first holds. "" keeps the board's own focus.
+var _board_card_slot := ""
+var _board_file_offered := false
+var _board_open_seen := false
 # The full-screen keys' handler, a child that runs through the pause.
 var _display_keys: Node
 ## A cue started, by its player's name: what the harness can hear, having
@@ -300,8 +309,10 @@ func boot() -> void:
 		final_choice.close()
 
 	var recovered: Dictionary = saves.load_with_recovery()
-	if recovered.get("ok", false):
-		_restore_snapshot(recovered.get("snapshot", {}))
+	if recovered.get("ok", false) and not _restore_snapshot(recovered.get("snapshot", {})):
+		_fall_back_to_chapter_start()
+		_refresh_hud_from_state()
+	elif recovered.get("ok", false):
 		_refresh_hud_from_state()
 		# Only a candidate that existed and failed is damage. A missing checkpoint on
 		# a first launch is a normal fresh start and must not alarm the player.
@@ -324,6 +335,12 @@ func boot() -> void:
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 		if not start_save.get("ok", false):
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+
+	# A save of shift one with nothing done in it is not a record (R4-12): a
+	# visitor who loaded the page and left came back to CONTINUE SHIFT ONE,
+	# NEW GAME - erases your record, and never saw the keys.
+	if _had_save_at_boot and not _save_has_progress():
+		_had_save_at_boot = false
 
 	if title_screen != null and not _title_dismissed:
 		title_screen.call("configure", _resume_label(), _progress_summary())
@@ -356,15 +373,29 @@ func _present_briefing() -> void:
 		_flush_toast()
 	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
+	var rule := time_rule_text()
 	# On the record once: CONTINUE presents the briefing again over a
 	# transcript that already opens with it (R3-02).
 	if _transcript.is_empty():
 		_log_line(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
-	dialogue.present(
-		String(briefing.get("speaker", "")),
-		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
-	)
+		_log_line(TIME_RULE_TITLE, rule)
+	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
+	# The one rule on a page of its own, after the briefing (R4-08): it came
+	# last in a box of some 480 characters, about a COMMIT not yet seen.
+	if not rule.is_empty():
+		_dialogue_queue.push_front({"speaker": TIME_RULE_TITLE, "body": rule, "accent": Color(0, 0, 0, 0)})
 	_sync_player_controls()
+
+
+const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"
+
+
+## The shift's time rule as its page shows it: the authored line with
+## {actions} read off the shift's own budget, in the device's key names.
+func time_rule_text() -> String:
+	var rule := String(content.get("briefing", {}).get("time_rule", ""))
+	rule = rule.replace("{actions}", str(int(content.get("action_budget", chapter.action_budget if chapter != null else 0))))
+	return InputGlyphs.line(rule)
 
 
 ## Off for tools that photograph gameplay moments right after a shift opens -
@@ -457,12 +488,19 @@ func _flush_toast() -> void:
 ## ONE on the same card, and a chapter title long enough to reach the screen
 ## edge would be worse than useless there.
 func _resume_label() -> String:
-	if not _had_save_at_boot:
+	if not _had_save_at_boot or not _save_has_progress():
 		return ""
 	var index := chapter_paths.find(chapter_path)
 	if index < 0:
 		return "YOUR SHIFT"
 	return _shift_name(index)
+
+
+## Whether the restored state is anything to continue: past shift one, an
+## action spent, or a conclusion on file.
+func _save_has_progress() -> bool:
+	return chapter_paths.find(chapter_path) > 0 or (chapter != null and chapter.action_count > 0) \
+		or not pillars.is_empty()
 
 
 ## What the title card may say about the runs that came before this one.
@@ -598,6 +636,7 @@ func _wire_signals() -> void:
 			board_ui.report_requested.connect(_open_report)
 		if board_ui.has_signal("visibility_changed"):
 			board_ui.visibility_changed.connect(_sync_player_controls)
+			board_ui.visibility_changed.connect(_on_board_visibility_changed)
 		# One readiness source for the FILE pane and the report (R3-01).
 		if "readiness" in board_ui:
 			board_ui.readiness = filing_readiness
@@ -776,6 +815,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	board_ui.visible = not board_ui.visible
 	if board_ui.visible:
+		if board_ui.has_method("focus_tab"):
+			board_ui.focus_tab(board_open_focus())
 		UiMotion.pop(board_ui)
 	else:
 		UiMotion.closed(self)
@@ -807,6 +848,10 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 		var priced := interaction_data.duplicate()
 		priced["spent"] = chapter.action_count
 		priced["budget"] = chapter.action_budget
+		# The tab is the confirmation's first words: "COMMIT · ONE OF TWO".
+		if is_side_scene(interaction_data):
+			priced["confirmation"] = String(priced.get("confirmation", "")).replace(
+				"COMMIT", "COMMIT" + ONE_OF_TWO)
 		dialogue.present_confirmation(priced)
 	_sync_player_controls()
 
@@ -1053,7 +1098,7 @@ func _present_ending_close() -> void:
 ## A fresh run's first shift, once the briefing is read: the keys, along the
 ## bottom, for a while. Not for a player who is continuing a record.
 func _offer_controls() -> void:
-	if _controls_offered or _had_save_at_boot or not is_inside_tree() or chapter == null:
+	if _controls_offered or not is_inside_tree() or chapter == null:
 		return
 	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
 		return
@@ -1145,6 +1190,8 @@ func advance_to_next_chapter() -> bool:
 		hud.configure(budget, content.get("thresholds", []))
 	if board_ui != null and board_ui.has_method("configure"):
 		board_ui.configure(board, content["board"], evidence, content["clues"])
+	_board_card_slot = ""
+	_board_file_offered = false
 	if report_ui != null and report_ui.has_method("configure"):
 		report_ui.configure(content["reports"], content["clues"])
 	_share_central_question()
@@ -1331,13 +1378,16 @@ func _on_threshold_changed(threshold_id: String) -> void:
 				"alarm_state" if threshold_id == "alarm_state" else "lockdown_state"
 			)
 		presentation.caption_requested.emit(threshold_caption)
-		_queue_dialogue(
-			String(threshold.get("npc_speaker", "MARA")),
-			String(threshold.get("npc_line", ""))
-		)
+		if not _filing_commit:
+			_queue_dialogue(
+				String(threshold.get("npc_speaker", "MARA")),
+				String(threshold.get("npc_line", ""))
+			)
 		_suppress_cue_captions = false
+		_filing_commit = false
 		return
 	_suppress_cue_captions = false
+	_filing_commit = false
 
 
 ## Where the shift just moved forward, the room answers: a ring off the
@@ -1377,6 +1427,7 @@ func _time_pulse() -> void:
 ## report's canvas, and its marker is hidden under the panel anyway.
 func _on_audio_committed(event: Dictionary) -> void:
 	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
+	_filing_commit = String(event.get("interaction_id", "")) == "submit_report"
 	if String(event.get("interaction_id", "")) != "submit_report":
 		_play_cue(time_advance_cue)
 		if bool(event.get("advances_time", false)):
@@ -1896,6 +1947,8 @@ func _refresh_target_prompt() -> void:
 		match state:
 			"commit":
 				hint = "E · %sCOMMIT — TIME ADVANCES" % about
+				if is_side_scene(_open_action(_focused_target)):
+					hint += ONE_OF_TWO
 				mode = TargetMarker.Mode.COMMIT
 			"free":
 				hint = "E · %sREAD — FREE" % about
@@ -2008,6 +2061,27 @@ func _target_state(target_id: String) -> String:
 	if spent:
 		return "spent"
 	return ""
+
+
+## A side scene's commit says it rules the other out (R4-11): both open
+## together, and a player took one and only then learnt the other had gone.
+const ONE_OF_TWO := " · ONE OF TWO"
+
+
+## Whether `action` is one of a shift's two side scenes: it spends the side
+## channel, which shuts the other.
+static func is_side_scene(action: Dictionary) -> bool:
+	return (action.get("set", []) as Array).has("side_channel_spent")
+
+
+## The action E would take at `target_id` now (InteractionController.
+## request_target's choice), {} when none is open.
+func _open_action(target_id: String) -> Dictionary:
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		if String(action.get("target", "")) == target_id and interaction.conditions_met(action, chapter.flags):
+			return action
+	return {}
 
 
 ## An action not open now that a later step can still open: it lacks a flag
@@ -2376,13 +2450,54 @@ func _show_evidence_card(clue_id: String) -> void:
 		if String(clue.get("id", "")) != clue_id:
 			continue
 		var source: Dictionary = clue.get("source", {})
+		var slot := evidence_card_slot(clue)
+		if not slot.is_empty():
+			_board_card_slot = slot
 		hud.show_evidence(
 			String(clue.get("title", clue_id)),
 			String(source.get("label", "")),
-			evidence_card_slot(clue),
-			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", "")))
+			slot,
+			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", ""))),
+			bool(clue.get("valid_for_report", true))
 		)
 		return
+
+
+## The board's pins are saved when it closes (R4-20): they used to reach
+## disk only with a commit or a quit to the title, and a player who closed
+## the tab during the board work came back to an empty board. Only a board
+## the player had open - the hides at boot and between shifts save nothing.
+func _on_board_visibility_changed() -> void:
+	if board_ui == null:
+		return
+	if board_ui.visible:
+		_board_open_seen = true
+		return
+	if not _board_open_seen:
+		return
+	_board_open_seen = false
+	if _run_complete or content.is_empty() or saves == null:
+		return
+	var board_save: Dictionary = saves.save_stable(make_snapshot())
+	if not board_save.get("ok", false):
+		push_error("board checkpoint failed: %s" % str(board_save.get("error", "unknown")))
+
+
+## The tab the board opens on (R4-27): FILE the first time it opens with the
+## case holding, else the slot the last evidence card pointed at, once; ""
+## leaves the board on the tab it kept. It used to open on ACTOR whatever
+## the card had just said.
+func board_open_focus() -> String:
+	if bool(filing_readiness().get("ok", false)):
+		if not _board_file_offered:
+			_board_file_offered = true
+			_board_card_slot = ""
+			return "report"
+	else:
+		_board_file_offered = false
+	var slot := _board_card_slot
+	_board_card_slot = ""
+	return slot
 
 
 ## The slot the evidence card points at: the first of the clue's slots that
@@ -2489,15 +2604,52 @@ func make_snapshot() -> Dictionary:
 	}
 
 
-func _restore_snapshot(snapshot: Dictionary) -> void:
+## Whether the snapshot restored whole. A save can validate and still name
+## what this build does not have - a clue renamed between builds - and then
+## the evidence or the board refuses it while the flags have restored: the
+## clues could never be collected again (R4-21). False leaves the state to
+## the caller to reset.
+func _restore_snapshot(snapshot: Dictionary) -> bool:
 	chapter.restore(snapshot.get("chapter", {}))
-	evidence.restore(snapshot.get("evidence", {}))
-	board.restore(snapshot.get("board", {}))
+	if not evidence.restore(snapshot.get("evidence", {})):
+		return false
+	if not board.restore(snapshot.get("board", {})):
+		return false
 	report.restore(snapshot.get("report", {}))
 	var restored: Array = snapshot.get("pillars", [])
 	pillars = restored.duplicate(true)
 	var remembered: Array = snapshot.get("transcript", [])
 	_transcript = remembered.duplicate(true)
+	return true
+
+
+## The loaded chapter's state as a fresh shift has it.
+func _reset_chapter_state() -> void:
+	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
+	evidence.configure(content["clues"])
+	board.configure(content["board"])
+	report.configure(content["reports"])
+	pillars = []
+	_transcript = []
+
+
+## A save that validated but would not restore: back to the shift's start,
+## with the pillars filed before it, or to nothing - and the player is told,
+## in the words a save that could not be read gets. True when the shift's
+## start was restored.
+func _fall_back_to_chapter_start() -> bool:
+	_reset_chapter_state()
+	var start: Dictionary = saves.load_chapter_start()
+	var restored := false
+	if start.get("ok", false):
+		restored = _restore_snapshot(start.get("snapshot", {}))
+		if not restored:
+			_reset_chapter_state()
+	_show_recovery_notice("Your saved shift could not be read. This shift starts over.")
+	var rewrite: Dictionary = saves.save_stable(make_snapshot())
+	if not rewrite.get("ok", false):
+		push_error("fallback checkpoint failed: %s" % str(rewrite.get("error", "unknown")))
+	return restored
 
 
 func _refresh_hud_from_state() -> void:

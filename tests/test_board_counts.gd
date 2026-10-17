@@ -49,14 +49,18 @@ func run(a) -> void:
 		a.is_true(not String(main.board_ui.filing_readiness().get("step", "")).is_empty(),
 			"%s: and names the shift's next step" % id)
 
-		# A person pinned to a slot is named there, not counted.
+		# A person is context, not evidence: no slot takes one (R4-17). Mara
+		# Vale pinned alone to ACTOR read 0/1 against every conclusion, which
+		# looked like a bug and quietly cleared her.
+		for slot in main.content.get("board", {}).get("slots", []):
+			var takes: Array = (slot as Dictionary).get("accepts", [])
+			a.is_true(not takes.has("Person") and not takes.has("Place"),
+				"%s: %s takes no person or place" % [id, (slot as Dictionary).get("id", "")])
 		if id == "cargo_seal_breach":
-			a.equals(main.board.place_node("actor", "mara"), true, "Mara Vale pins to ACTOR")
-			a.equals(canvas._tab_price("actor"), "0/1", "and alone there ACTOR is priced 0/1")
-			a.equals(canvas._price_color("actor"), UiPalette.DIM, "in DIM, not OK-green")
-			a.equals(canvas._pinned_tag("mara"), "named — not evidence", "with her tag saying what she is")
-			a.equals(canvas._pinned_tag("command_access"), "PINNED", "where evidence reads PINNED")
-			a.equals(main.board.remove_node("actor", "mara"), true, "Mara Vale comes back off")
+			a.equals(main.board.place_node("actor", "mara"), false, "ACTOR does not take Mara Vale")
+			a.equals(main.board_ui._offered_nodes("actor").has("mara"), false, "nor offers her")
+			a.equals(canvas._pinned_tag("mara"), "named — not evidence", "A person's tag still says what she is")
+			a.equals(canvas._pinned_tag("command_access", "actor"), "PINNED", "where evidence that counts reads PINNED")
 
 		_check_card_hints(a, main, id)
 
@@ -75,17 +79,12 @@ func run(a) -> void:
 		_check_prices(a, main, canvas, id, "with the shift worked")
 		_check_offers(a, main, id, "with the shift worked")
 		_check_refusal(a, main, id)
+		_check_open_focus(a, main, id, false)
 
 		# A card its slot takes by type but its clue does not name stands
 		# there uncounted, and the slot reads short (R4 P7).
 		if id == "cargo_seal_breach":
-			a.equals(main.board_ui._pin("sequence", "manifest_override"), true,
-				"The countersign pins to SEQUENCE, which takes Evidence")
-			a.equals(canvas._tab_price("sequence"), "0/2",
-				"but SEQUENCE does not count it: its clue names ACTOR and MOTIVE")
-			a.is_true(canvas.file_count_text(canvas._valid_in("sequence"), 2).ends_with("short"),
-				"so the FILE pane reads SEQUENCE short")
-			a.equals(main.board.remove_node("sequence", "manifest_override"), true, "and it comes back off")
+			_check_uncounted_pin(a, main, canvas)
 
 		# The case built: every slot at its minimum, priced so, in green.
 		_fill_board(main)
@@ -96,12 +95,91 @@ func run(a) -> void:
 				"%s: %s holds and is priced OK-green" % [id, slot_id])
 		a.equals(bool(main.board_ui.filing_readiness().get("ok", false)), true,
 			"%s: the FILE pane finds a conclusion to file" % id)
+		_check_open_focus(a, main, id, true)
 
 		checked += 1
 		if not main.advance_to_next_chapter():
 			break
 	a.equals(checked, main.chapter_paths.size(), "Every registered chapter's board was priced")
 	_cleanup(main)
+
+
+## A card pinned where its clue does not name the slot says so (R4-02): it
+## used to play board_pin under a green PINNED while the slot read short.
+func _check_uncounted_pin(a, main, canvas) -> void:
+	main.board_ui.show()
+	var pins_before := _board_pin_players(main.board_ui)
+	a.equals(main.board_ui._pin("sequence", "manifest_override"), true,
+		"The countersign pins to SEQUENCE, which takes Evidence")
+	a.equals(canvas._tab_price("sequence"), "0/2",
+		"but SEQUENCE does not count it: its clue names ACTOR and MOTIVE")
+	a.is_true(canvas.file_count_text(canvas._valid_in("sequence"), 2).ends_with("short"),
+		"so the FILE pane reads SEQUENCE short")
+	a.equals(_board_pin_players(main.board_ui), pins_before, "It plays no board_pin")
+	a.equals(_last_cue(main.board_ui).ends_with("board_tick.wav"), true,
+		"but the tick (got %s)" % _last_cue(main.board_ui))
+	a.equals(canvas._pinned_tag("manifest_override", "sequence"), canvas.UNCOUNTED,
+		"Its tag in SEQUENCE says it does not answer the slot")
+	a.equals(canvas._pinned_tag("manifest_override", "actor"), "PINNED", "where in ACTOR it reads PINNED")
+	var font: Font = canvas.get_theme_default_font()
+	var entry: Dictionary = canvas.evidence_entry(font, "manifest_override", false, true, canvas._frame(font), "sequence")
+	var tag: Dictionary = (entry["lines"] as Array).back()
+	a.equals(String(tag["text"]), canvas.UNCOUNTED, "The evidence list shows the tag")
+	a.equals(tag["color"], UiPalette.DIM, "in DIM, not OK-green")
+	a.equals((entry["lines"] as Array)[0]["color"], UiPalette.DIM, "and the title is not inked as counted")
+	main.board_ui._refresh()
+	var readout := main.board_ui.get_node("EvidenceText") as Label
+	var question := String(main.board_ui.slot_prompts.get("sequence", ""))
+	a.is_true(not question.is_empty() and readout.text.contains(question),
+		"The readout names SEQUENCE's question (got '%s')" % readout.text)
+	a.equals(readout.get_theme_color("font_color"), UiPalette.DIM, "in DIM")
+	a.equals(main.board.remove_node("sequence", "manifest_override"), true, "and it comes back off")
+	var before := _board_pin_players(main.board_ui)
+	a.equals(main.board_ui._pin("actor", "manifest_override"), true, "Pinned where its clue says it belongs")
+	a.equals(_board_pin_players(main.board_ui), before + 1, "it plays board_pin")
+	a.equals(main.board.remove_node("actor", "manifest_override"), true, "and comes back off")
+	main.board_ui.hide()
+
+
+## The board opens where the shift is (R4-27): on the slot the last evidence
+## card named, once; on FILE, once, when the case first holds.
+func _check_open_focus(a, main, id: String, holds: bool) -> void:
+	var board_ui = main.board_ui
+	if holds:
+		a.equals(main.board_open_focus(), "report", "%s: with the case holding the board opens on FILE" % id)
+		a.equals(main.board_open_focus(), "", "%s: once - after that it keeps its own tab" % id)
+		board_ui.hide()
+		board_ui.focus_index = 0
+		main._board_file_offered = false
+		main._unhandled_input(_press("open_board"))
+		a.equals(board_ui.visible, true, "%s: B opens the board" % id)
+		a.equals(String(board_ui.focus_order[board_ui.focus_index]), "report", "%s: on FILE" % id)
+		board_ui.hide()
+		return
+	var clue: Dictionary = {}
+	for entry in main.content.get("clues", []):
+		if not String(main.evidence_card_slot(entry)).is_empty():
+			clue = entry
+	var slot := String(main.evidence_card_slot(clue))
+	main._show_evidence_card(String(clue.get("id", "")))
+	board_ui.hide()
+	board_ui.focus_index = 0
+	main._unhandled_input(_press("open_board"))
+	a.equals(String(board_ui.focus_order[board_ui.focus_index]), slot,
+		"%s: after %s's card the board opens on %s" % [id, clue.get("id", ""), slot])
+	board_ui.focus_tab("")
+	a.equals(String(board_ui.focus_order[board_ui.focus_index]), slot, "%s: an empty tab keeps the focus" % id)
+	board_ui.hide()
+	a.equals(main.board_open_focus(), "", "%s: and the card's slot is offered once" % id)
+
+
+## The path of the last cue the board played.
+func _last_cue(node: Node) -> String:
+	for index in range(node.get_child_count() - 1, -1, -1):
+		var player := node.get_child(index) as AudioStreamPlayer
+		if player != null and player.stream != null:
+			return player.stream.resource_path
+	return ""
 
 
 ## Every slot tab's price is the gate's count over the authored minimum, and
@@ -162,6 +240,9 @@ func _check_card_hints(a, main, id: String) -> void:
 		a.equals(main.evidence_card_slot(still), "sequence", "The 23:14 still's card points at SEQUENCE")
 		a.equals(main.hud.evidence_hint(main.evidence_card_slot(still)), "B case board · SEQUENCE",
 			"in the card's own words")
+		# A side scene's find is never on the board: its card points at the
+		# shift log (R4-10).
+		a.equals(main.hud.evidence_hint("", false), "L shift log", "A find the report cannot use points at the log")
 		# Named ACTOR first, as it was, the card would still skip to SEQUENCE.
 		a.equals(main.evidence_card_slot({"node_type": "Time", "slots": ["actor", "sequence"]}), "sequence",
 			"A slot that refuses the node is skipped for one that takes it")

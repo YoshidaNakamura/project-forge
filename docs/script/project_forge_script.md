@@ -19,7 +19,9 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 > Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.
 
-> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -67,11 +69,11 @@ Prompt: "Pull the berth-transfer receipt from Ilyan's tray?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what it cost. You put it back at the angle you found it.
+> BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what his silence cost. You put it back at the angle you found it.
 
 *Evidence filed:* **Three berths, moved up, free** (from Cargo terminal)
 
-> Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what it cost.
+> Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what his silence cost.
 
 #### mara (dialogue, commit - advances time)
 
@@ -119,11 +121,17 @@ Prompt: "Recover the protected authorisation cache?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own.
+> AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 (VALE, M.) | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own.
 
 *Evidence filed:* **The operator field, one level up** (from Cargo terminal audit cache)
 
 > The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was reissued at 23:16. C0 is Command's own key series; no desk on this deck holds one.
+
+#### seal_lamp (object, free)
+
+Prompt: "Read the green lamp by the seal"
+
+> The lamp on the frame by seal C-17, lit green: BAY C · LANE 2 · CLEAR.
 
 #### report_panel (report, commit - advances time)
 
@@ -155,7 +163,7 @@ MARA:
 
 Slots the player fills before filing:
 
-- **actor** - accepts Person, Evidence
+- **actor** - accepts Evidence
 - **sequence** - accepts Time, Evidence
 - **motive** - accepts Evidence
 
@@ -193,7 +201,9 @@ COMMAND:
 
 > Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.
 
-> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -283,7 +293,7 @@ Prompt: "Accept the SG-2 assay into your shift log?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised.
+> Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised. Over TRIAL FAILED, the screen's header reads RING B · SECOND GROWTH · ON SCHEDULE.
 
 *Evidence filed:* **SG-2 assay: TRIAL FAILED** (from Nutrient index terminal)
 
@@ -370,7 +380,9 @@ COMMAND:
 
 > Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
 
-> Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -428,11 +440,11 @@ Prompt: "Mark the clearance cross-check for tonight's handlers?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Eight badges, eight matches. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths.
+> Eight badges, eight matches. MV-06: Class 3, forty hours, governing OH-0092. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths.
 
-*Evidence filed:* **MV-11's governing standard** (from Clearance console)
+*Evidence filed:* **MV-06's governing standard** (from Clearance console)
 
-> HANDLER MV-11. Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Governing OH-0092. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.
+> HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.
 
 #### cell_seven (object, commit - advances time)
 
@@ -456,7 +468,7 @@ Prompt: "Read what is scratched inside cell seven's frame?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. The stock in seven watches you read them. It does not make a sound.
+> Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. Behind the dropped shutter, something in seven shifts its weight while you read them. It does not make a sound.
 
 *Evidence filed:* **Names, not numbers** (from Cell seven)
 
@@ -542,12 +554,12 @@ Slots the player fills before filing:
 ### Conclusions offered on the report (the player files one)
 
 1. Two programmes, one borrowing from the other: the stock's exposure limit was written after the series split and copied to the crew, so a handler is cleared to a limit written for an animal.
-2. The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-11's clearance names a standard that will not open.
+2. The crew's standard has been purged: OH-0092 went under its retention class when the series split, which is why MV-06's clearance names a standard that will not open.
 3. The crew and the stock are two branches of one programme: the standard that sets a handler's hours and the one bolted to cell 7 share an accession older than either series.
 
 ### After filing - REPORT FILED — SHIFT THREE
 
-> Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-11, whose clearance renews at wake cycle under OH-0092.
+> Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-06, whose clearance renews at wake cycle under OH-0092.
 
 COMMAND:
 > COMMAND: Series structure is an administrative matter and is not evidence of programme structure. Your Bay C and Ring B reports have been consolidated with this one under incident GC-6.
@@ -633,7 +645,7 @@ COMMAND:
 - Shift 3, conclusion 2: false; needs clues clearance_pair, holm_taxonomy
 - Shift 3, conclusion 3: **TRUE** (canonical); needs clues custody_strip, concordance_hit
   - clue "ORIG-ACC on the rack strip" supports: occurred_before_after, supports
-  - clue "MV-11's governing standard" supports: authorized, contradicts
+  - clue "MV-06's governing standard" supports: authorized, contradicts
   - clue "Cell 7, clause 4" supports: was_at, supports
   - clue "Migration M-3, residue zero" supports: occurred_before_after, contradicts
   - clue "A count that does not match" supports: contradicts, supports

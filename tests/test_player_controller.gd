@@ -122,6 +122,14 @@ func _test_glance(a) -> void:
 
 func _test_controls_enabled_flag(a) -> void:
 	var player = PlayerControllerScript.new()
+	# A body with its figure, as the scene has it (a bare one looked
+	# $Sprite2D up and logged its absence, R4-37). Out of the tree: _ready
+	# wants the scene's probe, which this flag check does not need.
+	var figure := Sprite2D.new()
+	figure.name = "Sprite2D"
+	figure.hframes = player.COLUMNS
+	figure.vframes = 4
+	player.add_child(figure)
 	a.is_true(
 		"controls_enabled" in player,
 		"PlayerController should expose controls_enabled"
@@ -165,6 +173,11 @@ func _test_reach(a) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var player = (load("res://scenes/player.tscn") as PackedScene).instantiate()
 	tree.root.add_child(player)
+	# A space of its own: the harness's world never steps, and move_and_slide
+	# outside one logged body_test_motion errors into the suite (R4-37).
+	var space := PhysicsServer2D.space_create()
+	PhysicsServer2D.space_set_active(space, true)
+	PhysicsServer2D.body_set_space(player.get_rid(), space)
 	var sprite := player.get_node("Sprite2D") as Sprite2D
 	a.equals(sprite.hframes, player.COLUMNS, "The sprite's columns match the controller's sheet")
 	player.nearby_targets.append("seal_c17")
@@ -197,3 +210,4 @@ func _test_reach(a) -> void:
 	a.is_true(not player.is_reaching(), "Walking off ends a reach at once")
 	tree.root.remove_child(player)
 	player.free()
+	PhysicsServer2D.free_rid(space)
