@@ -10,7 +10,7 @@ extends RefCounted
 const Story := preload("res://tests/story_lookup.gd")
 
 const PAYOFFS := {
-	"pull_berth_receipt": ["wife and two children", "That is what it cost."],
+	"pull_berth_receipt": ["wife and two children", "That is what his silence cost."],
 	"linger_mara": ["a hearing stands the whole crew"],
 	"trace_return_line": ["measuring what the water carries out"],
 	# R4: Bank B is the un-dosed bank, so the programme plants more of the

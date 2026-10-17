@@ -148,7 +148,7 @@
     {
       "id": "ilyan_receipt",
       "title": "Three berths, moved up, free",
-      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what it cost.",
+      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what his silence cost.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -232,7 +232,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Pull the berth-transfer receipt from Ilyan's tray?",
-      "text": "BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what it cost. You put it back at the angle you found it."
+      "text": "BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what his silence cost. You put it back at the angle you found it."
     },
     {
       "id": "question_mara",
@@ -326,7 +326,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Recover the protected authorisation cache?",
-      "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own."
+      "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 (VALE, M.) | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own."
     },
     {
       "id": "read_seal_lamp",
