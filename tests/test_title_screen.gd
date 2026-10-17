@@ -26,6 +26,7 @@ func run(a) -> void:
 	_test_credits_open_and_close(a, save_root)
 	_test_final_card_offers_a_way_back(a, save_root)
 	_test_second_launch_offers_to_continue(a, save_root)
+	_test_no_progress_is_not_a_record(a, "user://saves_test_title_none_%d" % Time.get_ticks_usec())
 
 
 func _test_title_gates_the_briefing(a, save_root: String) -> void:
@@ -201,6 +202,8 @@ func _test_second_launch_offers_to_continue(a, save_root: String) -> void:
 	if first == null:
 		return
 	first._dismiss_title()
+	# A record is a shift with something done in it (R4-12).
+	_commit(first, "log_seal")
 	_cleanup(first, false)
 
 	var second = _boot(a, save_root)
@@ -225,6 +228,45 @@ func _test_second_launch_offers_to_continue(a, save_root: String) -> void:
 			"A launch with a record should also offer to discard it"
 		)
 	_cleanup(second, true)
+
+
+## A visitor who loaded the page and left without playing (R4-12): what is on
+## disk is shift one at its first second. It is not a record: the next launch
+## offers BEGIN SHIFT ONE, no NEW GAME that erases anything, and the keys'
+## strip is due once the briefing is read.
+func _test_no_progress_is_not_a_record(a, save_root: String) -> void:
+	var first = _boot(a, save_root)
+	if first == null:
+		return
+	first._dismiss_title()
+	a.is_true(not String(first.saves.peek_chapter_id().get("chapter_id", "")).is_empty(),
+		"Opening the shift writes its first checkpoint")
+	_cleanup(first, false)
+	var second = _boot(a, save_root)
+	if second == null:
+		return
+	a.equals(second._had_save_at_boot, false, "A save with nothing done is not a record")
+	a.equals(second._resume_label(), "", "so the title names nothing to continue")
+	var labels: Array = []
+	for entry in second.title_screen.entries:
+		labels.append(String((entry as Dictionary).get("label", "")))
+	a.is_true(labels.has("BEGIN SHIFT ONE") and not labels.has("NEW GAME"),
+		"It offers BEGIN SHIFT ONE and nothing to erase (got %s)" % str(labels))
+	second._dismiss_title()
+	for _page in 4:
+		if second.dialogue.visible:
+			second.dialogue.dismiss()
+			second._on_dialogue_dismissed()
+	# The keys' strip needs a live tree (the harness has none), so what is
+	# checked is what it asks: shift one, nothing spent, nothing up - and no
+	# longer whether a save was found at boot.
+	a.equals(second.dialogue.visible, false, "The briefing and the rule read, nothing is up")
+	a.equals(second.chapter.action_count, 0, "in shift one with nothing spent: the keys' strip is due")
+	_cleanup(second, true)
+
+
+func _commit(main, interaction_id: String) -> void:
+	main.commit_interaction(load("res://scripts/core/interaction_result.gd").from_content(main._find_interaction(interaction_id)))
 
 
 func _boot(a, save_root: String):

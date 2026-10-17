@@ -148,32 +148,34 @@ func snapshot() -> Dictionary:
 	}
 
 
-func restore(data: Dictionary) -> void:
+## Whether the saved board was taken: false, and nothing changed, for a pin
+## or a link this build's board cannot hold (R4-21).
+func restore(data: Dictionary) -> bool:
 	if not data.has("placements") or typeof(data["placements"]) != TYPE_DICTIONARY:
-		return
+		return false
 	if not data.has("relations") or typeof(data["relations"]) != TYPE_ARRAY:
-		return
+		return false
 
 	var next_placements: Dictionary = {}
 	var placements_data: Dictionary = data["placements"]
 	for slot_key in placements_data:
 		if typeof(slot_key) != TYPE_STRING or not _slots.has(slot_key):
-			return
+			return false
 		var value: Variant = placements_data[slot_key]
 		if typeof(value) != TYPE_ARRAY:
-			return
+			return false
 		var slot: Dictionary = _slots[slot_key]
 		var accepts: Array = slot.get("accepts", [])
 		var seen: Dictionary = {}
 		var next_nodes: Array = []
 		for node_id in value:
 			if typeof(node_id) != TYPE_STRING:
-				return
+				return false
 			if not _nodes.has(node_id) or seen.has(node_id):
-				return
+				return false
 			var node: Dictionary = _nodes[node_id]
 			if node.get("type") not in accepts:
-				return
+				return false
 			seen[node_id] = true
 			next_nodes.append(node_id)
 		next_placements[slot_key] = next_nodes
@@ -182,29 +184,30 @@ func restore(data: Dictionary) -> void:
 	var seen_relations: Dictionary = {}
 	for relation_value in data["relations"]:
 		if typeof(relation_value) != TYPE_DICTIONARY:
-			return
+			return false
 		var relation: Dictionary = relation_value
 		if not _valid_relation_shape(relation):
-			return
+			return false
 		var normalized := {
 			"from": relation["from"],
 			"relation": relation["relation"],
 			"to": relation["to"],
 		}
 		if not _is_allowed_relation(normalized):
-			return
+			return false
 		var key := "%s|%s|%s" % [
 			normalized["from"],
 			normalized["relation"],
 			normalized["to"],
 		]
 		if seen_relations.has(key):
-			return
+			return false
 		seen_relations[key] = true
 		next_relations.append(normalized)
 
 	_placements = next_placements
 	_relations = next_relations
+	return true
 
 
 func _is_allowed_relation(candidate: Dictionary) -> bool:

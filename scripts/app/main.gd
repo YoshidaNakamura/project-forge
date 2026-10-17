@@ -130,6 +130,7 @@ var _filing_commit := false
 ## once; FILE, once, when the case first holds. "" keeps the board's own focus.
 var _board_card_slot := ""
 var _board_file_offered := false
+var _board_open_seen := false
 # The full-screen keys' handler, a child that runs through the pause.
 var _display_keys: Node
 ## A cue started, by its player's name: what the harness can hear, having
@@ -308,8 +309,10 @@ func boot() -> void:
 		final_choice.close()
 
 	var recovered: Dictionary = saves.load_with_recovery()
-	if recovered.get("ok", false):
-		_restore_snapshot(recovered.get("snapshot", {}))
+	if recovered.get("ok", false) and not _restore_snapshot(recovered.get("snapshot", {})):
+		_fall_back_to_chapter_start()
+		_refresh_hud_from_state()
+	elif recovered.get("ok", false):
 		_refresh_hud_from_state()
 		# Only a candidate that existed and failed is damage. A missing checkpoint on
 		# a first launch is a normal fresh start and must not alarm the player.
@@ -332,6 +335,12 @@ func boot() -> void:
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 		if not start_save.get("ok", false):
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+
+	# A save of shift one with nothing done in it is not a record (R4-12): a
+	# visitor who loaded the page and left came back to CONTINUE SHIFT ONE,
+	# NEW GAME - erases your record, and never saw the keys.
+	if _had_save_at_boot and not _save_has_progress():
+		_had_save_at_boot = false
 
 	if title_screen != null and not _title_dismissed:
 		title_screen.call("configure", _resume_label(), _progress_summary())
@@ -479,12 +488,19 @@ func _flush_toast() -> void:
 ## ONE on the same card, and a chapter title long enough to reach the screen
 ## edge would be worse than useless there.
 func _resume_label() -> String:
-	if not _had_save_at_boot:
+	if not _had_save_at_boot or not _save_has_progress():
 		return ""
 	var index := chapter_paths.find(chapter_path)
 	if index < 0:
 		return "YOUR SHIFT"
 	return _shift_name(index)
+
+
+## Whether the restored state is anything to continue: past shift one, an
+## action spent, or a conclusion on file.
+func _save_has_progress() -> bool:
+	return chapter_paths.find(chapter_path) > 0 or (chapter != null and chapter.action_count > 0) \
+		or not pillars.is_empty()
 
 
 ## What the title card may say about the runs that came before this one.
@@ -620,6 +636,7 @@ func _wire_signals() -> void:
 			board_ui.report_requested.connect(_open_report)
 		if board_ui.has_signal("visibility_changed"):
 			board_ui.visibility_changed.connect(_sync_player_controls)
+			board_ui.visibility_changed.connect(_on_board_visibility_changed)
 		# One readiness source for the FILE pane and the report (R3-01).
 		if "readiness" in board_ui:
 			board_ui.readiness = filing_readiness
@@ -1081,7 +1098,7 @@ func _present_ending_close() -> void:
 ## A fresh run's first shift, once the briefing is read: the keys, along the
 ## bottom, for a while. Not for a player who is continuing a record.
 func _offer_controls() -> void:
-	if _controls_offered or _had_save_at_boot or not is_inside_tree() or chapter == null:
+	if _controls_offered or not is_inside_tree() or chapter == null:
 		return
 	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
 		return
@@ -2446,6 +2463,26 @@ func _show_evidence_card(clue_id: String) -> void:
 		return
 
 
+## The board's pins are saved when it closes (R4-20): they used to reach
+## disk only with a commit or a quit to the title, and a player who closed
+## the tab during the board work came back to an empty board. Only a board
+## the player had open - the hides at boot and between shifts save nothing.
+func _on_board_visibility_changed() -> void:
+	if board_ui == null:
+		return
+	if board_ui.visible:
+		_board_open_seen = true
+		return
+	if not _board_open_seen:
+		return
+	_board_open_seen = false
+	if _run_complete or content.is_empty() or saves == null:
+		return
+	var board_save: Dictionary = saves.save_stable(make_snapshot())
+	if not board_save.get("ok", false):
+		push_error("board checkpoint failed: %s" % str(board_save.get("error", "unknown")))
+
+
 ## The tab the board opens on (R4-27): FILE the first time it opens with the
 ## case holding, else the slot the last evidence card pointed at, once; ""
 ## leaves the board on the tab it kept. It used to open on ACTOR whatever
@@ -2567,15 +2604,52 @@ func make_snapshot() -> Dictionary:
 	}
 
 
-func _restore_snapshot(snapshot: Dictionary) -> void:
+## Whether the snapshot restored whole. A save can validate and still name
+## what this build does not have - a clue renamed between builds - and then
+## the evidence or the board refuses it while the flags have restored: the
+## clues could never be collected again (R4-21). False leaves the state to
+## the caller to reset.
+func _restore_snapshot(snapshot: Dictionary) -> bool:
 	chapter.restore(snapshot.get("chapter", {}))
-	evidence.restore(snapshot.get("evidence", {}))
-	board.restore(snapshot.get("board", {}))
+	if not evidence.restore(snapshot.get("evidence", {})):
+		return false
+	if not board.restore(snapshot.get("board", {})):
+		return false
 	report.restore(snapshot.get("report", {}))
 	var restored: Array = snapshot.get("pillars", [])
 	pillars = restored.duplicate(true)
 	var remembered: Array = snapshot.get("transcript", [])
 	_transcript = remembered.duplicate(true)
+	return true
+
+
+## The loaded chapter's state as a fresh shift has it.
+func _reset_chapter_state() -> void:
+	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
+	evidence.configure(content["clues"])
+	board.configure(content["board"])
+	report.configure(content["reports"])
+	pillars = []
+	_transcript = []
+
+
+## A save that validated but would not restore: back to the shift's start,
+## with the pillars filed before it, or to nothing - and the player is told,
+## in the words a save that could not be read gets. True when the shift's
+## start was restored.
+func _fall_back_to_chapter_start() -> bool:
+	_reset_chapter_state()
+	var start: Dictionary = saves.load_chapter_start()
+	var restored := false
+	if start.get("ok", false):
+		restored = _restore_snapshot(start.get("snapshot", {}))
+		if not restored:
+			_reset_chapter_state()
+	_show_recovery_notice("Your saved shift could not be read. This shift starts over.")
+	var rewrite: Dictionary = saves.save_stable(make_snapshot())
+	if not rewrite.get("ok", false):
+		push_error("fallback checkpoint failed: %s" % str(rewrite.get("error", "unknown")))
+	return restored
 
 
 func _refresh_hud_from_state() -> void:

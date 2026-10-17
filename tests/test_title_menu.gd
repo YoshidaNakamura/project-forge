@@ -52,6 +52,9 @@ func _test_first_launch_offers_one_way_in(a, save_root: String) -> void:
 	a.equals(main.title_screen.selected, 0, "The menu opens on its first entry")
 	main._unhandled_input(_action("ui_accept"))
 	a.equals(main.title_screen.visible, false, "ENTER on the only entry opens the shift")
+	# One action spent, so what this launch leaves is a record (R4-12: a
+	# shift one with nothing done in it is not).
+	main.commit_interaction(load("res://scripts/core/interaction_result.gd").from_content(main._find_interaction("log_seal")))
 	_cleanup(main, false)
 
 
