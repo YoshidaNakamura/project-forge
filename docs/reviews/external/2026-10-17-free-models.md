@@ -79,3 +79,17 @@ Not taken:
   is_canonical through bool().
 - Pulling Mara one commit earlier (GLM): it changes the shift 1 chain and the
   fairness table for a small gain.
+
+## Addendum — a vision model on the screenshots
+
+Nemotron 3.5 Super VL (free) looked at the five store screenshots plus the
+briefing, report and settings captures (raw reply:
+`2026-10-17-free-models/vision_nemotron.md`). UI 7/10, screenshot appeal
+7/10: "the art direction is compelling enough to wishlist", with a pass asked
+for on contrast, spacing and text density. Checked against the captures, most
+findings do not hold: the chosen report card already has a white border, a
+lighter fill and full-ink text; the locked fourth ending is meant to draw the
+eye (it sells the replay); the dim 0/7 counter is dim because nothing is spent
+yet. Kept as notes for a later UI pass: the case board's readout is one long
+block of small text, and four volumes at the same default read as
+placeholders in a screenshot.
