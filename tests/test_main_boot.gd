@@ -169,6 +169,19 @@ func _test_free_text_dialogue_is_modal(a) -> void:
 	main.dialogue._unhandled_input(accept)
 
 	a.equals(dismissed_count.size(), 1, "Free-text accept should emit dismissed once")
+	# The briefing gone, the one rule follows on a page of its own (R4-08),
+	# with the shift's own budget in it, then the room.
+	a.equals(main.dialogue.visible, true, "The time rule's page follows the briefing")
+	a.equals(String(main.dialogue.speaker_label.text), main.TIME_RULE_TITLE, "under its own title")
+	var rule := String(main.dialogue.body_label.text)
+	a.is_true(rule.contains("COMMIT"), "It names COMMIT (got '%s')" % rule)
+	a.is_true(rule.contains("%d actions" % int(main.content.get("action_budget", 0))),
+		"and the shift's action count, read from the content (got '%s')" % rule)
+	a.is_true(rule.contains("case board (B)"), "and the board's key (got '%s')" % rule)
+	a.is_true(not rule.contains("{actions}"), "with no token left in it")
+	main.dialogue._unhandled_input(accept)
+	main.dialogue._unhandled_input(accept)
+	a.equals(dismissed_count.size(), 2, "and goes with the next accept")
 	a.equals(main.dialogue.visible, false, "Free-text accept should hide dialogue")
 	a.equals(
 		main.dialogue.awaiting_confirmation,

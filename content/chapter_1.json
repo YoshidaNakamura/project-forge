@@ -7,7 +7,7 @@
   "briefing": {
     "speaker": "Bay Supervisor Ilyan, recorded",
     "text": "Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.",
-    "time_rule": "Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do."
+    "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -327,6 +327,20 @@
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Recover the protected authorisation cache?",
       "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own."
+    },
+    {
+      "id": "read_seal_lamp",
+      "kind": "object",
+      "target": "seal_lamp",
+      "requires": [],
+      "forbids": [],
+      "set": [],
+      "complete_duties": [],
+      "grant_clues": [],
+      "advances_time": false,
+      "confirmation": "",
+      "prompt": "Read the green lamp by the seal",
+      "text": "The lamp on the frame by seal C-17, lit green: BAY C · LANE 2 · CLEAR."
     },
     {
       "id": "submit_report",

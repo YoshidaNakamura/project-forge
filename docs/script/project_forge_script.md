@@ -19,7 +19,9 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 > Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.
 
-> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -125,6 +127,12 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 > The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was reissued at 23:16. C0 is Command's own key series; no desk on this deck holds one.
 
+#### seal_lamp (object, free)
+
+Prompt: "Read the green lamp by the seal"
+
+> The lamp on the frame by seal C-17, lit green: BAY C · LANE 2 · CLEAR.
+
 #### report_panel (report, commit - advances time)
 
 *needs: audit_recovered; closed once: report_submitted*
@@ -193,7 +201,9 @@ COMMAND:
 
 > Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.
 
-> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -283,7 +293,7 @@ Prompt: "Accept the SG-2 assay into your shift log?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised.
+> Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised. Over TRIAL FAILED, the screen's header reads RING B · SECOND GROWTH · ON SCHEDULE.
 
 *Evidence filed:* **SG-2 assay: TRIAL FAILED** (from Nutrient index terminal)
 
@@ -370,7 +380,9 @@ COMMAND:
 
 > Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
 
-> Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward. Before you file, there is room for one thing nobody asked you to do.
+### How the shift runs (its own page, after the briefing)
+
+> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 

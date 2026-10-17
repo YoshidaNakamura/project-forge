@@ -79,9 +79,11 @@ func run(a) -> void:
 		# briefing under its recorded voice, an action's text as a SHIFT LOG
 		# line, a threshold under its NPC, the conclusion under its title.
 		var briefing: Dictionary = chapter.get("briefing", {})
-		_check_dialogue(a, dialogue_box, id, "briefing", "%s\n\n%s" % [
-			String(briefing.get("text", "")), String(briefing.get("time_rule", "")),
-		], String(briefing.get("speaker", "")))
+		_check_dialogue(a, dialogue_box, id, "briefing", String(briefing.get("text", "")),
+			String(briefing.get("speaker", "")))
+		# The time rule, on its own page (R4-08), at its widest number.
+		_check_dialogue(a, dialogue_box, id, "time rule",
+			String(briefing.get("time_rule", "")).replace("{actions}", "99"), "HOW THE SHIFT RUNS")
 
 		for interaction in chapter.get("interactions", []):
 			var action := interaction as Dictionary

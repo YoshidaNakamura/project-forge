@@ -7,7 +7,7 @@
   "briefing": {
     "speaker": "Ring Supervisor Adeyemi, recorded",
     "text": "Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.",
-    "time_rule": "Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do."
+    "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -323,7 +323,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the SG-2 assay into your shift log?",
-      "text": "Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised."
+      "text": "Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised. Over TRIAL FAILED, the screen's header reads RING B · SECOND GROWTH · ON SCHEDULE."
     },
     {
       "id": "open_sample_bay",

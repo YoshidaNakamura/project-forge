@@ -404,12 +404,17 @@ func _process(delta: float) -> void:
 
 
 ## The evidence card's way to the board, in the hint grammar: the key, and
-## the slot the clue goes to when it names one.
-static func evidence_hint(slot: String) -> String:
+## the slot the clue goes to when it names one. A find the report cannot use
+## (a side scene's) is never on the board: its way back is the shift log
+## (R4-10 - "B case board" looked like a bug just before filing).
+static func evidence_hint(slot: String, on_board := true) -> String:
+	if not on_board:
+		return "L shift log"
 	return "B case board" + (" · %s" % slot.to_upper() if not slot.is_empty() else "")
 
 
-func show_evidence(title: String, source: String, slot: String = "", kind: String = "") -> void:
+func show_evidence(title: String, source: String, slot: String = "", kind: String = "",
+		on_board := true) -> void:
 	if not is_inside_tree() or title.is_empty():
 		return
 	if _evidence_card != null and is_instance_valid(_evidence_card):
@@ -463,7 +468,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
 		stack.add_child(where)
 	# The way to the board, as keycaps like every other hint in the game.
-	stack.add_child(_key_line(evidence_hint(slot), Color(0.4, 0.46, 0.54), name_label.get_theme_font("font")))
+	stack.add_child(_key_line(evidence_hint(slot, on_board), Color(0.4, 0.46, 0.54), name_label.get_theme_font("font")))
 	add_child(card)
 	_evidence_card = card
 	card.reset_size()

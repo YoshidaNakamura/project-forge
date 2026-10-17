@@ -364,15 +364,29 @@ func _present_briefing() -> void:
 		_flush_toast()
 	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
+	var rule := time_rule_text()
 	# On the record once: CONTINUE presents the briefing again over a
 	# transcript that already opens with it (R3-02).
 	if _transcript.is_empty():
 		_log_line(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
-	dialogue.present(
-		String(briefing.get("speaker", "")),
-		"%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
-	)
+		_log_line(TIME_RULE_TITLE, rule)
+	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
+	# The one rule on a page of its own, after the briefing (R4-08): it came
+	# last in a box of some 480 characters, about a COMMIT not yet seen.
+	if not rule.is_empty():
+		_dialogue_queue.push_front({"speaker": TIME_RULE_TITLE, "body": rule, "accent": Color(0, 0, 0, 0)})
 	_sync_player_controls()
+
+
+const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"
+
+
+## The shift's time rule as its page shows it: the authored line with
+## {actions} read off the shift's own budget, in the device's key names.
+func time_rule_text() -> String:
+	var rule := String(content.get("briefing", {}).get("time_rule", ""))
+	rule = rule.replace("{actions}", str(int(content.get("action_budget", chapter.action_budget if chapter != null else 0))))
+	return InputGlyphs.line(rule)
 
 
 ## Off for tools that photograph gameplay moments right after a shift opens -
@@ -817,6 +831,10 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 		var priced := interaction_data.duplicate()
 		priced["spent"] = chapter.action_count
 		priced["budget"] = chapter.action_budget
+		# The tab is the confirmation's first words: "COMMIT · ONE OF TWO".
+		if is_side_scene(interaction_data):
+			priced["confirmation"] = String(priced.get("confirmation", "")).replace(
+				"COMMIT", "COMMIT" + ONE_OF_TWO)
 		dialogue.present_confirmation(priced)
 	_sync_player_controls()
 
@@ -1912,6 +1930,8 @@ func _refresh_target_prompt() -> void:
 		match state:
 			"commit":
 				hint = "E · %sCOMMIT — TIME ADVANCES" % about
+				if is_side_scene(_open_action(_focused_target)):
+					hint += ONE_OF_TWO
 				mode = TargetMarker.Mode.COMMIT
 			"free":
 				hint = "E · %sREAD — FREE" % about
@@ -2024,6 +2044,27 @@ func _target_state(target_id: String) -> String:
 	if spent:
 		return "spent"
 	return ""
+
+
+## A side scene's commit says it rules the other out (R4-11): both open
+## together, and a player took one and only then learnt the other had gone.
+const ONE_OF_TWO := " · ONE OF TWO"
+
+
+## Whether `action` is one of a shift's two side scenes: it spends the side
+## channel, which shuts the other.
+static func is_side_scene(action: Dictionary) -> bool:
+	return (action.get("set", []) as Array).has("side_channel_spent")
+
+
+## The action E would take at `target_id` now (InteractionController.
+## request_target's choice), {} when none is open.
+func _open_action(target_id: String) -> Dictionary:
+	for entry in interaction.interactions.values():
+		var action: Dictionary = entry
+		if String(action.get("target", "")) == target_id and interaction.conditions_met(action, chapter.flags):
+			return action
+	return {}
 
 
 ## An action not open now that a later step can still open: it lacks a flag
@@ -2399,7 +2440,8 @@ func _show_evidence_card(clue_id: String) -> void:
 			String(clue.get("title", clue_id)),
 			String(source.get("label", "")),
 			slot,
-			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", "")))
+			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", ""))),
+			bool(clue.get("valid_for_report", true))
 		)
 		return
 

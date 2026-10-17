@@ -240,6 +240,9 @@ func _check_card_hints(a, main, id: String) -> void:
 		a.equals(main.evidence_card_slot(still), "sequence", "The 23:14 still's card points at SEQUENCE")
 		a.equals(main.hud.evidence_hint(main.evidence_card_slot(still)), "B case board · SEQUENCE",
 			"in the card's own words")
+		# A side scene's find is never on the board: its card points at the
+		# shift log (R4-10).
+		a.equals(main.hud.evidence_hint("", false), "L shift log", "A find the report cannot use points at the log")
 		# Named ACTOR first, as it was, the card would still skip to SEQUENCE.
 		a.equals(main.evidence_card_slot({"node_type": "Time", "slots": ["actor", "sequence"]}), "sequence",
 			"A slot that refuses the node is skipped for one that takes it")

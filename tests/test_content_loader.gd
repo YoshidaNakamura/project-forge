@@ -17,8 +17,15 @@ func run(a) -> void:
 	# Four core clues plus two decorative side-channel clues (spec section 11).
 	a.equals(chapter["clues"].size(), 6, "Chapter should have exactly six clues")
 	# Five core actions, two mutually exclusive optionals, and the report:
-	# eight on offer against a budget of seven, so spending is a choice.
-	a.equals(chapter["interactions"].size(), 8, "Chapter should have exactly eight interactions")
+	# eight on offer against a budget of seven, so spending is a choice. And
+	# one free read, the green lamp by the seal (R4-07).
+	a.equals(chapter["interactions"].size(), 9, "Chapter should have exactly nine interactions")
+	var free_reads: Array = []
+	for entry in chapter["interactions"]:
+		if not bool((entry as Dictionary).get("advances_time", true)):
+			free_reads.append(String((entry as Dictionary).get("id", "")))
+	a.equals(free_reads, ["read_seal_lamp"], "Shift 1's one free read is the lamp by the seal")
+	a.equals(int(chapter.get("action_budget", 0)), 7, "and it costs nothing: the budget stays seven")
 
 	var threshold_actions: Array = []
 	for threshold in chapter["thresholds"]:

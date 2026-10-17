@@ -366,8 +366,10 @@ func _test_escape_only_pauses_when_nothing_is_open(a, save_root: String) -> void
 		"Escape must dismiss the card in front of the player, never pause behind it"
 	)
 
-	main.dialogue.dismiss()
-	main._on_dialogue_dismissed()
+	# The briefing, then the time rule's own page (R4-08).
+	for _page in 2:
+		main.dialogue.dismiss()
+		main._on_dialogue_dismissed()
 	main._unhandled_input(_escape())
 	a.equals(main.pause_menu.visible, true, "Escape with nothing open should pause the shift")
 	a.equals(main._is_modal_ui_open(), true, "A paused game must not let the player walk")
@@ -392,8 +394,10 @@ func _test_restart_leaves_the_tree_running(a, save_root: String) -> void:
 	if main == null:
 		return
 	main._dismiss_title()
-	main.dialogue.dismiss()
-	main._on_dialogue_dismissed()
+	# The briefing, then the time rule's own page (R4-08).
+	for _page in 2:
+		main.dialogue.dismiss()
+		main._on_dialogue_dismissed()
 	main._unhandled_input(_escape())
 	a.equals(main._paused, true, "Opening the pause menu should stop the world")
 
@@ -444,8 +448,10 @@ func _test_pad_back_resumes(a, save_root: String) -> void:
 	if main == null:
 		return
 	main._dismiss_title()
-	main.dialogue.dismiss()
-	main._on_dialogue_dismissed()
+	# The briefing, then the time rule's own page (R4-08).
+	for _page in 2:
+		main.dialogue.dismiss()
+		main._on_dialogue_dismissed()
 	main._unhandled_input(_escape())
 	var spy := _RestartSpy.new()
 	if main.pause_menu.restart_requested.is_connected(main._restart_run):
@@ -677,7 +683,7 @@ func _test_dialogue_box_grows_with_the_words(a, dialogue) -> void:
 	var panel_script = load("res://scripts/ui/dialogue_panel.gd")
 	var chapter_1: Dictionary = _load_json("res://content/chapter_1.json")
 	var briefing: Dictionary = chapter_1.get("briefing", {})
-	var briefing_text := "%s\n\n%s" % [String(briefing.get("text", "")), String(briefing.get("time_rule", ""))]
+	var briefing_text := String(briefing.get("text", ""))
 	var backdrop: Control = dialogue.get_node("Backdrop")
 	var body: RichTextLabel = dialogue.body_label
 
@@ -704,15 +710,16 @@ func _test_dialogue_box_grows_with_the_words(a, dialogue) -> void:
 	a.equals(Rect2(body.position, body.size), Rect2(120, 242, 400, 108),
 		"At 100% the conclusion reads in the MEASURE column, every line in the body")
 
-	# 150%: the briefing's nine lines of 18 px need 162; the box grows to
-	# hold them (176 with its padding) under the cap, and nothing scrolls.
+	# 150%: the briefing's seven lines of 18 px need 142 (the time rule has
+	# its own page since R4-08); the box grows to hold them (156 with its
+	# padding) under the cap, and nothing scrolls.
 	dialogue.set_text_scale(1.5)
 	dialogue.present(String(briefing.get("speaker", "")), briefing_text)
-	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 178, 616, 176),
+	a.equals(Rect2(backdrop.position, backdrop.size), Rect2(12, 198, 616, 156),
 		"At 150% the briefing's box grows to hold its lines")
-	a.equals(Rect2(body.position, body.size), Rect2(114, 188, 502, 162),
+	a.equals(Rect2(body.position, body.size), Rect2(114, 208, 502, 142),
 		"At 150% the briefing's column has every line")
-	a.equals(dialogue.box_top(), 178.0, "box_top() follows the taller box")
+	a.equals(dialogue.box_top(), 198.0, "box_top() follows the taller box")
 	a.equals(body.scroll_active, false, "Under the cap nothing scrolls")
 	a.is_true(backdrop.size.y <= panel_script.BOX_CAP, "The box never passes its cap")
 

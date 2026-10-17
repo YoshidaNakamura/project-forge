@@ -39,7 +39,8 @@ def chapter_section(number: int, ch: dict, key: list[str]) -> list[str]:
     brief = ch.get("briefing", {})
     out += ["### Briefing (%s)" % brief.get("speaker", ""), ""] + quote(brief.get("text", "")) + [""]
     if brief.get("time_rule"):
-        out += quote(brief["time_rule"]) + [""]
+        rule = brief["time_rule"].replace("{actions}", str(ch.get("action_budget", "?")))
+        out += ["### How the shift runs (its own page, after the briefing)", ""] + quote(rule) + [""]
     out += ["### Duties shown on the HUD", ""]
     out += ["- " + d.get("label", "") for d in ch.get("duties", [])] + [""]
 
