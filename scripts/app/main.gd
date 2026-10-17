@@ -34,6 +34,10 @@ var shift_log
 var cargo_ambience: AudioStreamPlayer
 var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
+## The bed's cross-fade in flight, if any. Two thresholds can fire inside
+## one fade; the older fade's callback would then restart the bed on the
+## stream it captured, after the newer one (free-model review, DeepSeek 1).
+var _tension_tween: Tween
 var time_advance_cue: AudioStreamPlayer
 var clue_cue: AudioStreamPlayer
 var board_ready_cue: AudioStreamPlayer
@@ -1032,6 +1036,7 @@ func _offer_final_choice() -> void:
 	# The decision has its own piece. The tension bed stands down and the
 	# score comes back up: this moment is not an alarm, it is a question.
 	if tension_bed != null:
+		_stop_tension_fade()
 		tension_bed.stop()
 		tension_bed.stream = null
 	if music_bed != null:
@@ -1495,6 +1500,8 @@ func _sync_tension_bed() -> void:
 		return
 	var path := _tension_stream_path()
 	_sync_music_duck()
+	# Whatever this sync decides, a fade still running would undo it.
+	_stop_tension_fade()
 	if path.is_empty():
 		tension_bed.stop()
 		tension_bed.stream = null
@@ -1566,15 +1573,26 @@ func play_threshold_audio(threshold_id: String) -> void:
 	var next_stream: AudioStream = load(stream_path)
 	_enable_stream_loop(next_stream)
 
-	var tween := create_tween()
-	tween.tween_property(tension_bed, "volume_db", -40.0, 0.375)
-	tween.tween_callback(func():
+	_stop_tension_fade()
+	_tension_tween = tension_bed.create_tween()
+	_tension_tween.tween_property(tension_bed, "volume_db", -40.0, 0.375)
+	_tension_tween.tween_callback(func():
 		if tension_bed == null:
 			return
 		tension_bed.stream = next_stream
 		tension_bed.play()
 	)
-	tween.tween_property(tension_bed, "volume_db", 0.0, 0.375)
+	_tension_tween.tween_property(tension_bed, "volume_db", 0.0, 0.375)
+
+
+## Ends the bed's cross-fade where it stands, at full volume: the next fade,
+## or the sync that stopped it, owns the bed from here.
+func _stop_tension_fade() -> void:
+	if _tension_tween != null and _tension_tween.is_valid():
+		_tension_tween.kill()
+	_tension_tween = null
+	if tension_bed != null:
+		tension_bed.volume_db = 0.0
 
 
 func _caption_text(key: String) -> String:
@@ -2547,16 +2565,21 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 	var report_action = InteractionResult.from_content(report_content)
 	var event: Dictionary = commit_interaction(report_action)
 	var accepted := String(event.get("error", "")).is_empty()
-	if accepted:
-		# The pillar is recorded after the commit, so the checkpoint written inside
-		# commit_interaction does not yet contain it. Persist again or the
-		# conclusion is lost on reload.
-		_record_pillar(hypothesis_id)
-		var pillar_save: Dictionary = saves.save_stable(make_snapshot())
-		if not pillar_save.get("ok", false):
-			push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))
+	if not accepted:
+		# The shift refused the filing, so nothing was filed: the report must
+		# not stay marked submitted, or every later attempt is refused as
+		# "already submitted" with no checkpoint and no pillar behind it.
+		report.withdraw()
+		return {"ok": false, "error": String(event.get("error", "")), "player_feedback": ""}
+	# The pillar is recorded after the commit, so the checkpoint written inside
+	# commit_interaction does not yet contain it. Persist again or the
+	# conclusion is lost on reload.
+	_record_pillar(hypothesis_id)
+	var pillar_save: Dictionary = saves.save_stable(make_snapshot())
+	if not pillar_save.get("ok", false):
+		push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))
 	return {
-		"ok": accepted,
+		"ok": true,
 		"player_feedback": result.get("player_feedback", ""),
 		"unreviewed_warning": warning_ids,
 		"conclusion_copy": content.get("conclusion_copy", {}),
@@ -2606,20 +2629,26 @@ func make_snapshot() -> Dictionary:
 
 ## Whether the snapshot restored whole. A save can validate and still name
 ## what this build does not have - a clue renamed between builds - and then
-## the evidence or the board refuses it while the flags have restored: the
-## clues could never be collected again (R4-21). False leaves the state to
-## the caller to reset.
+## the evidence, the board or the report refuses it while the flags have
+## restored: the clues could never be collected again (R4-21), or the shift
+## would think its report filed while the report did not. False leaves the
+## state to the caller to reset.
 func _restore_snapshot(snapshot: Dictionary) -> bool:
 	chapter.restore(snapshot.get("chapter", {}))
 	if not evidence.restore(snapshot.get("evidence", {})):
 		return false
 	if not board.restore(snapshot.get("board", {})):
 		return false
-	report.restore(snapshot.get("report", {}))
+	if not report.restore(snapshot.get("report", {})):
+		return false
 	var restored: Array = snapshot.get("pillars", [])
 	pillars = restored.duplicate(true)
 	var remembered: Array = snapshot.get("transcript", [])
 	_transcript = remembered.duplicate(true)
+	# The log is bounded on disk as it is live: an older or longer save keeps
+	# only its newest lines.
+	while _transcript.size() > TRANSCRIPT_LIMIT:
+		_transcript.pop_front()
 	return true
 
 

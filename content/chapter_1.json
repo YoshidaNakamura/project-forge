@@ -74,7 +74,7 @@
     {
       "id": "manifest_override",
       "title": "Countersign under the transfer line",
-      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is not masked but blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so his desk cannot clear a K-BLACK transfer.",
+      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is blank, not masked — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so no card at his desk can authorise a K-BLACK transfer.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -148,7 +148,7 @@
     {
       "id": "ilyan_receipt",
       "title": "Three berths, moved up, free",
-      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what his silence cost.",
+      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week the K-BLACK extension on his card was struck through. Nothing on the receipt is irregular. That is what his silence cost.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -207,7 +207,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the BIO-6 transfer line into your shift log?",
-      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced."
+      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. A sublot is one share of a lot; ORIG-ACC names the accession the lot was first shelved under. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced."
     },
     {
       "id": "pull_berth_receipt",
@@ -277,7 +277,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Stay with Mara through the next klaxon cycle?",
+      "prompt": "Stay with Mara while the bay is shut?",
       "text": "She talks to the cage frame more than to you. Four stop-orders signed since her transfer — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
     },
     {
@@ -340,7 +340,7 @@
       "advances_time": false,
       "confirmation": "",
       "prompt": "Read the green lamp by the seal",
-      "text": "The lamp on the frame by seal C-17, lit green: BAY C · LANE 2 · CLEAR."
+      "text": "The lamp on the frame by seal C-17 is lit green: BAY C · LANE 2 · CLEAR. A hand's width from it, the seal it vouches for was cut, and has been laid again in one fresh stripe."
     },
     {
       "id": "submit_report",

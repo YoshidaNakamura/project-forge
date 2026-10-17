@@ -17,6 +17,12 @@ var _frames := 0
 var _worst := 0.0
 
 
+func _init() -> void:
+	# The readout is wanted most with the pause menu up, and Main pauses the
+	# tree under it: F3 has to answer then too.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _ready() -> void:
 	layer = 120
 	visible = false

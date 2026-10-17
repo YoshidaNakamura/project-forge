@@ -189,7 +189,8 @@ func _draw_duties(font: Font) -> void:
 		var key := "" if mark == " " or mark == "x" else InputGlyphs.key(mark)
 		keyed = keyed or not key.is_empty()
 		var words := line.substr(4) if line.length() > 4 else line
-		entries.append([done, words, key])
+		var waiting: bool = "FILE_WAIT_LINE" in hud and line == String(hud.FILE_WAIT_LINE)
+		entries.append([done, words, key, waiting])
 	var line_h := float(size)
 	# The mark column is a keycap wide when a line carries one; the boxes
 	# centre in it, so every line's words keep the one left edge.
@@ -202,6 +203,7 @@ func _draw_duties(font: Font) -> void:
 		var done: bool = entry[0]
 		var words := String(entry[1])
 		var key := String(entry[2])
+		var waiting: bool = entry[3]
 		# The box on even canvas pixels, so its texels sit on the 2x2 grid.
 		var box_at := (Vector2(column + (mark_w - BOX) / 2.0, y + (line_h - BOX) / 2.0) / 2.0).floor() * 2.0
 		var box := Rect2(box_at, Vector2(BOX, BOX))
@@ -222,10 +224,13 @@ func _draw_duties(font: Font) -> void:
 			# The tick, on the box's own pixels.
 			for px in [Vector2(1, 3), Vector2(2, 4), Vector2(3, 3), Vector2(4, 2), Vector2(5, 1)]:
 				draw_rect(Rect2(box.position + px, Vector2.ONE), Color(0.03, 0.05, 0.07))
+		elif waiting:
+			# Not yet a duty to do: a faint box, the words stepped back.
+			UiDraw.frame(self, box, Color(DIM, 0.6))
 		else:
 			UiDraw.frame(self, box, Color(INK, 0.85))
 		draw_string(font, Vector2(column + mark_w + 5.0, y + roundf(font.get_ascent(size))), words,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(DIM, 0.9) if done else INK)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(DIM, 0.9) if done or waiting else INK)
 		y += line_h
 
 

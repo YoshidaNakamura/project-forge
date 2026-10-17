@@ -8,7 +8,11 @@ extends SceneTree
 ## viewport at each moment worth showing.
 ##
 ## Run:  godot --path . --script res://tools/capture_screenshots.gd
-## Out:  build/screenshots/*.png at the window size (1280x720)
+## Out:  build/screenshots/*.png at the window size (1280x720), and two
+##       extra shots in build/screenshots/extra/ (the HOW THE SHIFT RUNS page
+##       and the Bay C lamp read) for review - not store shots:
+##       tools/package_store_assets.py takes only the names it lists, from
+##       build/screenshots/ itself.
 ##
 ## Not headless: the headless renderer draws nothing, so this opens a real
 ## window for a few seconds and closes itself.
@@ -17,6 +21,8 @@ const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const CapturePose := preload("res://tools/capture_pose.gd")
 
 const OUT_DIR := "res://build/screenshots"
+## Shots for the studio, not the store page (polish sprint).
+const EXTRA_DIR := "res://build/screenshots/extra"
 const SAVE_ROOT := "user://saves_screenshot_capture"
 
 # Frames to let the engine settle before each capture. Rooms fade lights in and
@@ -55,6 +61,7 @@ func _initialize() -> void:
 		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
 	)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(EXTRA_DIR))
 	# A script main loop does not load the main scene, so the stretch settings
 	# from project.godot are never applied and the game draws at 1:1 into the
 	# top-left corner of the window. Apply them here.
@@ -66,6 +73,8 @@ func _initialize() -> void:
 		# Shot once the room's sound caption has gone: taken as it faded, its
 		# plate stood at half strength over the CARGO C sign (R4 verify).
 		{"name": "02_briefing", "step": "briefing", "clear_caption": true},
+		# Extra: the rule's own page, the one after the briefing (R4-08).
+		{"name": "x1_shift_rules", "step": "shift_rules", "extra": true},
 		{"name": "03_cargo_bay", "step": "room_at_seal"},
 		{"name": "04_shift_log", "step": "first_clue"},
 		{"name": "05_case_board", "step": "board_with_evidence"},
@@ -81,6 +90,9 @@ func _initialize() -> void:
 		{"name": "11_shift_log_panel", "step": "shift_log_panel"},
 		{"name": "12_report_panel", "step": "report_panel"},
 		{"name": "13_settings", "step": "settings"},
+		# Extra: the free read by the seal - CLEAR beside a cut seal. Last,
+		# on a Main of its own, so no store shot carries its log line.
+		{"name": "x2_seal_lamp", "step": "seal_lamp", "extra": true},
 	]
 	_boot("res://content/chapter_1.json")
 
@@ -120,7 +132,7 @@ func _process(_delta: float) -> bool:
 			return false
 		push_error("%s: a caption still stood after %d frames - capturing anyway"
 			% [String(shot["name"]), REVEAL_CAP_FRAMES])
-	_capture(String(shot["name"]))
+	_capture(String(shot["name"]), EXTRA_DIR if bool(shot.get("extra", false)) else OUT_DIR)
 	_index += 1
 	_staged = false
 	return false
@@ -134,10 +146,30 @@ func _stage(step: String) -> void:
 			pass
 		"briefing":
 			main._dismiss_title()
+		"shift_rules":
+			# One ENTER on the briefing: the time rule's page comes up under
+			# its own title.
+			_dismiss_dialogue()
+			if main.dialogue == null or not main.dialogue.visible \
+					or String(main.dialogue.speaker_label.text) != String(main.TIME_RULE_TITLE):
+				push_error("x1_shift_rules: the HOW THE SHIFT RUNS page is not up")
 		"room_at_seal":
-			# The briefing, then the time rule's own page (R4-08).
+			# What is left of the briefing pages, then the room.
 			_drain_dialogue()
 			_stand_at("seal_c17")
+		"seal_lamp":
+			# Read as a player reads it: at the lamp, E. Free - nothing spent.
+			# The settings shot left its menu on the Main that goes here; a
+			# tree left paused would hold the new one still.
+			_teardown()
+			paused = false
+			_boot("res://content/chapter_1.json")
+			main._dismiss_title()
+			_drain_dialogue()
+			_stand_at("seal_lamp")
+			main.player.interaction_requested.emit("seal_lamp")
+			if main.dialogue == null or not main.dialogue.visible:
+				push_error("x2_seal_lamp: the lamp's read did not come up")
 		"first_clue":
 			_commit("seal_c17")
 		"board_with_evidence":
@@ -401,7 +433,7 @@ func _caption_up() -> bool:
 	return label.modulate.a > 0.0
 
 
-func _capture(name: String) -> void:
+func _capture(name: String, dir := OUT_DIR) -> void:
 	# A screenshot on a store page is a promise, and a line cut at "hearin"
 	# breaks it: the shot must never catch the typewriter.
 	if _dialogue_revealing():
@@ -414,7 +446,7 @@ func _capture(name: String) -> void:
 	if image == null:
 		push_error("no image for %s" % name)
 		return
-	var path := "%s/%s.png" % [OUT_DIR, name]
+	var path := "%s/%s.png" % [dir, name]
 	var error := image.save_png(path)
 	if error != OK:
 		push_error("could not save %s: %d" % [path, error])

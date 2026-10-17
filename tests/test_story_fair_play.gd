@@ -43,12 +43,19 @@ const REFUTED := {
 	},
 	"res://content/chapter_2.json": {
 		# A food stock that failed and escaped: its tags, printed before it
-		# arrived, have no line for food; its mat crosses dry deck against
+		# arrived, have no field for food; its mat crosses dry deck against
 		# drain and air; its bank's un-dosed feed was built that way.
 		"contamination_event": [
-			"The tag stock was printed twelve days before the stock arrived, and there is no line on it for food.",
+			"The tag stock was printed twelve days before the stock arrived, and no field on it is for food.",
 			"The root mat crosses dry deck against the drain and against the air.",
 			"Nobody retrofitted this.",
+		],
+		# Rask fitted the bypass to sink a food trial (R4-35): the collar
+		# was never touched, and the tags have no field for food - there was
+		# no food trial to sink.
+		"rask_sabotage": [
+			"The collar paint is unbroken. Nobody retrofitted this.",
+			"The tag stock was printed twelve days before the stock arrived, and no field on it is for food.",
 		],
 	},
 	"res://content/chapter_3.json": {
