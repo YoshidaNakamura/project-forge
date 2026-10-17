@@ -47,16 +47,25 @@ func submit(hypothesis_id: String, board: RefCounted, evidence: RefCounted) -> D
 	}
 
 
+## Undoes submit() when the shift refuses the filing it was part of.
+func withdraw() -> void:
+	_submitted_hypothesis = ""
+
+
 func snapshot() -> Dictionary:
 	return {"submitted_hypothesis": _submitted_hypothesis}
 
 
-func restore(data: Dictionary) -> void:
+## Whether the record restored. A record with nothing filed restores as
+## nothing filed; one naming a conclusion this build does not define is
+## refused and changes nothing, so the caller can fall back (R4-21).
+func restore(data: Dictionary) -> bool:
 	if not data.has("submitted_hypothesis"):
-		return
+		return true
 	if typeof(data["submitted_hypothesis"]) != TYPE_STRING:
-		return
+		return false
 	var value: String = data["submitted_hypothesis"]
 	if not value.is_empty() and not _definitions.has(value):
-		return
+		return false
 	_submitted_hypothesis = value
+	return true
