@@ -8,8 +8,8 @@
   "aha": "The standard that sets a worker's hours and the standard bolted to a cell were shelved under one accession, before there was anything to keep apart.",
   "briefing": {
     "speaker": "Block Supervisor Adeyemi, recorded",
-    "text": "Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
-    "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
+    "text": "Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work the row under the hold: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
+    "time_rule": "As before: only COMMIT spends tonight's {actions} actions. Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -77,7 +77,7 @@
     {
       "id": "clearance_pair",
       "title": "MV-06's governing standard",
-      "body": "HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.",
+      "body": "HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 cannot be opened through the crew listing.",
       "source": {
         "kind": "terminal",
         "id": "clearance_console",
@@ -117,7 +117,7 @@
     {
       "id": "concordance_hit",
       "title": "Migration M-3, residue zero",
-      "body": "M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.",
+      "body": "M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being any accession that went into both series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.",
       "source": {
         "kind": "terminal",
         "id": "archive_index",
@@ -261,7 +261,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Log the rack strips and release 6-E to the cold line?",
-      "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago."
+      "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago. Its retention class says how long the file is kept and how it is closed."
     },
     {
       "id": "crosscheck_clearance",
@@ -313,7 +313,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Confirm the holding row readings against the board?",
-      "text": "Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing."
+      "text": "Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm, unhurried, the way something does when nothing is wrong. The shutter drops while you are still writing."
     },
     {
       "id": "read_cell_names",
@@ -361,7 +361,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Resolve the dead VG prefix against the current series?",
-      "text": "The index is filed as equipment rather than as records, so it answers. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0."
+      "text": "The index is filed as equipment rather than as records, so it answers whatever it is asked. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0: no accession, it says, went into both."
     },
     {
       "id": "question_holm",

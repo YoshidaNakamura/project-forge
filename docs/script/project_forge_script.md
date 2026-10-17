@@ -31,7 +31,7 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 ### What the player can do
 
-Each entry is a fitting or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
+Each entry is a fixture or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
 
 #### seal_c17 (object, commit - advances time)
 
@@ -55,11 +55,11 @@ Prompt: "Accept the BIO-6 transfer line into your shift log?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced.
+> MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. A sublot is one share of a lot; ORIG-ACC names the accession the lot was first shelved under. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced.
 
 *Evidence filed:* **Countersign under the transfer line** (from Cargo terminal)
 
-> BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is not masked but blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so his desk cannot clear a K-BLACK transfer.
+> BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is blank, not masked — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so no card at his desk can authorise a K-BLACK transfer.
 
 #### cargo_terminal (terminal, commit - advances time)
 
@@ -131,7 +131,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 Prompt: "Read the green lamp by the seal"
 
-> The lamp on the frame by seal C-17, lit green: BAY C · LANE 2 · CLEAR.
+> The lamp on the frame by seal C-17 is lit green: BAY C · LANE 2 · CLEAR. A hand's width from it, the seal it vouches for was cut, and has been laid again in one fresh stripe.
 
 #### report_panel (report, commit - advances time)
 
@@ -203,7 +203,7 @@ COMMAND:
 
 ### How the shift runs (its own page, after the briefing)
 
-> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
+> As before: only COMMIT spends tonight's 7 actions. Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -213,7 +213,7 @@ COMMAND:
 
 ### What the player can do
 
-Each entry is a fitting or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
+Each entry is a fixture or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
 
 #### dosing_manifold (object, commit - advances time)
 
@@ -297,7 +297,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 *Evidence filed:* **SG-2 assay: TRIAL FAILED** (from Nutrient index terminal)
 
-> Edible fraction 4.1 per cent against a food minimum of 60. Protein trace. Canopy closure nine days, flagged excess vegetative. Competitor seedbank viability 3 per cent, flagged bed sterile. Runner dispersal 2.4 m per cycle, flagged containment exceedance. Status: TRIAL FAILED — RECOMMEND TERMINATION.
+> Edible fraction 4.1 per cent against a food minimum of 60 per cent. Protein trace. Canopy closure nine days, flagged excess vegetative. Competitor seedbank viability 3 per cent, flagged bed sterile. Runner dispersal 2.4 m per cycle, flagged containment exceedance. Status: TRIAL FAILED — RECOMMEND TERMINATION.
 
 #### sample_bay (object, commit - advances time)
 
@@ -307,7 +307,7 @@ Prompt: "Open the sample bay and log the stock tags?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Stock lot BIO-6, sublot 6-C. Intake class K-BLACK, key C0-ASH. The tag stock was printed twelve days before the stock arrived, and there is no line on it for food.
+> Stock lot BIO-6, sublot 6-C. Intake class K-BLACK, key C0-ASH. The tag stock was printed twelve days before the stock arrived, and no field on it is for food.
 
 *Evidence filed:* **Tag stock printed before intake** (from Sample bay tag rack)
 
@@ -349,7 +349,7 @@ Slots the player fills before filing:
 
 ### Conclusions offered on the report (the player files one)
 
-1. SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target.
+1. SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design hitting every printed displacement target.
 2. SG-2 is a food stock that failed its trial, 4.1 per cent edible against a minimum of 60, and it escaped into Bank A as a contaminant to be stripped and reseeded.
 3. Dr Sofi Rask sabotaged a food trial: they fitted Bank B's un-dosed bypass themselves, so that SG-2 would fail its assay and be stripped out.
 
@@ -379,11 +379,11 @@ COMMAND:
 
 ### Briefing (Block Supervisor Adeyemi, recorded)
 
-> Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
+> Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work the row under the hold: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
 
 ### How the shift runs (its own page, after the briefing)
 
-> Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do.
+> As before: only COMMIT spends tonight's 7 actions. Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -393,7 +393,7 @@ COMMAND:
 
 ### What the player can do
 
-Each entry is a fitting or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
+Each entry is a fixture or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.
 
 #### row_board (object, free)
 
@@ -427,7 +427,7 @@ Prompt: "Log the rack strips and release 6-E to the cold line?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago.
+> Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago. Its retention class says how long the file is kept and how it is closed.
 
 *Evidence filed:* **ORIG-ACC on the rack strip** (from Transfer terminal)
 
@@ -445,7 +445,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 *Evidence filed:* **MV-06's governing standard** (from Clearance console)
 
-> HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 will not open from the crew listing.
+> HANDLER MV-06. Governing OH-0092 (ORIG-ACC VG-0009 per index). Eligibility marker OH-0044, identification only, ORIG-ACC VG-0031. Cleared Class 3, forty hours per cycle, disposal per standard. Retention R-4. The stock on the same sheet is governed by EV-0114 at retention R-1, and OH-0092 cannot be opened through the crew listing.
 
 #### cell_seven (object, commit - advances time)
 
@@ -455,7 +455,7 @@ Prompt: "Confirm the holding row readings against the board?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm the way something does when nothing is wrong. The shutter drops while you are still writing.
+> Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm, unhurried, the way something does when nothing is wrong. The shutter drops while you are still writing.
 
 *Evidence filed:* **Cell 7, clause 4** (from Cell 7 placard)
 
@@ -483,11 +483,11 @@ Prompt: "Resolve the dead VG prefix against the current series?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> The index is filed as equipment rather than as records, so it answers. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0.
+> The index is filed as equipment rather than as records, so it answers whatever it is asked. The placard's VG-0009 returns two live successors: EV-0114 and OH-0092. Under them sits the certificate that closed the VG series into EV and OH, and it reads RESIDUE 0: no accession, it says, went into both.
 
 *Evidence filed:* **Migration M-3, residue zero** (from Cold archive index)
 
-> M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being the count of accessions placed into more than one series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.
+> M-3 CLOSURE CERTIFICATE. VG series closed, redistributed 331 of 331, EV 214, OH 117, RESIDUE 0 — residue being any accession that went into both series. Query VG-0009: two live successors, EV-0114 and OH-0092, both ORIG-ACC VG-0009, both resolving to one crate on shelf C-Cold 4.
 
 #### holm (person, commit - advances time)
 

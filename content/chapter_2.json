@@ -7,7 +7,7 @@
   "briefing": {
     "speaker": "Ring Supervisor Adeyemi, recorded",
     "text": "Night shift, Growth Ring B, two weeks since the Bay C lot came up. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.",
-    "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
+    "time_rule": "As before: only COMMIT spends tonight's {actions} actions. Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -111,7 +111,7 @@
     {
       "id": "index_fail",
       "title": "SG-2 assay: TRIAL FAILED",
-      "body": "Edible fraction 4.1 per cent against a food minimum of 60. Protein trace. Canopy closure nine days, flagged excess vegetative. Competitor seedbank viability 3 per cent, flagged bed sterile. Runner dispersal 2.4 m per cycle, flagged containment exceedance. Status: TRIAL FAILED — RECOMMEND TERMINATION.",
+      "body": "Edible fraction 4.1 per cent against a food minimum of 60 per cent. Protein trace. Canopy closure nine days, flagged excess vegetative. Competitor seedbank viability 3 per cent, flagged bed sterile. Runner dispersal 2.4 m per cycle, flagged containment exceedance. Status: TRIAL FAILED — RECOMMEND TERMINATION.",
       "source": {
         "kind": "terminal",
         "id": "index_terminal",
@@ -346,7 +346,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Open the sample bay and log the stock tags?",
-      "text": "Stock lot BIO-6, sublot 6-C. Intake class K-BLACK, key C0-ASH. The tag stock was printed twelve days before the stock arrived, and there is no line on it for food."
+      "text": "Stock lot BIO-6, sublot 6-C. Intake class K-BLACK, key C0-ASH. The tag stock was printed twelve days before the stock arrived, and no field on it is for food."
     },
     {
       "id": "submit_report",
@@ -475,7 +475,7 @@
   "reports": [
     {
       "id": "replacement_trial",
-      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target.",
+      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design hitting every printed displacement target.",
       "required_clues": [
         "index_fail",
         "closure_tags"

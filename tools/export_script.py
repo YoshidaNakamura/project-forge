@@ -46,7 +46,7 @@ def chapter_section(number: int, ch: dict, key: list[str]) -> list[str]:
 
     clues = {c["id"]: c for c in ch.get("clues", [])}
     out += ["### What the player can do", ""]
-    out += ["Each entry is a fitting or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.", ""]
+    out += ["Each entry is a fixture or a person in the room. *Commit* entries spend an action and advance the shift's clock; *read* entries are free. Conditions say what must have happened first.", ""]
     for it in ch.get("interactions", []):
         kind = it.get("kind", "")
         cost = "commit - advances time" if it.get("advances_time") else "free"
