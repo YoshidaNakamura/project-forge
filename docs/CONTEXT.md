@@ -2743,3 +2743,40 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   R4-35). For the founder: the itch page itself still shows the old copy
   and the old disclosure - updating it is his "thay trang itch"; no
   outreach post goes out before that.
+
+- 2026-10-17 (session 18, cont. 104): THE ITCH DRAFT PAGE IS UPDATED (the
+  founder's yes): tagline, the new description (docs/store/itch-page.md),
+  the AI cover, the gameplay GIF + five screenshots in order, the AI
+  disclosure ticked Graphics + Text + Code, and the theme's banner and
+  embed backdrop (the backdrop is now unlettered - fb7d4d1, tools/
+  build_store_banner.py - because banner and backdrop stack and the mark
+  showed twice). itch offers only "Released" as a status here. The
+  Secret URL is on the page's DRAFT button; the founder copies it himself
+  (the browser tool blocks reading it). A six-question feedback form
+  (Google Forms, from feedback-outreach.md (e)) is built in the founder's
+  Drive as an UNPUBLISHED draft: "Project Forge playtest feedback",
+  docs.google.com/forms/d/1tu3E9HzsyDiazrAYoxLy1SVtr39EnUagfjddOfNO3Bw/edit.
+  FREE MODELS: OpenCode (installed by the founder) runs free zen models
+  with no login - opencode-cli.exe under AppData/Local/Programs/
+  @opencodedesktop/resources, `run --standalone -m opencode/<model>
+  --agent plan` (read-only). DeepSeek and Mimo blind-solved all three
+  shifts right; GLM scored the writing 8/10 with twelve line edits;
+  DeepSeek and big-pickle reviewed the code; a vision model looked at the
+  screenshots (docs/reviews/external/2026-10-17-free-models.md, triage
+  there). A third cloud routine built the triage plus round 4's group 8
+  on claude/polish-sprint (merged, 11b40df): tension-bed tween killed,
+  ReportService.restore joins the R4-21 fallback, a refused filing is
+  withdrawn, F3 under pause, transcript capped on restore; HUD "[ ] File
+  the report - not yet"; side-scene prompts; "Dr Sofi Rask", "Cell 7";
+  shift 2 dated; R4-35 a third shift 2 conclusion (rask_sabotage,
+  refuted by the unbroken collar paint and the tag stock, pinned in
+  test_story_fair_play); GLM's edits; glosses for sublot, ORIG-ACC and
+  retention class; RESIDUE on the chain; the full rules page in shift 1
+  only; the lamp read states the contradiction; capture_screenshots also
+  writes build/screenshots/extra/x1_shift_rules and x2_seal_lamp. Its
+  blind solver filed all three right (9/9/9). Gates here: suite, RUN_CERT
+  keyboard and pad, WALK_AUDIT 19, captures 14, EXPORT_VERIFIED, music
+  byte-identical; itch builds 51 (Draft). Next is people: the founder
+  plays it himself first (Public waits for that), then intfiction.org
+  (his account), r/playmygame, the QUT club - drafts in
+  feedback-outreach.md; he sends them, with the form published.
