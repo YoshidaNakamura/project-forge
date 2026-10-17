@@ -390,7 +390,8 @@ func _work_the_shift() -> void:
 
 
 ## The case built to every slot's minimum from what the shift gathered; the
-## board's own rule (place_node) decides what goes where. The keys then file
+## board's own rule (place_node) decides what goes where, and each clue goes
+## only to a slot it names. The keys then file
 ## it through the report, so the panel is played, not bypassed.
 func _fill_board() -> void:
 	for slot in main.content.get("board", {}).get("slots", []):
@@ -402,7 +403,11 @@ func _fill_board() -> void:
 			if counted >= minimum:
 				break
 			var node_def: Dictionary = node
-			if not accepts.has(String(node_def.get("type", ""))) or String(node_def.get("evidence_id", "")).is_empty():
+			var evidence_id := String(node_def.get("evidence_id", ""))
+			if not accepts.has(String(node_def.get("type", ""))) or evidence_id.is_empty():
+				continue
+			# A card counts only in a slot its clue names (R4 P7).
+			if not main.evidence.slots_for(evidence_id).has(slot_id):
 				continue
 			if main.board.place_node(slot_id, String(node_def.get("id", ""))):
 				counted += 1

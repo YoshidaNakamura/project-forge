@@ -172,16 +172,16 @@ func _test_submit_report_requires_audit_recovered(a) -> void:
 	if main.content.is_empty():
 		main.boot()
 
-	# Board/evidence valid for mara_sabotage (ReportService.can_submit can pass after Action 2),
+	# Board/evidence valid for mara_sabotage (ReportService.can_submit can pass after Action 4),
 	# but chapter flags lack audit_recovered — Main must still block.
 	main.board.place_node("actor", "mara")
 	main.board.place_node("actor", "manifest_override")
 	main.board.place_node("sequence", "seal_marks")
-	main.board.place_node("sequence", "manifest_override")
+	main.board.place_node("sequence", "time_2314")
 	main.board.place_node("motive", "manifest_override")
 	main.evidence.apply_committed_event({
-		"action_count": 2,
-		"grant_clues": ["seal_marks", "manifest_override"],
+		"action_count": 4,
+		"grant_clues": ["seal_marks", "manifest_override", "camera_2314"],
 	})
 
 	var eligibility: Dictionary = main.report.can_submit("mara_sabotage", main.board, main.evidence)
@@ -255,11 +255,11 @@ func _test_report_ready_requires_audit_recovered(a) -> void:
 	main.board.place_node("actor", "mara")
 	main.board.place_node("actor", "manifest_override")
 	main.board.place_node("sequence", "seal_marks")
-	main.board.place_node("sequence", "manifest_override")
+	main.board.place_node("sequence", "time_2314")
 	main.board.place_node("motive", "manifest_override")
 	main.evidence.apply_committed_event({
-		"action_count": 2,
-		"grant_clues": ["seal_marks", "manifest_override"],
+		"action_count": 4,
+		"grant_clues": ["seal_marks", "manifest_override", "camera_2314"],
 	})
 
 	var eligibility: Dictionary = main.report.can_submit("mara_sabotage", main.board, main.evidence)

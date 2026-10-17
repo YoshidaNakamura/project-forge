@@ -76,6 +76,17 @@ func run(a) -> void:
 		_check_offers(a, main, id, "with the shift worked")
 		_check_refusal(a, main, id)
 
+		# A card its slot takes by type but its clue does not name stands
+		# there uncounted, and the slot reads short (R4 P7).
+		if id == "cargo_seal_breach":
+			a.equals(main.board_ui._pin("sequence", "manifest_override"), true,
+				"The countersign pins to SEQUENCE, which takes Evidence")
+			a.equals(canvas._tab_price("sequence"), "0/2",
+				"but SEQUENCE does not count it: its clue names ACTOR and MOTIVE")
+			a.is_true(canvas.file_count_text(canvas._valid_in("sequence"), 2).ends_with("short"),
+				"so the FILE pane reads SEQUENCE short")
+			a.equals(main.board.remove_node("sequence", "manifest_override"), true, "and it comes back off")
+
 		# The case built: every slot at its minimum, priced so, in green.
 		_fill_board(main)
 		_check_prices(a, main, canvas, id, "with the case built")
@@ -244,7 +255,7 @@ func _canonical(main) -> String:
 
 
 ## Place nodes until every slot meets its minimum - only what the slot takes,
-## the way the tab now offers it.
+## the way the tab now offers it, and only a clue that names the slot (P7).
 func _fill_board(main) -> void:
 	for slot in main.content.get("board", {}).get("slots", []):
 		var slot_id := String((slot as Dictionary).get("id", ""))
@@ -254,7 +265,8 @@ func _fill_board(main) -> void:
 			if counted >= minimum:
 				break
 			var node: Dictionary = main.board_ui.node_definitions.get(String(node_id), {})
-			if String(node.get("evidence_id", "")).is_empty():
+			var evidence_id := String(node.get("evidence_id", ""))
+			if evidence_id.is_empty() or not main.evidence.slots_for(evidence_id).has(slot_id):
 				continue
 			if main.board_ui._pin(slot_id, String(node_id)):
 				counted += 1

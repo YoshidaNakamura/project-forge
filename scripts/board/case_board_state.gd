@@ -93,9 +93,11 @@ func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 
 
 ## How many distinct pieces of report-valid, collected evidence stand in a
-## slot. The ONE place the counting rule lives: the pass/fail check below
-## and the refusal message that names what is missing both call this, so
-## they can never disagree about what counts.
+## slot whose clue names it (its authored `slots`; R4 P7: a card that only
+## fits by type stands there, uncounted, and the slot reads short). The ONE
+## place the counting rule lives: the pass/fail check below and the refusal
+## message that names what is missing both call this, so they can never
+## disagree about what counts.
 func valid_evidence_count(slot_id: String, evidence: RefCounted) -> int:
 	if evidence == null or not evidence is EvidenceRegistryScript:
 		return 0
@@ -117,6 +119,8 @@ func valid_evidence_count(slot_id: String, evidence: RefCounted) -> int:
 		if record.is_empty():
 			continue
 		if not record.get("valid_for_report", false):
+			continue
+		if not (evidence.slots_for(evidence_id) as Array).has(slot_id):
 			continue
 		counted[evidence_id] = true
 	return counted.size()

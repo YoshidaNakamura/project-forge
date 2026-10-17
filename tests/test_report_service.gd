@@ -306,13 +306,13 @@ func _wrong_setup() -> Dictionary:
 	board.place_node("actor", "mara")
 	board.place_node("actor", "manifest_override")
 	board.place_node("sequence", "seal_marks")
-	board.place_node("sequence", "manifest_override")
+	board.place_node("sequence", "time_2314")
 	board.place_node("motive", "manifest_override")
 	var evidence = EvidenceRegistry.new()
 	evidence.configure(chapter["clues"])
 	evidence.apply_committed_event({
 		"action_count": 5,
-		"grant_clues": ["seal_marks", "manifest_override"],
+		"grant_clues": ["seal_marks", "manifest_override", "camera_2314"],
 	})
 	var service = ReportService.new()
 	service.configure(chapter["reports"])

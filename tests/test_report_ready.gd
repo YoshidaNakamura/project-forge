@@ -138,9 +138,10 @@ func _fill_board(main) -> void:
 		var slot_id := String((slot as Dictionary).get("id", ""))
 		var accepts: Array = (slot as Dictionary).get("accepts", [])
 		var minimum := int((slot as Dictionary).get("minimum", 0))
-		# Only nodes backed by collected evidence count toward a slot's minimum
-		# (case_board_state.required_slots_filled), so people and places are
-		# placed but never counted.
+		# Only nodes backed by collected evidence whose clue names the slot
+		# count toward its minimum (case_board_state.required_slots_filled),
+		# so people and places are placed but never counted, and a clue goes
+		# only where it says it belongs.
 		var counted := 0
 		for node in main.content.get("board", {}).get("nodes", []):
 			if counted >= minimum:
@@ -148,8 +149,11 @@ func _fill_board(main) -> void:
 			var node_def: Dictionary = node
 			if not accepts.has(String(node_def.get("type", ""))):
 				continue
+			var evidence_id := String(node_def.get("evidence_id", ""))
+			if not evidence_id.is_empty() and not main.evidence.slots_for(evidence_id).has(slot_id):
+				continue
 			if main.board.place_node(slot_id, String(node_def.get("id", ""))):
-				if not String(node_def.get("evidence_id", "")).is_empty():
+				if not evidence_id.is_empty():
 					counted += 1
 
 

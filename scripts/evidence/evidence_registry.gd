@@ -44,6 +44,15 @@ func get_record(clue_id: String) -> Dictionary:
 	return _records[clue_id].duplicate(true)
 
 
+## The board slots a clue's authored definition names ([] for an unknown
+## clue or one that names none). Read from the definition, never stored on
+## the record: the checkpoint's restore compares records field by field.
+func slots_for(clue_id: String) -> Array:
+	if not _definitions.has(clue_id):
+		return []
+	return ((_definitions[clue_id] as Dictionary).get("slots", []) as Array).duplicate()
+
+
 func collected_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for clue_id in _records:
