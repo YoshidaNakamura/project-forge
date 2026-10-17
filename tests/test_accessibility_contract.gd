@@ -172,12 +172,13 @@ func _test_commit_cues(a) -> void:
 	a.equals(started, ["TimeAdvanceCue", "WarningCue"],
 		"A threshold commit: the stamp, then the klaxon")
 
-	# And the second - recover_audit, which grants command_access as it
-	# fires lockdown_state: the clue's cue is silent at the commit and at
-	# its card, whose moment the klaxon owns.
+	# And the second - the side scene taken once the chain is done (P6),
+	# pull_berth_receipt, which grants ilyan_receipt as it fires
+	# lockdown_state: the clue's cue is silent at the commit and at its card,
+	# whose moment the klaxon owns.
 	threshold = _commit_until_threshold(main, started, granted)
 	a.equals(threshold, "lockdown_state", "The shift reaches its second threshold")
-	a.equals(granted, ["command_access"], "...on a commit that grants a clue")
+	a.equals(granted, ["ilyan_receipt"], "...on a commit that grants a clue")
 	a.equals(started, ["TimeAdvanceCue", "WarningCue"],
 		"A threshold commit with a clue: the stamp, then the klaxon - ClueCue silent")
 	started.clear()

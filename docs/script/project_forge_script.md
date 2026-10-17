@@ -19,7 +19,7 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 > Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.
 
-> Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward.
+> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -85,7 +85,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 #### mara (dialogue, commit - advances time)
 
-*needs: mara_questioned; closed once: side_channel_spent, mara_lingered, report_only*
+*needs: audit_recovered; closed once: side_channel_spent, mara_lingered, report_only*
 
 Prompt: "Stay with Mara through the next klaxon cycle?"
 
@@ -193,7 +193,7 @@ COMMAND:
 
 > Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.
 
-> Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward.
+> Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -221,7 +221,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 #### dosing_manifold (object, commit - advances time)
 
-*needs: supply_logged; closed once: side_channel_spent, return_traced, report_only*
+*needs: bay_opened; closed once: side_channel_spent, return_traced, report_only*
 
 Prompt: "Trace the cold return line to its offtake?"
 
@@ -263,7 +263,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 #### rask (dialogue, commit - advances time)
 
-*needs: rask_questioned; closed once: side_channel_spent, rask_pressed, report_only*
+*needs: bay_opened; closed once: side_channel_spent, rask_pressed, report_only*
 
 Prompt: "Stay while Rask does the midnight cull?"
 
@@ -370,7 +370,7 @@ COMMAND:
 
 > Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.
 
-> Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward.
+> Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward. Before you file, there is room for one thing nobody asked you to do.
 
 ### Duties shown on the HUD
 
@@ -450,7 +450,7 @@ Confirmation: "COMMIT — TIME ADVANCES"
 
 #### cell_seven (object, commit - advances time)
 
-*needs: row_logged; closed once: side_channel_spent, names_read, report_only*
+*needs: holm_questioned; closed once: side_channel_spent, names_read, report_only*
 
 Prompt: "Read what is scratched inside cell seven's frame?"
 

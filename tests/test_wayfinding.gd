@@ -107,14 +107,15 @@ func _check_shift(a, main, id: String) -> void:
 			locked = target
 	_check_refusal(a, main, id, locked)
 
-	# A side-channel closed early must not point at a report still steps away
-	# (the sharper fix): shift two has one at hand.
+	# A side scene waits for the chain's last step with its sibling (P6), so
+	# neither can be spent - or closed by the other - while filing is still
+	# steps away: shift two's two wait at hand, saying so.
 	if id == "hydroponics_second_growth":
-		_commit(main, "trace_return_line")
 		_commit(main, "question_rask")
-		a.equals(main._target_state("rask"), "closed", "%s: Rask's press is closed by the manifold's side channel" % id)
-		a.equals(main.filing_ready(), false, "%s: while filing is still steps away" % id)
-		a.equals(_hint_at(main, "rask"), main.CLOSED_LINE, "%s: so the closed prompt points at no report" % id)
+		a.equals(main.filing_ready(), false, "%s: filing is still steps away" % id)
+		a.equals(main._target_state("rask"), "blocked", "%s: Rask's cull waits for the chain's last step" % id)
+		a.equals(main._target_state("dosing_manifold"), "blocked", "%s: and so does the return line" % id)
+		a.is_true(_hint_at(main, "rask").begins_with("NOT YET"), "%s: the waiting prompt says not yet (got '%s')" % [id, _hint_at(main, "rask")])
 
 	# The shift worked: filing opens, the HUD says so, and every closed
 	# fitting points at the board.

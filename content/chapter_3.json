@@ -9,7 +9,7 @@
   "briefing": {
     "speaker": "Block Supervisor Adeyemi, recorded",
     "text": "Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A. Block G is already under Class 3 hold, so you work it held: release the transfer rack, cross-check tonight's handler clearances, walk the row. The MV-series crew badge in at wake cycle and I want the row signed before they do.",
-    "time_rule": "Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward."
+    "time_rule": "Movement and reading are free. Only the bracketed COMMIT — TIME ADVANCES actions move the shift forward. Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -319,7 +319,7 @@
       "kind": "object",
       "target": "cell_seven",
       "requires": [
-        "row_logged"
+        "holm_questioned"
       ],
       "forbids": [
         "side_channel_spent",

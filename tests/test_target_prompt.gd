@@ -128,24 +128,22 @@ func run(a) -> void:
 		"Half-spent, half-blocked wears the locked bracket"
 	)
 
-	# Take the mara side-channel; the terminal's own side-channel closes with it.
-	# The road not taken must say the shift moved past it - not ALREADY LOGGED,
+	# Work the chain to its last step: both side channels open together then
+	# (P6), each a commit. Take Mara's; the terminal's closes with it. The
+	# road not taken must say the shift moved past it - not ALREADY LOGGED,
 	# which is false, and not NOT YET, which promises a door that will not open.
-	main.player.interaction_requested.emit("mara")
-	main.dialogue.dismiss()
-	main.dialogue.confirmed.emit()
-	_drain(main)
-	# The second press at Mara is the side-channel itself - taking it is what
+	for target in ["mara", "surveillance_station", "cargo_terminal"]:
+		main.player.interaction_requested.emit(target)
+		main.dialogue.dismiss()
+		main.dialogue.confirmed.emit()
+		_drain(main)
+	for target in ["mara", "cargo_terminal"]:
+		main.player.focus_changed.emit(target)
+		a.equals(main._target_marker.mode, TargetMarker.Mode.COMMIT,
+			"With the chain done, the side channel at %s is open" % target)
+	# The press at Mara now is the side-channel itself - taking it is what
 	# closes the terminal's.
 	main.player.interaction_requested.emit("mara")
-	main.dialogue.dismiss()
-	main.dialogue.confirmed.emit()
-	_drain(main)
-	main.player.interaction_requested.emit("surveillance_station")
-	main.dialogue.dismiss()
-	main.dialogue.confirmed.emit()
-	_drain(main)
-	main.player.interaction_requested.emit("cargo_terminal")
 	main.dialogue.dismiss()
 	main.dialogue.confirmed.emit()
 	_drain(main)

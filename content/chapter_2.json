@@ -7,7 +7,7 @@
   "briefing": {
     "speaker": "Ring Supervisor Adeyemi, recorded",
     "text": "Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.",
-    "time_rule": "Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward."
+    "time_rule": "Moving, reading and arranging evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift. Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
     {
@@ -204,7 +204,7 @@
       "kind": "object",
       "target": "dosing_manifold",
       "requires": [
-        "supply_logged"
+        "bay_opened"
       ],
       "forbids": [
         "side_channel_spent",
@@ -278,7 +278,7 @@
       "kind": "dialogue",
       "target": "rask",
       "requires": [
-        "rask_questioned"
+        "bay_opened"
       ],
       "forbids": [
         "side_channel_spent",
