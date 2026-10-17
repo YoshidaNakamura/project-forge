@@ -38,6 +38,7 @@ func run(a) -> void:
 	_test_escape_only_pauses_when_nothing_is_open(a, "user://saves_test_pause_%d" % stamp)
 	_test_restart_leaves_the_tree_running(a, "user://saves_test_unpause_%d" % stamp)
 	_test_pad_back_resumes(a, "user://saves_test_back_%d" % stamp)
+	_test_menu_answers_a_click(a, "user://settings_click_%d.json" % stamp)
 	# Never leave the harness paused for whatever runs next.
 	tree.paused = false
 
@@ -106,6 +107,67 @@ func _test_display_mode(a, path: String) -> void:
 	menu_settings.clear()
 	tree.root.remove_child(menu)
 	menu.free()
+
+## The title answers a click, so the settings must too (round 4, R4-13): a
+## web player who clicks in SETTINGS and sees nothing happen reads the game
+## as broken. A left click chooses a row and, on its track, sets it there; a
+## right click goes back.
+func _test_menu_answers_a_click(a, path: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu_settings = SettingsService.new(path)
+	var menu = (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate()
+	tree.root.add_child(menu)
+	menu.configure(menu_settings)
+	menu.open(true)
+	var origin: Vector2 = menu._rows_origin()
+	var rows: Array = menu._rows
+	var music := -1
+	var display := -1
+	var captions := -1
+	for index in rows.size():
+		var row: Dictionary = rows[index]
+		if String(row.get("bus", "")) == "Music":
+			music = index
+		elif String(row.get("kind", "")) == "display":
+			display = index
+		elif String(row.get("kind", "")) == "captions":
+			captions = index
+	a.is_true(music >= 0 and display >= 0 and captions >= 0, "The menu has MUSIC, DISPLAY and CAPTIONS rows")
+	var row_y := func(index: int) -> float: return origin.y + index * menu.ROW_HEIGHT + 11.0
+	var press := func(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+		var click := InputEventMouseButton.new()
+		click.button_index = button
+		click.pressed = true
+		click.position = at
+		menu._input(click)
+
+	# A click on a row's name chooses it and changes nothing.
+	var before: float = menu_settings.volume("Music")
+	press.call(Vector2(origin.x + 60.0, row_y.call(music)))
+	a.equals(menu.selected, music, "A click on MUSIC chooses the row")
+	a.equals(menu_settings.volume("Music"), before, "...and leaves its level alone")
+	# A click on the track sets the level there, to the nearest step.
+	press.call(Vector2(origin.x + 156.0 + menu.TRACK_WIDTH * 0.3, row_y.call(music)))
+	a.equals(snappedf(menu_settings.volume("Music"), 0.01), 0.3, "A click three tenths along MUSIC's track sets it to 30%")
+	# A stepped row takes the step whose part of the track was clicked.
+	press.call(Vector2(origin.x + 156.0 + menu.TRACK_WIDTH, row_y.call(display)))
+	a.equals(menu.selected, display, "A click on DISPLAY's track chooses the row")
+	a.equals(menu_settings.display_mode(), "crisp", "...and its right end is CRISP")
+	press.call(Vector2(origin.x + 156.0, row_y.call(captions)))
+	a.equals(menu_settings.captions(), true, "CAPTIONS' left end is ON")
+	press.call(Vector2(origin.x + 156.0 + menu.TRACK_WIDTH, row_y.call(captions)))
+	a.equals(menu_settings.captions(), false, "...and its right end is OFF")
+	# Below the rows a click is nothing; a right click goes back.
+	press.call(Vector2(origin.x + 60.0, origin.y + rows.size() * menu.ROW_HEIGHT + 30.0))
+	a.equals(menu.selected, captions, "A click below the rows chooses nothing")
+	var resumed := [false]
+	menu.resume_requested.connect(func() -> void: resumed[0] = true)
+	press.call(Vector2(320, 180), MOUSE_BUTTON_RIGHT)
+	a.is_true(resumed[0] and not menu.visible, "A right click goes back, as ESC does")
+	menu_settings.clear()
+	tree.root.remove_child(menu)
+	menu.free()
+
 
 ## The steady camera is for players whom motion makes unwell. It has to
 ## survive a relaunch, sit in the pause menu, and actually hold the frame:

@@ -302,6 +302,97 @@ func _refresh() -> void:
 		canvas.queue_redraw()
 
 
+## A web player's first move is a click, and the title answers one; the
+## settings did not (round 4, R4-13). Taken in _input, ahead of the GUI: the
+## plate's controls would otherwise swallow the click, and over the title a
+## click that got through would reach the title's own menu. A left click
+## chooses the row under it and, on its track, sets it there; a right click
+## goes back, as ESC does. A click while R is armed only disarms it.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if not visible or settings == null or click == null or not click.pressed:
+		return
+	if click.button_index != MOUSE_BUTTON_LEFT and click.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	_mark_handled()
+	if erase_armed():
+		_erase_until = 0
+		_redraw_canvas()
+		return
+	if click.button_index == MOUSE_BUTTON_RIGHT:
+		close()
+		resume_requested.emit()
+		return
+	var row := row_at(click.position)
+	if row < 0:
+		return
+	if row != selected:
+		selected = row
+		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
+	var at := track_fraction(click.position)
+	if at >= 0.0:
+		_set_at(at)
+
+
+## Which row a point in the menu layer's coordinates is over, or -1: the same
+## geometry _build_rows lays out, label to value, ROW_HEIGHT apart.
+func row_at(point: Vector2) -> int:
+	var local := point - _rows_origin()
+	if local.x < 0.0 or local.x > 440.0 or local.y < 0.0:
+		return -1
+	var index := int(local.y / ROW_HEIGHT)
+	return index if index < _rows.size() else -1
+
+
+## Where along a row's track a point lies, 0 to 1, or -1 off the track. A
+## little slack either side, so the ends are easy to hit.
+func track_fraction(point: Vector2) -> float:
+	var local := point - _rows_origin()
+	if local.x < 150.0 or local.x > 156.0 + TRACK_WIDTH + 6.0:
+		return -1.0
+	return clampf((local.x - 156.0) / TRACK_WIDTH, 0.0, 1.0)
+
+
+func _rows_origin() -> Vector2:
+	var host := get_node_or_null("Root/Rows") as Control
+	if host == null:
+		return Vector2.ZERO
+	if host.is_inside_tree():
+		return host.global_position
+	var root := get_node_or_null("Root") as Control
+	return host.position + (root.position if root != null else Vector2.ZERO)
+
+
+## Sets the chosen row to the point at `at` along its track: a volume to the
+## nearest step, a stepped row to the step whose part of the track it is.
+## The same signals and the same save as a key's nudge.
+func _set_at(at: float) -> void:
+	if selected < 0 or selected >= _rows.size():
+		return
+	var row: Dictionary = _rows[selected]
+	var kind := String(row.get("kind", "bus"))
+	if kind == "text":
+		var scales: Array = settings.TEXT_SCALES
+		settings.set_text_scale(float(scales[int(round(at * (scales.size() - 1)))]))
+		text_scale_changed.emit()
+	elif kind == "display":
+		var modes: Array = settings.DISPLAY_MODES
+		settings.set_display_mode(String(modes[int(round(at * (modes.size() - 1)))]))
+	elif kind == "camera":
+		settings.set_steady_camera(at >= 0.5)
+		camera_changed.emit()
+	elif kind == "captions":
+		# ON sits left, as on the keys.
+		settings.set_captions(at < 0.5)
+		captions_changed.emit()
+	else:
+		settings.set_volume(String(row["bus"]), snappedf(at, settings.STEP))
+	settings.save_settings()
+	_refresh()
+	UiMotion.cue(self, MOVE_CUE, -8.0)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or settings == null:
 		return

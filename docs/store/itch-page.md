@@ -102,7 +102,8 @@ in another shift.
 `WASD` or arrow keys to move · `E` to interact · `B` for the case board ·
 `L` for the shift log · `Enter` to confirm · `Esc` to close a panel, or pause ·
 `F11` for full screen · after your first ending, `1 / 2 / 3` to replay a shift.
-The title menu and the dialogue answer a click too.
+The title menu, the settings and the dialogue answer a click too (a right
+click in the settings goes back).
 
 A gamepad works throughout: the left stick or D-pad to move, A to interact and
 confirm, B to go back, Y for the case board, X for the shift log, Start to
