@@ -36,7 +36,7 @@
       ],
       "hud_text": "ACTION 3 — Ring B under growth hold",
       "caption": "[Amber klaxon: growth hold declared on Ring B]",
-      "npc_line": "Write contamination. Contamination has a procedure — sterilise, strip, re-seed, close the file. What is in Bank A has no procedure, because nothing in this ring is failing.",
+      "npc_line": "Write contamination. Contamination has a procedure — sterilise, strip, reseed, close the file. Write anything else and the file stays open, and Bank B keeps growing.",
       "npc_speaker": "RASK"
     },
     {
@@ -130,7 +130,7 @@
     {
       "id": "closure_tags",
       "title": "Tag stock printed before intake",
-      "body": "The SG-2 tray tags come off print lot 0447-S, dated twelve days before the stock arrived. The printed fields are CLOSURE ≤ 10 d, SUPPRESSION ≥ 95 per cent, DISPERSAL ≥ 2.0 m, SUBSTRATE un-dosed ≤ 12 °C. There is no field for edible mass and no field for protein.",
+      "body": "The SG-2 tray tags come off print lot 0447-S, dated twelve days before the stock arrived. The printed fields are CLOSURE ≤ 10 d, COMPETITOR SUPPRESSION ≥ 95 per cent, DISPERSAL ≥ 2.0 m, SUBSTRATE un-dosed ≤ 12 °C. There is no field for edible mass and no field for protein.",
       "source": {
         "kind": "object",
         "id": "sample_bay",
@@ -148,7 +148,7 @@
     {
       "id": "rask_culls",
       "title": "Die-off, scheduled in advance",
-      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by raising the dose.",
+      "body": "Rask's cull ledger, kept inside a maintenance binder: dates, wet weights, and a projected die-off rate written a day ahead of each recorded failure. Rask has been slowing the second growth by hand for a full cycle and filing the damage as contamination losses. The programme reads it as underperformance, and answers by planting more of the line.",
       "source": {
         "kind": "dialogue",
         "id": "rask",
@@ -222,7 +222,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Trace the cold return line to its offtake?",
-      "text": "The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it."
+      "text": "The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it. Whoever holds the far side is measuring what the water carries out."
     },
     {
       "id": "walk_tray_banks",
@@ -296,7 +296,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Stay while Rask does the midnight cull?",
-      "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. They do not ask you to leave. They ask you not to round their numbers up."
+      "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. The programme reads the losses as underperformance and plants more of the line. Rask does not ask you to leave. They ask you not to round their numbers up."
     },
     {
       "id": "read_index_terminal",
@@ -422,7 +422,7 @@
       },
       {
         "id": "mechanism",
-        "prompt": "How is it taking the bay?",
+        "prompt": "How is it taking Bank A?",
         "accepts": [
           "Evidence"
         ],
@@ -474,7 +474,7 @@
   "reports": [
     {
       "id": "replacement_trial",
-      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target exactly.",
+      "label": "SG-2 is an ecosystem-replacement stock run live against the food beds, and its yield failure is the design meeting every printed displacement target.",
       "required_clues": [
         "index_fail",
         "closure_tags"
@@ -488,10 +488,10 @@
     },
     {
       "id": "contamination_event",
-      "label": "A sample line escaped the bay and contaminated the food beds, and the Bank A die-off is a handling failure to be sterilised, stripped and re-seeded.",
+      "label": "SG-2 is a food stock that failed its trial, 4.1 per cent edible against a minimum of 60, and it escaped into Bank A as a contaminant to be stripped and reseeded.",
       "required_clues": [
-        "growth_front",
-        "dosing_bypass"
+        "index_fail",
+        "growth_front"
       ],
       "required_slots": [
         "purpose",
@@ -505,11 +505,11 @@
     "title": "REPORT FILED — SHIFT TWO",
     "body": "Your report enters the Ring record. Bank A stays dark. The strip order comes off hold at wake cycle and the MV-series crew is confirmed for the aisle.",
     "command_line": "COMMAND: Growth Ring B remains within programme tolerance. Your Bay C report has been attached to incident HC-9 as supporting material.",
-    "npc_line": "RASK: They will re-seed Bank A in the morning. Come back in nine days and look at where the line is."
+    "npc_line": "RASK: They will reseed Bank A in the morning. Come back in nine days and look at where the line is."
   },
   "chapter_end": {
     "title": "END OF SHIFT TWO",
-    "body": "Ring B is logged and sealed for survey. The status board over the lock has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
+    "body": "Ring B is logged and sealed for survey. Over TRIAL FAILED, the index terminal's header has read the same thing all shift: RING B · SECOND GROWTH · ON SCHEDULE.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },

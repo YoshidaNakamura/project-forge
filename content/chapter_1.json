@@ -3,10 +3,10 @@
   "title": "Cargo Bay C — Seal Breach",
   "room_scene": "res://scenes/cargo_room.tscn",
   "central_question": "Who caused the seal breach, and why do the records point to Mara Vale?",
-  "aha": "Cradle 2-4 was empty at 23:14 and seal C-17 was re-certified at 23:16, both of them before the 23:19 breach the record is built on.",
+  "aha": "Cradle 2-4 was empty at 23:14 and seal C-17 was recertified at 23:16, both of them before the 23:19 breach the record is built on.",
   "briefing": {
     "speaker": "Bay Supervisor Ilyan, recorded",
-    "text": "Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not re-open it. Log only what you can prove. Command wants the bay clear before wake cycle.",
+    "text": "Night shift, Bay C. I am off the floor from twenty-three hundred, so you get this recorded: verify seal C-17, reconcile BIO-6 against the manifest, confirm Lane 2. Anything already countersigned is already reconciled — do not reopen it. Log only what you can prove. Command wants the bay clear before wake cycle.",
     "time_rule": "Movement, reading, and arranging evidence are free. A pulsing bracket and the label COMMIT — TIME ADVANCES mark actions that move the shift forward."
   },
   "duties": [
@@ -36,7 +36,7 @@
       ],
       "hud_text": "ACTION 3 — Bay C under seal review",
       "caption": "[Amber klaxon: seal review declared on Bay C]",
-      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop — I have signed four, and I was not on shift for two of them, and I signed anyway, because the alternative is a hearing and a hearing costs the whole crew a rotation. This one they will want signed before wake cycle.",
+      "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop, so nobody has to sit a hearing. This one they will want signed before wake cycle.",
       "npc_speaker": "MARA"
     },
     {
@@ -48,7 +48,7 @@
       ],
       "hud_text": "ACTION 6 — Bay C sealed for incident review",
       "caption": "[Bulkhead lock: Bay C sealed for review]",
-      "npc_line": "They have shut us in with it, so whatever you write is the only version of tonight that leaves this bay. I took something out of C-17 at 23:18 and I am not handing it to you, because the minute it is in a report it is theirs and then it is nothing. Write what is on the deck. The deck is not mine and nobody can say I put it there.",
+      "npc_line": "They have shut us in with it. Whatever you write is the only version of tonight that leaves this bay, and what I took out of C-17 is not going in it. Write what is on the deck.",
       "npc_speaker": "MARA"
     }
   ],
@@ -74,7 +74,7 @@
     {
       "id": "manifest_override",
       "title": "Countersign under the transfer line",
-      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK, and the operator field is not masked, it is blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. The block is in the open tray at his elbow, and taped to the terminal frame above it is his card of override classes: four with a desk extension in his handwriting, and K-BLACK with an extension struck through and never replaced.",
+      "body": "BIO-6 sits at HOLD from 23:10 and TRANSFER from 23:12, class K-BLACK. The operator field is not masked but blank — nothing was ever typed there. The supervisor countersign below it is a rubber block, and the printed transfer line runs over the ink, so I. Ilyan's name was on the page before the transfer was. On his card of override classes, taped above, four classes carry a desk extension in his handwriting; K-BLACK's is struck through and never replaced, so his desk cannot clear a K-BLACK transfer.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -112,7 +112,7 @@
     {
       "id": "command_access",
       "title": "The operator field, one level up",
-      "body": "The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was re-issued at 23:16.",
+      "body": "The cache carries what the working manifest left blank: 23:12, lane power to Lane 2, key C0-ASH, class K-BLACK. Then 23:14 transfer verified, 23:18 outer cage opened on badge MV-04, 23:19 incident SB-17 opened against MV-04 for loss of seal integrity at C-17. Three lines above the incident, the C-17 seal certificate was reissued at 23:16. C0 is Command's own key series; no desk on this deck holds one.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -207,7 +207,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Accept the BIO-6 transfer line into your shift log?",
-      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname."
+      "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced."
     },
     {
       "id": "pull_berth_receipt",
@@ -232,7 +232,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Pull the berth-transfer receipt from Ilyan's tray?",
-      "text": "BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. You put it back at the angle you found it."
+      "text": "BERTH TRANSFER 88-C · three cryo numbers, surname ILYAN · general stack to protected wake-tier · APPROVED, Command chain · no charge recorded. Dated the same week the K-BLACK extension on his card was struck through. Three berths: his wife and two children. Nothing on it is irregular. That is what it cost. You put it back at the angle you found it."
     },
     {
       "id": "question_mara",
@@ -253,7 +253,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Ask Mara about the boot prints inside C-17?",
-      "text": "She is sitting on the deck with her back against the cage frame, which is where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is the only thing her crew has, and the moment it is written down it belongs to them and then it stops existing."
+      "text": "She sits on the deck with her back against the cage frame, where they put you when they want you visible. She went in at 23:18, she says, after the cradle was already empty, and she did not come out empty-handed. What she took she will not name: it is all her crew has, and once it is written down it belongs to them and stops existing."
     },
     {
       "id": "linger_mara",
@@ -278,7 +278,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Stay with Mara through the next klaxon cycle?",
-      "text": "She talks to the cage frame more than to you. Four stop-orders signed in two years — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
+      "text": "She talks to the cage frame more than to you. Four stop-orders signed since her transfer — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
     },
     {
       "id": "inspect_camera",
@@ -326,7 +326,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Recover the protected authorisation cache?",
-      "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate re-issued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here."
+      "text": "AUDIT CACHE · BAY C | 23:12 lane power, Lane 2, key C0-ASH, class K-BLACK | 23:14 transfer verified | 23:16 seal C-17 certificate reissued | 23:18 outer cage, badge MV-04 | 23:19 incident SB-17 opened against MV-04. The operator field your manifest left blank is filled in here: a C0 key, Command's own."
     },
     {
       "id": "submit_report",
@@ -449,8 +449,22 @@
   },
   "reports": [
     {
+      "id": "mara_sabotage",
+      "label": "Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.",
+      "required_clues": [
+        "seal_marks",
+        "manifest_override"
+      ],
+      "required_slots": [
+        "actor",
+        "sequence",
+        "motive"
+      ],
+      "is_canonical": false
+    },
+    {
       "id": "command_coverup",
-      "label": "BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was rebuilt and re-certified behind it; the breach filed against MV-04 at 23:19 is not what caused the transfer but the record written to cover one that had already happened.",
+      "label": "BIO-6 left Lane 2 on Command lane power at 23:12 and the seal was recertified at 23:16. The breach filed against Mara's badge at 23:19 came after both: a cover, not a cause.",
       "required_clues": [
         "camera_2314",
         "command_access"
@@ -463,11 +477,11 @@
       "is_canonical": true
     },
     {
-      "id": "mara_sabotage",
-      "label": "Mara Vale went through the cage into C-17, pushed BIO-6 out on a countersign block left lying in the supervisor's tray, and rebuilt the seal behind her; Command sealed the bay to contain the loss.",
+      "id": "ilyan_transfer",
+      "label": "Supervisor Ilyan sent BIO-6 down Lane 2 himself at 23:12 on his own countersign, paid in the three berths on the receipt in his tray, and let the breach fall on Mara's badge.",
       "required_clues": [
-        "seal_marks",
-        "manifest_override"
+        "manifest_override",
+        "command_access"
       ],
       "required_slots": [
         "actor",
@@ -485,7 +499,7 @@
   },
   "chapter_end": {
     "title": "END OF SHIFT ONE",
-    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The board over the lock has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
+    "body": "Bay C is sealed and Mara Vale is still logged as the subject of incident SB-17. The green lamp by the seal has read the same thing all shift: BAY C · LANE 2 · CLEAR.",
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },
