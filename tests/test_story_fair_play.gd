@@ -29,11 +29,13 @@ const REFUTED := {
 			"23:18 outer cage, badge MV-04",
 		],
 		# Ilyan ran it himself on his countersign: he is off the floor from
-		# 23:00, his name was on the page before the transfer line, his card
-		# has lost K-BLACK, and the cache names the lane's key: C0-ASH.
+		# 23:00, his name was on the page before the transfer line, the
+		# transfer is K-BLACK and his card has lost K-BLACK, and the cache
+		# names the lane's key: C0-ASH.
 		"ilyan_transfer": [
 			"I am off the floor from twenty-three hundred",
 			"The transfer line is printed over the countersign ink, not under it.",
+			"CLASS K-BLACK",
 			"K-BLACK is struck through and never replaced.",
 			"23:12 lane power, Lane 2, key C0-ASH, class K-BLACK",
 			"The operator field your manifest left blank is filled in here.",
