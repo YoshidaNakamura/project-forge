@@ -9,7 +9,9 @@ round 2, R2-01), and both images are native crops of it - nothing
 resampled: the banner a band through the gallery's lit window with the
 mark at its left, over the dark glass, clear of the three figures; the
 embed backdrop - what sits behind itch's "Run game" button until a player
-clicks it - the whole frame dimmed, the mark top left as on the title.
+clicks it - the whole frame dimmed and unlettered: the banner sits right
+above it on the page, and the mark drawn twice in one screen read as a
+template (2026-10-17).
 
 Run: .venv/Scripts/python.exe tools/build_store_banner.py
 Out: build/store/project-forge-banner-1280x280.png
@@ -42,7 +44,6 @@ NIGHT = (5, 8, 13)
 # The banner's top left in the key art, and the mark's left edge.
 BAND_AT = (0, 0)
 MARK_X = 64
-EMBED_MARK_Y = 72
 
 
 def main() -> int:
@@ -82,16 +83,7 @@ def build_embed_backdrop() -> None:
     art = art.crop((left, top, left + EMBED_SIZE[0], top + EMBED_SIZE[1]))
     dim = Image.new("RGBA", art.size, NIGHT + (110,))
     art = Image.alpha_composite(art, dim)
-    # The mark top left on the cover's scrim, as on the title - clear of the
-    # gallery's figures and of the "Run game" button in the middle.
-    logo = mark(2)
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
-    sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)
-    x, y = MARK_X, EMBED_MARK_Y
-    box = (x - PAD, y - PAD, x + max(logo.width, sub.width) + PAD, y + logo.height + 14 + sub.height + PAD)
-    art = Image.alpha_composite(art, scrim(EMBED_SIZE, box))
-    art.alpha_composite(logo, (x, y))
-    art.alpha_composite(sub, (x, y + logo.height + 14))
+    # No mark here: the banner carries it, directly above this frame.
     art.convert("RGB").save(EMBED_OUT)
     print("wrote %s" % EMBED_OUT)
 
