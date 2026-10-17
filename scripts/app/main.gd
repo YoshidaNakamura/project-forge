@@ -122,6 +122,10 @@ var _glints := {}
 var _transcript: Array = []
 var _signals_wired := false
 var _suppress_cue_captions := false
+## The commit in flight is the filing: a threshold it trips keeps its klaxon,
+## caption and red, but not its NPC line, which was written for a shift still
+## being worked ("Write what is on the deck." after REPORT FILED, R4-03).
+var _filing_commit := false
 # The full-screen keys' handler, a child that runs through the pause.
 var _display_keys: Node
 ## A cue started, by its player's name: what the harness can hear, having
@@ -1331,13 +1335,16 @@ func _on_threshold_changed(threshold_id: String) -> void:
 				"alarm_state" if threshold_id == "alarm_state" else "lockdown_state"
 			)
 		presentation.caption_requested.emit(threshold_caption)
-		_queue_dialogue(
-			String(threshold.get("npc_speaker", "MARA")),
-			String(threshold.get("npc_line", ""))
-		)
+		if not _filing_commit:
+			_queue_dialogue(
+				String(threshold.get("npc_speaker", "MARA")),
+				String(threshold.get("npc_line", ""))
+			)
 		_suppress_cue_captions = false
+		_filing_commit = false
 		return
 	_suppress_cue_captions = false
+	_filing_commit = false
 
 
 ## Where the shift just moved forward, the room answers: a ring off the
@@ -1377,6 +1384,7 @@ func _time_pulse() -> void:
 ## report's canvas, and its marker is hidden under the panel anyway.
 func _on_audio_committed(event: Dictionary) -> void:
 	_suppress_cue_captions = not String(event.get("threshold_id", "")).is_empty()
+	_filing_commit = String(event.get("interaction_id", "")) == "submit_report"
 	if String(event.get("interaction_id", "")) != "submit_report":
 		_play_cue(time_advance_cue)
 		if bool(event.get("advances_time", false)):
