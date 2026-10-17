@@ -1091,18 +1091,30 @@ func _ending_accent() -> Color:
 	return UiPalette.DANGER
 
 
-## How the run is summed up, without ever having told the player which of
-## their conclusions was the wrong one. They are told how many held, which is
-## enough to know there is another run in this and not enough to skip it.
+## How the run is summed up. No shift ever says whether its conclusion held;
+## after the run they are told how many did and, when one did not, the first
+## shift where the record broke (P7) - enough to know where the next run
+## starts, not what to file there.
 func _closing_line() -> String:
-	var right := int(_ending.get("canonical_count", 0))
-	var filed := int(_ending.get("pillar_count", 0))
+	return closing_text(int(_ending.get("canonical_count", 0)), int(_ending.get("pillar_count", 0)), pillars)
+
+
+## The sign-off's words for `right` of `filed` conclusions held,
+## `filed_pillars` in shift order. Static so the text-fit test measures the very line shown.
+static func closing_text(right: int, filed: int, filed_pillars: Array) -> String:
 	if filed <= 0:
 		return "The shift record closes."
-	return "Of the %d conclusions you filed, %d held." % [filed, right]
+	var line := "Of the %d conclusions you filed, %d held." % [filed, right]
+	if right < filed:
+		for index in filed_pillars.size():
+			if typeof(filed_pillars[index]) == TYPE_DICTIONARY \
+					and not bool((filed_pillars[index] as Dictionary).get("is_canonical", false)):
+				line += " The first that did not hold: %s." % _shift_name(index)
+				break
+	return line
 
 
-func _shift_name(index: int) -> String:
+static func _shift_name(index: int) -> String:
 	if index >= 0 and index < SHIFT_NAMES.size():
 		return SHIFT_NAMES[index]
 	return "SHIFT %d" % (index + 1)

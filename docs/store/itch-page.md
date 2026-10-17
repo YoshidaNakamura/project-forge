@@ -117,7 +117,9 @@ makes unwell, captions on or off, and three text sizes.
 
 No individual shift ever tells you whether your conclusion was right — that is
 the design, not an omission. The reckoning comes once, at the end of the night,
-as consequence rather than as a score. A full run is forty minutes or so;
+as consequence rather than as a score. The closing card says how many of your
+conclusions held and names the first shift that did not, and nothing more.
+A full run is forty minutes or so;
 seeing every ending takes more than one, and the replay keys make the second
 run shorter than the first.
 

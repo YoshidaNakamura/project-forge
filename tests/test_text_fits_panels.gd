@@ -316,6 +316,15 @@ func _check_closing_run(a, box: Dictionary, ceremony_box: Dictionary) -> void:
 		String(closing.get("final_line", "")),
 		String(main_script.PAD_REPLAY_PROMPT),
 	])
+	# The verdict's line at its longest: a run whose record broke at the
+	# shift with the longest name (P7), on a pad, with the REPLAY words.
+	var broke_last: Array = []
+	for index in paths.size():
+		broke_last.append({"is_canonical": index < paths.size() - 1})
+	var verdict: String = main_script.closing_text(paths.size() - 1, paths.size(), broke_last)
+	_check_ceremony(a, ceremony_box, String(last.get("id", "")), "sign-off card (verdict, pad)", "%s\n\n%s" % [
+		verdict, String(main_script.PAD_REPLAY_PROMPT),
+	])
 
 
 ## The end of the run is authored in its own file and shown in its own panel,
