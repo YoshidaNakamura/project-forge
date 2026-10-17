@@ -47,6 +47,10 @@ func _check_room(a, chapter_id: String, room_path: String) -> void:
 	var bounds := Rect2i()
 	var first := true
 	var layer_count := 0
+	# A cell naming a tile its atlas has not got draws nothing and blocks
+	# nothing, and logged the suite's one real engine error (R4-26: Bay C's
+	# MachineryAndGreenery (31, 18), atlas (8, 3)).
+	var missing: Array[String] = []
 	for child in room.get_children():
 		if not (child is TileMapLayer):
 			continue
@@ -58,10 +62,13 @@ func _check_room(a, chapter_id: String, room_path: String) -> void:
 			else:
 				bounds = bounds.expand(cell)
 			var data: TileData = child.get_cell_tile_data(cell)
-			if data != null and data.get_collision_polygons_count(0) > 0:
+			if data == null:
+				missing.append("%s %s" % [child.name, cell])
+			elif data.get_collision_polygons_count(0) > 0:
 				solid[cell] = true
 
 	a.is_true(layer_count > 0, "%s: room should expose tile map layers" % chapter_id)
+	a.equals(missing, [] as Array[String], "%s: every painted cell names a tile its atlas has" % chapter_id)
 	a.is_true(
 		solid.size() > 0,
 		"%s: room must declare solid tiles or the player leaves the map" % chapter_id

@@ -292,6 +292,30 @@ static func load_chapter(path: String) -> Dictionary:
 					% [interaction["id"], clue_id]
 				)
 
+	# A flag something waits on must be one something sets: a typo in
+	# `requires` or a duty's complete_flag left an action that never opens
+	# and a duty that never ticks, and loaded clean (R4-38).
+	var settable: Dictionary = {}
+	for interaction in interactions:
+		for flag in interaction["set"]:
+			settable[flag] = true
+	for threshold in thresholds:
+		for flag in threshold["set_flags"]:
+			settable[flag] = true
+	for interaction in interactions:
+		for flag in interaction["requires"]:
+			if not settable.has(flag):
+				return _failure(
+					"interaction %s requires flag %s, which nothing sets"
+					% [interaction["id"], flag]
+				)
+	for duty in duties:
+		if not settable.has(duty["complete_flag"]):
+			return _failure(
+				"duty %s complete_flag %s is a flag nothing sets"
+				% [duty["id"], duty["complete_flag"]]
+			)
+
 	for node in nodes:
 		if node.has("evidence_id") and not clue_ids.has(node["evidence_id"]):
 			return _failure(

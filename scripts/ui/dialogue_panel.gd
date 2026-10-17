@@ -873,18 +873,6 @@ static func box_height(font: Font, text: String, font_size: int, available: floa
 	return float(fit(font, text, font_size, available, scale)["box"])
 
 
-## The body's height inside that box: what the label clips its lines to.
-static func body_height(font: Font, text: String, font_size: int, available: float,
-		scale: float = 1.0) -> float:
-	return float(fit(font, text, font_size, available, scale)["body"])
-
-
-## True when `text` needs more than the capped box: the body scrolls.
-static func overflows(font: Font, text: String, font_size: int, available: float,
-		scale: float = 1.0) -> bool:
-	return bool(fit(font, text, font_size, available, scale)["scrolls"])
-
-
 ## The top edge of what the panel holds at the bottom of the screen, in
 ## canvas px, from its last layout: the line's box (taller at a larger text
 ## size), or the commit's plate; 0 under a ceremony, which has the screen.

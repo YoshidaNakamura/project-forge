@@ -223,6 +223,24 @@ func run(a) -> void:
 		"Dangling report slot should be rejected"
 	)
 
+	# A typo in a flag something waits on (R4-38).
+	var unset_require: Dictionary = chapter.duplicate(true)
+	(unset_require["interactions"][1]["requires"] as Array).append("seal_loged")
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_unset_require.json", unset_require),
+		"seal_loged",
+		"A required flag nothing sets should be rejected"
+	)
+	var unset_duty: Dictionary = chapter.duplicate(true)
+	unset_duty["duties"][0]["complete_flag"] = "seal_loged"
+	_assert_rejected(
+		a,
+		_load_json_fixture("user://chapter_unset_duty.json", unset_duty),
+		"seal_loged",
+		"A duty whose flag nothing sets should be rejected"
+	)
+
 	for fixture_path in _fixture_paths:
 		a.is_true(
 			not FileAccess.file_exists(fixture_path),
@@ -416,7 +434,9 @@ func _test_other_chapter_shapes_load(a) -> void:
 	var chapter: Dictionary = _base_chapter()
 	chapter["id"] = "shape_check"
 	chapter["duties"].append(
-		{"id": "duty_extra", "label": "Extra duty", "complete_flag": "extra_done"}
+		# Its flag is one an action sets: the loader refuses a duty that can
+		# never tick (R4-38).
+		{"id": "duty_extra", "label": "Extra duty", "complete_flag": "camera_checked"}
 	)
 	chapter["thresholds"] = [
 		{

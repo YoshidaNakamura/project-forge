@@ -66,6 +66,9 @@ const IDLE_LOOP := [[0, 1.2], [1, 1.2], [0, 1.0], [2, 0.12], [0, 0.3], [1, 1.2]]
 var _facing := "S"
 ## The sprite's place under the body (player.tscn), kept when it is snapped.
 const SPRITE_OFFSET := Vector2(0, -4)
+## The figure, looked up once (it was found again on every tick). Null on a
+## bare controller with no sprite, which then animates nothing (R4-37).
+@onready var _sprite := get_node_or_null("Sprite2D") as Sprite2D
 var _anim_clock := 0.0
 var _idle_clock := 0.0
 var _last_stride := -1
@@ -141,7 +144,9 @@ func _facing_of(direction: Vector2) -> String:
 ## `pace` is the stride's share of its full cadence: 1 at full speed, less
 ## when the body is held back by a wall it slides along.
 func _animate(delta: float, moving: bool, pace: float = 1.0) -> void:
-	var sprite := $Sprite2D as Sprite2D
+	if _sprite == null:
+		_sprite = get_node_or_null("Sprite2D") as Sprite2D
+	var sprite := _sprite
 	if sprite == null:
 		return
 	_glance(delta, moving)
