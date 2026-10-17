@@ -50,6 +50,13 @@ const REFUTED := {
 			"The root mat crosses dry deck against the drain and against the air.",
 			"Nobody retrofitted this.",
 		],
+		# Rask fitted the bypass to sink a food trial (R4-35): the collar
+		# was never touched, and the tags have no line for food - there was
+		# no food trial to sink.
+		"rask_sabotage": [
+			"The collar paint is unbroken. Nobody retrofitted this.",
+			"The tag stock was printed twelve days before the stock arrived, and there is no line on it for food.",
+		],
 	},
 	"res://content/chapter_3.json": {
 		# Two programmes, the stock's limit written after the split and copied:

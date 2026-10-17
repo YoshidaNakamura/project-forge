@@ -6,7 +6,7 @@
   "aha": "Every figure the assay marks as a failure sits inside a target window printed on tag stock that predates the stock itself, and the form has no line for food.",
   "briefing": {
     "speaker": "Ring Supervisor Adeyemi, recorded",
-    "text": "Night shift, Growth Ring B. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.",
+    "text": "Night shift, Growth Ring B, two weeks since the Bay C lot came up. Bank A is down again and the ration board wants a number by wake cycle. Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove.",
     "time_rule": "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions. File your report from the case board (B). Before you file, there is room for one thing nobody asked you to do."
   },
   "duties": [
@@ -98,7 +98,7 @@
       "source": {
         "kind": "person",
         "id": "rask",
-        "label": "Dr. Sofi Rask"
+        "label": "Dr Sofi Rask"
       },
       "node_type": "Evidence",
       "supports": [
@@ -153,7 +153,7 @@
       "source": {
         "kind": "dialogue",
         "id": "rask",
-        "label": "Rask"
+        "label": "Dr Sofi Rask"
       },
       "node_type": "Evidence",
       "supports": [],
@@ -296,7 +296,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Stay while Rask does the midnight cull?",
+      "prompt": "Stay while Rask does the night's cull?",
       "text": "Rask kills the strongest third of Bank B while you watch and logs it as die-off. Fourth cull this cycle. A slower success, they say, is the only kind this ring survives — and they write tomorrow's die-off rate before tonight's is counted. The programme reads the losses as underperformance and plants more of the line. Rask does not ask you to leave. They ask you not to round their numbers up."
     },
     {
@@ -374,7 +374,7 @@
       {
         "id": "rask",
         "type": "Person",
-        "label": "Dr. Sofi Rask"
+        "label": "Dr Sofi Rask"
       },
       {
         "id": "ring_b",
@@ -408,7 +408,7 @@
       {
         "id": "tags",
         "type": "Time",
-        "label": "Tags printed before intake",
+        "label": "Tag stock printed before intake",
         "evidence_id": "closure_tags"
       }
     ],
@@ -493,6 +493,20 @@
       "required_clues": [
         "index_fail",
         "growth_front"
+      ],
+      "required_slots": [
+        "purpose",
+        "mechanism",
+        "design"
+      ],
+      "is_canonical": false
+    },
+    {
+      "id": "rask_sabotage",
+      "label": "Dr Sofi Rask sabotaged a food trial: they fitted Bank B's un-dosed bypass themselves, so that SG-2 would fail its assay and be stripped out.",
+      "required_clues": [
+        "dosing_bypass",
+        "index_fail"
       ],
       "required_slots": [
         "purpose",

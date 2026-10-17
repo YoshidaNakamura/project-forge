@@ -160,7 +160,7 @@
       "source": {
         "kind": "dialogue",
         "id": "holm",
-        "label": "Holm"
+        "label": "Ester Holm"
       },
       "node_type": "Evidence",
       "supports": [],
@@ -170,11 +170,11 @@
     {
       "id": "cell_names",
       "title": "Names, not numbers",
-      "body": "Inside cell seven's frame, scratched low and rubbed smooth: names in several hands, the older ones crossed out and rewritten in the crew's newer lettering. Somebody who works this row has been naming the stock, and somebody else has been keeping the names current.",
+      "body": "Inside cell 7's frame, scratched low and rubbed smooth: names in several hands, the older ones crossed out and rewritten in the crew's newer lettering. Somebody who works this row has been naming the stock, and somebody else has been keeping the names current.",
       "source": {
         "kind": "object",
         "id": "cell_seven",
-        "label": "Cell seven"
+        "label": "Cell 7"
       },
       "node_type": "Evidence",
       "supports": [],
@@ -337,8 +337,8 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Read what is scratched inside cell seven's frame?",
-      "text": "Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. Behind the dropped shutter, something in seven shifts its weight while you read them. It does not make a sound."
+      "prompt": "Read what is scratched inside cell 7's frame?",
+      "text": "Low on the frame, where a mop misses: names. Not accession numbers — names, in three different hands, the older ones crossed out and redone in the newer lettering the crew use. Behind the dropped shutter, something in cell 7 shifts its weight while you read them. It does not make a sound."
     },
     {
       "id": "resolve_concordance",

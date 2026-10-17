@@ -148,7 +148,7 @@
     {
       "id": "ilyan_receipt",
       "title": "Three berths, moved up, free",
-      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week his desk lost its extension for questioning K-BLACK. Nothing on the receipt is irregular. That is what his silence cost.",
+      "body": "Ilyan's wife and two children were moved from the general hibernation stack to the protected wake-tier on a Command-chain approval that recorded no charge, dated the same week the K-BLACK extension on his card was struck through. Nothing on the receipt is irregular. That is what his silence cost.",
       "source": {
         "kind": "terminal",
         "id": "cargo_terminal",
@@ -277,7 +277,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Stay with Mara through the next klaxon cycle?",
+      "prompt": "Stay with Mara while the bay is shut?",
       "text": "She talks to the cage frame more than to you. Four stop-orders signed since her transfer — two of them for shifts her berth log shows her asleep through, because a signature closes a stop and a hearing stands the whole crew in one room with Command. You ask why they keep signing. She looks at you the way you would look at someone who asked why the deck is metal."
     },
     {

@@ -54,6 +54,10 @@ var _filing_offered := false
 ## said the shift ends at the board's FILE tab. Written in keyboard words;
 ## the canvas draws the B as a keycap, Y on a pad.
 const FILE_LINE := "[B] File the report"
+## Every duty ticked while the shift is still a step short of filing: the
+## list looked finished and was not (R4-29). Dim, an empty box, no key - it
+## gives way to FILE_LINE the moment the shift can file.
+const FILE_WAIT_LINE := "[ ] File the report — not yet"
 ## Where the evidence card rests, at the least: under three duty lines.
 const CARD_TOP := 60.0
 
@@ -195,6 +199,7 @@ func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> voi
 	if duty_label == null:
 		return
 	var lines: Array[String] = []
+	var all_done := true
 	for entry in duties:
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
@@ -206,12 +211,15 @@ func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> voi
 		if done and _duties_seen and not bool(_duty_done.get(label, false)):
 			duty_flash_msec[label] = Time.get_ticks_msec()
 		_duty_done[label] = done
+		all_done = all_done and done
 		lines.append("[%s] %s" % ["x" if done else " ", label])
 	if filing_ready:
 		# Offered since the last look, the line arrives lit like a tick.
 		if _duties_seen and not _filing_offered:
 			duty_flash_msec[FILE_LINE.substr(4)] = Time.get_ticks_msec()
 		lines.append(FILE_LINE)
+	elif all_done and not lines.is_empty():
+		lines.append(FILE_WAIT_LINE)
 	_filing_offered = filing_ready
 	_duties_seen = true
 	duty_label.text = "\n".join(lines)
