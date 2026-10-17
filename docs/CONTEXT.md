@@ -2673,3 +2673,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   Feedback; r/playmygame; optional ~US$50 paid review), ready-to-paste
   drafts and a 6-question form. Nothing posted: posting uses his accounts
   and waits for his word.
+
+- 2026-10-17 (session 18, cont. 102): P6 and P7, built in the CLOUD (a
+  one-off routine: Godot 4.7.1 Linux downloaded in the container, the
+  headless suite run there, branch claude/r4-p6-p7, 12 minutes) and gated
+  here: suite, RUN_CERT keyboard + pad 26 shots, WALK_AUDIT 18,
+  EXPORT_VERIFIED; itch builds 48 (Draft). a2ec202 P6: both side scenes of
+  each shift open together only after the chain's last step
+  (audit_recovered / bay_opened / holm_questioned), and every time rule
+  ends "Before you file, there is room for one thing nobody asked you to
+  do." (shifts 1-2's rule shortened to "Moving, reading and arranging
+  evidence are free; a bracketed COMMIT — TIME ADVANCES moves the shift."
+  so the briefing keeps its box); tests/test_side_scene_choice.gd walks
+  every order of play. 6af1029 P7a: after the run the sign-off adds "The
+  first that did not hold: SHIFT N." when fewer held than were filed
+  (tests/test_closing_line.gd; itch-page.md's Honest notes say so).
+  ffac601 P7b: the board counts a card only in a slot its clue's authored
+  `slots` names (EvidenceRegistry.slots_for reads the definition, never
+  the saved record); tests/test_board_slot_rule.gd proves every report is
+  fillable at its minimum; RUN_CERT's _fill_board follows the rule. A
+  second external blind solve through ChatGPT was attempted and is NOT
+  recorded: its personalised chat answered from memory of the earlier
+  chat (quoting the replaced conclusions), and the unpersonalised
+  temporary chat would not take the file. The gate that stands is the
+  two fresh Claude blind solvers (cont. 101). Open for the founder: the
+  itch page's media and copy ("thay trang itch"), the human testers
+  (docs/store/feedback-outreach.md; intfiction.org first - an account
+  needs a week or two of activity before it can open a topic), Public.
