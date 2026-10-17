@@ -35,6 +35,8 @@ const VERB_WORDS := {
 	"was_at": "was at",
 	"authorized": "authorised",
 }
+## The readout under a card pinned where it does not count (R4-02).
+const UNCOUNTED_LINE := "Pinned, not counted. This card does not answer: %s"
 
 
 
@@ -50,6 +52,17 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
 		_refused_line = ""
 		_refresh()
+
+## Main's choice of tab on opening (board_open_focus): a slot's id or
+## "report"; "" or an id the board has not got keeps the focus it had.
+func focus_tab(tab: String) -> void:
+	var index := focus_order.find(tab)
+	if tab.is_empty() or index < 0:
+		return
+	focus_index = index
+	option_index = 0
+	_refresh()
+
 
 func verb_words(id: String) -> String:
 	return String(VERB_WORDS.get(id, id.replace("_", " ")))
@@ -337,17 +350,35 @@ func _accept_current() -> void:
 
 ## Pin a node to a slot, or say why not. The board's own rule decides
 ## (place_node); a refusal is a tick, a DIM line in the readout and no review
-## mark - it used to be the pin's own sound over nothing (R3-01).
+## mark - it used to be the pin's own sound over nothing (R3-01). A card the
+## slot takes by type but its clue does not name pins and stands there
+## uncounted: a tick too, not the pin's sound, and the readout names the
+## question it does not answer (R4-02 - it played board_pin under a green
+## PINNED while the slot read short).
 func _pin(slot_id: String, node_id: String) -> bool:
 	if not board.place_node(slot_id, node_id):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
 		_refused_line = "%s does not take %s." % [slot_id.to_upper(), _node_label(node_id)]
 		return false
-	UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
 	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
 	if not evidence_id.is_empty() and evidence != null:
 		evidence.mark_reviewed(evidence_id)
+	if counts_in(slot_id, node_id):
+		UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
+	else:
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+		_refused_line = UNCOUNTED_LINE % String(slot_prompts.get(slot_id, slot_id.to_upper()))
 	return true
+
+
+## Whether a pinned evidence card counts in `slot_id`: its clue names the
+## slot (EvidenceRegistry.slots_for, the gate's own rule). A node with no
+## evidence never counts.
+func counts_in(slot_id: String, node_id: String) -> bool:
+	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
+	if evidence_id.is_empty() or evidence == null or not evidence.has_method("slots_for"):
+		return false
+	return (evidence.slots_for(evidence_id) as Array).has(slot_id)
 
 
 func _refresh() -> void:

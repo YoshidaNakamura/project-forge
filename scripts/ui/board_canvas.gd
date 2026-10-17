@@ -85,11 +85,14 @@ const CASE_INDENT := 17.0
 const CHEVRON_X := 7.0
 const OFFER_X := 18.0
 const TAIL_X := 26.0
-const RELATIONS_PROMPT := "How do the pieces connect?"
+const RELATIONS_PROMPT := "How do the pieces connect? Connections are yours; they do not count toward filing."
 const FILE_PROMPT := "File when every slot holds. A filed report cannot be revised."
 const NOTHING_YET := "Nothing gathered yet."
 const NO_LINKS_YET := "Gather both ends of a link first."
 const MADE := "MADE"
+## The tag of a card pinned in a slot its clue does not name: it stands
+## there, and the gate does not count it (R4-02).
+const UNCOUNTED := "DOES NOT ANSWER THIS"
 
 var panel: Control
 var _wide: Font
@@ -352,12 +355,18 @@ func _valid_in(slot_id: String) -> int:
 	return int(panel.board.valid_evidence_count(slot_id, panel.evidence))
 
 
-## The tag beside a pinned entry: PINNED for evidence; for a person or a
-## place, which the gate does not count, what it is.
-func _pinned_tag(node_id: String) -> String:
+## The tag beside a pinned entry: PINNED for evidence that counts in
+## `slot_id`; for evidence whose clue does not name the slot, that it does
+## not answer it (R4-02 - it was PINNED in green over a slot short of it);
+## for a person or a place, which the gate does not count, what it is.
+func _pinned_tag(node_id: String, slot_id := "") -> String:
 	var node: Dictionary = panel.node_definitions.get(node_id, {})
-	if String(node.get("evidence_id", "")).is_empty():
+	var evidence_id := String(node.get("evidence_id", ""))
+	if evidence_id.is_empty():
 		return "named — not evidence"
+	if not slot_id.is_empty() and panel.evidence != null and panel.evidence.has_method("slots_for") \
+			and not (panel.evidence.slots_for(evidence_id) as Array).has(slot_id):
+		return UNCOUNTED
 	return "PINNED"
 
 
@@ -401,10 +410,10 @@ func case_rows(font: Font, f: Dictionary) -> Array:
 		var id := String(slot)
 		var pinned := _placed_in(id)
 		var first := 0 if pinned.is_empty() or stacked else 1
-		rows.append({"slot": id, "node": "" if first == 0 else String(pinned[0]), "dash": pinned.is_empty()})
+		rows.append({"slot": id, "node": "" if first == 0 else String(pinned[0]), "dash": pinned.is_empty(), "in": id})
 		for index in range(first, pinned.size()):
-			rows.append({"slot": "", "node": String(pinned[index]), "dash": false})
-	rows.append({"slot": "relations", "node": "", "dash": false})
+			rows.append({"slot": "", "node": String(pinned[index]), "dash": false, "in": id})
+	rows.append({"slot": "relations", "node": "", "dash": false, "in": "relations"})
 	return rows
 
 
@@ -452,8 +461,9 @@ func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_FAINT)
 		if not node_id.is_empty():
 			_draw_icon(node_id, Vector2(pane.position.x + entry_x, _icon_top(y, f)), INK_DIM)
-			# A person or a place on a slot is named there, not counted: DIM.
-			var counts := _pinned_tag(node_id) == "PINNED"
+			# A person or a place on a slot is named there, not counted, and so
+			# is a card its clue does not name for the slot: DIM.
+			var counts := _pinned_tag(node_id, String(entry.get("in", ""))) == "PINNED"
 			draw_string(font, Vector2(pane.position.x + entry_x + ICON_STEP, y), _title_of(node_id),
 				HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - entry_x - ICON_STEP - 8.0, size, INK if counts else INK_DIM)
 		y += row
@@ -483,7 +493,7 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 	var entries: Array = []
 	for index in options.size():
 		var node_id := String(options[index])
-		entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f))
+		entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f, focus))
 	_draw_entries(font, pane, y, entries, pick, f)
 
 
@@ -491,9 +501,11 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 ## for a pinned one its tag - right-aligned beside the title while both fit
 ## the row (always, at 100%), else on a row of its own under it. Lines are
 ## {row, text, x, width (the clip), right, color}, the first with its icon.
-func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, f: Dictionary) -> Dictionary:
+## `slot_id` is the slot the list is for: the tag says whether it counts there.
+func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, f: Dictionary,
+		slot_id := "") -> Dictionary:
 	var size: int = f["size"]
-	var tag := _pinned_tag(node_id) if is_pinned else ""
+	var tag := _pinned_tag(node_id, slot_id) if is_pinned else ""
 	var counts := tag == "PINNED"
 	var title := _title_of(node_id)
 	var room := RIGHT_PANE.size.x - OFFER_X - ICON_STEP - 8.0

@@ -155,7 +155,7 @@ MARA:
 
 Slots the player fills before filing:
 
-- **actor** - accepts Person, Evidence
+- **actor** - accepts Evidence
 - **sequence** - accepts Time, Evidence
 - **motive** - accepts Evidence
 

@@ -68,7 +68,8 @@
         "moved_accessed"
       ],
       "slots": [
-        "mechanism"
+        "mechanism",
+        "design"
       ]
     },
     {

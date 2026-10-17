@@ -391,14 +391,13 @@
         "id": "actor",
         "prompt": "Who caused the recorded breach?",
         "accepts": [
-          "Person",
           "Evidence"
         ],
         "minimum": 1
       },
       {
         "id": "sequence",
-        "prompt": "What happened first?",
+        "prompt": "In what order did it happen?",
         "accepts": [
           "Time",
           "Evidence"

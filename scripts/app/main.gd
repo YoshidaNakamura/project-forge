@@ -126,6 +126,10 @@ var _suppress_cue_captions := false
 ## caption and red, but not its NPC line, which was written for a shift still
 ## being worked ("Write what is on the deck." after REPORT FILED, R4-03).
 var _filing_commit := false
+## Where the board opens next (R4-27): the slot the last evidence card named,
+## once; FILE, once, when the case first holds. "" keeps the board's own focus.
+var _board_card_slot := ""
+var _board_file_offered := false
 # The full-screen keys' handler, a child that runs through the pause.
 var _display_keys: Node
 ## A cue started, by its player's name: what the harness can hear, having
@@ -780,6 +784,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	board_ui.visible = not board_ui.visible
 	if board_ui.visible:
+		if board_ui.has_method("focus_tab"):
+			board_ui.focus_tab(board_open_focus())
 		UiMotion.pop(board_ui)
 	else:
 		UiMotion.closed(self)
@@ -1149,6 +1155,8 @@ func advance_to_next_chapter() -> bool:
 		hud.configure(budget, content.get("thresholds", []))
 	if board_ui != null and board_ui.has_method("configure"):
 		board_ui.configure(board, content["board"], evidence, content["clues"])
+	_board_card_slot = ""
+	_board_file_offered = false
 	if report_ui != null and report_ui.has_method("configure"):
 		report_ui.configure(content["reports"], content["clues"])
 	_share_central_question()
@@ -2384,13 +2392,33 @@ func _show_evidence_card(clue_id: String) -> void:
 		if String(clue.get("id", "")) != clue_id:
 			continue
 		var source: Dictionary = clue.get("source", {})
+		var slot := evidence_card_slot(clue)
+		if not slot.is_empty():
+			_board_card_slot = slot
 		hud.show_evidence(
 			String(clue.get("title", clue_id)),
 			String(source.get("label", "")),
-			evidence_card_slot(clue),
+			slot,
 			EvidenceIcon.kind_for(String(clue.get("node_type", "Evidence")), String(source.get("kind", "")))
 		)
 		return
+
+
+## The tab the board opens on (R4-27): FILE the first time it opens with the
+## case holding, else the slot the last evidence card pointed at, once; ""
+## leaves the board on the tab it kept. It used to open on ACTOR whatever
+## the card had just said.
+func board_open_focus() -> String:
+	if bool(filing_readiness().get("ok", false)):
+		if not _board_file_offered:
+			_board_file_offered = true
+			_board_card_slot = ""
+			return "report"
+	else:
+		_board_file_offered = false
+	var slot := _board_card_slot
+	_board_card_slot = ""
+	return slot
 
 
 ## The slot the evidence card points at: the first of the clue's slots that

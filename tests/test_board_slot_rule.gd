@@ -21,6 +21,7 @@ const FairPlay := preload("res://tests/test_story_fair_play.gd")
 
 func run(a) -> void:
 	_test_misplaced_card(a)
+	_test_widened_slots(a)
 	var checked := 0
 	for path in Story.chapter_paths():
 		var loaded: Dictionary = ContentLoader.load_chapter(String(path))
@@ -70,6 +71,25 @@ func _test_misplaced_card(a) -> void:
 	restored_board.configure(chapter["board"])
 	restored_board.restore(board.snapshot())
 	a.equals(restored_board.valid_evidence_count("sequence", restored_evidence), 2, "and SEQUENCE counts two again")
+
+
+## Two cards the fairness table places where their clue did not name the slot
+## (R4-04): Holm's count answers shift 3's MECHANISM, "What keeps the split
+## standing?", and the bypass collar's fabricator stamp answers shift 2's
+## DESIGN, "What shows this was intended?". Adding a slot only widens what
+## counts.
+func _test_widened_slots(a) -> void:
+	for pair in [["res://content/chapter_3.json", "holm_taxonomy", "absence", "mechanism"],
+			["res://content/chapter_2.json", "dosing_bypass", "bypass", "design"]]:
+		var chapter := _chapter(String(pair[0]))
+		var board := CaseBoardState.new()
+		board.configure(chapter["board"])
+		var evidence := EvidenceRegistry.new()
+		evidence.configure(chapter["clues"])
+		evidence.apply_committed_event({"action_count": 5, "grant_clues": [pair[1]]})
+		a.is_true(evidence.slots_for(String(pair[1])).has(pair[3]), "%s names %s" % [pair[1], pair[3]])
+		a.equals(board.place_node(String(pair[3]), String(pair[2])), true, "%s pins to %s" % [pair[2], pair[3]])
+		a.equals(board.valid_evidence_count(String(pair[3]), evidence), 1, "and counts there")
 
 
 ## Every report of `chapter`, built from the chain's clues at each slot's
