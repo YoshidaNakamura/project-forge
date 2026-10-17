@@ -286,7 +286,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Mark the clearance cross-check for tonight's handlers?",
-      "text": "Eleven badges, eleven matches. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
+      "text": "Eight badges, eight matches. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
     },
     {
       "id": "walk_holding_row",

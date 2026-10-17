@@ -38,7 +38,7 @@ const REFUTED := {
 			"CLASS K-BLACK",
 			"K-BLACK is struck through and never replaced.",
 			"23:12 lane power, Lane 2, key C0-ASH, class K-BLACK",
-			"The operator field your manifest left blank is filled in here.",
+			"The operator field your manifest left blank is filled in here: a C0 key, Command's own.",
 		],
 	},
 	"res://content/chapter_2.json": {
