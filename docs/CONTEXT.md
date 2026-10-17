@@ -2631,3 +2631,45 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   deep (latent, no chapter triggers it); at 150% the report shows one
   card with an empty band under it when a warning is up; THE CASE's
   scroll window can start on entries whose slot name is above it.
+
+- 2026-10-16/17 (session 18, cont. 101): night A, the story evaluation and
+  the R4 story pass - itch builds 47 (Draft), every gate green (suite,
+  RUN_CERT keyboard + pad 26 shots, WALK_AUDIT 18, plates subject OK x3,
+  GIF_OK, EXPORT_VERIFIED). The founder chose night A (def371c: dark steel
+  respaced, shadow_lift under the night, Mara's key shaped); builds 46.
+  He has not read the story and delegated its judgement, asking for many
+  perspectives and other models. tools/export_script.py writes the whole
+  text in play order (docs/script/project_forge_script.md, answer key
+  last). Readers: Gemini (free) and ChatGPT (free, a BLIND solve: shifts 1
+  and 2 right at 9/10, shift 3 WRONG at 7/10) - docs/reviews/external/ -
+  and five Claude lenses (mystery editor, narrative designer, prose editor,
+  first-time player, consistency/sensitivity); the synthesis is
+  docs/reviews/r4-story-eval.md (story ~7-8, play ~5-6; shift 3 unfair;
+  all seven R3-06B edits KEEP with tweaks; a ranked pass P1-P8). Merged as
+  2b7e5c3 (branch r4-story-pass): R3-06B with the readers' tweaks, P1 shift
+  3's false conclusions rewritten so lines every filer reads refute them
+  (placard footer ORIG-ACC VG-0009, "VG series closed", the action-0
+  ration read no longer answers), P2 reports reordered (true is 2nd, 1st,
+  3rd and never the longest), P3 decoys (shift 1's Ilyan conclusion,
+  shift 2's "failed food stock", Rask's alarm no longer announces the aha),
+  P4 endings true on every path, P5 the prose editor's cuts, P8 "nine
+  days" paid off, C0-ASH tied to Command in so many words, eight badges for
+  eight lockers. The fairness table and every edit before/after:
+  docs/reviews/r4-story-pass.md; tests/test_story_fair_play.gd pins each
+  refuting quote to the chain every filer reads. Gate: two fresh blind
+  solvers (no answer key) filed the true conclusion in all three shifts
+  at 8-9/10; QA held. P6 (side scenes as a visible choice) and P7 (sign-off
+  names the first broken shift; the board counts a card only in its
+  authored slot) are not done. CLOUD: the founder installed the Claude
+  GitHub App ("All repositories"); routines now run on the repo
+  (RemoteTrigger create with run_once_at, env_01Bd8LqpqEm8CV4gHnNzqR5V,
+  model claude-opus-5-5; ALWAYS follow with update
+  {"clear_mcp_connections": true} - create attaches every claude.ai
+  connector of his, Gmail/PayPal/Stripe included). The Agent tool's
+  "remote" isolation falls back to a local worktree here. First cloud
+  run: docs/store/feedback-outreach.md (merged fb343ad; PR #4, opened by
+  the routine, closed as merged) - where and how to ask humans (intfiction
+  .org beta testing first; QUT games club; a QUT lecturer; itch Get
+  Feedback; r/playmygame; optional ~US$50 paid review), ready-to-paste
+  drafts and a 6-question form. Nothing posted: posting uses his accounts
+  and waits for his word.
