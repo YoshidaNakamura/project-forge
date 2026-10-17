@@ -20,8 +20,8 @@ const FAINT := UiPalette.FAINT
 const AMBER := UiPalette.COST
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
-const MADE_FOR := "Music, sound, type, interface, characters, rooms and code: made for this game."
-const ASSISTED := "AI-assisted: the room backdrops (our own room renders, repainted) and the dialogue portraits, from our own briefs. The title and the cover are frames of the game."
+const MADE_FOR := "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
+const ASSISTED := "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
 
 var _root: Control
 
