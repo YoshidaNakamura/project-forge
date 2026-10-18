@@ -2856,3 +2856,18 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   no Ambience bus or row, an old settings file loads. Music, tension beds and
   SFX are byte-identical (md5). Gates still owed by the integrator: RUN_CERT
   keyboard and pad, WALK_AUDIT, captures, a fresh export and verify_export.
+- 2026-10-18 (session 18, cont. 108): VIETNAMESE, on claude/vi (scheduled
+  routine; not merged, no PR). localization/content/vi/ (all five files, the
+  same keys as en/) and every msgstr of ui.vi.po, machine-made (AI) in the
+  glossary's terms and voice. Fit: 8 lines shortened (card titles, the
+  shift-two closing card, the locked note); TESTS PASSED with vi at
+  100/125/150%; check_translations vi: 0 hard misses. A fresh copy-editor
+  agent's 15 corrections to shift one and the endings are applied (carried
+  to the same wording in shifts two and three). tools/export_script.py
+  --locale vi writes docs/script/project_forge_script.vi.md from the
+  overlay; a fresh agent reading only it, cut before the final question,
+  filed all three shifts true (2 / 1 / 3, each with high confidence).
+  Credits: a new tr() line, "This translation is machine-made (AI).",
+  shown only in a translated build (test_credits_fit measures it above the
+  engine heading). test_content_overlay and test_ui_strings now use es as
+  the untranslated language. Owed: the founder's review in play.
