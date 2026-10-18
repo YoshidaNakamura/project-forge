@@ -22,6 +22,12 @@ const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
 const MADE_FOR := "Music, sound, type, interface, characters and rooms: made by this game's own scripts."  # i18n
 const ASSISTED := "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."  # i18n
+## A translation says what made it (docs/i18n-plan.md, Honesty). English is
+## the original, so in English this line is not shown: it appears only in a
+## language whose catalogue translates it, worded in that language.
+const MACHINE_MADE := "This translation is machine-made (AI)."  # i18n
+## The engine's heading: everything above it ends before this.
+const ENGINE_Y := 144.0
 
 var _root: Control
 
@@ -42,7 +48,10 @@ func _ready() -> void:
 	_line("PROJECT FORGE", Vector2(0, 22), 24, INK, 640, HORIZONTAL_ALIGNMENT_CENTER)
 	_line(tr("A GSMSTUDIO GAME"), Vector2(0, 52), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_wrapped(tr(MADE_FOR), Vector2(64, 76), 512, DIM)
-	_wrapped(tr(ASSISTED), Vector2(64, 96), 512, DIM)
+	var assisted := _wrapped(tr(ASSISTED), Vector2(64, 96), 512, DIM)
+	if tr(MACHINE_MADE) != MACHINE_MADE:
+		var note := _wrapped(tr(MACHINE_MADE), Vector2(64, 96.0 + _text_height(assisted)), 512, DIM)
+		note.name = "TranslationNote"
 	_line(tr("MADE WITH THE GODOT ENGINE"), Vector2(0, 144), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 	var notice := RichTextLabel.new()
@@ -65,6 +74,17 @@ func _ready() -> void:
 	keys.name = "HintKeys"
 	keys.source_path = NodePath("../Hint")
 	_root.add_child(keys)
+
+
+## Where the words above the engine's heading end: the tests hold it above
+## ENGINE_Y in every language the game offers.
+func text_bottom() -> float:
+	var bottom := 0.0
+	for child in _root.get_children() if _root != null else []:
+		var label := child as Label
+		if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			bottom = maxf(bottom, label.position.y + _text_height(label))
+	return bottom
 
 
 ## The engine's licence as shown - the tests hold the screen to it.
@@ -105,7 +125,15 @@ func _line(text: String, at: Vector2, size: int, color: Color, width: float,
 	return label
 
 
-func _wrapped(text: String, at: Vector2, width: float, color: Color) -> void:
+func _text_height(label: Label) -> float:
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	var spacing := float(label.get_theme_constant("line_spacing"))
+	var lines := maxi(1, label.get_line_count())
+	return lines * (font.get_height(size) + spacing) - spacing
+
+
+func _wrapped(text: String, at: Vector2, width: float, color: Color) -> Label:
 	var label := Label.new()
 	# Wrap before sizing: an unwrapped label clamps its size up to the full
 	# line, and the width set here would be lost to it.
@@ -117,3 +145,4 @@ func _wrapped(text: String, at: Vector2, width: float, color: Color) -> void:
 	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", color)
 	_root.add_child(label)
+	return label

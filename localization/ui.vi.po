@@ -239,6 +239,10 @@ msgid "Written with an AI assistant (Claude): the story and all the code. AI ima
 msgstr "Viết cùng trợ lý AI (Claude): cốt truyện và toàn bộ mã. Ảnh AI (Gemini): phông nền các phòng, vẽ lại từ bản dựng của chúng tôi, chân dung và ảnh bìa."
 
 #: scripts/ui/credits_panel.gd
+msgid "This translation is machine-made (AI)."
+msgstr "Bản dịch tiếng Việt do máy thực hiện (AI)."
+
+#: scripts/ui/credits_panel.gd
 msgid "A GSMSTUDIO GAME"
 msgstr "MỘT TRÒ CHƠI CỦA GSMSTUDIO"
 

@@ -238,6 +238,10 @@ msgid "Written with an AI assistant (Claude): the story and all the code. AI ima
 msgstr ""
 
 #: scripts/ui/credits_panel.gd
+msgid "This translation is machine-made (AI)."
+msgstr ""
+
+#: scripts/ui/credits_panel.gd
 msgid "A GSMSTUDIO GAME"
 msgstr ""
 
