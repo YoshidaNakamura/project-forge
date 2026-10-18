@@ -2804,3 +2804,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   signed in, Gemini needs the founder's Google sign-in once. Gates: suite,
   RUN_CERT keyboard and pad, WALK_AUDIT 19, captures 14, EXPORT_VERIFIED,
   music byte-identical; itch builds 53 (Draft).
+
+- 2026-10-18 (session 18, cont. 106): Gemini CLI now works through a free
+  AI Studio key the founder set himself (GEMINI_API_KEY; ~/.gemini
+  settings use gemini-api-key; Google sign-in is refused for personal
+  accounts). ROUND 6 (docs/reviews/external/2026-10-18-round6.md): Codex
+  on the story found two real problems - round 5's cut left the seal's
+  "after the cradle emptied" ungrounded (sentence restored) and Ruin's
+  "lungs / stored air" paid off nothing (planted: shift 2's tray walk, on
+  the chain, now notes the deck's air return draws off the canopy; Ruin
+  names it). Gemini on 13 screenshots: two UI items taken and built by
+  Codex in a worktree (e1bec6c): the HOW THE SHIFT RUNS page as a card
+  (the free work in FREE ink, COMMIT in COST ink, words as authored) and a
+  fade at the shift log's clipped edges; review here fixed Codex's
+  reading-order bug (doubled text) and a stale label `text`, and
+  test_main_boot pins the parsed text. WCAG check: every UiPalette text
+  token is AA on the panel except FAINT (2.9:1, only the disabled "ENTER
+  locked"). TRAILER (7553695, a7380fb): tools/capture_trailer_video.gd
+  (Codex; board stage fixed here) records seven live shots with Movie
+  Maker (--write-movie ... --fixed-fps 30) and writes shots.json;
+  tools/build_trailer_video.py cuts build/store/project-forge-trailer-
+  1280x720.mp4 (26.8 s, real footage, captions in Forge Pixel, the finale
+  score). Cut per a Gemini video review (round 7). Gemini's game-feel read
+  of raw footage was mostly capture artifacts (each shot's room fade from
+  black). PERFORMANCE: tools/perf_probe.gd (native window, vsync off, 600
+  frames per room, moving camera): ~2.0 / 1.4 / 1.25 ms average per frame
+  in shifts 1/2/3 (500-800 fps uncapped) - large headroom for the web
+  build; the round 5 pass gained ~10-15% in shifts 2-3, nothing in shift
+  1 (before: 2.0 / 1.6 / 1.35 ms). The hidden browser pane's 26 fps was
+  throttling. Builds 54 (Draft). docs/store/outreach-checklist-vi.md is
+  the founder's step list for human testers.
