@@ -13,8 +13,10 @@ extends SceneTree
 ##
 ## Run:  godot --path . --script res://tools/playtest_run.gd
 ##       add `-- --pad` to play the same run on a gamepad: every key the
-##       run presses is sent as the pad button that stands for it.
-## Out:  build/run_cert/*.png and RUN_CERT lines; RUN_CERT PASSED at end.
+##       run presses is sent as the pad button that stands for it; add
+##       `-- --lang=vi` (any offered code) to play it in that language.
+## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
+##       RUN_CERT lines; RUN_CERT PASSED at end.
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
@@ -29,6 +31,9 @@ var _chapter := 0
 var _shot_index := 0
 var _walkout := 0
 var _pad := false
+## The language the run is played in ("" = English) and where its shots go.
+var _lang := ""
+var _out := OUT
 ## Ticks spent waiting for the report's FILED stamp to go, frames the stamp
 ## has been seen standing (shot on its second, once drawn), and whether the
 ## payoff card has had its settle after it.
@@ -72,10 +77,23 @@ func _initialize() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_pad = OS.get_cmdline_user_args().has("--pad")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			_lang = arg.trim_prefix("--lang=")
+	if not _lang.is_empty():
+		_out = "%s/%s" % [OUT, _lang]
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
-	main.configure_for_test("user://saves_run_cert")
+	if _lang.is_empty():
+		main.configure_for_test("user://saves_run_cert")
+	else:
+		# Its own settings file, saved before boot, which reads it.
+		main.configure_for_test("user://saves_run_cert_%s" % _lang)
+		main.settings.set_language(_lang)
+		main.settings.save_settings()
+		if main.settings.language() != _lang:
+			_failures.append("--lang=%s is not a language the game knows" % _lang)
 	main.saves.clear_saves()
 	if main.progress != null and main.progress.has_method("clear"):
 		main.progress.clear()
@@ -182,7 +200,11 @@ func _process(_delta: float) -> bool:
 			_check(main.chapter.flags.has("report_submitted"), "chapter %d the second ENTER files it" % (_chapter + 1))
 			_check(main.report_ui == null or not main.report_ui.visible, "chapter %d report goes down once filed" % (_chapter + 1))
 			var title := "" if main.dialogue == null or main.dialogue.speaker_label == null else String(main.dialogue.speaker_label.text)
-			_check(title.begins_with("REPORT FILED"), "chapter %d payoff card is titled REPORT FILED (got '%s')" % [_chapter + 1, title])
+			# The payoff card wears the chapter's conclusion title, in the
+			# language the run plays in (REPORT FILED - ... in English).
+			var filed_title := String((main.content.get("conclusion_copy", {}) as Dictionary).get("title", ""))
+			_check(not title.is_empty() and title == filed_title and (not _lang.is_empty() or title.begins_with("REPORT FILED")),
+				"chapter %d payoff card is titled with its conclusion title (got '%s')" % [_chapter + 1, title])
 			_shot("ch%d_filed" % (_chapter + 1))
 			if main.advance_to_next_chapter():
 				_chapter += 1
@@ -238,7 +260,7 @@ func _process(_delta: float) -> bool:
 			var body := "" if main.dialogue == null or main.dialogue.body_label == null else String(main.dialogue.body_label.text)
 			# The sign-off (R3-02): its ways out are its key row - R (SELECT on
 			# a pad) for a new game - and it takes no ENTER once its words are out.
-			var named: bool = main.dialogue != null and String(main.dialogue.ceremony_keys).contains("new game")
+			var named: bool = main.dialogue != null and String(main.dialogue.ceremony_keys).contains(tr(main.NEW_GAME_KEYS).trim_prefix("R "))
 			var holding: bool = main.dialogue != null and main.dialogue.visible and main._dialogue_queue.is_empty() \
 				and bool(main._sign_off_up) and named
 			if not holding:
@@ -288,7 +310,7 @@ func _process(_delta: float) -> bool:
 			_linger = 0
 			_check(_chapter_card(true) == null, "chapter %d card lifts on its own" % (_chapter + 1))
 			_check(main.dialogue != null and main.dialogue.visible, "chapter %d briefing stands under the lifted card" % (_chapter + 1))
-			_check(_toast_up("PROGRESS SAVED"), "chapter %d save receipt shows once the card has lifted" % (_chapter + 1))
+			_check(_toast_up(tr("PROGRESS SAVED")), "chapter %d save receipt shows once the card has lifted" % (_chapter + 1))
 			_shot("ch%d_briefing" % (_chapter + 1))
 			_stage = 0  # on to stage 1: the briefing drains
 	_stage += 1
@@ -368,7 +390,7 @@ func _shot(name: String) -> void:
 	if image == null:
 		return
 	_shot_index += 1
-	image.save_png("%s/%02d_%s.png" % [OUT, _shot_index, name])
+	image.save_png("%s/%02d_%s.png" % [_out, _shot_index, name])
 
 
 func _work_the_shift() -> void:
