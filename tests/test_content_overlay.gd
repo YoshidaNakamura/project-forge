@@ -105,7 +105,7 @@ func _test_endings_and_captions(a) -> void:
 	a.equals(String(captions["time_advance"]), String(_json(captions_path)["time_advance"]),
 		"...the rest stay English")
 	var resolver = preload("res://scripts/core/ending_resolver.gd").new()
-	a.is_true(resolver.load_content(path, "es").get("ok", false), "The endings load with a language that has no overlay")
+	a.is_true(resolver.load_content(path, "ja").get("ok", false), "The endings load with a language that has no overlay")
 	a.equals(String(resolver.content["prompt"]["title"]), String(english["prompt"]["title"]),
 		"...and read English")
 
