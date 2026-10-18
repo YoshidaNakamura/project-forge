@@ -1,0 +1,8 @@
+{
+  "time_advance": "[Schichtmarke: wichtige Aktion verbucht]",
+  "clue_acquired": "[Beweisstück hinzugefügt]",
+  "board_ready": "[Falltafel bereit zum Einreichen]",
+  "warning": "[Warnton]",
+  "alarm_state": "[Gelbes Signalhorn: Siegelprüfung verschärft]",
+  "lockdown_state": "[Schottverriegelung: Laderaum C versiegelt]"
+}

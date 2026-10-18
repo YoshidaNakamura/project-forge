@@ -19,6 +19,14 @@ shaping (and Arabic right-to-left layout) that a 12 px bitmap pixel font
 cannot carry legibly at 640x360. Revisit only with a vector font and a
 larger text size.
 
+## Status (2026-10-18, build 57)
+
+Shipped: Tiếng Việt, Español, Português (Brasil), Français, Deutsch,
+Русский - each machine-made (AI), each gated by check_translations, the
+fit tests, a copy-edit pass and a blind solve (all 2 / 1 / 3). Waiting:
+简体中文 and 日本語, on the CJK fallback face (branch cjk-font, docs/CONTEXT
+cont. 112).
+
 ## Architecture
 
 - **Locale.** One setting, `language` (an ISO code), in settings_service:

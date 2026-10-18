@@ -2871,3 +2871,92 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   shown only in a translated build (test_credits_fit measures it above the
   engine heading). test_content_overlay and test_ui_strings now use es as
   the untranslated language. Owed: the founder's review in play.
+- 2026-10-18 (session 18, cont. 109): SPANISH (es) AND BRAZILIAN PORTUGUESE
+  (pt_BR), on claude/es-pt (scheduled routine; not merged, no PR).
+  docs/i18n/glossary-es.md and glossary-pt_BR.md (the Vietnamese
+  glossary's structure; Rask by name or verb-carried subject, no "elle" /
+  "elu"); localization/content/es/ and content/pt_BR/ (all five files, the
+  same keys as en/) and every msgstr of ui.es.po and ui.pt_BR.po, machine-
+  made (AI); project.godot lists both. Fit: es 12 lines shortened (the
+  three closing cards, shift one's conclusion copy, one card title, the
+  shift-two question), pt_BR 2 (two shift-two card titles); TESTS PASSED
+  with both at 100/125/150%; check_translations: 0 hard misses each. A
+  fresh copy-editor agent per language: es 14 of 15 corrections applied,
+  pt_BR 15 plus 3 runners-up (incl. "processo" -> ficha/arquivo/caso),
+  carried to shifts two and three. export_script.py has es and pt_BR words;
+  docs/script/project_forge_script.es.md and .pt_BR.md; a fresh agent per
+  language, reading only its script cut before the final question, filed
+  all three shifts true (2 / 1 / 3, high confidence) - no re-run needed.
+  test_content_overlay and test_ui_strings use ja as the untranslated
+  language. Owed: native review in play.
+- 2026-10-18 (session 18, cont. 110): FRENCH AND GERMAN, on claude/fr-de
+  (scheduled routine; not merged, no PR). docs/i18n/glossary-fr.md and
+  glossary-de.md (vi's structure; quart / Schicht, tableau d'enquête /
+  Falltafel, VALIDER / FESTLEGEN; Rask named, never iel / er / sie);
+  localization/content/fr/ and de/ (all five files, the same keys as en/)
+  and every msgstr of ui.fr.po and ui.de.po, machine-made (AI), the
+  credits' line translated. Fit: fr 15 lines shortened (two card titles
+  and labels, shift one's and two's closing cards, the next-assignment
+  line, shift two's question, the locked note, the redirect consequence);
+  de 8 (three card titles and labels, shift three's conclusion card).
+  TESTS PASSED with vi, fr and de at 100/125/150%; check_translations fr
+  and de: 0 hard misses. A fresh copy-editor agent per language read shift
+  one and the endings: its corrections are applied and carried to shifts
+  two and three (fr: 'salle' not 'pièce' for a room, the price of Ilyan's
+  silence; de: Mara's claim in Konjunktiv, 'Anlage' not 'Beleg', no
+  gendered culprit). export_script.py --locale fr / de write
+  docs/script/project_forge_script.fr.md and .de.md; a fresh agent per
+  language reading only its script cut before the final question filed
+  all three shifts true (2 / 1 / 3, high confidence each). Glyphs: none
+  missing. Owed: native readers' review in play.
+- 2026-10-18 (session 18, cont. 111): RUSSIAN, on claude/ru (scheduled
+  routine; not merged, no PR). docs/i18n/glossary-ru.md (the Vietnamese
+  glossary's structure; duty-log voice; names in Latin script, indeclinable;
+  Rask never gets gendered agreement - present tense, nouns, passive);
+  localization/content/ru/ (all five files, the same keys as en/) and every
+  msgstr of ui.ru.po (Plural-Forms for ru, kept by extract_ui_strings'
+  PLURAL_FORMS), machine-made (AI). Fit: 9 values shortened (shift one's
+  filed copy, two closing bodies, the continue line, one consequence);
+  TESTS PASSED with ru at 100/125/150%; check_translations ru: 0 hard
+  misses. A fresh copy-editor agent's corrections to shift one and the
+  endings are applied (one rejected: the ruin card's «обе» is right).
+  export_script.py --locale ru writes docs/script/project_forge_script.ru.md;
+  a fresh agent reading only it, cut before the final question, filed all
+  three shifts true (2 / 1 / 3, high confidence). Credits: "Русский перевод
+  выполнен машиной (ИИ)." Forge Pixel carried every glyph used. Owed: a
+  native reader's review in play.
+- 2026-10-18 (session 18, cont. 112): SIX LANGUAGES MERGED, BUILD 57.
+  Earlier the same day (0f5d7a7): the Vietnamese check's three finds - the
+  HUD's stale English room caption (hud.tscn CaptionLabel now empty,
+  test_no_ambience._test_no_stale_room_caption), the speakers left English
+  (extract_ui_strings.collect_speakers puts every content "speaker" in
+  ui.pot) and a gap after Ễ/Ẫ (a stacked tone's advance follows the letter,
+  test_font_coverage._test_stacked_tones_keep_the_letter_width). Then:
+  Forge Pixel draws the Russian alphabet (72eae77; А-я, Ё ё, №; the letters
+  shared with Latin are the Latin drawings; 499 glyphs, line unchanged).
+  capture_screenshots takes `-- --lang=<code>` (d88186d) into
+  build/screenshots/lang/<code>/. claude/es-pt, claude/fr-de and claude/ru
+  (three parallel cloud routines, cont. 109-111) merged into main; conflicts
+  kept both sides, project.godot's list regenerated by extract_ui_strings.
+  The captures found what test_text_fits_panels never measured - words the
+  game draws itself: the pause menu's row note ran off the right edge (es,
+  pt_BR, de, ru) and AUDIO LOG lost its tail under the scope (es, pt_BR,
+  de). New test_drawn_words_fit (the note, chips, legend, footer, REC and
+  AUDIO LOG, every offered language); the strings shortened. A free-model
+  fairness pass over the fairness table's keys (OpenCode: GLM for pt_BR and
+  fr; DeepSeek, Mimo and Big Pickle for es, de and ru ran out of time before
+  a verdict) found one real fault: pt_BR's "strip order" read as a start-up
+  order ("ordem de arranque" -> "ordem de remocao", 636c065); fr clean.
+  Gates on 47b185f+: TESTS PASSED; check_translations 0 hard misses for vi,
+  es, pt_BR, fr, de, ru (story 285/290 each, the rest codes and names;
+  interface 219/219); RUN_CERT keyboard and pad; WALK_AUDIT 19; 14 store
+  shots; EXPORT_VERIFIED; the six reference music files byte-identical.
+  Build 57 pushed to the itch Draft (html, then windows). Chinese and
+  Japanese wait on one download the founder must approve: Fusion Pixel
+  12px (TakWolf, SIL OFL 1.1, no Reserved Font Name). The code is ready on
+  the local branch cjk-font (scripts/app/font_fallbacks.gd - both cut faces
+  always Forge Pixel's fallbacks, the chosen language's first;
+  tools/subset_cjk_font.py - each face cut to the characters its overlay,
+  ui.<code>.po and the picker print; tests/test_cjk_coverage.gd). Gemini's
+  free tier is 20 requests a day per model; the free OpenCode vision model
+  invented seven glyph faults on the Cyrillic specimen, all false at 2x.
