@@ -62,6 +62,12 @@ var _alert := 0
 var _stopping := 0.0
 var _lit: Node2D
 var _glow: Node2D
+## What _lit and _glow last drew: the fan frame and each drip's segment, the
+## lamps' step and the chase's screen. They are redrawn only when one of those
+## changes, and the steady camera redraws them once, on its first frame.
+var _lit_step := -1
+var _glow_step := -1
+var _drawn_steady := false
 ## Per lamp and per drip: [period, phase], seeded so every room is the same
 ## room each visit and no two blink in step.
 var _lamp_beats: Array = []
@@ -134,9 +140,62 @@ func _process(delta: float) -> void:
 			_belt_phase += delta * fps
 		_belt.frame = 0 if steady else int(_belt_phase) % maxi(1, _belt.vframes)
 	if _lit != null:
-		_lit.queue_redraw()
+		# Redrawn only when the frame it would paint changes - or when the
+		# steady camera lands on it (once).
+		var lit_step := _lit_steps()
+		if lit_step != _lit_step or steady != _drawn_steady:
+			_lit_step = lit_step
+			_lit.queue_redraw()
 	if _glow != null:
-		_glow.queue_redraw()
+		var glow_step := _glow_steps()
+		if glow_step != _glow_step or steady != _drawn_steady:
+			_glow_step = glow_step
+			_glow.queue_redraw()
+	_drawn_steady = steady
+
+
+## What the lit layer would paint right now, as one number: the fans' frame
+## and each drip's falling pixel or splash step.
+func _lit_steps() -> int:
+	if steady:
+		return 0
+	var fans: Array = _cfg.get("fans", [])
+	var step := int(_t * FAN_FPS) % FAN.size() if not fans.is_empty() else 0
+	for i in _cfg.get("drips", []).size():
+		step = step * 128 + _drip_step(i)
+	return step
+
+
+## Which step of its fall or splash a drip is on, or 0 between them: the
+## falling pixel's index, else the splash frame.
+func _drip_step(index: int) -> int:
+	var drip: Dictionary = _cfg["drips"][index]
+	var period: float = _drip_beats[index][0]
+	var local := fmod(_t + float(_drip_beats[index][1]), period)
+	var fall_s := float(drip.get("fall", 4)) * DRIP_PX_S
+	if local < fall_s:
+		return 1 + int(local / DRIP_PX_S)
+	if local < fall_s + SPLASH_S * 3.0:
+		return 16 + int((local - fall_s) / SPLASH_S)
+	return 0
+
+
+## What the glow layer would paint right now, as one number: which lamps are
+## lit, or the grow lamps' step, and the chase's screen.
+func _glow_steps() -> int:
+	var step := 0
+	var lamps: Array = _cfg.get("lamps", [])
+	if _cfg.has("lamp_on"):
+		for i in lamps.size():
+			if steady or fmod(_t + float(_lamp_beats[i][1]), float(_lamp_beats[i][0])) < float(_lamp_beats[i][0]) * 0.5:
+				step |= 1 << i
+	elif _cfg.has("lamp_bright"):
+		if not steady and int(_t / GROW_STEP_S) % 2 == 1:
+			step |= 1
+	var chase: Dictionary = _cfg.get("chase", {})
+	if not chase.is_empty() and not steady:
+		step = step * 128 + int(_t / CHASE_STEP_S) % int(chase.get("count", 1))
+	return step
 
 
 # --- under the light map ------------------------------------------------------

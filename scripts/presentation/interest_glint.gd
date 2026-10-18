@@ -26,6 +26,10 @@ const CYCLE := 2.6  # seconds between twinkles
 const TEXEL := 0.5
 ## The core is the token colour this far toward white.
 const CORE_LIFT := 0.6
+## The twinkle is drawn on this many steps between dark and full: between two
+## of them the picture is the same, so the glint only asks for a redraw when
+## its step changes, not on every frame of the sweep.
+const STEPS := 32
 
 var kind: int = Kind.NONE:
 	set(value):
@@ -33,9 +37,12 @@ var kind: int = Kind.NONE:
 			return
 		kind = value
 		visible = COLORS.has(kind)
+		_lit = _step() if visible else 0.0
 		queue_redraw()
 
 var _phase := 0.0
+## The twinkle step last drawn, on the steps above.
+var _lit := 0.0
 
 
 func _ready() -> void:
@@ -46,8 +53,13 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if COLORS.has(kind):
-		queue_redraw()
+	if not COLORS.has(kind):
+		return
+	var lit := _step()
+	if lit == _lit:
+		return
+	_lit = lit
+	queue_redraw()
 
 
 ## How lit the glint is now: 0 to 1 and back over the cycle.
@@ -56,11 +68,20 @@ func level() -> float:
 	return 0.5 - 0.5 * cos(TAU * t)
 
 
+## The level on the drawn steps, 0 while the sweep is still dark: what the
+## glint actually paints this frame.
+func _step() -> float:
+	var lit := level()
+	if lit <= 0.02:
+		return 0.0
+	return roundf(lit * STEPS) / STEPS
+
+
 func _draw() -> void:
 	if not COLORS.has(kind):
 		return
 	var color: Color = COLORS[kind]
-	var lit := level()
+	var lit := _lit
 	if lit <= 0.02:
 		return
 	_texel(Vector2i.ZERO, Color(color.lerp(Color.WHITE, CORE_LIFT), lit))
