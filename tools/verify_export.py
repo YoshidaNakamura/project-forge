@@ -40,7 +40,7 @@ PROBE_PROJECT = 'config_version=5\n\n[application]\n\nconfig/name="Pack Probe"\n
 PROBE_SCRIPT = """extends SceneTree
 
 ## Export changes what a path means, so the question differs by file type.
-## Raw data files ship verbatim and FileAccess can answer for them. Scenes and
+## Raw data files (.json, .txt) ship verbatim and FileAccess can answer for them. Scenes and
 ## audio are converted on the way in - .tscn becomes .scn, .ogg becomes an
 ## imported stream - and Godot leaves a .remap beside the source path pointing
 ## at the converted file. That remap is a real packed file, so its presence is
@@ -52,7 +52,7 @@ func _initialize() -> void:
 	for i in range(1, args.size()):
 		var path: String = args[i]
 		var present := false
-		if path.ends_with(".json"):
+		if path.ends_with(".json") or path.ends_with(".txt"):
 			present = FileAccess.file_exists(path)
 		else:
 			present = FileAccess.file_exists(path + ".remap") or ResourceLoader.exists(path)
