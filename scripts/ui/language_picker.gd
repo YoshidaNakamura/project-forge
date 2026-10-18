@@ -13,8 +13,8 @@ signal chosen(code: String)
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
-const HEADING := "LANGUAGE"
-const HINT := "UP/DOWN choose · ENTER confirm"
+const HEADING := "LANGUAGE"  # i18n
+const HINT := "UP/DOWN choose · ENTER confirm"  # i18n
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
 const PANEL_W := 240.0

@@ -63,13 +63,13 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 ## The sign-off card (studio review round 3, R3-02): its ways out are its key
 ## row - R for a new game (SELECT on a pad, through the glyphs), a digit per
 ## registered shift to replay from there - and ENTER does nothing on it.
-const SIGN_OFF_TITLE := "THE RECORD CLOSES"
-const NEW_GAME_KEYS := "R new game"
-const REPLAY_KEYS := "%s~ replay"
+const SIGN_OFF_TITLE := "THE RECORD CLOSES"  # i18n
+const NEW_GAME_KEYS := "R new game"  # i18n
+const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
 ## title SELECT returns to lists a REPLAY entry per shift.
-const PAD_REPLAY_PROMPT := "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]
+const PAD_REPLAY_PROMPT := "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."  # i18n
+const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]  # i18n
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
 const TRANSCRIPT_LIMIT := 200
@@ -163,12 +163,12 @@ var _filed_card := {}
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
-	"time_advance": "[Shift marker: meaningful action recorded]",
-	"clue_acquired": "[Evidence added]",
-	"board_ready": "[Case board ready to submit]",
-	"warning": "[Warning tone]",
-	"alarm_state": "[Amber klaxon: seal review escalated]",
-	"lockdown_state": "[Bulkhead lock: Bay C sealed]",
+	"time_advance": "[Shift marker: meaningful action recorded]",  # i18n
+	"clue_acquired": "[Evidence added]",  # i18n
+	"board_ready": "[Case board ready to submit]",  # i18n
+	"warning": "[Warning tone]",  # i18n
+	"alarm_state": "[Amber klaxon: seal review escalated]",  # i18n
+	"lockdown_state": "[Bulkhead lock: Bay C sealed]",  # i18n
 }
 
 
@@ -330,7 +330,7 @@ func boot() -> void:
 		var damaged: Array = recovered.get("damaged", [])
 		if not damaged.is_empty():
 			_show_recovery_notice(
-				"The latest checkpoint was damaged. An earlier stable checkpoint was restored."
+				tr("The latest checkpoint was damaged. An earlier stable checkpoint was restored.")
 			)
 	else:
 		# Nothing on disk could be restored. If something WAS on disk, that is a
@@ -341,7 +341,7 @@ func boot() -> void:
 		if _had_save_at_boot:
 			_had_save_at_boot = false
 			_show_recovery_notice(
-				"Your saved shift could not be read. This shift starts over."
+				tr("Your saved shift could not be read. This shift starts over.")
 			)
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 		if not start_save.get("ok", false):
@@ -448,7 +448,7 @@ func _present_briefing() -> void:
 	_sync_player_controls()
 
 
-const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"
+const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
 
 
 ## The shift's time rule as its page shows it: the authored line with
@@ -553,7 +553,7 @@ func _resume_label() -> String:
 		return ""
 	var index := chapter_paths.find(chapter_path)
 	if index < 0:
-		return "YOUR SHIFT"
+		return tr("YOUR SHIFT")
 	return _shift_name(index)
 
 
@@ -942,7 +942,7 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 		# The tab is the confirmation's first words: "COMMIT · ONE OF TWO".
 		if is_side_scene(interaction_data):
 			priced["confirmation"] = String(priced.get("confirmation", "")).replace(
-				"COMMIT", "COMMIT" + ONE_OF_TWO)
+				tr("COMMIT"), tr("COMMIT") + tr(ONE_OF_TWO))
 		dialogue.present_confirmation(priced)
 	_sync_player_controls()
 
@@ -1069,22 +1069,22 @@ func _on_dialogue_dismissed() -> void:
 
 func _present_chapter_end() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
-	var body := String(closing.get("body", "Your report is filed."))
+	var body := String(closing.get("body", tr("Your report is filed.")))
 	if next_chapter_path().is_empty():
 		_run_complete = true
 		_queue_synthesis_cards(closing)
 	else:
 		body += "\n\n" + InputGlyphs.line(String(
-			closing.get("continue_line", "Press ENTER to begin the next shift.")
+			closing.get("continue_line", tr("Press ENTER to begin the next shift."))
 		))
-	_log_line(String(closing.get("title", "END OF SHIFT")), body)
+	_log_line(String(closing.get("title", tr("END OF SHIFT"))), body)
 	# A shift ends the way the run does, smaller: the frame draws back to the
 	# whole room and the closing card takes the screen in the shift's amber.
 	_withdraw_camera()
 	if dialogue != null and dialogue.has_method("present_ceremony"):
-		dialogue.present_ceremony(String(closing.get("title", "END OF SHIFT")), body, SHIFT_END_ACCENT)
+		dialogue.present_ceremony(String(closing.get("title", tr("END OF SHIFT"))), body, SHIFT_END_ACCENT)
 	elif dialogue != null and dialogue.has_method("present"):
-		dialogue.present(String(closing.get("title", "END OF SHIFT")), body)
+		dialogue.present(String(closing.get("title", tr("END OF SHIFT"))), body)
 	_sync_player_controls()
 
 
@@ -1104,7 +1104,7 @@ func _queue_synthesis_cards(closing: Dictionary) -> void:
 		# Between the last shift's closing card and the final question the run
 		# stays a ceremony: each filed conclusion takes the screen in steel, the
 		# colour of a record, before the game asks what to do about them.
-		_queue_dialogue("ON FILE — %s" % _shift_name(index), label, RECORD_ACCENT)
+		_queue_dialogue(tr("ON FILE — %s") % _shift_name(index), label, RECORD_ACCENT)
 
 
 ## Everything the player filed is on screen; now the game asks what they mean
@@ -1152,7 +1152,7 @@ func _on_final_choice(choice_id: String) -> void:
 	# and the decision a second time (R3-02).
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
-	var title := String(resolved.get("title", "END OF RUN"))
+	var title := String(resolved.get("title", tr("END OF RUN")))
 	for card in resolved.get("cards", []):
 		_queue_dialogue(title, String(card))
 	_present_next_queued()
@@ -1166,19 +1166,19 @@ func _on_final_choice(choice_id: String) -> void:
 func _present_ending_close() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get(
-		"final_line", "The shift record closes."
+		"final_line", tr("The shift record closes.")
 	))
 	if not _ending.is_empty():
 		body = _closing_line()
-	var keys := NEW_GAME_KEYS
+	var keys := tr(NEW_GAME_KEYS)
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
 		if InputGlyphs.pad:
-			body += "\n\n" + PAD_REPLAY_PROMPT
+			body += "\n\n" + tr(PAD_REPLAY_PROMPT)
 		else:
 			var digits: Array[String] = []
 			for index in chapter_paths.size():
 				digits.append(str(index + 1))
-			keys += " · " + REPLAY_KEYS % "/".join(digits)
+			keys += " · " + tr(REPLAY_KEYS) % "/".join(digits)
 	_sign_off_up = true
 	if dialogue != null and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(SIGN_OFF_TITLE, body, _ending_accent(), keys, true)
@@ -1240,21 +1240,26 @@ func _closing_line() -> String:
 ## `filed_pillars` in shift order. Static so the text-fit test measures the very line shown.
 static func closing_text(right: int, filed: int, filed_pillars: Array) -> String:
 	if filed <= 0:
-		return "The shift record closes."
-	var line := "Of the %d conclusions you filed, %d held." % [filed, right]
+		return _t("The shift record closes.")
+	var line := _t("Of the %d conclusions you filed, %d held.") % [filed, right]
 	if right < filed:
 		for index in filed_pillars.size():
 			if typeof(filed_pillars[index]) == TYPE_DICTIONARY \
 					and not bool((filed_pillars[index] as Dictionary).get("is_canonical", false)):
-				line += " The first that did not hold: %s." % _shift_name(index)
+				line += _t(" The first that did not hold: %s.") % _shift_name(index)
 				break
 	return line
 
 
 static func _shift_name(index: int) -> String:
 	if index >= 0 and index < SHIFT_NAMES.size():
-		return SHIFT_NAMES[index]
-	return "SHIFT %d" % (index + 1)
+		return _t(SHIFT_NAMES[index])
+	return _t("SHIFT %d") % (index + 1)
+
+
+## tr() for the static helpers, which have no object to ask.
+static func _t(message: String) -> String:
+	return String(TranslationServer.translate(message))
 
 
 func advance_to_next_chapter() -> bool:
@@ -1299,7 +1304,7 @@ func advance_to_next_chapter() -> bool:
 	# finished - which is exactly where people stop playing.
 	var carry_save: Dictionary = saves.save_stable(make_snapshot())
 	# The receipt waits for the chapter card to lift (_present_briefing).
-	_toast_pending = "PROGRESS SAVED"
+	_toast_pending = tr("PROGRESS SAVED")
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
@@ -1684,7 +1689,8 @@ func _stop_tension_fade() -> void:
 func _caption_text(key: String) -> String:
 	if captions.has(key):
 		return String(captions[key])
-	return String(FALLBACK_CAPTIONS.get(key, ""))
+	var fallback := String(FALLBACK_CAPTIONS.get(key, ""))
+	return tr(fallback) if not fallback.is_empty() else ""
 
 
 ## One banner for both kinds of bad news, worded for how bad it actually is.
@@ -2009,26 +2015,27 @@ func _refresh_target_prompt() -> void:
 		# R2-08; sign-off: "SEAL C-17 · COMMIT" read as "seal C-17").
 		var named := _anchor_name(_focused_target)
 		var verb := String(TARGET_VERBS.get(_target_kind(_focused_target), ""))
+		verb = tr(verb) if not verb.is_empty() else ""
 		if not named.is_empty() and not verb.is_empty():
 			named = "%s %s" % [verb, named]
 		var about := "%s · " % named if not named.is_empty() else ""
 		match state:
 			"commit":
-				hint = "E · %sCOMMIT — TIME ADVANCES" % about
+				hint = tr("E · %sCOMMIT — TIME ADVANCES") % about
 				if is_side_scene(_open_action(_focused_target)):
-					hint += ONE_OF_TWO
+					hint += tr(ONE_OF_TWO)
 				mode = TargetMarker.Mode.COMMIT
 			"free":
-				hint = "E · %sREAD — FREE" % about
+				hint = tr("E · %sREAD — FREE") % about
 				mode = TargetMarker.Mode.FREE
 			"blocked":
 				hint = _blocked_line(_focused_target)
 				mode = TargetMarker.Mode.LOCKED
 			"closed":
-				hint = CLOSED_LINE + (CLOSED_FILE if filing_ready() else "")
+				hint = tr(CLOSED_LINE) + (tr(CLOSED_FILE) if filing_ready() else "")
 				mode = TargetMarker.Mode.SPENT
 			"spent":
-				hint = "ALREADY LOGGED — NOTHING MORE HERE"
+				hint = tr("ALREADY LOGGED — NOTHING MORE HERE")
 				mode = TargetMarker.Mode.SPENT
 	if hud != null and hud.has_method("show_target_hint"):
 		hud.show_target_hint(hint)
@@ -2133,7 +2140,7 @@ func _target_state(target_id: String) -> String:
 
 ## A side scene's commit says it rules the other out (R4-11): both open
 ## together, and a player took one and only then learnt the other had gone.
-const ONE_OF_TWO := " · ONE OF TWO"
+const ONE_OF_TWO := " · ONE OF TWO"  # i18n
 
 
 ## Whether `action` is one of a shift's two side scenes: it spends the side
@@ -2166,19 +2173,19 @@ func _waiting(action: Dictionary) -> bool:
 
 ## The verb a prompt leads with, by the kind of the action E would take.
 const TARGET_VERBS := {
-	"object": "INSPECT", "terminal": "USE", "image": "VIEW",
-	"dialogue": "TALK TO", "person": "TALK TO", "report": "FILE",
+	"object": "INSPECT", "terminal": "USE", "image": "VIEW",  # i18n
+	"dialogue": "TALK TO", "person": "TALK TO", "report": "FILE",  # i18n
 }
 
 ## The blocked prompt when no step can be named, and the one that names it.
-const BLOCKED_LINE := "NOT YET — SOMETHING ELSE COMES FIRST"
-const BLOCKED_STEP_LINE := "NOT YET — %s FIRST"
+const BLOCKED_LINE := "NOT YET — SOMETHING ELSE COMES FIRST"  # i18n
+const BLOCKED_STEP_LINE := "NOT YET — %s FIRST"  # i18n
 ## A target the shift moved past, and - once the shift can file - the way it
 ## ends, in the hint grammar: the canvas draws the B as a keycap (Y on a pad).
 ## Only once filing_ready(): a side-channel closed at action 2 must not
 ## point at a report four steps away.
-const CLOSED_LINE := "THE SHIFT MOVED PAST THIS"
-const CLOSED_FILE := " · B FILE THE REPORT"
+const CLOSED_LINE := "THE SHIFT MOVED PAST THIS"  # i18n
+const CLOSED_FILE := " · B FILE THE REPORT"  # i18n
 
 
 ## The blocked prompt names the step that opens the target (R3-05): the
@@ -2197,10 +2204,11 @@ func _blocked_line(target_id: String) -> String:
 			continue
 		var step := _next_step(action)
 		var verb := String(TARGET_VERBS.get(String(step.get("kind", "")), ""))
+		verb = tr(verb) if not verb.is_empty() else ""
 		var named := _anchor_name(String(step.get("target", "")))
 		if not verb.is_empty() and not named.is_empty():
-			return BLOCKED_STEP_LINE % ("%s %s" % [verb, named])
-	return BLOCKED_LINE
+			return tr(BLOCKED_STEP_LINE) % ("%s %s" % [verb, named])
+	return tr(BLOCKED_LINE)
 
 
 ## The kind of the action E would take at a target now ("" if none).
@@ -2222,7 +2230,10 @@ func _anchor_name(target_id: String) -> String:
 		return ""
 	for anchor in anchors.get_children():
 		if String(anchor.get_meta("target_id", "")) == target_id:
-			return String(anchor.get_meta("display_name", ""))
+			# The room's name for its fitting, in the language (the names are
+			# in ui.pot, read from the room scenes).
+			var shown := String(anchor.get_meta("display_name", ""))
+			return tr(shown) if not shown.is_empty() else ""
 	return ""
 
 
@@ -2348,7 +2359,7 @@ func _on_report_requested(hypothesis_id: String) -> void:
 		if report_ui != null and report_ui.has_method("show_refusal"):
 			report_ui.show_refusal(_refusal_text(hypothesis_id))
 		elif dialogue != null and dialogue.has_method("present"):
-			dialogue.present("REPORT BLOCKED", _refusal_text(hypothesis_id))
+			dialogue.present(tr("REPORT BLOCKED"), _refusal_text(hypothesis_id))
 		# And it sounds like a refusal (R3-10), as a shut fitting's press does.
 		UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 		_sync_player_controls()
@@ -2391,8 +2402,8 @@ func _on_report_filed_closed() -> void:
 
 
 ## The chain line of a readiness, with the next step's words in it.
-const CHAIN_LINE := "The shift is not done: %s first."
-const CHAIN_LINE_SHUT := "The shift is not done."
+const CHAIN_LINE := "The shift is not done: %s first."  # i18n
+const CHAIN_LINE_SHUT := "The shift is not done."  # i18n
 
 ## Whether the record would take this conclusion now and, if not, why - in
 ## the player's words, and compact: three lines at most, so the report's
@@ -2409,13 +2420,13 @@ func report_readiness(hypothesis_id: String) -> Dictionary:
 	if report_content.is_empty() or interaction == null \
 			or not interaction.conditions_met(report_content, chapter.flags):
 		step = _step_words(_next_step(report_content))
-		lines.append(CHAIN_LINE % step if not step.is_empty() else CHAIN_LINE_SHUT)
+		lines.append(tr(CHAIN_LINE) % step if not step.is_empty() else tr(CHAIN_LINE_SHUT))
 	var definition: Dictionary = {}
 	for report_def in content.get("reports", []):
 		if String((report_def as Dictionary).get("id", "")) == hypothesis_id:
 			definition = report_def
 	if definition.is_empty():
-		lines.append("The record will not take this conclusion.")
+		lines.append(tr("The record will not take this conclusion."))
 		return {"ok": false, "lines": lines, "step": step}
 	var missing: Array[String] = []
 	for clue_id in definition.get("required_clues", []):
@@ -2423,8 +2434,8 @@ func report_readiness(hypothesis_id: String) -> Dictionary:
 		if record.is_empty() or not bool(record.get("valid_for_report", false)):
 			missing.append(_clue_title(String(clue_id)))
 	if not missing.is_empty():
-		var more := "" if missing.size() == 1 else " (+%d more)" % (missing.size() - 1)
-		lines.append("Not yet collected: %s%s" % [missing[0], more])
+		var more := "" if missing.size() == 1 else tr(" (+%d more)") % (missing.size() - 1)
+		lines.append(tr("Not yet collected: %s%s") % [missing[0], more])
 	var short: Array[String] = []
 	for slot in content.get("board", {}).get("slots", []):
 		var slot_id := String((slot as Dictionary).get("id", ""))
@@ -2435,12 +2446,12 @@ func report_readiness(hypothesis_id: String) -> Dictionary:
 		if board.has_method("valid_evidence_count"):
 			have = int(board.valid_evidence_count(slot_id, evidence))
 		if have < minimum:
-			short.append("%s %d/%d" % [slot_id.to_upper(), have, minimum])
+			short.append("%s %d/%d" % [tr(slot_id.to_upper()), have, minimum])
 	if not short.is_empty():
-		lines.append("Short: %s" % " · ".join(short))
+		lines.append(tr("Short: %s") % " · ".join(short))
 	var ok: bool = lines.is_empty() and bool(report.can_submit(hypothesis_id, board, evidence).get("ok", false))
 	if not ok and lines.is_empty():
-		lines.append("The record will not take this conclusion yet.")
+		lines.append(tr("The record will not take this conclusion yet."))
 	return {"ok": ok, "lines": lines, "step": step}
 
 
@@ -2498,7 +2509,7 @@ func _step_words(step: Dictionary) -> String:
 	if name.is_empty():
 		name = target.replace("_", " ").to_upper()
 	var verb := String(TARGET_VERBS.get(String(step.get("kind", "")), ""))
-	return ("%s %s" % [verb, name]).strip_edges()
+	return ("%s %s" % [tr(verb) if not verb.is_empty() else "", name]).strip_edges()
 
 
 ## Why the record will not take this conclusion, for the report's warning box:
@@ -2506,7 +2517,7 @@ func _step_words(step: Dictionary) -> String:
 func _refusal_text(hypothesis_id: String) -> String:
 	var lines: Array = report_readiness(hypothesis_id).get("lines", [])
 	if lines.is_empty():
-		return "The record will not take this conclusion yet."
+		return tr("The record will not take this conclusion yet.")
 	return "\n".join(lines)
 
 
@@ -2724,7 +2735,7 @@ func _fall_back_to_chapter_start() -> bool:
 		restored = _restore_snapshot(start.get("snapshot", {}))
 		if not restored:
 			_reset_chapter_state()
-	_show_recovery_notice("Your saved shift could not be read. This shift starts over.")
+	_show_recovery_notice(tr("Your saved shift could not be read. This shift starts over."))
 	var rewrite: Dictionary = saves.save_stable(make_snapshot())
 	if not rewrite.get("ok", false):
 		push_error("fallback checkpoint failed: %s" % str(rewrite.get("error", "unknown")))

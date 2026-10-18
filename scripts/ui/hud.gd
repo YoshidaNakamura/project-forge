@@ -53,18 +53,18 @@ var _filing_offered := false
 ## (R3-05): three ticked boxes used to look like a finished HUD, and nothing
 ## said the shift ends at the board's FILE tab. Written in keyboard words;
 ## the canvas draws the B as a keycap, Y on a pad.
-const FILE_LINE := "[B] File the report"
+const FILE_LINE := "[B] File the report"  # i18n
 ## Every duty ticked while the shift is still a step short of filing: the
 ## list looked finished and was not (R4-29). Dim, an empty box, no key - it
 ## gives way to FILE_LINE the moment the shift can file.
-const FILE_WAIT_LINE := "[ ] File the report — not yet"
+const FILE_WAIT_LINE := "[ ] File the report — not yet"  # i18n
 ## Where the evidence card rests, at the least: under three duty lines.
 const CARD_TOP := 60.0
 
 ## What the state line says when nothing has escalated. Without the reset
 ## in configure(), chapter 2 opened still wearing chapter 1's "Bay C
 ## sealed" - the one line on screen that is supposed to describe NOW.
-const ROUTINE_TEXT := "GREEN — ROUTINE"
+const ROUTINE_TEXT := "GREEN — ROUTINE"  # i18n
 
 ## Escalation is a traffic light: routine green, first threshold amber, the
 ## lockdown red. Severity comes from authored threshold ORDER, not keywords.
@@ -105,9 +105,9 @@ func configure(budget: int, thresholds: Array) -> void:
 	_duties_seen = false
 	_filing_offered = false
 	if action_label != null:
-		action_label.text = "MEANINGFUL ACTIONS 0 / %d" % action_budget
+		action_label.text = tr("MEANINGFUL ACTIONS 0 / %d") % action_budget
 	if state_label != null:
-		state_label.text = ROUTINE_TEXT
+		state_label.text = tr(ROUTINE_TEXT)
 		state_label.add_theme_color_override("font_color", STATE_GREEN)
 	_redraw()
 
@@ -121,7 +121,7 @@ func show_committed(event: Dictionary) -> void:
 		pip_flash_msec = Time.get_ticks_msec()
 	action_count = spent
 	action_label.text = (
-		"MEANINGFUL ACTIONS %d / %d" % [action_count, action_budget]
+		tr("MEANINGFUL ACTIONS %d / %d") % [action_count, action_budget]
 	)
 	_redraw()
 	# The gauge lands with a pulse, not a silent swap.
@@ -216,10 +216,10 @@ func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> voi
 	if filing_ready:
 		# Offered since the last look, the line arrives lit like a tick.
 		if _duties_seen and not _filing_offered:
-			duty_flash_msec[FILE_LINE.substr(4)] = Time.get_ticks_msec()
-		lines.append(FILE_LINE)
+			duty_flash_msec[tr(FILE_LINE).substr(4)] = Time.get_ticks_msec()
+		lines.append(tr(FILE_LINE))
 	elif all_done and not lines.is_empty():
-		lines.append(FILE_WAIT_LINE)
+		lines.append(tr(FILE_WAIT_LINE))
 	_filing_offered = filing_ready
 	_duties_seen = true
 	duty_label.text = "\n".join(lines)
@@ -417,8 +417,9 @@ func _process(delta: float) -> void:
 ## (R4-10 - "B case board" looked like a bug just before filing).
 static func evidence_hint(slot: String, on_board := true) -> String:
 	if not on_board:
-		return "L shift log"
-	return "B case board" + (" · %s" % slot.to_upper() if not slot.is_empty() else "")
+		return String(TranslationServer.translate("L shift log"))
+	return String(TranslationServer.translate("B case board")) \
+		+ (" · %s" % String(TranslationServer.translate(slot.to_upper())) if not slot.is_empty() else "")
 
 
 func show_evidence(title: String, source: String, slot: String = "", kind: String = "",
@@ -443,7 +444,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 	stack.add_theme_constant_override("separation", 2)
 	card.add_child(stack)
 	var head := Label.new()
-	head.text = "NEW EVIDENCE"
+	head.text = tr("NEW EVIDENCE")
 	head.add_theme_color_override("font_color", UiPalette.FREE)
 	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
 		head.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
@@ -472,7 +473,7 @@ func show_evidence(title: String, source: String, slot: String = "", kind: Strin
 		stack.add_child(line)
 	if not source.is_empty():
 		var where := Label.new()
-		where.text = "from %s" % source
+		where.text = tr("from %s") % source
 		where.add_theme_color_override("font_color", Color(0.56, 0.62, 0.69))
 		stack.add_child(where)
 	# The way to the board, as keycaps like every other hint in the game.

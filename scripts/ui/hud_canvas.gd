@@ -120,7 +120,7 @@ func status_plate_rect() -> Rect2:
 	if hud.state_label != null:
 		state_w = font.get_string_size(hud.state_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var gauge_w := budget * (SEGMENT_W + SEGMENT_GAP) - SEGMENT_GAP
-	var label_w := font.get_string_size("ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var label_w := font.get_string_size(tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var count_w := font.get_string_size("%d/%d" % [spent, budget], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var row1_w := label_w + 6.0 + gauge_w + 6.0 + count_w
 	var width := maxf(row1_w, state_w + 10.0) + 18.0
@@ -134,14 +134,14 @@ func _draw_status(font: Font) -> void:
 	var size := _state_size()
 	var s := _step(size)
 	var gauge_w := budget * (SEGMENT_W + SEGMENT_GAP) - SEGMENT_GAP
-	var label_w := font.get_string_size("ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var label_w := font.get_string_size(tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var count_text := "%d/%d" % [spent, budget]
 	var plate := status_plate_rect()
 	_plate(plate, true)
 
 	var x := plate.position.x + 9.0
 	var baseline := plate.position.y + roundf(12.0 * s)
-	draw_string(font, Vector2(x, baseline), "ACTIONS", HORIZONTAL_ALIGNMENT_LEFT, -1, size, DIM)
+	draw_string(font, Vector2(x, baseline), tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size, DIM)
 	x += label_w + 6.0
 	var lamp: Color = hud.state_color() if hud.has_method("state_color") else ACCENT
 	# Spent time is the cost's amber - through the caution step too - and
@@ -189,7 +189,7 @@ func _draw_duties(font: Font) -> void:
 		var key := "" if mark == " " or mark == "x" else InputGlyphs.key(mark)
 		keyed = keyed or not key.is_empty()
 		var words := line.substr(4) if line.length() > 4 else line
-		var waiting: bool = "FILE_WAIT_LINE" in hud and line == String(hud.FILE_WAIT_LINE)
+		var waiting: bool = "FILE_WAIT_LINE" in hud and line == tr(String(hud.FILE_WAIT_LINE))
 		entries.append([done, words, key, waiting])
 	var line_h := float(size)
 	# The mark column is a keycap wide when a line carries one; the boxes
@@ -325,9 +325,11 @@ func _chip(font: Font) -> Dictionary:
 		named = parts[0]
 		words = parts[1]
 	var tint := STEEL_WORDS
-	if words.contains("COMMIT"):
+	# Read in the language the prompt was written in: its COMMIT and READ are
+	# the interface's own words (Main's target prompts).
+	if words.contains(tr("COMMIT")):
 		tint = ACCENT
-	elif words.contains("READ —"):
+	elif words.contains(tr("READ —")):
 		# The free read's own words - not the READ inside ALREADY LOGGED,
 		# which is "not now" steel like the other refusals.
 		tint = FREE_WORDS
@@ -372,11 +374,11 @@ func prompt_chip_rect() -> Rect2:
 ## something to press E at).
 func _draw_controls_strip(font: Font, alpha: float) -> void:
 	var pairs := [
-		[InputGlyphs.keys(["W", "A", "S", "D"]), "move"],
-		[InputGlyphs.keys(["E"]), "interact"],
-		[InputGlyphs.keys(["B"]), "case board"],
-		[InputGlyphs.keys(["L"]), "shift log"],
-		[["START"] if InputGlyphs.pad else ["ESC"], "pause"],
+		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
+		[InputGlyphs.keys(["E"]), tr("interact")],
+		[InputGlyphs.keys(["B"]), tr("case board")],
+		[InputGlyphs.keys(["L"]), tr("shift log")],
+		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
 	]
 	var widths: Array = []
 	var total := 0.0

@@ -32,16 +32,24 @@ const ROW_HEIGHT := 22
 ## round 2 sign-off found WINDOW / FILL / CRISP read as three names for one
 ## thing; the row now says what sets them apart. The line is anchored at the
 ## rows' label column, so the keys stay put while the words change.
-const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"
+const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"  # i18n
 const ROW_NOTES := {
-	"Master": "every sound at once",
-	"Music": "the score, and the tension under an alarm",
-	"SFX": "the cues: time spent, clues, alarms, menus",
-	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",
-	"language": "the words on screen; the story's own from the next shift",
-	"camera": "STEADY holds the camera, the lights and the machines still",
-	"captions": "the alarms and the cues, written on screen",
-	"text": "the size of the dialogue and the status text",
+	"Master": "every sound at once",  # i18n
+	"Music": "the score, and the tension under an alarm",  # i18n
+	"SFX": "the cues: time spent, clues, alarms, menus",  # i18n
+	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",  # i18n
+	"language": "the words on screen; the story's own from the next shift",  # i18n
+	"camera": "STEADY holds the camera, the lights and the machines still",  # i18n
+	"captions": "the alarms and the cues, written on screen",  # i18n
+	"text": "the size of the dialogue and the status text",  # i18n
+}
+## The stepped rows' names, by kind, in display order under the buses.
+const ROW_LABELS := {
+	"display": "DISPLAY",  # i18n
+	"language": "LANGUAGE",  # i18n
+	"camera": "CAMERA",  # i18n
+	"captions": "CAPTIONS",  # i18n
+	"text": "TEXT SIZE",  # i18n
 }
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
@@ -92,7 +100,7 @@ func open(title_mode := false) -> void:
 	from_title = title_mode
 	var heading := get_node_or_null("Root/Title") as Label
 	if heading != null:
-		heading.text = "SETTINGS" if title_mode else "SHIFT PAUSED"
+		heading.text = tr("SETTINGS") if title_mode else tr("SHIFT PAUSED")
 	_shade_title(title_mode)
 	visible = true
 	UiMotion.pop(get_node_or_null("Root") as Control)
@@ -157,7 +165,7 @@ func _build_rows() -> void:
 		var top: int = index * ROW_HEIGHT
 
 		var name_label := Label.new()
-		name_label.text = String(entry["label"])
+		name_label.text = tr(String(entry["label"]))
 		name_label.position = Vector2(28, top)
 		name_label.size = Vector2(120, 22)
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -202,11 +210,10 @@ func _build_rows() -> void:
 			"value": value_label,
 			"cursor": cursor,
 		})
-	_rows.append(_build_stepper_row(host, buses.size(), "DISPLAY", "display"))
-	_rows.append(_build_stepper_row(host, buses.size() + 1, "LANGUAGE", "language"))
-	_rows.append(_build_stepper_row(host, buses.size() + 2, "CAMERA", "camera"))
-	_rows.append(_build_stepper_row(host, buses.size() + 3, "CAPTIONS", "captions"))
-	_rows.append(_build_stepper_row(host, buses.size() + 4, "TEXT SIZE"))
+	var at := buses.size()
+	for kind in ["display", "language", "camera", "captions", "text"]:
+		_rows.append(_build_stepper_row(host, at, String(ROW_LABELS[kind]), kind))
+		at += 1
 
 
 ## A row for a stepped value rather than a bus: same furniture, its fill
@@ -215,7 +222,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String, kind := "
 	var top: int = index * ROW_HEIGHT
 
 	var name_label := Label.new()
-	name_label.text = label_text
+	name_label.text = tr(label_text)
 	name_label.position = Vector2(28, top)
 	name_label.size = Vector2(120, 22)
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -289,13 +296,13 @@ func _refresh() -> void:
 		if String(row.get("kind", "bus")) == "text":
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
 		elif String(row.get("kind", "bus")) == "display":
-			(row["value"] as Label).text = settings.display_mode().to_upper()
+			(row["value"] as Label).text = tr(settings.display_mode().to_upper())
 		elif String(row.get("kind", "bus")) == "language":
 			(row["value"] as Label).text = settings.native_name(_shown_language())
 		elif String(row.get("kind", "bus")) == "camera":
-			(row["value"] as Label).text = "STEADY" if settings.steady_camera() else "MOVING"
+			(row["value"] as Label).text = tr("STEADY") if settings.steady_camera() else tr("MOVING")
 		elif String(row.get("kind", "bus")) == "captions":
-			(row["value"] as Label).text = "ON" if settings.captions() else "OFF"
+			(row["value"] as Label).text = tr("ON") if settings.captions() else tr("OFF")
 		else:
 			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
@@ -306,7 +313,7 @@ func _refresh() -> void:
 		var chosen_row: Dictionary = _rows[selected]
 		var kind := String(chosen_row.get("kind", "bus"))
 		var note := String(ROW_NOTES.get(String(chosen_row.get("bus", "")) if kind == "bus" else kind, ""))
-		hint.text = ROWS_KEYS if note.is_empty() else "%s · %s" % [ROWS_KEYS, note]
+		hint.text = tr(ROWS_KEYS) if note.is_empty() else "%s · %s" % [tr(ROWS_KEYS), tr(note)]
 	var canvas := get_node_or_null("Root/PauseCanvas") as Control
 	if canvas != null:
 		canvas.queue_redraw()

@@ -85,14 +85,24 @@ const CASE_INDENT := 17.0
 const CHEVRON_X := 7.0
 const OFFER_X := 18.0
 const TAIL_X := 26.0
-const RELATIONS_PROMPT := "How do the pieces connect? Connections are yours; they do not count towards filing."
-const FILE_PROMPT := "File when every slot holds. A filed report cannot be revised."
-const NOTHING_YET := "Nothing gathered yet."
-const NO_LINKS_YET := "Gather both ends of a link first."
-const MADE := "MADE"
+const RELATIONS_PROMPT := "How do the pieces connect? Connections are yours; they do not count towards filing."  # i18n
+const FILE_PROMPT := "File when every slot holds. A filed report cannot be revised."  # i18n
+const NOTHING_YET := "Nothing gathered yet."  # i18n
+const NO_LINKS_YET := "Gather both ends of a link first."  # i18n
+const MADE := "MADE"  # i18n
 ## The tag of a card pinned in a slot its clue does not name: it stands
 ## there, and the gate does not count it (R4-02).
-const UNCOUNTED := "DOES NOT ANSWER THIS"
+const UNCOUNTED := "DOES NOT ANSWER THIS"  # i18n
+## The board's slots by name. The ids are the content's; the names the board
+## shows are the interface's, so they read in the player's language - one
+## per slot the shipped chapters ask (a new slot shows its id in capitals).
+const SLOT_NAMES := ["ACTOR", "SEQUENCE", "MOTIVE", "PURPOSE", "MECHANISM", "DESIGN"]  # i18n
+const SLOT_NAMES_3 := ["ORIGIN", "AUTHORITY", "INTENT"]  # i18n
+
+
+## A slot's name as the board, the HUD and the readiness lines show it.
+static func slot_name(id: String) -> String:
+	return String(TranslationServer.translate(id.to_upper()))
 
 var panel: Control
 var _wide: Font
@@ -321,10 +331,10 @@ func tab_entries() -> Array:
 func _tab_name(id: String) -> String:
 	match id:
 		"report":
-			return "FILE"
+			return tr("FILE")
 		"relations":
-			return "CONNECTIONS"
-	return id.to_upper()
+			return tr("CONNECTIONS")
+	return slot_name(id)
 
 
 func _tab_price(id: String) -> String:
@@ -363,20 +373,20 @@ func _pinned_tag(node_id: String, slot_id := "") -> String:
 	var node: Dictionary = panel.node_definitions.get(node_id, {})
 	var evidence_id := String(node.get("evidence_id", ""))
 	if evidence_id.is_empty():
-		return "named — not evidence"
+		return "named — not evidence"  # i18n
 	if not slot_id.is_empty() and panel.evidence != null and panel.evidence.has_method("slots_for") \
 			and not (panel.evidence.slots_for(evidence_id) as Array).has(slot_id):
 		return UNCOUNTED
-	return "PINNED"
+	return "PINNED"  # i18n
 
 
 ## The line under the tabs: the focused slot's own question, or what the
 ## connections and the file are for.
 func prompt_text(focus: String) -> String:
 	if focus == "relations":
-		return RELATIONS_PROMPT
+		return tr(RELATIONS_PROMPT)
 	if focus == "report":
-		return FILE_PROMPT
+		return tr(FILE_PROMPT)
 	return String(panel.slot_prompts.get(focus, ""))
 
 
@@ -429,7 +439,7 @@ func _case_anchor(rows: Array, focus: String) -> int:
 func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
 	var pane: Rect2 = f["left"]
 	_pane(pane)
-	var y := _pane_header(pane, "THE CASE", f)
+	var y := _pane_header(pane, tr("THE CASE"), f)
 	var size: int = f["size"]
 	var row: float = f["row"]
 	var lift: float = f["lift"]
@@ -451,10 +461,10 @@ func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
 			if on:
 				draw_rect(Rect2(pane.position.x + 1, y - lift, MARK, row), FOCUS)
 			draw_string(font, Vector2(pane.position.x + 9.0, y),
-				"CONNECTIONS" if slot == "relations" else slot.to_upper(),
+				tr("CONNECTIONS") if slot == "relations" else slot_name(slot),
 				HORIZONTAL_ALIGNMENT_LEFT, value_x - 12.0, size, FOCUS if on else INK_FAINT)
 			if slot == "relations":
-				draw_string(font, Vector2(pane.position.x + value_x, y), "%d made" % made if made > 0 else "—",
+				draw_string(font, Vector2(pane.position.x + value_x, y), tr("%d made") % made if made > 0 else "—",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK if made > 0 else INK_FAINT)
 			elif bool(entry["dash"]):
 				draw_string(font, Vector2(pane.position.x + value_x, y), "—",
@@ -481,11 +491,11 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 	if focus == "relations":
 		_draw_relation_offers(font, f)
 		return
-	var y := _pane_header(pane, "EVIDENCE", f)
+	var y := _pane_header(pane, tr("EVIDENCE"), f)
 	# Only what the focused slot takes (case_board._offered_nodes).
 	var options: Array = panel._offered_nodes(focus) if panel.has_method("_offered_nodes") else panel._available_nodes()
 	if options.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, y), NOTHING_YET,
+		draw_string(font, Vector2(pane.position.x + 9.0, y), tr(NOTHING_YET),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
 	var pick := wrapi(int(panel.option_index), 0, options.size())
@@ -505,8 +515,9 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, f: Dictionary,
 		slot_id := "") -> Dictionary:
 	var size: int = f["size"]
-	var tag := _pinned_tag(node_id, slot_id) if is_pinned else ""
-	var counts := tag == "PINNED"
+	var tag_key := _pinned_tag(node_id, slot_id) if is_pinned else ""
+	var counts := tag_key == "PINNED"
+	var tag := tr(tag_key) if is_pinned else ""
 	var title := _title_of(node_id)
 	var room := RIGHT_PANE.size.x - OFFER_X - ICON_STEP - 8.0
 	var tag_w := ceilf(font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_pinned else 0.0
@@ -527,10 +538,10 @@ func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, 
 
 func _draw_relation_offers(font: Font, f: Dictionary) -> void:
 	var pane: Rect2 = f["right"]
-	var y := _pane_header(pane, "CONNECTIONS", f)
+	var y := _pane_header(pane, tr("CONNECTIONS"), f)
 	var options: Array = panel._available_relations()
 	if options.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, y), NO_LINKS_YET,
+		draw_string(font, Vector2(pane.position.x + 9.0, y), tr(NO_LINKS_YET),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
 	var pick := wrapi(int(panel.option_index), 0, options.size())
@@ -551,7 +562,7 @@ func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: boo
 	var head := _title_of(String(relation.get("from", "")))
 	var tail := "%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))]
 	var room := RIGHT_PANE.size.x - OFFER_X - 8.0
-	var made_w := ceilf(font.get_string_size(MADE, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_made else 0.0
+	var made_w := ceilf(font.get_string_size(tr(MADE), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_made else 0.0
 	var head_w := ceilf(font.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 	var beside := not is_made or head_w + 6.0 + made_w <= room
 	var lines: Array = [{"row": 0, "text": head, "x": OFFER_X, "right": false,
@@ -565,7 +576,7 @@ func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: boo
 			"width": tail_room, "color": INK if chosen else INK_FAINT})
 	var rows := 1 + tail_lines.size()
 	if is_made:
-		lines.append({"row": 0 if beside else rows, "text": MADE, "x": 0.0, "right": true,
+		lines.append({"row": 0 if beside else rows, "text": tr(MADE), "x": 0.0, "right": true,
 			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN})
 		if not beside:
 			rows += 1
@@ -613,20 +624,20 @@ func _draw_entries(font: Font, pane: Rect2, y: float, entries: Array, pick: int,
 ## readiness source (case_board.filing_readiness), so this pane and the
 ## report never disagree. Opening the report spends nothing, so no amber:
 ## the frame goes OK-green when the case holds.
-const FILE_OPEN := "ENTER open the report"
-const FILE_REVIEW := "ENTER review — it cannot be filed yet"
+const FILE_OPEN := "ENTER open the report"  # i18n
+const FILE_REVIEW := "ENTER review — it cannot be filed yet"  # i18n
 
 
 func _draw_file(font: Font, f: Dictionary) -> void:
 	var pane: Rect2 = f["right"]
 	var size: int = f["size"]
-	var y := _pane_header(pane, "FILE THE REPORT", f)
+	var y := _pane_header(pane, tr("FILE THE REPORT"), f)
 	for slot in panel.slot_order:
 		var id := String(slot)
 		var minimum := int(panel.slot_minimums.get(id, 0))
 		var have := _valid_in(id)
 		var holds := have >= minimum
-		draw_string(font, Vector2(pane.position.x + 9.0, y), id.to_upper(),
+		draw_string(font, Vector2(pane.position.x + 9.0, y), slot_name(id),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_DIM)
 		draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_count_text(have, minimum),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN if holds else INK_DIM)
@@ -637,16 +648,17 @@ func _draw_file(font: Font, f: Dictionary) -> void:
 	var box := file_box(y, f)
 	draw_rect(box, PICK_FILL)
 	UiDraw.frame(self, box, GREEN if ready else PANE_EDGE)
-	KeyHintRow.draw_line_of_keys(self, font, FILE_OPEN if ready else FILE_REVIEW, box, size, INK_DIM)
+	KeyHintRow.draw_line_of_keys(self, font, tr(FILE_OPEN) if ready else tr(FILE_REVIEW), box, size, INK_DIM)
 	var step := String(filing.get("step", ""))
 	if not ready and not step.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, box.end.y + 6.0 + float(f["ascent"])), "next: %s" % step,
+		draw_string(font, Vector2(pane.position.x + 9.0, box.end.y + 6.0 + float(f["ascent"])), tr("next: %s") % step,
 			HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - 18.0, size, INK_DIM)
 
 
 ## A slot's line in the FILE pane: the gate's count against the minimum.
 static func file_count_text(have: int, minimum: int) -> String:
-	return "%d / %d  %s" % [have, minimum, "holds" if have >= minimum else "short"]
+	var verdict := "holds" if have >= minimum else "short"  # i18n
+	return "%d / %d  %s" % [have, minimum, String(TranslationServer.translate(verdict))]
 
 
 ## The FILE pane's keycap plate, its row's baseline at `y`: the pane's width

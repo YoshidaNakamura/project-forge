@@ -17,9 +17,9 @@ const DEFAULT_PATH := "user://settings.json"
 ## Bus name -> label shown in the pause menu, in display order. Master first
 ## because that is the one a player reaches for.
 const BUSES := [
-	{"bus": "Master", "label": "MASTER"},
-	{"bus": "Music", "label": "MUSIC"},
-	{"bus": "SFX", "label": "EFFECTS"},
+	{"bus": "Master", "label": "MASTER"},  # i18n: label
+	{"bus": "Music", "label": "MUSIC"},  # i18n: label
+	{"bus": "SFX", "label": "EFFECTS"},  # i18n: label
 ]
 
 const DEFAULT_VOLUME := 0.8

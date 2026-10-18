@@ -16,8 +16,8 @@ const LOCKED := UiPalette.DANGER
 ## The keys (studio review round 2, R2-09): considering is free; ENTER spends
 ## the run on an open door and is struck out, FAINT, on the locked one - no
 ## amber on screen while a door is shut.
-const HINT_OPEN := "LEFT/RIGHT~ consider · ENTER! commit"
-const HINT_LOCKED := "LEFT/RIGHT~ consider · ENTER# locked"
+const HINT_OPEN := "LEFT/RIGHT~ consider · ENTER! commit"  # i18n
+const HINT_LOCKED := "LEFT/RIGHT~ consider · ENTER# locked"  # i18n
 ## The keys' sounds (studio review round 3, R3-10), at sfx_levels.json's
 ## gains: a move, the locked door's refusal, and the decision's heavy
 ## stamp - the last thing the run spends.
@@ -43,10 +43,10 @@ func configure(prompt: Dictionary, offered: Array) -> void:
 	choices = offered
 	index = 0
 	locked_note = String(prompt.get("locked_note", ""))
-	_set_text("Root/Title", String(prompt.get("title", "END OF SHIFT")))
+	_set_text("Root/Title", String(prompt.get("title", tr("END OF SHIFT"))))
 	_set_text("Root/Body", String(prompt.get("body", "")))
-	_hint_open = String(prompt.get("hint", HINT_OPEN))
-	_hint_locked = String(prompt.get("hint_locked", HINT_LOCKED))
+	_hint_open = String(prompt.get("hint", tr(HINT_OPEN)))
+	_hint_locked = String(prompt.get("hint_locked", tr(HINT_LOCKED)))
 	_set_text("Root/Hint", _hint_open)
 	_refresh()
 
@@ -81,7 +81,7 @@ func _refresh() -> void:
 		return
 	var is_locked := bool(choice.get("locked", false))
 
-	var counter := "%d of %d" % [wrapi(index, 0, choices.size()) + 1, choices.size()]
+	var counter := tr("%d of %d") % [wrapi(index, 0, choices.size()) + 1, choices.size()]
 	_set_text("Root/Counter", counter)
 
 	var label := get_node_or_null("Root/ChoiceLabel") as Label

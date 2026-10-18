@@ -32,19 +32,19 @@ const ROW_H := 22.0
 
 ## What the keys do, as keycap rows. Mirrors the Controls label's words.
 const KEY_ROWS := [
-	[[["W", "A", "S", "D"], "move"], [["E"], "interact"], [["B"], "case board"]],
-	[[["L"], "shift log"], [["ENTER"], "confirm"], [["ESC"], "close or pause"]],
+	[[["W", "A", "S", "D"], "move"], [["E"], "interact"], [["B"], "case board"]],  # i18n
+	[[["L"], "shift log"], [["ENTER"], "confirm"], [["ESC"], "close or pause"]],  # i18n
 ]
 ## The footer (studio review, R2-10): the ways back on the left in the free
 ## cyan - resume, or the title - and the one that destroys the record alone
 ## at the right in the danger rust, well clear of them. Armed by a first R,
 ## it asks for the second and offers the way out.
-const FOOT_LEFT := [[["ESC"], "resume shift"], [["Q"], "title"]]
-const FOOT_RIGHT := [["R"], "new game \u2014 erases your record"]
-const ARMED_LEFT := [[["ESC"], "keep it"]]
-const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]
+const FOOT_LEFT := [[["ESC"], "resume shift"], [["Q"], "title"]]  # i18n
+const FOOT_RIGHT := [["R"], "new game \u2014 erases your record"]  # i18n
+const ARMED_LEFT := [[["ESC"], "keep it"]]  # i18n
+const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]  # i18n
 ## Over the title the menu is SETTINGS, and the only way on is back.
-const TITLE_FOOT := [[["ESC"], "back"]]
+const TITLE_FOOT := [[["ESC"], "back"]]  # i18n
 const MARGIN := 36.0
 ## The controls legend: a framed reference, not live keys - flat caps with a
 ## faint outline and no lip, the words in the dim ink. Under the eighth row
@@ -91,18 +91,18 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 			continue
 		if String(row.get("kind", "bus")) == "display":
 			# FILL and CRISP are both full screen: CRISP in whole pixels.
-			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FILL", "CRISP"],
+			_draw_chips(font, x, top + 4.0, chosen, [tr("WINDOW"), tr("FILL"), tr("CRISP")],
 				maxi(0, menu.settings.DISPLAY_MODES.find(menu.settings.display_mode())))
 			continue
 		if String(row.get("kind", "bus")) == "language":
 			_draw_language(font, x, top + 4.0, chosen)
 			continue
 		if String(row.get("kind", "bus")) == "camera":
-			_draw_chips(font, x, top + 4.0, chosen, ["MOVING", "STEADY"],
+			_draw_chips(font, x, top + 4.0, chosen, [tr("MOVING"), tr("STEADY")],
 				1 if menu.settings.steady_camera() else 0)
 			continue
 		if String(row.get("kind", "bus")) == "captions":
-			_draw_chips(font, x, top + 4.0, chosen, ["ON", "OFF"],
+			_draw_chips(font, x, top + 4.0, chosen, [tr("ON"), tr("OFF")],
 				0 if menu.settings.captions() else 1)
 			continue
 		var value: float = menu.settings.volume(String(row["bus"]))
@@ -115,7 +115,7 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 			else:
 				draw_rect(seg, SEG_OFF)
 				UiDraw.frame(self, seg, Color(FAINT, 0.6))
-		var label := "OFF" if lit == 0 else "%d%%" % int(round(value * 100.0))
+		var label := tr("OFF") if lit == 0 else "%d%%" % int(round(value * 100.0))
 		draw_string(font, Vector2(x + METER_W + 12.0, base), label,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK if chosen else DIM)
 
@@ -168,7 +168,7 @@ func _draw_chips(font: Font, x: float, top: float, chosen: bool, labels: Array, 
 func _draw_legend(font: Font) -> void:
 	var frame := LEGEND
 	_notched_frame(frame, UiPalette.EDGE)
-	var title := "CONTROLS"
+	var title := tr("CONTROLS")
 	var title_w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_rect(Rect2(frame.position.x + 10.0, frame.position.y - 1.0, title_w + 8.0, 3.0), UiPalette.PANEL)
 	draw_string(font, Vector2(frame.position.x + 14.0, frame.position.y + 4.0), title,
@@ -177,11 +177,11 @@ func _draw_legend(font: Font) -> void:
 	for line in KEY_ROWS:
 		var width := 0.0
 		for item in line:
-			width += _pair_width(font, InputGlyphs.keys(item[0]), item[1]) + 22.0
+			width += _pair_width(font, InputGlyphs.keys(item[0]), tr(item[1])) + 22.0
 		width -= 22.0
 		var x := floorf(frame.position.x + (frame.size.x - width) / 2.0)
 		for item in line:
-			x = _pair(font, x, y, InputGlyphs.keys(item[0]), item[1], DIM, true) + 22.0
+			x = _pair(font, x, y, InputGlyphs.keys(item[0]), tr(item[1]), DIM, true) + 22.0
 		y += 20.0
 
 
@@ -205,11 +205,11 @@ static func footer(armed: bool, from_title: bool) -> Array:
 	var pairs: Array = []
 	var left: Array = TITLE_FOOT if from_title else (ARMED_LEFT if armed else FOOT_LEFT)
 	for item in left:
-		pairs.append([InputGlyphs.keys(item[0]), item[1], "left"])
+		pairs.append([InputGlyphs.keys(item[0]), String(TranslationServer.translate(item[1])), "left"])
 	if from_title or InputGlyphs.pad:
 		return pairs
 	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
-	pairs.append([InputGlyphs.keys(right[0]), right[1], "right"])
+	pairs.append([InputGlyphs.keys(right[0]), String(TranslationServer.translate(right[1])), "right"])
 	return pairs
 
 

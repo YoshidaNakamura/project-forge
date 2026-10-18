@@ -116,11 +116,11 @@ func _draw() -> void:
 	# The credits: a keycap and a word, quiet in the corner.
 	var cap := Rect2(CREDITS_HINT.position + Vector2(4, 2), Vector2(13, 12))
 	UiDraw.draw_keycap(self, cap, InputGlyphs.key("C"), INK, false, font, 12)
-	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), "credits",
+	draw_string(font, Vector2(cap.end.x + 4.0, cap.position.y + 10.0), tr("credits"),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK_DIM)
 	# The keys still work; say so once, quietly, as keycaps like every other
 	# screen's - and a click works too. Left-aligned under the menu.
-	var how := "UP/DOWN choose · ENTER confirm"
+	var how := tr("UP/DOWN choose · ENTER confirm")
 	var how_w := ceilf(KeyHintRow.line_width(font, how, 12))
 	KeyHintRow.draw_line_of_keys(self, font, how, Rect2(left, HINT_Y - 11.0, how_w, 14.0), 12, INK_DIM)
 	for i in entries.size():
@@ -136,7 +136,7 @@ func _draw() -> void:
 			and bool(panel.erase_armed())
 		if armed:
 			# Asked once: say what the second press does, in the danger rust.
-			draw_string(font, Vector2(rect.position.x + 12.0, baseline), "NEW GAME \u2014 again to erase your record",
+			draw_string(font, Vector2(rect.position.x + 12.0, baseline), tr("NEW GAME \u2014 again to erase your record"),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.DANGER)
 			continue
 		draw_string(font, Vector2(rect.position.x + 12.0, baseline), label,
