@@ -41,7 +41,7 @@ Prompt: "Log the state of seal C-17 and the deck behind it?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Outer stripe over the hazard mark, one run, no cut. On the deck: one straight melt line from cradle 2-4 to the transfer lock, and one set of boot prints in and out by the cage. The stripe was laid after the cradle emptied. Nothing here says by whom.
+> Outer stripe over the hazard mark, one run, no cut. The stripe was laid after cradle 2-4 emptied. Nothing here says by whom.
 
 *Evidence filed:* **Seal C-17, rebuilt after the fact** (from Seal C-17)
 
@@ -237,7 +237,7 @@ Prompt: "Trace the cold return line to its offtake?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Whatever share of the ring's water Command draws, it is drawn after the growth has been through it. Whoever holds the far side is measuring what the water carries out.
+> The return line runs eleven metres past the reclaim junction it is labelled for and tees into a capped offtake — gauge fitted, valve locked from the far side. Command draws its water downstream of the growth, after the ring has cleaned it. Whoever holds the far side is measuring what the water carries out.
 
 *Evidence filed:* **An offtake past the junction** (from Dosing station)
 
@@ -607,7 +607,7 @@ COMMAND:
 
 > You cut the dosing loop at 04:40 and vent Ring B at 04:44. The second growth dies in under a minute. So does Bank A, and the root mat under it, and eleven thousand litres of the water they were both cleaning.
 
-> The tag stock said what it was for. Nothing told you what else it was doing. The ring was the weapon and the lungs, and nobody wrote that down anywhere you were cleared to read.
+> The tag stock said what it was for. Nothing told you what else it was doing. The ring was the weapon and the lungs.
 
 > The ship makes the crossing on stored air and reduced rations. The programme is rebuilt from the holding stock inside a year, because the holding stock was never in Ring B.
 
