@@ -25,532 +25,532 @@ msgstr ""
 
 #: scripts/ui/board_canvas.gd
 msgid "How do the pieces connect? Connections are yours; they do not count towards filing."
-msgstr ""
+msgstr "Các mảnh nối với nhau thế nào? Liên kết là của bạn; chúng không được tính khi nộp."
 
 #: scripts/ui/board_canvas.gd
 msgid "File when every slot holds. A filed report cannot be revised."
-msgstr ""
+msgstr "Nộp khi mọi ô đều đủ. Báo cáo đã nộp không thể sửa."
 
 #: scripts/ui/board_canvas.gd
 msgid "Nothing gathered yet."
-msgstr ""
+msgstr "Chưa thu thập được gì."
 
 #: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
-msgstr ""
+msgstr "Hãy thu thập cả hai đầu liên kết trước."
 
 #: scripts/ui/board_canvas.gd
 msgid "MADE"
-msgstr ""
+msgstr "ĐÃ NỐI"
 
 #: scripts/ui/board_canvas.gd
 msgid "DOES NOT ANSWER THIS"
-msgstr ""
+msgstr "KHÔNG TRẢ LỜI Ô NÀY"
 
 #: scripts/ui/board_canvas.gd
 msgid "ACTOR"
-msgstr ""
+msgstr "TÁC NHÂN"
 
 #: scripts/ui/board_canvas.gd
 msgid "SEQUENCE"
-msgstr ""
+msgstr "TRÌNH TỰ"
 
 #: scripts/ui/board_canvas.gd
 msgid "MOTIVE"
-msgstr ""
+msgstr "ĐỘNG CƠ"
 
 #: scripts/ui/board_canvas.gd
 msgid "PURPOSE"
-msgstr ""
+msgstr "MỤC ĐÍCH"
 
 #: scripts/ui/board_canvas.gd
 msgid "MECHANISM"
-msgstr ""
+msgstr "CƠ CHẾ"
 
 #: scripts/ui/board_canvas.gd
 msgid "DESIGN"
-msgstr ""
+msgstr "THIẾT KẾ"
 
 #: scripts/ui/board_canvas.gd
 msgid "ORIGIN"
-msgstr ""
+msgstr "NGUỒN GỐC"
 
 #: scripts/ui/board_canvas.gd
 msgid "AUTHORITY"
-msgstr ""
+msgstr "THẨM QUYỀN"
 
 #: scripts/ui/board_canvas.gd
 msgid "INTENT"
-msgstr ""
+msgstr "Ý ĐỊNH"
 
 #: scripts/ui/board_canvas.gd scripts/app/main.gd
 msgid "FILE"
-msgstr ""
+msgstr "NỘP"
 
 #: scripts/ui/board_canvas.gd
 msgid "CONNECTIONS"
-msgstr ""
+msgstr "LIÊN KẾT"
 
 #: scripts/ui/board_canvas.gd
 msgid "named — not evidence"
-msgstr ""
+msgstr "có tên — không phải chứng cứ"
 
 #: scripts/ui/board_canvas.gd
 msgid "PINNED"
-msgstr ""
+msgstr "ĐÃ GHIM"
 
 #: scripts/ui/board_canvas.gd
 msgid "THE CASE"
-msgstr ""
+msgstr "VỤ VIỆC"
 
 #: scripts/ui/board_canvas.gd
 #, c-format
 msgid "%d made"
-msgstr ""
+msgstr "%d đã nối"
 
 #: scripts/ui/board_canvas.gd
 msgid "EVIDENCE"
-msgstr ""
+msgstr "CHỨNG CỨ"
 
 #: scripts/ui/board_canvas.gd
 msgid "ENTER open the report"
-msgstr ""
+msgstr "ENTER mở báo cáo"
 
 #: scripts/ui/board_canvas.gd
 msgid "ENTER review — it cannot be filed yet"
-msgstr ""
+msgstr "ENTER xem lại — chưa thể nộp"
 
 #: scripts/ui/board_canvas.gd
 msgid "FILE THE REPORT"
-msgstr ""
+msgstr "NỘP BÁO CÁO"
 
 #: scripts/ui/board_canvas.gd
 #, c-format
 msgid "next: %s"
-msgstr ""
+msgstr "tiếp: %s"
 
 #: scripts/ui/board_canvas.gd
 msgid "holds"
-msgstr ""
+msgstr "đủ"
 
 #: scripts/ui/board_canvas.gd
 msgid "short"
-msgstr ""
+msgstr "thiếu"
 
 #: scripts/ui/case_board.gd
 msgid "before / after"
-msgstr ""
+msgstr "trước / sau"
 
 #: scripts/ui/case_board.gd
 msgid "moved / accessed"
-msgstr ""
+msgstr "di chuyển / tiếp cận"
 
 #: scripts/ui/case_board.gd
 msgid "was at"
-msgstr ""
+msgstr "có mặt tại"
 
 #: scripts/ui/case_board.gd
 msgid "authorised"
-msgstr ""
+msgstr "cho phép"
 
 #: scripts/ui/case_board.gd
 msgid "contradicts"
-msgstr ""
+msgstr "mâu thuẫn"
 
 #: scripts/ui/case_board.gd
 msgid "supports"
-msgstr ""
+msgstr "củng cố"
 
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "Pinned, not counted. This card does not answer: %s"
-msgstr ""
+msgstr "Đã ghim, không được tính. Thẻ này không trả lời: %s"
 
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"
-msgstr ""
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chứng cứ · ENTER ghim/bỏ ghim · ESC đóng · ~thời gian dừng ở đây"
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"
-msgstr ""
+msgstr "BẢNG CHỨNG CỨ"
 
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "%s does not take %s."
-msgstr ""
+msgstr "%s không nhận %s."
 
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "FOCUS: %s"
-msgstr ""
+msgstr "ĐANG XÉT: %s"
 
 #: scripts/ui/case_board.gd
 msgid "NOTHING GATHERED YET"
-msgstr ""
+msgstr "CHƯA THU THẬP ĐƯỢC GÌ"
 
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "NODE: %s   [%s]"
-msgstr ""
+msgstr "NÚT: %s   [%s]"
 
 #: scripts/ui/case_board.gd
 msgid "ON BOARD - ENTER REMOVES"
-msgstr ""
+msgstr "TRÊN BẢNG - ENTER ĐỂ GỠ"
 
 #: scripts/ui/case_board.gd
 msgid "ENTER PLACES"
-msgstr ""
+msgstr "ENTER ĐỂ ĐẶT"
 
 #: scripts/ui/case_board.gd
 msgid "NO CONNECTIONS AVAILABLE YET"
-msgstr ""
+msgstr "CHƯA CÓ LIÊN KẾT NÀO"
 
 #: scripts/ui/case_board.gd
 msgid "OPEN REPORT"
-msgstr ""
+msgstr "MỞ BÁO CÁO"
 
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "%s | RELATIONS: %d"
-msgstr ""
+msgstr "%s | QUAN HỆ: %d"
 
 #: scripts/ui/case_board.gd
 msgid "NO CONNECTIONS MADE YET"
-msgstr ""
+msgstr "CHƯA NỐI LIÊN KẾT NÀO"
 
 #: scripts/ui/case_board.gd
 msgid "ON THE BOARD:"
-msgstr ""
+msgstr "TRÊN BẢNG:"
 
 #: scripts/ui/choice_canvas.gd
 msgid "locked"
-msgstr ""
+msgstr "đã khoá"
 
 #: scripts/ui/choice_canvas.gd
 msgid "commit"
-msgstr ""
+msgstr "xác nhận"
 
 #: scripts/ui/credits_panel.gd
 msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
-msgstr ""
+msgstr "Nhạc, âm thanh, phông chữ, giao diện, nhân vật và căn phòng: do chính các script của trò chơi tạo ra."
 
 #: scripts/ui/credits_panel.gd
 msgid "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
-msgstr ""
+msgstr "Viết cùng trợ lý AI (Claude): cốt truyện và toàn bộ mã. Ảnh AI (Gemini): phông nền các phòng, vẽ lại từ bản dựng của chúng tôi, chân dung và ảnh bìa."
 
 #: scripts/ui/credits_panel.gd
 msgid "A GSMSTUDIO GAME"
-msgstr ""
+msgstr "MỘT TRÒ CHƠI CỦA GSMSTUDIO"
 
 #: scripts/ui/credits_panel.gd
 msgid "MADE WITH THE GODOT ENGINE"
-msgstr ""
+msgstr "LÀM BẰNG GODOT ENGINE"
 
 #: scripts/ui/credits_panel.gd
 msgid "ESC back"
-msgstr ""
+msgstr "ESC quay lại"
 
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
-msgstr ""
+msgstr "CA TRỰC DIỄN RA THẾ NÀO"
 
 #: scripts/ui/dialogue_panel.gd scripts/ui/hud_canvas.gd scripts/app/main.gd
 msgid "COMMIT"
-msgstr ""
+msgstr "XÁC NHẬN"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "Walking, reading and the case board"
-msgstr ""
+msgstr "Đi lại, đọc và bảng chứng cứ"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "ENTER continue"
-msgstr ""
+msgstr "ENTER tiếp tục"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "ENTER!  commit    ESC~  back"
-msgstr ""
+msgstr "ENTER!  xác nhận    ESC~  quay lại"
 
 #: scripts/ui/dialogue_panel.gd
 #, c-format
 msgid "%d/%d after this"
-msgstr ""
+msgstr "còn %d/%d sau đó"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER! commit"
-msgstr ""
+msgstr "LEFT/RIGHT~ cân nhắc · ENTER! xác nhận"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER# locked"
-msgstr ""
+msgstr "LEFT/RIGHT~ cân nhắc · ENTER# đã khoá"
 
 #: scripts/ui/final_choice.gd scripts/app/main.gd
 msgid "END OF SHIFT"
-msgstr ""
+msgstr "KẾT THÚC CA"
 
 #: scripts/ui/final_choice.gd scripts/ui/report_canvas.gd
 #, c-format
 msgid "%d of %d"
-msgstr ""
+msgstr "%d / %d"
 
 #: scripts/ui/hud.gd
 msgid "[B] File the report"
-msgstr ""
+msgstr "[B] Nộp báo cáo"
 
 #: scripts/ui/hud.gd
 msgid "[ ] File the report — not yet"
-msgstr ""
+msgstr "[ ] Nộp báo cáo — chưa được"
 
 #: scripts/ui/hud.gd
 msgid "GREEN — ROUTINE"
-msgstr ""
+msgstr "XANH — BÌNH THƯỜNG"
 
 #: scripts/ui/hud.gd
 #, c-format
 msgid "MEANINGFUL ACTIONS 0 / %d"
-msgstr ""
+msgstr "LƯỢT ĐÃ DÙNG 0 / %d"
 
 #: scripts/ui/hud.gd
 #, c-format
 msgid "MEANINGFUL ACTIONS %d / %d"
-msgstr ""
+msgstr "LƯỢT ĐÃ DÙNG %d / %d"
 
 #: scripts/ui/hud.gd
 msgid "L shift log"
-msgstr ""
+msgstr "L nhật ký ca"
 
 #: scripts/ui/hud.gd
 msgid "B case board"
-msgstr ""
+msgstr "B bảng chứng cứ"
 
 #: scripts/ui/hud.gd
 msgid "NEW EVIDENCE"
-msgstr ""
+msgstr "CHỨNG CỨ MỚI"
 
 #: scripts/ui/hud.gd
 #, c-format
 msgid "from %s"
-msgstr ""
+msgstr "từ %s"
 
 #: scripts/ui/hud_canvas.gd
 msgid "ACTIONS"
-msgstr ""
+msgstr "LƯỢT"
 
 #: scripts/ui/hud_canvas.gd
 msgid "READ —"
-msgstr ""
+msgstr "ĐỌC —"
 
 #: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "move"
-msgstr ""
+msgstr "di chuyển"
 
 #: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "interact"
-msgstr ""
+msgstr "tương tác"
 
 #: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "case board"
-msgstr ""
+msgstr "bảng chứng cứ"
 
 #: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "shift log"
-msgstr ""
+msgstr "nhật ký ca"
 
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
-msgstr ""
+msgstr "tạm dừng"
 
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
-msgstr ""
+msgstr "NGÔN NGỮ"
 
 #: scripts/ui/language_picker.gd scripts/ui/title_menu.gd
 msgid "UP/DOWN choose · ENTER confirm"
-msgstr ""
+msgstr "UP/DOWN chọn · ENTER xác nhận"
 
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
-msgstr ""
+msgstr "NHẬT KÝ CA"
 
 #: scripts/ui/pause_canvas.gd
 msgid "confirm"
-msgstr ""
+msgstr "xác nhận"
 
 #: scripts/ui/pause_canvas.gd
 msgid "close or pause"
-msgstr ""
+msgstr "đóng hoặc tạm dừng"
 
 #: scripts/ui/pause_canvas.gd
 msgid "resume shift"
-msgstr ""
+msgstr "tiếp tục ca"
 
 #: scripts/ui/pause_canvas.gd
 msgid "title"
-msgstr ""
+msgstr "màn hình chính"
 
 #: scripts/ui/pause_canvas.gd
 msgid "new game — erases your record"
-msgstr ""
+msgstr "ván mới — xoá hồ sơ của bạn"
 
 #: scripts/ui/pause_canvas.gd
 msgid "keep it"
-msgstr ""
+msgstr "giữ lại"
 
 #: scripts/ui/pause_canvas.gd
 msgid "again — erase this record"
-msgstr ""
+msgstr "nhấn lần nữa — xoá hồ sơ này"
 
 #: scripts/ui/pause_canvas.gd
 msgid "back"
-msgstr ""
+msgstr "quay lại"
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
-msgstr ""
+msgstr "CỬA SỔ"
 
 #: scripts/ui/pause_canvas.gd
 msgid "FILL"
-msgstr ""
+msgstr "LẤP ĐẦY"
 
 #: scripts/ui/pause_canvas.gd
 msgid "CRISP"
-msgstr ""
+msgstr "SẮC NÉT"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "MOVING"
-msgstr ""
+msgstr "CHUYỂN ĐỘNG"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "STEADY"
-msgstr ""
+msgstr "ĐỨNG YÊN"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "ON"
-msgstr ""
+msgstr "BẬT"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "OFF"
-msgstr ""
+msgstr "TẮT"
 
 #: scripts/ui/pause_canvas.gd
 msgid "CONTROLS"
-msgstr ""
+msgstr "ĐIỀU KHIỂN"
 
 #: scripts/ui/pause_menu.gd
 msgid "UP / DOWN to choose · LEFT / RIGHT to set"
-msgstr ""
+msgstr "UP / DOWN chọn · LEFT / RIGHT chỉnh"
 
 #: scripts/ui/pause_menu.gd
 msgid "every sound at once"
-msgstr ""
+msgstr "mọi âm thanh cùng lúc"
 
 #: scripts/ui/pause_menu.gd
 msgid "the score, and the tension under an alarm"
-msgstr ""
+msgstr "nhạc nền, và sự căng thẳng khi có báo động"
 
 #: scripts/ui/pause_menu.gd
 msgid "the cues: time spent, clues, alarms, menus"
-msgstr ""
+msgstr "tín hiệu: thời gian trôi, manh mối, báo động, menu"
 
 #: scripts/ui/pause_menu.gd
 msgid "full screen: FILL stretches to the edges, CRISP stays sharp"
-msgstr ""
+msgstr "toàn màn hình: LẤP ĐẦY kéo tới mép, SẮC NÉT giữ nét"
 
 #: scripts/ui/pause_menu.gd
 msgid "the words on screen; the story's own from the next shift"
-msgstr ""
+msgstr "chữ trên màn hình; phần truyện đổi từ ca sau"
 
 #: scripts/ui/pause_menu.gd
 msgid "STEADY holds the camera, the lights and the machines still"
-msgstr ""
+msgstr "ĐỨNG YÊN giữ yên camera, đèn và máy móc"
 
 #: scripts/ui/pause_menu.gd
 msgid "the alarms and the cues, written on screen"
-msgstr ""
+msgstr "báo động và tín hiệu, viết ra trên màn hình"
 
 #: scripts/ui/pause_menu.gd
 msgid "the size of the dialogue and the status text"
-msgstr ""
+msgstr "cỡ chữ của hội thoại và dòng trạng thái"
 
 #: scripts/ui/pause_menu.gd
 msgid "DISPLAY"
-msgstr ""
+msgstr "HIỂN THỊ"
 
 #: scripts/ui/pause_menu.gd
 msgid "CAMERA"
-msgstr ""
+msgstr "CAMERA"
 
 #: scripts/ui/pause_menu.gd
 msgid "CAPTIONS"
-msgstr ""
+msgstr "PHỤ ĐỀ"
 
 #: scripts/ui/pause_menu.gd
 msgid "TEXT SIZE"
-msgstr ""
+msgstr "CỠ CHỮ"
 
 #: scripts/ui/pause_menu.gd scripts/ui/title_screen.gd
 msgid "SETTINGS"
-msgstr ""
+msgstr "CÀI ĐẶT"
 
 #: scripts/ui/pause_menu.gd
 msgid "SHIFT PAUSED"
-msgstr ""
+msgstr "CA TẠM DỪNG"
 
 #: scripts/ui/recording_face.gd
 msgid "REC"
-msgstr ""
+msgstr "GHI"
 
 #: scripts/ui/recording_face.gd
 msgid "AUDIO LOG"
-msgstr ""
+msgstr "BẢN GHI ÂM"
 
 #: scripts/ui/report_canvas.gd
 msgid "UP/DOWN choose · ESC back"
-msgstr ""
+msgstr "UP/DOWN chọn · ESC quay lại"
 
 #: scripts/ui/report_canvas.gd
 msgid "FILED"
-msgstr ""
+msgstr "ĐÃ NỘP"
 
 #: scripts/ui/report_canvas.gd
 msgid "FILE ONE CONCLUSION"
-msgstr ""
+msgstr "NỘP MỘT KẾT LUẬN"
 
 #: scripts/ui/report_canvas.gd
 msgid "none chosen"
-msgstr ""
+msgstr "chưa chọn"
 
 #: scripts/ui/report_panel.gd
 msgid "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"
-msgstr ""
+msgstr "ENTER! để NỘP — THỜI GIAN TRÔI — KHÔNG THỂ SỬA"
 
 #: scripts/ui/report_panel.gd
 msgid "ENTER! again to SUBMIT — CANNOT REVISE"
-msgstr ""
+msgstr "ENTER! lần nữa để NỘP — KHÔNG THỂ SỬA"
 
 #: scripts/ui/report_panel.gd
 msgid "UP/DOWN choose a conclusion"
-msgstr ""
+msgstr "UP/DOWN chọn một kết luận"
 
 #: scripts/ui/report_panel.gd
 msgid "NOT READY TO FILE"
-msgstr ""
+msgstr "CHƯA THỂ NỘP"
 
 #: scripts/ui/report_panel.gd
 msgid "FILED — TIME ADVANCES"
-msgstr ""
+msgstr "ĐÃ NỘP — THỜI GIAN TRÔI"
 
 #: scripts/ui/report_panel.gd
 #, c-format
 msgid "NOT YET READ: %s."
-msgstr ""
+msgstr "CHƯA ĐỌC: %s."
 
 #: scripts/ui/report_panel.gd
 msgid " You can still submit."
-msgstr ""
+msgstr " Bạn vẫn có thể nộp."
 
 #: scripts/ui/report_panel.gd
 msgid "CHOOSE A CONCLUSION  (UP / DOWN to choose)"
-msgstr ""
+msgstr "CHỌN MỘT KẾT LUẬN  (UP / DOWN để chọn)"
 
 #: scripts/ui/report_panel.gd
 #, c-format
@@ -559,360 +559,363 @@ msgid ""
 "\n"
 "%s"
 msgstr ""
+"KẾT LUẬN %d / %d  (LEFT / RIGHT để đổi)\n"
+"\n"
+"%s"
 
 #: scripts/ui/shift_log.gd
 msgid "UP / DOWN scroll · L or ESC close · ~reading is free"
-msgstr ""
+msgstr "UP / DOWN cuộn · L / ESC đóng · ~đọc là miễn phí"
 
 #: scripts/ui/shift_log.gd
 #, c-format
 msgid "SHIFT LOG — %s"
-msgstr ""
+msgstr "NHẬT KÝ CA — %s"
 
 #: scripts/ui/shift_log.gd
 msgid "Nothing has been said this shift."
-msgstr ""
+msgstr "Ca này chưa có lời nào."
 
 #: scripts/ui/title_menu.gd
 msgid "credits"
-msgstr ""
+msgstr "ghi công"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr ""
+msgstr "VÁN MỚI — nhấn lần nữa để xoá hồ sơ"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
-msgstr ""
+msgstr "ENTER — BẮT ĐẦU CA MỘT"
 
 #: scripts/ui/title_screen.gd
 msgid "A DUTY ROUTE MYSTERY"
-msgstr ""
+msgstr "BÍ ẨN TRÊN LỘ TRÌNH CA TRỰC"
 
 #: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."
-msgstr ""
+msgstr "Chỉ ghi những gì bạn chứng minh được."
 
 #: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
-msgstr ""
+msgstr "BẮT ĐẦU CA MỘT"
 
 #: scripts/ui/title_screen.gd
 #, c-format
 msgid "CONTINUE %s"
-msgstr ""
+msgstr "TIẾP TỤC %s"
 
 #: scripts/ui/title_screen.gd
 msgid "NEW GAME"
-msgstr ""
+msgstr "VÁN MỚI"
 
 #: scripts/ui/title_screen.gd
 msgid "erases your record"
-msgstr ""
+msgstr "xoá hồ sơ của bạn"
 
 #: scripts/ui/title_screen.gd
 #, c-format
 msgid "REPLAY SHIFT %d"
-msgstr ""
+msgstr "CHƠI LẠI CA %d"
 
 #: scripts/ui/title_screen.gd
 msgid "keeps what came before"
-msgstr ""
+msgstr "giữ những gì đã có trước đó"
 
 #: scripts/ui/title_screen.gd
 msgid "QUIT"
-msgstr ""
+msgstr "THOÁT"
 
 #: scripts/ui/title_screen.gd
 #, c-format
 msgid "ENTER — %s"
-msgstr ""
+msgstr "ENTER — %s"
 
 #: scripts/ui/title_screen.gd
 msgid "R — NEW GAME (erases your record)"
-msgstr ""
+msgstr "R — VÁN MỚI (xoá hồ sơ của bạn)"
 
 #: scripts/ui/title_screen.gd
 #, c-format
 msgid "ENDINGS FOUND  %d of %d"
-msgstr ""
+msgstr "KẾT THÚC ĐÃ MỞ  %d / %d"
 
 #: scripts/app/main.gd
 msgid "THE RECORD CLOSES"
-msgstr ""
+msgstr "HỒ SƠ KHÉP LẠI"
 
 #: scripts/app/main.gd
 msgid "R new game"
-msgstr ""
+msgstr "R ván mới"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "%s~ replay"
-msgstr ""
+msgstr "%s~ chơi lại"
 
 #: scripts/app/main.gd
 msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr ""
+msgstr "CHƠI LẠI CA ở màn hình chính đưa bạn về một ca, giữ những gì có trước nó."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"
-msgstr ""
+msgstr "CA MỘT"
 
 #: scripts/app/main.gd
 msgid "SHIFT TWO"
-msgstr ""
+msgstr "CA HAI"
 
 #: scripts/app/main.gd
 msgid "SHIFT THREE"
-msgstr ""
+msgstr "CA BA"
 
 #: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
-msgstr ""
+msgstr "[Mốc ca: đã ghi nhận một hành động có ý nghĩa]"
 
 #: scripts/app/main.gd
 msgid "[Evidence added]"
-msgstr ""
+msgstr "[Đã thêm chứng cứ]"
 
 #: scripts/app/main.gd
 msgid "[Case board ready to submit]"
-msgstr ""
+msgstr "[Bảng chứng cứ sẵn sàng để nộp]"
 
 #: scripts/app/main.gd
 msgid "[Warning tone]"
-msgstr ""
+msgstr "[Âm cảnh báo]"
 
 #: scripts/app/main.gd
 msgid "[Amber klaxon: seal review escalated]"
-msgstr ""
+msgstr "[Còi báo động vàng: xét niêm phong được nâng cấp]"
 
 #: scripts/app/main.gd
 msgid "[Bulkhead lock: Bay C sealed]"
-msgstr ""
+msgstr "[Khoá vách ngăn: Khoang C bị phong toả]"
 
 #: scripts/app/main.gd
 msgid "The latest checkpoint was damaged. An earlier stable checkpoint was restored."
-msgstr ""
+msgstr "Điểm lưu gần nhất bị hỏng. Đã khôi phục một điểm lưu ổn định trước đó."
 
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
-msgstr ""
+msgstr "Không đọc được ca đã lưu của bạn. Ca này bắt đầu lại."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"
-msgstr ""
+msgstr "CA CỦA BẠN"
 
 #: scripts/app/main.gd
 msgid "Your report is filed."
-msgstr ""
+msgstr "Báo cáo của bạn đã được nộp."
 
 #: scripts/app/main.gd
 msgid "Press ENTER to begin the next shift."
-msgstr ""
+msgstr "Nhấn ENTER để bắt đầu ca tiếp theo."
 
 #: scripts/app/main.gd
 #, c-format
 msgid "ON FILE — %s"
-msgstr ""
+msgstr "TRONG HỒ SƠ — %s"
 
 #: scripts/app/main.gd
 msgid "END OF RUN"
-msgstr ""
+msgstr "KẾT THÚC LƯỢT CHƠI"
 
 #: scripts/app/main.gd
 msgid "The shift record closes."
-msgstr ""
+msgstr "Hồ sơ ca khép lại."
 
 #: scripts/app/main.gd
 #, c-format
 msgid "Of the %d conclusions you filed, %d held."
-msgstr ""
+msgstr "Trong %d kết luận bạn đã nộp, %d đứng vững."
 
 #: scripts/app/main.gd
 #, c-format
 msgid " The first that did not hold: %s."
-msgstr ""
+msgstr " Kết luận đầu tiên không đứng vững: %s."
 
 #: scripts/app/main.gd
 #, c-format
 msgid "SHIFT %d"
-msgstr ""
+msgstr "CA %d"
 
 #: scripts/app/main.gd
 msgid "PROGRESS SAVED"
-msgstr ""
+msgstr "ĐÃ LƯU TIẾN TRÌNH"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "E · %sCOMMIT — TIME ADVANCES"
-msgstr ""
+msgstr "E · %sXÁC NHẬN — THỜI GIAN TRÔI"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "E · %sREAD — FREE"
-msgstr ""
+msgstr "E · %sĐỌC — MIỄN PHÍ"
 
 #: scripts/app/main.gd
 msgid "ALREADY LOGGED — NOTHING MORE HERE"
-msgstr ""
+msgstr "ĐÃ GHI — KHÔNG CÒN GÌ Ở ĐÂY"
 
 #: scripts/app/main.gd
 msgid " · ONE OF TWO"
-msgstr ""
+msgstr " · MỘT TRONG HAI"
 
 #: scripts/app/main.gd
 msgid "INSPECT"
-msgstr ""
+msgstr "XEM XÉT"
 
 #: scripts/app/main.gd
 msgid "USE"
-msgstr ""
+msgstr "DÙNG"
 
 #: scripts/app/main.gd
 msgid "VIEW"
-msgstr ""
+msgstr "XEM"
 
 #: scripts/app/main.gd
 msgid "TALK TO"
-msgstr ""
+msgstr "NÓI CHUYỆN"
 
 #: scripts/app/main.gd
 msgid "NOT YET — SOMETHING ELSE COMES FIRST"
-msgstr ""
+msgstr "CHƯA ĐƯỢC — CÒN VIỆC KHÁC TRƯỚC"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "NOT YET — %s FIRST"
-msgstr ""
+msgstr "CHƯA ĐƯỢC — %s TRƯỚC"
 
 #: scripts/app/main.gd
 msgid "THE SHIFT MOVED PAST THIS"
-msgstr ""
+msgstr "CA TRỰC ĐÃ QUA VIỆC NÀY"
 
 #: scripts/app/main.gd
 msgid " · B FILE THE REPORT"
-msgstr ""
+msgstr " · B NỘP BÁO CÁO"
 
 #: scripts/app/main.gd
 msgid "REPORT BLOCKED"
-msgstr ""
+msgstr "BÁO CÁO BỊ CHẶN"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "The shift is not done: %s first."
-msgstr ""
+msgstr "Ca chưa xong: %s trước đã."
 
 #: scripts/app/main.gd
 msgid "The shift is not done."
-msgstr ""
+msgstr "Ca chưa xong."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."
-msgstr ""
+msgstr "Hồ sơ sẽ không nhận kết luận này."
 
 #: scripts/app/main.gd
 #, c-format
 msgid " (+%d more)"
-msgstr ""
+msgstr " (+%d nữa)"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "Not yet collected: %s%s"
-msgstr ""
+msgstr "Chưa thu thập: %s%s"
 
 #: scripts/app/main.gd
 #, c-format
 msgid "Short: %s"
-msgstr ""
+msgstr "Còn thiếu: %s"
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion yet."
-msgstr ""
+msgstr "Hồ sơ chưa nhận kết luận này."
 
 #: scripts/app/settings_service.gd
 msgid "MASTER"
-msgstr ""
+msgstr "TỔNG"
 
 #: scripts/app/settings_service.gd
 msgid "MUSIC"
-msgstr ""
+msgstr "NHẠC"
 
 #: scripts/app/settings_service.gd
 msgid "EFFECTS"
-msgstr ""
+msgstr "HIỆU ỨNG"
 
 #: scenes/cargo_room.tscn
 msgid "SEAL C-17"
-msgstr ""
+msgstr "NIÊM PHONG C-17"
 
 #: scenes/cargo_room.tscn
 msgid "SEAL LAMP"
-msgstr ""
+msgstr "ĐÈN NIÊM PHONG"
 
 #: scenes/cargo_room.tscn
 msgid "CARGO TERMINAL"
-msgstr ""
+msgstr "MÁY TRẠM HÀNG HOÁ"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"
-msgstr ""
+msgstr "MARA VALE"
 
 #: scenes/cargo_room.tscn
 msgid "CCTV MONITOR"
-msgstr ""
+msgstr "MÀN HÌNH CCTV"
 
 #: scenes/growth_ring.tscn
 msgid "DOSING STATION"
-msgstr ""
+msgstr "TRẠM PHA LIỀU"
 
 #: scenes/growth_ring.tscn
 msgid "BOUNDARY AISLE"
-msgstr ""
+msgstr "LỐI ĐI RANH GIỚI"
 
 #: scenes/growth_ring.tscn
 msgid "DR. SOFI RASK"
-msgstr ""
+msgstr "DR. SOFI RASK"
 
 #: scenes/growth_ring.tscn
 msgid "INDEX TERMINAL"
-msgstr ""
+msgstr "MÁY TRẠM CHỈ SỐ"
 
 #: scenes/growth_ring.tscn
 msgid "SAMPLE BAY"
-msgstr ""
+msgstr "KHOANG MẪU"
 
 #: scenes/holding_row.tscn
 msgid "CLEARANCE CONSOLE"
-msgstr ""
+msgstr "BÀN QUYỀN HẠN"
 
 #: scenes/holding_row.tscn
 msgid "TRANSFER TERMINAL"
-msgstr ""
+msgstr "MÁY TRẠM CHUYỂN GIAO"
 
 #: scenes/holding_row.tscn
 msgid "CELL 7"
-msgstr ""
+msgstr "BUỒNG 7"
 
 #: scenes/holding_row.tscn
 msgid "ARCHIVE INDEX"
-msgstr ""
+msgstr "CHỈ MỤC LƯU TRỮ"
 
 #: scenes/holding_row.tscn
 msgid "ESTER HOLM"
-msgstr ""
+msgstr "ESTER HOLM"
 
 #: scenes/holding_row.tscn
 msgid "ROW BOARD"
-msgstr ""
+msgstr "BẢNG CỦA DÃY"
 
 #: scenes/holding_row.tscn
 msgid "LOCKERS"
-msgstr ""
+msgstr "TỦ ĐỒ"
 
 #: scenes/holding_row.tscn
 msgid "RATION NOTICE"
-msgstr ""
+msgstr "THÔNG BÁO KHẨU PHẦN"
 
 #: scenes/holding_row.tscn
 msgid "CREW LISTING"
-msgstr ""
+msgstr "DANH SÁCH TỔ ĐỘI"
