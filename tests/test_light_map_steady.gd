@@ -39,8 +39,22 @@ func run(a) -> void:
 	lighting.set_alert(Color(0.9, 0.2, 0.1), 2)
 	lighting._process(0.016)
 	a.equals(map.render_target_update_mode, SubViewport.UPDATE_ONCE, "An alarm on a steady camera asks the map to draw again")
+	# ...once: the alarm's red holds still on a steady camera instead of
+	# throbbing, so the map is not re-armed on the next frames.
+	var red: Color = lighting._night.color
+	map.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	for i in 3:
+		await_frame(lighting, i)
+	a.equals(map.render_target_update_mode, SubViewport.UPDATE_DISABLED, "A steady camera's alarm does not pulse the light map")
+	a.equals(lighting._night.color, red, "...and the room's red holds still")
 
 	lighting.steady = false
 	lighting._process(0.016)
 	a.equals(map.render_target_update_mode, SubViewport.UPDATE_ALWAYS, "Leaving the steady camera goes back to every frame")
 	room.free()
+
+
+## One frame of the room later: the clock moves on, as it would in play.
+func await_frame(lighting, index: int) -> void:
+	OS.delay_msec(40 + 13 * index)
+	lighting._process(0.016)

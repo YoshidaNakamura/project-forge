@@ -346,7 +346,9 @@ func _process(_delta: float) -> void:
 		# The whole room throbs with the klaxon: the night leans toward the
 		# alarm's colour on every sweep, so the alarm is felt anywhere, not
 		# only under a beacon.
-		var throb := pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
+		# On a steady camera the throb holds at the beacons' constant half -
+		# the room is red, and it does not pulse (found by a Codex review).
+		var throb := 0.5 if steady else pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
 		var lit := _alert_night + _alert_color * ((0.08 + 0.06 * (_alert_level - 1)) * throb)
 		var night := Color(lit.r / MAP_GAIN, lit.g / MAP_GAIN, lit.b / MAP_GAIN)
 		if night != _night.color:
