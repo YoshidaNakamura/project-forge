@@ -1,0 +1,222 @@
+extends CanvasLayer
+
+## The first question a first launch asks: which language.
+##
+## Shown before the title when no language is saved and more than English is
+## on offer (docs/i18n-plan.md). Each language is written in itself, the
+## system's own is chosen first, and keys, a pad or the mouse choose - the
+## same plate-and-marker rows the title's menu draws, on the house frame.
+## Moving the cursor previews the language on the screen's own words, so a
+## player who cannot read English can still read the question.
+
+signal chosen(code: String)
+
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+
+const HEADING := "LANGUAGE"
+const HINT := "UP/DOWN choose · ENTER confirm"
+const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
+const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
+const PANEL_W := 240.0
+const ROW_H := 20.0
+## Heading above the rows, the key hint below them.
+const HEAD_ROOM := 44.0
+const FOOT_ROOM := 34.0
+
+## {code, name} each, in the order offered.
+var languages: Array = []
+var selected := 0
+
+var _root: Control
+var _frame: NinePatchRect
+var _heading: Label
+var _hint: Label
+var _rows: Control
+
+
+func _ready() -> void:
+	layer = 27
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	_layout()
+
+
+## The languages to offer and the one to start on (its code; the first
+## when it is not among them).
+func configure(offered: Array, preselect: String) -> void:
+	languages = offered.duplicate(true)
+	selected = 0
+	for i in languages.size():
+		if String(languages[i].get("code", "")) == preselect:
+			selected = i
+	_preview()
+	_layout()
+
+
+func current_code() -> String:
+	if languages.is_empty():
+		return ""
+	return String(languages[clampi(selected, 0, languages.size() - 1)].get("code", ""))
+
+
+func move(step: int) -> void:
+	if languages.is_empty():
+		return
+	selected = wrapi(selected + step, 0, languages.size())
+	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+	_preview()
+
+
+func select(index: int) -> void:
+	if index < 0 or index >= languages.size() or index == selected:
+		return
+	selected = index
+	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+	_preview()
+
+
+func confirm() -> void:
+	var code := current_code()
+	if code.is_empty():
+		return
+	chosen.emit(code)
+
+
+## The panel's rect: centred, as tall as its rows.
+func panel_rect() -> Rect2:
+	var height := HEAD_ROOM + maxf(1.0, float(languages.size())) * ROW_H + FOOT_ROOM
+	return Rect2(floorf((640.0 - PANEL_W) / 2.0), floorf((360.0 - height) / 2.0), PANEL_W, height)
+
+
+## The row under a point in the layer's coordinates, or -1.
+func row_at(point: Vector2) -> int:
+	var panel := panel_rect()
+	for i in languages.size():
+		if _row_rect(panel, i).has_point(point):
+			return i
+	return -1
+
+
+func _row_rect(panel: Rect2, index: int) -> Rect2:
+	return Rect2(panel.position.x + 16.0, panel.position.y + HEAD_ROOM + index * ROW_H,
+		panel.size.x - 32.0, ROW_H - 3.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		var row := row_at(mouse.position)
+		if row >= 0:
+			select(row)
+			var click := mouse as InputEventMouseButton
+			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+				confirm()
+		_mark_handled()
+		return
+	if event.is_action_pressed("ui_up"):
+		move(-1)
+	elif event.is_action_pressed("ui_down"):
+		move(1)
+	elif event.is_action_pressed("ui_accept"):
+		confirm()
+	elif not (event is InputEventKey or event is InputEventJoypadButton):
+		return
+	# Nothing under the picker is waiting for a key: it all waits on this.
+	_mark_handled()
+
+
+## The highlighted language on the screen's own words, at once.
+func _preview() -> void:
+	var code := current_code()
+	if not code.is_empty():
+		TranslationServer.set_locale(code)
+	if _heading != null:
+		_heading.text = tr(HEADING)
+	if _hint != null:
+		_hint.text = tr(HINT)
+	if _rows != null:
+		_rows.queue_redraw()
+
+
+func _build() -> void:
+	_root = Control.new()
+	_root.name = "Root"
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	var shade := ColorRect.new()
+	shade.color = NIGHT
+	shade.size = Vector2(640, 360)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(shade)
+	_frame = NinePatchRect.new()
+	_frame.name = "Frame"
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiFrame.apply(_frame)
+	_root.add_child(_frame)
+	_heading = Label.new()
+	_heading.name = "Heading"
+	_heading.text = tr(HEADING)
+	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_heading.add_theme_font_size_override("font_size", 12)
+	_heading.add_theme_color_override("font_color", UiPalette.HEAD)
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		_heading.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
+	_root.add_child(_heading)
+	_rows = Rows.new()
+	_rows.name = "Rows"
+	_rows.picker = self
+	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rows.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_rows)
+	_hint = Label.new()
+	_hint.name = "Hint"
+	_hint.text = tr(HINT)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 12)
+	_hint.add_theme_color_override("font_color", UiPalette.DIM)
+	_root.add_child(_hint)
+	var keys := KeyHintRow.new()
+	keys.name = "HintKeys"
+	keys.source_path = NodePath("../Hint")
+	_root.add_child(keys)
+
+
+func _layout() -> void:
+	if _frame == null:
+		return
+	var panel := panel_rect()
+	_frame.position = panel.position
+	_frame.size = panel.size
+	_heading.position = Vector2(panel.position.x, panel.position.y + 16.0)
+	_heading.size = Vector2(panel.size.x, 16.0)
+	_hint.position = Vector2(panel.position.x, panel.end.y - 26.0)
+	_hint.size = Vector2(panel.size.x, 16.0)
+	_rows.queue_redraw()
+
+
+func _mark_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
+
+
+## The rows, drawn as the title's menu draws its own: plain words, the
+## focused one near-white on a plate with its marker at the left.
+class Rows extends Control:
+	var picker: Node
+
+	func _draw() -> void:
+		if picker == null:
+			return
+		var font := get_theme_default_font()
+		var panel: Rect2 = picker.panel_rect()
+		for i in picker.languages.size():
+			var rect: Rect2 = picker._row_rect(panel, i)
+			var chosen: bool = int(picker.selected) == i
+			if chosen:
+				draw_rect(rect, picker.FOCUS_FILL)
+				draw_rect(Rect2(rect.position, Vector2(UiPalette.FOCUS_MARKER, rect.size.y)), UiPalette.FOCUS)
+			draw_string(font, Vector2(rect.position.x, floorf(rect.position.y + rect.size.y * 0.74)),
+				String(picker.languages[i].get("name", "")), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 12,
+				UiPalette.FOCUS if chosen else UiPalette.DIM)

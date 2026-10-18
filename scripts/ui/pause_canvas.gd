@@ -48,7 +48,7 @@ const TITLE_FOOT := [[["ESC"], "back"]]
 const MARGIN := 36.0
 ## The controls legend: a framed reference, not live keys - flat caps with a
 ## faint outline and no lip, the words in the dim ink. Under the eighth row
-## (CAPTIONS) and the row hint.
+## (TEXT SIZE) and the row hint.
 const LEGEND := Rect2(88, 268, 464, 54)
 
 var menu: Node
@@ -94,6 +94,9 @@ func _draw_rows(font: Font, origin: Vector2) -> void:
 			_draw_chips(font, x, top + 4.0, chosen, ["WINDOW", "FILL", "CRISP"],
 				maxi(0, menu.settings.DISPLAY_MODES.find(menu.settings.display_mode())))
 			continue
+		if String(row.get("kind", "bus")) == "language":
+			_draw_language(font, x, top + 4.0, chosen)
+			continue
 		if String(row.get("kind", "bus")) == "camera":
 			_draw_chips(font, x, top + 4.0, chosen, ["MOVING", "STEADY"],
 				1 if menu.settings.steady_camera() else 0)
@@ -127,6 +130,23 @@ func _draw_steps(font: Font, x: float, top: float, chosen: bool) -> void:
 		if is_equal_approx(float(steps[i]), current):
 			active = i
 	_draw_chips(font, x, top, chosen, labels, active)
+
+
+## The language: one chip, the language named in itself - nine names would
+## not fit as chips - with drawn arrows either side while there is another
+## language that way.
+func _draw_language(font: Font, x: float, top: float, chosen: bool) -> void:
+	var codes: Array = menu.settings.available_codes()
+	var current: String = menu._shown_language()
+	var at := maxi(0, codes.find(current))
+	var chip := Rect2(x, top, METER_W, 14.0)
+	draw_rect(chip, FOCUS if chosen else STEEL)
+	draw_string(font, Vector2(chip.position.x, chip.position.y + 11.0), menu.settings.native_name(current),
+		HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 12, FOCUS_INK)
+	if at > 0:
+		UiDraw.arrow(self, Vector2(chip.position.x + 7.0, chip.position.y + 7.0), "LEFT", FOCUS_INK)
+	if at < codes.size() - 1:
+		UiDraw.arrow(self, Vector2(chip.end.x - 8.0, chip.position.y + 7.0), "RIGHT", FOCUS_INK)
 
 
 ## A row of mutually exclusive choices as chips, the active one lit.

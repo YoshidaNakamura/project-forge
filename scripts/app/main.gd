@@ -17,6 +17,7 @@ const CreaturePresence := preload("res://scripts/presentation/creature_presence.
 const RoomLife := preload("res://scripts/presentation/room_life.gd")
 const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
+const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 
 var presentation
@@ -171,7 +172,15 @@ const FALLBACK_CAPTIONS := {
 }
 
 
+## Whether a launch with no language saved asks for one before the title.
+## Off for the harness and the photographing and playtest tools (all through
+## configure_for_test): they read English and must never wait on a question.
+var language_picker := true
+var _language_picker: Node
+
+
 func configure_for_test(save_root: String) -> void:
+	language_picker = false
 	saves = CheckpointService.new(save_root)
 	# Settings are keyed off the same root so a test never reads or writes the
 	# player's real volumes.
@@ -345,13 +354,64 @@ func boot() -> void:
 		_had_save_at_boot = false
 
 	if title_screen != null and not _title_dismissed:
-		title_screen.call("configure", _resume_label(), _progress_summary())
-		title_screen.show()
+		if _needs_language_choice():
+			_open_language_picker()
+		else:
+			title_screen.call("configure", _resume_label(), _progress_summary())
+			title_screen.show()
 		_sync_player_controls()
 	else:
 		_open_shift()
 
 	_sync_tension_bed()
+
+
+## Whether this launch asks for a language before the title: none saved, and
+## more than English on offer. With only English there is nothing to ask -
+## it is saved as the choice. The tools and the harness never ask.
+func _needs_language_choice() -> bool:
+	if settings == null or settings.has_language() or not language_picker:
+		return false
+	if settings.available_codes().size() <= 1:
+		settings.set_language(SettingsService.SOURCE_LANGUAGE)
+		settings.save_settings()
+		return false
+	return true
+
+
+## The LANGUAGE picker, in place of the title until a language is chosen.
+func _open_language_picker() -> void:
+	if _language_picker != null and is_instance_valid(_language_picker):
+		return
+	if title_screen != null:
+		title_screen.hide()
+	_language_picker = LanguagePicker.new()
+	_language_picker.name = "LanguagePicker"
+	add_child(_language_picker)
+	_language_picker.configure(settings.available_languages(), settings.suggested_language())
+	_language_picker.chosen.connect(_on_language_chosen)
+
+
+func language_picker_open() -> bool:
+	return _language_picker != null and is_instance_valid(_language_picker)
+
+
+## A language chosen on the picker: saved, then the game starts again from
+## its front door so the story text is read in it (the content overlay is
+## merged when a chapter loads). Out of a tree the title simply opens.
+func _on_language_chosen(code: String) -> void:
+	settings.set_language(code)
+	settings.save_settings()
+	if language_picker_open():
+		_language_picker.queue_free()
+	_language_picker = null
+	if is_inside_tree() and get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+		return
+	if title_screen != null:
+		title_screen.call("configure", _resume_label(), _progress_summary())
+		title_screen.show()
+	_sync_player_controls()
 
 
 ## Into the shift: its card and its briefing - unless the record was saved on
@@ -690,6 +750,9 @@ func _wire_pause_menu() -> void:
 		if pause_menu.has_signal("captions_changed") \
 				and not pause_menu.captions_changed.is_connected(_apply_captions_setting):
 			pause_menu.captions_changed.connect(_apply_captions_setting)
+		if pause_menu.has_signal("language_changed") \
+				and not pause_menu.language_changed.is_connected(_on_language_changed):
+			pause_menu.language_changed.connect(_on_language_changed)
 	if pause_menu.has_signal("restart_requested") \
 			and not pause_menu.restart_requested.is_connected(_restart_run):
 		pause_menu.restart_requested.connect(_restart_run)
@@ -703,6 +766,30 @@ func _wire_pause_menu() -> void:
 
 func _on_resume_requested() -> void:
 	_set_paused(false)
+	# A language changed over the title: the front door opens again in it,
+	# with the shift's story text loaded in it too.
+	if _language_changed_on_title and is_inside_tree() and get_tree().current_scene == self:
+		_language_changed_on_title = false
+		get_tree().reload_current_scene()
+		return
+	_sync_player_controls()
+
+
+## Set when LANGUAGE changes in the SETTINGS opened over the title.
+var _language_changed_on_title := false
+
+
+## LANGUAGE stepped in the pause menu. The interface follows at once: the
+## open surfaces are restyled as a TEXT SIZE step restyles them, and the
+## HUD's words read again. The story's own text - the content overlay - is
+## merged when a chapter loads: at the next shift, on the way back to the
+## title, or straight away when the change was made over the title.
+func _on_language_changed() -> void:
+	if pause_menu != null and bool(pause_menu.get("from_title")):
+		_language_changed_on_title = true
+	_apply_text_scale()
+	_refresh_duty_panel()
+	_refresh_target_prompt()
 	_sync_player_controls()
 
 
@@ -736,6 +823,9 @@ func _take_display_key(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The picker answers its own keys; nothing behind it moves until it has.
+	if language_picker_open():
+		return
 	if title_screen != null and title_screen.visible:
 		if _credits != null and is_instance_valid(_credits):
 			return
@@ -1685,7 +1775,7 @@ func _sync_hud_visibility() -> void:
 	# one everywhere else too.
 	if hud == null or not ("visible" in hud):
 		return
-	var covered: bool = (pause_menu != null and pause_menu.visible) \
+	var covered: bool = language_picker_open() or (pause_menu != null and pause_menu.visible) \
 		or (final_choice != null and final_choice.visible) \
 		or (shift_log != null and shift_log.visible) \
 		or (board_ui != null and board_ui.visible) \
@@ -1838,6 +1928,8 @@ func _is_log_key(event: InputEvent) -> bool:
 
 
 func _is_modal_ui_open() -> bool:
+	if language_picker_open():
+		return true
 	if pause_menu != null and pause_menu.visible:
 		return true
 	if final_choice != null and final_choice.visible:
