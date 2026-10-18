@@ -2,7 +2,7 @@
   "title": "Anneau de culture B — Végétation secondaire",
   "central_question": "Le programme biologique doit-il nourrir la colonie, ou remplacer un écosystème ?",
   "briefing.text": "Quart de nuit, Anneau de culture B, deux semaines après la remontée du lot de la Soute C. La Batterie A est de nouveau hors service et le comité des rations veut un chiffre avant le cycle de réveil. Contrôlez la boucle d'alimentation, inspectez les bacs de bordure, relevez les indices. Ne consignez que ce que vous pouvez prouver.",
-  "briefing.time_rule": "Comme avant : seul VALIDER consomme les {actions} actions de cette nuit. Avant de déposer, il reste de la place pour une chose que personne ne vous a demandée.",
+  "briefing.time_rule": "Comme avant : seul VALIDER consomme les {actions} actions de cette nuit. Avant de déposer, il reste de la place pour une chose que personne ne vous a demandé de faire.",
   "duties.water_check.label": "Contrôler la boucle d'alimentation",
   "duties.tray_check.label": "Inspecter les bacs de bordure",
   "duties.index_check.label": "Relever les indices nutritifs",
