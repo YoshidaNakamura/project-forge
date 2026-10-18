@@ -879,7 +879,7 @@ msgstr "MÀN HÌNH CAMERA"
 
 #: scenes/growth_ring.tscn
 msgid "DOSING STATION"
-msgstr "TRẠM PHA LIỀU"
+msgstr "TRẠM PHA DƯỠNG CHẤT"
 
 #: scenes/growth_ring.tscn
 msgid "BOUNDARY AISLE"
