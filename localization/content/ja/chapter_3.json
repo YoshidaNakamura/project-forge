@@ -88,7 +88,7 @@
   "conclusion_copy.command_line": "司令部：系列構造は管理上の事項であり、計画構造の証拠ではない。貴官の区画CおよびリングBの報告書は、インシデントGC-6のもとで本報告書と統合された。",
   "conclusion_copy.npc_line": "HOLM：報告書に私の名前は書かないで。番号を書きなさい。",
   "chapter_end.title": "第三当直 終了",
-  "chapter_end.body": "収容列は記録され、閉じられた。ロックの上の掲示板は、当直のあいだずっと同じ表示だった。ブロックG ―― 収容列 ―― 許容範囲内。",
-  "chapter_end.continue_line": "次の任務が発令された。ENTER を押して当直を始める。",
+  "chapter_end.body": "収容列は記録され、閉じられた。ロックの上の掲示板は、当直中ずっと同じ表示だった。ブロックG ―― 収容列 ―― 許容範囲内。",
+  "chapter_end.continue_line": "次の任務が出た。ENTER で当直を始める。",
   "chapter_end.final_line": "当直記録を閉じる。"
 }
