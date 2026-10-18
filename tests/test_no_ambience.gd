@@ -22,6 +22,20 @@ func run(a) -> void:
 	_test_no_chapter_carries_ambience(a)
 	_test_no_ambience_bus_or_row(a)
 	_test_old_settings_with_ambience_load(a)
+	_test_no_stale_room_caption(a)
+
+
+## The HUD's caption label carried a room-sound line as its authored text;
+## with the beds gone nothing replaced it, so the label showed a sound that
+## is not there, in English, on every room (found on the Vietnamese check,
+## 18/10). It starts empty.
+func _test_no_stale_room_caption(a) -> void:
+	var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	var caption := hud.get_node_or_null("CaptionLabel") as Label
+	a.is_true(caption != null, "The HUD has its caption label")
+	if caption != null:
+		a.equals(caption.text, "", "The caption label starts empty, not with a room sound")
+	hud.free()
 
 
 func _test_no_player_on_an_ambience_bus(a) -> void:

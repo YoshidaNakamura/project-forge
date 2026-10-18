@@ -55,6 +55,17 @@ func run(a) -> void:
 	_test_line_metrics(a, font)
 	_test_rich_text_keeps_the_overhang(a)
 	_test_vietnamese_lines(a, font)
+	_test_stacked_tones_keep_the_letter_width(a, font)
+
+
+## A stacked tone (Ễ Ẫ ễ ẫ ...) may overhang the letter by a column but must
+## not widen its advance beyond that: "DIỄN" opened a gap after the Ễ when
+## the tilde's reach set the advance (18/10).
+func _test_stacked_tones_keep_the_letter_width(a, font: FontFile) -> void:
+	for pair in [["E", "Ễ"], ["A", "Ẫ"], ["e", "ễ"], ["a", "ẫ"], ["O", "Ỗ"], ["o", "ỗ"]]:
+		var base := font.get_string_size(String(pair[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var stacked := font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		a.is_true(stacked <= base + 1.0, "%s advances at most a column past %s (%d vs %d)" % [pair[1], pair[0], stacked, base])
 
 
 func _required() -> Array[int]:

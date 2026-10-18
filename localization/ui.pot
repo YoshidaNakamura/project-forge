@@ -919,3 +919,15 @@ msgstr ""
 #: scenes/holding_row.tscn
 msgid "CREW LISTING"
 msgstr ""
+
+#: content/chapter_1.json
+msgid "Bay Supervisor Ilyan, recorded"
+msgstr ""
+
+#: content/chapter_2.json
+msgid "Ring Supervisor Adeyemi, recorded"
+msgstr ""
+
+#: content/chapter_3.json
+msgid "Block Supervisor Adeyemi, recorded"
+msgstr ""

@@ -923,3 +923,15 @@ msgstr "THÔNG BÁO KHẨU PHẦN"
 #: scenes/holding_row.tscn
 msgid "CREW LISTING"
 msgstr "DANH SÁCH TỔ ĐỘI"
+
+#: content/chapter_1.json
+msgid "Bay Supervisor Ilyan, recorded"
+msgstr "Giám sát khoang Ilyan, bản ghi"
+
+#: content/chapter_2.json
+msgid "Ring Supervisor Adeyemi, recorded"
+msgstr "Giám sát vòng Adeyemi, bản ghi"
+
+#: content/chapter_3.json
+msgid "Block Supervisor Adeyemi, recorded"
+msgstr "Giám sát khu Adeyemi, bản ghi"

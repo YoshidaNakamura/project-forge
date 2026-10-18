@@ -483,8 +483,15 @@ def compose(ch: str, drawn: dict[str, Glyph]) -> Glyph | None:
     elif len(above) == 1:
         place_above(g, above[0], None)
     elif len(above) == 2:
+        # A stacked tone sits up and right of the circumflex or breve and may
+        # reach past the letter; the advance follows the letter (plus the one
+        # column the tone may share with the tracking), so "DIỄN" does not
+        # open a gap after the Ễ. The tone overhangs into the air above the
+        # next letter's cap line, which no undotted letter inks.
+        letter_width = g.width
         first = first_mark_left(g, above[0])
         place_above(g, above[1], first)
+        g.advance = min(g.width, letter_width + 1)
     elif len(above) > 2:
         return None
     left = min(x for x, _ in g.pixels)
@@ -538,7 +545,7 @@ def build() -> tuple[Image.Image, list[dict]]:
             atlas.putpixel((x + px, y + TOP_PAD + py), (255, 255, 255, 255))
         records.append({
             "id": ord(ch), "x": x, "y": y, "width": g.width, "height": CELL_H,
-            "xoffset": 0, "yoffset": Y_OFFSET, "xadvance": g.width + TRACKING,
+            "xoffset": 0, "yoffset": Y_OFFSET, "xadvance": getattr(g, "advance", g.width) + TRACKING,
         })
     # Space has no ink but still needs a record for its advance - and so
     # does the no-break space (U+00A0) the writing uses to keep an initial

@@ -16,7 +16,11 @@ What it collects:
   - on a line ending in `# i18n: label` (or several names, comma-separated),
     only the values of those dictionary keys;
   - the rooms' names for their fittings (metadata/display_name in
-    scenes/*.tscn), which the target prompts show.
+    scenes/*.tscn), which the target prompts show;
+  - the chapters' speakers (briefing.speaker, a chapter's closing speaker):
+    the story overlay never translates a speaker, because the faces, colours
+    and log know people by it, so the dialogue tab shows tr(speaker) and the
+    catalogue carries the name.
 
 It also brings every localization/ui.<lang>.po up to the template - new
 strings added with an empty msgstr, translations kept, strings the game no
@@ -188,6 +192,32 @@ def collect_scenes() -> list[tuple[str, str]]:
     return out
 
 
+def collect_speakers() -> list[tuple[str, str]]:
+    """Every "speaker" a chapter names (its briefing's, its closing card's);
+    the people the code compares by name in capitals (MARA, RASK, HOLM) are
+    their names in every language and are left out."""
+    import json
+    out = []
+    for path in sorted((ROOT / "content").glob("chapter_*.json")):
+        rel = path.relative_to(ROOT).as_posix()
+
+        def walk(node):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if key == "speaker" and isinstance(value, str) and value and value != value.upper():
+                        out.append((value, rel))
+                    elif key == "speaker" and isinstance(value, str) and value == "END OF SHIFT":
+                        out.append((value, rel))
+                    else:
+                        walk(value)
+            elif isinstance(node, list):
+                for item in node:
+                    walk(item)
+
+        walk(json.loads(path.read_text(encoding="utf-8")))
+    return out
+
+
 def po_quote(text: str) -> str:
     escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t")
     if "\n" not in escaped:
@@ -206,6 +236,9 @@ def collect() -> dict[str, list[str]]:
                 entries.setdefault(msgid, []).append(ref)
     for msgid, ref in collect_scenes():
         entries.setdefault(msgid, []).append(ref)
+    for msgid, ref in collect_speakers():
+        if ref not in entries.get(msgid, []):
+            entries.setdefault(msgid, []).append(ref)
     return entries
 
 
