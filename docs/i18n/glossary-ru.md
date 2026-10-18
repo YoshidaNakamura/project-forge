@@ -57,7 +57,7 @@ In Russian this means:
 | seal certificate / recertified | сертификат пломбы / сертификат переоформлен | |
 | manifest | манифест | |
 | countersign | виза (завизировать) | "COUNTERSIGN I. ILYAN" → "ВИЗА I. ILYAN"; the rubber block → штамп визы |
-| lane / lane lock / lane power | коридор / замок коридора / питание коридора | Lane 2 → коридор 2 |
+| lane / lane lock / lane power | коридор / шлюз коридора / питание коридора | Lane 2 → коридор 2; the transfer lock → шлюз передачи |
 | cradle | ложемент | cradle 2-4 → ложемент 2-4 |
 | cage (the outer cage) | решётка (внешняя решётка) | |
 | badge / badge in | пропуск / проходить по пропуску | |
@@ -88,7 +88,8 @@ In Russian this means:
 | media fault | сбой носителя | |
 | crew listing | список экипажа | |
 | revision stamp / AMENDED | штамп редакции / ИЗМЕНЁН | |
-| alarm / klaxon / lockdown | тревога / ревун / блокировка | |
+| alarm / klaxon / lockdown | тревога / ревун / блокировка | Amber klaxon → жёлтый ревун |
+| within (programme) tolerance | в норме / в пределах нормы программы | not "допуск", which is clearance |
 | supervisor | начальник | Bay Supervisor Ilyan → начальник отсека Ilyan |
 | archive keeper | смотритель архива | смотритель Holm |
 | ending | финал | "ENDING — RUIN" → "ФИНАЛ — РАЗРУХА" |
