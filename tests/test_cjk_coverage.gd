@@ -36,6 +36,20 @@ func run(a) -> void:
 					continue
 				missing[String.chr(cp)] = true
 		a.is_true(missing.is_empty(), "Every character of the %s translation is drawn (missing: %s)" % [code, "".join(missing.keys())])
+	# Every face the interface sets text in reaches the CJK faces: the wide
+	# headings' variation too (the shift log's headings drew boxes without).
+	FontFallbacks.apply("zh_CN")
+	for path in [FontFallbacks.FORGE_PIXEL] + FontFallbacks.VARIANTS:
+		var face := load(path) as Font
+		var reaches := face != null and not face.fallbacks.is_empty()
+		for code in NAMES:
+			if FontFallbacks.face_for(code) == null:
+				reaches = true   # nothing to reach yet
+		a.is_true(reaches, "%s carries the CJK fallbacks" % path)
+		if face != null and FontFallbacks.face_for("zh_CN") != null:
+			a.is_true(face.get_string_size("值班日志", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x >= 44.0,
+				"%s sets Han characters at their full width (no boxes)" % path)
+	FontFallbacks.apply("")
 	# The picker names each offered language in itself, whatever is chosen.
 	for code in NAMES:
 		if not offered.has(code):

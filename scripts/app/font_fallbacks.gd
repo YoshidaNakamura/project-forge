@@ -12,6 +12,16 @@ extends RefCounted
 ## tests/test_cjk_coverage.gd says what is missing.
 
 const FORGE_PIXEL := "res://assets/fonts/forge_pixel.fnt"
+## The headings' face - Forge Pixel spaced wide, a FontVariation. A
+## variation does not lend its base font's fallbacks, so it carries its own:
+## without them the shift log's headings drew Chinese as boxes (19/10).
+const VARIANTS := ["res://assets/fonts/forge_pixel_wide.tres"]
+## The fonts given fallbacks here, held: the resource cache keeps only weak
+## references, so a face nothing else holds yet (the wide variation, loaded
+## on demand by the panels) would be freed with its fallbacks and reloaded
+## bare - the shift log's headings drew Chinese as boxes that way (19/10).
+static var _held: Array[Font] = []
+
 const FACES := {
 	"zh_CN": "res://assets/fonts/fusion_pixel_zh_hans.otf",
 	"ja": "res://assets/fonts/fusion_pixel_ja.otf",
@@ -31,6 +41,13 @@ static func apply(locale: String) -> void:
 		if face != null:
 			fallbacks.append(face)
 	base.fallbacks = fallbacks
+	_held.clear()
+	_held.append(base)
+	for path in VARIANTS:
+		var variant := load(path) as Font
+		if variant != null:
+			variant.fallbacks = fallbacks
+			_held.append(variant)
 
 
 ## The cut face for a language, set to draw as pixels: no smoothing, whole
