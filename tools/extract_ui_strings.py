@@ -299,11 +299,19 @@ def read_po(path: Path) -> dict[str, str]:
     return found
 
 
+# A language whose catalogue names its plural rule (gettext's Plural-Forms);
+# the rest leave it out, as before.
+PLURAL_FORMS = {
+    "ru": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
+}
+
+
 def po_header(code: str) -> str:
+    plural = f'"Plural-Forms: {PLURAL_FORMS[code]}\\n"\n' if code in PLURAL_FORMS else ""
     return HEADER.replace("Project Forge - interface strings.",
         f"Project Forge - interface strings: {code}.").replace(
         '"X-Generator: tools/extract_ui_strings.py\\n"',
-        f'"Language: {code}\\n"\n"X-Generator: tools/extract_ui_strings.py\\n"')
+        f'"Language: {code}\\n"\n{plural}"X-Generator: tools/extract_ui_strings.py\\n"')
 
 
 def po_files() -> list[Path]:

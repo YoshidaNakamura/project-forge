@@ -2909,3 +2909,19 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   language reading only its script cut before the final question filed
   all three shifts true (2 / 1 / 3, high confidence each). Glyphs: none
   missing. Owed: native readers' review in play.
+- 2026-10-18 (session 18, cont. 111): RUSSIAN, on claude/ru (scheduled
+  routine; not merged, no PR). docs/i18n/glossary-ru.md (the Vietnamese
+  glossary's structure; duty-log voice; names in Latin script, indeclinable;
+  Rask never gets gendered agreement - present tense, nouns, passive);
+  localization/content/ru/ (all five files, the same keys as en/) and every
+  msgstr of ui.ru.po (Plural-Forms for ru, kept by extract_ui_strings'
+  PLURAL_FORMS), machine-made (AI). Fit: 9 values shortened (shift one's
+  filed copy, two closing bodies, the continue line, one consequence);
+  TESTS PASSED with ru at 100/125/150%; check_translations ru: 0 hard
+  misses. A fresh copy-editor agent's corrections to shift one and the
+  endings are applied (one rejected: the ruin card's «обе» is right).
+  export_script.py --locale ru writes docs/script/project_forge_script.ru.md;
+  a fresh agent reading only it, cut before the final question, filed all
+  three shifts true (2 / 1 / 3, high confidence). Credits: "Русский перевод
+  выполнен машиной (ИИ)." Forge Pixel carried every glyph used. Owed: a
+  native reader's review in play.
