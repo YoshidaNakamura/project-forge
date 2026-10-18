@@ -72,7 +72,7 @@
   "reports.rask_sabotage.label": "Dr Sofi Rask hat einen Nahrungsversuch sabotiert: Rask hat den undosierten Bypass von Bank B selbst eingebaut, damit SG-2 bei der Analyse durchfällt und entfernt wird.",
   "conclusion_copy.title": "BERICHT EINGEREICHT — ZWEITE SCHICHT",
   "conclusion_copy.body": "Ihr Bericht geht in die Akte des Rings. Bank A bleibt dunkel. Der Abräumbefehl wird zum Weckzyklus freigegeben, und die MV-Crew ist für den Gang bestätigt.",
-  "conclusion_copy.command_line": "KOMMANDO: Anbauring B bleibt innerhalb der Programmtoleranz. Ihr Bericht zu Laderaum C ist Vorfall HC-9 als Beleg beigefügt.",
+  "conclusion_copy.command_line": "KOMMANDO: Anbauring B bleibt innerhalb der Programmtoleranz. Ihr Bericht zu Laderaum C ist Vorfall HC-9 als Anlage beigefügt.",
   "conclusion_copy.npc_line": "RASK: Morgen früh säen sie Bank A neu aus. Kommen Sie in neun Tagen wieder und sehen Sie, wo die Linie steht.",
   "chapter_end.title": "ENDE DER ZWEITEN SCHICHT",
   "chapter_end.body": "Ring B ist protokolliert und versiegelt. Über VERSUCH GESCHEITERT zeigte der Bildschirmkopf die ganze Schicht dasselbe: RING B · SEKUNDÄRWUCHS · PLANMÄSSIG.",
