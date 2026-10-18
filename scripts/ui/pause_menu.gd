@@ -22,8 +22,8 @@ signal text_scale_changed
 ## Fired after CAPTIONS is switched, so Main can tell the HUD.
 signal captions_changed
 
-# 22, not 26: eight rows (four buses, display, camera, captions, text size)
-# fill the 176-px tray.
+# 22, not 26: seven rows (three buses, display, camera, captions, text size)
+# fit the 176-px tray.
 const ROW_HEIGHT := 22
 
 ## The line under the rows: the keys, then what the chosen row is for. The
@@ -33,12 +33,11 @@ const ROW_HEIGHT := 22
 const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"
 const ROW_NOTES := {
 	"Master": "every sound at once",
-	"Ambience": "the rooms' hum and machinery",
 	"Music": "the score, and the tension under an alarm",
 	"SFX": "the cues: time spent, clues, alarms, menus",
 	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",
 	"camera": "STEADY holds the camera, the lights and the machines still",
-	"captions": "the alarms and the rooms' sounds, written on screen",
+	"captions": "the alarms and the cues, written on screen",
 	"text": "the size of the dialogue and the status text",
 }
 const TRACK_WIDTH := 210

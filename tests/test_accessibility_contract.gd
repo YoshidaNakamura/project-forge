@@ -21,9 +21,8 @@ func run(a) -> void:
 	if not captions is Dictionary:
 		return
 
-	a.equals(captions.keys().size(), 7, "every gameplay audio class has a caption")
+	a.equals(captions.keys().size(), 6, "every gameplay audio class has a caption")
 	for key in [
-		"cargo_ambience",
 		"time_advance",
 		"clue_acquired",
 		"board_ready",
@@ -39,7 +38,7 @@ func run(a) -> void:
 		a.is_true(String(clue.body).length() > 20, "clue has text, not color-only: %s" % clue.id)
 
 	_test_cue_caption_policy(a)
-	_test_boot_requests_ambience_caption(a)
+	_test_boot_requests_no_room_caption(a)
 	_test_commit_cues(a)
 	_test_commit_ring(a)
 
@@ -267,13 +266,15 @@ func _test_cue_caption_policy(a) -> void:
 	main.free()
 
 
-func _test_boot_requests_ambience_caption(a) -> void:
+## The room ambience is gone (18/10/2026), so boot captions no room sound:
+## whatever it shows is a cue or an alarm from the caption table.
+func _test_boot_requests_no_room_caption(a) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	a.is_true(tree != null, "SceneTree required for ambience caption boot smoke")
+	a.is_true(tree != null, "SceneTree required for boot caption smoke")
 	if tree == null:
 		return
 
-	var save_root := "user://saves_test_ambience_caption_%d" % Time.get_ticks_usec()
+	var save_root := "user://saves_test_boot_caption_%d" % Time.get_ticks_usec()
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	a.is_true(packed != null, "main.tscn should load")
 	if packed == null:
@@ -291,10 +292,13 @@ func _test_boot_requests_ambience_caption(a) -> void:
 	if main.content.is_empty():
 		main.boot()
 
-	a.is_true(
-		stub_hud.captions.has(String(main.captions.get("cargo_ambience", ""))),
-		"boot should request cargo_ambience caption once"
-	)
+	for text in stub_hud.captions:
+		if text.is_empty():
+			continue
+		a.is_true(
+			main.captions.values().has(text),
+			"boot captions only a cue or an alarm, never a room sound: %s" % text
+		)
 
 	if main.saves != null and main.saves.has_method("clear_saves"):
 		main.saves.clear_saves()

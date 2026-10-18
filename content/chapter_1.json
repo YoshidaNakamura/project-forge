@@ -516,8 +516,6 @@
     "continue_line": "Your next assignment has been issued. Press ENTER to begin the shift.",
     "final_line": "The shift record closes."
   },
-  "ambience_caption": "[Ventilation, cargo belts, and distant shift traffic]",
-  "ambience_audio": "res://assets/audio/cargo_ambience.ogg",
   "action_budget": 7,
   "music_audio": "res://assets/audio/cargo_music.ogg"
 }

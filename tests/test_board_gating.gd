@@ -100,7 +100,7 @@ func _boot(a, save_root: String):
 	# processed and the audio server refuses playback. Drop the audio players
 	# before Main enters the tree - this test is about what the board offers, not
 	# about sound, and Main already tolerates their absence.
-	for player_name in ["CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue",
+	for player_name in ["TensionBed", "TimeAdvanceCue", "ClueCue",
 			"BoardReadyCue", "WarningCue"]:
 		var player := main.get_node_or_null(player_name)
 		if player != null:

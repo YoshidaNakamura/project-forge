@@ -20,7 +20,7 @@ const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 # whether or not anyone told the bed. Stream assignment works headless; only
 # play() needs a tree, and the leak-fix path stops rather than plays.
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

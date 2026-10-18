@@ -2,8 +2,6 @@
   "id": "genetics_common_stock",
   "title": "Holding Row — Common Stock",
   "room_scene": "res://scenes/holding_row.tscn",
-  "ambience_caption": "[Cell fans, a shutter cycling, and the tick of a cold archive drive]",
-  "ambience_audio": "res://assets/audio/holding_ambience.ogg",
   "central_question": "Are the modified crew and the holding stock two programmes, or one?",
   "aha": "The standard that sets a worker's hours and the standard bolted to a cell were shelved under one accession, before there was anything to keep apart.",
   "briefing": {

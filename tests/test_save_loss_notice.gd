@@ -14,7 +14,7 @@ extends RefCounted
 ## announce, and crying wolf there would teach players to ignore the banner.
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

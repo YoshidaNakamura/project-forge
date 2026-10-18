@@ -12,7 +12,7 @@ extends RefCounted
 ## SELECTION - a menu whose confirm ignores the cursor is a decoration.
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

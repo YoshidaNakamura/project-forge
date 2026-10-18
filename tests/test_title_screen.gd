@@ -10,7 +10,7 @@ extends RefCounted
 ## exit that does not involve clearing site data by hand.
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

@@ -152,7 +152,7 @@ func run(a) -> void:
 
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

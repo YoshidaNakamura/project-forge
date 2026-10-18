@@ -15,7 +15,7 @@ const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const ContentLoader := preload("res://scripts/content/content_loader.gd")
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

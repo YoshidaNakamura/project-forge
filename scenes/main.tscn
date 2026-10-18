@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/app/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/presentation/presentation_events.gd" id="2"]
@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/final_choice.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shift_log.tscn" id="18"]
-[ext_resource type="AudioStream" path="res://assets/audio/cargo_ambience.ogg" id="10"]
 [ext_resource type="AudioStream" path="res://assets/audio/commit.wav" id="11"]
 [ext_resource type="AudioStream" path="res://assets/audio/clue_acquired.wav" id="12"]
 [ext_resource type="AudioStream" path="res://assets/audio/board_ready.wav" id="13"]
@@ -49,11 +48,6 @@ layer = 2
 [node name="FinalChoice" parent="." instance=ExtResource("17")]
 
 [node name="ShiftLog" parent="." instance=ExtResource("18")]
-
-[node name="CargoAmbience" type="AudioStreamPlayer" parent="."]
-bus = &"Ambience"
-stream = ExtResource("10")
-autoplay = true
 
 [node name="MusicBed" type="AudioStreamPlayer" parent="."]
 bus = &"Music"

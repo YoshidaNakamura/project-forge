@@ -13,7 +13,7 @@ extends RefCounted
 const PlayerControllerScript := preload("res://scripts/player/player_controller.gd")
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

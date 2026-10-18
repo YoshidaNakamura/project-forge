@@ -22,7 +22,7 @@ const ReportCanvas := preload("res://scripts/ui/report_canvas.gd")
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 ## Each chapter's tabs at second zero (every slot 0 of its minimum, no

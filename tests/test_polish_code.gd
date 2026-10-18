@@ -21,7 +21,7 @@ const ContentLoader := preload("res://scripts/content/content_loader.gd")
 const FrameMeterScript := preload("res://scripts/ui/frame_meter.gd")
 
 const SILENT_PLAYERS := [
-	"CargoAmbience", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

@@ -257,7 +257,7 @@ const REFERENCE_KEYS := [
 	"id", "kind", "target", "requires", "forbids", "set", "set_flags", "complete_duties",
 	"grant_clues", "supports", "slots", "node_type", "relation", "from", "to", "evidence_id",
 	"accepts", "required_clues", "required_slots", "complete_flag", "room_scene",
-	"ambience_audio", "music_audio", "chapters", "mapping", "emblem",
+	"music_audio", "chapters", "mapping", "emblem",
 ]
 
 

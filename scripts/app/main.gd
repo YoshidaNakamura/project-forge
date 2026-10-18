@@ -31,7 +31,6 @@ var title_screen
 var pause_menu
 var final_choice
 var shift_log
-var cargo_ambience: AudioStreamPlayer
 var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 ## The bed's cross-fade in flight, if any. Two thresholds can fire inside
@@ -163,7 +162,6 @@ var _filed_card := {}
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
-	"cargo_ambience": "[Ventilation, cargo belts, and distant shift traffic]",
 	"time_advance": "[Shift marker: meaningful action recorded]",
 	"clue_acquired": "[Evidence added]",
 	"board_ready": "[Case board ready to submit]",
@@ -243,7 +241,6 @@ func boot() -> void:
 	var progress_loaded: Dictionary = progress.load_progress()
 	if not progress_loaded.get("ok", false):
 		push_warning("progress: %s" % str(progress_loaded.get("error", "unknown")))
-	_configure_looping_streams()
 
 	_load_chapter_list()
 	# A pending replay outranks whatever is saved: the player asked to go back
@@ -271,7 +268,6 @@ func boot() -> void:
 		return
 
 	content = loaded["value"]
-	_apply_chapter_ambience()
 	_apply_chapter_music()
 	_spawn_room()
 	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
@@ -354,7 +350,6 @@ func boot() -> void:
 		_open_shift()
 
 	_sync_tension_bed()
-	_show_ambience_caption()
 
 
 ## Into the shift: its card and its briefing - unless the record was saved on
@@ -1181,7 +1176,6 @@ func advance_to_next_chapter() -> bool:
 	chapter_path = next_path
 	content = loaded["value"]
 	_transcript = []
-	_apply_chapter_ambience()
 	_apply_chapter_music()
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
@@ -1217,9 +1211,9 @@ func advance_to_next_chapter() -> bool:
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
 	_refresh_hud_from_state()
-	# The new room's own sound, captioned - the last shift's last cue caption
-	# would otherwise still be fading out over the new deck.
-	_show_ambience_caption()
+	# The last shift's last cue caption would otherwise still be fading out
+	# over the new deck.
+	_on_caption_requested("")
 	if board_ui != null:
 		board_ui.hide()
 	if report_ui != null:
@@ -1611,17 +1605,6 @@ func _show_recovery_notice(message: String) -> void:
 	recovery_notice.show()
 
 
-func _show_ambience_caption() -> void:
-	# The room the player is standing in decides what the room sounds like. Falls
-	# back to the shared caption table for chapters that do not name one.
-	var authored := String(content.get("ambience_caption", ""))
-	if authored.is_empty():
-		_show_caption_key("cargo_ambience")
-		return
-	if presentation != null:
-		presentation.caption_requested.emit(authored)
-
-
 func _show_caption_key(key: String) -> void:
 	if hud != null and hud.has_method("show_caption"):
 		hud.show_caption(_caption_text(key))
@@ -1646,35 +1629,8 @@ func _load_captions() -> Dictionary:
 	return FALLBACK_CAPTIONS.duplicate()
 
 
-func _configure_looping_streams() -> void:
-	if cargo_ambience != null:
-		_enable_stream_loop(cargo_ambience.stream)
-
-
-## Swaps the room tone to whichever track the chapter names. Chapters that do not
-## name one keep the stream already set on the player.
-func _apply_chapter_ambience() -> void:
-	if cargo_ambience == null:
-		return
-	var path := String(content.get("ambience_audio", ""))
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return
-	var stream: AudioStream = load(path)
-	if stream == null:
-		return
-	_enable_stream_loop(stream)
-	if cargo_ambience.stream == stream:
-		return
-	cargo_ambience.stream = stream
-	# As the music bed: a player out of the tree (the harness) cannot play.
-	if cargo_ambience.is_inside_tree():
-		cargo_ambience.play()
-	if tension_bed != null:
-		_enable_stream_loop(tension_bed.stream)
-
-
-## The chapter's score, applied like its ambience: named by the content,
-## tolerated when absent, never restarted when unchanged.
+## The chapter's score: named by the content, tolerated when absent, never
+## restarted when unchanged.
 func _apply_chapter_music() -> void:
 	var path := String(content.get("music_audio", ""))
 	_play_music(path)
@@ -2735,8 +2691,6 @@ func _resolve_children() -> void:
 		final_choice = get_node_or_null("FinalChoice")
 	if shift_log == null:
 		shift_log = get_node_or_null("ShiftLog")
-	if cargo_ambience == null:
-		cargo_ambience = get_node_or_null("CargoAmbience") as AudioStreamPlayer
 	if music_bed == null:
 		music_bed = get_node_or_null("MusicBed") as AudioStreamPlayer
 	if tension_bed == null:

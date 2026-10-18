@@ -21,7 +21,7 @@ const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 ## How many shifts also pressed at an open fitting after the refusal, so the

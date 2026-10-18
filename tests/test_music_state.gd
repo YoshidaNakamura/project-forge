@@ -4,8 +4,7 @@ extends RefCounted
 ##
 ## Three rules, all of them about not sounding wrong rather than about
 ## sounding good - the founder's ears judge good; these keep the machine
-## honest. The chapter's piece follows the chapter, the way its ambience
-## does. The score ducks while the tension bed speaks, because the two are
+## honest. The chapter's piece follows the chapter. The score ducks while the tension bed speaks, because the two are
 ## written in different keys and layering them is the one way this quiet
 ## soundtrack could turn ugly. And the final decision gets its own piece,
 ## with the alarm standing down for it - that moment is a question, not an
@@ -19,7 +18,7 @@ const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 # MusicBed and TensionBed stay: their stream and volume assignments are the
 # whole subject. Only playback needs a tree, and both players guard play().
 const AUDIO_PLAYERS := [
-	"CargoAmbience", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+	"TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
 
 

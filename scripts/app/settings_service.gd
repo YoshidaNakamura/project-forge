@@ -18,7 +18,6 @@ const DEFAULT_PATH := "user://settings.json"
 ## because that is the one a player reaches for.
 const BUSES := [
 	{"bus": "Master", "label": "MASTER"},
-	{"bus": "Ambience", "label": "AMBIENCE"},
 	{"bus": "Music", "label": "MUSIC"},
 	{"bus": "SFX", "label": "EFFECTS"},
 ]
@@ -49,7 +48,7 @@ var _last_full := "fill"
 ## the resize it causes is not read as the player leaving full screen.
 var _switching := false
 var _steady_camera := false
-## Sound captions - the alarms and the rooms written out on screen. On by
+## Sound captions - the alarms and the cues written out on screen. On by
 ## default: a player who cannot hear the klaxon still needs to know it went.
 var _captions := true
 
@@ -259,6 +258,8 @@ func load_settings() -> Dictionary:
 	var stored: Variant = (parsed as Dictionary).get("volumes", {})
 	if typeof(stored) != TYPE_DICTIONARY:
 		return {"ok": false, "error": "volumes must be an object"}
+	# Only the buses still listed are read: an older file's Ambience volume
+	# (the room beds, removed 18/10/2026) is left where it lies.
 	for entry in BUSES:
 		var bus := String(entry["bus"])
 		if not (stored as Dictionary).has(bus):
