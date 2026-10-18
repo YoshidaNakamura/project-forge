@@ -1,0 +1,8 @@
+{
+  "time_advance": "[Marqueur de quart : action significative enregistrée]",
+  "clue_acquired": "[Pièce ajoutée]",
+  "board_ready": "[Tableau d'enquête prêt au dépôt]",
+  "warning": "[Signal d'avertissement]",
+  "alarm_state": "[Klaxon ambre : revue de scellé aggravée]",
+  "lockdown_state": "[Verrouillage des cloisons : Soute C scellée]"
+}
