@@ -1,0 +1,8 @@
+{
+  "time_advance": "[Mốc ca: đã ghi nhận một hành động có ý nghĩa]",
+  "clue_acquired": "[Đã thêm chứng cứ]",
+  "board_ready": "[Bảng chứng cứ sẵn sàng để nộp]",
+  "warning": "[Âm cảnh báo]",
+  "alarm_state": "[Còi báo động vàng: xét niêm phong được nâng cấp]",
+  "lockdown_state": "[Khoá vách ngăn: Khoang C bị phong toả]"
+}
