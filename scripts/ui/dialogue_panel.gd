@@ -376,8 +376,10 @@ func present_confirmation(interaction: Dictionary) -> void:
 		_style_normal()
 	_sync_portrait("")
 	# The tab names the act in the cost's amber ("COMMIT - TIME ADVANCES"
-	# keeps its first words); the plate's line is the question.
-	speaker_label.text = String(interaction.get("confirmation", "")).get_slice(" \u2014 ", 0).get_slice(" - ", 0)
+	# keeps its first words; Japanese sets its dash as two U+2015, "確定 ―― 時間が進む");
+	# the plate's line is the question.
+	speaker_label.text = String(interaction.get("confirmation", "")).get_slice(" \u2014 ", 0).get_slice(" - ", 0) \
+		.get_slice(" \u2015\u2015 ", 0)
 	speaker_label.add_theme_color_override("font_color", UiPalette.COST)
 	_mark_tab("")
 	body_label.text = String(interaction.get("prompt", ""))

@@ -36,7 +36,7 @@ func _test_english_reads_as_itself(a) -> void:
 	probe.free()
 	# A language with no catalogue changes nothing either: an untranslated
 	# string falls back to its English key.
-	TranslationServer.set_locale("ja")
+	TranslationServer.set_locale("ko")
 	probe = Node.new()
 	a.equals(probe.tr("PINNED"), "PINNED", "An untranslated string reads in English")
 	probe.free()
