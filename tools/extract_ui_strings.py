@@ -211,7 +211,10 @@ def collect() -> dict[str, list[str]]:
 
 def render(entries: dict[str, list[str]], header: str, translations: dict[str, str] | None = None) -> str:
     blocks = [header]
-    for msgid, refs in entries.items():
+    for msgid, found_in in entries.items():
+        # Files, not lines: a template that changes with every edit above a
+        # string is a template nobody can keep current.
+        refs = list(dict.fromkeys(ref.rsplit(":", 1)[0] for ref in found_in))
         flags = "#, c-format\n" if re.search(r"%[sd]", msgid) else ""
         msgstr = (translations or {}).get(msgid, "")
         blocks.append("#: " + " ".join(refs) + "\n" + flags + "msgid " + po_quote(msgid)

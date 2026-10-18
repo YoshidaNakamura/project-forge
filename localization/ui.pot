@@ -22,536 +22,536 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: tools/extract_ui_strings.py\n"
 
-#: scripts/ui/board_canvas.gd:88
+#: scripts/ui/board_canvas.gd
 msgid "How do the pieces connect? Connections are yours; they do not count towards filing."
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:89
+#: scripts/ui/board_canvas.gd
 msgid "File when every slot holds. A filed report cannot be revised."
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:90
+#: scripts/ui/board_canvas.gd
 msgid "Nothing gathered yet."
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:91
+#: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:92
+#: scripts/ui/board_canvas.gd
 msgid "MADE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:95
+#: scripts/ui/board_canvas.gd
 msgid "DOES NOT ANSWER THIS"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "SEQUENCE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "MOTIVE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "PURPOSE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "MECHANISM"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:99
+#: scripts/ui/board_canvas.gd
 msgid "DESIGN"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:100
+#: scripts/ui/board_canvas.gd
 msgid "ORIGIN"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:100
+#: scripts/ui/board_canvas.gd
 msgid "AUTHORITY"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:100
+#: scripts/ui/board_canvas.gd
 msgid "INTENT"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:334 scripts/app/main.gd:2177
+#: scripts/ui/board_canvas.gd scripts/app/main.gd
 msgid "FILE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:336 scripts/ui/board_canvas.gd:464 scripts/ui/board_canvas.gd:541
+#: scripts/ui/board_canvas.gd
 msgid "CONNECTIONS"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:376
+#: scripts/ui/board_canvas.gd
 msgid "named — not evidence"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:380
+#: scripts/ui/board_canvas.gd
 msgid "PINNED"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:442
+#: scripts/ui/board_canvas.gd
 msgid "THE CASE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:467
+#: scripts/ui/board_canvas.gd
 #, c-format
 msgid "%d made"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:494
+#: scripts/ui/board_canvas.gd
 msgid "EVIDENCE"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:627
+#: scripts/ui/board_canvas.gd
 msgid "ENTER open the report"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:628
+#: scripts/ui/board_canvas.gd
 msgid "ENTER review — it cannot be filed yet"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:634
+#: scripts/ui/board_canvas.gd
 msgid "FILE THE REPORT"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:654
+#: scripts/ui/board_canvas.gd
 #, c-format
 msgid "next: %s"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:660
+#: scripts/ui/board_canvas.gd
 msgid "holds"
 msgstr ""
 
-#: scripts/ui/board_canvas.gd:660
+#: scripts/ui/board_canvas.gd
 msgid "short"
 msgstr ""
 
-#: scripts/ui/case_board.gd:33
+#: scripts/ui/case_board.gd
 msgid "before / after"
 msgstr ""
 
-#: scripts/ui/case_board.gd:34
+#: scripts/ui/case_board.gd
 msgid "moved / accessed"
 msgstr ""
 
-#: scripts/ui/case_board.gd:35
+#: scripts/ui/case_board.gd
 msgid "was at"
 msgstr ""
 
-#: scripts/ui/case_board.gd:36
+#: scripts/ui/case_board.gd
 msgid "authorised"
 msgstr ""
 
-#: scripts/ui/case_board.gd:37
+#: scripts/ui/case_board.gd
 msgid "contradicts"
 msgstr ""
 
-#: scripts/ui/case_board.gd:38
+#: scripts/ui/case_board.gd
 msgid "supports"
 msgstr ""
 
-#: scripts/ui/case_board.gd:41
+#: scripts/ui/case_board.gd
 #, c-format
 msgid "Pinned, not counted. This card does not answer: %s"
 msgstr ""
 
-#: scripts/ui/case_board.gd:43
+#: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"
 msgstr ""
 
-#: scripts/ui/case_board.gd:207
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr ""
 
-#: scripts/ui/case_board.gd:368
+#: scripts/ui/case_board.gd
 #, c-format
 msgid "%s does not take %s."
 msgstr ""
 
-#: scripts/ui/case_board.gd:405
+#: scripts/ui/case_board.gd
 #, c-format
 msgid "FOCUS: %s"
 msgstr ""
 
-#: scripts/ui/case_board.gd:411
+#: scripts/ui/case_board.gd
 msgid "NOTHING GATHERED YET"
 msgstr ""
 
-#: scripts/ui/case_board.gd:416
+#: scripts/ui/case_board.gd
 #, c-format
 msgid "NODE: %s   [%s]"
 msgstr ""
 
-#: scripts/ui/case_board.gd:418
+#: scripts/ui/case_board.gd
 msgid "ON BOARD - ENTER REMOVES"
 msgstr ""
 
-#: scripts/ui/case_board.gd:418
+#: scripts/ui/case_board.gd
 msgid "ENTER PLACES"
 msgstr ""
 
-#: scripts/ui/case_board.gd:428
+#: scripts/ui/case_board.gd
 msgid "NO CONNECTIONS AVAILABLE YET"
 msgstr ""
 
-#: scripts/ui/case_board.gd:441
+#: scripts/ui/case_board.gd
 msgid "OPEN REPORT"
 msgstr ""
 
-#: scripts/ui/case_board.gd:456
+#: scripts/ui/case_board.gd
 #, c-format
 msgid "%s | RELATIONS: %d"
 msgstr ""
 
-#: scripts/ui/case_board.gd:467
+#: scripts/ui/case_board.gd
 msgid "NO CONNECTIONS MADE YET"
 msgstr ""
 
-#: scripts/ui/case_board.gd:468
+#: scripts/ui/case_board.gd
 msgid "ON THE BOARD:"
 msgstr ""
 
-#: scripts/ui/choice_canvas.gd:164
+#: scripts/ui/choice_canvas.gd
 msgid "locked"
 msgstr ""
 
-#: scripts/ui/choice_canvas.gd:164
+#: scripts/ui/choice_canvas.gd
 msgid "commit"
 msgstr ""
 
-#: scripts/ui/credits_panel.gd:23
+#: scripts/ui/credits_panel.gd
 msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
 msgstr ""
 
-#: scripts/ui/credits_panel.gd:24
+#: scripts/ui/credits_panel.gd
 msgid "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
 msgstr ""
 
-#: scripts/ui/credits_panel.gd:43
+#: scripts/ui/credits_panel.gd
 msgid "A GSMSTUDIO GAME"
 msgstr ""
 
-#: scripts/ui/credits_panel.gd:46
+#: scripts/ui/credits_panel.gd
 msgid "MADE WITH THE GODOT ENGINE"
 msgstr ""
 
-#: scripts/ui/credits_panel.gd:62
+#: scripts/ui/credits_panel.gd
 msgid "ESC back"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:5 scripts/app/main.gd:451
+#: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:9 scripts/ui/hud_canvas.gd:330 scripts/app/main.gd:945 scripts/app/main.gd:945
+#: scripts/ui/dialogue_panel.gd scripts/ui/hud_canvas.gd scripts/app/main.gd
 msgid "COMMIT"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:10
+#: scripts/ui/dialogue_panel.gd
 msgid "Walking, reading and the case board"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:67
+#: scripts/ui/dialogue_panel.gd
 msgid "ENTER continue"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:68
+#: scripts/ui/dialogue_panel.gd
 msgid "ENTER!  commit    ESC~  back"
 msgstr ""
 
-#: scripts/ui/dialogue_panel.gd:1055
+#: scripts/ui/dialogue_panel.gd
 #, c-format
 msgid "%d/%d after this"
 msgstr ""
 
-#: scripts/ui/final_choice.gd:19
+#: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER! commit"
 msgstr ""
 
-#: scripts/ui/final_choice.gd:20
+#: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER# locked"
 msgstr ""
 
-#: scripts/ui/final_choice.gd:46 scripts/app/main.gd:1080 scripts/app/main.gd:1085 scripts/app/main.gd:1087
+#: scripts/ui/final_choice.gd scripts/app/main.gd
 msgid "END OF SHIFT"
 msgstr ""
 
-#: scripts/ui/final_choice.gd:84 scripts/ui/report_canvas.gd:247
+#: scripts/ui/final_choice.gd scripts/ui/report_canvas.gd
 #, c-format
 msgid "%d of %d"
 msgstr ""
 
-#: scripts/ui/hud.gd:56
+#: scripts/ui/hud.gd
 msgid "[B] File the report"
 msgstr ""
 
-#: scripts/ui/hud.gd:60
+#: scripts/ui/hud.gd
 msgid "[ ] File the report — not yet"
 msgstr ""
 
-#: scripts/ui/hud.gd:67
+#: scripts/ui/hud.gd
 msgid "GREEN — ROUTINE"
 msgstr ""
 
-#: scripts/ui/hud.gd:108
+#: scripts/ui/hud.gd
 #, c-format
 msgid "MEANINGFUL ACTIONS 0 / %d"
 msgstr ""
 
-#: scripts/ui/hud.gd:124
+#: scripts/ui/hud.gd
 #, c-format
 msgid "MEANINGFUL ACTIONS %d / %d"
 msgstr ""
 
-#: scripts/ui/hud.gd:420
+#: scripts/ui/hud.gd
 msgid "L shift log"
 msgstr ""
 
-#: scripts/ui/hud.gd:421
+#: scripts/ui/hud.gd
 msgid "B case board"
 msgstr ""
 
-#: scripts/ui/hud.gd:447
+#: scripts/ui/hud.gd
 msgid "NEW EVIDENCE"
 msgstr ""
 
-#: scripts/ui/hud.gd:476
+#: scripts/ui/hud.gd
 #, c-format
 msgid "from %s"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:123 scripts/ui/hud_canvas.gd:137 scripts/ui/hud_canvas.gd:144
+#: scripts/ui/hud_canvas.gd
 msgid "ACTIONS"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:332
+#: scripts/ui/hud_canvas.gd
 msgid "READ —"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:377 scripts/ui/pause_canvas.gd:35
+#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "move"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:378 scripts/ui/pause_canvas.gd:35
+#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "interact"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:379 scripts/ui/pause_canvas.gd:35
+#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:380 scripts/ui/pause_canvas.gd:36
+#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
 msgid "shift log"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd:381
+#: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr ""
 
-#: scripts/ui/language_picker.gd:16 scripts/ui/pause_menu.gd:49
+#: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr ""
 
-#: scripts/ui/language_picker.gd:17 scripts/ui/title_menu.gd:123
+#: scripts/ui/language_picker.gd scripts/ui/title_menu.gd
 msgid "UP/DOWN choose · ENTER confirm"
 msgstr ""
 
-#: scripts/ui/log_face.gd:91 scripts/ui/shift_log.gd:62
+#: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:36
+#: scripts/ui/pause_canvas.gd
 msgid "confirm"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:36
+#: scripts/ui/pause_canvas.gd
 msgid "close or pause"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:42
+#: scripts/ui/pause_canvas.gd
 msgid "resume shift"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:42
+#: scripts/ui/pause_canvas.gd
 msgid "title"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:43
+#: scripts/ui/pause_canvas.gd
 msgid "new game — erases your record"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:44
+#: scripts/ui/pause_canvas.gd
 msgid "keep it"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:45
+#: scripts/ui/pause_canvas.gd
 msgid "again — erase this record"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:47
+#: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:94
+#: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:94
+#: scripts/ui/pause_canvas.gd
 msgid "FILL"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:94
+#: scripts/ui/pause_canvas.gd
 msgid "CRISP"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:101 scripts/ui/pause_menu.gd:303
+#: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "MOVING"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:101 scripts/ui/pause_menu.gd:303
+#: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "STEADY"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:105 scripts/ui/pause_menu.gd:305
+#: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "ON"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:105 scripts/ui/pause_canvas.gd:118 scripts/ui/pause_menu.gd:305
+#: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "OFF"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd:171
+#: scripts/ui/pause_canvas.gd
 msgid "CONTROLS"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:35
+#: scripts/ui/pause_menu.gd
 msgid "UP / DOWN to choose · LEFT / RIGHT to set"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:37
+#: scripts/ui/pause_menu.gd
 msgid "every sound at once"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:38
+#: scripts/ui/pause_menu.gd
 msgid "the score, and the tension under an alarm"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:39
+#: scripts/ui/pause_menu.gd
 msgid "the cues: time spent, clues, alarms, menus"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:40
+#: scripts/ui/pause_menu.gd
 msgid "full screen: FILL stretches to the edges, CRISP stays sharp"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:41
+#: scripts/ui/pause_menu.gd
 msgid "the words on screen; the story's own from the next shift"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:42
+#: scripts/ui/pause_menu.gd
 msgid "STEADY holds the camera, the lights and the machines still"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:43
+#: scripts/ui/pause_menu.gd
 msgid "the alarms and the cues, written on screen"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:44
+#: scripts/ui/pause_menu.gd
 msgid "the size of the dialogue and the status text"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:48
+#: scripts/ui/pause_menu.gd
 msgid "DISPLAY"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:50
+#: scripts/ui/pause_menu.gd
 msgid "CAMERA"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:51
+#: scripts/ui/pause_menu.gd
 msgid "CAPTIONS"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:52
+#: scripts/ui/pause_menu.gd
 msgid "TEXT SIZE"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:103 scripts/ui/pause_menu.gd:511 scripts/ui/title_screen.gd:177
+#: scripts/ui/pause_menu.gd scripts/ui/title_screen.gd
 msgid "SETTINGS"
 msgstr ""
 
-#: scripts/ui/pause_menu.gd:103 scripts/ui/pause_menu.gd:511
+#: scripts/ui/pause_menu.gd
 msgid "SHIFT PAUSED"
 msgstr ""
 
-#: scripts/ui/recording_face.gd:50
+#: scripts/ui/recording_face.gd
 msgid "REC"
 msgstr ""
 
-#: scripts/ui/recording_face.gd:65
+#: scripts/ui/recording_face.gd
 msgid "AUDIO LOG"
 msgstr ""
 
-#: scripts/ui/report_canvas.gd:25
+#: scripts/ui/report_canvas.gd
 msgid "UP/DOWN choose · ESC back"
 msgstr ""
 
-#: scripts/ui/report_canvas.gd:29
+#: scripts/ui/report_canvas.gd
 msgid "FILED"
 msgstr ""
 
-#: scripts/ui/report_canvas.gd:208
+#: scripts/ui/report_canvas.gd
 msgid "FILE ONE CONCLUSION"
 msgstr ""
 
-#: scripts/ui/report_canvas.gd:248
+#: scripts/ui/report_canvas.gd
 msgid "none chosen"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:104
+#: scripts/ui/report_panel.gd
 msgid "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:105
+#: scripts/ui/report_panel.gd
 msgid "ENTER! again to SUBMIT — CANNOT REVISE"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:108
+#: scripts/ui/report_panel.gd
 msgid "UP/DOWN choose a conclusion"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:109
+#: scripts/ui/report_panel.gd
 msgid "NOT READY TO FILE"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:114
+#: scripts/ui/report_panel.gd
 msgid "FILED — TIME ADVANCES"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:298
+#: scripts/ui/report_panel.gd
 #, c-format
 msgid "NOT YET READ: %s."
 msgstr ""
 
-#: scripts/ui/report_panel.gd:299
+#: scripts/ui/report_panel.gd
 msgid " You can still submit."
 msgstr ""
 
-#: scripts/ui/report_panel.gd:362
+#: scripts/ui/report_panel.gd
 msgid "CHOOSE A CONCLUSION  (UP / DOWN to choose)"
 msgstr ""
 
-#: scripts/ui/report_panel.gd:365
+#: scripts/ui/report_panel.gd
 #, c-format
 msgid ""
 "CONCLUSION %d OF %d  (LEFT / RIGHT to change)\n"
@@ -559,359 +559,359 @@ msgid ""
 "%s"
 msgstr ""
 
-#: scripts/ui/shift_log.gd:52
+#: scripts/ui/shift_log.gd
 msgid "UP / DOWN scroll · L or ESC close · ~reading is free"
 msgstr ""
 
-#: scripts/ui/shift_log.gd:62
+#: scripts/ui/shift_log.gd
 #, c-format
 msgid "SHIFT LOG — %s"
 msgstr ""
 
-#: scripts/ui/shift_log.gd:79
+#: scripts/ui/shift_log.gd
 msgid "Nothing has been said this shift."
 msgstr ""
 
-#: scripts/ui/title_menu.gd:119
+#: scripts/ui/title_menu.gd
 msgid "credits"
 msgstr ""
 
-#: scripts/ui/title_menu.gd:139
+#: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:19
+#: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:156
+#: scripts/ui/title_screen.gd
 msgid "A DUTY ROUTE MYSTERY"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:159
+#: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."
 msgstr ""
 
-#: scripts/ui/title_screen.gd:163
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:165
+#: scripts/ui/title_screen.gd
 #, c-format
 msgid "CONTINUE %s"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:166
+#: scripts/ui/title_screen.gd
 msgid "NEW GAME"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:166
+#: scripts/ui/title_screen.gd
 msgid "erases your record"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:172
+#: scripts/ui/title_screen.gd
 #, c-format
 msgid "REPLAY SHIFT %d"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:173
+#: scripts/ui/title_screen.gd
 msgid "keeps what came before"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:180
+#: scripts/ui/title_screen.gd
 msgid "QUIT"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:187
+#: scripts/ui/title_screen.gd
 #, c-format
 msgid "ENTER — %s"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:189
+#: scripts/ui/title_screen.gd
 msgid "R — NEW GAME (erases your record)"
 msgstr ""
 
-#: scripts/ui/title_screen.gd:199
+#: scripts/ui/title_screen.gd
 #, c-format
 msgid "ENDINGS FOUND  %d of %d"
 msgstr ""
 
-#: scripts/app/main.gd:66
+#: scripts/app/main.gd
 msgid "THE RECORD CLOSES"
 msgstr ""
 
-#: scripts/app/main.gd:67
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr ""
 
-#: scripts/app/main.gd:68
+#: scripts/app/main.gd
 #, c-format
 msgid "%s~ replay"
 msgstr ""
 
-#: scripts/app/main.gd:71
+#: scripts/app/main.gd
 msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
 msgstr ""
 
-#: scripts/app/main.gd:72
+#: scripts/app/main.gd
 msgid "SHIFT ONE"
 msgstr ""
 
-#: scripts/app/main.gd:72
+#: scripts/app/main.gd
 msgid "SHIFT TWO"
 msgstr ""
 
-#: scripts/app/main.gd:72
+#: scripts/app/main.gd
 msgid "SHIFT THREE"
 msgstr ""
 
-#: scripts/app/main.gd:166
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr ""
 
-#: scripts/app/main.gd:167
+#: scripts/app/main.gd
 msgid "[Evidence added]"
 msgstr ""
 
-#: scripts/app/main.gd:168
+#: scripts/app/main.gd
 msgid "[Case board ready to submit]"
 msgstr ""
 
-#: scripts/app/main.gd:169
+#: scripts/app/main.gd
 msgid "[Warning tone]"
 msgstr ""
 
-#: scripts/app/main.gd:170
+#: scripts/app/main.gd
 msgid "[Amber klaxon: seal review escalated]"
 msgstr ""
 
-#: scripts/app/main.gd:171
+#: scripts/app/main.gd
 msgid "[Bulkhead lock: Bay C sealed]"
 msgstr ""
 
-#: scripts/app/main.gd:333
+#: scripts/app/main.gd
 msgid "The latest checkpoint was damaged. An earlier stable checkpoint was restored."
 msgstr ""
 
-#: scripts/app/main.gd:344 scripts/app/main.gd:2738
+#: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr ""
 
-#: scripts/app/main.gd:556
+#: scripts/app/main.gd
 msgid "YOUR SHIFT"
 msgstr ""
 
-#: scripts/app/main.gd:1072
+#: scripts/app/main.gd
 msgid "Your report is filed."
 msgstr ""
 
-#: scripts/app/main.gd:1078
+#: scripts/app/main.gd
 msgid "Press ENTER to begin the next shift."
 msgstr ""
 
-#: scripts/app/main.gd:1107
+#: scripts/app/main.gd
 #, c-format
 msgid "ON FILE — %s"
 msgstr ""
 
-#: scripts/app/main.gd:1155
+#: scripts/app/main.gd
 msgid "END OF RUN"
 msgstr ""
 
-#: scripts/app/main.gd:1169 scripts/app/main.gd:1243
+#: scripts/app/main.gd
 msgid "The shift record closes."
 msgstr ""
 
-#: scripts/app/main.gd:1244
+#: scripts/app/main.gd
 #, c-format
 msgid "Of the %d conclusions you filed, %d held."
 msgstr ""
 
-#: scripts/app/main.gd:1249
+#: scripts/app/main.gd
 #, c-format
 msgid " The first that did not hold: %s."
 msgstr ""
 
-#: scripts/app/main.gd:1257
+#: scripts/app/main.gd
 #, c-format
 msgid "SHIFT %d"
 msgstr ""
 
-#: scripts/app/main.gd:1307
+#: scripts/app/main.gd
 msgid "PROGRESS SAVED"
 msgstr ""
 
-#: scripts/app/main.gd:2024
+#: scripts/app/main.gd
 #, c-format
 msgid "E · %sCOMMIT — TIME ADVANCES"
 msgstr ""
 
-#: scripts/app/main.gd:2029
+#: scripts/app/main.gd
 #, c-format
 msgid "E · %sREAD — FREE"
 msgstr ""
 
-#: scripts/app/main.gd:2038
+#: scripts/app/main.gd
 msgid "ALREADY LOGGED — NOTHING MORE HERE"
 msgstr ""
 
-#: scripts/app/main.gd:2143
+#: scripts/app/main.gd
 msgid " · ONE OF TWO"
 msgstr ""
 
-#: scripts/app/main.gd:2176
+#: scripts/app/main.gd
 msgid "INSPECT"
 msgstr ""
 
-#: scripts/app/main.gd:2176
+#: scripts/app/main.gd
 msgid "USE"
 msgstr ""
 
-#: scripts/app/main.gd:2176
+#: scripts/app/main.gd
 msgid "VIEW"
 msgstr ""
 
-#: scripts/app/main.gd:2177 scripts/app/main.gd:2177
+#: scripts/app/main.gd
 msgid "TALK TO"
 msgstr ""
 
-#: scripts/app/main.gd:2181
+#: scripts/app/main.gd
 msgid "NOT YET — SOMETHING ELSE COMES FIRST"
 msgstr ""
 
-#: scripts/app/main.gd:2182
+#: scripts/app/main.gd
 #, c-format
 msgid "NOT YET — %s FIRST"
 msgstr ""
 
-#: scripts/app/main.gd:2187
+#: scripts/app/main.gd
 msgid "THE SHIFT MOVED PAST THIS"
 msgstr ""
 
-#: scripts/app/main.gd:2188
+#: scripts/app/main.gd
 msgid " · B FILE THE REPORT"
 msgstr ""
 
-#: scripts/app/main.gd:2362
+#: scripts/app/main.gd
 msgid "REPORT BLOCKED"
 msgstr ""
 
-#: scripts/app/main.gd:2405
+#: scripts/app/main.gd
 #, c-format
 msgid "The shift is not done: %s first."
 msgstr ""
 
-#: scripts/app/main.gd:2406
+#: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr ""
 
-#: scripts/app/main.gd:2429
+#: scripts/app/main.gd
 msgid "The record will not take this conclusion."
 msgstr ""
 
-#: scripts/app/main.gd:2437
+#: scripts/app/main.gd
 #, c-format
 msgid " (+%d more)"
 msgstr ""
 
-#: scripts/app/main.gd:2438
+#: scripts/app/main.gd
 #, c-format
 msgid "Not yet collected: %s%s"
 msgstr ""
 
-#: scripts/app/main.gd:2451
+#: scripts/app/main.gd
 #, c-format
 msgid "Short: %s"
 msgstr ""
 
-#: scripts/app/main.gd:2454 scripts/app/main.gd:2520
+#: scripts/app/main.gd
 msgid "The record will not take this conclusion yet."
 msgstr ""
 
-#: scripts/app/settings_service.gd:20
+#: scripts/app/settings_service.gd
 msgid "MASTER"
 msgstr ""
 
-#: scripts/app/settings_service.gd:21
+#: scripts/app/settings_service.gd
 msgid "MUSIC"
 msgstr ""
 
-#: scripts/app/settings_service.gd:22
+#: scripts/app/settings_service.gd
 msgid "EFFECTS"
 msgstr ""
 
-#: scenes/cargo_room.tscn:266
+#: scenes/cargo_room.tscn
 msgid "SEAL C-17"
 msgstr ""
 
-#: scenes/cargo_room.tscn:277
+#: scenes/cargo_room.tscn
 msgid "SEAL LAMP"
 msgstr ""
 
-#: scenes/cargo_room.tscn:288
+#: scenes/cargo_room.tscn
 msgid "CARGO TERMINAL"
 msgstr ""
 
-#: scenes/cargo_room.tscn:299
+#: scenes/cargo_room.tscn
 msgid "MARA VALE"
 msgstr ""
 
-#: scenes/cargo_room.tscn:310
+#: scenes/cargo_room.tscn
 msgid "CCTV MONITOR"
 msgstr ""
 
-#: scenes/growth_ring.tscn:153
+#: scenes/growth_ring.tscn
 msgid "DOSING STATION"
 msgstr ""
 
-#: scenes/growth_ring.tscn:165
+#: scenes/growth_ring.tscn
 msgid "BOUNDARY AISLE"
 msgstr ""
 
-#: scenes/growth_ring.tscn:176
+#: scenes/growth_ring.tscn
 msgid "DR. SOFI RASK"
 msgstr ""
 
-#: scenes/growth_ring.tscn:187
+#: scenes/growth_ring.tscn
 msgid "INDEX TERMINAL"
 msgstr ""
 
-#: scenes/growth_ring.tscn:198
+#: scenes/growth_ring.tscn
 msgid "SAMPLE BAY"
 msgstr ""
 
-#: scenes/holding_row.tscn:179
+#: scenes/holding_row.tscn
 msgid "CLEARANCE CONSOLE"
 msgstr ""
 
-#: scenes/holding_row.tscn:190
+#: scenes/holding_row.tscn
 msgid "TRANSFER TERMINAL"
 msgstr ""
 
-#: scenes/holding_row.tscn:201
+#: scenes/holding_row.tscn
 msgid "CELL 7"
 msgstr ""
 
-#: scenes/holding_row.tscn:212
+#: scenes/holding_row.tscn
 msgid "ARCHIVE INDEX"
 msgstr ""
 
-#: scenes/holding_row.tscn:223
+#: scenes/holding_row.tscn
 msgid "ESTER HOLM"
 msgstr ""
 
-#: scenes/holding_row.tscn:234
+#: scenes/holding_row.tscn
 msgid "ROW BOARD"
 msgstr ""
 
-#: scenes/holding_row.tscn:245
+#: scenes/holding_row.tscn
 msgid "LOCKERS"
 msgstr ""
 
-#: scenes/holding_row.tscn:256
+#: scenes/holding_row.tscn
 msgid "RATION NOTICE"
 msgstr ""
 
-#: scenes/holding_row.tscn:267
+#: scenes/holding_row.tscn
 msgid "CREW LISTING"
 msgstr ""

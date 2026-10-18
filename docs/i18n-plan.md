@@ -62,3 +62,25 @@ larger text size.
 
 Translations are machine-made (AI) and the store page and credits say so
 per language ("Vietnamese translation reviewed by the developer").
+
+## The core, as built (branch claude/i18n-core)
+
+- `SettingsService.language` (saved; empty until chosen) and `LANGUAGES`;
+  `available_languages()` offers English plus every language whose folder
+  `localization/content/<code>/` holds a JSON overlay.
+- First launch: `scripts/ui/language_picker.gd` before the title when more
+  than English is offered (English alone is saved as "en" without asking);
+  `configure_for_test` turns it off for the harness and every tool. The
+  pause menu's LANGUAGE row sits between DISPLAY and CAMERA.
+- Interface: `tr()` throughout scripts/ui and scripts/app;
+  `python tools/extract_ui_strings.py` writes `localization/ui.pot`, merges
+  every `localization/ui.<code>.po` and lists them in project.godot.
+- Story: `python tools/export_content_strings.py` writes the English maps,
+  `localization/content/en/`; a translation copies a file to
+  `localization/content/<code>/` and replaces the values. The loader merges
+  it at each chapter load (Main: at boot and at each new shift).
+- Gate: `python tools/check_translations.py <code>` (exit 1 on a hard miss);
+  the suite runs `test_text_fits_panels` per offered language and
+  `test_translations_ship_clean` over every offered overlay.
+- A language goes live by adding its overlay folder (and `ui.<code>.po`,
+  then re-running the extractor so project.godot lists it) - nothing else.
