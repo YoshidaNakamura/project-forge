@@ -121,6 +121,7 @@ WORDS = {
             "Ring Supervisor Adeyemi, recorded": "Giám sát vòng Adeyemi, ghi âm",
             "Block Supervisor Adeyemi, recorded": "Giám sát khu Adeyemi, ghi âm",
         },
+        "accept_kinds": {"Evidence": "chứng cứ", "Time": "thời gian"},
         "kinds": {"dialogue": "hội thoại", "person": "người", "object": "vật", "terminal": "máy trạm",
             "image": "hình ảnh", "report": "báo cáo"},
     },
@@ -466,7 +467,8 @@ def chapter_section(number: int, ch: dict, key: list[str]) -> list[str]:
     for slot in board.get("slots", []):
         if isinstance(slot, dict):
             name = slot.get("label", slot.get("id", "")) if W is WORDS["en"] else slot.get("prompt", slot.get("id", ""))
-            out.append(W["accepts"] % (name, ", ".join(slot.get("accepts", []))))
+            kinds = [W.get("accept_kinds", {}).get(k, k) for k in slot.get("accepts", [])]
+            out.append(W["accepts"] % (name, ", ".join(kinds)))
     out += ["", W["reports"], ""]
     for i, rep in enumerate(ch.get("reports", []), 1):
         out += ["%d. %s" % (i, rep.get("label", ""))]
