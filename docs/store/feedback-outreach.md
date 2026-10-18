@@ -535,6 +535,33 @@ decoy" problem the R4 evaluation found in shift 3. Question 4 lists
 examples but leaves the answer open. Nothing tells the tester whether
 their answers were right, which the game's own design also avoids.
 
+### (f) Vietnamese players and game-dev groups (posted by the founder)
+
+The game is in Vietnamese since build 56 (and in nine languages since build
+58), so Vietnamese testers who read no English can play it. For friends,
+use docs/store/gui-ban-be-vi.md. For a group the founder belongs to (a
+Facebook or Discord group for Vietnamese indie developers or players), this
+post; honest about the AI as everywhere else:
+
+```
+Chào mọi người. Mình là du học sinh, đang làm một game trinh thám pixel nhỏ
+tên Project Forge, làm cùng trợ lý AI (truyện và code viết cùng Claude, ảnh
+nền và chân dung có dùng AI vẽ lại; nhạc, âm thanh, giao diện do script của
+game tạo). Game miễn phí, chơi trên trình duyệt máy tính, khoảng 40 phút, có
+tiếng Việt (bản dịch do máy làm, mình đang cần người đọc góp ý).
+
+Bạn là kiểm toán viên ca đêm trên một con tàu di cư: đọc dấu vết, xếp chứng
+cứ lên bảng, nộp ba kết luận - và game không nói bạn đúng hay sai cho tới
+cuối đêm.
+
+Mình cần người chơi thử để biết: suy luận có công bằng không, chỗ nào bị kẹt,
+câu chữ tiếng Việt chỗ nào khó hiểu. Link (bản nháp, chỉ ai có link mới vào
+được): [SECRET LINK]
+
+Lần đầu mở game chọn Tiếng Việt. Góp ý gì cứ bình luận hoặc nhắn mình, ảnh
+chụp màn hình càng tốt. Cảm ơn mọi người!
+```
+
 ---
 
 ## 4. After the first round

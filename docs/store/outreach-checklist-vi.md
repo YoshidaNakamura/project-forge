@@ -18,6 +18,9 @@ Anh nằm ở `docs/store/feedback-outreach.md` (phần 3, mục a–e).
    - **r/playmygame**: bản nháp (c). Có thể đính kèm trailer
      `build/store/project-forge-trailer-1280x720.mp4` (27 giây).
    - **CLB Game Dev của QUT**: bản nháp (d) hoặc nhắn trong Discord của CLB.
+   - **Bạn bè người Việt** (không cần biết tiếng Anh): làm theo
+     `docs/store/gui-ban-be-vi.md` — có sẵn tin nhắn mẫu tiếng Việt.
+   - **Nhóm làm game / chơi game Việt** anh đang tham gia: bản nháp (f).
 6. **Sau 3–5 phản hồi**: dán kết quả (hoặc chụp màn hình phần Responses của
    form) vào chat. Claude sẽ tổng hợp và sửa game theo đó.
 
