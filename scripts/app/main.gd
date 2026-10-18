@@ -223,15 +223,16 @@ func boot() -> void:
 		push_error("Main boot requires PresentationEvents and InteractionController")
 		return
 
-	captions = _load_captions()
 	var loaded_settings: Dictionary = settings.load_settings()
 	if not loaded_settings.get("ok", false):
 		# A damaged settings file is not worth stopping for; defaults are fine and
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
-	# Every tr() from here on reads the chosen language (English until one is).
+	# Every tr() from here on reads the chosen language (English until one is),
+	# and the captions' words are read in it.
 	settings.apply_language()
+	captions = _load_captions()
 	# The stretch on every platform - a browser canvas on a 125% laptop is a
 	# 2.5x fit until it is told otherwise (R3-04). The window mode only on the
 	# desktop: a browser gives the page the screen from inside a keypress or
@@ -246,7 +247,7 @@ func boot() -> void:
 		settings.apply_window_mode()
 	_apply_text_scale()
 	_apply_captions_setting()
-	var ending_content: Dictionary = endings.load_content()
+	var ending_content: Dictionary = endings.load_content(EndingResolver.CONTENT_PATH, _story_locale())
 	if not ending_content.get("ok", false):
 		push_error("endings: %s" % str(ending_content.get("error", "unknown")))
 	var progress_loaded: Dictionary = progress.load_progress()
@@ -273,7 +274,10 @@ func boot() -> void:
 		_had_save_at_boot = not String(saves.peek_chapter_id().get("chapter_id", "")).is_empty()
 		_resume_chapter_from_save()
 
-	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path)
+	# The story text in the chosen language: read here, at each chapter load,
+	# so a language changed mid-shift reaches the story at the next shift or
+	# the way back to the title (the interface follows at once).
+	var loaded: Dictionary = ContentLoader.load_chapter(chapter_path, _story_locale())
 	if not loaded.get("ok", false):
 		push_error(String(loaded.get("error", "chapter load failed")))
 		return
@@ -1266,7 +1270,7 @@ func advance_to_next_chapter() -> bool:
 	var next_path := next_chapter_path()
 	if next_path.is_empty():
 		return false
-	var loaded: Dictionary = ContentLoader.load_chapter(next_path)
+	var loaded: Dictionary = ContentLoader.load_chapter(next_path, _story_locale())
 	if not loaded.get("ok", false):
 		push_error(String(loaded.get("error", "next chapter failed to load")))
 		return false
@@ -1723,8 +1727,17 @@ func _load_captions() -> Dictionary:
 		return FALLBACK_CAPTIONS.duplicate()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAPTIONS_PATH))
 	if parsed is Dictionary:
+		ContentLoader.localise(parsed, CAPTIONS_PATH, _story_locale())
 		return parsed
 	return FALLBACK_CAPTIONS.duplicate()
+
+
+## The language the story text is read in: the chosen one, English before a
+## choice (and for the harness and the tools, which never choose).
+func _story_locale() -> String:
+	if settings == null or not settings.has_language():
+		return SettingsService.SOURCE_LANGUAGE
+	return settings.language()
 
 
 ## The chapter's score: named by the content, tolerated when absent, never

@@ -17,7 +17,9 @@ const CONTENT_PATH := "res://content/endings.json"
 var content: Dictionary = {}
 
 
-func load_content(path: String = CONTENT_PATH) -> Dictionary:
+## The endings, their text in `locale` (ContentLoader.localise: English for
+## an empty locale, "en", or any line the overlay lacks).
+func load_content(path: String = CONTENT_PATH, locale: String = "") -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {"ok": false, "error": "endings content missing: %s" % path}
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -31,6 +33,7 @@ func load_content(path: String = CONTENT_PATH) -> Dictionary:
 	if not validation.get("ok", false):
 		return validation
 	content = parsed as Dictionary
+	ContentLoader.localise(content, path, locale)
 	return {"ok": true}
 
 
