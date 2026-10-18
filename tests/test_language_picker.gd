@@ -21,6 +21,7 @@ func run(a) -> void:
 	_test_english_alone_is_saved(a, "user://saves_test_lang_en_%d" % stamp)
 	_test_harness_never_asks(a, "user://saves_test_lang_off_%d" % stamp)
 	_test_pause_row(a, "user://settings_lang_row_%d.json" % stamp)
+	_test_withdrawn_language(a, "user://saves_test_lang_gone_%d" % stamp)
 	TranslationServer.set_locale("en")
 
 
@@ -159,6 +160,21 @@ func _test_pause_row(a, path: String) -> void:
 	tree.root.remove_child(menu)
 	menu.free()
 	TranslationServer.set_locale("en")
+
+
+## A language saved while it was offered, then withdrawn: the game reads
+## English and asks nothing.
+func _test_withdrawn_language(a, save_root: String) -> void:
+	var stored = SettingsService.new(save_root + "_settings.json")
+	stored.set_language("vi")
+	stored.save_settings()
+	var main = _boot(a, save_root, "res://tests/fixtures/no_such_folder")
+	if main == null:
+		return
+	a.is_true(not main.language_picker_open(), "A saved language asks nothing")
+	a.equals(main.settings.language(), "en", "A language no longer offered reads as English")
+	a.equals(TranslationServer.get_locale().get_slice("_", 0), "en", "...in the TranslationServer too")
+	_cleanup(main)
 
 
 func _strip_audio(main) -> void:

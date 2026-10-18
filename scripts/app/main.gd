@@ -229,6 +229,10 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
+	# A language saved by a build that offered it, and no longer offered
+	# (its overlay withdrawn): read English rather than half a translation.
+	if settings.has_language() and not settings.available_codes().has(settings.language()):
+		settings.set_language(SettingsService.SOURCE_LANGUAGE)
 	# Every tr() from here on reads the chosen language (English until one is),
 	# and the captions' words are read in it.
 	settings.apply_language()
@@ -792,6 +796,8 @@ func _on_language_changed() -> void:
 	if pause_menu != null and bool(pause_menu.get("from_title")):
 		_language_changed_on_title = true
 	_apply_text_scale()
+	if hud != null and hud.has_method("reword"):
+		hud.reword()
 	_refresh_duty_panel()
 	_refresh_target_prompt()
 	_sync_player_controls()

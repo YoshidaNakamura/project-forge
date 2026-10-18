@@ -47,6 +47,12 @@ const HINT := "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC c
 ## The house frame (studio review, UI-01), its tab cyan - the board: time holds here.
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect)
+	_reword_hint()
+
+
+## The hint row's words in the current language: at load, and on every
+## refresh, so a LANGUAGE change (which restyles the board) reaches them.
+func _reword_hint() -> void:
 	var hint := get_node_or_null("HintLabel") as Label
 	if hint != null:
 		hint.text = tr(HINT)
@@ -389,6 +395,7 @@ func counts_in(slot_id: String, node_id: String) -> bool:
 
 
 func _refresh() -> void:
+	_reword_hint()
 	var canvas := get_node_or_null("BoardCanvas")
 	if canvas != null:
 		canvas.queue_redraw()

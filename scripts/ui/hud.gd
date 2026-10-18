@@ -112,6 +112,18 @@ func configure(budget: int, thresholds: Array) -> void:
 	_redraw()
 
 
+## The HUD's own words again, in the current language (the pause menu's
+## LANGUAGE row): the action count, and the state line while it is routine -
+## an escalated state line is the chapter's text and stays as it was shown.
+func reword() -> void:
+	_resolve_nodes()
+	if action_label != null:
+		action_label.text = tr("MEANINGFUL ACTIONS %d / %d") % [action_count, action_budget]
+	if state_label != null and _current_state_color == STATE_GREEN:
+		state_label.text = tr(ROUTINE_TEXT)
+	_redraw()
+
+
 func show_committed(event: Dictionary) -> void:
 	_resolve_nodes()
 	if action_label == null:
