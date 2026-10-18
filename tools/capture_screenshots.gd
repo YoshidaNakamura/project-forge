@@ -14,6 +14,11 @@ extends SceneTree
 ##       tools/package_store_assets.py takes only the names it lists, from
 ##       build/screenshots/ itself.
 ##
+## In another language: ... --script res://tools/capture_screenshots.gd -- --lang=vi
+## takes the same shots with the interface and story in that language, into
+## build/screenshots/lang/<code>/ (the store shots are never touched). The
+## final choice is staged from its panel alone, in English.
+##
 ## Not headless: the headless renderer draws nothing, so this opens a real
 ## window for a few seconds and closes itself.
 
@@ -51,6 +56,11 @@ var main
 ## A panel staged on its own (the final choice) outlives Main's teardown
 ## unless it is tracked; a leftover one covered every later shot.
 var _staged_panel: Node
+## The language the shots are taken in ("" = English, the store's), and
+## where they go.
+var _lang := ""
+var _out_dir := OUT_DIR
+var _extra_dir := EXTRA_DIR
 
 
 func _initialize() -> void:
@@ -60,8 +70,14 @@ func _initialize() -> void:
 	DisplayServer.window_set_position(
 		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
 	)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(EXTRA_DIR))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			_lang = arg.trim_prefix("--lang=")
+	if not _lang.is_empty():
+		_out_dir = "res://build/screenshots/lang/%s" % _lang
+		_extra_dir = _out_dir
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_extra_dir))
 	# A script main loop does not load the main scene, so the stretch settings
 	# from project.godot are never applied and the game draws at 1:1 into the
 	# top-left corner of the window. Apply them here.
@@ -132,7 +148,7 @@ func _process(_delta: float) -> bool:
 			return false
 		push_error("%s: a caption still stood after %d frames - capturing anyway"
 			% [String(shot["name"]), REVEAL_CAP_FRAMES])
-	_capture(String(shot["name"]), EXTRA_DIR if bool(shot.get("extra", false)) else OUT_DIR)
+	_capture(String(shot["name"]), _extra_dir if bool(shot.get("extra", false)) else _out_dir)
 	_index += 1
 	_staged = false
 	return false
@@ -151,7 +167,7 @@ func _stage(step: String) -> void:
 			# its own title.
 			_dismiss_dialogue()
 			if main.dialogue == null or not main.dialogue.visible \
-					or String(main.dialogue.speaker_label.text) != String(main.TIME_RULE_TITLE):
+					or String(main.dialogue.speaker_label.text) != tr(String(main.TIME_RULE_TITLE)):
 				push_error("x1_shift_rules: the HOW THE SHIFT RUNS page is not up")
 		"room_at_seal":
 			# What is left of the briefing pages, then the room.
@@ -266,7 +282,16 @@ func _stage(step: String) -> void:
 func _boot(chapter_path: String) -> void:
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
-	main.configure_for_test(SAVE_ROOT)
+	if _lang.is_empty():
+		main.configure_for_test(SAVE_ROOT)
+	else:
+		# A settings file of its own, so the store run never inherits a
+		# language; saved before boot, which reads it.
+		main.configure_for_test("%s_%s" % [SAVE_ROOT, _lang])
+		main.settings.set_language(_lang)
+		main.settings.save_settings()
+		if main.settings.language() != _lang:
+			push_error("--lang=%s is not a language the game knows" % _lang)
 	main.chapter_cards = false
 	# Pin the chapter: a non-empty list stops _load_chapter_list from replacing
 	# it, and a cleared save stops _resume_chapter_from_save from overriding it.
@@ -433,7 +458,7 @@ func _caption_up() -> bool:
 	return label.modulate.a > 0.0
 
 
-func _capture(name: String, dir := OUT_DIR) -> void:
+func _capture(name: String, dir: String) -> void:
 	# A screenshot on a store page is a promise, and a line cut at "hearin"
 	# breaks it: the shot must never catch the typewriter.
 	if _dialogue_revealing():
