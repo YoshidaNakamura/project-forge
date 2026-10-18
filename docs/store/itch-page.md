@@ -128,7 +128,8 @@ Content notes: workplace coercion, people treated as stock, an institutional
 cover-up. No graphic violence.
 
 **Languages.** English, Tiếng Việt, Español, Português (Brasil), Français,
-Deutsch and Русский, chosen when the game first opens or from the pause menu.
+Deutsch, Русский, 简体中文 and 日本語, chosen when the game first opens or from
+the pause menu.
 The translations are machine-made (AI), checked by the game's own tests and by
 AI readers, not yet by native speakers - tell us about any line that reads
 wrong.
