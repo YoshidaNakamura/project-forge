@@ -254,6 +254,15 @@ msgstr "HECHO CON EL MOTOR GODOT"
 msgid "ESC back"
 msgstr "ESC volver"
 
+#: scripts/ui/credits_panel.gd
+#, c-format
+msgid ""
+"Chinese and Japanese type: Fusion Pixel Font by TakWolf\n"
+"(%s), cut to the characters this game prints."
+msgstr ""
+"Letra china y japonesa: Fusion Pixel Font de TakWolf\n"
+"(%s), recortada a los caracteres que usa este juego."
+
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
 msgstr "CÓMO FUNCIONA EL TURNO"

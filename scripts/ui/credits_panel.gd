@@ -93,14 +93,13 @@ func text_bottom() -> float:
 ## fallback, scripts/app/font_fallbacks.gd); its licence asks that its
 ## notice travel with the game, so it follows the engine's.
 const FONT_LICENSE := "res://assets/fonts/licenses/fusion-pixel/OFL.txt"
+const FONT_SOURCE := "github.com/TakWolf/fusion-pixel-font"
 
 
 static func font_notice() -> String:
 	var text := FileAccess.get_file_as_string(FONT_LICENSE)
-	return "Chinese and Japanese type: Fusion Pixel Font by TakWolf
-(github.com/TakWolf/fusion-pixel-font), cut to the characters this game prints.
-
-" + text
+	var heading := TranslationServer.translate("Chinese and Japanese type: Fusion Pixel Font by TakWolf\n(%s), cut to the characters this game prints.") % FONT_SOURCE  # i18n
+	return heading + "\n\n" + text
 
 
 ## The engine's licence as shown - the tests hold the screen to it.

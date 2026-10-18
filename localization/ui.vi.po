@@ -254,6 +254,15 @@ msgstr "LÀM BẰNG CÔNG CỤ GODOT"
 msgid "ESC back"
 msgstr "ESC quay lại"
 
+#: scripts/ui/credits_panel.gd
+#, c-format
+msgid ""
+"Chinese and Japanese type: Fusion Pixel Font by TakWolf\n"
+"(%s), cut to the characters this game prints."
+msgstr ""
+"Chữ Trung và chữ Nhật: phông Fusion Pixel Font của TakWolf\n"
+"(%s), chỉ giữ những ký tự trò chơi này dùng."
+
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
 msgstr "CA TRỰC DIỄN RA THẾ NÀO"

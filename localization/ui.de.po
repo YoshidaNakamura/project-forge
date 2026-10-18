@@ -254,6 +254,15 @@ msgstr "ERSTELLT MIT DER GODOT ENGINE"
 msgid "ESC back"
 msgstr "ESC zurück"
 
+#: scripts/ui/credits_panel.gd
+#, c-format
+msgid ""
+"Chinese and Japanese type: Fusion Pixel Font by TakWolf\n"
+"(%s), cut to the characters this game prints."
+msgstr ""
+"Chinesische und japanische Schrift: Fusion Pixel Font von TakWolf\n"
+"(%s), auf die Zeichen dieses Spiels zugeschnitten."
+
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
 msgstr "SO LÄUFT DIE SCHICHT"
