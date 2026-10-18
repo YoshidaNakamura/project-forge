@@ -35,7 +35,7 @@
   "clues.cell_names.source.label": "Celda 7",
   "interactions.read_row_board.prompt": "Leer el panel sobre la esclusa",
   "interactions.read_row_board.confirmation": "",
-  "interactions.read_row_board.text": "BLOQUE G — PASILLO DE CONTENCIÓN — DENTRO DE TOLERANCIA. Dice eso desde antes de que empezara tu turno, y el bloque ha estado retenido todo el tiempo. Debajo, el registro de la cámara del pasillo: noventa segundos perdidos a las 02:41, archivados como fallo de soporte.",
+  "interactions.read_row_board.text": "BLOQUE G — PASILLO DE CONTENCIÓN — EN TOLERANCIA. Dice eso desde antes de que empezara tu turno, y el bloque ha estado retenido todo el tiempo. Debajo, el registro de la cámara del pasillo: noventa segundos perdidos a las 02:41, archivados como fallo de soporte.",
   "interactions.read_locker_row.prompt": "Leer los números de las taquillas",
   "interactions.read_locker_row.confirmation": "",
   "interactions.read_locker_row.text": "Ocho taquillas de EPI, una por cuidador de la serie MV: seis con placa del 01 al 06, dos placas en blanco. La numeración no vuelve a empezar al otro lado del tabique, en el de los corrales. La primera placa de celda dice 07.",
@@ -88,7 +88,7 @@
   "conclusion_copy.command_line": "MANDO: La estructura de las series es un asunto administrativo y no constituye prueba de la estructura del programa. Tus informes de la Bahía C y del Anillo B se han consolidado con este bajo el incidente GC-6.",
   "conclusion_copy.npc_line": "HOLM: No pongas mi nombre en el informe. Pon el número.",
   "chapter_end.title": "FIN DEL TURNO TRES",
-  "chapter_end.body": "El pasillo de contención queda registrado y cerrado. El panel sobre la esclusa ha dicho lo mismo todo el turno: BLOQUE G — PASILLO DE CONTENCIÓN — DENTRO DE TOLERANCIA.",
-  "chapter_end.continue_line": "Se ha emitido tu siguiente asignación. Pulsa ENTER para empezar el turno.",
+  "chapter_end.body": "El pasillo de contención queda registrado y cerrado. El panel de la esclusa dijo lo mismo todo el turno: BLOQUE G — PASILLO DE CONTENCIÓN — EN TOLERANCIA.",
+  "chapter_end.continue_line": "Nueva asignación emitida. Pulsa ENTER para empezar el turno.",
   "chapter_end.final_line": "Se cierra el expediente del turno."
 }

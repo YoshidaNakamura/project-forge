@@ -1,6 +1,6 @@
 {
   "title": "Anillo de cultivo B — Segundo crecimiento",
-  "central_question": "¿El programa biológico está diseñado para alimentar a la colonia, o para sustituir un ecosistema?",
+  "central_question": "¿El programa biológico busca alimentar a la colonia, o sustituir un ecosistema?",
   "briefing.text": "Turno de noche, Anillo de cultivo B, dos semanas después de que subiera el lote de la Bahía C. El Banco A ha vuelto a caer y el comité de raciones quiere una cifra para el ciclo de despertar. Revisa el circuito de suministro, recorre las bandejas del límite, lee los índices. Registra solo lo que puedas probar.",
   "briefing.time_rule": "Como antes: solo CONFIRMAR gasta las {actions} acciones de esta noche. Antes de presentar, queda sitio para una cosa que nadie te pidió.",
   "duties.water_check.label": "Revisar el circuito de suministro",
@@ -50,7 +50,7 @@
   "interactions.press_rask.text": "Rask elimina el tercio más fuerte del Banco B mientras miras y lo registra como mortandad. Cuarta entresaca de este ciclo. Un éxito más lento, dice, es el único que este anillo sobrevive; y escribe la tasa de mortandad de mañana antes de que se cuente la de esta noche. El programa lee las pérdidas como bajo rendimiento y planta más de la línea. Rask no te pide que te vayas. Te pide que no redondees sus cifras hacia arriba.",
   "interactions.read_index_terminal.prompt": "¿Aceptar el ensayo SG-2 en tu bitácora del turno?",
   "interactions.read_index_terminal.confirmation": "CONFIRMAR — EL TIEMPO AVANZA",
-  "interactions.read_index_terminal.text": "Fracción comestible del 4.1 por ciento. Proteína en trazas. La terminal recomienda la terminación. Detrás de la lectura, el riel de nutrientes está intacto y presurizado. Sobre ENSAYO FALLIDO, la cabecera de la pantalla dice ANILLO B · SEGUNDO CRECIMIENTO · SEGÚN LO PREVISTO.",
+  "interactions.read_index_terminal.text": "Fracción comestible del 4.1 por ciento. Proteína en trazas. La terminal recomienda la terminación. Detrás de la lectura, el riel de nutrientes está intacto y presurizado. Sobre ENSAYO FALLIDO, la cabecera de la pantalla dice ANILLO B · SEGUNDO CRECIMIENTO · EN PLAZO.",
   "interactions.open_sample_bay.prompt": "¿Abrir la bahía de muestras y registrar las etiquetas de la cepa?",
   "interactions.open_sample_bay.confirmation": "CONFIRMAR — EL TIEMPO AVANZA",
   "interactions.open_sample_bay.text": "Lote de cepa BIO-6, sublote 6-C. Clase de admisión K-BLACK, clave C0-ASH. Las etiquetas se imprimieron doce días antes de que llegara la cepa, y ningún campo es para alimento.",
@@ -75,7 +75,7 @@
   "conclusion_copy.command_line": "MANDO: El Anillo de cultivo B sigue dentro de la tolerancia del programa. Tu informe de la Bahía C se ha adjuntado al incidente HC-9 como material de apoyo.",
   "conclusion_copy.npc_line": "RASK: Resembrarán el Banco A por la mañana. Vuelve dentro de nueve días y mira por dónde va la línea.",
   "chapter_end.title": "FIN DEL TURNO DOS",
-  "chapter_end.body": "El Anillo B queda registrado y cerrado para inspección. Sobre ENSAYO FALLIDO, la cabecera de la terminal de índices ha dicho lo mismo todo el turno: ANILLO B · SEGUNDO CRECIMIENTO · SEGÚN LO PREVISTO.",
-  "chapter_end.continue_line": "Se ha emitido tu siguiente asignación. Pulsa ENTER para empezar el turno.",
+  "chapter_end.body": "El Anillo B queda registrado y cerrado para inspección. Sobre ENSAYO FALLIDO, la terminal dijo lo mismo todo el turno: ANILLO B · SEGUNDO CRECIMIENTO · EN PLAZO.",
+  "chapter_end.continue_line": "Nueva asignación emitida. Pulsa ENTER para empezar el turno.",
   "chapter_end.final_line": "Se cierra el expediente del turno."
 }
