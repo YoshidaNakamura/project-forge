@@ -50,8 +50,8 @@ In Chinese this means:
 | COMMIT — TIME ADVANCES | 执行 - 时间推进 | the amber tag; "COMMIT" alone → 执行. In the content's `confirmation` the separator is " - " (the tab is the words before it; the game splits on " — " or " - ", and Forge Pixel's U+2014 is a narrow Latin dash) |
 | SUBMIT — … — CANNOT REVISE | 提交 - 时间推进 - 不可修改 | |
 | READ — FREE | 查阅――免费 | |
-| action(s) (budget) | 行动 | "one of tonight's 7 actions" → "今晚 7 次行动中的一次" |
-| free (costs nothing) | 免费 / 不花费任何行动 | |
+| action(s) (budget) | 行动 | "one of tonight's 7 actions" → "今晚 7 次行动中的一次"; COMMIT in running text is quoted: 凡标有“执行”的操作 |
+| free (costs nothing) | 免费 / 不消耗行动 | an action is 占用 / 消耗, not 花费 |
 | duty | 任务 | the HUD checklist |
 | Command | 指挥部 | the ship's authority; "the Command chain" → "指挥链" |
 | ark ship | 方舟船 | "this ship" → "这艘船" |
@@ -59,8 +59,9 @@ In Chinese this means:
 | cargo bay | 货舱 | |
 | seal / seal breach | 封条 / 封条破损 | "the seal was laid again" → "封条被重新封上" |
 | stripe (of a seal) | 封带 | |
-| seal certificate / recertified | 封条证书 / 证书重签 | |
-| manifest | 货单 | |
+| seal certificate / recertified / reissued | 封条证书 / 重新认证 / 重新签发 | not 重签, which reads as "re-signed" |
+| manifest / transfer line | 货单 / 转运记录行 | not 转运行, which parses as 转 / 运行 |
+| override (card of override classes) | 超控（超控等级卡） | not 越权, which is abuse of authority |
 | countersign | 副署 | "COUNTERSIGN I. ILYAN" → "副署 I. ILYAN"; the rubber block → 副署印章 |
 | lane / lane lock / lane power | 通道 / 通道闸门 / 通道电源 | the transfer lock → 转运闸 |
 | cradle | 托架 | |
@@ -68,7 +69,7 @@ In Chinese this means:
 | badge / badge in | 工牌 / 刷工牌进场 | |
 | incident | 事故 | "incident SB-17" → "SB-17 号事故" or "事故 SB-17" |
 | stop / stop-order | 停工 / 停工单 | "somebody signs for the stop" → "总得有人为停工签字" |
-| hearing | 听证会 | |
+| hearing | 听证会 | "sit a hearing" → 出席听证会 |
 | berth / wake-tier / hibernation stack | 铺位 / 优先唤醒层 / 休眠舱层 | |
 | growth ring | 培育环 | |
 | tray / bank | 培育盘 / 区 | Bank A → A 区 |

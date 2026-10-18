@@ -2,7 +2,7 @@
   "title": "B 号培育环――次生植被",
   "central_question": "这个生物计划是为了养活殖民地，还是为了取代一个生态系统？",
   "briefing.text": "夜班，B 号培育环，C 舱那批货上来已经两周。A 区又垮了，配给委员会要在唤醒周期之前拿到一个数字。检查供给回路，巡查边界培育盘，读取各项指数。只记录你能证明的。",
-  "briefing.time_rule": "和之前一样：只有执行会花掉今晚的 {actions} 次行动。提交之前，还有余地做一件没人要求你做的事。",
+  "briefing.time_rule": "和之前一样：只有“执行”会占用今晚的 {actions} 次行动。提交之前，还来得及做一件没人要求你做的事。",
   "duties.water_check.label": "检查供给回路",
   "duties.tray_check.label": "检查边界培育盘",
   "duties.index_check.label": "读取营养指数",
@@ -56,7 +56,7 @@
   "interactions.open_sample_bay.text": "品系批次 BIO-6，子批次 6-C。入库等级 K-BLACK，密钥 C0-ASH。标签在品系到货前十二天就已印好，上面没有一个字段是关于食物的。",
   "interactions.submit_report.prompt": "锁定这份报告并结束本班？",
   "interactions.submit_report.confirmation": "提交 - 时间推进 - 不可修改",
-  "interactions.submit_report.text": "本班记录归档。B 号培育环仍以 HC-9 号事故立案未结。",
+  "interactions.submit_report.text": "本班记录归档。B 号培育环的 HC-9 号事故仍未结案。",
   "board.nodes.rask.label": "Sofi Rask 博士",
   "board.nodes.ring_b.label": "B 号培育环",
   "board.nodes.bypass.label": "未加药的旁通供给",
@@ -76,6 +76,6 @@
   "conclusion_copy.npc_line": "RASK：明天早上 A 区会重新播种。九天后再来，看看这个品系长到了哪里。",
   "chapter_end.title": "第二班结束",
   "chapter_end.body": "B 环已记录并封闭待查。在“试验失败”上方，指数终端的标题整班都显示同一句话：B 环 · 次生植被 · 按计划进行。",
-  "chapter_end.continue_line": "你的下一项任务已下达。按 ENTER 开始本班。",
+  "chapter_end.continue_line": "你的下一项任务已下达。按 ENTER 开始下一班。",
   "chapter_end.final_line": "本班记录归档。"
 }

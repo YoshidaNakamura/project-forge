@@ -265,7 +265,7 @@ msgstr "执行"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "Walking, reading and the case board"
-msgstr "走动、查阅和案情板"
+msgstr "走动、查阅和使用案情板"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "ENTER continue"
