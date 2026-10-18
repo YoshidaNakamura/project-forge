@@ -1,0 +1,8 @@
+{
+  "time_advance": "[班次标记：已记录关键行动]",
+  "clue_acquired": "[新增证据]",
+  "board_ready": "[案情板可以提交]",
+  "warning": "[警示音]",
+  "alarm_state": "[黄色警笛：封条审查升级]",
+  "lockdown_state": "[舱壁锁闭：C 舱已封闭]"
+}

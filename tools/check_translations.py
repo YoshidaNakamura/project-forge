@@ -22,7 +22,8 @@ Reported, not failed:
     of codes and names alone is allowed to stay as it is);
   - a name from the plan's never-translated list the English has and the
     translation does not (a case ending may have changed it on purpose);
-  - a confirmation without its " — " (the commit tab is the words before it);
+  - a confirmation without its " — " or " - " (the commit tab is the words
+    before it);
   - length: each file's ratio to the English, and the lines that grew most -
     test_text_fits_panels measures the real fit, per language.
 
@@ -153,8 +154,10 @@ def check_content(code: str, root: Path, english_root: Path, ui: dict[str, str])
             for name in NAMES:
                 if name in line and name not in value:
                     soft.append(f"{code}/{rel}: {key} does not carry the name {name!r}")
-            if key.endswith(".confirmation") and " \u2014 " in line and " \u2014 " not in value:
-                soft.append(f"{code}/{rel}: {key} has no ' \u2014 ' (the commit tab is the words before it)")
+            # The tab is cut at " \u2014 " or " - " (dialogue_panel): Chinese and
+            # Japanese use " - ", Forge Pixel's U+2014 being a narrow Latin dash.
+            if key.endswith(".confirmation") and " \u2014 " in line and " \u2014 " not in value and " - " not in value:
+                soft.append(f"{code}/{rel}: {key} has no ' \u2014 ' or ' - ' (the commit tab is the words before it)")
             if key == "briefing.time_rule":
                 for cue in CUES:
                     shown = ui.get(cue, "")
