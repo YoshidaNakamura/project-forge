@@ -81,7 +81,7 @@ def required_paths() -> list[str]:
             # A chapter listed but not written is itself a finding.
             continue
         chapter = json.loads(source.read_text(encoding="utf-8"))
-        for key in ("room_scene", "ambience_audio", "music_audio"):
+        for key in ("room_scene", "music_audio"):
             if chapter.get(key):
                 paths.append(chapter[key])
     return list(dict.fromkeys(paths))

@@ -14,14 +14,16 @@ Two halves live here and only one of them still writes into the game:
         at most 55% of its energy under 120 Hz and at least 40% in
         120-1000 Hz (verify_sfx; an exception is argued at its job).
   BEDS  (--beds)
-        the ambiences and tension beds. The music is LOCKED - every
-        assets/audio/*.ogg stays byte-identical - so --beds renders into
-        build/audio_beds/ and this tool can no longer write an .ogg into the
-        game. The bed code stays as the record of how the locked files were
-        made; it burns the RNG draws the retired sine cues took before it,
-        so the noise is the realisation the locked files were rendered
-        from (the Ogg bytes never match anyway, see encode_ogg). Either way
-        the run ends by checking that no .ogg under assets/audio changed.
+        the tension beds. The music is LOCKED - every assets/audio/*.ogg
+        stays byte-identical - so --beds renders into build/audio_beds/ and
+        this tool can no longer write an .ogg into the game. The bed code
+        stays as the record of how the locked files were made; it burns the
+        RNG draws the removed room ambience took before it, so the noise is
+        the realisation the locked files were rendered from (the Ogg bytes
+        never match anyway, see encode_ogg). The room ambience beds were
+        removed from the game on 2026-10-18 and are no longer generated.
+        Either way the run ends by checking that no .ogg under assets/audio
+        changed.
 """
 
 from __future__ import annotations
@@ -126,149 +128,11 @@ def soft_noise(n: int, color: float = 0.0, rng: np.random.Generator | None = Non
     return y
 
 
-def settle_rms(samples: np.ndarray, target_db: float, peak_ceiling: float = 0.45) -> np.ndarray:
-    """Scale to a target loudness with a peak safety. Ambience is a floor for
-    the score to stand on, so it is pinned by RMS - peak normalising a bed
-    makes its loudness a lottery drawn by whichever transient is tallest."""
-    rms = float(np.sqrt(np.mean(samples ** 2)))
-    if rms < 1e-9:
-        return samples
-    scaled = samples * (10.0 ** (target_db / 20.0) / rms)
-    peak = float(np.max(np.abs(scaled)))
-    if peak > peak_ceiling:
-        scaled *= peak_ceiling / peak
-    return scaled
-
-
-def carve_band(samples: np.ndarray, lo: float = 140.0, hi: float = 700.0,
-               depth_db: float = -18.0) -> np.ndarray:
-    """Band-stop the music's register out of a bed. The score's pitches live
-    between roughly 165 and 295 Hz; an ambience drone or noise plateau parked
-    there beats against them a few hertz apart, which headphones read as a
-    buzz riding the music. Circular FFT filtering keeps loop seams seamless.
-    Applied BEFORE settle_rms so the target loudness is unchanged."""
-    gain = 10.0 ** (depth_db / 20.0)
-    n = samples.shape[0]
-    freqs = np.fft.rfftfreq(n, 1.0 / SR)
-    shape = np.ones(freqs.size)
-    lo_edge, hi_edge = lo * 0.75, hi * 1.3
-    for i, f in enumerate(freqs):
-        if lo <= f <= hi:
-            shape[i] = gain
-        elif lo_edge < f < lo:
-            x = (f - lo_edge) / (lo - lo_edge)
-            shape[i] = 1.0 + (gain - 1.0) * 0.5 * (1.0 - math.cos(math.pi * x))
-        elif hi < f < hi_edge:
-            x = (f - hi) / (hi_edge - hi)
-            shape[i] = gain + (1.0 - gain) * 0.5 * (1.0 - math.cos(math.pi * x))
-    if samples.ndim == 1:
-        return np.fft.irfft(np.fft.rfft(samples) * shape, n)
-    carved = np.empty_like(samples)
-    for channel in range(samples.shape[1]):
-        carved[:, channel] = np.fft.irfft(np.fft.rfft(samples[:, channel]) * shape, n)
-    return carved
-
-
 def normalize_peak(samples: np.ndarray, peak: float = 0.55) -> np.ndarray:
     m = float(np.max(np.abs(samples)))
     if m < 1e-9:
         return samples
     return samples * (peak / m)
-
-
-def cargo_ambience(duration: float = 60.0) -> np.ndarray:
-    n = int(SR * duration)
-    t = np.arange(n) / SR
-    vent = soft_noise(n, 0.92) * 0.22
-    belt = soft_noise(n, 0.85) * 0.02
-    belt *= 0.85 + 0.15 * np.sin(2.0 * math.pi * 0.9 * t)
-    hum_l = 0.05 * np.sin(2.0 * math.pi * 58.0 * t)
-    hum_r = 0.05 * np.sin(2.0 * math.pi * 61.5 * t + 0.4)
-    crowd = soft_noise(n, 0.97) * 0.04
-    crowd *= 0.5 + 0.5 * np.sin(2.0 * math.pi * 0.11 * t + 1.2)
-    left = vent * 0.9 + belt * 1.05 + hum_l + crowd * 0.8
-    right = vent * 1.05 + belt * 0.9 + hum_r + crowd * 1.1
-    stereo = np.stack([left, right], axis=1)
-    stereo = make_seamless(stereo, 120.0)
-    stereo = carve_band(stereo)
-    return settle_rms(stereo, -27.0)
-
-
-def growth_ambience(duration: float = 60.0) -> np.ndarray:
-    """Growth Ring B. Ballast hum off the grow lights, water moving somewhere
-    under it, irrigation ticking on its cycle, and the cold return line dripping
-    where it should not be. Deliberately steadier and higher than the cargo bay -
-    this room is being kept alive on purpose."""
-    n = int(SR * duration)
-    t = np.arange(n) / SR
-
-    # Two light banks slightly out of tune with each other, so the hum beats.
-    hum_l = 0.055 * np.sin(2.0 * math.pi * 100.0 * t) + 0.026 * np.sin(2.0 * math.pi * 200.0 * t + 0.3)
-    hum_r = 0.055 * np.sin(2.0 * math.pi * 100.6 * t + 0.5) + 0.026 * np.sin(2.0 * math.pi * 201.2 * t)
-
-    # Solution moving through the manifolds.
-    flow = soft_noise(n, 0.90) * 0.115
-    flow *= 0.80 + 0.20 * np.sin(2.0 * math.pi * 0.07 * t)
-
-    # Emitters pulsing on their cycle.
-    ticks = np.zeros(n)
-    tick_len = int(SR * 0.014)
-    tick_env = np.exp(-np.linspace(0.0, 9.0, tick_len))
-    for start in range(int(SR * 0.6), n - tick_len, int(SR * 4.0)):
-        ticks[start:start + tick_len] += tick_env * 0.42
-
-    # The cold return line. Irregular on purpose: a regular drip reads as music.
-    drips = np.zeros(n)
-    drip_len = int(SR * 0.055)
-    drip_env = np.exp(-np.linspace(0.0, 13.0, drip_len))
-    drip_tone = np.sin(2.0 * math.pi * 780.0 * np.arange(drip_len) / SR)
-    pos = int(SR * 2.1)
-    while pos < n - drip_len:
-        drips[pos:pos + drip_len] += drip_env * drip_tone * 0.30
-        pos += int(SR * (2.2 + 2.4 * float(RNG.random())))
-
-    left = hum_l + flow * 1.02 + ticks * 0.85 + drips * 1.05
-    right = hum_r + flow * 0.95 + ticks * 1.05 + drips * 0.80
-    stereo = np.stack([left, right], axis=1)
-    stereo = make_seamless(stereo, 120.0)
-    stereo = carve_band(stereo)
-    return settle_rms(stereo, -28.5)
-
-
-def holding_ambience(duration: float = 60.0) -> np.ndarray:
-    """Block G. Cell fans on a slow beat, a shutter cycling somewhere down the
-    row, and the tick of a cold archive drive. Colder and emptier than either
-    earlier room - nothing in here is being grown, only kept."""
-    n = int(SR * duration)
-    t = np.arange(n) / SR
-
-    fans = soft_noise(n, 0.94) * 0.15
-    fans *= 0.82 + 0.18 * np.sin(2.0 * math.pi * 0.19 * t)
-    room = 0.035 * np.sin(2.0 * math.pi * 84.0 * t) + 0.02 * np.sin(2.0 * math.pi * 126.0 * t + 0.6)
-
-    # A shutter cycling down the row: a short slide, then a stop.
-    shutter = np.zeros(n)
-    slide_len = int(SR * 0.55)
-    slide = soft_noise(slide_len, 0.55) * np.linspace(1.0, 0.15, slide_len) * 0.35
-    stop_len = int(SR * 0.05)
-    stop = np.exp(-np.linspace(0.0, 11.0, stop_len)) * 0.5
-    for start in range(int(SR * 6.0), n - slide_len - stop_len, int(SR * 17.0)):
-        shutter[start:start + slide_len] += slide
-        shutter[start + slide_len:start + slide_len + stop_len] += stop
-
-    # The archive drive. Regular, because a machine is the only honest thing here.
-    drive = np.zeros(n)
-    tick_len = int(SR * 0.006)
-    tick_env = np.exp(-np.linspace(0.0, 7.0, tick_len))
-    for start in range(0, n - tick_len, int(SR * 1.1)):
-        drive[start:start + tick_len] += tick_env * 0.22
-
-    left = fans * 1.05 + room + shutter * 0.9 + drive * 0.7
-    right = fans * 0.92 + room + shutter * 1.05 + drive * 1.0
-    stereo = np.stack([left, right], axis=1)
-    stereo = make_seamless(stereo, 120.0)
-    stereo = carve_band(stereo)
-    return settle_rms(stereo, -33.0)
 
 
 def tension_bed(duration: float, dense: bool) -> np.ndarray:
@@ -687,45 +551,27 @@ def render_sfx() -> None:
         write_wav(AUDIO_DIR / (name + ".wav"), samples)
 
 
-def _burn_legacy_draws() -> None:
-    """The 2026-08 run rendered time_advance (two noise clangs of 0.12 s) and
-    warning (0.7 s of thump) between the tension beds and the growth ring,
-    all from the shared stream. Those cues are re-voiced on their own
-    streams now; taking the same draws here keeps growth_ambience and
-    holding_ambience the realisation the locked files were rendered from."""
-    for n in (int(0.12 * SR), int(0.12 * SR), int(0.7 * SR)):
-        RNG.normal(0.0, 1.0, n)
+def _burn_ambience_draws() -> None:
+    """The room ambience beds were removed on 2026-10-18 (founder's first
+    play-test: the hiss was far too loud). cargo_ambience took three 60-s
+    noise draws from the shared stream before the tension beds; taking the
+    same draws here keeps the tension beds the realisation the locked files
+    were rendered from."""
+    for _ in range(3):
+        RNG.normal(0.0, 1.0, int(SR * 60.0))
 
 
 def render_beds() -> None:
-    """The record of the locked beds. Written under build/, never over the
-    shipped .ogg files."""
+    """The record of the locked tension beds. Written under build/, never
+    over the shipped .ogg files."""
     BEDS_DIR.mkdir(parents=True, exist_ok=True)
     print("BEDS -> %s (the shipped .ogg files are locked and are not touched)" % BEDS_DIR.relative_to(ROOT).as_posix())
+    _burn_ambience_draws()
     jobs = [
-        ("cargo_ambience.ogg", cargo_ambience(60.0)),
         ("tension_low.ogg", tension_bed(45.0, dense=False)),
         ("tension_high.ogg", tension_bed(45.0, dense=True)),
     ]
-    _burn_legacy_draws()
-    jobs += [
-        ("growth_ambience.ogg", growth_ambience(60.0)),
-        ("holding_ambience.ogg", holding_ambience(60.0)),
-    ]
     for name, samples in jobs:
-        if name.endswith("_ambience.ogg"):
-            rms_db = 20.0 * math.log10(max(float(np.sqrt(np.mean(samples ** 2))), 1e-9))
-            # The score's own generator holds music at or under -14 dB RMS and
-            # in practice near -19; a bed within a few dB of that is not a
-            # floor, it is a rival. The founder heard exactly that.
-            assert rms_db <= -25.0, "%s: %.1f dB RMS - loud enough to fight the score" % (name, rms_db)
-            mono = samples.mean(axis=1) if samples.ndim > 1 else samples
-            spectrum = np.abs(np.fft.rfft(mono)) ** 2
-            freqs = np.fft.rfftfreq(mono.size, 1.0 / SR)
-            share = float(spectrum[(freqs >= 140.0) & (freqs < 700.0)].sum() / (spectrum.sum() or 1.0))
-            # The score's pitches live in this register; a bed may only pass
-            # through it, never sit in it. See carve_band.
-            assert share <= 0.10, "%s: %.0f%% of energy in 140-700 Hz - buzzing under the score" % (name, share * 100)
         wav_path = BEDS_DIR / (Path(name).stem + ".wav")
         write_wav(wav_path, samples)
         encode_ogg(wav_path, BEDS_DIR / name)
@@ -743,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--sfx-only", action="store_true",
                        help="render the .wav cues into assets/audio (the default; the flag says it out loud)")
     group.add_argument("--beds", action="store_true",
-                       help="also render the ambiences and tension beds - into build/audio_beds/, never over assets/audio/*.ogg")
+                       help="also render the tension beds - into build/audio_beds/, never over assets/audio/*.ogg")
     args = parser.parse_args(argv)
     before = ogg_fingerprints()
     render_sfx()

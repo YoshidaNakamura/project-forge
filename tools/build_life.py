@@ -11,6 +11,8 @@ px and splashes in three frames - and the wall's grow lamps pulse in two
 steps; in the holding row the floor vents' fans turn in three frames and
 the watch bank's six screens run a chase. All at one texel per world pixel,
 from the rooms' own palette (tools/palette.py) and the scenes' own tiles.
+(The room sound beds and their captions were removed on 2026-10-18 - the
+founder found the hiss far too loud; the moving machinery stays.)
 
 Reduced motion holds every strip on its first frame (room_life.gd).
 

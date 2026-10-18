@@ -70,7 +70,7 @@ HUD = [
     (0, 0, 320, 90),  # actions and alert plate
     (960, 0, 1280, 110),  # duties
     (470, 620, 810, 668),  # the prompt
-    (300, 668, 980, 704),  # the ambient caption
+    (300, 668, 980, 704),  # the caption
 ]
 # Luma targets (R3-07); they were 35-45 / 200 / 20 on the brightest channel.
 TARGETS = {"median": (28, 38), "p99": (170, 255), "corners": (0, 14)}

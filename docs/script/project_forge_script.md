@@ -11,8 +11,6 @@ A night-shift detective game on an ark ship, in three shifts (about forty minute
 
 **The question this shift asks:** Who caused the seal breach, and why do the records point to Mara Vale?
 
-*Room sound:* [Ventilation, cargo belts, and distant shift traffic]
-
 **Action budget:** 7 actions that advance time.
 
 ### Briefing (Bay Supervisor Ilyan, recorded)
@@ -193,8 +191,6 @@ COMMAND:
 
 **The question this shift asks:** Is the biological programme designed to feed the colony, or to replace an ecosystem?
 
-*Room sound:* [Irrigation ticking, grow-light hum, and the drip of a cold return line]
-
 **Action budget:** 7 actions that advance time.
 
 ### Briefing (Ring Supervisor Adeyemi, recorded)
@@ -372,8 +368,6 @@ COMMAND:
 ## Shift 3 - Holding Row — Common Stock
 
 **The question this shift asks:** Are the modified crew and the holding stock two programmes, or one?
-
-*Room sound:* [Cell fans, a shutter cycling, and the tick of a cold archive drive]
 
 **Action budget:** 7 actions that advance time.
 

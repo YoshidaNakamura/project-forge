@@ -12,7 +12,7 @@ reading and its job is to be missable.
 
 Each piece is rendered CIRCULARLY - every tail that crosses the loop end
 wraps to the front - so the loop point is seamless by construction, then the
-same equal-power end-crossfade the ambience beds use is applied as a belt.
+same equal-power end-crossfade the tension beds use is applied as a belt.
 
 The renderer cannot judge taste, so it asserts what it can measure: peak,
 RMS window, DC offset, spectral centre, high-frequency share, mono

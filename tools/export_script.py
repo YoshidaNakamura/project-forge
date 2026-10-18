@@ -35,7 +35,7 @@ def quote(text: str) -> list[str]:
 def chapter_section(number: int, ch: dict, key: list[str]) -> list[str]:
     out = ["", "---", "", "## Shift %d - %s" % (number, ch.get("title", "")), ""]
     out += ["**The question this shift asks:** " + ch.get("central_question", ""), ""]
-    out += ["*Room sound:* " + ch.get("ambience_caption", ""), "", "**Action budget:** %s actions that advance time." % ch.get("action_budget", "?"), ""]
+    out += ["**Action budget:** %s actions that advance time." % ch.get("action_budget", "?"), ""]
     brief = ch.get("briefing", {})
     out += ["### Briefing (%s)" % brief.get("speaker", ""), ""] + quote(brief.get("text", "")) + [""]
     if brief.get("time_rule"):

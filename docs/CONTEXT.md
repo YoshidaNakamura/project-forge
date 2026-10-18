@@ -2834,3 +2834,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   1 (before: 2.0 / 1.6 / 1.35 ms). The hidden browser pane's 26 fps was
   throttling. Builds 54 (Draft). docs/store/outreach-checklist-vi.md is
   the founder's step list for human testers.
+
+- 2026-10-18 (session 18, cont. 107): THE ROOM AMBIENCE IS GONE. The
+  founder's first real play-test: the constant hiss in the background was
+  far too loud - it was the three room beds (cargo/growth/holding_ambience
+  .ogg, noise-like, spectral flatness 0.65-0.74) on the Ambience bus. Removed
+  entirely, on claude/remove-ambience: the CargoAmbience player and every
+  path that loaded, swapped or looped it (main.gd); "ambience_audio" and the
+  room-sound "ambience_caption" from the chapters, and "cargo_ambience" from
+  the caption table (cue and alarm captions stay; the chapter change now
+  clears the last cue caption instead of showing the room's); the AMBIENCE
+  volume row (SettingsService.BUSES, pause_menu ROW_NOTES - seven rows now),
+  an old settings file's Ambience volume is simply not read; the Ambience bus
+  (default_bus_layout.tres keeps Master, Music, SFX); the three .ogg files,
+  their .import files and provenance rows; the bed generation in
+  generate_prototype_audio.py (it burns cargo_ambience's three draws so the
+  tension-bed record keeps its realisation); verify_export no longer lists
+  them; the script export drops its "Room sound" lines (docs/script
+  regenerated). tests/test_no_ambience.gd pins it: no player in main or a
+  room on an Ambience bus, no chapter with ambience_audio or a room caption,
+  no Ambience bus or row, an old settings file loads. Music, tension beds and
+  SFX are byte-identical (md5). Gates still owed by the integrator: RUN_CERT
+  keyboard and pad, WALK_AUDIT, captures, a fresh export and verify_export.

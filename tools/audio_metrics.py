@@ -193,7 +193,7 @@ def live_sites() -> tuple[dict[str, list[Site]], list[str]]:
                 sites.setdefault(cue, []).append(Site(where, "unknown player", 0.0, known=False))
         for assign in CODE_GAIN.finditer(text):
             var, value = assign.group(1), assign.group(2).strip()
-            if any(word in var for word in ("music", "tension", "ambience", "bus")) or value == "volume_db":
+            if any(word in var for word in ("music", "tension", "bus")) or value == "volume_db":
                 continue
             warnings.append("%s:%d: code sets %s.volume_db - not modelled; check it against sfx_levels.json"
                             % (rel, _line_of(text, assign.start()), var))
