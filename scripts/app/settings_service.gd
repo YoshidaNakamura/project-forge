@@ -59,6 +59,7 @@ var _language := ""
 ## shows. Tests point this at a fixture.
 var localisation_root := DEFAULT_LOCALISATION_ROOT
 
+const FontFallbacks := preload("res://scripts/app/font_fallbacks.gd")
 const DEFAULT_LOCALISATION_ROOT := "res://localization/content"
 ## The source language: its text is the content itself, never an overlay.
 const SOURCE_LANGUAGE := "en"
@@ -124,6 +125,7 @@ func set_language(code: String) -> void:
 ## The locale every tr() reads: the chosen language, English until there is one.
 func apply_language() -> void:
 	TranslationServer.set_locale(_language if has_language() else SOURCE_LANGUAGE)
+	FontFallbacks.apply(_language)
 
 
 static func is_known_language(code: String) -> bool:
