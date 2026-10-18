@@ -16,9 +16,14 @@ fails until it is):
         --zh <fusion-pixel-12px-proportional-zh_hans.otf> \
         --ja <fusion-pixel-12px-proportional-ja.otf>
 
+Before a translation exists, --common also keeps each language's everyday
+characters (GB 2312's first-level hanzi; kana and JIS X 0208's first-level
+kanji), so a translator has the characters to write with; the final cut
+drops back to what the translation prints.
+
 Out: assets/fonts/fusion_pixel_zh_hans.otf, assets/fonts/fusion_pixel_ja.otf.
-The full faces are not kept in the repo; their licence is, beside the cuts
-(assets/fonts/OFL-fusion-pixel.txt).
+The full faces are not kept in the repo; their licences are
+(assets/fonts/licenses/fusion-pixel/).
 """
 from __future__ import annotations
 
@@ -42,6 +47,38 @@ PICKER_NAMES = "简体中文日本語"
 # Punctuation and spaces a Chinese or Japanese translation uses that Forge
 # Pixel does not draw: full-width and ideographic forms.
 CJK_PUNCTUATION = "、。〈〉《》「」『』【】〔〕〜・ー…‥！＂＃％＆＇（）＊＋，－．／：；＜＝＞？［］＿｛｜｝～　"
+
+
+# The cut face's line must never be taller than Forge Pixel's: a font's
+# fallbacks count in its ascent and descent (Font.get_height takes the
+# largest), so a taller fallback grows every line in every language. The
+# engine rounds a dynamic face's metrics up at each size, so they sit just
+# under Forge Pixel's at the three text sizes (12, 15 and 18 px): 860 and
+# 240 at 1200 units to the em round to 9 + 3, 11 + 3 and 13 + 4, against
+# Forge Pixel's 9 + 3, 11.25 + 3.75 and 13.5 + 4.5. The CJK glyphs stand
+# 10 px over the baseline at 12 px, so their top row is the row Forge
+# Pixel's capital marks use, the bottom air row of the line above.
+ASCENT, DESCENT = 860, -240
+
+
+def common(code: str) -> set[str]:
+    """A language's everyday characters, from the national standards' first
+    levels as Python's codecs carry them."""
+    chars: set[str] = set()
+    def rows(codec: str, first: range, second: range) -> None:
+        for a in first:
+            for b in second:
+                try:
+                    chars.add(bytes([a, b]).decode(codec))
+                except UnicodeDecodeError:
+                    pass
+    if code == "zh_CN":
+        rows("gb2312", range(0xA1, 0xAA), range(0xA1, 0xFF))   # symbols, full-width forms
+        rows("gb2312", range(0xB0, 0xD8), range(0xA1, 0xFF))   # first-level hanzi
+    else:
+        rows("euc_jp", range(0xA1, 0xA9), range(0xA1, 0xFF))   # symbols, kana
+        rows("euc_jp", range(0xB0, 0xD0), range(0xA1, 0xFF))   # first-level kanji
+    return {c for c in chars if len(c) == 1}
 
 
 def forge_pixel_chars() -> set[str]:
@@ -86,6 +123,10 @@ def cut(source: Path, chars: set[str], out: Path) -> tuple[int, int]:
     sub = subset.Subsetter(options)
     sub.populate(unicodes=keep)
     sub.subset(font)
+    font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = ASCENT, DESCENT, 0
+    os2 = font["OS/2"]
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = ASCENT, DESCENT, 0
+    os2.usWinAscent, os2.usWinDescent = ASCENT, -DESCENT
     font.save(out)
     if missing:
         print("  not in %s: %s" % (source.name, "".join(missing)))
@@ -93,15 +134,18 @@ def cut(source: Path, chars: set[str], out: Path) -> tuple[int, int]:
 
 
 def main(argv: list[str]) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--zh", type=Path, help="Fusion Pixel 12px zh_hans face (.otf)")
     parser.add_argument("--ja", type=Path, help="Fusion Pixel 12px ja face (.otf)")
+    parser.add_argument("--common", action="store_true",
+                        help="also keep the language's everyday characters (before a translation exists)")
     args = parser.parse_args(argv)
     drawn = forge_pixel_chars()
     for code, source in (("zh_CN", args.zh), ("ja", args.ja)):
         if source is None:
             continue
-        chars = wanted(code) - drawn
+        chars = (wanted(code) | (common(code) if args.common else set())) - drawn
         count, size = cut(source, chars, OUT[code])
         print("%s: %d characters -> %s (%d KB)" % (code, count, OUT[code].relative_to(ROOT), size // 1024))
     return 0
