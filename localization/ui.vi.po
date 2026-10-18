@@ -691,7 +691,7 @@ msgstr "[Âm cảnh báo]"
 
 #: scripts/app/main.gd
 msgid "[Amber klaxon: seal review escalated]"
-msgstr "[Còi báo động vàng: xét niêm phong được nâng cấp]"
+msgstr "[Còi báo động vàng: rà soát niêm phong được nâng cấp]"
 
 #: scripts/app/main.gd
 msgid "[Bulkhead lock: Bay C sealed]"
