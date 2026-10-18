@@ -3015,3 +3015,36 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   confidence). The ja face is still the --common cut; re-cut it to the
   translation (subset_cjk_font.py) before release. Owed: a native reader's
   review in play.
+- 2026-10-19 (session 18, cont. 116): NINE LANGUAGES, BUILD 58. The founder
+  approved the Fusion Pixel download and the itch languages note, and asked
+  for Vietnamese good enough to send to friends who read no English by
+  morning. Chinese and Japanese: Fusion Pixel 12px (OFL, TakWolf) cut by
+  tools/subset_cjk_font.py, first to the everyday characters for the
+  translators (--common), then to what the translations print (zh_CN 881
+  characters, 112 KB; ja 782, 98 KB); its line set just under Forge Pixel's
+  at 12/15/18 px (ascent 860, descent 240) - the first cut at 900/300 grew
+  every line at 125-150% in every language, since a font's fallbacks count
+  in Font.get_height. The credits carry its OFL notice (both presets
+  export assets/fonts/licenses/*; verify_export now checks raw .txt as
+  files). Three overnight routines: claude/vi-polish (cont. 113: no English
+  left for a Vietnamese reader - Luong A/B, camera giam sat, con tau di cu,
+  gia do...; a no-English reader's fixes; blind solve 2/1/3),
+  claude/zh-cn (cont. 114) and claude/ja (cont. 115), merged by hand
+  (check_translations takes ' - ' and ' ―― ' tab cuts; both plural
+  rules). The Chinese capture showed the shift log's headings as boxes:
+  forge_pixel_wide.tres, a FontVariation, does not lend its base's
+  fallbacks, and the resource cache holds only weak references, so a
+  variation configured at boot was freed and reloaded bare -
+  FontFallbacks now gives the variation the fallbacks and holds every font
+  it configures (test_cjk_coverage covers both). playtest_run takes
+  `-- --lang=<code>`: RUN_CERT PASSED in all nine (vi also on a pad).
+  The itch page now lists the nine languages, says the translations are
+  machine-made, and that Chinese and Japanese are set in Fusion Pixel Font
+  (the how-it-was-made note had said the font was all the project's own).
+  docs/store/gui-ban-be-vi.md: the founder's Vietnamese kit for sending the
+  game to friends (secret link, message, keys, five questions). Gates:
+  TESTS PASSED; check_translations 0 hard misses x8 (interface 220/220);
+  RUN_CERT keyboard + pad; WALK_AUDIT 19; 14 store shots; EXPORT_VERIFIED
+  (17 paths); music byte-identical; the web export run locally in the
+  browser pane: the picker shows all nine, Vietnamese reaches the title
+  and the briefing. Build 58 pushed to the itch Draft.
