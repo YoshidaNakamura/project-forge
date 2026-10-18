@@ -112,7 +112,7 @@ In Japanese this means:
 | revision stamp / AMENDED | 改訂印 / 改訂済 | |
 | alarm / klaxon / lockdown | 警報 / 警笛 / 封鎖 | Amber klaxon → 黄色警笛 |
 | within (programme) tolerance | 許容範囲内 / 計画の許容範囲内 | |
-| supervisor | 主任 | Bay Supervisor Ilyan → 区画主任 Ilyan |
+| supervisor | 主任 | Bay Supervisor Ilyan → 区画主任Ilyan; "Supervisor Ilyan" → "Ilyan主任" |
 | archive keeper | 記録保管係 | |
 | ending | エンディング | "ENDING — RUIN" → "エンディング ―― 破滅" |
 
@@ -129,7 +129,11 @@ In Japanese this means:
   auditor's gender is never stated.
 - Interface lines are terse: imperatives in the dictionary form or nouns
   ("報告書を提出", "戻る"); the conclusions and choices read as a filed
-  finding, plain form.
+  finding, plain form. The one exception is a commit's question, which asks
+  in the ます form, as a game's confirmation does ("記録しますか？"); the free
+  reads stay plain ("緑のランプを読む").
+- The prompt's verb comes before the fitting's name ("%s %s"), so the verbs
+  are written as labels: 調査, 使用, 確認, 会話 ("調査 封印C-17").
 - Dialogue natural to each speaker:
   - Ilyan (recorded briefing): a supervisor's clipped orders, plain form
     ("〜を確認しろ", "再確認はするな").
