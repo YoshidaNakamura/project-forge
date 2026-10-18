@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=6 format=3]
+[gd_resource type="Theme" load_steps=7 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/forge_pixel.fnt" id="1_font"]
 
@@ -40,6 +40,9 @@ border_color = Color(0.95, 0.66, 0.23, 1)
 
 [sub_resource type="StyleBoxEmpty" id="focus_none"]
 
+[sub_resource type="StyleBoxEmpty" id="rich_text_normal"]
+content_margin_top = 1.0
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 12
@@ -52,3 +55,4 @@ Button/styles/hover = SubResource("button_hot")
 Button/styles/pressed = SubResource("button_pressed")
 Button/styles/focus = SubResource("focus_none")
 Label/colors/font_color = Color(0.878, 0.902, 0.929, 1)
+RichTextLabel/styles/normal = SubResource("rich_text_normal")
