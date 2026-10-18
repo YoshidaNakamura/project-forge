@@ -441,7 +441,7 @@ msgstr "CONTROLES"
 
 #: scripts/ui/pause_menu.gd
 msgid "UP / DOWN to choose · LEFT / RIGHT to set"
-msgstr "UP / DOWN para escolher · LEFT / RIGHT para ajustar"
+msgstr "UP / DOWN escolher · LEFT / RIGHT ajustar"
 
 #: scripts/ui/pause_menu.gd
 msgid "every sound at once"
@@ -457,7 +457,7 @@ msgstr "os sinais: tempo gasto, pistas, alarmes, menus"
 
 #: scripts/ui/pause_menu.gd
 msgid "full screen: FILL stretches to the edges, CRISP stays sharp"
-msgstr "tela cheia: PREENCHER estica até as bordas, NÍTIDO mantém a nitidez"
+msgstr "tela cheia: PREENCHER ocupa tudo, NÍTIDO fica nítido"
 
 #: scripts/ui/pause_menu.gd
 msgid "the words on screen; the story's own from the next shift"
@@ -505,7 +505,7 @@ msgstr "REC"
 
 #: scripts/ui/recording_face.gd
 msgid "AUDIO LOG"
-msgstr "REGISTRO DE ÁUDIO"
+msgstr "GRAVAÇÃO"
 
 #: scripts/ui/report_canvas.gd
 msgid "UP/DOWN choose · ESC back"
