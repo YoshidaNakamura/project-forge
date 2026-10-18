@@ -134,6 +134,31 @@ func _draw_scrollbar(mark: Control, body: RichTextLabel, bar: VScrollBar) -> voi
 	var y := top + floorf((height - grab_h) * t)
 	mark.draw_rect(Rect2(x, y, SCROLL_W, grab_h), SCROLL_GRAB)
 	mark.draw_rect(Rect2(x, y, SCROLL_W, 1.0), UiPalette.HEAD)
+	_draw_edge_fades(mark, body, edge_fades(bar.value - bar.min_value, bar.page, span))
+
+
+## Whether the reading window cuts text above or below it. Kept separate
+## from the draw call so the two edge states stay covered headlessly.
+static func edge_fades(value: float, page: float, content: float) -> Dictionary:
+	return {
+		"top": value > 0.0,
+		"bottom": value + page < content,
+	}
+
+
+## Four pixel rows of the panel colour fade a clipped sentence into the
+## record's edge. No covered edge means no fade at all.
+func _draw_edge_fades(mark: Control, body: RichTextLabel, edges: Dictionary) -> void:
+	var area := Rect2(body.position, body.size)
+	const ROWS := 4
+	if bool(edges.get("top", false)):
+		for row in ROWS:
+			mark.draw_rect(Rect2(area.position + Vector2(0, row), Vector2(area.size.x, 1)),
+				Color(UiPalette.PANEL, 0.85 - row * 0.2))
+	if bool(edges.get("bottom", false)):
+		for row in ROWS:
+			mark.draw_rect(Rect2(area.position + Vector2(0, area.size.y - 1 - row), Vector2(area.size.x, 1)),
+				Color(UiPalette.PANEL, 0.85 - row * 0.2))
 
 
 func open() -> void:

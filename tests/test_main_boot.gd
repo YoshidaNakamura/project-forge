@@ -179,6 +179,9 @@ func _test_free_text_dialogue_is_modal(a) -> void:
 		"and the shift's action count, read from the content (got '%s')" % rule)
 	a.is_true(rule.contains("case board (B)"), "and the board's key (got '%s')" % rule)
 	a.is_true(not rule.contains("{actions}"), "with no token left in it")
+	# Painted as an instruction card (COMMIT in the cost ink, the free work in
+	# the free ink), the words on screen are still exactly the rule, once.
+	a.equals(main.dialogue.body_label.get_parsed_text(), rule, "The rule card shows its words once, in order")
 	main.dialogue._unhandled_input(accept)
 	main.dialogue._unhandled_input(accept)
 	a.equals(dismissed_count.size(), 2, "and goes with the next accept")

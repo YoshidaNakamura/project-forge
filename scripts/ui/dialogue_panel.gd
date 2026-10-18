@@ -2,6 +2,10 @@ extends Control
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
+const INSTRUCTION_TITLE := "HOW THE SHIFT RUNS"
+const INSTRUCTION_COST := "COMMIT"
+const INSTRUCTION_FREE := "Walking, reading and the case board"
+
 ## Where the game talks.
 ##
 ## A compact box along the bottom third, the way the room stays in view while
@@ -184,6 +188,8 @@ var _confirm_keys: Control
 var _ceremony_keys: Control
 var _continue_keys: Control
 var _cost_preview: Control
+## Whether the page up is the shift's one rule, drawn as an instruction card.
+var _instruction_card := false
 var _cost := {}
 ## The key row under a ceremony (present_ceremony's `keys`), and whether the
 ## card holds against ENTER and ESC once its words are out (`hold`) - the
@@ -288,7 +294,7 @@ func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
 	speaker_label.add_theme_color_override("font_color", speaker_name_color(speaker))
 	_mark_tab(speaker)
 	_speaker = speaker
-	body_label.text = body
+	_set_body(speaker, body)
 	body_label.add_theme_color_override("default_color", INK)
 	awaiting_confirmation = false
 	_held = false
@@ -696,6 +702,66 @@ func _layout() -> void:
 			_place(_continue_keys, Rect2(_key_hint.position, _key_hint.size))
 			_continue_keys.queue_redraw()
 	_layout_confirmation(body_left, top, line)
+
+
+## The rule page's two cues, its words left as authored: the time-spending
+## verb in the cost ink, the free work in the free ink (the board's key is
+## already in the sentence). Explicit RichTextLabel state, not a markup
+## convention for dialogue.
+func _set_body(speaker: String, body: String) -> void:
+	if body_label == null:
+		return
+	_instruction_card = speaker == INSTRUCTION_TITLE and is_instruction_card(body)
+	# The plain words first, always: `text` is what the box is sized and
+	# fitted by (and what the tests read), and clear() below leaves it alone.
+	body_label.text = body
+	if not _instruction_card:
+		return
+	var card := instruction_card(body, InputGlyphs.pad)
+	body_label.clear()
+	body_label.push_color(UiPalette.INK)
+	# Painted in reading order: the spans are listed by meaning (cost, free),
+	# and the free words come first in the sentence.
+	var ordered: Array = (card["spans"] as Array).duplicate()
+	ordered.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["start"]) < int(y["start"]))
+	var cursor := 0
+	for span in ordered:
+		var item: Dictionary = span
+		var start := int(item["start"])
+		var end := int(item["end"])
+		if start > cursor:
+			body_label.add_text(body.substr(cursor, start - cursor))
+		body_label.push_color(item["color"])
+		body_label.add_text(body.substr(start, end - start))
+		body_label.pop()
+		cursor = end
+	if cursor < body.length():
+		body_label.add_text(body.substr(cursor))
+	body_label.pop()
+
+
+## The instruction card's data is deliberately small and testable: the raw
+## line stays whole while the two semantic spans and one key name are named.
+static func instruction_card(rule: String, pad: bool) -> Dictionary:
+	var spans: Array[Dictionary] = []
+	for cue in [[INSTRUCTION_COST, UiPalette.COST], [INSTRUCTION_FREE, UiPalette.FREE]]:
+		var words := String(cue[0])
+		var start := rule.find(words)
+		if start >= 0:
+			spans.append({"start": start, "end": start + words.length(), "color": cue[1]})
+	return {
+		"plain": rule,
+		"cost": INSTRUCTION_COST,
+		"free": INSTRUCTION_FREE,
+		"board_key": "Y" if pad else "B",
+		"spans": spans,
+	}
+
+
+## Only shift one's full rule needs the card; later shifts retain their short
+## reminder and its ordinary dialogue layout.
+static func is_instruction_card(rule: String) -> bool:
+	return rule.contains(INSTRUCTION_COST) and rule.contains(INSTRUCTION_FREE)
 
 
 ## The name on a tab (studio review, UI-01): the speaker's portrait rim
