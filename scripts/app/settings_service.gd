@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Player settings that outlive a run.
 ##
-## Only volumes so far. They live in their own file rather than in the
+## Volumes, the display, the camera, captions, the text size and the language. They live in their own file rather than in the
 ## checkpoint on purpose: a player who wipes their record to start a new game
 ## should not also lose the fact that they turned the music down, and a corrupt
 ## checkpoint must never be able to take the audio settings with it.
@@ -51,6 +51,30 @@ var _steady_camera := false
 ## Sound captions - the alarms and the cues written out on screen. On by
 ## default: a player who cannot hear the klaxon still needs to know it went.
 var _captions := true
+## The interface and story language, an ISO code from LANGUAGES. Empty until
+## the player has chosen one: a first launch opens the LANGUAGE picker.
+var _language := ""
+## Where the story-text overlays live, one folder per language. A language is
+## offered only once its folder holds an overlay, so an unfinished one never
+## shows. Tests point this at a fixture.
+var localisation_root := DEFAULT_LOCALISATION_ROOT
+
+const DEFAULT_LOCALISATION_ROOT := "res://localization/content"
+## The source language: its text is the content itself, never an overlay.
+const SOURCE_LANGUAGE := "en"
+## Every language the game knows, each named in itself (docs/i18n-plan.md).
+## Which of them are offered is available_languages().
+const LANGUAGES := [
+	{"code": "en", "name": "English"},
+	{"code": "vi", "name": "Tiếng Việt"},
+	{"code": "es", "name": "Español"},
+	{"code": "pt_BR", "name": "Português (Brasil)"},
+	{"code": "fr", "name": "Français"},
+	{"code": "de", "name": "Deutsch"},
+	{"code": "ru", "name": "Русский"},
+	{"code": "zh_CN", "name": "简体中文"},
+	{"code": "ja", "name": "日本語"},
+]
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -78,6 +102,87 @@ func nudge_text_scale(direction: int) -> void:
 		index = 0
 	index = clampi(index + direction, 0, TEXT_SCALES.size() - 1)
 	_text_scale = float(TEXT_SCALES[index])
+
+
+## The chosen language's code, or "" before the player has chosen one.
+func language() -> String:
+	return _language
+
+
+func has_language() -> bool:
+	return not _language.is_empty()
+
+
+## Sets and applies a language the game knows; anything else is ignored.
+func set_language(code: String) -> void:
+	if not is_known_language(code):
+		return
+	_language = code
+	apply_language()
+
+
+## The locale every tr() reads: the chosen language, English until there is one.
+func apply_language() -> void:
+	TranslationServer.set_locale(_language if has_language() else SOURCE_LANGUAGE)
+
+
+static func is_known_language(code: String) -> bool:
+	for entry in LANGUAGES:
+		if String(entry["code"]) == code:
+			return true
+	return false
+
+
+## A language's name in itself, or the code for one the game does not know.
+static func native_name(code: String) -> String:
+	for entry in LANGUAGES:
+		if String(entry["code"]) == code:
+			return String(entry["name"])
+	return code
+
+
+## English, then every language whose story-text overlay exists, in LANGUAGES
+## order - {code, name} each.
+func available_languages() -> Array:
+	var offered: Array = []
+	for entry in LANGUAGES:
+		var code := String(entry["code"])
+		if code == SOURCE_LANGUAGE or has_overlay(code):
+			offered.append((entry as Dictionary).duplicate())
+	return offered
+
+
+func available_codes() -> Array:
+	var codes: Array = []
+	for entry in available_languages():
+		codes.append(String(entry["code"]))
+	return codes
+
+
+## Whether `code` has an overlay folder holding at least one JSON file.
+func has_overlay(code: String) -> bool:
+	var folder := DirAccess.open("%s/%s" % [localisation_root, code])
+	if folder == null:
+		return false
+	for file_name in folder.get_files():
+		if file_name.ends_with(".json"):
+			return true
+	return false
+
+
+## The language a first launch offers first: the system's own when the game
+## offers it - the full locale (pt_BR, zh_CN), then its language alone (pt
+## finds pt_BR) - otherwise English.
+func suggested_language(locale: String = OS.get_locale(), language: String = OS.get_locale_language()) -> String:
+	var offered := available_codes()
+	if offered.has(locale):
+		return locale
+	if offered.has(language):
+		return language
+	for code in offered:
+		if String(code).get_slice("_", 0) == language:
+			return String(code)
+	return SOURCE_LANGUAGE
 
 
 func fullscreen() -> bool:
@@ -290,6 +395,10 @@ func load_settings() -> Dictionary:
 	var captioned: Variant = (parsed as Dictionary).get("captions", true)
 	if typeof(captioned) == TYPE_BOOL:
 		_captions = captioned
+	# A language the game no longer knows reads as none chosen: the picker asks.
+	var chosen: Variant = (parsed as Dictionary).get("language", "")
+	if typeof(chosen) == TYPE_STRING and is_known_language(chosen):
+		_language = chosen
 	return {"ok": true, "existed": true}
 
 
@@ -297,7 +406,7 @@ func save_settings() -> Dictionary:
 	var payload := {
 		"volumes": _volumes, "text_scale": _text_scale,
 		"display": _display, "fullscreen": fullscreen(), "steady_camera": _steady_camera,
-		"captions": _captions,
+		"captions": _captions, "language": _language,
 	}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)

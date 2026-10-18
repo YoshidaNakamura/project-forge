@@ -221,6 +221,8 @@ func boot() -> void:
 		# the next change overwrites it.
 		push_warning("settings: %s" % str(loaded_settings.get("error", "unknown")))
 	settings.apply_all()
+	# Every tr() from here on reads the chosen language (English until one is).
+	settings.apply_language()
 	# The stretch on every platform - a browser canvas on a 125% laptop is a
 	# 2.5x fit until it is told otherwise (R3-04). The window mode only on the
 	# desktop: a browser gives the page the screen from inside a keypress or
