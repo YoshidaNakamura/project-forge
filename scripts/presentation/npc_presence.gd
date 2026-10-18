@@ -59,6 +59,11 @@ var _sprite: AnimatedSprite2D
 var _player: Node2D
 var _want := "s"
 var _shown := "s"
+## The animation name last played and what it was built from: the name is a
+## format, so it is rebuilt only when the facing or the talk changes.
+var _anim_name := ""
+var _anim_facing := ""
+var _anim_talking := false
 var _held := 0.0
 var _talk_left := 0.0
 var _was_theirs := false
@@ -131,9 +136,15 @@ func _process(delta: float) -> void:
 		_held += delta
 	if _held >= SETTLE:
 		_shown = _want
-	var anim := ("talk_%s" if is_talking(delta) else "idle_%s") % _shown
-	if _sprite.animation != anim:
-		_sprite.play(anim)
+	# is_talking advances the talk clock, so it is asked every frame; only the
+	# name is worth keeping, and only until the facing or the talk changes.
+	var talking := is_talking(delta)
+	if _shown != _anim_facing or talking != _anim_talking:
+		_anim_facing = _shown
+		_anim_talking = talking
+		_anim_name = ("talk_%s" if talking else "idle_%s") % _shown
+	if _sprite.animation != _anim_name:
+		_sprite.play(_anim_name)
 
 
 ## With nobody near: mostly facing the room, now and then a glance aside.

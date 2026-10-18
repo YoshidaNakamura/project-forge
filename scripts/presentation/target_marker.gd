@@ -73,6 +73,17 @@ var _box := Rect2(-SPAN, -SPAN, SPAN * 2.0, SPAN * 2.0)
 ## Which corners are left out (bit per corner, _corners() order) - redrawn
 ## only when that changes, or while the bracket pulses.
 var _hidden := 0
+## The corner rects and the corner bits, with the box, the stand-off and the
+## player's place they were built from: none of those change while the bracket
+## and the player hold still, so neither is rebuilt every frame.
+var _corners_cache: Array = []
+var _corners_box := Rect2()
+var _corners_take := -1
+var _hidden_at := Vector2.INF
+var _hidden_body := Vector2.INF
+var _hidden_box := Rect2()
+var _hidden_take := -1
+var _hidden_bits := -1
 ## World pixels the corners still stand out from their place, closing in.
 var _acquire := 0
 ## Set by show_at, cleared by the first _process after it: the acquire is
@@ -157,7 +168,16 @@ func _process(delta: float) -> void:
 
 ## Each corner as the two rects of its L, the outer edge on the corner point
 ## - pushed _acquire world pixels out while the bracket is still closing in.
+## The rects are kept: they only move with the box or the stand-off.
 func _corners() -> Array:
+	if _corners_cache.is_empty() or _corners_box != _box or _corners_take != _acquire:
+		_corners_box = _box
+		_corners_take = _acquire
+		_corners_cache = _build_corners()
+	return _corners_cache
+
+
+func _build_corners() -> Array:
 	var out := []
 	var out_by := float(_acquire)
 	for sx in [-1.0, 1.0]:
@@ -175,7 +195,15 @@ func _corners() -> Array:
 func _hidden_corners() -> int:
 	if avoid == null or not is_instance_valid(avoid):
 		return 0
-	# The marker is never rotated or scaled: world offsets are local ones.
+	# The marker is never rotated or scaled: world offsets are local ones. The
+	# bits are kept too: a still player at a still bracket hides the same ones.
+	if _hidden_bits >= 0 and _hidden_at == global_position and _hidden_body == avoid.global_position \
+			and _hidden_box == _box and _hidden_take == _acquire:
+		return _hidden_bits
+	_hidden_at = global_position
+	_hidden_body = avoid.global_position
+	_hidden_box = _box
+	_hidden_take = _acquire
 	var body := Rect2(avoid.global_position - global_position + AVOID_RECT.position, AVOID_RECT.size).grow(TEXEL)
 	var bits := 0
 	var corners := _corners()
@@ -186,6 +214,7 @@ func _hidden_corners() -> int:
 	# Never nothing: over a small fitting the top two stay (corners 0 and 2).
 	if bits == 0b1111:
 		bits = 0b1010
+	_hidden_bits = bits
 	return bits
 
 

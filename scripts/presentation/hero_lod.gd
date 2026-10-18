@@ -15,6 +15,9 @@ const HERO_SCALE := 0.5
 const COARSE_BELOW := 1.5
 
 static var _material: ShaderMaterial
+## The coarse value the shader was last given: the camera asks every frame,
+## but the layer only changes when the zoom crosses COARSE_BELOW.
+static var _coarse := false
 
 
 static func material() -> ShaderMaterial:
@@ -25,7 +28,11 @@ static func material() -> ShaderMaterial:
 
 
 static func set_zoom(zoom: float) -> void:
-	material().set_shader_parameter("coarse", zoom < COARSE_BELOW)
+	var coarse := zoom < COARSE_BELOW
+	if coarse == _coarse:
+		return
+	_coarse = coarse
+	material().set_shader_parameter("coarse", coarse)
 
 
 ## Give the cast under `root` - every AnimatedSprite2D at HERO_SCALE (the

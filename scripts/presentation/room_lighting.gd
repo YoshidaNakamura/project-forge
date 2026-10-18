@@ -221,6 +221,13 @@ var _beacons: Array = []  # {light, halo, phase, speed}
 var _alert_night := Color.BLACK
 var _alert_color := Color.BLACK
 var _alert_level := 0
+## On a steady camera nothing wobbles: the lights are written once, when the
+## setting lands or the room changes, and skipped after.
+var _steady_seen := false
+var _steady_written := false
+## Set when a light, a mirror or the night really changes: on a steady camera
+## the light map is drawn again only then (see _process).
+var _map_dirty := false
 
 
 func _ready() -> void:
@@ -319,6 +326,48 @@ func _process(_delta: float) -> void:
 		if _flash_frames == 0 and _map_material != null:
 			_map_material.set_shader_parameter("gain", MAP_GAIN)
 	var t := Time.get_ticks_msec() / 1000.0
+	# The setting turned over: on the steady camera the lights are written once
+	# (below) and the light map is left alone until something really changes.
+	if steady != _steady_seen:
+		_steady_seen = steady
+		_steady_written = false
+		_map_dirty = true
+		if _map != null:
+			_map.render_target_update_mode = SubViewport.UPDATE_ONCE if steady \
+				else SubViewport.UPDATE_ALWAYS
+	if steady:
+		if not _steady_written:
+			_steady_written = true
+			_write_steady()
+	else:
+		_steady_written = false
+		_animate(t)
+	if _alert_level > 0 and _night != null:
+		# The whole room throbs with the klaxon: the night leans toward the
+		# alarm's colour on every sweep, so the alarm is felt anywhere, not
+		# only under a beacon.
+		var throb := pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
+		var lit := _alert_night + _alert_color * ((0.08 + 0.06 * (_alert_level - 1)) * throb)
+		var night := Color(lit.r / MAP_GAIN, lit.g / MAP_GAIN, lit.b / MAP_GAIN)
+		if night != _night.color:
+			_night.color = night
+			_map_dirty = true
+		if _map_material != null:
+			# The throb is the night's, not a light's: keep it out of the steps.
+			_map_material.set_shader_parameter("ambient_level", maxf(lit.r, maxf(lit.g, lit.b)))
+	_sync_mirrors()
+	if steady and _map_dirty and _map != null:
+		# UPDATE_ONCE draws one frame and then disables itself: setting it
+		# again is how a SubViewport is asked for one more.
+		_map.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_map_dirty = false
+
+
+## A frame of the room's light, off the steady camera: every flicker, breath
+## and beacon. A light whose new energy is within a hair of the last one is
+## left alone, and its mirror with it: at 60 frames a second most of a flicker
+## only moves the light a fraction of a step nobody can see.
+func _animate(t: float) -> void:
 	for entry in _animated:
 		var wobble := 1.0
 		match entry["mode"]:
@@ -330,29 +379,35 @@ func _process(_delta: float) -> void:
 					wobble -= MAX_SWING
 			BREATHE:
 				wobble = 1.0 + MAX_SWING * sin(t * 1.4 + entry["phase"])
-		wobble = 1.0 if steady else clampf(wobble, 1.0 - MAX_SWING, 1.0 + MAX_SWING)
+		wobble = clampf(wobble, 1.0 - MAX_SWING, 1.0 + MAX_SWING)
 		var light: PointLight2D = entry["light"]
-		light.energy = entry["base_energy"] * wobble
+		var energy: float = entry["base_energy"] * wobble
+		if absf(energy - light.energy) < 0.001:
+			continue
+		light.energy = energy
 		for glow in entry["glows"]:
 			(glow[0] as Sprite2D).modulate.a = float(glow[1]) * wobble
-	if _alert_level > 0 and _night != null:
-		# The whole room throbs with the klaxon: the night leans toward the
-		# alarm's colour on every sweep, so the alarm is felt anywhere, not
-		# only under a beacon.
-		var throb := pow(absf(sin(t * (2.6 if _alert_level == 1 else 4.2))), 4.0)
-		var lit := _alert_night + _alert_color * ((0.08 + 0.06 * (_alert_level - 1)) * throb)
-		_night.color = Color(lit.r / MAP_GAIN, lit.g / MAP_GAIN, lit.b / MAP_GAIN)
-		if _map_material != null:
-			# The throb is the night's, not a light's: keep it out of the steps.
-			_map_material.set_shader_parameter("ambient_level", maxf(lit.r, maxf(lit.g, lit.b)))
 	for beacon in _beacons:
-		# A rotating beacon seen from above: a hard sweep, then dark - or, on
-		# a steady camera, a constant glow.
-		var sweep := 0.5 if steady else pow(absf(sin(t * float(beacon["speed"]) + float(beacon["phase"]))), 4.0)
+		# A rotating beacon seen from above: a hard sweep, then dark.
+		var sweep := pow(absf(sin(t * float(beacon["speed"]) + float(beacon["phase"]))), 4.0)
 		var peak := 1.6 + 0.7 * (_alert_level - 1)
-		(beacon["light"] as PointLight2D).energy = peak * sweep
+		var energy: float = peak * sweep
+		if absf(energy - (beacon["light"] as PointLight2D).energy) < 0.001:
+			continue
+		(beacon["light"] as PointLight2D).energy = energy
 		(beacon["halo"] as Sprite2D).modulate.a = (0.45 + 0.15 * (_alert_level - 1)) * sweep
-	_sync_mirrors()
+
+
+## On the steady camera nothing wobbles: every flicker and breath holds its
+## base energy, and every beacon its constant glow.
+func _write_steady() -> void:
+	for entry in _animated:
+		(entry["light"] as PointLight2D).energy = entry["base_energy"]
+		for glow in entry["glows"]:
+			(glow[0] as Sprite2D).modulate.a = float(glow[1])
+	for beacon in _beacons:
+		(beacon["light"] as PointLight2D).energy = (1.6 + 0.7 * (_alert_level - 1)) * 0.5
+		(beacon["halo"] as Sprite2D).modulate.a = (0.45 + 0.15 * (_alert_level - 1)) * 0.5
 
 
 ## Dust in the lamplight. Twenty quiet particles drifting the room's air, one
@@ -448,7 +503,9 @@ func _build_light_map(room: Node) -> void:
 	_map.size = Vector2i(size)
 	_map.disable_3d = true
 	_map.transparent_bg = false
-	_map.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# A steady room draws its map once and only again on a real change (see
+	# _process); a moving one draws every frame.
+	_map.render_target_update_mode = SubViewport.UPDATE_ONCE if steady else SubViewport.UPDATE_ALWAYS
 	_map.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
 	add_child(_map)
 
@@ -528,6 +585,10 @@ func set_alert(color: Color, level: int) -> void:
 	_alert_night = night
 	_alert_color = color
 	_alert_level = level
+	# The night and any new beacons change what the map holds: on a steady
+	# camera that must ask it to draw again, and the lights with it.
+	_steady_written = false
+	_map_dirty = true
 	if level <= 0:
 		return
 	var spots := PackedVector2Array()
@@ -560,15 +621,28 @@ func _sync_mirrors() -> void:
 		# Untyped first: a freed light cannot be assigned to a typed variable.
 		var light_ref = entry["light"]
 		if not is_instance_valid(light_ref):
-			sprite.visible = false
+			if sprite.visible:
+				sprite.visible = false
+				_map_dirty = true
 			continue
 		var light: PointLight2D = light_ref
-		sprite.visible = light.enabled and light.is_visible_in_tree()
-		sprite.position = to_local(light.global_position) + light.offset
+		var visible_now: bool = light.enabled and light.is_visible_in_tree()
+		var at: Vector2 = to_local(light.global_position) + light.offset
 		var squash: Vector2 = light.get_meta("map_squash", Vector2.ONE)
-		sprite.scale = squash * light.texture_scale
+		var scale: Vector2 = squash * light.texture_scale
 		var lit := light.color * (light.energy * float(entry["boost"]) / MAP_GAIN)
-		sprite.modulate = Color(lit.r, lit.g, lit.b, 1.0)
+		var modulate := Color(lit.r, lit.g, lit.b, 1.0)
+		# Only a real move, fade or hide is written - and on a steady camera
+		# only one of those asks the light map to draw itself again, so it
+		# holds its last frame while nothing in the room does.
+		if sprite.visible == visible_now and sprite.position == at and sprite.scale == scale \
+				and sprite.modulate == modulate:
+			continue
+		sprite.visible = visible_now
+		sprite.position = at
+		sprite.scale = scale
+		sprite.modulate = modulate
+		_map_dirty = true
 
 
 ## A painted ceiling lamp: the pool on the floor below, a halo at the fixture,
