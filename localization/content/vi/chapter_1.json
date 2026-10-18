@@ -32,7 +32,7 @@
   "clues.ilyan_receipt.source.label": "Máy trạm hàng hoá",
   "interactions.log_seal.prompt": "Ghi lại tình trạng niêm phong C-17 và sàn phía sau?",
   "interactions.log_seal.confirmation": "XÁC NHẬN — THỜI GIAN TRÔI",
-  "interactions.log_seal.text": "Vạch sơn niêm phong bên ngoài đè lên dấu nguy hiểm, một đường liền, không vết cắt. Trên sàn: một vệt nóng chảy thẳng từ giá đỡ 2-4 đến cửa khoá chuyển hàng, và một chuỗi dấu giày đi vào rồi đi ra qua lồng. Vạch sơn được quét sau khi giá đỡ đã trống. Không gì ở đây cho biết ai làm.",
+  "interactions.log_seal.text": "Vạch sơn niêm phong bên ngoài đè lên dấu nguy hiểm, quét một lượt liền, trên vạch không có vết cắt. Trên sàn: một vệt nóng chảy thẳng từ giá đỡ 2-4 đến cửa khoá chuyển hàng, và một chuỗi dấu giày đi vào rồi đi ra qua lồng. Vạch sơn được quét sau khi giá đỡ đã trống. Không gì ở đây cho biết ai làm.",
   "interactions.reconcile_manifest.prompt": "Đưa dòng lệnh chuyển BIO-6 vào nhật ký ca của bạn?",
   "interactions.reconcile_manifest.confirmation": "XÁC NHẬN — THỜI GIAN TRÔI",
   "interactions.reconcile_manifest.text": "BẢN KÊ BIO-6 · LÔ CON 6-C · ORIG-ACC VG-0031 | 23:10 GIỮ | 23:12 CHUYỂN | HẠNG K-BLACK | NGƯỜI THAO TÁC — | XÁC NHẬN I. ILYAN. Lô con là một phần của một lô; ORIG-ACC là mã lưu trữ mà lô mang khi được xếp kệ lần đầu. Dòng lệnh chuyển được in đè lên mực của chữ ký xác nhận, chứ không nằm dưới nó. Con dấu nằm trong khay để ngỏ, cạnh một biên nhận chuyển chỗ ngủ đông cho ba suất ngủ đông đứng tên họ của chính ông. Trên tấm thẻ các hạng được quyền phê duyệt của ông, K-BLACK bị gạch bỏ và không được thay.",
