@@ -94,7 +94,7 @@ In Chinese this means:
 | media fault | 介质故障 | |
 | crew listing | 船员名录 | |
 | revision stamp / AMENDED | 修订戳 / 已修订 | |
-| alarm / klaxon / lockdown | 警报 / 警笛 / 封锁 | Amber klaxon → 琥珀色警笛 |
+| alarm / klaxon / lockdown | 警报 / 警笛 / 封锁 | Amber klaxon → 黄色警笛 (琥珀 is not in the cut face) |
 | within (programme) tolerance | 在（计划）容差之内 | |
 | supervisor | 主管 | Bay Supervisor Ilyan → 货舱主管 Ilyan |
 | archive keeper | 档案管理员 | |
