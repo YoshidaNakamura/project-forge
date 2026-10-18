@@ -7,10 +7,15 @@ name everywhere. The founder (a native speaker) reviews it; edit freely.
 
 Codes and identifiers stay exactly as written: BIO-6, C-17, K-BLACK, C0-ASH,
 VG-0009, VG-0031, OH-0092, EV-0114, MV-04, MV-06, SB-17, HC-9, GC-6, SG-2,
-M-3, R-1, R-4, Lane 2, Bank A, Bank B, Cell 7 (as a number: "buồng 7"), all
-times (23:12), numbers and units. Names stay: Mara Vale, Dr Sofi Rask, Ester
-Holm, I. Ilyan, Adeyemi, DV-4. Key names on screen (B, E, L, ENTER, ESC)
-stay as keys.
+M-3, R-1, R-4, ORIG-ACC, C-Cold 4, all times (23:12), numbers and units.
+Place words are Vietnamese, the code part identical: Lane 2 -> Làn 2, Bank A
+/ Bank B -> Luống A / Luống B, Cell 7 -> buồng 7 (story, interface and board
+alike). Names stay: Mara Vale, Sofi Rask, Ester Holm, I. Ilyan, Adeyemi,
+DV-4; "Dr" is "Tiến sĩ" (Tiến sĩ Sofi Rask, TIẾN SĨ SOFI RASK). Key names on
+screen (B, E, L, ENTER, ESC, UP/DOWN, LEFT/RIGHT) stay as keys.
+
+No English a Vietnamese reader would have to guess at: no "ark", "CCTV",
+"Bank", "Dr", "menu", "script" or "engine" in a sentence.
 
 ## Terms
 
@@ -30,7 +35,8 @@ stay as keys.
 | free (costs nothing) | miễn phí / không tốn lượt | |
 | duty | nhiệm vụ | the HUD checklist |
 | Command | Bộ Chỉ huy | the ship's authority |
-| ark ship | tàu ark | keep "ark" as the ship class; "con tàu" in prose |
+| ark ship | con tàu di cư | "con tàu" in prose; never "tàu ark" |
+| colony | khu định cư | not "thuộc địa" |
 | wake cycle | giờ thức dậy (chu kỳ thức) | "before wake cycle" → "trước giờ thức dậy" |
 | cargo bay | khoang hàng | Cargo Bay C → Khoang hàng C |
 | seal | niêm phong | "seal C-17" → "niêm phong C-17" |
@@ -38,7 +44,24 @@ stay as keys.
 | countersign | chữ ký xác nhận | |
 | lane | làn | Lane 2 → Làn 2 |
 | growth ring | vòng trồng trọt | Growth Ring B → Vòng trồng trọt B |
-| tray / bank | khay / dãy | |
+| tray / bank | khay / luống | Bank A → Luống A; "dãy" is the holding row only |
+| cradle | giá đỡ | Cradle 2-4 → giá đỡ 2-4 |
+| rack (transfer rack) / release it | giá (giá chuyển hàng) / xuất | "xuất 6-E sang dây chuyền lạnh" |
+| field (on a form, tag or manifest) | ô | "ô người thao tác", "các ô in sẵn" |
+| card of override classes | thẻ các hạng được quyền phê duyệt | |
+| berth / cryo number / berth log | chỗ ngủ đông / mã ngủ đông / sổ giường ngủ | |
+| cache (audit cache) | bộ nhớ đệm | |
+| CCTV monitor | màn hình camera giám sát | MÀN HÌNH CAMERA on the target label |
+| flagged | bị đánh dấu | not "gắn cờ" |
+| within (programme) tolerance | trong ngưỡng cho phép (của chương trình) | not "dung sai" |
+| governing standard | tiêu chuẩn áp dụng | "Tiêu chuẩn áp dụng: OH-0092" |
+| modified crew / badge | tổ đội đã qua biến đổi / người đã qua biến đổi | |
+| MV-series crew | tổ loạt MV | |
+| holding stock | đàn giống bị giam giữ | the plant stock is "lô giống" |
+| second growth | (lớp) thứ sinh | the forestry term (rừng thứ sinh) |
+| die-off front | vệt cây chết | |
+| media fault | lỗi phương tiện lưu trữ | |
+| "…, recorded" (briefing speaker) | "…, ghi âm" | |
 | holding row | dãy giam giữ | Holding Row → Dãy giam giữ |
 | cell | buồng | |
 | handler | người phụ trách | |
@@ -55,8 +78,8 @@ stay as keys.
   sentences; no slang, no exclamation marks the English does not have.
 - Address the player as "bạn" in instructions; narration in second person
   stays impersonal where English is.
-- Pronouns: Rask is they/them in English — in Vietnamese use the name or
-  "người đó/họ"; never "anh/chị" for Rask. Holm and Mara: "bà"/"cô" only if a
+- Pronouns: Rask is they/them in English — in Vietnamese repeat "Rask" (or
+  "Tiến sĩ Rask") or restructure; never anh, chị, ông, bà, cô for Rask. Holm and Mara: "bà"/"cô" only if a
   pronoun is unavoidable (Holm older: "bà Holm"; Mara: "Mara").
 - Keep every line that proves or refutes a conclusion exactly as strong as
   the English — no hedging added, no certainty added.
