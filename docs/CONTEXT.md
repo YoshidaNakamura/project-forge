@@ -2989,4 +2989,29 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   corrections plus 5 runners-up applied and carried (转运记录行, 超控,
   重新签发, …事故仍未结案). export_script --locale zh_CN; a fresh blind
   solver filed all three shifts true (2 / 1 / 3). Owed: a native reader's
+- 2026-10-18 (session 18, cont. 115): JAPANESE (ja), on claude/ja
+  (scheduled routine; not merged, no PR). docs/i18n/glossary-ja.md (the
+  Russian and Vietnamese glossaries' structure; plain-form duty-log voice;
+  names in Latin script with particles set solid; 、。「」 and two U+2015
+  for a dash, never U+2014; first-level kanji only; Rask never 彼 / 彼女 -
+  subject dropped, name repeated, or a noun carries the person);
+  localization/content/ja/ (all five files, the same keys as en/) and every
+  msgstr of ui.ja.po (Plural-Forms nplurals=1, kept by extract_ui_strings'
+  PLURAL_FORMS), machine-made (AI); credits: この日本語訳は機械翻訳（AI）で
+  す。 Code: check_translations' time pattern is bounded by ASCII, not \b
+  (which reported every "23:10から" as a dropped time), and a " ―― "
+  confirmation needs no " — "; dialogue_panel's commit tab also stops at
+  " ―― "; test_content_overlay / test_ui_strings use ko as the untranslated
+  language. Fit: 13 values shortened (shift one's filed card, the three
+  continue lines, shift two's question, three final-choice consequences,
+  the closing bodies); TESTS PASSED with ja at 100/125/150% (incl.
+  test_cjk_coverage: every character in the cut Fusion Pixel face);
+  check_translations ja: 0 hard misses (285/290, interface 219/219). A
+  fresh copy-editor agent's corrections to shift one and the endings applied
+  and carried (了承 -> 留意, 再認証 -> 証明書を再発行, "the chain" always
+  司令部系統; one rejected). export_script.py --locale ja writes
+  docs/script/project_forge_script.ja.md; a fresh agent reading only it, cut
+  before the final question, filed all three shifts true (2 / 1 / 3, high
+  confidence). The ja face is still the --common cut; re-cut it to the
+  translation (subset_cjk_font.py) before release. Owed: a native reader's
   review in play.

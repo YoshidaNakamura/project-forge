@@ -304,6 +304,7 @@ def read_po(path: Path) -> dict[str, str]:
 PLURAL_FORMS = {
     "ru": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "zh_CN": "nplurals=1; plural=0;",
+    "ja": "nplurals=1; plural=0;",
 }
 
 

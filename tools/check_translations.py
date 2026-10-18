@@ -43,7 +43,10 @@ CONTENT_ROOT = ROOT / "localization" / "content"
 UI_DIR = ROOT / "localization"
 
 CODE = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]*-[A-Z0-9-]*[A-Z0-9](?![A-Za-z0-9])")
-TIME = re.compile(r"\b\d\d:\d\d\b")
+# Bounded by ASCII letters and digits only, not \b: in Japanese and Chinese a
+# time sits against a kana or a Han character ("23:10から"), which \b counts
+# as a word character.
+TIME = re.compile(r"(?<![A-Za-z0-9])\d\d:\d\d(?![A-Za-z0-9])")
 NUMBER = re.compile(r"(?<![A-Za-z0-9.-])\d+(?:[.-]\d+)*(?![A-Za-z0-9-])")
 TOKEN = re.compile(r"\{[a-z_]+\}")
 FORMAT = re.compile(r"%[sd]")
@@ -154,10 +157,10 @@ def check_content(code: str, root: Path, english_root: Path, ui: dict[str, str])
             for name in NAMES:
                 if name in line and name not in value:
                     soft.append(f"{code}/{rel}: {key} does not carry the name {name!r}")
-            # The tab is cut at " \u2014 " or " - " (dialogue_panel): Chinese and
-            # Japanese use " - ", Forge Pixel's U+2014 being a narrow Latin dash.
-            if key.endswith(".confirmation") and " \u2014 " in line and " \u2014 " not in value and " - " not in value:
-                soft.append(f"{code}/{rel}: {key} has no ' \u2014 ' or ' - ' (the commit tab is the words before it)")
+            # The tab is cut at " \u2014 ", " - " or " \u2015\u2015 " (dialogue_panel): Chinese
+            # uses " - " and Japanese two U+2015, Forge Pixel's U+2014 being a narrow Latin dash.
+            if key.endswith(".confirmation") and " \u2014 " in line and " \u2014 " not in value and " - " not in value and " \u2015\u2015 " not in value:
+                soft.append(f"{code}/{rel}: {key} has no ' \u2014 ', ' - ' or ' \u2015\u2015 ' (the commit tab is the words before it)")
             if key == "briefing.time_rule":
                 for cue in CUES:
                     shown = ui.get(cue, "")

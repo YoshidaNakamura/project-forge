@@ -1,0 +1,8 @@
+{
+  "time_advance": "[当直マーカー：重要な行動を記録]",
+  "clue_acquired": "[証拠を追加]",
+  "board_ready": "[証拠ボード：提出できる状態]",
+  "warning": "[警告音]",
+  "alarm_state": "[黄色警笛：封印審査を格上げ]",
+  "lockdown_state": "[隔壁ロック：区画Cを封鎖]"
+}
