@@ -72,6 +72,10 @@ def required_paths() -> list[str]:
         "res://content/endings.json",
         "res://assets/audio/finale_music.ogg",
         "res://scenes/main.tscn",
+        # Chinese and Japanese, and the licence that has to travel with them.
+        "res://assets/fonts/fusion_pixel_zh_hans.otf",
+        "res://assets/fonts/fusion_pixel_ja.otf",
+        "res://assets/fonts/licenses/fusion-pixel/OFL.txt",
     ]
     listed = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))
     for chapter_path in listed["chapters"]:

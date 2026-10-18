@@ -125,6 +125,8 @@ func _test_credits_open_and_close(a, save_root: String) -> void:
 			notice.contains("Godot Engine") and notice.contains("Permission is hereby granted"),
 			"The credits should show the engine's MIT notice"
 		)
+		a.is_true(notice.contains("Fusion Pixel Font") and notice.contains("SIL OPEN FONT LICENSE"),
+			"The credits carry the CJK face's OFL notice")
 		var back := InputEventAction.new()
 		back.action = "ui_cancel"
 		back.pressed = true

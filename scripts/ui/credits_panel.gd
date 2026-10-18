@@ -65,7 +65,9 @@ func _ready() -> void:
 	notice.add_theme_font_size_override("normal_font_size", 12)
 	notice.add_theme_color_override("default_color", UiPalette.DIM)
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	notice.text = Engine.get_license_text()
+	notice.text = Engine.get_license_text() + "
+
+" + font_notice()
 	_root.add_child(notice)
 
 	var hint := _line(tr("ESC back"), Vector2(0, 330), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
@@ -85,6 +87,20 @@ func text_bottom() -> float:
 		if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			bottom = maxf(bottom, label.position.y + _text_height(label))
 	return bottom
+
+
+## Chinese and Japanese are drawn by Fusion Pixel Font (Forge Pixel's
+## fallback, scripts/app/font_fallbacks.gd); its licence asks that its
+## notice travel with the game, so it follows the engine's.
+const FONT_LICENSE := "res://assets/fonts/licenses/fusion-pixel/OFL.txt"
+
+
+static func font_notice() -> String:
+	var text := FileAccess.get_file_as_string(FONT_LICENSE)
+	return "Chinese and Japanese type: Fusion Pixel Font by TakWolf
+(github.com/TakWolf/fusion-pixel-font), cut to the characters this game prints.
+
+" + text
 
 
 ## The engine's licence as shown - the tests hold the screen to it.
