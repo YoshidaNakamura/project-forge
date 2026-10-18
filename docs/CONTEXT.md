@@ -2871,3 +2871,21 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   shown only in a translated build (test_credits_fit measures it above the
   engine heading). test_content_overlay and test_ui_strings now use es as
   the untranslated language. Owed: the founder's review in play.
+- 2026-10-18 (session 18, cont. 109): SPANISH (es) AND BRAZILIAN PORTUGUESE
+  (pt_BR), on claude/es-pt (scheduled routine; not merged, no PR).
+  docs/i18n/glossary-es.md and glossary-pt_BR.md (the Vietnamese
+  glossary's structure; Rask by name or verb-carried subject, no "elle" /
+  "elu"); localization/content/es/ and content/pt_BR/ (all five files, the
+  same keys as en/) and every msgstr of ui.es.po and ui.pt_BR.po, machine-
+  made (AI); project.godot lists both. Fit: es 12 lines shortened (the
+  three closing cards, shift one's conclusion copy, one card title, the
+  shift-two question), pt_BR 2 (two shift-two card titles); TESTS PASSED
+  with both at 100/125/150%; check_translations: 0 hard misses each. A
+  fresh copy-editor agent per language: es 14 of 15 corrections applied,
+  pt_BR 15 plus 3 runners-up (incl. "processo" -> ficha/arquivo/caso),
+  carried to shifts two and three. export_script.py has es and pt_BR words;
+  docs/script/project_forge_script.es.md and .pt_BR.md; a fresh agent per
+  language, reading only its script cut before the final question, filed
+  all three shifts true (2 / 1 / 3, high confidence) - no re-run needed.
+  test_content_overlay and test_ui_strings use ja as the untranslated
+  language. Owed: native review in play.
