@@ -69,14 +69,14 @@ In Japanese this means:
 | action(s) (budget) | 行動 | "one of tonight's 7 actions" → "今夜の行動7回のうち1回" |
 | free (costs nothing) | 無料 / 時間はかからない | |
 | duty | 任務 | the HUD checklist |
-| Command | 司令部 | the ship's authority; "the Command chain" → "司令部系統" |
+| Command | 司令部 | the ship's authority; "the Command chain", "up the chain", "the chain" → always "司令部系統", never bare 系統 (that is the plant stock) |
 | ark ship | 方舟船 | |
 | wake cycle | 覚醒サイクル | "before wake cycle" → "覚醒サイクルまでに" |
 | cargo bay | 貨物区画 | Cargo Bay C → 貨物区画C; Bay C → 区画C |
 | seal / seal breach | 封印 / 封印破り | "the seal was laid again" → "封印は貼り直された" |
 | stripe (of a seal) | 封印テープ（テープ） | |
 | hazard mark | 危険標示 | |
-| seal certificate / recertified | 封印証明書 / 証明書を再発行 | |
+| seal certificate / recertified | 封印証明書 / 証明書を再発行 | never 再認証 | |
 | manifest | 積荷目録 | |
 | countersign | 副署 | "COUNTERSIGN I. ILYAN" → "副署 I. ILYAN"; the rubber block → 副署印 |
 | lane / lane lock / lane power | レーン / レーンロック / レーン電源 | Lane 2 → レーン2; the transfer lock → 移送ロック |
@@ -84,8 +84,8 @@ In Japanese this means:
 | cage (the outer cage) | ケージ（外側ケージ） | |
 | badge / badge in | バッジ / バッジで入る | |
 | incident | インシデント | |
-| stop / stop-order | 停止 / 停止届 | "somebody signs for the stop" → "誰かが停止届に署名する" |
-| hearing | 審問 | |
+| stop / stop-order | 停止 / 停止届 | "somebody signs for the stop" → "誰かが停止届に署名する"; "closes a stop" → "停止は片がつく" |
+| hearing | 審問 | "sit a hearing" → "審問に出る" |
 | berth / wake-tier / hibernation stack | 寝台 / 覚醒優先層 / 冬眠区画 | "general stack" → "一般冬眠区画" |
 | growth ring | 育成リング | Growth Ring B → 育成リングB; Ring B → リングB |
 | tray / bank | トレイ / バンク | Bank A → バンクA |
