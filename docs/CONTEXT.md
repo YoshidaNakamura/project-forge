@@ -2780,3 +2780,27 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   plays it himself first (Public waits for that), then intfiction.org
   (his account), r/playmygame, the QUT club - drafts in
   feedback-outreach.md; he sends them, with the form published.
+
+- 2026-10-18 (session 18, cont. 105): DELEGATE FIRST is now the working
+  rule (the founder's words, 18/10): reviews, grading and small edits go to
+  free OpenCode models, peer cross-reviews to Codex CLI, long builds to
+  cloud routines; Claude directs, triages, gates and ships. Recorded in the
+  fable-orchestrator skill (updated package C:\Users\minhn\fable-skills\
+  fable-orchestrator.zip, for the founder to upload) and in memory. ROUND 5
+  (docs/reviews/external/2026-10-18-round5.md): four free models - a
+  vision "first-time player" read (unreliable, nothing taken), DeepSeek on
+  pacing (three lines taken: the seal commit stops repeating its card,
+  shift 2's offtake says the ring cleans Command's water, Ruin ends on "the
+  weapon and the lungs"), Mimo on the store page (copy tightened and
+  uploaded to the itch draft; tools/itch_description_html.py makes the
+  HTML), GLM on web performance (seven items, implemented by OpenCode
+  DeepSeek on oc/r5-perf: steady light map drawn once and re-armed with
+  UPDATE_ONCE, redraws only on change in room life, glints, NPC names,
+  target marker, hero LOD). Review caught a nonexistent
+  SubViewport.request_update() in that pass; tests/test_light_map_steady.gd
+  pins the steady path. Codex (gpt-5.6, read-only) cross-reviewed two days
+  of scripts: the steady camera's alarm still throbbed - fixed (e9f97ea).
+  Gemini CLI and Codex CLI are installed (npm global); Codex was already
+  signed in, Gemini needs the founder's Google sign-in once. Gates: suite,
+  RUN_CERT keyboard and pad, WALK_AUDIT 19, captures 14, EXPORT_VERIFIED,
+  music byte-identical; itch builds 53 (Draft).
