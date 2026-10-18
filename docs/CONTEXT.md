@@ -2871,3 +2871,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   shown only in a translated build (test_credits_fit measures it above the
   engine heading). test_content_overlay and test_ui_strings now use es as
   the untranslated language. Owed: the founder's review in play.
+- 2026-10-18 (session 18, cont. 110): FRENCH AND GERMAN, on claude/fr-de
+  (scheduled routine; not merged, no PR). docs/i18n/glossary-fr.md and
+  glossary-de.md (vi's structure; quart / Schicht, tableau d'enquête /
+  Falltafel, VALIDER / FESTLEGEN; Rask named, never iel / er / sie);
+  localization/content/fr/ and de/ (all five files, the same keys as en/)
+  and every msgstr of ui.fr.po and ui.de.po, machine-made (AI), the
+  credits' line translated. Fit: fr 15 lines shortened (two card titles
+  and labels, shift one's and two's closing cards, the next-assignment
+  line, shift two's question, the locked note, the redirect consequence);
+  de 8 (three card titles and labels, shift three's conclusion card).
+  TESTS PASSED with vi, fr and de at 100/125/150%; check_translations fr
+  and de: 0 hard misses. A fresh copy-editor agent per language read shift
+  one and the endings: its corrections are applied and carried to shifts
+  two and three (fr: 'salle' not 'pièce' for a room, the price of Ilyan's
+  silence; de: Mara's claim in Konjunktiv, 'Anlage' not 'Beleg', no
+  gendered culprit). export_script.py --locale fr / de write
+  docs/script/project_forge_script.fr.md and .de.md; a fresh agent per
+  language reading only its script cut before the final question filed
+  all three shifts true (2 / 1 / 3, high confidence each). Glyphs: none
+  missing. Owed: native readers' review in play.
