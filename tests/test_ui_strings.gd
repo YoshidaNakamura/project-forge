@@ -34,9 +34,9 @@ func _test_english_reads_as_itself(a) -> void:
 	a.equals(probe.tr("SETTINGS"), "SETTINGS", "In English a key reads as itself")
 	a.equals(probe.tr("REPLAY SHIFT %d") % 2, "REPLAY SHIFT 2", "...formats included")
 	probe.free()
-	# The empty Vietnamese catalogue changes nothing either: an untranslated
+	# A language with no catalogue changes nothing either: an untranslated
 	# string falls back to its English key.
-	TranslationServer.set_locale("vi")
+	TranslationServer.set_locale("es")
 	probe = Node.new()
 	a.equals(probe.tr("PINNED"), "PINNED", "An untranslated string reads in English")
 	probe.free()
