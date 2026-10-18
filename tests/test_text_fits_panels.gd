@@ -32,7 +32,44 @@ const TOLERANCE_PX := 2.0
 const AUTHORED_SIZE := 12.0
 
 
+## The language being measured: every check runs once per language the game
+## offers (SettingsService.available_codes - English alone until an overlay
+## ships), its story text read through that language's overlay and its
+## interface through tr(), at every text size.
+var _locale := "en"
+
+
 func run(a) -> void:
+	var offered: Array = SettingsService.new("user://text_fits_%d.json" % Time.get_ticks_usec()).available_codes()
+	for code in offered:
+		_locale = String(code)
+		TranslationServer.set_locale(_locale)
+		_run_locale(a if _locale == SettingsService.SOURCE_LANGUAGE else LocaleAssertions.new(a, _locale))
+	_locale = SettingsService.SOURCE_LANGUAGE
+	TranslationServer.set_locale(_locale)
+
+
+## The suite's assertions, each message led by the language it failed in.
+class LocaleAssertions:
+	extends RefCounted
+	var inner
+	var prefix := ""
+
+	func _init(assertions, locale: String) -> void:
+		inner = assertions
+		prefix = "[%s] " % locale
+
+	func is_true(value: bool, message: String) -> void:
+		inner.is_true(value, prefix + message)
+
+	func equals(actual: Variant, expected: Variant, message: String) -> void:
+		inner.equals(actual, expected, prefix + message)
+
+	func has_key(value: Dictionary, key: String, message: String) -> void:
+		inner.has_key(value, key, prefix + message)
+
+
+func _run_locale(a) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	a.is_true(tree != null, "Headless runner should provide a SceneTree")
 	if tree == null:
@@ -857,4 +894,7 @@ func _load_json(path: String) -> Dictionary:
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
+	# The story text in the language being measured (English needs nothing).
+	if path.begins_with(ContentLoader.CONTENT_ROOT) and path != CHAPTER_LIST_PATH:
+		ContentLoader.localise(parsed, path, _locale)
 	return parsed

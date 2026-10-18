@@ -2,9 +2,12 @@ extends Control
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
-const INSTRUCTION_TITLE := "HOW THE SHIFT RUNS"
-const INSTRUCTION_COST := "COMMIT"
-const INSTRUCTION_FREE := "Walking, reading and the case board"
+const INSTRUCTION_TITLE := "HOW THE SHIFT RUNS"  # i18n
+## The rule page's two cues, found in the shift's time rule. In another
+## language they are their translations, which the translated time rule must
+## carry word for word (tools/check_translations.py holds it to that).
+const INSTRUCTION_COST := "COMMIT"  # i18n
+const INSTRUCTION_FREE := "Walking, reading and the case board"  # i18n
 
 ## Where the game talks.
 ##
@@ -61,8 +64,8 @@ const AMBER := UiPalette.COST
 ## key and the mark. KeyHint keeps the words; ContinueKeys draws them.
 const KEY_CONTINUE := "ENTER ▼"
 ## A ceremony's way on, once its words are out: keycaps, like every screen's.
-const CEREMONY_CONTINUE := "ENTER continue"
-const KEY_CONFIRM := "ENTER!  commit    ESC~  back"
+const CEREMONY_CONTINUE := "ENTER continue"  # i18n
+const KEY_CONFIRM := "ENTER!  commit    ESC~  back"  # i18n
 
 ## Box geometry at text scale 1.0, in the 640x360 frame. The box grows upward
 ## with the accessibility text size so larger text never loses its last line.
@@ -160,7 +163,7 @@ func _ready() -> void:
 
 func refresh_glyphs() -> void:
 	if _key_hint != null and awaiting_confirmation:
-		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
+		_key_hint.text = InputGlyphs.line(tr(KEY_CONFIRM))
 	for keys in [_continue_keys, _ceremony_keys, _confirm_keys]:
 		if keys != null:
 			(keys as Control).queue_redraw()
@@ -290,7 +293,11 @@ func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
 		_style_normal()
 	log_kind = String(kind_lookup.call(body)) if speaker.to_upper() == "SHIFT LOG" and kind_lookup.is_valid() else ""
 	_sync_portrait(speaker)
-	speaker_label.text = speaker
+	# The speaker stays as given - it names who speaks, and the faces, the
+	# colours and the log read it - and its tab reads in the language: the
+	# game's own headings (SHIFT LOG, HOW THE SHIFT RUNS) translate, the
+	# cast's names have no translation and stay as they are.
+	speaker_label.text = tr(speaker) if not speaker.is_empty() else ""
 	speaker_label.add_theme_color_override("font_color", speaker_name_color(speaker))
 	_mark_tab(speaker)
 	_speaker = speaker
@@ -379,7 +386,7 @@ func present_confirmation(interaction: Dictionary) -> void:
 	_held = false
 	_opened_msec = Time.get_ticks_msec()
 	if _key_hint != null:
-		_key_hint.text = InputGlyphs.line(KEY_CONFIRM)
+		_key_hint.text = InputGlyphs.line(tr(KEY_CONFIRM))
 	_cost = {"spent": int(interaction.get("spent", -1)), "budget": int(interaction.get("budget", 0))}
 	_layout()
 	show()
@@ -744,15 +751,15 @@ func _set_body(speaker: String, body: String) -> void:
 ## line stays whole while the two semantic spans and one key name are named.
 static func instruction_card(rule: String, pad: bool) -> Dictionary:
 	var spans: Array[Dictionary] = []
-	for cue in [[INSTRUCTION_COST, UiPalette.COST], [INSTRUCTION_FREE, UiPalette.FREE]]:
+	for cue in [[_t(INSTRUCTION_COST), UiPalette.COST], [_t(INSTRUCTION_FREE), UiPalette.FREE]]:
 		var words := String(cue[0])
 		var start := rule.find(words)
 		if start >= 0:
 			spans.append({"start": start, "end": start + words.length(), "color": cue[1]})
 	return {
 		"plain": rule,
-		"cost": INSTRUCTION_COST,
-		"free": INSTRUCTION_FREE,
+		"cost": _t(INSTRUCTION_COST),
+		"free": _t(INSTRUCTION_FREE),
 		"board_key": "Y" if pad else "B",
 		"spans": spans,
 	}
@@ -761,7 +768,12 @@ static func instruction_card(rule: String, pad: bool) -> Dictionary:
 ## Only shift one's full rule needs the card; later shifts retain their short
 ## reminder and its ordinary dialogue layout.
 static func is_instruction_card(rule: String) -> bool:
-	return rule.contains(INSTRUCTION_COST) and rule.contains(INSTRUCTION_FREE)
+	return rule.contains(_t(INSTRUCTION_COST)) and rule.contains(_t(INSTRUCTION_FREE))
+
+
+## tr() for the static helpers, which have no object to ask.
+static func _t(message: String) -> String:
+	return String(TranslationServer.translate(message))
 
 
 ## The name on a tab (studio review, UI-01): the speaker's portrait rim
@@ -966,7 +978,7 @@ func _layout_plate(line: float) -> void:
 	var keys_w := 0.0
 	if _key_hint != null:
 		var hint_font := _key_hint.get_theme_font("font")
-		keys_w = ceilf(KeyHintRow.line_width(hint_font, KEY_CONFIRM, _key_hint.get_theme_font_size("font_size")))
+		keys_w = ceilf(KeyHintRow.line_width(hint_font, tr(KEY_CONFIRM), _key_hint.get_theme_font_size("font_size")))
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(inner.end.x - keys_w, inner.end.y - line - 2.0, keys_w, line + 2.0))
 	_layout_confirmation(inner.position.x, inner.end.y - line * 2.0 - 4.0, line)
@@ -996,9 +1008,9 @@ func _draw_confirm_keys() -> void:
 		return
 	var font := _key_hint.get_theme_font("font")
 	var size := _key_hint.get_theme_font_size("font_size")
-	var width := KeyHintRow.line_width(font, KEY_CONFIRM, size)
+	var width := KeyHintRow.line_width(font, tr(KEY_CONFIRM), size)
 	# Right-aligned in KeyHint's box, where its words sat.
-	KeyHintRow.draw_line_of_keys(_confirm_keys, font, KEY_CONFIRM,
+	KeyHintRow.draw_line_of_keys(_confirm_keys, font, tr(KEY_CONFIRM),
 		Rect2(_confirm_keys.size.x - width, 0.0, width, _confirm_keys.size.y), size, UiPalette.DIM)
 
 
@@ -1040,7 +1052,7 @@ func _draw_cost() -> void:
 			UiDraw.frame(_cost_preview, seg, GAUGE_EDGE)
 	x += budget * (GAUGE_W + GAUGE_GAP) + 6.0
 	var after := mini(spent + 1, budget)
-	_cost_preview.draw_string(font, Vector2(x, base), "%d/%d after this" % [after, budget],
+	_cost_preview.draw_string(font, Vector2(x, base), tr("%d/%d after this") % [after, budget],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, size, GAUGE_DIM)
 
 
@@ -1119,7 +1131,7 @@ func _resolve_nodes() -> void:
 		_ceremony_keys.visible = false
 		add_child(_ceremony_keys)
 		_ceremony_keys.draw.connect(func() -> void:
-			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_keys,
+			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), tr(ceremony_keys),
 				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
 	if _continue_keys == null:
 		_continue_keys = Control.new()

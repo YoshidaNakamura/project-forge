@@ -22,11 +22,11 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 ## R2-08): a line the eye can take in one pass.
 const MEASURE := 440.0
 ## How to choose, as keycaps like every other screen's.
-const CHOOSE := "UP/DOWN choose · ESC back"
+const CHOOSE := "UP/DOWN choose · ESC back"  # i18n
 ## Filed (studio review round 3, R3-08): FILED in wide caps in a 1-px box
 ## of the cost's amber, on the chosen card, for the moment the panel holds
 ## before it goes - the one press that spent the shift, stamped.
-const FILED := "FILED"
+const FILED := "FILED"  # i18n
 const STAMP_PAD := 6.0
 const STAMP_H := 18.0
 ## The screen at the authored 12 px (layout() at 100%): the question's
@@ -84,7 +84,7 @@ static func layout(font: Font, wide: Font, scale: float, question: String, label
 	var header_y := question_y
 	if question_lines > 0:
 		header_y += (question_lines - 1) * line + line + roundf((HEADER_GAP - AUTHORED_SIZE) * step)
-	var keys_w := ceilf(KeyHintRow.line_width(font, CHOOSE, size))
+	var keys_w := ceilf(KeyHintRow.line_width(font, String(TranslationServer.translate(CHOOSE)), size))
 	var keys := Rect2(CARD_X + CARD_W - keys_w, header_y - roundf(11.0 * step), keys_w, roundf(14.0 * step))
 	var submit_h := roundf(SUBMIT.size.y * step)
 	var submit := Rect2(SUBMIT.position.x, SUBMIT.end.y - submit_h, SUBMIT.size.x, submit_h)
@@ -94,7 +94,7 @@ static func layout(font: Font, wide: Font, scale: float, question: String, label
 		box = Rect2(WARNING.position.x, submit.position.y - roundf(10.0 * step) - words, WARNING.size.x, words)
 	var below := box.position.y if box.size.y > 0.0 else submit.position.y
 	var stamp_pad := roundf(STAMP_PAD * step)
-	var stamp_w := ceilf(wide.get_string_size(FILED, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) + stamp_pad * 2.0
+	var stamp_w := ceilf(wide.get_string_size(String(TranslationServer.translate(FILED)), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) + stamp_pad * 2.0
 	var stamp_x := CARD_W - roundf(12.0 * step) - stamp_w
 	var text_x := roundf(TEXT_X * step)
 	var measure := minf(roundf(MEASURE * step), stamp_x - roundf(8.0 * step) - text_x)
@@ -174,7 +174,7 @@ func refresh_glyphs() -> void:
 func header_keys() -> String:
 	if panel != null and panel.has_method("filed") and bool(panel.filed()):
 		return ""
-	return CHOOSE
+	return tr(CHOOSE)
 
 
 func _draw() -> void:
@@ -205,7 +205,7 @@ func _draw() -> void:
 	if count == 0:
 		return
 	var y: float = l["header_y"]
-	draw_string(font, Vector2(CARD_X, y), "FILE ONE CONCLUSION",
+	draw_string(font, Vector2(CARD_X, y), tr("FILE ONE CONCLUSION"),
 		HORIZONTAL_ALIGNMENT_LEFT, roundf(400.0 * step), size, UiPalette.HEAD)
 	# Measured from CHOOSE either way, so "1 of 3" stays put as the keys go.
 	var keys_rect: Rect2 = l["keys"]
@@ -244,7 +244,8 @@ func _draw() -> void:
 
 ## The header's count: which card of how many, or none yet.
 static func where_text(pick: int, count: int) -> String:
-	return "%d of %d" % [pick + 1, count] if pick >= 0 else "none chosen"
+	return String(TranslationServer.translate("%d of %d")) % [pick + 1, count] if pick >= 0 \
+		else String(TranslationServer.translate("none chosen"))
 
 
 ## The layout the panel lays the report out in (report_panel.report_layout),
@@ -288,5 +289,5 @@ func _stamp(l: Dictionary, card: Rect2, font: Font) -> void:
 	draw_rect(box, CARD_FILL)
 	UiDraw.frame(self, box, AMBER)
 	draw_string(face, Vector2(box.position.x + float(l["stamp_pad"]),
-		box.position.y + floorf((box.size.y + float(size)) / 2.0) - 2.0), FILED,
+		box.position.y + floorf((box.size.y + float(size)) / 2.0) - 2.0), tr(FILED),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, size, AMBER)

@@ -33,6 +33,9 @@ class ErrorWatch:
 
 
 func _initialize() -> void:
+	# The suite reads English whatever the machine's own language is: the
+	# translations are loaded for the system locale before anything runs.
+	TranslationServer.set_locale("en")
 	var assertions := AssertionsScript.new()
 	var watch := ErrorWatch.new()
 	OS.add_logger(watch)

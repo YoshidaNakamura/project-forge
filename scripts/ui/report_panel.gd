@@ -101,17 +101,17 @@ func can_file() -> bool:
 ## ARM_MS; moving to another conclusion disarms it.
 const OPEN_GUARD_MS := 350
 const ARM_MS := 3000
-const SUBMIT_TEXT := "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"
-const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"
+const SUBMIT_TEXT := "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"  # i18n
+const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"  # i18n
 ## The bar with nothing picked, and over a conclusion the record will not
 ## take: quiet notes in DIM - no amber, since nothing will be spent (R3-01).
-const CHOOSE_TEXT := "UP/DOWN choose a conclusion"
-const NOT_READY_TEXT := "NOT READY TO FILE"
+const CHOOSE_TEXT := "UP/DOWN choose a conclusion"  # i18n
+const NOT_READY_TEXT := "NOT READY TO FILE"  # i18n
 ## Under the FILED stamp the bar says what just happened, quietly, and the
 ## warning box is empty: asked afresh, readiness answers for a shift that
 ## has just been filed - NOT READY TO FILE and "The shift is not done." -
 ## which the first stamp frames showed under the stamp (R3-08).
-const FILED_TEXT := "FILED — TIME ADVANCES"
+const FILED_TEXT := "FILED — TIME ADVANCES"  # i18n
 ## Filed (studio review round 3, R3-08): the chosen card wears a FILED
 ## stamp (report_canvas) for FILED_HOLD_S before the panel goes - in a live
 ## tree; where there is none the panel goes at once, as it always did. No
@@ -266,15 +266,15 @@ func _refresh_bar() -> void:
 	if submit == null:
 		return
 	if _filed:
-		submit.text = FILED_TEXT
+		submit.text = tr(FILED_TEXT)
 	elif not chosen():
-		submit.text = CHOOSE_TEXT
+		submit.text = tr(CHOOSE_TEXT)
 	elif not can_file():
-		submit.text = NOT_READY_TEXT
+		submit.text = tr(NOT_READY_TEXT)
 	elif armed():
-		submit.text = ARMED_TEXT
+		submit.text = tr(ARMED_TEXT)
 	else:
-		submit.text = SUBMIT_TEXT
+		submit.text = tr(SUBMIT_TEXT)
 
 
 ## The warning box: the gate's refusal if there is one; else why the picked
@@ -295,8 +295,8 @@ func _refresh_warning() -> void:
 	else:
 		# The offer belongs to a bar that files. Before a pick the bar asks
 		# for one and ENTER is inert, so the note is the fact alone.
-		var note := "NOT YET READ: %s." % ", ".join(_unread_names)
-		warning.text = note + " You can still submit." if chosen() else note
+		var note := tr("NOT YET READ: %s.") % ", ".join(_unread_names)
+		warning.text = note + tr(" You can still submit.") if chosen() else note
 
 
 var central_question := ""
@@ -359,12 +359,12 @@ func _refresh() -> void:
 		return
 	var question_line := "" if central_question.is_empty() else central_question + "\n\n"
 	if not chosen():
-		hypothesis_label.text = question_line + "CHOOSE A CONCLUSION  (UP / DOWN to choose)"
+		hypothesis_label.text = question_line + tr("CHOOSE A CONCLUSION  (UP / DOWN to choose)")
 		return
 	var index := wrapi(selected_index, 0, hypotheses.size())
-	hypothesis_label.text = question_line + "CONCLUSION %d OF %d  (LEFT / RIGHT to change)
+	hypothesis_label.text = question_line + tr("CONCLUSION %d OF %d  (LEFT / RIGHT to change)
 
-%s" % [
+%s") % [
 		index + 1,
 		hypotheses.size(),
 		String(hypotheses[index].get("label", "")),

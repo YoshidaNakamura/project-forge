@@ -1,0 +1,16 @@
+# A tiny Vietnamese interface catalogue for tests/test_ui_strings.gd: proves
+# a ui.<lang>.po reaches tr() through the TranslationServer. Not shipped.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+
+msgid "SETTINGS"
+msgstr "CÀI ĐẶT"
+
+msgid "ACTOR"
+msgstr "TÁC NHÂN"
+
+#, c-format
+msgid "REPLAY SHIFT %d"
+msgstr "CHƠI LẠI CA %d"

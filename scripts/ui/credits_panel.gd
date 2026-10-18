@@ -20,8 +20,8 @@ const FAINT := UiPalette.FAINT
 const AMBER := UiPalette.COST
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
-const MADE_FOR := "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
-const ASSISTED := "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
+const MADE_FOR := "Music, sound, type, interface, characters and rooms: made by this game's own scripts."  # i18n
+const ASSISTED := "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."  # i18n
 
 var _root: Control
 
@@ -40,10 +40,10 @@ func _ready() -> void:
 	_root.add_child(shade)
 
 	_line("PROJECT FORGE", Vector2(0, 22), 24, INK, 640, HORIZONTAL_ALIGNMENT_CENTER)
-	_line("A GSMSTUDIO GAME", Vector2(0, 52), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
-	_wrapped(MADE_FOR, Vector2(64, 76), 512, DIM)
-	_wrapped(ASSISTED, Vector2(64, 96), 512, DIM)
-	_line("MADE WITH THE GODOT ENGINE", Vector2(0, 144), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_line(tr("A GSMSTUDIO GAME"), Vector2(0, 52), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_wrapped(tr(MADE_FOR), Vector2(64, 76), 512, DIM)
+	_wrapped(tr(ASSISTED), Vector2(64, 96), 512, DIM)
+	_line(tr("MADE WITH THE GODOT ENGINE"), Vector2(0, 144), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 	var notice := RichTextLabel.new()
 	notice.name = "LicenseNotice"
@@ -59,7 +59,7 @@ func _ready() -> void:
 	notice.text = Engine.get_license_text()
 	_root.add_child(notice)
 
-	var hint := _line("ESC back", Vector2(0, 330), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
+	var hint := _line(tr("ESC back"), Vector2(0, 330), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
 	hint.name = "Hint"
 	var keys := preload("res://scripts/ui/key_hint_row.gd").new()
 	keys.name = "HintKeys"

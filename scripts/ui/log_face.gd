@@ -88,4 +88,4 @@ func _draw() -> void:
 		var tick := Vector2(sheet.end.x - 12, sheet.end.y - 10)
 		for px in [Vector2(0, 3), Vector2(1, 4), Vector2(2, 5), Vector2(3, 4), Vector2(4, 3), Vector2(5, 2), Vector2(6, 1), Vector2(7, 0)]:
 			draw_rect(Rect2(tick + px, Vector2(1, 2)), STAMP)
-	draw_string(get_theme_default_font(), Vector2(0, size.y - 6), "SHIFT LOG", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, LABEL)
+	draw_string(get_theme_default_font(), Vector2(0, size.y - 6), tr("SHIFT LOG"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, LABEL)

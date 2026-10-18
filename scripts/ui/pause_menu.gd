@@ -21,24 +21,35 @@ signal camera_changed
 signal text_scale_changed
 ## Fired after CAPTIONS is switched, so Main can tell the HUD.
 signal captions_changed
+## Fired after LANGUAGE is stepped, so Main can re-word the open surfaces.
+signal language_changed
 
-# 22, not 26: seven rows (three buses, display, camera, captions, text size)
-# fit the 176-px tray.
+# 22, not 26: eight rows (three buses, display, language, camera, captions,
+# text size) fill the 176-px tray exactly.
 const ROW_HEIGHT := 22
 
 ## The line under the rows: the keys, then what the chosen row is for. The
 ## round 2 sign-off found WINDOW / FILL / CRISP read as three names for one
 ## thing; the row now says what sets them apart. The line is anchored at the
 ## rows' label column, so the keys stay put while the words change.
-const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"
+const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"  # i18n
 const ROW_NOTES := {
-	"Master": "every sound at once",
-	"Music": "the score, and the tension under an alarm",
-	"SFX": "the cues: time spent, clues, alarms, menus",
-	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",
-	"camera": "STEADY holds the camera, the lights and the machines still",
-	"captions": "the alarms and the cues, written on screen",
-	"text": "the size of the dialogue and the status text",
+	"Master": "every sound at once",  # i18n
+	"Music": "the score, and the tension under an alarm",  # i18n
+	"SFX": "the cues: time spent, clues, alarms, menus",  # i18n
+	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",  # i18n
+	"language": "the words on screen; the story's own from the next shift",  # i18n
+	"camera": "STEADY holds the camera, the lights and the machines still",  # i18n
+	"captions": "the alarms and the cues, written on screen",  # i18n
+	"text": "the size of the dialogue and the status text",  # i18n
+}
+## The stepped rows' names, by kind, in display order under the buses.
+const ROW_LABELS := {
+	"display": "DISPLAY",  # i18n
+	"language": "LANGUAGE",  # i18n
+	"camera": "CAMERA",  # i18n
+	"captions": "CAPTIONS",  # i18n
+	"text": "TEXT SIZE",  # i18n
 }
 const TRACK_WIDTH := 210
 const BAR_HEIGHT := 8
@@ -89,7 +100,7 @@ func open(title_mode := false) -> void:
 	from_title = title_mode
 	var heading := get_node_or_null("Root/Title") as Label
 	if heading != null:
-		heading.text = "SETTINGS" if title_mode else "SHIFT PAUSED"
+		heading.text = tr("SETTINGS") if title_mode else tr("SHIFT PAUSED")
 	_shade_title(title_mode)
 	visible = true
 	UiMotion.pop(get_node_or_null("Root") as Control)
@@ -154,7 +165,7 @@ func _build_rows() -> void:
 		var top: int = index * ROW_HEIGHT
 
 		var name_label := Label.new()
-		name_label.text = String(entry["label"])
+		name_label.text = tr(String(entry["label"]))
 		name_label.position = Vector2(28, top)
 		name_label.size = Vector2(120, 22)
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -193,15 +204,16 @@ func _build_rows() -> void:
 		_rows.append({
 			"kind": "bus",
 			"bus": String(entry["bus"]),
+			"label": String(entry["label"]),
 			"name": name_label,
 			"fill": fill,
 			"value": value_label,
 			"cursor": cursor,
 		})
-	_rows.append(_build_stepper_row(host, buses.size(), "DISPLAY", "display"))
-	_rows.append(_build_stepper_row(host, buses.size() + 1, "CAMERA", "camera"))
-	_rows.append(_build_stepper_row(host, buses.size() + 2, "CAPTIONS", "captions"))
-	_rows.append(_build_stepper_row(host, buses.size() + 3, "TEXT SIZE"))
+	var at := buses.size()
+	for kind in ["display", "language", "camera", "captions", "text"]:
+		_rows.append(_build_stepper_row(host, at, String(ROW_LABELS[kind]), kind))
+		at += 1
 
 
 ## A row for a stepped value rather than a bus: same furniture, its fill
@@ -210,7 +222,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String, kind := "
 	var top: int = index * ROW_HEIGHT
 
 	var name_label := Label.new()
-	name_label.text = label_text
+	name_label.text = tr(label_text)
 	name_label.position = Vector2(28, top)
 	name_label.size = Vector2(120, 22)
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -248,6 +260,7 @@ func _build_stepper_row(host: Control, index: int, label_text: String, kind := "
 
 	return {
 		"kind": kind,
+		"label": label_text,
 		"name": name_label,
 		"fill": fill,
 		"value": value_label,
@@ -268,6 +281,9 @@ func _refresh() -> void:
 			value = (settings.text_scale() - lowest) / span if span > 0.0 else 1.0
 		elif String(row.get("kind", "bus")) == "display":
 			value = float(settings.DISPLAY_MODES.find(settings.display_mode())) / 2.0
+		elif String(row.get("kind", "bus")) == "language":
+			var codes: Array = settings.available_codes()
+			value = float(maxi(0, codes.find(_shown_language()))) / float(maxi(1, codes.size() - 1))
 		elif String(row.get("kind", "bus")) == "camera":
 			value = 1.0 if settings.steady_camera() else 0.0
 		elif String(row.get("kind", "bus")) == "captions":
@@ -280,11 +296,13 @@ func _refresh() -> void:
 		if String(row.get("kind", "bus")) == "text":
 			(row["value"] as Label).text = "%d%%" % int(round(settings.text_scale() * 100.0))
 		elif String(row.get("kind", "bus")) == "display":
-			(row["value"] as Label).text = settings.display_mode().to_upper()
+			(row["value"] as Label).text = tr(settings.display_mode().to_upper())
+		elif String(row.get("kind", "bus")) == "language":
+			(row["value"] as Label).text = settings.native_name(_shown_language())
 		elif String(row.get("kind", "bus")) == "camera":
-			(row["value"] as Label).text = "STEADY" if settings.steady_camera() else "MOVING"
+			(row["value"] as Label).text = tr("STEADY") if settings.steady_camera() else tr("MOVING")
 		elif String(row.get("kind", "bus")) == "captions":
-			(row["value"] as Label).text = "ON" if settings.captions() else "OFF"
+			(row["value"] as Label).text = tr("ON") if settings.captions() else tr("OFF")
 		else:
 			(row["value"] as Label).text = "%d%%" % int(round(value * 100.0))
 		(row["value"] as Label).add_theme_color_override("font_color", INK if chosen else DIM)
@@ -295,7 +313,7 @@ func _refresh() -> void:
 		var chosen_row: Dictionary = _rows[selected]
 		var kind := String(chosen_row.get("kind", "bus"))
 		var note := String(ROW_NOTES.get(String(chosen_row.get("bus", "")) if kind == "bus" else kind, ""))
-		hint.text = ROWS_KEYS if note.is_empty() else "%s · %s" % [ROWS_KEYS, note]
+		hint.text = tr(ROWS_KEYS) if note.is_empty() else "%s · %s" % [tr(ROWS_KEYS), tr(note)]
 	var canvas := get_node_or_null("Root/PauseCanvas") as Control
 	if canvas != null:
 		canvas.queue_redraw()
@@ -375,6 +393,9 @@ func _set_at(at: float) -> void:
 		var scales: Array = settings.TEXT_SCALES
 		settings.set_text_scale(float(scales[int(round(at * (scales.size() - 1)))]))
 		text_scale_changed.emit()
+	elif kind == "language":
+		var codes: Array = settings.available_codes()
+		_set_language(String(codes[int(round(at * (codes.size() - 1)))]))
 	elif kind == "display":
 		var modes: Array = settings.DISPLAY_MODES
 		settings.set_display_mode(String(modes[int(round(at * (modes.size() - 1)))]))
@@ -447,6 +468,10 @@ func _adjust(direction: int) -> void:
 		var modes: Array = settings.DISPLAY_MODES
 		var at := clampi(modes.find(settings.display_mode()) + direction, 0, modes.size() - 1)
 		settings.set_display_mode(String(modes[at]))
+	elif String(row.get("kind", "bus")) == "language":
+		var codes: Array = settings.available_codes()
+		var at := clampi(codes.find(_shown_language()) + direction, 0, codes.size() - 1)
+		_set_language(String(codes[at]))
 	elif String(row.get("kind", "bus")) == "camera":
 		settings.set_steady_camera(direction > 0)
 		camera_changed.emit()
@@ -462,6 +487,32 @@ func _adjust(direction: int) -> void:
 	_refresh()
 	# After the nudge: on the SFX row this is the level just set.
 	UiMotion.cue(self, MOVE_CUE, -8.0)
+
+
+## The language the row shows: the chosen one, English before any is.
+func _shown_language() -> String:
+	return settings.language() if settings.has_language() else settings.SOURCE_LANGUAGE
+
+
+## A new language: applied at once, the menu's own words re-read in it, and
+## Main told so it can re-word what else is open. Nothing for the same one.
+func _set_language(code: String) -> void:
+	if code == _shown_language() and settings.has_language():
+		return
+	settings.set_language(code)
+	_reword()
+	language_changed.emit()
+
+
+## The words the menu set once, read again in the current language.
+func _reword() -> void:
+	var heading := get_node_or_null("Root/Title") as Label
+	if heading != null:
+		heading.text = tr("SETTINGS") if from_title else tr("SHIFT PAUSED")
+	for row in _rows:
+		var name_label := (row as Dictionary).get("name") as Label
+		if name_label != null and (row as Dictionary).has("label"):
+			name_label.text = tr(String((row as Dictionary)["label"]))
 
 
 func _is_restart_key(event: InputEvent) -> bool:

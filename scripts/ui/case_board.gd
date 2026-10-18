@@ -30,19 +30,32 @@ const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 ## Authored relation verbs are ids. This is the one place they become words:
 ## the board's panes, the readout and the tests all ask here.
 const VERB_WORDS := {
-	"occurred_before_after": "before / after",
-	"moved_accessed": "moved / accessed",
-	"was_at": "was at",
-	"authorized": "authorised",
+	"occurred_before_after": "before / after",  # i18n
+	"moved_accessed": "moved / accessed",  # i18n
+	"was_at": "was at",  # i18n
+	"authorized": "authorised",  # i18n
+	"contradicts": "contradicts",  # i18n
+	"supports": "supports",  # i18n
 }
 ## The readout under a card pinned where it does not count (R4-02).
-const UNCOUNTED_LINE := "Pinned, not counted. This card does not answer: %s"
+const UNCOUNTED_LINE := "Pinned, not counted. This card does not answer: %s"  # i18n
+## The hint row's words, authored in the scene; its keycaps follow them.
+const HINT := "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"  # i18n
 
 
 
 ## The house frame (studio review, UI-01), its tab cyan - the board: time holds here.
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect)
+	_reword_hint()
+
+
+## The hint row's words in the current language: at load, and on every
+## refresh, so a LANGUAGE change (which restyles the board) reaches them.
+func _reword_hint() -> void:
+	var hint := get_node_or_null("HintLabel") as Label
+	if hint != null:
+		hint.text = tr(HINT)
 
 
 ## Reopened, the board starts clean: the last visit's refused pin is not
@@ -65,7 +78,7 @@ func focus_tab(tab: String) -> void:
 
 
 func verb_words(id: String) -> String:
-	return String(VERB_WORDS.get(id, id.replace("_", " ")))
+	return tr(String(VERB_WORDS.get(id, id.replace("_", " "))))
 
 
 ## The TEXT SIZE setting reaches the board (main._apply_text_scale): every
@@ -197,7 +210,7 @@ func set_question(question: String) -> void:
 	if title == null:
 		return
 	if question.is_empty():
-		title.text = "CASE BOARD"
+		title.text = tr("CASE BOARD")
 	else:
 		title.text = question
 
@@ -358,7 +371,7 @@ func _accept_current() -> void:
 func _pin(slot_id: String, node_id: String) -> bool:
 	if not board.place_node(slot_id, node_id):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
-		_refused_line = "%s does not take %s." % [slot_id.to_upper(), _node_label(node_id)]
+		_refused_line = tr("%s does not take %s.") % [BoardCanvas.slot_name(slot_id), _node_label(node_id)]
 		return false
 	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
 	if not evidence_id.is_empty() and evidence != null:
@@ -367,7 +380,7 @@ func _pin(slot_id: String, node_id: String) -> bool:
 		UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
 	else:
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
-		_refused_line = UNCOUNTED_LINE % String(slot_prompts.get(slot_id, slot_id.to_upper()))
+		_refused_line = tr(UNCOUNTED_LINE) % String(slot_prompts.get(slot_id, BoardCanvas.slot_name(slot_id)))
 	return true
 
 
@@ -382,6 +395,7 @@ func counts_in(slot_id: String, node_id: String) -> bool:
 
 
 func _refresh() -> void:
+	_reword_hint()
 	var canvas := get_node_or_null("BoardCanvas")
 	if canvas != null:
 		canvas.queue_redraw()
@@ -395,20 +409,20 @@ func _refresh() -> void:
 	var focus: String = focus_order[focus_index]
 	var prompt := String(slot_prompts.get(focus, ""))
 	if prompt.is_empty():
-		focus_label.text = "FOCUS: %s" % focus.to_upper()
+		focus_label.text = tr("FOCUS: %s") % BoardCanvas.slot_name(focus)
 	else:
-		focus_label.text = "%s  %s" % [focus.to_upper(), prompt]
+		focus_label.text = "%s  %s" % [BoardCanvas.slot_name(focus), prompt]
 	if focus in slot_order:
 		var offered := _offered_nodes(focus)
 		if offered.is_empty():
-			option_label.text = "NOTHING GATHERED YET"
+			option_label.text = tr("NOTHING GATHERED YET")
 			evidence_text.text = ""
 		else:
 			var node_id := offered[wrapi(option_index, 0, offered.size())]
 			var on_slot: bool = board != null and board.has_method("is_placed") and board.is_placed(focus, node_id)
-			option_label.text = "NODE: %s   [%s]" % [
+			option_label.text = tr("NODE: %s   [%s]") % [
 				String(node_definitions[node_id].get("label", node_id)),
-				"ON BOARD - ENTER REMOVES" if on_slot else "ENTER PLACES",
+				tr("ON BOARD - ENTER REMOVES") if on_slot else tr("ENTER PLACES"),
 			]
 			var evidence_id := String(node_definitions[node_id].get("evidence_id", ""))
 			if evidence_id.is_empty() or not clue_definitions.has(evidence_id):
@@ -418,7 +432,7 @@ func _refresh() -> void:
 	elif focus == "relations":
 		var offered := _available_relations()
 		if offered.is_empty():
-			option_label.text = "NO CONNECTIONS AVAILABLE YET"
+			option_label.text = tr("NO CONNECTIONS AVAILABLE YET")
 		else:
 			var relation: Dictionary = offered[wrapi(option_index, 0, offered.size())]
 			option_label.text = "%s  %s  %s" % [
@@ -431,7 +445,7 @@ func _refresh() -> void:
 		# remembering it.
 		evidence_text.text = _placed_relations_text()
 	else:
-		option_label.text = "OPEN REPORT"
+		option_label.text = tr("OPEN REPORT")
 		evidence_text.text = ""
 	# A refused pin: its reason, quietly, where the readout was.
 	if _refused_line.is_empty():
@@ -446,7 +460,7 @@ func _refresh() -> void:
 		var snap: Dictionary = board.snapshot()
 		placements = snap.get("placements", {})
 		relation_count = snap.get("relations", []).size()
-	placed_label.text = "%s | RELATIONS: %d" % [_placement_summary(placements), relation_count]
+	placed_label.text = tr("%s | RELATIONS: %d") % [_placement_summary(placements), relation_count]
 	# The readout's box follows what the focused tab can show (at a larger
 	# text size; at 100% every label keeps its authored rect).
 	_place_labels()
@@ -457,8 +471,8 @@ func _placed_relations_text() -> String:
 		return ""
 	var placed: Array = (board.snapshot() as Dictionary).get("relations", [])
 	if placed.is_empty():
-		return "NO CONNECTIONS MADE YET"
-	var lines: Array[String] = ["ON THE BOARD:"]
+		return tr("NO CONNECTIONS MADE YET")
+	var lines: Array[String] = [tr("ON THE BOARD:")]
 	for relation in placed:
 		lines.append("%s — %s — %s" % [
 			_node_label(String((relation as Dictionary).get("from", ""))),
@@ -487,7 +501,7 @@ func _placement_summary(placements: Dictionary) -> String:
 		if board != null and board.has_method("valid_evidence_count"):
 			counted = int(board.valid_evidence_count(slot_id, evidence))
 		parts.append("%s %d/%d: %s" % [
-			slot_id.to_upper(),
+			BoardCanvas.slot_name(slot_id),
 			counted,
 			minimum,
 			", ".join(names) if not names.is_empty() else "-",

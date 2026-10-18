@@ -16,7 +16,7 @@ extends CanvasLayer
 
 const PROMPT_PATH := "Root/PromptLabel"
 const MENU_PATH := "Root/TitleMenu"
-const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"
+const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"  # i18n
 
 ## What the front door offers, in the order it offers it. One source of
 ## truth: the drawn menu reads this, the prompt label mirrors it in text,
@@ -150,36 +150,43 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	var prompt := get_node_or_null(PROMPT_PATH) as Label
 	if prompt == null:
 		return
+	# The card's own words, authored in the scene, in the current language.
+	var subtitle := get_node_or_null("Root/SubtitleLabel") as Label
+	if subtitle != null:
+		subtitle.text = tr("A DUTY ROUTE MYSTERY")
+	var tagline := get_node_or_null("Root/FooterLabel") as Label
+	if tagline != null:
+		tagline.text = tr("Log only what you can prove.")
 	entries.clear()
 	selected = 0
 	if resume_label.is_empty():
-		entries.append({"action": "start", "label": "BEGIN SHIFT ONE", "note": ""})
+		entries.append({"action": "start", "label": tr("BEGIN SHIFT ONE"), "note": ""})
 	else:
-		entries.append({"action": "start", "label": "CONTINUE %s" % resume_label, "note": ""})
-		entries.append({"action": "restart", "label": "NEW GAME", "note": "erases your record"})
+		entries.append({"action": "start", "label": tr("CONTINUE %s") % resume_label, "note": ""})
+		entries.append({"action": "restart", "label": tr("NEW GAME"), "note": tr("erases your record")})
 	if bool(summary.get("replay_unlocked", false)):
 		for index in int(summary.get("chapter_count", 0)):
 			entries.append({
 				"action": "replay",
 				"index": index,
-				"label": "REPLAY SHIFT %d" % (index + 1),
-				"note": "keeps what came before",
+				"label": tr("REPLAY SHIFT %d") % (index + 1),
+				"note": tr("keeps what came before"),
 			})
 	# The settings, reachable before a shift starts: a player should not have
 	# to begin a run to turn the music down or take the full screen.
-	entries.append({"action": "settings", "label": "SETTINGS", "note": ""})
+	entries.append({"action": "settings", "label": tr("SETTINGS"), "note": ""})
 	# And a way out, on the desktop (R2-10); a browser tab closes itself.
 	if not OS.has_feature("web"):
-		entries.append({"action": "quit", "label": "QUIT", "note": ""})
+		entries.append({"action": "quit", "label": tr("QUIT"), "note": ""})
 	# The label mirrors the menu in plain text: it is what a screen reader
 	# reads, what the tests assert on, and the record of which key does what.
 	var lines: Array[String] = []
 	for entry in entries:
 		match String(entry.get("action", "")):
 			"start":
-				lines.append("ENTER — %s" % String(entry.get("label", "")))
+				lines.append(tr("ENTER — %s") % String(entry.get("label", "")))
 			"restart":
-				lines.append("R — NEW GAME (erases your record)")
+				lines.append(tr("R — NEW GAME (erases your record)"))
 			"replay":
 				lines.append("%d — %s" % [int(entry.get("index", 0)) + 1, String(entry.get("label", ""))])
 	prompt.text = "\n".join(lines)
@@ -189,6 +196,6 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	# count is what tells a finished player there is more here than they saw.
 	var footer := get_node_or_null("Root/FooterLabel") as Label
 	if footer != null and bool(summary.get("replay_unlocked", false)):
-		footer.text = "ENDINGS FOUND  %d of %d" % [
+		footer.text = tr("ENDINGS FOUND  %d of %d") % [
 			int(summary.get("endings_found", 0)), int(summary.get("endings_total", 0)),
 		]

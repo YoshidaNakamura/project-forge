@@ -47,7 +47,7 @@ func _draw() -> void:
 	# The REC lamp blinks once a second.
 	if fmod(t, 1.0) < 0.6:
 		draw_rect(Rect2(6, 6, 4, 4), REC)
-	draw_string(font, Vector2(13, 12), "REC", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REC if speaking else DIM)
+	draw_string(font, Vector2(13, 12), tr("REC"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, REC if speaking else DIM)
 	# The waveform, centred on the scope's middle line.
 	var middle := floorf(size.y / 2.0)
 	var span := BARS * BAR_W + (BARS - 1) * BAR_GAP
@@ -62,4 +62,4 @@ func _draw() -> void:
 			height = roundf(2.0 + 22.0 * swing * envelope)
 		var bar := Rect2(left + i * (BAR_W + BAR_GAP), middle - floorf(height / 2.0), BAR_W, maxf(1.0, height))
 		draw_rect(bar, WAVE if speaking else WAVE_DIM)
-	draw_string(font, Vector2(0, size.y - 6), "AUDIO LOG", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, DIM)
+	draw_string(font, Vector2(0, size.y - 6), tr("AUDIO LOG"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, DIM)

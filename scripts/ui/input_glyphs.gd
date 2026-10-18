@@ -118,11 +118,13 @@ static func keys(names: Array) -> Array:
 
 ## A hint line in keyboard words, re-worded for the current device: each key
 ## token that has a pad name is swapped, everything else is left as written.
-## All in one pass - ESC becomes B, and that B must not then become Y.
+## All in one pass - ESC becomes B, and that B must not then become Y. A
+## key is a token on its own: a capital inside a word in any script ("Bạn",
+## "Échap") is a letter, not a key.
 static func line(text: String) -> String:
 	if not pad:
 		return text
-	var regex := RegEx.create_from_string("(?<![A-Za-z])(ENTER|SPACE|ESC|E|B|L|C|R)(?![A-Za-z])")
+	var regex := RegEx.create_from_string("(?<!\\p{L})(ENTER|SPACE|ESC|E|B|L|C|R)(?!\\p{L})")
 	var out := ""
 	var cursor := 0
 	for found in regex.search_all(text):

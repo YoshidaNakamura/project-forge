@@ -41,6 +41,15 @@ var entries: Array = []
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Root/Backdrop") as NinePatchRect)
 	_dress_scrollbar()
+	_reword()
+
+
+## The words the scene authored, in the current language: the key hint's
+## words (its keys stay), read by the keycap row beside it.
+func _reword() -> void:
+	var hint := get_node_or_null("Root/Hint") as Label
+	if hint != null:
+		hint.text = tr("UP / DOWN scroll · L or ESC close · ~reading is free")
 
 
 ## `headings` maps a record's words to what it was about (Main's
@@ -50,7 +59,8 @@ func configure(chapter_title: String, transcript: Array, headings: Dictionary = 
 	entries = transcript
 	var title := get_node_or_null("Root/Title") as Label
 	if title != null:
-		title.text = "SHIFT LOG — %s" % chapter_title.to_upper() if not chapter_title.is_empty() else "SHIFT LOG"
+		title.text = tr("SHIFT LOG — %s") % chapter_title.to_upper() if not chapter_title.is_empty() else tr("SHIFT LOG")
+	_reword()
 	var body := get_node_or_null("Root/Body") as RichTextLabel
 	if body == null:
 		return
@@ -66,7 +76,7 @@ func configure(chapter_title: String, transcript: Array, headings: Dictionary = 
 	body.add_theme_constant_override("paragraph_separation", 0)
 	body.add_theme_constant_override("line_separation", 0)
 	if blocks.is_empty():
-		body.text = "[color=#%s]Nothing has been said this shift.[/color]" % _hex(UiPalette.DIM)
+		body.text = "[color=#%s]%s[/color]" % [_hex(UiPalette.DIM), tr("Nothing has been said this shift.")]
 	else:
 		body.text = ("\n[font_size=%d] [/font_size]\n" % ENTRY_GAP).join(blocks)
 
@@ -90,7 +100,8 @@ func _entry(speaker: String, text: String, found: String) -> String:
 		if found.is_empty():
 			return "[color=#%s]▸[/color]\n%s" % [dim, body]
 		return "[color=#%s]▸  %s[/color]\n%s" % [dim, _tracked(found.to_upper()), body]
-	return "[color=#%s]·  %s[/color]\n%s" % [dim, _tracked(head), body]
+	# A heading the game writes itself (HOW THE SHIFT RUNS) in the language.
+	return "[color=#%s]·  %s[/color]\n%s" % [dim, _tracked(tr(head)), body]
 
 
 ## Tracked caps: the wide cut of the house face.

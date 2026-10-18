@@ -161,7 +161,7 @@ func _draw_card(font: Font, rect: Rect2, choice: Dictionary, i: int, chosen: boo
 	var after := note if locked else String(choice.get("consequence", ""))
 	var after_lines := _lines(font, after, text_w, NOTE_LINES)
 	var after_base: float = rows["after_base"]
-	var footer := "%s %s" % [InputGlyphs.key("ENTER"), "locked" if locked else "commit"]
+	var footer := "%s %s" % [InputGlyphs.key("ENTER"), tr("locked") if locked else tr("commit")]
 	var footer_w := font.get_string_size(footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var footer_base := floorf(rect.end.y - FOOTER_INSET - ceilf(font.get_descent(12)))
 	var show_footer := chosen
