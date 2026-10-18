@@ -89,6 +89,6 @@
   "conclusion_copy.npc_line": "HOLM : Ne mettez pas mon nom dans le rapport. Mettez-y le numéro.",
   "chapter_end.title": "FIN DU TROISIÈME QUART",
   "chapter_end.body": "La rangée de détention est consignée et close. Le panneau au-dessus du sas a affiché la même chose tout le quart : BLOC G — RANGÉE DE DÉTENTION — DANS LA TOLÉRANCE.",
-  "chapter_end.continue_line": "Votre prochaine affectation a été émise. Appuyez sur ENTER pour commencer le quart.",
+  "chapter_end.continue_line": "Nouvelle affectation émise. Appuyez sur ENTER pour commencer le quart.",
   "chapter_end.final_line": "Le registre du quart est clos."
 }

@@ -1,6 +1,6 @@
 {
   "title": "Anneau de culture B — Végétation secondaire",
-  "central_question": "Le programme biologique est-il conçu pour nourrir la colonie, ou pour remplacer un écosystème ?",
+  "central_question": "Le programme biologique doit-il nourrir la colonie, ou remplacer un écosystème ?",
   "briefing.text": "Quart de nuit, Anneau de culture B, deux semaines après la remontée du lot de la Soute C. La Batterie A est de nouveau hors service et le comité des rations veut un chiffre avant le cycle de réveil. Contrôlez la boucle d'alimentation, inspectez les bacs de bordure, relevez les indices. Ne consignez que ce que vous pouvez prouver.",
   "briefing.time_rule": "Comme avant : seul VALIDER consomme les {actions} actions de cette nuit. Avant de déposer, il reste de la place pour une chose que personne ne vous a demandée.",
   "duties.water_check.label": "Contrôler la boucle d'alimentation",
@@ -75,7 +75,7 @@
   "conclusion_copy.command_line": "COMMANDEMENT : l'Anneau de culture B reste dans la tolérance du programme. Votre rapport sur la Soute C a été joint à l'incident HC-9 comme pièce à l'appui.",
   "conclusion_copy.npc_line": "RASK : Ils réensemenceront la Batterie A demain matin. Revenez dans neuf jours voir jusqu'où la lignée est arrivée.",
   "chapter_end.title": "FIN DU DEUXIÈME QUART",
-  "chapter_end.body": "L'Anneau B est consigné et scellé pour relevé. Au-dessus d'ESSAI ÉCHOUÉ, l'en-tête du terminal des indices a affiché la même chose tout le quart : ANNEAU B · VÉGÉTATION SECONDAIRE · DANS LES DÉLAIS.",
-  "chapter_end.continue_line": "Votre prochaine affectation a été émise. Appuyez sur ENTER pour commencer le quart.",
+  "chapter_end.body": "Anneau B consigné et scellé. Au-dessus d'ESSAI ÉCHOUÉ, l'écran a dit la même chose tout le quart : ANNEAU B · VÉGÉTATION SECONDAIRE · DANS LES DÉLAIS.",
+  "chapter_end.continue_line": "Nouvelle affectation émise. Appuyez sur ENTER pour commencer le quart.",
   "chapter_end.final_line": "Le registre du quart est clos."
 }
