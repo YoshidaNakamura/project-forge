@@ -1,8 +1,9 @@
 extends RefCounted
 
 ## Forge Pixel carries the letters the language plan needs (docs/i18n-plan.md,
-## phases 1 and 2): every Vietnamese letter with every tone, Latin-1 and the
-## Latin Extended-A letters of Spanish, Portuguese, French and German. A
+## phases 1 to 3): every Vietnamese letter with every tone, Latin-1 and the
+## Latin Extended-A letters of Spanish, Portuguese, French and German, and the
+## Russian alphabet. A
 ## missing glyph does not fail loudly in the game: the engine quietly draws
 ## it in a fallback face, a web sans at the wrong size in the middle of a
 ## pixel line. So every promised code point is checked here, against the
@@ -24,11 +25,13 @@ const RANGES := [
 	[0x00A0, 0x00FF],   # Latin-1 Supplement
 	[0x0100, 0x017F],   # Latin Extended-A
 	[0x1EA0, 0x1EF9],   # Vietnamese
+	[0x0410, 0x044F],   # Russian А-я
 ]
 const SINGLES := [
 	0x01A0, 0x01A1, 0x01AF, 0x01B0,   # O and U with horn
 	0x1E9E, 0x2013, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
 	0x2022, 0x2026, 0x2039, 0x203A, 0x20AC,
+	0x0401, 0x0451, 0x2116,           # Ё ё №
 ]
 ## Code points that are present but draw nothing and take no room.
 const ZERO_ADVANCE := [0x00AD]   # soft hyphen

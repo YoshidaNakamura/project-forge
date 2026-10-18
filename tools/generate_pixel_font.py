@@ -6,6 +6,9 @@ loudest amateur tell on every screen. This is a proportional pixel font drawn
 glyph by glyph for the game: 7px caps, 5px x-height, 2px descenders, slashed
 zero (the records are full of codes), wide em dash (the writing leans on it).
 
+Russian Cyrillic is drawn in the same hand; the letters it shares with Latin
+(А В Е К М Н О Р С Т Х, а е о р с у х) are the Latin drawings.
+
 Accented letters (Vietnamese, Latin-1, Latin Extended-A) are not drawn one
 by one: each is its base letter plus small mark bitmaps, placed by the rules
 in compose() from the letter's Unicode decomposition, so a mark looks the
@@ -243,6 +246,62 @@ EXTRA_GLYPHS: dict[str, str] = {
 }
 EXTRA_GLYPHS["Đ"] = EXTRA_GLYPHS["Ð"]      # D with stroke and eth are one shape
 
+# --- Cyrillic (Russian) -----------------------------------------------------
+# The letters Russian shares with Latin are the Latin drawings; the rest are
+# drawn here in the same hand. Ё ё Й й compose from Е е И и like any accent.
+CYRILLIC_AS_LATIN = {
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O",
+    "Р": "P", "С": "C", "Т": "T", "Х": "X",
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+}
+CYRILLIC_GLYPHS: dict[str, str] = {
+    "Б": "##### #.... #.... ####. #...# #...# ####.",
+    "Г": "#### #... #... #... #... #... #...",
+    "Д": ".#### .#..# .#..# .#..# .#..# .#..# ##### #...#",
+    "Ж": "#.#.# #.#.# .###. ..#.. .###. #.#.# #.#.#",
+    "З": ".###. #...# ....# ..##. ....# #...# .###.",
+    "И": "#...# #...# #..## #.#.# ##..# #...# #...#",
+    "Л": ".#### .#..# .#..# .#..# .#..# .#..# #...#",
+    "П": "##### #...# #...# #...# #...# #...# #...#",
+    "У": "#...# #...# #...# .#### ....# #...# .###.",
+    "Ф": "..#.. .###. #.#.# #.#.# #.#.# .###. ..#..",
+    "Ц": "#..#. #..#. #..#. #..#. #..#. #..#. ##### ....#",
+    "Ч": "#...# #...# #...# .#### ....# ....# ....#",
+    "Ш": "#.#.# #.#.# #.#.# #.#.# #.#.# #.#.# #####",
+    "Щ": "#.#.#. #.#.#. #.#.#. #.#.#. #.#.#. #.#.#. ###### .....#",
+    "Ъ": "##... .#... .#... .###. .#..# .#..# .###.",
+    "Ы": "#....# #....# #....# ###..# #..#.# #..#.# ###..#",
+    "Ь": "#... #... #... ###. #..# #..# ###.",
+    "Э": ".###. #...# ....# ..### ....# #...# .###.",
+    "Ю": "#..##. #.#..# #.#..# ###..# #.#..# #.#..# #..##.",
+    "Я": ".#### #...# #...# .#### ..#.# .#..# #...#",
+    "б": "..## .#.. #... ###. #..# #..# .##.",
+    "в": ".... .... ###. #..# ###. #..# ###.",
+    "г": "... ... ### #.. #.. #.. #..",
+    "д": ".... .... .### .#.# .#.# .#.# #### #..#",
+    "ж": "..... ..... #.#.# .###. ..#.. .###. #.#.#",
+    "з": ".... .... ###. ...# .##. ...# ###.",
+    "и": ".... .... #..# #..# #.## ##.# #..#",
+    "к": ".... .... #..# #.#. ##.. #.#. #..#",
+    "л": ".... .... .### .#.# .#.# .#.# #..#",
+    "м": "..... ..... #...# ##.## #.#.# #...# #...#",
+    "н": ".... .... #..# #..# #### #..# #..#",
+    "п": ".... .... #### #..# #..# #..# #..#",
+    "т": "..... ..... ##### ..#.. ..#.. ..#.. ..#..",
+    "ф": "..#.. ..#.. .###. #.#.# #.#.# #.#.# .###. ..#.. ..#..",
+    "ц": "..... ..... #..#. #..#. #..#. #..#. ##### ....#",
+    "ч": ".... .... #..# #..# .### ...# ...#",
+    "ш": "..... ..... #.#.# #.#.# #.#.# #.#.# #####",
+    "щ": "...... ...... #.#.#. #.#.#. #.#.#. #.#.#. ###### .....#",
+    "ъ": "..... ..... ##... .#... .###. .#..# .###.",
+    "ы": "..... ..... #...# #...# ##..# #.#.# ##..#",
+    "ь": ".... .... #... #... ###. #..# ###.",
+    "э": ".... .... ###. ...# .### ...# ###.",
+    "ю": "...... ...... #..##. #.#..# ###..# #.#..# #..##.",
+    "я": ".... .... .### #..# .### .#.# #..#",
+    "№": "#..#.... ##.#.##. #.##.#.# #..#.#.# #..#.##. #..#.... #..#.###",
+}
+
 # --- marks --------------------------------------------------------------
 # Rows top to bottom. Every mark is one or two rows tall so it fits the two
 # rows above a capital. "align" breaks a half-pixel tie in centring: acute,
@@ -291,6 +350,7 @@ REQUIRED = (
     + list(range(0x1EA0, 0x1EFA))         # Vietnamese
     + [0x1E9E, 0x2013, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
        0x2022, 0x2026, 0x2039, 0x203A, 0x20AC]
+    + [0x401] + list(range(0x410, 0x450)) + [0x451, 0x2116]   # Russian
 )
 # Code points with an advance but no ink.
 BLANK = {0x20: SPACE_ADVANCE, 0xA0: SPACE_ADVANCE, 0xAD: 0}   # soft hyphen draws nothing
@@ -504,6 +564,10 @@ def all_glyphs() -> dict[str, Glyph]:
     drawn = {ch: Glyph.from_spec(spec) for ch, spec in GLYPHS.items()}
     for ch, spec in EXTRA_GLYPHS.items():
         drawn[ch] = Glyph.from_spec(spec)
+    for ch, spec in CYRILLIC_GLYPHS.items():
+        drawn[ch] = Glyph.from_spec(spec)
+    for ch, latin in CYRILLIC_AS_LATIN.items():
+        drawn[ch] = Glyph(drawn[latin].pixels, drawn[latin].width)
     for cp in REQUIRED:
         ch = chr(cp)
         if ch in drawn or cp in BLANK:
@@ -596,6 +660,9 @@ SAMPLES_WORLD = [
     "Größe, Äpfel, Übermäßig — Fußgänger zählen nicht. ÄÖÜ äöü ß ẞ",
     "Não há nada aqui, disse o capitão: coração, ação, você, avô. 12,50 €",
     "Æ æ Ø ø Å å Ð ð Þ þ Ł ł Ő ő Ű ű Č č Š š Ž ž Ř ř ď ľ ť Ğ ğ İ ı Ş ş",
+    "Ночная смена, отсек C. Печать C-17 проверена — журнал BIO-6 сведён.",
+    "Съешь же ещё этих мягких французских булок, да выпей чаю. № 23:12",
+    "СЪЕШЬ ЖЕ ЕЩЁ ЭТИХ МЯГКИХ ФРАНЦУЗСКИХ БУЛОК, ДА ВЫПЕЙ ЧАЮ. «ДА»",
 ]
 
 
