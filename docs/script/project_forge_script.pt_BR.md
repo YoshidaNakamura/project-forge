@@ -351,7 +351,7 @@ Casas que o jogador preenche antes de entregar:
 
 ### Depois da entrega - RELATÓRIO ENTREGUE — TURNO DOIS
 
-> Seu relatório entra no registro do Anel. O Banco A continua apagado. A ordem de arranque sai da retenção no ciclo de despertar e a tripulação da série MV é confirmada para o corredor.
+> Seu relatório entra no registro do Anel. O Banco A continua apagado. A ordem de remoção sai da retenção no ciclo de despertar e a tripulação da série MV é confirmada para o corredor.
 
 COMANDO:
 > COMANDO: O Anel de Cultivo B continua dentro da tolerância do programa. Seu relatório do Porão C foi anexado ao incidente HC-9 como material de apoio.

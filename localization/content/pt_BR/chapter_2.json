@@ -71,7 +71,7 @@
   "reports.contamination_event.label": "SG-2 é uma cepa alimentar reprovada no ensaio, 4.1 por cento comestível contra um mínimo de 60, que escapou para o Banco A como contaminante a ser arrancado e replantado.",
   "reports.rask_sabotage.label": "Dr Sofi Rask sabotou um ensaio alimentar: instalou pessoalmente o desvio sem dosagem do Banco B, para que SG-2 fosse reprovada no ensaio e arrancada.",
   "conclusion_copy.title": "RELATÓRIO ENTREGUE — TURNO DOIS",
-  "conclusion_copy.body": "Seu relatório entra no registro do Anel. O Banco A continua apagado. A ordem de arranque sai da retenção no ciclo de despertar e a tripulação da série MV é confirmada para o corredor.",
+  "conclusion_copy.body": "Seu relatório entra no registro do Anel. O Banco A continua apagado. A ordem de remoção sai da retenção no ciclo de despertar e a tripulação da série MV é confirmada para o corredor.",
   "conclusion_copy.command_line": "COMANDO: O Anel de Cultivo B continua dentro da tolerância do programa. Seu relatório do Porão C foi anexado ao incidente HC-9 como material de apoio.",
   "conclusion_copy.npc_line": "RASK: Vão replantar o Banco A de manhã. Volte daqui a nove dias e veja onde a linhagem está.",
   "chapter_end.title": "FIM DO TURNO DOIS",
