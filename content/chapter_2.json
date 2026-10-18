@@ -249,7 +249,7 @@
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
       "prompt": "Record the state of the boundary trays?",
-      "text": "The front has moved two rows since last shift. Nothing germinated in the replant plugs. The root mat crosses dry deck against the drain and against the air."
+      "text": "The front has moved two rows since last shift. Nothing germinated in the replant plugs. The root mat crosses dry deck against the drain and against the air. Overhead, the deck's air return draws straight off the canopy."
     },
     {
       "id": "question_rask",

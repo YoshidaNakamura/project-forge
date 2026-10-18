@@ -41,7 +41,7 @@ Prompt: "Log the state of seal C-17 and the deck behind it?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> Outer stripe over the hazard mark, one run, no cut. The stripe was laid after cradle 2-4 emptied. Nothing here says by whom.
+> Outer stripe over the hazard mark, one run, no cut. On the deck: one straight melt line from cradle 2-4 to the transfer lock, and one set of boot prints in and out by the cage. The stripe was laid after the cradle emptied. Nothing here says by whom.
 
 *Evidence filed:* **Seal C-17, rebuilt after the fact** (from Seal C-17)
 
@@ -251,7 +251,7 @@ Prompt: "Record the state of the boundary trays?"
 
 Confirmation: "COMMIT — TIME ADVANCES"
 
-> The front has moved two rows since last shift. Nothing germinated in the replant plugs. The root mat crosses dry deck against the drain and against the air.
+> The front has moved two rows since last shift. Nothing germinated in the replant plugs. The root mat crosses dry deck against the drain and against the air. Overhead, the deck's air return draws straight off the canopy.
 
 *Evidence filed:* **Advancing die-off front** (from Boundary aisle)
 
@@ -607,7 +607,7 @@ COMMAND:
 
 > You cut the dosing loop at 04:40 and vent Ring B at 04:44. The second growth dies in under a minute. So does Bank A, and the root mat under it, and eleven thousand litres of the water they were both cleaning.
 
-> The tag stock said what it was for. Nothing told you what else it was doing. The ring was the weapon and the lungs.
+> The tag stock said what it was for. The air return over the trays said what else it was doing. The ring was the weapon and the lungs.
 
 > The ship makes the crossing on stored air and reduced rations. The programme is rebuilt from the holding stock inside a year, because the holding stock was never in Ring B.
 
