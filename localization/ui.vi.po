@@ -93,7 +93,7 @@ msgstr "LIÊN KẾT"
 
 #: scripts/ui/board_canvas.gd
 msgid "named — not evidence"
-msgstr "có tên — không phải chứng cứ"
+msgstr "được nêu tên — không phải chứng cứ"
 
 #: scripts/ui/board_canvas.gd
 msgid "PINNED"
@@ -106,7 +106,7 @@ msgstr "VỤ VIỆC"
 #: scripts/ui/board_canvas.gd
 #, c-format
 msgid "%d made"
-msgstr "%d đã nối"
+msgstr "đã nối %d"
 
 #: scripts/ui/board_canvas.gd
 msgid "EVIDENCE"
@@ -232,15 +232,15 @@ msgstr "xác nhận"
 
 #: scripts/ui/credits_panel.gd
 msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
-msgstr "Nhạc, âm thanh, phông chữ, giao diện, nhân vật và căn phòng: do chính các script của trò chơi tạo ra."
+msgstr "Nhạc, âm thanh, phông chữ, giao diện, nhân vật và căn phòng: do chính mã lệnh của trò chơi tạo ra."
 
 #: scripts/ui/credits_panel.gd
 msgid "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
-msgstr "Viết cùng trợ lý AI (Claude): cốt truyện và toàn bộ mã. Ảnh AI (Gemini): phông nền các phòng, vẽ lại từ bản dựng của chúng tôi, chân dung và ảnh bìa."
+msgstr "Viết cùng trợ lý trí tuệ nhân tạo (Claude): cốt truyện và toàn bộ mã lệnh. Ảnh do trí tuệ nhân tạo vẽ (Gemini): phông nền các phòng, vẽ lại từ bản dựng của chúng tôi, chân dung và ảnh bìa."
 
 #: scripts/ui/credits_panel.gd
 msgid "This translation is machine-made (AI)."
-msgstr "Bản dịch tiếng Việt do máy thực hiện (AI)."
+msgstr "Bản dịch tiếng Việt do máy (trí tuệ nhân tạo) thực hiện."
 
 #: scripts/ui/credits_panel.gd
 msgid "A GSMSTUDIO GAME"
@@ -248,11 +248,20 @@ msgstr "MỘT TRÒ CHƠI CỦA GSMSTUDIO"
 
 #: scripts/ui/credits_panel.gd
 msgid "MADE WITH THE GODOT ENGINE"
-msgstr "LÀM BẰNG GODOT ENGINE"
+msgstr "LÀM BẰNG CÔNG CỤ GODOT"
 
 #: scripts/ui/credits_panel.gd
 msgid "ESC back"
 msgstr "ESC quay lại"
+
+#: scripts/ui/credits_panel.gd
+#, c-format
+msgid ""
+"Chinese and Japanese type: Fusion Pixel Font by TakWolf\n"
+"(%s), cut to the characters this game prints."
+msgstr ""
+"Chữ Trung và chữ Nhật: phông Fusion Pixel Font của TakWolf\n"
+"(%s), chỉ giữ những ký tự trò chơi này dùng."
 
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
@@ -453,7 +462,7 @@ msgstr "nhạc nền, và sự căng thẳng khi có báo động"
 
 #: scripts/ui/pause_menu.gd
 msgid "the cues: time spent, clues, alarms, menus"
-msgstr "tín hiệu: thời gian trôi, manh mối, báo động, menu"
+msgstr "tín hiệu: thời gian trôi, manh mối, báo động, trình đơn"
 
 #: scripts/ui/pause_menu.gd
 msgid "full screen: FILL stretches to the edges, CRISP stays sharp"
@@ -594,7 +603,7 @@ msgstr "ENTER — BẮT ĐẦU CA MỘT"
 
 #: scripts/ui/title_screen.gd
 msgid "A DUTY ROUTE MYSTERY"
-msgstr "BÍ ẨN TRÊN LỘ TRÌNH CA TRỰC"
+msgstr "MỘT VỤ BÍ ẨN TRONG CA TRỰC"
 
 #: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."
@@ -691,7 +700,7 @@ msgstr "[Âm cảnh báo]"
 
 #: scripts/app/main.gd
 msgid "[Amber klaxon: seal review escalated]"
-msgstr "[Còi báo động vàng: rà soát niêm phong được nâng cấp]"
+msgstr "[Còi báo động vàng: rà soát niêm phong bị nâng mức]"
 
 #: scripts/app/main.gd
 msgid "[Bulkhead lock: Bay C sealed]"
@@ -794,7 +803,7 @@ msgstr "CHƯA ĐƯỢC — %s TRƯỚC"
 
 #: scripts/app/main.gd
 msgid "THE SHIFT MOVED PAST THIS"
-msgstr "CA TRỰC ĐÃ QUA VIỆC NÀY"
+msgstr "CA TRỰC ĐÃ ĐI QUA VIỆC NÀY"
 
 #: scripts/app/main.gd
 msgid " · B FILE THE REPORT"
@@ -866,11 +875,11 @@ msgstr "MARA VALE"
 
 #: scenes/cargo_room.tscn
 msgid "CCTV MONITOR"
-msgstr "MÀN HÌNH CCTV"
+msgstr "MÀN HÌNH CAMERA"
 
 #: scenes/growth_ring.tscn
 msgid "DOSING STATION"
-msgstr "TRẠM PHA LIỀU"
+msgstr "TRẠM PHA DƯỠNG CHẤT"
 
 #: scenes/growth_ring.tscn
 msgid "BOUNDARY AISLE"
@@ -878,7 +887,7 @@ msgstr "LỐI ĐI RANH GIỚI"
 
 #: scenes/growth_ring.tscn
 msgid "DR. SOFI RASK"
-msgstr "DR. SOFI RASK"
+msgstr "TIẾN SĨ SOFI RASK"
 
 #: scenes/growth_ring.tscn
 msgid "INDEX TERMINAL"
@@ -890,7 +899,7 @@ msgstr "KHOANG MẪU"
 
 #: scenes/holding_row.tscn
 msgid "CLEARANCE CONSOLE"
-msgstr "BÀN QUYỀN HẠN"
+msgstr "BÀN ĐIỀU KHIỂN QUYỀN HẠN"
 
 #: scenes/holding_row.tscn
 msgid "TRANSFER TERMINAL"
@@ -902,7 +911,7 @@ msgstr "BUỒNG 7"
 
 #: scenes/holding_row.tscn
 msgid "ARCHIVE INDEX"
-msgstr "CHỈ MỤC LƯU TRỮ"
+msgstr "CHỈ MỤC KHO LƯU TRỮ"
 
 #: scenes/holding_row.tscn
 msgid "ESTER HOLM"
@@ -926,12 +935,12 @@ msgstr "DANH SÁCH TỔ ĐỘI"
 
 #: content/chapter_1.json
 msgid "Bay Supervisor Ilyan, recorded"
-msgstr "Giám sát khoang Ilyan, bản ghi"
+msgstr "Giám sát khoang Ilyan, ghi âm"
 
 #: content/chapter_2.json
 msgid "Ring Supervisor Adeyemi, recorded"
-msgstr "Giám sát vòng Adeyemi, bản ghi"
+msgstr "Giám sát vòng Adeyemi, ghi âm"
 
 #: content/chapter_3.json
 msgid "Block Supervisor Adeyemi, recorded"
-msgstr "Giám sát khu Adeyemi, bản ghi"
+msgstr "Giám sát khu Adeyemi, ghi âm"

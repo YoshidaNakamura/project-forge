@@ -255,6 +255,15 @@ msgstr "使用 GODOT ENGINE 制作"
 msgid "ESC back"
 msgstr "ESC 返回"
 
+#: scripts/ui/credits_panel.gd
+#, c-format
+msgid ""
+"Chinese and Japanese type: Fusion Pixel Font by TakWolf\n"
+"(%s), cut to the characters this game prints."
+msgstr ""
+"中文与日文字体：TakWolf 的 Fusion Pixel Font\n"
+"（%s），只保留本游戏用到的字符。"
+
 #: scripts/ui/dialogue_panel.gd scripts/app/main.gd
 msgid "HOW THE SHIFT RUNS"
 msgstr "本班规则"

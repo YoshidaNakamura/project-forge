@@ -79,13 +79,13 @@ WORDS = {
     "vi": {
         "title": "# Project Forge - toàn bộ kịch bản (tiếng Việt)",
         "generated": "Tạo bởi tools/export_script.py --locale vi từ content/*.json qua lớp dịch localization/content/vi/ - không sửa tay.",
-        "intro": "Một trò chơi trinh thám ca đêm trên một con tàu ark, gồm ba ca trực (khoảng bốn mươi phút). Người chơi là một kiểm toán viên hồ sơ: đi lại, đọc và sắp xếp chứng cứ trên bảng chứng cứ là miễn phí; xác nhận một phát hiện tiêu một trong số lượt có hạn và đẩy ca trực tiến lên. Mỗi ca kết thúc khi người chơi nộp một kết luận; không ca nào cho biết kết luận đó đúng hay sai. Sau ca thứ ba, trò chơi hỏi một câu hỏi cuối với bốn lựa chọn, và kết thúc phụ thuộc vào lựa chọn đó và vào số kết luận đúng trong ba kết luận đã nộp. Nhân vật: kiểm toán viên (người chơi, không tên); Mara Vale (nữ), công nhân khoang hàng ở Khoang C; I. Ilyan, giám sát khoang (chỉ nghe qua bản ghi); Dr Sofi Rask (dùng \"họ\"), nhà khoa học của vòng trồng trọt; Ester Holm (nữ), người giữ lưu trữ ở khu giam giữ; Adeyemi, giám sát các ca sau; DV-4, một đối tượng bị giam ở dãy giam giữ; Bộ Chỉ huy, thẩm quyền đứng trên tất cả.",
+        "intro": "Một trò chơi trinh thám ca đêm trên một con tàu di cư, gồm ba ca trực (khoảng bốn mươi phút). Người chơi là một kiểm toán viên hồ sơ: đi lại, đọc và sắp xếp chứng cứ trên bảng chứng cứ là miễn phí; xác nhận một phát hiện tiêu một trong số lượt có hạn và đẩy ca trực tiến lên. Mỗi ca kết thúc khi người chơi nộp một kết luận; không ca nào cho biết kết luận đó đúng hay sai. Sau ca thứ ba, trò chơi hỏi một câu hỏi cuối với bốn lựa chọn, và kết thúc phụ thuộc vào lựa chọn đó và vào số kết luận đúng trong ba kết luận đã nộp. Nhân vật: kiểm toán viên (người chơi, không tên); Mara Vale (nữ), công nhân khoang hàng ở Khoang C; I. Ilyan, giám sát khoang (chỉ nghe qua bản ghi âm); Tiến sĩ Sofi Rask (không dùng đại từ có giới tính, gọi bằng tên), nhà khoa học của vòng trồng trọt; Ester Holm (nữ), người giữ lưu trữ ở khu giam giữ; Adeyemi, giám sát các ca sau; DV-4, một đối tượng bị giam ở dãy giam giữ; Bộ Chỉ huy, thẩm quyền đứng trên tất cả.",
         "shift": "## Ca %d - %s",
         "question": "**Câu hỏi của ca này:** ",
         "budget": "**Số lượt:** %s lượt làm thời gian trôi.",
         "briefing": "### Lời dặn đầu ca (%s)",
         "rule": "### Ca trực diễn ra thế nào (trang riêng, sau lời dặn)",
-        "duties": "### Nhiệm vụ hiện trên HUD",
+        "duties": "### Nhiệm vụ hiện trên màn hình",
         "can_do": "### Người chơi có thể làm gì",
         "can_do_note": "Mỗi mục là một vật hoặc một người trong phòng. Mục *xác nhận* tiêu một lượt và đẩy đồng hồ ca tiến lên; mục *đọc* là miễn phí. Điều kiện cho biết việc gì phải xảy ra trước.",
         "commit": "xác nhận - thời gian trôi",
@@ -117,10 +117,11 @@ WORDS = {
         "needs_clues": "; cần manh mối ",
         "clue_line": "  - manh mối \"%s\" củng cố: %s",
         "speakers": {
-            "Bay Supervisor Ilyan, recorded": "Giám sát khoang Ilyan, bản ghi",
-            "Ring Supervisor Adeyemi, recorded": "Giám sát vòng Adeyemi, bản ghi",
-            "Block Supervisor Adeyemi, recorded": "Giám sát khu Adeyemi, bản ghi",
+            "Bay Supervisor Ilyan, recorded": "Giám sát khoang Ilyan, ghi âm",
+            "Ring Supervisor Adeyemi, recorded": "Giám sát vòng Adeyemi, ghi âm",
+            "Block Supervisor Adeyemi, recorded": "Giám sát khu Adeyemi, ghi âm",
         },
+        "accept_kinds": {"Evidence": "chứng cứ", "Time": "thời gian"},
         "kinds": {"dialogue": "hội thoại", "person": "người", "object": "vật", "terminal": "máy trạm",
             "image": "hình ảnh", "report": "báo cáo"},
     },
@@ -514,7 +515,8 @@ def chapter_section(number: int, ch: dict, key: list[str]) -> list[str]:
     for slot in board.get("slots", []):
         if isinstance(slot, dict):
             name = slot.get("label", slot.get("id", "")) if W is WORDS["en"] else slot.get("prompt", slot.get("id", ""))
-            out.append(W["accepts"] % (name, ", ".join(slot.get("accepts", []))))
+            kinds = [W.get("accept_kinds", {}).get(k, k) for k in slot.get("accepts", [])]
+            out.append(W["accepts"] % (name, ", ".join(kinds)))
     out += ["", W["reports"], ""]
     for i, rep in enumerate(ch.get("reports", []), 1):
         out += ["%d. %s" % (i, rep.get("label", ""))]

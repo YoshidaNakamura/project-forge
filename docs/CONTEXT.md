@@ -2960,6 +2960,19 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   ui.<code>.po and the picker print; tests/test_cjk_coverage.gd). Gemini's
   free tier is 20 requests a day per model; the free OpenCode vision model
   invented seven glyph faults on the Cyrillic specimen, all false at 2x.
+- 2026-10-18 (session 18, cont. 113): VIETNAMESE POLISH, on claude/vi-polish
+  (scheduled routine; not merged, no PR). Every vi story line and msgstr
+  re-read against the English for a player who reads no English: Bank A/B ->
+  Luống A/B, CCTV -> camera giám sát, Dr -> Tiến sĩ, "tàu ark" -> con tàu di
+  cư (export_script header), field -> ô, cradle -> giá đỡ, rack -> giá hàng
+  (never "xuất giá"), cold line -> tuyến lạnh, Command chain -> các cấp Bộ
+  Chỉ huy, tolerance -> mức cho phép, flagged -> bị đánh dấu; calques and
+  English word order rewritten; glossary-vi.md records each settled term.
+  One player-visible literal outside the catalogue - the credits' Fusion
+  Pixel heading - now goes through translate() (translated in all six .po).
+  A fresh Vietnamese-only reader's complaints applied; a fresh blind solver
+  on the cut vi script filed 2 / 1 / 3, high confidence. TESTS PASSED;
+  check_translations vi 0 hard misses. Owed: the founder's read in play.
 - 2026-10-18 (session 18, cont. 114): SIMPLIFIED CHINESE (zh_CN), on
   claude/zh-cn (scheduled routine; not merged, no PR).
   docs/i18n/glossary-zh_CN.md (ru/vi structure; duty-log voice, 你; names
