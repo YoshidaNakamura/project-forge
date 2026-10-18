@@ -1,0 +1,8 @@
+{
+  "time_advance": "[Marcador de turno: ação significativa registrada]",
+  "clue_acquired": "[Prova adicionada]",
+  "board_ready": "[Quadro do caso pronto para entrega]",
+  "warning": "[Tom de aviso]",
+  "alarm_state": "[Sirene âmbar: revisão de lacre escalada]",
+  "lockdown_state": "[Trava da antepara: Porão C fechado]"
+}

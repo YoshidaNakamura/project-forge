@@ -1,0 +1,8 @@
+{
+  "time_advance": "[Marca de turno: acción significativa registrada]",
+  "clue_acquired": "[Prueba añadida]",
+  "board_ready": "[Tablero del caso listo para presentar]",
+  "warning": "[Tono de aviso]",
+  "alarm_state": "[Sirena ámbar: revisión de precinto escalada]",
+  "lockdown_state": "[Cierre de mamparo: Bahía C cerrada]"
+}
