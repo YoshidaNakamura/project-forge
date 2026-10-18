@@ -2960,3 +2960,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   ui.<code>.po and the picker print; tests/test_cjk_coverage.gd). Gemini's
   free tier is 20 requests a day per model; the free OpenCode vision model
   invented seven glyph faults on the Cyrillic specimen, all false at 2x.
+- 2026-10-18 (session 18, cont. 114): SIMPLIFIED CHINESE (zh_CN), on
+  claude/zh-cn (scheduled routine; not merged, no PR).
+  docs/i18n/glossary-zh_CN.md (ru/vi structure; duty-log voice, 你; names
+  and codes Latin; full-width punctuation, U+2015 dash; Rask never 他 / 她 -
+  name repeated or zero subject); localization/content/zh_CN/ (all five
+  files, the same keys as en/) and every msgstr of ui.zh_CN.po (Plural-Forms
+  nplurals=1 via extract_ui_strings' PLURAL_FORMS), machine-made (AI); the
+  credits' line "简体中文译文由机器（AI）翻译。". Commit tags use " - " (the
+  dialogue panel cuts there too); check_translations now accepts it. Three
+  words swapped for ones the GB 2312 level-1 cut draws (琥珀, 半胱, 匍匐;
+  渲 in the credits). Fit: no line shortened; TESTS PASSED with zh_CN at
+  100/125/150% (test_cjk_coverage bites: a stray 琥 fails it);
+  check_translations zh_CN 0 hard misses. A fresh copy-editor agent's 15
+  corrections plus 5 runners-up applied and carried (转运记录行, 超控,
+  重新签发, …事故仍未结案). export_script --locale zh_CN; a fresh blind
+  solver filed all three shifts true (2 / 1 / 3). Owed: a native reader's
+  review in play.
