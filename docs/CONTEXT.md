@@ -3048,3 +3048,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   (17 paths); music byte-identical; the web export run locally in the
   browser pane: the picker shows all nine, Vietnamese reaches the title
   and the briefing. Build 58 pushed to the itch Draft.
+- 2026-10-19 (session 18, cont. 117, Fable 5.1): FINAL CHECK, BUILD 59.
+  The founder asked for a last pass that used tools and models outside
+  Anthropic's. Done: (1) the live itch build 58 driven in the founder's
+  Chrome as the owner - picker, a click on a picker row chooses it (as
+  designed), the pause menu's LANGUAGE row switched to Tiếng Việt and the
+  menu re-rendered at once, the choice survived a page reload (user:// in
+  IndexedDB); quick key taps through CDP do not move the auditor, so the
+  save-after-commit was not exercised in the browser (RUN_CERT covers it in
+  the engine). (2) The exported Windows exe launched with --log-file and
+  stayed up 14 s with an empty log. (3) Non-Anthropic readers on the
+  exported scripts via OpenCode: two DeepSeek replicas as Vietnamese readers
+  who know no English, DeepSeek as a mainland Chinese editor and as a
+  Japanese editor, GLM (quit after one grep). Every flag read against the
+  English first: 20 of 47 accepted, three of them real meaning faults -
+  vi return_tap "mà vòng này không có rút ra" (read as "does not pull
+  out"), vi shifts 2-3 rule "chỉ XÁC NHẬN mới tốn 7 lượt" (read as each
+  commit costing all seven; now "trừ vào"), zh question_holm "有的是一个计数"
+  (the idiom "has plenty of"; now "得到的是"). The rest clarity: the Mara
+  label "đưa BIO-6 ra bằng con dấu", the true shift-two label "việc nó thất
+  bại về năng suất chính là thiết kế đang đạt đủ…", "Trên thẻ các hạng phê
+  duyệt", "0,4 phần triệu … 0,2 phần triệu", the rule card "Đi lại, đọc và
+  mở bảng chứng cứ" (and ui.vi.po's coloured span with it); zh/ja light
+  edits; the CJK faces re-cut (same counts); scripts re-exported.
+  docs/reviews/external/2026-10-19-final-check.md keeps the per-model
+  counts, the rule ~/.claude/CLAUDE.md now asks for. Gates: TESTS PASSED;
+  check_translations 0 hard misses (vi, zh_CN, ja); RUN_CERT en, pad, vi;
+  WALK_AUDIT 19; 14 shots; EXPORT_VERIFIED; music byte-identical. Build 59
+  pushed to the itch Draft (html, then windows). The web search for Godot
+  4.7 web-export regressions found nothing new (the SharedArrayBuffer
+  setting on itch, already on since build 1).
