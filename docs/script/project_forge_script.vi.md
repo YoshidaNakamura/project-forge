@@ -15,11 +15,11 @@ Một trò chơi trinh thám ca đêm trên một con tàu di cư, gồm ba ca t
 
 ### Lời dặn đầu ca (Giám sát khoang Ilyan, ghi âm)
 
-> Ca đêm, Khoang C. Từ hai mươi ba giờ tôi không có mặt ở khoang, nên tôi dặn bạn qua bản ghi âm: kiểm tra niêm phong C-17, đối chiếu BIO-6 với bản kê hàng, xác nhận Làn 2. Thứ gì đã có chữ ký xác nhận tức là đã đối chiếu xong — đừng mở lại. Chỉ ghi những gì bạn chứng minh được. Bộ Chỉ huy muốn khoang xong xuôi trước giờ thức dậy.
+> Ca đêm, Khoang C. Từ hai mươi ba giờ đêm nay tôi không có mặt ở khoang, nên tôi dặn bạn qua bản ghi âm: kiểm tra niêm phong C-17, đối chiếu BIO-6 với bản kê hàng, xác nhận Làn 2. Thứ gì đã có chữ ký xác nhận tức là đã đối chiếu xong — đừng mở lại. Chỉ ghi những gì bạn chứng minh được. Bộ Chỉ huy muốn khoang xong xuôi trước giờ thức dậy.
 
 ### Ca trực diễn ra thế nào (trang riêng, sau lời dặn)
 
-> Đi lại, đọc và bảng chứng cứ không tốn lượt. Mọi thứ đánh dấu XÁC NHẬN tốn một trong 7 lượt của đêm nay. Nộp báo cáo từ bảng chứng cứ (B). Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
+> Đi lại, đọc và mở bảng chứng cứ không tốn lượt. Mọi thứ đánh dấu XÁC NHẬN tốn một trong 7 lượt của đêm nay. Nộp báo cáo từ bảng chứng cứ (B). Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
 
 ### Nhiệm vụ hiện trên màn hình
 
@@ -53,11 +53,11 @@ Lời nhắc: "Đưa dòng lệnh chuyển BIO-6 vào nhật ký ca của bạn?
 
 Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
-> BẢN KÊ BIO-6 · LÔ CON 6-C · ORIG-ACC VG-0031 | 23:10 GIỮ | 23:12 CHUYỂN | HẠNG K-BLACK | NGƯỜI THAO TÁC — | XÁC NHẬN I. ILYAN. Lô con là một phần của một lô; ORIG-ACC là mã lưu trữ mà lô mang khi được xếp kệ lần đầu. Dòng lệnh chuyển được in đè lên mực của chữ ký xác nhận, chứ không nằm dưới nó. Con dấu nằm trong khay để ngỏ, cạnh một biên nhận chuyển chỗ ngủ đông cho ba suất ngủ đông đứng tên họ của chính ông. Trên tấm thẻ các hạng được quyền phê duyệt của ông, K-BLACK bị gạch bỏ và không được thay.
+> BẢN KÊ BIO-6 · LÔ CON 6-C · ORIG-ACC VG-0031 | 23:10 GIỮ | 23:12 CHUYỂN | HẠNG K-BLACK | NGƯỜI THAO TÁC — | XÁC NHẬN I. ILYAN. Lô con là một phần của một lô; ORIG-ACC là mã lưu trữ mà lô mang khi được xếp kệ lần đầu. Dòng lệnh chuyển được in đè lên mực của chữ ký xác nhận, chứ không nằm dưới nó. Con dấu nằm trong khay để ngỏ, cạnh một biên nhận chuyển chỗ ngủ đông cho ba suất ngủ đông đứng tên họ của chính ông. Trên thẻ các hạng phê duyệt của ông, K-BLACK bị gạch bỏ và không được thay.
 
 *Chứng cứ được lưu:* **Chữ ký xác nhận dưới dòng lệnh chuyển** (từ Máy trạm hàng hoá)
 
-> BIO-6 ở trạng thái GIỮ từ 23:10 và CHUYỂN từ 23:12, hạng K-BLACK. Ô người thao tác để trống, không phải bị che — chưa từng có gì được gõ vào đó. Chữ ký xác nhận của giám sát bên dưới là một con dấu cao su, và dòng lệnh chuyển in đè lên mực dấu, nên tên I. Ilyan đã có trên trang giấy trước khi có lệnh chuyển. Trên thẻ các hạng được quyền phê duyệt dán phía trên, bốn hạng có số máy lẻ của bàn do chính ông viết tay; số của K-BLACK bị gạch bỏ và không được thay, nên không thẻ nào ở bàn ông có thể phê duyệt một lệnh chuyển K-BLACK.
+> BIO-6 ở trạng thái GIỮ từ 23:10 và CHUYỂN từ 23:12, hạng K-BLACK. Ô người thao tác để trống, không phải bị che — chưa từng có gì được gõ vào đó. Chữ ký xác nhận của giám sát bên dưới là một con dấu cao su, và dòng lệnh chuyển in đè lên mực dấu, nên tên I. Ilyan đã có trên trang giấy trước khi có lệnh chuyển. Trên thẻ các hạng phê duyệt dán phía trên, bốn hạng có số máy lẻ của bàn do chính ông viết tay; số của K-BLACK bị gạch bỏ và không được thay, nên không thẻ nào ở bàn ông có thể phê duyệt một lệnh chuyển K-BLACK.
 
 #### cargo_terminal (máy trạm, xác nhận - thời gian trôi)
 
@@ -167,7 +167,7 @@ Các ô người chơi điền trước khi nộp:
 
 ### Các kết luận trên báo cáo (người chơi nộp một)
 
-1. Mara Vale qua lồng vào C-17, đẩy BIO-6 ra bằng một con dấu xác nhận bỏ quên trong khay của giám sát, rồi làm lại niêm phong sau lưng mình; Bộ Chỉ huy phong toả khoang để khoanh vùng tổn thất.
+1. Mara Vale qua lồng vào C-17, đưa BIO-6 ra bằng con dấu xác nhận bỏ quên trong khay của giám sát, rồi làm lại niêm phong sau lưng mình; Bộ Chỉ huy phong toả khoang để khoanh vùng tổn thất.
 2. BIO-6 rời Làn 2 bằng điện làn của Bộ Chỉ huy lúc 23:12 và niêm phong được chứng nhận lại lúc 23:16. Vụ phá niêm phong ghi vào thẻ của Mara lúc 23:19 đến sau cả hai việc đó: là để che đậy, không phải nguyên nhân.
 3. Giám sát Ilyan tự đưa BIO-6 xuống Làn 2 lúc 23:12 bằng chữ ký xác nhận của chính ông, được trả công bằng ba chỗ ngủ đông trên biên nhận trong khay, rồi để vụ phá niêm phong đổ lên thẻ của Mara.
 
@@ -199,7 +199,7 @@ BỘ CHỈ HUY:
 
 ### Ca trực diễn ra thế nào (trang riêng, sau lời dặn)
 
-> Như trước: chỉ XÁC NHẬN mới tốn 7 lượt của đêm nay. Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
+> Như trước: chỉ XÁC NHẬN mới trừ vào 7 lượt của đêm nay. Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
 
 ### Nhiệm vụ hiện trên màn hình
 
@@ -237,7 +237,7 @@ Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
 *Chứng cứ được lưu:* **Một van trích nằm quá điểm nối** (từ Trạm pha dưỡng chất)
 
-> Đường nước hồi lạnh rẽ vào một van trích bị khoá nằm quá điểm nối ghi trên nhãn, đồng hồ đo đặt ở phía bên kia. Một phần nước của Vòng B chỉ rời mạch sau khi đã chảy qua lớp thứ sinh — do một người giữ những chìa khoá mà vòng này không có rút ra, để đo xem nước mang theo những gì.
+> Đường nước hồi lạnh rẽ vào một van trích bị khoá nằm quá điểm nối ghi trên nhãn, đồng hồ đo đặt ở phía bên kia. Một phần nước của Vòng B chỉ rời mạch sau khi đã chảy qua lớp thứ sinh — được rút ra bởi một người nắm những chìa khoá mà vòng này không có, để đo xem nước mang theo những gì.
 
 #### boundary_aisle (vật, xác nhận - thời gian trôi)
 
@@ -293,7 +293,7 @@ Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
 *Chứng cứ được lưu:* **Kết quả SG-2: THỬ NGHIỆM THẤT BẠI** (từ Máy trạm chỉ số dinh dưỡng)
 
-> Phần ăn được 4.1 phần trăm, so với mức tối thiểu cho lương thực là 60 phần trăm. Chỉ có vết protein. Tán khép trong chín ngày, bị đánh dấu: sinh dưỡng quá mức. Sức sống của ngân hàng hạt giống cây cạnh tranh 3 phần trăm, bị đánh dấu: luống vô sinh. Thân bò phát tán 2.4 m mỗi chu kỳ, bị đánh dấu: vượt giới hạn khoanh vùng. Trạng thái: THỬ NGHIỆM THẤT BẠI — ĐỀ NGHỊ CHẤM DỨT.
+> Phần ăn được 4.1 phần trăm, so với mức tối thiểu cho lương thực là 60 phần trăm. Chỉ có vết protein. Tán khép trong chín ngày, bị đánh dấu: sinh dưỡng quá mức. Tỉ lệ sống của hạt giống cây cạnh tranh 3 phần trăm, bị đánh dấu: luống vô sinh. Thân bò phát tán 2.4 m mỗi chu kỳ, bị đánh dấu: vượt giới hạn khoanh vùng. Trạng thái: THỬ NGHIỆM THẤT BẠI — ĐỀ NGHỊ CHẤM DỨT.
 
 #### sample_bay (vật, xác nhận - thời gian trôi)
 
@@ -345,7 +345,7 @@ Các ô người chơi điền trước khi nộp:
 
 ### Các kết luận trên báo cáo (người chơi nộp một)
 
-1. SG-2 là giống cây để thay thế hệ sinh thái, được thả thật để đối đầu với các luống lương thực, và năng suất thất bại của nó chính là thiết kế đạt đủ mọi chỉ tiêu lấn chiếm đã in sẵn.
+1. SG-2 là giống cây để thay thế hệ sinh thái, được thả thật để đối đầu với các luống lương thực, và việc nó thất bại về năng suất chính là thiết kế đang đạt đủ mọi chỉ tiêu lấn chiếm đã in sẵn.
 2. SG-2 là giống lương thực đã trượt thử nghiệm, 4.1 phần trăm ăn được so với mức tối thiểu 60, và đã lọt sang Luống A như một tạp nhiễm cần dọn sạch rồi gieo lại.
 3. Tiến sĩ Sofi Rask phá hoại một thử nghiệm lương thực: Rask tự lắp nhánh rẽ không pha dưỡng chất cho Luống B, để SG-2 trượt xét nghiệm và bị nhổ bỏ.
 
@@ -377,7 +377,7 @@ BỘ CHỈ HUY:
 
 ### Ca trực diễn ra thế nào (trang riêng, sau lời dặn)
 
-> Như trước: chỉ XÁC NHẬN mới tốn 7 lượt của đêm nay. Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
+> Như trước: chỉ XÁC NHẬN mới trừ vào 7 lượt của đêm nay. Trước khi nộp, bạn vẫn còn kịp làm một việc không ai giao cho bạn.
 
 ### Nhiệm vụ hiện trên màn hình
 
@@ -421,7 +421,7 @@ Lời nhắc: "Ghi lại dải nhãn của giá hàng và cho 6-E chuyển sang 
 
 Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
-> Giá hàng BIO-6, lô con 6-E, được chuyển sang tuyến lạnh theo hạng tiếp nhận K-BLACK, khoá C0-ASH. Lô SG-2 trả về từ HC-9 đi cùng. Phần chân ORIG-ACC trên mỗi dải nhãn ghi mã lưu trữ mà nó mang khi được xếp kệ lần đầu, bằng một tiền tố mà loạt này đã thôi dùng từ nhiều năm trước. Hạng lưu giữ của nó cho biết hồ sơ được giữ bao lâu và được đóng lại thế nào.
+> Giá hàng BIO-6, lô con 6-E, được chuyển sang tuyến lạnh theo hạng tiếp nhận K-BLACK, khoá C0-ASH. Lô SG-2 trả về từ HC-9 đi cùng. Phần chân ORIG-ACC trên mỗi dải nhãn ghi mã lưu trữ được cấp cho nó khi xếp kệ lần đầu, với một tiền tố mà loạt này đã thôi dùng từ nhiều năm trước. Hạng lưu giữ của nó cho biết hồ sơ được giữ bao lâu và được đóng lại thế nào.
 
 *Chứng cứ được lưu:* **ORIG-ACC trên dải nhãn của giá hàng** (từ Máy trạm chuyển giao)
 
@@ -435,11 +435,11 @@ Lời nhắc: "Đánh dấu đã đối chiếu quyền hạn của người ph�
 
 Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
-> Tám thẻ, cả tám đều khớp. MV-06: Cấp 3, bốn mươi giờ, tiêu chuẩn áp dụng OH-0092. Phép đối chiếu đạt: hai đối tượng, hai tiêu chuẩn, không xung đột. Thẻ của chính bạn chỉ cho phép tối đa bốn phần mười phần triệu. Đồng hồ đo ở hành lang sau lưng bạn đang chỉ hai phần mười.
+> Tám thẻ, cả tám đều khớp. MV-06: Cấp 3, bốn mươi giờ, tiêu chuẩn áp dụng OH-0092. Phép đối chiếu đạt: hai đối tượng, hai tiêu chuẩn, không xung đột. Thẻ của chính bạn chỉ cho phép tối đa 0,4 phần triệu. Đồng hồ đo ở hành lang sau lưng bạn đang chỉ 0,2 phần triệu.
 
 *Chứng cứ được lưu:* **Tiêu chuẩn áp dụng cho MV-06** (từ Bàn điều khiển quyền hạn)
 
-> NGƯỜI PHỤ TRÁCH MV-06. Tiêu chuẩn áp dụng: OH-0092 (ORIG-ACC VG-0009 theo chỉ mục). Dấu đủ điều kiện OH-0044, chỉ để nhận dạng, ORIG-ACC VG-0031. Được phép Cấp 3, bốn mươi giờ mỗi chu kỳ, thải bỏ theo tiêu chuẩn. Lưu giữ R-4. Đàn giống trên cùng tờ áp dụng tiêu chuẩn EV-0114 với lưu giữ R-1, và không thể mở OH-0092 qua danh sách tổ đội.
+> NGƯỜI PHỤ TRÁCH MV-06. Tiêu chuẩn áp dụng: OH-0092 (ORIG-ACC VG-0009 theo chỉ mục). Dấu đủ điều kiện OH-0044, chỉ để nhận dạng, ORIG-ACC VG-0031. Được phép Cấp 3, bốn mươi giờ mỗi chu kỳ, thải bỏ theo tiêu chuẩn. Lưu giữ R-4. Đàn giống ghi trên cùng tờ phiếu áp dụng tiêu chuẩn EV-0114 với lưu giữ R-1, và không thể mở OH-0092 qua danh sách tổ đội.
 
 #### cell_seven (vật, xác nhận - thời gian trôi)
 
@@ -509,7 +509,7 @@ Xác nhận: "XÁC NHẬN — THỜI GIAN TRÔI"
 
 *Chứng cứ được lưu:* **Kho không ai sửa được** (từ Ester Holm)
 
-> Kho lưu trữ của dãy chép mọi lần ghi sang một kho niêm phong nằm ngoài tầm với của các cấp Bộ Chỉ huy. Không gì đã nộp vào đó có thể bị chỉnh sửa, phân loại lại hay gạch bỏ; trên con tàu này không tồn tại quyền hạn để làm việc đó. Holm duy trì nó như những người tiền nhiệm của bà — lặng lẽ, và như một điều kiện để cả tầng này còn vận hành được.
+> Kho lưu trữ của dãy chép mọi lần ghi sang một kho niêm phong nằm ngoài tầm với của các cấp Bộ Chỉ huy. Không gì đã được nộp vào đó có thể bị chỉnh sửa, phân loại lại hay gạch bỏ; trên con tàu này không tồn tại quyền hạn để làm việc đó. Holm duy trì nó như những người tiền nhiệm của bà — lặng lẽ, và như một điều kiện để cả tầng này còn vận hành được.
 
 #### report_panel (báo cáo, xác nhận - thời gian trôi)
 

@@ -80,7 +80,7 @@
   "board.slots.authority.prompt": "どの基準が誰に適用されているか？",
   "board.slots.mechanism.prompt": "何が分割を保たせているのか？",
   "board.slots.intent.prompt": "誰もここに来る前に、何が決められていたのか？",
-  "reports.expendable_subjects.label": "二つの計画で、一方が他方から借用している。家畜の曝露上限は系列の分割後に書かれて乗員に写されたので、飼育係は動物のために書かれた上限で許可されている。",
+  "reports.expendable_subjects.label": "二つの計画があり、一方が他方から借用している。家畜の曝露上限は系列の分割後に書かれて乗員に写されたので、飼育係は動物のために書かれた上限で許可されている。",
   "reports.records_forgery.label": "乗員の基準は抹消された。OH-0092は系列の分割時に保存区分によって消されたので、MV-06の作業許可は開かない基準を挙げている。",
   "reports.one_programme.label": "乗員と家畜は一つの計画の二つの枝だ。飼育係の時間を定める基準と、7番房にボルト留めされた基準は、どちらの系列よりも古い一つの登録番号を共有している。",
   "conclusion_copy.title": "報告書提出 ―― 第三当直",

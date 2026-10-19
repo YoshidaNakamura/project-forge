@@ -38,7 +38,7 @@
   "interactions.check_supply_loop.text": "バンクA：投与あり、着色あり、十八度。バンクB：インジェクター上流のバイパス管、未処理の再生水、十一度。継手の塗装は途切れていない。これは誰も後付けしていない。",
   "interactions.trace_return_line.prompt": "低温戻り管を取水口までたどりますか？",
   "interactions.trace_return_line.confirmation": "確定 ―― 時間が進む",
-  "interactions.trace_return_line.text": "戻り管は、表示上の行き先である再生水分岐点を十一メートル過ぎて、蓋をされた取水口へ分岐している――計器付き、弁は向こう側からロック。司令部は育成の下流、リングが浄化したあとの水を取っている。向こう側を握っている誰かは、水が運び出すものを測っている。",
+  "interactions.trace_return_line.text": "戻り管は、表示上の行き先である再生水分岐点を十一メートル過ぎて、蓋をされた取水口へ分岐している――計器付き、弁は向こう側からロック。司令部は二次林の下流、リングが浄化したあとの水を取っている。向こう側を握っている誰かは、水が運び出すものを測っている。",
   "interactions.walk_tray_banks.prompt": "境界トレイの状態を記録しますか？",
   "interactions.walk_tray_banks.confirmation": "確定 ―― 時間が進む",
   "interactions.walk_tray_banks.text": "前線は前回の当直から二列進んだ。植え直した苗には何も芽吹いていない。根マットは排水にも空気の流れにも逆らって、乾いたデッキを横切っている。頭上では、デッキの空気還流が林冠からじかに吸い込んでいる。",

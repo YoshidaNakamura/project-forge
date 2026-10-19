@@ -273,7 +273,7 @@ msgstr "XÁC NHẬN"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "Walking, reading and the case board"
-msgstr "Đi lại, đọc và bảng chứng cứ"
+msgstr "Đi lại, đọc và mở bảng chứng cứ"
 
 #: scripts/ui/dialogue_panel.gd
 msgid "ENTER continue"
