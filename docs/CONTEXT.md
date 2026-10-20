@@ -3078,3 +3078,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   pushed to the itch Draft (html, then windows). The web search for Godot
   4.7 web-export regressions found nothing new (the SharedArrayBuffer
   setting on itch, already on since build 1).
+- 2026-10-21 (session 18, cont. 118): NO TENSION BED, BUILD 60. The
+  founder's last play (build 59, web): "still a chugging sound in the
+  background after talking to Mara". What broke: the third commit trips
+  alarm_state, and Main ducked the score to -60 dB and looped
+  tension_low.ogg (a 55 Hz tone and rumble beating 1.35 times a second;
+  tension_high.ogg, 1.9 times, after the lockdown) to the end of the shift -
+  the same kind of background drone he had the ambience beds removed for
+  (cont. 107). Fix: an escalation is its klaxon alone; the score plays on at
+  full voice; _sync_tension_bed now only applies the room's alert and makes
+  sure the bed is silent (boot, new shift, restore, live threshold), and
+  play_threshold_audio no longer fades a bed in. The two OGGs stay in the
+  repo byte-identical, unplayed (provenance notes it). Tripwire: the music,
+  tension and polish tests now assert no bed plays and the score is not
+  ducked under an alarm, through a restore into a lockdown too (they failed
+  first, 8 assertions, before the fix). Earlier detection: the founder's
+  ambience complaint (cont. 107) named "background" sound; every looping
+  bed should have been audited then, not only the ambience players.

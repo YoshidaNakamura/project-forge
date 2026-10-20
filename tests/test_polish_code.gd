@@ -42,20 +42,14 @@ func _test_tension_fade_is_replaced(a) -> void:
 	var main = _boot(a, "user://saves_test_polish_bed_%d" % Time.get_ticks_usec(), true)
 	if main == null:
 		return
-	a.is_true(main.tension_bed != null, "The tension bed is there to fade")
+	a.is_true(main.tension_bed != null, "The bed node is still there to be kept silent")
 	main.chapter.triggered_thresholds.append("alarm_state")
 	main.play_threshold_audio("alarm_state")
-	var first: Tween = main._tension_tween
-	a.is_true(first != null and first.is_valid(), "A threshold starts a cross-fade")
 	main.chapter.triggered_thresholds.append("lockdown_state")
 	main.play_threshold_audio("lockdown_state")
-	var second: Tween = main._tension_tween
-	a.is_true(first != null and not first.is_valid(),
-		"A second threshold inside the fade kills the first fade")
-	a.is_true(second != null and second.is_valid() and second != first, "and owns the bed itself")
-	main._sync_tension_bed()
-	a.is_true(not second.is_valid(), "A sync stops a fade still running")
-	a.equals(main.tension_bed.volume_db, 0.0, "and leaves the bed at full volume")
+	a.is_true(main.tension_bed.stream == null and not main.tension_bed.playing,
+		"A threshold's audio is its klaxon alone: no bed fades in (founder, 21/10)")
+	a.equals(main.music_bed.volume_db, 0.0, "and the score is not ducked under it")
 	_cleanup(main)
 
 

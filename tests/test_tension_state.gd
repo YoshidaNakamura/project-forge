@@ -1,6 +1,10 @@
 extends RefCounted
 
-## The escalation music has to belong to the chapter the player is standing in.
+## The escalation is heard as its klaxon alone, in every chapter and after
+## every restore (founder, 21/10: the looping tension pulse - tension_low/high
+## .ogg - was the background "xinh xich" he asked to be rid of). What this
+## file first guarded still holds: nothing of an escalation follows the
+## player through the door into the next shift.
 ##
 ## The bed used to be started by a firing threshold and stopped by nothing, so
 ## Chapter 1's lockdown followed the player through the door into Chapter 2's
@@ -35,7 +39,7 @@ func run(a) -> void:
 	main._dismiss_title()
 	_drain(main)
 
-	a.equals(main._tension_stream_path(), "", "A routine shift opens with no tension bed")
+	a.is_true(main.tension_bed == null or main.tension_bed.stream == null, "A routine shift opens with no tension bed")
 
 	# Work chapter 1 up through its two escalations.
 	# Spend the way the game allows spending: the first action whose
@@ -56,17 +60,10 @@ func run(a) -> void:
 			break
 		main.commit_interaction(InteractionResult.from_content(next_action))
 		_drain(main)
-		var fired: int = main.chapter.triggered_thresholds.size()
-		if fired == 1:
-			a.is_true(
-				main._tension_stream_path().contains("tension_low"),
-				"The first escalation calls for the low bed"
-			)
-		elif fired >= 2:
-			a.is_true(
-				main._tension_stream_path().contains("tension_high"),
-				"The second escalation calls for the high bed"
-			)
+		if main.chapter.triggered_thresholds.size() >= 1 and main.tension_bed != null:
+			a.is_true(main.tension_bed.stream == null,
+				"An escalation sounds its klaxon and starts no looping bed (founder, 21/10)")
+			a.equals(main.music_bed.volume_db, 0.0, "and the score keeps its full voice")
 
 	a.is_true(
 		main.chapter.triggered_thresholds.size() >= 2,
@@ -84,11 +81,6 @@ func run(a) -> void:
 	if main.tension_bed != null:
 		main.tension_bed.stream = load("res://assets/audio/tension_high.ogg")
 	a.equals(main.advance_to_next_chapter(), true, "There should be a chapter to advance into")
-	a.equals(
-		main._tension_stream_path(),
-		"",
-		"A new shift opens on routine"
-	)
 	if main.tension_bed != null:
 		a.equals(
 			main.tension_bed.stream == null,
@@ -104,16 +96,11 @@ func run(a) -> void:
 		"applied_interactions": [],
 		"triggered_thresholds": ["alarm_state", "lockdown_state"],
 	})
-	a.is_true(
-		main._tension_stream_path().contains("tension_high"),
-		"Restoring into a lockdown calls for the bed the moment had"
-	)
 	main._sync_tension_bed()
-	if main.tension_bed != null and main.tension_bed.stream != null:
-		a.is_true(
-			String(main.tension_bed.stream.resource_path).contains("tension_high"),
-			"Syncing after a restore hands the bed the lockdown track"
-		)
+	if main.tension_bed != null:
+		a.is_true(main.tension_bed.stream == null,
+			"Restoring into a lockdown brings back its lights, not a looping bed")
+	a.equals(main.music_bed.volume_db, 0.0, "and the score is not left ducked")
 
 	_cleanup(main)
 

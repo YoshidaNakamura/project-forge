@@ -51,9 +51,13 @@ func run(a) -> void:
 		main.chapter.triggered_thresholds.size() >= 1,
 		"Three spends should have escalated"
 	)
+	# The escalation is heard as its klaxon alone (founder, 21/10): the looping
+	# tension pulse that used to replace the score here was the "xinh xich" he
+	# heard under every alarm. The score plays on; no bed takes its place.
+	a.equals(main.music_bed.volume_db, 0.0, "The score plays on at full voice under an alarm")
 	a.is_true(
-		main.music_bed.volume_db < -40.0,
-		"The score must duck while the tension bed speaks - they share no key"
+		main.tension_bed == null or (main.tension_bed.stream == null and not main.tension_bed.playing),
+		"No looping bed plays under an alarm"
 	)
 
 	# A new chapter: its own piece, at full voice again.

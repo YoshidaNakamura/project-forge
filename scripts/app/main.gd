@@ -1577,45 +1577,23 @@ func cue_caption_key_for_clue_acquired(suppress_cue_captions: bool) -> String:
 	return "clue_acquired"
 
 
-## What the bed should be playing for the chapter's current escalation, or ""
-## for routine. Decided by how many thresholds have fired rather than by their
-## ids, so a future chapter that names its moments differently still escalates
-## low before high instead of opening on the wrong track.
-func _tension_stream_path() -> String:
-	var fired: int = chapter.triggered_thresholds.size()
-	if fired <= 0:
-		return ""
-	if fired == 1:
-		return "res://assets/audio/tension_low.ogg"
-	return "res://assets/audio/tension_high.ogg"
-
-
-## The bed follows the chapter's threshold state wherever that state came
-## from - advancing past a chapter, or a save restoring into the middle of a
-## lockdown. Stopping matters as much as starting: every chapter opens on
-## routine, and Chapter 1's escalation used to follow the player through the
-## door into Chapter 2's first quiet minutes.
+## An escalation is heard as its klaxon alone (founder, 21/10). The looping
+## tension bed that used to start here - tension_low/high.ogg, a 55 Hz tone and
+## rumble beating 1.35 and 1.9 times a second, with the score ducked to -60 dB
+## under it - was the background "xinh xich" he heard after every alarm, the
+## same drone he had the ambience beds removed for. The score plays on; the
+## room's lights, the HUD and the caption carry the alarm. The bed node stays
+## so that any stream left on it - a save from an older build, a tween in
+## flight - is stopped wherever the tension state is set: boot, a new shift,
+## a restore, a threshold firing live.
 func _sync_tension_bed() -> void:
 	_apply_room_alert()
+	_sync_music_duck()
 	if tension_bed == null:
 		return
-	var path := _tension_stream_path()
-	_sync_music_duck()
-	# Whatever this sync decides, a fade still running would undo it.
 	_stop_tension_fade()
-	if path.is_empty():
-		tension_bed.stop()
-		tension_bed.stream = null
-		return
-	var next_stream: AudioStream = load(path)
-	_enable_stream_loop(next_stream)
-	# load() caches, so the same path is the same resource and a no-op here.
-	if tension_bed.stream != next_stream:
-		tension_bed.stream = next_stream
-	# Playback needs a tree; the headless harness has none, and the stream
-	# assignment above is the part a restore actually has to get right.
-	if tension_bed.is_inside_tree() and not tension_bed.playing:
-		tension_bed.play()
+	tension_bed.stop()
+	tension_bed.stream = null
 
 
 ## The room shows the shift's alarm state: none, the first threshold's
@@ -1642,15 +1620,14 @@ func _apply_room_alert() -> void:
 	lighting.set_alert(color, fired.size())
 
 
-## The score ducks while the escalation speaks. They are written in different
-## keys, and layering them is the one way this quiet soundtrack could turn
-## ugly. One owner, called from every path that changes the tension state -
-## the first guard run proved the boot-and-advance path alone misses a
-## threshold firing live, mid-shift.
+## The score keeps its full voice through every alarm: there is no bed under
+## an escalation for it to yield to (see _sync_tension_bed). One owner, called
+## from every path that changes the tension state, so a score left ducked by
+## an older build comes back up.
 func _sync_music_duck() -> void:
 	if music_bed == null:
 		return
-	music_bed.volume_db = 0.0 if _tension_stream_path().is_empty() else -60.0
+	music_bed.volume_db = 0.0
 
 
 func play_threshold_audio(threshold_id: String) -> void:
@@ -1659,35 +1636,16 @@ func play_threshold_audio(threshold_id: String) -> void:
 	# The klaxon waits KLAXON_AFTER_S behind the commit's stamp (R3-08), in a
 	# live tree; at once where there is none to wait in. A beat the pause
 	# holds: the engine's default timer sounded it through a pause.
+	# The klaxon is the whole of it (founder, 21/10): no looping bed follows.
 	if _live():
 		UiMotion.beat(self, KLAXON_AFTER_S).timeout.connect(_play_cue.bind(warning_cue))
 	else:
 		_play_cue(warning_cue)
-	_sync_music_duck()
-
-	if tension_bed == null:
-		return
-
-	var stream_path := _tension_stream_path()
-	if stream_path.is_empty():
-		return
-	var next_stream: AudioStream = load(stream_path)
-	_enable_stream_loop(next_stream)
-
-	_stop_tension_fade()
-	_tension_tween = tension_bed.create_tween()
-	_tension_tween.tween_property(tension_bed, "volume_db", -40.0, 0.375)
-	_tension_tween.tween_callback(func():
-		if tension_bed == null:
-			return
-		tension_bed.stream = next_stream
-		tension_bed.play()
-	)
-	_tension_tween.tween_property(tension_bed, "volume_db", 0.0, 0.375)
+	_sync_tension_bed()
 
 
-## Ends the bed's cross-fade where it stands, at full volume: the next fade,
-## or the sync that stopped it, owns the bed from here.
+## Ends any cross-fade still on the bed (none is started any more; kept for a
+## tween left by an older code path) and resets its volume.
 func _stop_tension_fade() -> void:
 	if _tension_tween != null and _tension_tween.is_valid():
 		_tension_tween.kill()
