@@ -303,6 +303,13 @@ func _test_report_ready_requires_audit_recovered(a) -> void:
 
 	main._open_report()
 	a.equals(ready_count.size(), 1, "Opening report with audit_recovered should emit report_ready once")
+	# Backed out and opened again: the chime and its caption said it already
+	# (once a chapter, sfx_levels.json); they repeated on every open (QA, 21/10).
+	report_ui.hide()
+	main._open_report()
+	report_ui.hide()
+	main._open_report()
+	a.equals(ready_count.size(), 1, "Reopening the report does not sound the board-ready cue again")
 
 	main.chapter.flags["report_submitted"] = true
 	a.equals(

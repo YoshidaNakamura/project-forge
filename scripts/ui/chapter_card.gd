@@ -103,6 +103,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if viewport != null:
 			viewport.set_input_as_handled()
 		_leave(0.25)
+	elif (event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
+		# Nothing under the card answers a key while it stands: E used to
+		# page the briefing beneath it away unseen (QA, 21/10).
+		var under := get_viewport()
+		if under != null:
+			under.set_input_as_handled()
 
 
 func _leave(duration: float = FADE_OUT) -> void:

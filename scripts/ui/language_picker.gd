@@ -105,12 +105,17 @@ func _row_rect(panel: Rect2, index: int) -> Rect2:
 func _unhandled_input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouse
 	if mouse != null:
-		var row := row_at(mouse.position)
-		if row >= 0:
-			select(row)
-			var click := mouse as InputEventMouseButton
-			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		# A click selects a row; a click on the row already chosen confirms
+		# it. Hover moves nothing. One click used to choose at once whatever
+		# lay under the pointer - and the first click a web player gives the
+		# game is the one that focuses its canvas (QA, 21/10).
+		var click := mouse as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			var row := row_at(mouse.position)
+			if row >= 0 and row == selected:
 				confirm()
+			elif row >= 0:
+				select(row)
 		_mark_handled()
 		return
 	if event.is_action_pressed("ui_up"):

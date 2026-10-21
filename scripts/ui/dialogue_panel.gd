@@ -431,11 +431,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Matched exactly: ALT+ENTER is the full-screen key, not ENTER (R3-02).
 	var accept := event.is_action_pressed("ui_accept", false, true)
 	var plain := not awaiting_confirmation and not _ceremony
+	# A commit plate still backs out on the first ESC: only a line being read
+	# shows itself whole first.
+	var cancel := not awaiting_confirmation and event.is_action_pressed("ui_cancel")
 	# E moves a conversation on. It never commits a plate - only the key that
 	# says commit does - and never touches a ceremony.
 	var advance := accept or _is_click(event) \
 		or (plain and event.is_action_pressed("interact", false, true))
-	if advance and _veiling:
+	# ESC, like ENTER, first shows the whole line: it used to dismiss a line
+	# - a closing card included - before its words were out (QA, 21/10).
+	if (advance or cancel) and _veiling:
 		# Pressed while the cover steps in: it is whole now, and the line
 		# is out.
 		_end_veil(true)
@@ -448,14 +453,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_end_hold(true)
 		_mark_input_handled()
 		return
-	if advance and _revealing:
+	if (advance or cancel) and _revealing:
 		# The first press shows the whole line; the next one moves on. A fast
 		# reader used to lose the end of a paragraph - or confirm an action
 		# before its last words were out - to a key pressed mid-type.
 		_finish_reveal()
 		_mark_input_handled()
 		return
-	if advance and plain and _more_below():
+	if (advance or cancel) and plain and _more_below():
 		# A line taller than the capped box (R3-09): the ▼ pages it down
 		# before it moves on, so no last line goes unread.
 		_scroll_page()
@@ -1114,6 +1119,12 @@ func _resolve_nodes() -> void:
 		# up - no word jumping lines mid-type, no centred line sliding left.
 		if body_label != null:
 			body_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+			# A click on the words moves the line on, as a click above it does:
+			# the label stopped it (QA, 21/10).
+			body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var frame := get_node_or_null("PortraitFrame") as Control
+		if frame != null:
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if portrait == null:
 		portrait = get_node_or_null("PortraitRect") as TextureRect
 	if _veil == null:
@@ -1159,12 +1170,14 @@ func _resolve_nodes() -> void:
 	if _recording == null and portrait != null:
 		_recording = preload("res://scripts/ui/recording_face.gd").new()
 		_recording.name = "RecordingFace"
+		_recording.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_recording.visible = false
 		add_child(_recording)
 		move_child(_recording, portrait.get_index() + 1)
 	if _log_face == null and portrait != null:
 		_log_face = preload("res://scripts/ui/log_face.gd").new()
 		_log_face.name = "LogFace"
+		_log_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_log_face.visible = false
 		add_child(_log_face)
 		move_child(_log_face, portrait.get_index() + 1)

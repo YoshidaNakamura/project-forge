@@ -207,6 +207,10 @@ func _test_free_text_dialogue_is_modal(a) -> void:
 	cancel.action = "ui_cancel"
 	cancel.pressed = true
 	main.dialogue._unhandled_input(cancel)
+	# The first ESC shows a line still typing whole, as ENTER does; it used to
+	# throw it away unseen (QA, 21/10). The next one closes it.
+	a.equals(main.dialogue.visible, true, "ESC on a typing line shows it whole first")
+	main.dialogue._unhandled_input(cancel)
 	a.equals(main.dialogue.visible, false, "Free-text cancel should hide dialogue")
 	a.equals(
 		main.player.controls_enabled,

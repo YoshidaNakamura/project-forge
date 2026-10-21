@@ -41,6 +41,9 @@ var _tension_tween: Tween
 var time_advance_cue: AudioStreamPlayer
 var clue_cue: AudioStreamPlayer
 var board_ready_cue: AudioStreamPlayer
+## Whether this shift's board-ready cue has sounded: it says "you can file"
+## once, not on every open of the report.
+var _report_ready_sounded := false
 var warning_cue: AudioStreamPlayer
 
 var chapter = ChapterState.new()
@@ -795,6 +798,9 @@ var _language_changed_on_title := false
 func _on_language_changed() -> void:
 	if pause_menu != null and bool(pause_menu.get("from_title")):
 		_language_changed_on_title = true
+	# The captions are story text too; read once at boot, they stayed in the
+	# old language (QA, 21/10).
+	captions = _load_captions()
 	_apply_text_scale()
 	if hud != null and hud.has_method("reword"):
 		hud.reword()
@@ -871,6 +877,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mark_input_handled()
 		elif event.is_action_pressed("ui_accept"):
 			_activate_title_choice()
+			_mark_input_handled()
+		elif event.is_action_pressed("ui_cancel"):
+			# ESC is the settings everywhere else; on the title it opened
+			# nothing, and LANGUAGE lives there (QA, 21/10).
+			_open_settings_from_title()
 			_mark_input_handled()
 		elif _had_save_at_boot and _is_restart_key(event):
 			_ask_to_erase()
@@ -1323,6 +1334,7 @@ func advance_to_next_chapter() -> bool:
 		board_ui.configure(board, content["board"], evidence, content["clues"])
 	_board_card_slot = ""
 	_board_file_offered = false
+	_report_ready_sounded = false
 	if report_ui != null and report_ui.has_method("configure"):
 		report_ui.configure(content["reports"], content["clues"])
 	_share_central_question()
@@ -2339,7 +2351,10 @@ func _open_report() -> void:
 		return
 	if report_ui.has_method("show_review_warning"):
 		report_ui.show_review_warning(evidence.unreviewed_ids())
-	if should_emit_report_ready():
+	# Once a shift (sfx_levels.json): it chimed and captioned again on every
+	# open, backing out of the report included (QA, 21/10).
+	if not _report_ready_sounded and should_emit_report_ready():
+		_report_ready_sounded = true
 		presentation.report_ready.emit()
 	if report_ui.has_method("open"):
 		report_ui.open()

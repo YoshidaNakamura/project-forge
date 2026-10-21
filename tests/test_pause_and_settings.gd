@@ -415,9 +415,13 @@ func _test_escape_only_pauses_when_nothing_is_open(a, save_root: String) -> void
 		_cleanup(main)
 		return
 
-	# The title card owns the keyboard first.
+	# The title card owns the keyboard first: ESC there opens its SETTINGS
+	# (QA, 21/10: LANGUAGE lives there), never the shift's pause behind it.
 	main._unhandled_input(_escape())
-	a.equals(main.pause_menu.visible, false, "Escape at the title card must not pause")
+	a.is_true(main.pause_menu.visible and bool(main.pause_menu.from_title),
+		"Escape at the title opens the title's SETTINGS, not the shift's pause")
+	main.pause_menu.close()
+	main._set_paused(false)
 
 	main._dismiss_title()
 	a.equals(main.dialogue.visible, true, "The briefing should be up after the title")

@@ -48,7 +48,12 @@ func _test_picker_alone(a) -> void:
 	click.pressed = true
 	click.position = row_vi.get_center()
 	picker._unhandled_input(click)
-	a.equals(got[0], "vi", "A click on a language chooses it")
+	# The first click selects; it no longer confirms (QA, 21/10: the click a
+	# web player gives the canvas to focus it chose a language at once).
+	a.equals(got[0], "", "One click on a language selects it without choosing it")
+	a.equals(picker.current_code(), "vi", "...and moves the choice there")
+	picker._unhandled_input(click)
+	a.equals(got[0], "vi", "A click on the selected language chooses it")
 	picker.configure(settings.available_languages(), "fr")
 	a.equals(picker.current_code(), "en", "A preselection not on offer leaves the first")
 	tree.root.remove_child(picker)
