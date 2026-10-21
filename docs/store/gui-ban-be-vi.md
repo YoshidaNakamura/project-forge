@@ -24,6 +24,9 @@ Trang vẫn để Draft, chỉ ai có link mới vào được.
 >   chơi được vì cần bàn phím (có tay cầm thì càng tốt).
 > - Lần đầu mở, game hỏi ngôn ngữ: bấm mũi tên lên/xuống chọn **Tiếng Việt**
 >   rồi **ENTER**. Lỡ chọn sai thì bấm **Esc** → dòng **NGÔN NGỮ**.
+> - **Tắt bộ gõ tiếng Việt** (Unikey/EVKey/bàn phím Telex) trước khi chơi, hoặc
+>   chuyển sang chế độ gõ tiếng Anh: bộ gõ có thể nuốt phím W, S, D, E. Dùng
+>   phím mũi tên để đi thì không bị ảnh hưởng.
 > - **W A S D** hoặc mũi tên để đi, **E** để xem/hỏi, **B** mở bảng chứng cứ,
 >   **L** xem nhật ký ca, **ENTER** xác nhận, **Esc** tạm dừng.
 > - Đi lại, đọc, xem bảng chứng cứ đều miễn phí; chỉ những việc ghi

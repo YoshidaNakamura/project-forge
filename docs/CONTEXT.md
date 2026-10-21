@@ -3095,3 +3095,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   first, 8 assertions, before the fix). Earlier detection: the founder's
   ambience complaint (cont. 107) named "background" sound; every looping
   bed should have been audited then, not only the ambience players.
+- 2026-10-21 (session 18, cont. 119): A BUG HUNT, BUILD 61. The founder,
+  after the tension-bed miss: "it feels like there will always be bugs".
+  Four parallel hunters (subagents, read-only, each in one area, every
+  finding with a probe that reproduces it) - saves/resume, input/flow,
+  audio/visual states, endings/replay - then every finding reproduced here
+  before a change, a test first for each. Fixed:
+  - finale and ON FILE cards in the language chosen mid-run (ae8bb8c);
+  - a replay keeps each earlier shift's newest filing (3222030);
+  - input (c66db1f): title and dialogue Controls stopped the mouse (a click
+    on BEGIN did nothing); one click on the first-launch picker chose the
+    row under the pointer (now select, then click again or ENTER); ESC on
+    the title opens SETTINGS; ESC on a typing line or a stepping-in card
+    shows it whole instead of skipping it (a commit plate still backs out
+    at once); E under a chapter card no longer pages the briefing away;
+    keypad ENTER; captions follow a language change; the board-ready chime
+    once a shift;
+  - saves (1b64247): an emptied checkpoint stopped every later save (the
+    writer refused to overwrite what it could not back up); a commit's log
+    line and free reads now reach disk at once; pins save as placed.
+  Not fixed, low risk for a first 40-minute play (recorded for later): the
+  board, report and final choice take keys only (no mouse); a digit on the
+  title starts a replay without the erase prompt; closing during the
+  REPORT FILED card or the ending loses those cards; the pad's sign-off
+  names a title no pad button reaches; the shift log keeps the language it
+  was written in; music cuts hard between scores and stops under the
+  pause; the scores themselves carry a low 55 Hz drone and pulse (the
+  founder's taste to judge - unchanged, byte-identical). The friends' kit
+  now says to switch off a Vietnamese IME (Telex swallows W, S, D, E).
+  Earlier detection: the suite handed events straight to Main, so GUI
+  controls that eat clicks were invisible to it; test_input_reaches_the_game
+  now checks no Control on the title or the dialogue stops the mouse.
