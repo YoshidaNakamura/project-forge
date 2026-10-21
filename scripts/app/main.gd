@@ -1108,13 +1108,35 @@ func _present_chapter_end() -> void:
 func _queue_synthesis_cards(closing: Dictionary) -> void:
 	for index in pillars.size():
 		var pillar: Dictionary = pillars[index]
-		var label := String(pillar.get("label", ""))
+		var label := _pillar_label(pillar)
 		if label.is_empty():
 			continue
 		# Between the last shift's closing card and the final question the run
 		# stays a ceremony: each filed conclusion takes the screen in steel, the
 		# colour of a record, before the game asks what to do about them.
 		_queue_dialogue(tr("ON FILE — %s") % _shift_name(index), label, RECORD_ACCENT)
+
+
+## A filed conclusion in the words of the language read now. The pillar keeps
+## the words it was filed in, so a player who switched language mid-run (the
+## pause menu promises the story follows from the next shift) read their
+## earlier ON FILE cards in the old one (QA, 21/10). The stored words stand
+## in for a chapter or report the content no longer has.
+func _pillar_label(pillar: Dictionary) -> String:
+	var stored := String(pillar.get("label", ""))
+	var chapter_id := String(pillar.get("chapter_id", ""))
+	var hypothesis := String(pillar.get("hypothesis", ""))
+	for path in chapter_paths:
+		var loaded: Dictionary = ContentLoader.load_chapter(path, _story_locale())
+		if not loaded.get("ok", false):
+			continue
+		var data: Dictionary = loaded["value"]
+		if String(data.get("id", "")) != chapter_id:
+			continue
+		for report_def in data.get("reports", []):
+			if typeof(report_def) == TYPE_DICTIONARY and String(report_def.get("id", "")) == hypothesis:
+				return String(report_def.get("label", stored))
+	return stored
 
 
 ## Everything the player filed is on screen; now the game asks what they mean
@@ -1139,6 +1161,9 @@ func _offer_final_choice() -> void:
 	if music_bed != null:
 		music_bed.volume_db = 0.0
 	_play_music("res://assets/audio/finale_music.ogg")
+	# Read again in the language read now: loaded once at boot, the question
+	# and the endings stayed in the language the run started in (QA, 21/10).
+	endings.load_content(EndingResolver.CONTENT_PATH, _story_locale())
 	final_choice.configure(endings.prompt(), endings.choices(pillars))
 	final_choice.open()
 	_sync_player_controls()
