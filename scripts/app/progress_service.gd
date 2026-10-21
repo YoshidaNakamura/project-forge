@@ -52,36 +52,39 @@ func record_ending(ending_id: String, pillars: Array) -> void:
 
 ## Ask the next boot to start at chapter_index, keeping only the conclusions
 ## filed BEFORE that shift - everything from it onward is being retried.
-## `current` is the run in progress: when it holds a pillar for every earlier
-## shift - matched by chapter_id, in chapter order, against the last finished
-## run's - that is what is kept, so a conclusion corrected in an unfinished
-## replay does not revert to the last finished run's (R3-02). Otherwise the
-## last finished run's stand in.
+## `current` is the run in progress. Each earlier shift keeps its newest
+## filing: the run in progress's, where it has one for that shift (matched by
+## chapter_id against the last finished run's, in chapter order), and the
+## last finished run's otherwise. A conclusion corrected in an unfinished
+## replay does not revert (R3-02) - not even when the replay is left before
+## every earlier shift is refiled (QA, 21/10: shift one fixed, then shift
+## three replayed from the title, came back with shift one wrong).
 func request_replay(chapter_index: int, current: Array = []) -> void:
 	var inherited: Array = []
-	if _covers(current, chapter_index):
-		for entry in range(chapter_index):
-			inherited.append((current[entry] as Dictionary).duplicate(true))
-	else:
-		for entry in range(mini(chapter_index, _last_run_pillars.size())):
-			inherited.append(_last_run_pillars[entry])
+	for entry in range(chapter_index):
+		var chosen: Variant = null
+		if entry < current.size() and _matches(current[entry], entry):
+			chosen = current[entry]
+		elif entry < _last_run_pillars.size():
+			chosen = _last_run_pillars[entry]
+		if typeof(chosen) != TYPE_DICTIONARY:
+			break
+		inherited.append((chosen as Dictionary).duplicate(true))
 	_replay_request = {"chapter_index": chapter_index, "pillars": inherited}
 	save_progress()
 
 
-## Whether `current` has a pillar for each of the first `count` shifts, in the
-## order the last finished run filed them - the chapter order.
-func _covers(current: Array, count: int) -> bool:
-	if count <= 0 or current.size() < count or _last_run_pillars.size() < count:
+## Whether `pillar` is a filing for the shift the last finished run filed at
+## `entry` (or, with no finished run that far, any named shift).
+func _matches(pillar: Variant, entry: int) -> bool:
+	if typeof(pillar) != TYPE_DICTIONARY:
 		return false
-	for entry in count:
-		if typeof(current[entry]) != TYPE_DICTIONARY:
-			return false
-		var chapter_id := String((current[entry] as Dictionary).get("chapter_id", ""))
-		var expected := String((_last_run_pillars[entry] as Dictionary).get("chapter_id", ""))
-		if chapter_id.is_empty() or chapter_id != expected:
-			return false
-	return true
+	var chapter_id := String((pillar as Dictionary).get("chapter_id", ""))
+	if chapter_id.is_empty():
+		return false
+	if entry >= _last_run_pillars.size() or typeof(_last_run_pillars[entry]) != TYPE_DICTIONARY:
+		return true
+	return chapter_id == String((_last_run_pillars[entry] as Dictionary).get("chapter_id", ""))
 
 
 ## The pending request, removed in the taking. Empty when there is none.
