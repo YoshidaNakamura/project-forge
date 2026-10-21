@@ -56,12 +56,14 @@ func save_stable(snapshot: Dictionary) -> Dictionary:
 	var current := _path_current()
 	if FileAccess.file_exists(current):
 		var existing: Dictionary = _read_text(current)
-		if not existing.get("ok", false):
-			# Do not overwrite current when backup cannot be made from it.
-			return existing
-		var backup_write: Dictionary = _write_text_atomic(_path_backup(), existing["text"])
-		if not backup_write.get("ok", false):
-			return backup_write
+		# A current file that cannot be read (emptied, cut short) is not worth
+		# backing up - the backup already holds the last good write - and
+		# refusing to overwrite it stopped every later save for good (QA,
+		# 21/10). A readable one is backed up before it is replaced.
+		if existing.get("ok", false):
+			var backup_write: Dictionary = _write_text_atomic(_path_backup(), existing["text"])
+			if not backup_write.get("ok", false):
+				return backup_write
 
 	return _write_atomic(current, snapshot)
 

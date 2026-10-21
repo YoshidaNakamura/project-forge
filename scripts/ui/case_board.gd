@@ -1,6 +1,10 @@
 extends Control
 
 signal report_requested
+## A pin placed or lifted, or a link made: Main saves at once (QA, 21/10:
+## the board was saved only when it closed, so a tab closed with it open lost
+## the work).
+signal board_changed
 
 var board
 var evidence
@@ -343,8 +347,9 @@ func _accept_current() -> void:
 		if board.has_method("is_placed") and board.is_placed(focus, node_id):
 			board.remove_node(focus, node_id)
 			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
-		else:
-			_pin(focus, node_id)
+			board_changed.emit()
+		elif _pin(focus, node_id):
+			board_changed.emit()
 	elif focus == "relations":
 		var offered := _available_relations()
 		if offered.is_empty():
@@ -356,6 +361,7 @@ func _accept_current() -> void:
 			String(relation.get("relation", "")),
 			String(relation.get("to", ""))
 		)
+		board_changed.emit()
 	else:
 		report_requested.emit()
 	_refresh()

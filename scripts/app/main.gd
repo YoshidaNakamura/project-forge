@@ -709,6 +709,8 @@ func _wire_signals() -> void:
 		if board_ui.has_signal("visibility_changed"):
 			board_ui.visibility_changed.connect(_sync_player_controls)
 			board_ui.visibility_changed.connect(_on_board_visibility_changed)
+		if board_ui.has_signal("board_changed"):
+			board_ui.board_changed.connect(_save_progress_now.bind("board"))
 		# One readiness source for the FILE pane and the report (R3-01).
 		if "readiness" in board_ui:
 			board_ui.readiness = filing_readiness
@@ -970,6 +972,9 @@ func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 
 func _on_free_text_requested(text: String) -> void:
 	_log_line("SHIFT LOG", text)
+	# A free read is in the shift log; it reached disk only with the next
+	# commit, if one came (QA, 21/10).
+	_save_progress_now("free read")
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present("SHIFT LOG", text)
 	_sync_player_controls()
@@ -994,6 +999,9 @@ func _on_interaction_confirmed() -> void:
 			_log_line(
 				String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", ""))
 			)
+			# The commit saved before this line was written; a reload lost it -
+			# Mara's interview, the line that clears her, among them (QA, 21/10).
+			_save_progress_now("commit log")
 			_present_after_beat(
 				String(next_dialogue.get("speaker", "")), String(next_dialogue.get("body", "")), COMMIT_BEAT_S
 			)
@@ -2557,6 +2565,17 @@ func _show_evidence_card(clue_id: String) -> void:
 			bool(clue.get("valid_for_report", true))
 		)
 		return
+
+
+## A checkpoint of where the shift stands now, for the moments that change
+## what the player has seen or placed between commits (a log line, a pin).
+## Nothing is saved once the run is over or before a shift is loaded.
+func _save_progress_now(why: String) -> void:
+	if _run_complete or content.is_empty() or saves == null:
+		return
+	var saved: Dictionary = saves.save_stable(make_snapshot())
+	if not saved.get("ok", false):
+		push_error("%s checkpoint failed: %s" % [why, str(saved.get("error", "unknown"))])
 
 
 ## The board's pins are saved when it closes (R4-20): they used to reach

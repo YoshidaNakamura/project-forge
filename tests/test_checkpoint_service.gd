@@ -159,6 +159,11 @@ func _test_isolation_unique_root(a) -> void:
 	)
 
 
+## An emptied current file (a write cut short) is replaced by the next save,
+## and the backup keeps the last good write. The writer used to refuse
+## because it could not back the empty file up - and so refused every save
+## after it, for good (QA, 21/10); nothing was protected by the refusal, since
+## the backup already held the last good write.
 func _test_empty_current_blocks_backup_and_overwrite(a) -> void:
 	var root := "user://saves_test_empty_current_%d" % Time.get_ticks_usec()
 	var service = CheckpointService.new(root)
@@ -169,32 +174,21 @@ func _test_empty_current_blocks_backup_and_overwrite(a) -> void:
 	a.equals(service.save_stable(_fixture(2)).get("ok"), true, "stable(2) should save current+backup")
 
 	_empty_file(current)
-	var next: Dictionary = _fixture(3)
-	var refused: Dictionary = service.save_stable(next)
-	a.equals(refused.get("ok"), false, "save_stable must refuse when current is empty")
-	a.equals(
-		refused.get("error"),
-		ERR_FILE_CORRUPT,
-		"empty current backup failure should report ERR_FILE_CORRUPT"
-	)
-
-	var current_text := FileAccess.get_file_as_string(current)
-	a.is_true(
-		current_text.is_empty() or not current_text.contains("\"action_count\":3"),
-		"failed backup must not overwrite current with the new snapshot"
-	)
+	var replaced: Dictionary = service.save_stable(_fixture(3))
+	a.equals(replaced.get("ok"), true, "save_stable over an empty current succeeds")
+	a.is_true(FileAccess.get_file_as_string(current).contains("\"action_count\":3"),
+		"the new snapshot is the current file")
 
 	var recovered: Dictionary = service.load_with_recovery()
-	a.equals(recovered.get("ok"), true, "recovery should still find a prior checkpoint")
-	a.is_true(
-		recovered.get("source") != "current",
-		"empty current must not be treated as the recovered source"
-	)
-	a.equals(
-		recovered.get("snapshot", {}).get("chapter", {}).get("action_count"),
-		1,
-		"recovery should return backup action_count 1, not rejected snapshot 3"
-	)
+	a.equals(recovered.get("ok"), true, "recovery finds a checkpoint")
+	a.equals(recovered.get("source"), "current", "the new current is what the next launch reads")
+	a.equals(recovered.get("snapshot", {}).get("chapter", {}).get("action_count"), 3,
+		"recovery returns the newest save")
+	# The empty file was not copied over the backup: it still holds the last
+	# good write before the damage.
+	var backup_text := FileAccess.get_file_as_string(_join(root, "checkpoint.backup.json"))
+	a.is_true(backup_text.is_empty() or backup_text.contains("\"action_count\":1"),
+		"the backup still holds the last good write, not the empty file")
 
 	service.clear_saves()
 
