@@ -155,6 +155,28 @@ static func card_rects(l: Dictionary, pick: int) -> Array:
 	return rects
 
 
+## The card under `point` in the stack as `_draw` lays it out with `pick`
+## chosen, or -1: a click answers the very rects that were drawn, at any
+## text size (QA, 21/10).
+static func card_index_at(l: Dictionary, pick: int, point: Vector2) -> int:
+	for entry in card_rects(l, pick):
+		if (entry[1] as Rect2).has_point(point):
+			return int(entry[0])
+	return -1
+
+
+## The filing bar `_draw` frames: layout()'s submit rect, at the text size,
+## never a Control size the harness has no tree to compute (QA, 21/10).
+static func file_bar_rect(l: Dictionary) -> Rect2:
+	var bar: Rect2 = l["submit"]
+	return bar
+
+
+## The picked card as the stack draws it, -1 until one is chosen.
+static func pick_index(selected: int, count: int) -> int:
+	return -1 if selected < 0 or count == 0 else wrapi(selected, 0, count)
+
+
 ## The FILED stamp's box on `card`: at its right end, vertically centred,
 ## clear of the words.
 static func stamp_rect(l: Dictionary, card: Rect2) -> Rect2:
@@ -189,11 +211,9 @@ func _draw() -> void:
 	# Amber only over a conclusion the record would take: with nothing chosen,
 	# or one it refuses, nothing will be spent and the bar is a quiet note.
 	var can_file: bool = not panel.has_method("can_file") or panel.can_file()
-	var submit := (panel as Node).get_node_or_null("Submit") as Control
-	if submit != null:
-		var bar := Rect2(submit.position, submit.size)
-		draw_rect(bar, CARD_FILL)
-		UiDraw.frame(self, bar, AMBER if can_file else EDGE)
+	var bar := file_bar_rect(l)
+	draw_rect(bar, CARD_FILL)
+	UiDraw.frame(self, bar, AMBER if can_file else EDGE)
 	var question := String(panel.central_question)
 	if int(l["question_lines"]) > 1:
 		draw_multiline_string(font, Vector2(CARD_X, float(l["question_y"])), question,
@@ -213,7 +233,7 @@ func _draw() -> void:
 	if not keys.is_empty():
 		KeyHintRow.draw_line_of_keys(self, font, keys, keys_rect, size, INK_DIM)
 	# No card is focused until the player picks one (R3-01).
-	var pick: int = -1 if int(panel.selected_index) < 0 else wrapi(int(panel.selected_index), 0, count)
+	var pick := pick_index(int(panel.selected_index), count)
 	var where := where_text(pick, count)
 	var where_w := ceilf(font.get_string_size(where, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 	draw_string(font, Vector2(keys_rect.position.x - roundf(14.0 * step) - where_w, y), where,
