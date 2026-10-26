@@ -466,9 +466,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_scroll_page()
 		_mark_input_handled()
 		return
-	if _held and _ceremony and (advance or event.is_action_pressed("ui_cancel")):
+	if _held and _ceremony and (advance or (event.is_action_pressed("ui_cancel") and not _is_pad_b(event))):
 		# The sign-off: its words are out and its ways on are its keys. ENTER
-		# and ESC do nothing - no re-present, no retype (R3-02).
+		# and ESC do nothing - no re-present, no retype (R3-02). B is ui_cancel
+		# on a pad but belongs to Main as a way back to the title (QA, 21/10).
 		_mark_input_handled()
 		return
 	if awaiting_confirmation:
@@ -496,6 +497,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _is_click(event: InputEvent) -> bool:
 	var click := event as InputEventMouseButton
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+
+
+func _is_pad_b(event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_B
 
 
 func _finish_reveal() -> void:

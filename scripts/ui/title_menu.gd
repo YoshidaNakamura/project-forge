@@ -139,6 +139,17 @@ func _draw() -> void:
 			draw_string(font, Vector2(rect.position.x + 12.0, baseline), tr("NEW GAME \u2014 again to erase your record"),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.DANGER)
 			continue
+		var replay_shift := -1
+		if panel.has_method("replay_armed"):
+			replay_shift = int(panel.replay_armed())
+		var replay_armed: bool = String(entry.get("action", "")) == "replay" \
+			and int(entry.get("index", -1)) == replay_shift
+		if replay_armed:
+			# A replay over a run in progress asks twice, like NEW GAME (QA, 21/10).
+			draw_string(font, Vector2(rect.position.x + 12.0, baseline),
+				tr("REPLAY SHIFT %d \u2014 again to erase your run") % (replay_shift + 1),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.DANGER)
+			continue
 		draw_string(font, Vector2(rect.position.x + 12.0, baseline), label,
 			HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 20.0, 12, UiPalette.FOCUS if chosen else INK_DIM)
 		var note := String(entry.get("note", ""))
