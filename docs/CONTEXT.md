@@ -3140,3 +3140,44 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   the cues still stop. Not shipped: itch is still build 61. Noticed, not
   changed: the pause menu's MUSIC row still describes "the tension under an
   alarm", which no longer plays (since build 61).
+- 2026-10-26 (session 18, cont. 121): THE MOUSE, AND THE LAST TITLE TRAPS -
+  FOREMAN ROUND 1. The founder: other tools and models write the code, Claude
+  plans, tests and grades (~/.claude/CLAUDE.md section 11). Every change
+  below began as a test that failed on the unchanged code.
+  - Workers. OpenCode (DeepSeek V4.1 Flash Free): edits locked per file in
+    a worktree opencode.json, shell/web/outside-folder denied - probed, all
+    three hold. Cursor CLI (Composer 2.5, the founder's Pro plan): on native
+    Windows its write tool ignores Write() denies and writes outside the
+    workspace (probed), so it runs only in WSL with --sandbox enabled
+    (outside writes blocked; tests/ still writable - the test-hash gate
+    catches that). Computer use cannot type into Cursor (IDE: click only).
+  - Mouse on the board, report and final choice (DeepSeek, three in
+    parallel, each passed first time): a click picks, a click on what is
+    picked is ENTER through the same path (guards, arming, refusals), hover
+    moves nothing, no Control stops the mouse, hit areas come from the
+    drawing's own helpers. Screenshots against main: largest pixel
+    difference 1/255. test_mouse_final_choice / _report / _board.
+  - MOUSE_CERT (tools/playtest_mouse.gd, Composer, two rounds + Claude's
+    flush): 31 checks through Input.parse_input_event at window coordinates.
+    Proven able to fail: CaseBoard set to stop the mouse -> 5 checks failed.
+    New ship gate, beside RUN_CERT and WALK_AUDIT.
+  - A replay asks before it erases (Composer): over a run in progress a
+    digit or ENTER on REPLAY SHIFT arms, the same press again goes; with
+    none in progress it goes at once. Pad B on the sign-off returns to the
+    title (it named REPLAY SHIFT there but no pad button reached it).
+    test_replay_asks_first.
+  - Claude: the MUSIC row's note (it named the tension bed, gone since 61);
+    the armed NEW GAME ran past its plate in es/fr/de/ru/ja (up to 250 px of
+    212) - shorter lines, and test_drawn_words_fit now measures both armed
+    entries in every language; the friends' kit says the mouse works there
+    and that the game saves after each confirmation.
+  - Gates on 5e062ea: TESTS PASSED; RUN_CERT en, pad, vi PASSED (the first en
+    run after the catalogue change failed "title visible at boot" once; two
+    reruns passed - a first-launch flake, watch it); WALK_AUDIT 19;
+    MOUSE_CERT; EXPORT_VERIFIED; music md5 6/6 unchanged.
+  - Not done, recorded: closing during REPORT FILED or the ending loses
+    those cards; the shift log keeps the language it was written in; scores
+    cut hard between shifts and into the finale (a crossfade is audio work
+    the suite cannot hear - left for the founder's ear); the 55 Hz drone.
+  - Measured: the workers wrote ~600 lines in 4-7 min each; Claude's part was
+    the tests, briefs, probes, review and two one-line fixes.
