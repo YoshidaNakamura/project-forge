@@ -96,6 +96,20 @@ static func card_width(count: int, total: float) -> float:
 	return floorf((total - MARGIN * 2.0 - GAP * float(count - 1)) / float(count))
 
 
+## Where each card stands for `choices` across `total_w` px, in this canvas's
+## coordinates: _draw paints these and final_choice.card_at hits these, so a
+## click lands on exactly the card that is drawn (QA, 21/10).
+static func card_rects(font: Font, choices: Array, note: String, total_w: float) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if choices.is_empty():
+		return rects
+	var card_w := card_width(choices.size(), total_w)
+	var rows := card_rows(font, choices, note, card_w)
+	for i in choices.size():
+		rects.append(Rect2(MARGIN + i * (card_w + GAP), ROW_TOP, card_w, float(rows["height"])))
+	return rects
+
+
 ## The rows every card shares, from the texts of all of them: the rule's y,
 ## where what follows it starts (a baseline), and the card height - all in
 ## whole pixels from the card's top.
@@ -132,16 +146,16 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var count := choices.size()
-	var card_w := card_width(count, size.x)
 	var note := String(panel.get("locked_note")) if "locked_note" in panel else ""
-	var rows := card_rows(font, choices, note, card_w)
+	var rows := card_rows(font, choices, note, card_width(count, size.x))
 	var pick := wrapi(int(panel.index), 0, count)
 	var refusal := _refusal_ms()
+	var rects := card_rects(font, choices, note, size.x)
 	for i in count:
 		var choice: Dictionary = choices[i]
 		var chosen := i == pick
 		var locked := bool(choice.get("locked", false))
-		var rect := Rect2(MARGIN + i * (card_w + GAP), ROW_TOP, card_w, float(rows["height"]))
+		var rect := rects[i]
 		if locked and chosen:
 			rect.position.x += _shake(refusal)
 		_draw_card(font, rect, choice, i, chosen, locked, rows, note, refusal)

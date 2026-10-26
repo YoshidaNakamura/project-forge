@@ -24,6 +24,9 @@ const HINT_LOCKED := "LEFT/RIGHT~ consider · ENTER# locked"  # i18n
 const MOVE_CUE := "res://assets/audio/ui_move.wav"
 const REFUSE_CUE := "res://assets/audio/ui_refuse.wav"
 const COMMIT_CUE := "res://assets/audio/commit_heavy.wav"
+## The cards' geometry is choice_canvas.gd's; the hit test reads it there
+## rather than keeping a second copy of the numbers (QA, 21/10).
+const ChoiceCanvas := preload("res://scripts/ui/choice_canvas.gd")
 
 var choices: Array = []
 var index := 0
@@ -52,7 +55,7 @@ func configure(prompt: Dictionary, offered: Array) -> void:
 
 
 ## ENTER at the closing card must not commit an ending on the screen that
-## replaces it (round 2 sign-off): no key or button is taken for
+## replaces it (round 2 sign-off): no key, pad button or click is taken for
 ## OPEN_GUARD_MS. (Actions sent by code - the tests - are not keys.)
 const OPEN_GUARD_MS := 350
 var _opened_msec := -100000
@@ -73,6 +76,30 @@ func current() -> Dictionary:
 	if choices.is_empty():
 		return {}
 	return choices[wrapi(index, 0, choices.size())]
+
+
+## The card under a point in viewport coordinates - what a mouse event
+## carries - or -1 (QA, 21/10): the canvas's own rects, so the hit area is the
+## drawn card. Out of the tree the anchors have not sized it, so 640x360 stands.
+func card_at(point: Vector2) -> int:
+	if choices.is_empty():
+		return -1
+	var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
+	if canvas == null:
+		return -1
+	var total := canvas.size.x
+	if total <= 0.0:
+		total = 640.0
+	var local := point - (canvas.global_position if canvas.is_inside_tree() else canvas.position)
+	# All four cards stand in one high row: a point above or below it is no
+	# card before any text has to be measured.
+	if local.y < ChoiceCanvas.ROW_TOP or local.y >= ChoiceCanvas.ROW_BOTTOM_MAX:
+		return -1
+	var rects := ChoiceCanvas.card_rects(canvas.get_theme_default_font(), choices, locked_note, total)
+	for i in rects.size():
+		if rects[i].has_point(local):
+			return i
+	return -1
 
 
 func _refresh() -> void:
@@ -114,10 +141,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Act on the event if it is the decision's - and while the decision is up,
-## every key and pad press is: R, SELECT, the digits, L, B, ESC, nothing
-## reaches the run-level keys under it (R3-02). True when it was taken.
+## every key, pad press and mouse button is: R, SELECT, the digits, L, B, ESC,
+## nothing reaches the run-level keys under it (R3-02). True when it was taken.
 func take(event: InputEvent) -> bool:
-	if not visible or choices.is_empty():
+	if not visible:
+		return false
+	# Every button is the decision's while it is up (QA, 21/10): nothing under
+	# the panel hears the click. The left one on a card considers or commits
+	# it; hover is not a click and moves nothing.
+	var click := event as InputEventMouseButton
+	if click != null:
+		if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			_click_at(click.position)
+		return true
+	if choices.is_empty():
 		return false
 	var numbered := _digit_of(event)
 	if event.is_action_pressed("ui_right"):
@@ -139,22 +176,44 @@ func take(event: InputEvent) -> bool:
 	elif event.is_action_pressed("ui_accept", false, true):
 		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 			return true
-		var choice := current()
-		# A locked choice refuses rather than resolving. The refusal is the
-		# information: you could have had this.
-		if not bool(choice.get("locked", false)):
-			UiMotion.cue(self, COMMIT_CUE, 0.0)
-			close()
-			choice_committed.emit(String(choice.get("id", "")))
-		else:
-			refused_msec = Time.get_ticks_msec()
-			UiMotion.cue(self, REFUSE_CUE, -8.0)
-			var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
-			if canvas != null:
-				canvas.queue_redraw()
+		_commit()
 	elif not _is_press(event):
 		return false
 	return true
+
+
+## A left click: the card under it, when it is not the one considered, is
+## considered for free as an arrow does; the one already considered is ENTER,
+## through the same commit - guard, refusal and all (QA, 21/10).
+func _click_at(point: Vector2) -> void:
+	var card := card_at(point)
+	if card < 0:
+		return
+	if card != wrapi(index, 0, choices.size()):
+		index = card
+		_refresh()
+		UiMotion.cue(self, MOVE_CUE, -8.0)
+		return
+	if Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
+		return
+	_commit()
+
+
+## What ENTER does, and what a click on the considered card does too.
+func _commit() -> void:
+	var choice := current()
+	# A locked choice refuses rather than resolving. The refusal is the
+	# information: you could have had this.
+	if not bool(choice.get("locked", false)):
+		UiMotion.cue(self, COMMIT_CUE, 0.0)
+		close()
+		choice_committed.emit(String(choice.get("id", "")))
+	else:
+		refused_msec = Time.get_ticks_msec()
+		UiMotion.cue(self, REFUSE_CUE, -8.0)
+		var canvas := get_node_or_null("Root/ChoiceCanvas") as Control
+		if canvas != null:
+			canvas.queue_redraw()
 
 
 ## The card a digit names - the top row's 1-4 or the keypad's - or 0.
