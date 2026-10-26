@@ -595,7 +595,12 @@ msgstr "créditos"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr "NOVO JOGO — de novo para apagar seu registro"
+msgstr "NOVO JOGO — de novo para apagar"
+
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "REJOGAR TURNO %d — de novo para apagar"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
@@ -667,8 +672,8 @@ msgid "%s~ replay"
 msgstr "%s~ rejogar"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "REJOGAR TURNO, no título, volta a um turno e mantém o que veio antes dele."
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B volta ao título, onde REJOGAR TURNO volta a um turno e mantém o que veio antes dele."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

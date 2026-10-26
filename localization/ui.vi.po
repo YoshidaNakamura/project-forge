@@ -597,6 +597,11 @@ msgstr "ghi công"
 msgid "NEW GAME — again to erase your record"
 msgstr "VÁN MỚI — nhấn lần nữa để xoá hồ sơ"
 
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "CHƠI LẠI CA %d — bấm lại để xoá ván"
+
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — BẮT ĐẦU CA MỘT"
@@ -667,8 +672,8 @@ msgid "%s~ replay"
 msgstr "%s~ chơi lại"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "CHƠI LẠI CA ở màn hình chính đưa bạn về một ca, giữ những gì có trước nó."
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B về màn hình chính, nơi CHƠI LẠI CA đưa bạn về một ca, giữ những gì có trước nó."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

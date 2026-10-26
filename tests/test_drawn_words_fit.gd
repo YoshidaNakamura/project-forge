@@ -6,13 +6,17 @@ extends RefCounted
 ## the story text and the panels' labels; these are the rest, found on the
 ## Spanish and Portuguese captures (18/10): the pause menu's row note ran off
 ## the right edge, and the recorded briefing's AUDIO LOG lost its last
-## letters under the scope.
+## letters under the scope. And the title's armed entries - NEW GAME and a
+## REPLAY SHIFT asking again - drawn without a width: in five languages the
+## armed NEW GAME ran past its plate (QA, 26/10).
 
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 const PauseCanvas := preload("res://scripts/ui/pause_canvas.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const InputGlyphs := preload("res://scripts/ui/input_glyphs.gd")
+const TitleMenu := preload("res://scripts/ui/title_menu.gd")
+const FontFallbacks := preload("res://scripts/app/font_fallbacks.gd")
 const SIZE := 12
 const SCREEN_W := 640.0
 
@@ -29,7 +33,20 @@ func run(a) -> void:
 		var tag := "[%s] " % code
 		_check_pause_menu(a, tree, font, tag)
 		_check_recording_face(a, font, tag)
+		_check_title_armed(a, font, tag, String(code))
 	TranslationServer.set_locale(SettingsService.SOURCE_LANGUAGE)
+	FontFallbacks.apply(SettingsService.SOURCE_LANGUAGE)
+
+
+## The armed entries are drawn from the plate's text inset with no width, so
+## they have to fit the room a label gets there (title_menu: CARD_W - 20).
+func _check_title_armed(a, font: Font, tag: String, code: String) -> void:
+	FontFallbacks.apply(code)
+	var room := TitleMenu.CARD_W - 20.0
+	for line in [tr("NEW GAME — again to erase your record"),
+			tr("REPLAY SHIFT %d — again to erase your run") % 3]:
+		var w := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE).x
+		a.is_true(w <= room, "%sThe title's armed entry fits its plate (%d px of %d): %s" % [tag, w, room, line])
 
 
 ## The row note under the rows, drawn as keycaps from the hint label's left

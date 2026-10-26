@@ -596,7 +596,12 @@ msgstr "титры"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr "НОВАЯ ИГРА — ещё раз, чтобы стереть протокол"
+msgstr "НОВАЯ ИГРА — ещё раз: стереть протокол"
+
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "СМЕНА %d — ещё раз: стереть игру"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
@@ -668,8 +673,8 @@ msgid "%s~ replay"
 msgstr "%s~ переиграть"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "ПЕРЕИГРАТЬ СМЕНУ на главном экране возвращает к одной смене и сохраняет всё, что было до неё."
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B возвращает на главный экран, где ПЕРЕИГРАТЬ СМЕНУ возвращает к одной смене и сохраняет всё, что было до неё."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

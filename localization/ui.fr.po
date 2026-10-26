@@ -595,7 +595,12 @@ msgstr "crédits"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr "NOUVELLE PARTIE — encore pour effacer votre dossier"
+msgstr "NOUVELLE PARTIE — encore pour effacer"
+
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "REJOUER LE QUART %d — encore pour effacer"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
@@ -667,8 +672,8 @@ msgid "%s~ replay"
 msgstr "%s~ rejouer"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "REJOUER LE QUART, à l'écran titre, ramène à un quart en gardant ce qui le précède."
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B ramène à l'écran titre, où REJOUER LE QUART ramène à un quart en gardant ce qui le précède."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

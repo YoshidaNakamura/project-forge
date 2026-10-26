@@ -596,7 +596,12 @@ msgstr "クレジット"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr "ニューゲーム ―― もう一度で記録を消去"
+msgstr "ニューゲーム ―― もう一度で記録消去"
+
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "第%d当直 ―― もう一度で記録消去"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
@@ -668,8 +673,8 @@ msgid "%s~ replay"
 msgstr "%s~ やり直す"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "タイトルの「当直をやり直す」で、それまでの記録を残したまま一つの当直に戻れる。"
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B ボタンでタイトルに戻れる。そこで「当直をやり直す」を選ぶと、それまでの記録を残したまま一つの当直に戻れる。"
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

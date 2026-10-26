@@ -598,6 +598,11 @@ msgstr "制作人员"
 msgid "NEW GAME — again to erase your record"
 msgstr "新游戏――再按一次清除你的记录"
 
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "重玩第 %d 班――再按一次清除当前进度"
+
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER ―― 开始第一班"
@@ -668,8 +673,8 @@ msgid "%s~ replay"
 msgstr "%s~ 重玩"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "标题画面上的“重玩第 N 班”会回到某一班，并保留它之前的进度。"
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "按 B 返回标题画面，在那里“重玩第 N 班”会回到某一班，并保留它之前的进度。"
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"

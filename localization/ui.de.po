@@ -595,7 +595,12 @@ msgstr "Mitwirkende"
 
 #: scripts/ui/title_menu.gd
 msgid "NEW GAME — again to erase your record"
-msgstr "NEUES SPIEL — nochmals, um Ihre Akte zu löschen"
+msgstr "NEUES SPIEL — nochmals: Akte löschen"
+
+#: scripts/ui/title_menu.gd
+#, c-format
+msgid "REPLAY SHIFT %d — again to erase your run"
+msgstr "SCHICHT %d — nochmals: Spielstand löschen"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
@@ -667,8 +672,8 @@ msgid "%s~ replay"
 msgstr "%s~ wiederholen"
 
 #: scripts/app/main.gd
-msgid "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."
-msgstr "SCHICHT WIEDERHOLEN im Titelbild führt zu einer Schicht zurück und behält, was davor kam."
+msgid "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."
+msgstr "B führt zum Titelbild, wo SCHICHT WIEDERHOLEN zu einer Schicht zurückführt und behält, was davor kam."
 
 #: scripts/app/main.gd
 msgid "SHIFT ONE"
