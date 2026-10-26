@@ -71,7 +71,7 @@ const NEW_GAME_KEYS := "R new game"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
 ## title SELECT returns to lists a REPLAY entry per shift.
-const PAD_REPLAY_PROMPT := "REPLAY SHIFT on the title goes back to one shift, keeping what came before it."  # i18n
+const PAD_REPLAY_PROMPT := "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."  # i18n
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]  # i18n
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
@@ -107,6 +107,9 @@ var _run_complete := false
 # replay digits act (R3-02): keyed to _run_complete, they wiped a run from the
 # decision, or from the card numbered 2.
 var _sign_off_up := false
+## Set just before reload when the sign-off sends a pad player to the title
+## (QA, 21/10); the headless harness reads it on the instance that asked.
+var _returning_to_title := false
 # Whether the world is stopped. Mirrored here rather than read back from the
 # tree, because the pause has to be observable where there is no tree to ask:
 # the headless harness runs Main outside one.
@@ -601,7 +604,7 @@ func _activate_title_choice() -> void:
 			if is_inside_tree():
 				get_tree().quit()
 		"replay":
-			_request_replay(int(entry.get("index", 0)))
+			_ask_to_replay(int(entry.get("index", 0)))
 		_:
 			_dismiss_title()
 
@@ -889,7 +892,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_ask_to_erase()
 			_mark_input_handled()
 		elif progress.replay_unlocked() and _replay_key_index(event) >= 0:
-			_request_replay(_replay_key_index(event))
+			_ask_to_replay(_replay_key_index(event))
 			_mark_input_handled()
 		return
 	if _is_log_key(event) and shift_log != null and not shift_log.visible \
@@ -899,6 +902,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not shift_log.closed.is_connected(_sync_player_controls):
 			shift_log.closed.connect(_sync_player_controls)
 		_sync_player_controls()
+		_mark_input_handled()
+		return
+	# Only on the sign-off card. B is ui_cancel on a pad but goes to the title,
+	# not the pause menu (QA, 21/10).
+	if _sign_off_up and _is_pad_return_to_title(event):
+		_return_to_title_from_sign_off()
 		_mark_input_handled()
 		return
 	# Escape belongs to whatever is open: the dialogue and the board both consume
@@ -1899,6 +1908,32 @@ func _ask_to_erase() -> void:
 		title_screen.arm_erase()
 		return
 	_restart_run()
+
+
+## A replay over a run in progress erases that run, so it asks twice on the
+## title, like NEW GAME (QA, 21/10). With nothing in progress a digit goes at once.
+func _ask_to_replay(chapter_index: int) -> void:
+	if _had_save_at_boot and title_screen != null and title_screen.has_method("replay_armed"):
+		if title_screen.replay_armed() == chapter_index:
+			_request_replay(chapter_index)
+			return
+		if title_screen.has_method("arm_replay"):
+			title_screen.arm_replay(chapter_index)
+			return
+	_request_replay(chapter_index)
+
+
+func _return_to_title_from_sign_off() -> void:
+	_set_paused(false)
+	_sign_off_up = false
+	_returning_to_title = true
+	if is_inside_tree():
+		get_tree().reload_current_scene()
+
+
+func _is_pad_return_to_title(event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_B
 
 
 func _is_pad_restart(event: InputEvent) -> bool:

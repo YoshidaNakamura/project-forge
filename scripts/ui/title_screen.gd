@@ -26,9 +26,13 @@ var selected := 0
 ## NEW GAME armed by a first press (R2-10), until this many ms.
 const ERASE_WINDOW_MS := 3000
 var _erase_until := 0
+var _replay_until := 0
+var _replay_index := -1
 
 
 func arm_erase() -> void:
+	_replay_until = 0
+	_replay_index = -1
 	_erase_until = Time.get_ticks_msec() + ERASE_WINDOW_MS
 	# The cursor goes to the entry that is asking.
 	for i in entries.size():
@@ -38,13 +42,38 @@ func arm_erase() -> void:
 
 
 func disarm_erase() -> void:
+	var dirty := false
 	if _erase_until > 0:
 		_erase_until = 0
+		dirty = true
+	if _replay_until > 0:
+		_replay_until = 0
+		_replay_index = -1
+		dirty = true
+	if dirty:
 		_redraw_menu()
 
 
 func erase_armed() -> bool:
 	return _erase_until > 0 and Time.get_ticks_msec() < _erase_until
+
+
+func arm_replay(index: int) -> void:
+	_erase_until = 0
+	_replay_index = index
+	_replay_until = Time.get_ticks_msec() + ERASE_WINDOW_MS
+	# The cursor goes to the entry that is asking (QA, 21/10).
+	for i in entries.size():
+		var entry: Dictionary = entries[i]
+		if String(entry.get("action", "")) == "replay" and int(entry.get("index", -1)) == index:
+			selected = i
+	_redraw_menu()
+
+
+func replay_armed() -> int:
+	if _replay_until > 0 and Time.get_ticks_msec() < _replay_until:
+		return _replay_index
+	return -1
 
 
 ## Dust turning in the lamplight of the key art. The first screen anyone
@@ -88,6 +117,8 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	if _erase_until > 0 and not erase_armed():
+		disarm_erase()
+	elif _replay_until > 0 and replay_armed() < 0:
 		disarm_erase()
 	var t := Time.get_ticks_msec() / 1000.0
 	var backdrop := get_node_or_null("Root/Backdrop") as TextureRect
