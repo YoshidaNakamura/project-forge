@@ -1,0 +1,341 @@
+extends SceneTree
+
+## The mouse certification: real clicks through the OS input path.
+##
+## Headless tests call each panel's handlers directly; playtest_run certifies
+## a full keyboard run. This probe sends InputEventMouseButton and motion
+## through Input.parse_input_event at window coordinates, so a Control that
+## eats the click, Main stealing it, or a wrong coordinate transform fails
+## loudly. Keys reach screens only where clicks cannot (briefing, B for the
+## board); every assertion is a click.
+##
+## Run:  godot --path . --script res://tools/playtest_mouse.gd
+## Out:  MOUSE_CERT lines; MOUSE_CERT PASSED at end.
+
+const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+
+const SETTLE := 24
+
+var main
+var _failures: Array[String] = []
+var _stage := 0
+var _wait := 0
+var _linger := 0
+## Pin-test scratch: first slot, its second list entry, and where to click it.
+var _pin_slot := ""
+var _pin_node := ""
+var _pin_row := Vector2(-1, -1)
+var _pin_n := 0
+var _first_open_card := 0
+var _file_ready := false
+
+
+func _initialize() -> void:
+	# Parked in the screen's far corner with no focus: renders fully, stays out
+	# of the way of whoever is working at this machine (founder's request).
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	DisplayServer.window_set_position(
+		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
+	)
+	root.content_scale_size = Vector2i(640, 360)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	main = packed.instantiate()
+	main.configure_for_test("user://saves_mouse_cert")
+	main.saves.clear_saves()
+	if main.progress != null and main.progress.has_method("clear"):
+		main.progress.clear()
+	root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+
+
+func _process(_delta: float) -> bool:
+	_wait += 1
+	if _wait < SETTLE:
+		return false
+	_wait = 0
+	match _stage:
+		0:
+			_check(main.title_screen != null and main.title_screen.visible, "title visible at boot")
+			main._dismiss_title()
+		1:
+			if main.dialogue != null and main.dialogue.visible:
+				_tap_enter()
+				_wait = SETTLE - 6
+				return false
+			if not main._dialogue_queue.is_empty():
+				main._on_dialogue_dismissed()
+				_wait = SETTLE - 6
+				return false
+			_check(main.dialogue == null or not main.dialogue.visible, "briefing drains on ENTER")
+			_tap_physical(KEY_B)
+		2:
+			_check(main.board_ui != null and main.board_ui.visible, "board opens on B")
+			var ui: Control = main.board_ui
+			var tab_third := _game_point(func(p: Vector2) -> bool: return ui.tab_at(p) == 2)
+			var tab_first := _game_point(func(p: Vector2) -> bool: return ui.tab_at(p) == 0)
+			_check(tab_third.x >= 0.0, "the third tab lies under a point of the screen")
+			_check(tab_first.x >= 0.0, "the first tab lies under a point of the screen")
+			if tab_third.x >= 0.0:
+				_click_game(tab_third)
+				_check(ui.focus_index == 2, "a click on the third tab focuses it")
+			if tab_first.x >= 0.0:
+				_click_game(tab_first)
+				_check(ui.focus_index == 0, "a click on the first tab focuses it")
+		3:
+			_work_the_shift()
+			var ui: Control = main.board_ui
+			_pin_slot = String(ui.focus_order[0])
+			var offered: Array = ui._offered_nodes(_pin_slot)
+			_pin_n = offered.size()
+			_check(_pin_n >= 2, "the first slot offers at least two cards (%d)" % _pin_n)
+			if _pin_n < 2:
+				_stage = 13
+				return false
+			var target := offered.find("seal_marks")
+			if target < 1:
+				target = _pin_n - 1
+			_pin_node = String(offered[target])
+			_pin_row = _game_point(func(p: Vector2) -> bool: return ui.option_at(p) == target)
+			_check(_pin_row.x >= 0.0, "entry %d of the first slot lies under a point" % target)
+			if _pin_row.x < 0.0:
+				_stage = 13
+				return false
+			_click_game(_pin_row)
+			_check(wrapi(ui.option_index, 0, _pin_n) == target,
+				"a click picks list entry %d (option_index)" % target)
+			_check(not main.board.is_placed(_pin_slot, _pin_node),
+				"the first click on that entry pins nothing")
+			_click_game(_pin_row)
+			var pinned: bool = main.board.is_placed(_pin_slot, _pin_node)
+			_check(pinned or not String(ui._refused_line).is_empty(),
+				"a second click is ENTER: pins or refuses")
+			if pinned:
+				_click_game(_pin_row)
+				_check(not main.board.is_placed(_pin_slot, _pin_node), "a third click unpins")
+		4:
+			var ui: Control = main.board_ui
+			var before_focus: int = ui.focus_index
+			var before_option: int = ui.option_index
+			_click_game(Vector2(1, 1))
+			_check(ui.focus_index == before_focus and ui.option_index == before_option,
+				"a click on an empty board corner changes nothing")
+			_check(ui.visible, "the board stays up after a miss-click")
+		5:
+			_fill_board()
+			var ui: Control = main.board_ui
+			var file_tab: int = ui.focus_order.find("report")
+			_check(file_tab >= 0, "the board has its FILE tab")
+			if file_tab < 0:
+				_stage = 13
+				return false
+			var tab_file := _game_point(func(p: Vector2) -> bool: return ui.tab_at(p) == file_tab)
+			_check(tab_file.x >= 0.0, "the FILE tab lies under a point")
+			if tab_file.x < 0.0:
+				_stage = 13
+				return false
+			_click_game(tab_file)
+			_check(ui.focus_index == file_tab, "a click goes to FILE")
+			var file_entry := _game_point(func(p: Vector2) -> bool: return ui.option_at(p) == 0)
+			_check(file_entry.x >= 0.0, "FILE has an entry to click")
+			if file_entry.x >= 0.0:
+				_click_game(file_entry)
+			_check(main.report_ui != null and main.report_ui.visible, "a click on FILE opens the report")
+		6:
+			if not _past_guard(main.report_ui):
+				_wait = SETTLE - 6
+				return false
+			var report: Control = main.report_ui
+			var before_pick: int = report.selected_index
+			var before_armed: bool = report.armed()
+			_click_game(Vector2(1, 1))
+			_check(report.selected_index == before_pick and report.armed() == before_armed,
+				"a click on an empty report corner changes nothing")
+			var card_one := _game_point(func(p: Vector2) -> bool: return report.card_at(p) == 1)
+			_check(card_one.x >= 0.0, "conclusion 1 lies under a point")
+			if card_one.x < 0.0:
+				_stage = 13
+				return false
+			_click_game(card_one)
+			_check(report.selected_index == 1, "a click picks conclusion 1")
+			_click_game(card_one)
+			_check(report.armed(), "a click on the picked conclusion arms the filing")
+			var bar := _game_point(func(p: Vector2) -> bool: return report.file_bar_at(p))
+			_check(bar.x >= 0.0, "the filing bar lies under a point")
+			_file_ready = report.has_method("can_file") and bool(report.can_file())
+			if bar.x >= 0.0:
+				_click_game(bar)
+			if _file_ready:
+				_linger = 0
+			else:
+				_check(not _file_ready, "the case is not ready to file — bar click refused only")
+				_check(main.report_ui != null and main.report_ui.visible,
+					"the report stays up when filing is refused")
+				_stage = 7
+		7:
+			# Filed: hold the stamp, then wait the report down (R3-08).
+			if main.report_ui != null and main.report_ui.visible and _linger < 600:
+				_linger += 1
+				_wait = SETTLE - 1
+				return false
+			_check(main.chapter.flags.has("report_submitted"), "a bar click files the armed report")
+			_check(main.report_ui == null or not main.report_ui.visible,
+				"the report goes down once filed")
+		8:
+			if main.dialogue != null and main.dialogue.visible:
+				_tap_enter()
+				_wait = SETTLE - 6
+				return false
+			if not main._dialogue_queue.is_empty():
+				main._on_dialogue_dismissed()
+				_wait = SETTLE - 6
+				return false
+			main._run_complete = true
+			main._offer_final_choice()
+			_linger = 0
+		9:
+			if main.final_choice == null or not main.final_choice.visible:
+				_linger += 1
+				if _linger > 60:
+					_check(false, "the final choice is up")
+					_stage = 13
+				_wait = SETTLE - 6
+				return false
+			if not _past_guard(main.final_choice):
+				_wait = SETTLE - 6
+				return false
+			_first_open_card = 0
+			for i in main.final_choice.choices.size():
+				if not bool((main.final_choice.choices[i] as Dictionary).get("locked", false)):
+					_first_open_card = i
+					break
+			var choice: CanvasLayer = main.final_choice
+			var before_index: int = choice.index
+			_click_game(Vector2(1, 1))
+			_check(choice.index == before_index,
+				"a click on an empty final-choice corner changes nothing")
+			var card_pt := _game_point(func(p: Vector2) -> bool: return choice.card_at(p) == _first_open_card)
+			_check(card_pt.x >= 0.0, "the first open card lies under a point")
+			if card_pt.x < 0.0:
+				_stage = 13
+				return false
+			_click_game(card_pt)
+			_check(choice.index == _first_open_card, "a click considers the first open card")
+			_click_game(card_pt)
+			_check(not main._ending.is_empty(), "a second click commits the choice to Main")
+			_stage = 13
+			return false
+		14:
+			if main.saves != null:
+				main.saves.clear_saves()
+			if main.progress != null and main.progress.has_method("clear"):
+				main.progress.clear()
+			if _failures.is_empty():
+				print("MOUSE_CERT PASSED: board, report and final choice on real mouse dispatch")
+				quit(0)
+			else:
+				for failure in _failures:
+					print("MOUSE_CERT FAIL " + failure)
+				print("MOUSE_CERT FAILED: %d problems" % _failures.size())
+				quit(1)
+			return true
+	_stage += 1
+	return false
+
+
+func _check(ok: bool, what: String) -> void:
+	print("MOUSE_CERT %s%s" % ["ok " if ok else "FAIL ", what])
+	if not ok:
+		_failures.append(what)
+
+
+func _past_guard(panel: Object, slack_ms: int = 50) -> bool:
+	if panel == null:
+		return false
+	return Time.get_ticks_msec() - int(panel.get("_opened_msec")) >= int(panel.OPEN_GUARD_MS) + slack_ms
+
+
+func _game_point(test: Callable) -> Vector2:
+	for y in range(0, 360, 3):
+		for x in range(0, 640, 3):
+			var p := Vector2(x, y)
+			if test.call(p):
+				return p
+	return Vector2(-1, -1)
+
+
+func _window_point(game: Vector2) -> Vector2:
+	return root.get_final_transform() * game
+
+
+func _click_game(game: Vector2) -> void:
+	var win := _window_point(game)
+	var motion := InputEventMouseMotion.new()
+	motion.position = win
+	motion.global_position = win
+	Input.parse_input_event(motion)
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = win
+		click.global_position = win
+		Input.parse_input_event(click)
+	# Parsed events wait for the next frame's flush; the check that follows a
+	# click reads the state now, so the click is dispatched now.
+	Input.flush_buffered_events()
+
+
+func _tap_enter() -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_ENTER
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
+func _tap_physical(key: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
+func _work_the_shift() -> void:
+	for _pass in 24:
+		var moved := false
+		for item in main.content.get("interactions", []):
+			var action: Dictionary = item
+			if String(action.get("id", "")) in main.chapter.applied_interactions:
+				continue
+			if String(action.get("id", "")) == "submit_report":
+				continue
+			if not main.interaction.conditions_met(action, main.chapter.flags):
+				continue
+			main.commit_interaction(InteractionResult.from_content(action))
+			moved = true
+			break
+		if not moved:
+			return
+
+
+func _fill_board() -> void:
+	for slot in main.content.get("board", {}).get("slots", []):
+		var slot_id := String((slot as Dictionary).get("id", ""))
+		var accepts: Array = (slot as Dictionary).get("accepts", [])
+		var minimum := int((slot as Dictionary).get("minimum", 0))
+		var counted := 0
+		for node in main.content.get("board", {}).get("nodes", []):
+			if counted >= minimum:
+				break
+			var node_def: Dictionary = node
+			var evidence_id := String(node_def.get("evidence_id", ""))
+			if not accepts.has(String(node_def.get("type", ""))) or evidence_id.is_empty():
+				continue
+			if not main.evidence.slots_for(evidence_id).has(slot_id):
+				continue
+			if main.board.place_node(slot_id, String(node_def.get("id", ""))):
+				counted += 1
