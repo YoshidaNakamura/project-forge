@@ -193,6 +193,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _armed_until > 0 and not armed():
 		_disarm()
+	# As on the first-launch picker: the report takes every mouse event while
+	# it is up (QA, 21/10). A click on a conclusion picks it, a click on the
+	# one already picked or on the filing bar is ENTER, hover moves nothing.
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		_mark_input_handled()
+		var click := mouse as InputEventMouseButton
+		if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var card := card_at(mouse.position)
+		if card >= 0 and card != _pick():
+			selected_index = card
+			_move_pick()
+			UiMotion.cue(self, MOVE_CUE, -8.0)
+		elif card >= 0 or file_bar_at(mouse.position):
+			_take_file(false)
+		return
 	# The conclusions stand in a column, so UP/DOWN move through them too -
 	# a player who sees a stack presses the vertical keys first. From nothing
 	# chosen, DOWN lands on the first card and UP on the last.
@@ -210,26 +227,33 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept", false, true):
 		# Exact: ALT+ENTER is the full-screen key, not a filing (R3-02).
 		_mark_input_handled()
-		if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
-			return
-		# Nothing chosen, or a conclusion the record will not take: ENTER
-		# files nothing - the bar and the warning under it say why, and the
-		# press is refused aloud (R3-10).
-		if not can_file():
-			UiMotion.cue(self, REFUSE_CUE, -8.0)
-			return
-		if not armed():
-			_armed_until = Time.get_ticks_msec() + ARM_MS
-			_refresh()
-			UiMotion.cue(self, ARM_CUE, -8.0)
-			return
-		_disarm()
-		UiMotion.cue(self, FILE_CUE, 0.0)
-		submit_requested.emit(_selected_id())
+		_take_file(event is InputEventAction)
 	elif event.is_action_pressed("ui_cancel"):
 		UiMotion.closed(self)
 		hide()
 		_mark_input_handled()
+
+
+## A filing press, from ENTER or a click on the picked conclusion or the bar:
+## the opening guard and the arm-then-file beat in one place (QA, 21/10).
+## `instant` is a synthetic action event, which the guard has always let by.
+func _take_file(instant: bool) -> void:
+	if not instant and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
+		return
+	# Nothing chosen, or a conclusion the record will not take: ENTER
+	# files nothing - the bar and the warning under it say why, and the
+	# press is refused aloud (R3-10).
+	if not can_file():
+		UiMotion.cue(self, REFUSE_CUE, -8.0)
+		return
+	if not armed():
+		_armed_until = Time.get_ticks_msec() + ARM_MS
+		_refresh()
+		UiMotion.cue(self, ARM_CUE, -8.0)
+		return
+	_disarm()
+	UiMotion.cue(self, FILE_CUE, 0.0)
+	submit_requested.emit(_selected_id())
 
 
 func _move_pick() -> void:
@@ -332,6 +356,22 @@ func report_layout() -> Dictionary:
 	return ReportCanvas.layout(font, ReportCanvas.wide_font(font), text_scale, central_question, labels,
 		warning.text if warning != null else "",
 		float(warning.get_theme_constant("line_spacing")) if warning != null else 3.0)
+
+
+## The conclusion card under `point` in viewport coordinates, or -1: the
+## stack's own rects at the text size the canvas draws them (QA, 21/10).
+func card_at(point: Vector2) -> int:
+	return ReportCanvas.card_index_at(report_layout(), _pick(), point)
+
+
+## Whether `point` is on the filing bar the canvas draws - layout()'s rect,
+## since anchors size no control before the tree (QA, 21/10).
+func file_bar_at(point: Vector2) -> bool:
+	return ReportCanvas.file_bar_rect(report_layout()).has_point(point)
+
+
+func _pick() -> int:
+	return ReportCanvas.pick_index(selected_index, hypotheses.size())
 
 
 ## The warning box and the bar where the layout puts them (at 100%, the
