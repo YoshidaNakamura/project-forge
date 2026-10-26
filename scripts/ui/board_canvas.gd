@@ -115,14 +115,30 @@ func _ready() -> void:
 		_wide = load("res://assets/fonts/forge_pixel_wide.tres")
 
 
+## The board this canvas draws for. _ready sets it, but a scene added to a
+## root not yet in the tree (the mouse tests) has no _ready: ask the parent.
+func _screen() -> Control:
+	if panel == null:
+		panel = get_parent() as Control
+	return panel
+
+
+## The face the canvas draws in, and the theme's fallback before the scene is
+## in a tree.
+func _font() -> Font:
+	var font := get_theme_default_font()
+	return font if font != null else ThemeDB.fallback_font
+
+
 func _draw() -> void:
-	if panel == null or not "focus_order" in panel:
+	var screen := _screen()
+	if screen == null or not "focus_order" in screen:
 		return
-	var order: Array = panel.focus_order
+	var order: Array = screen.focus_order
 	if order.is_empty():
 		return
-	var font := get_theme_default_font()
-	var focus := String(order[wrapi(int(panel.focus_index), 0, order.size())])
+	var font := _font()
+	var focus := String(order[wrapi(int(screen.focus_index), 0, order.size())])
 	var f := _frame(font)
 	_draw_tabs(font, order, focus, f)
 	_draw_prompt(font, focus, f)
@@ -137,8 +153,9 @@ func _draw() -> void:
 ## board_frame - the readout's height is the panel's to know), or the 12-px
 ## one for a canvas without a panel that says.
 func _frame(font: Font) -> Dictionary:
-	if panel.has_method("board_frame"):
-		return panel.board_frame()
+	var screen := _screen()
+	if screen != null and screen.has_method("board_frame"):
+		return screen.board_frame()
 	return frame(font, 1.0)
 
 
@@ -259,6 +276,25 @@ static func list_window(heights: Array, pick: int, room: float) -> Vector2i:
 	return Vector2i(first, end)
 
 
+## The rows a list draws in `pane` from baseline `y`, the pick in the window
+## (list_window): each entry's rect, the one its focus fill covers, so a
+## click lands on the row that is drawn. Returns [first, end) too, for the
+## scroll marks.
+static func entry_rows(pane: Rect2, y: float, entries: Array, pick: int, f: Dictionary) -> Dictionary:
+	var row: float = f["row"]
+	var lift: float = f["lift"]
+	var heights: Array = []
+	for entry in entries:
+		heights.append(float((entry as Dictionary)["rows"]) * row)
+	var window := list_window(heights, pick, pane.end.y - (y - lift))
+	var rows: Array = []
+	var top := y - lift
+	for index in range(window.x, window.y):
+		rows.append({"index": index, "rect": Rect2(pane.position.x + 1.0, top, pane.size.x - 2.0, heights[index])})
+		top += float(heights[index])
+	return {"first": window.x, "end": window.y, "rows": rows}
+
+
 # --- tabs -------------------------------------------------------------------
 
 ## The tab strip in frame `f`: each tab's rect, where its name and price
@@ -318,6 +354,22 @@ func _draw_tabs(font: Font, order: Array, focus: String, f: Dictionary) -> void:
 		if not String(entries[index][1]).is_empty():
 			draw_string(font, Vector2(float(tab["price_x"]), base), String(entries[index][1]),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, size, _price_color(id))
+
+
+## The tab under `point`, in viewport coordinates, or -1: the strip _draw_tabs
+## lays out, at the frame the board is drawn in (QA, 21/10: the board took
+## keys only).
+func tab_index_at(point: Vector2) -> int:
+	var screen := _screen()
+	if screen == null or not "focus_order" in screen:
+		return -1
+	var font := _font()
+	var f := _frame(font)
+	var strip := tab_strip(font, tab_entries(), f)
+	for index in strip.size():
+		if (strip[index]["rect"] as Rect2).has_point(point):
+			return index
+	return -1
 
 
 ## The tabs' entries as the board would draw them now: [name, price].
@@ -482,29 +534,77 @@ func _draw_case(font: Font, focus: String, f: Dictionary) -> void:
 
 # --- right: what could go in the focused tab ---------------------------------
 
+## The focused tab's list as _draw_entries lays it out: its entries, the pick
+## and the baseline it starts from, or {} where the pane draws no entries.
+## The mouse asks here too, so a click lands on a row that is drawn (QA,
+## 21/10: the board took keys only).
+func offer_list(font: Font, focus: String, f: Dictionary) -> Dictionary:
+	var screen := _screen()
+	if screen == null or focus == "report":
+		return {}
+	var options: Array = []
+	if focus == "relations":
+		options = screen._available_relations()
+	else:
+		# Only what the focused slot takes (case_board._offered_nodes).
+		options = screen._offered_nodes(focus) if screen.has_method("_offered_nodes") else screen._available_nodes()
+	if options.is_empty():
+		return {}
+	var pick := wrapi(int(screen.option_index), 0, options.size())
+	var entries: Array = []
+	if focus == "relations":
+		var made := _placed_relation_keys()
+		for index in options.size():
+			var relation: Dictionary = options[index]
+			entries.append(relation_entry(font, relation, index == pick, _relation_key(relation) in made, f))
+	else:
+		var pinned := _placed_in(focus)
+		for index in options.size():
+			var node_id := String(options[index])
+			entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f, focus))
+	var pane: Rect2 = f["right"]
+	return {"pane": pane, "y": first_row_y(pane, f), "entries": entries, "pick": pick}
+
+
 func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 	var pane: Rect2 = f["right"]
 	_pane(pane)
 	if focus == "report":
 		_draw_file(font, f)
 		return
-	if focus == "relations":
-		_draw_relation_offers(font, f)
-		return
-	var y := _pane_header(pane, tr("EVIDENCE"), f)
-	# Only what the focused slot takes (case_board._offered_nodes).
-	var options: Array = panel._offered_nodes(focus) if panel.has_method("_offered_nodes") else panel._available_nodes()
-	if options.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, y), tr(NOTHING_YET),
+	var list := offer_list(font, focus, f)
+	var y := _pane_header(pane, tr("CONNECTIONS") if focus == "relations" else tr("EVIDENCE"), f)
+	if list.is_empty():
+		draw_string(font, Vector2(pane.position.x + 9.0, y),
+			tr(NO_LINKS_YET) if focus == "relations" else tr(NOTHING_YET),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
-	var pick := wrapi(int(panel.option_index), 0, options.size())
-	var pinned := _placed_in(focus)
-	var entries: Array = []
-	for index in options.size():
-		var node_id := String(options[index])
-		entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f, focus))
-	_draw_entries(font, pane, y, entries, pick, f)
+	_draw_entries(font, pane, float(list["y"]), list["entries"], int(list["pick"]), f)
+
+
+## The entry under `point`, in viewport coordinates, in the focused tab's
+## list, or -1. FILE's one entry is the filing prompt it draws; the index is
+## the list's own, as option_index wraps it (QA, 21/10).
+func option_index_at(point: Vector2) -> int:
+	var screen := _screen()
+	if screen == null or not "focus_order" in screen:
+		return -1
+	var order: Array = screen.focus_order
+	if order.is_empty():
+		return -1
+	var focus := String(order[wrapi(int(screen.focus_index), 0, order.size())])
+	var font := _font()
+	var f := _frame(font)
+	if focus == "report":
+		return 0 if file_box_rect(f).has_point(point) else -1
+	var list := offer_list(font, focus, f)
+	if list.is_empty():
+		return -1
+	var layout := entry_rows(list["pane"], float(list["y"]), list["entries"], int(list["pick"]), f)
+	for item in layout["rows"]:
+		if (item["rect"] as Rect2).has_point(point):
+			return int(item["index"])
+	return -1
 
 
 ## An entry of the evidence list, as rows of lines: its icon and title, and
@@ -534,23 +634,6 @@ func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, 
 		lines.append({"row": 0 if beside else 1, "text": tag, "x": 0.0, "right": true,
 			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN if counts else INK_DIM})
 	return {"rows": 1 if beside else 2, "lines": lines}
-
-
-func _draw_relation_offers(font: Font, f: Dictionary) -> void:
-	var pane: Rect2 = f["right"]
-	var y := _pane_header(pane, tr("CONNECTIONS"), f)
-	var options: Array = panel._available_relations()
-	if options.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, y), tr(NO_LINKS_YET),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
-		return
-	var pick := wrapi(int(panel.option_index), 0, options.size())
-	var made := _placed_relation_keys()
-	var entries: Array = []
-	for index in options.size():
-		var relation: Dictionary = options[index]
-		entries.append(relation_entry(font, relation, index == pick, _relation_key(relation) in made, f))
-	_draw_entries(font, pane, y, entries, pick, f)
 
 
 ## An entry of the connections list: the first piece on its row (MADE at its
@@ -590,21 +673,20 @@ func _draw_entries(font: Font, pane: Rect2, y: float, entries: Array, pick: int,
 	var size: int = f["size"]
 	var row: float = f["row"]
 	var lift: float = f["lift"]
-	var heights: Array = []
-	for entry in entries:
-		heights.append(float((entry as Dictionary)["rows"]) * row)
-	var window := list_window(heights, pick, pane.end.y - (y - lift))
-	for index in range(window.x, window.y):
+	var layout := entry_rows(pane, y, entries, pick, f)
+	for item in layout["rows"]:
+		var index := int(item["index"])
+		var rect: Rect2 = item["rect"]
 		var entry: Dictionary = entries[index]
-		var height: float = heights[index]
+		var base := rect.position.y + lift
 		if index == pick:
-			draw_rect(Rect2(pane.position.x + 1, y - lift, pane.size.x - 2, height), FOCUS_FILL)
-			draw_rect(Rect2(pane.position.x + 1, y - lift, MARK, height), FOCUS)
-			draw_string(font, Vector2(pane.position.x + CHEVRON_X, y), "▸",
+			draw_rect(rect, FOCUS_FILL)
+			draw_rect(Rect2(rect.position.x, rect.position.y, MARK, rect.size.y), FOCUS)
+			draw_string(font, Vector2(pane.position.x + CHEVRON_X, base), "▸",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, size, FOCUS)
-		for item in entry["lines"]:
-			var line: Dictionary = item
-			var at := y + float(line["row"]) * row
+		for item_line in entry["lines"]:
+			var line: Dictionary = item_line
+			var at := base + float(line["row"]) * row
 			if line.has("icon"):
 				_draw_icon(String(line["icon"]), Vector2(pane.position.x + OFFER_X, _icon_top(at, f)),
 					line["icon_tint"])
@@ -614,8 +696,7 @@ func _draw_entries(font: Font, pane: Rect2, y: float, entries: Array, pick: int,
 			else:
 				draw_string(font, Vector2(pane.position.x + float(line["x"]), at), String(line["text"]),
 					HORIZONTAL_ALIGNMENT_LEFT, float(line["width"]), size, line["color"])
-		y += height
-	_scroll_marks(font, pane, f, window.x > 0, window.y < entries.size())
+	_scroll_marks(font, pane, f, int(layout["first"]) > 0, int(layout["end"]) < entries.size())
 
 
 ## The FILE pane: each slot by the gate's count, "short" a quiet DIM (nothing
@@ -631,21 +712,22 @@ const FILE_REVIEW := "ENTER review — it cannot be filed yet"  # i18n
 func _draw_file(font: Font, f: Dictionary) -> void:
 	var pane: Rect2 = f["right"]
 	var size: int = f["size"]
+	var screen := _screen()
 	var y := _pane_header(pane, tr("FILE THE REPORT"), f)
-	for slot in panel.slot_order:
-		var id := String(slot)
-		var minimum := int(panel.slot_minimums.get(id, 0))
-		var have := _valid_in(id)
-		var holds := have >= minimum
-		draw_string(font, Vector2(pane.position.x + 9.0, y), slot_name(id),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_DIM)
-		draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_count_text(have, minimum),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN if holds else INK_DIM)
-		y += float(f["row"])
-	y += roundf(6.0 * float(f["scale"]))
-	var filing: Dictionary = panel.filing_readiness() if panel.has_method("filing_readiness") else {}
+	if screen != null:
+		for slot in screen.slot_order:
+			var id := String(slot)
+			var minimum := int(screen.slot_minimums.get(id, 0))
+			var have := _valid_in(id)
+			var holds := have >= minimum
+			draw_string(font, Vector2(pane.position.x + 9.0, y), slot_name(id),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_DIM)
+			draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_count_text(have, minimum),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN if holds else INK_DIM)
+			y += float(f["row"])
+	var filing: Dictionary = screen.filing_readiness() if screen != null and screen.has_method("filing_readiness") else {}
 	var ready := bool(filing.get("ok", false))
-	var box := file_box(y, f)
+	var box := file_box_rect(f)
 	draw_rect(box, PICK_FILL)
 	UiDraw.frame(self, box, GREEN if ready else PANE_EDGE)
 	KeyHintRow.draw_line_of_keys(self, font, tr(FILE_OPEN) if ready else tr(FILE_REVIEW), box, size, INK_DIM)
@@ -667,6 +749,18 @@ static func file_count_text(have: int, minimum: int) -> String:
 static func file_box(y: float, f: Dictionary) -> Rect2:
 	var pane: Rect2 = f["right"]
 	return Rect2(pane.position.x + 8.0, y - float(f["lift"]), pane.size.x - 16.0, float(f["line"]) + 5.0)
+
+
+## The plate _draw_file lays under its counts: the FILE tab's one entry, and
+## the point a click on it takes (QA, 21/10).
+func file_box_rect(f: Dictionary) -> Rect2:
+	var pane: Rect2 = f["right"]
+	var y := first_row_y(pane, f)
+	var screen := _screen()
+	if screen != null:
+		y += float(f["row"]) * float(screen.slot_order.size())
+	y += roundf(6.0 * float(f["scale"]))
+	return file_box(y, f)
 
 
 # --- furniture ----------------------------------------------------------------
