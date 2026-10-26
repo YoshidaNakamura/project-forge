@@ -131,7 +131,8 @@ func readout_need() -> float:
 
 func _board_font() -> Font:
 	var readout := get_node_or_null("EvidenceText") as Label
-	return readout.get_theme_font("font") if readout != null else get_theme_default_font()
+	var font: Font = readout.get_theme_font("font") if readout != null else get_theme_default_font()
+	return font if font != null else ThemeDB.fallback_font
 
 
 func _readout_spacing() -> float:
@@ -285,6 +286,24 @@ func _node_label(node_id: String) -> String:
 	return node_id
 
 
+## The tab under a viewport point - the `position` _unhandled_input is given -
+## or -1. The canvas owns the strip's geometry (QA, 21/10).
+func tab_at(point: Vector2) -> int:
+	var canvas := get_node_or_null("BoardCanvas")
+	if canvas == null or not canvas.has_method("tab_index_at"):
+		return -1
+	return int(canvas.tab_index_at(point))
+
+
+## The entry under a viewport point in the focused tab's list, or -1. FILE's
+## one entry is the prompt its pane draws (QA, 21/10).
+func option_at(point: Vector2) -> int:
+	var canvas := get_node_or_null("BoardCanvas")
+	if canvas == null or not canvas.has_method("option_index_at"):
+		return -1
+	return int(canvas.option_index_at(point))
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -293,6 +312,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	# clear it, and the readout kept stale words until the next refresh.
 	if _is_press(event):
 		_refused_line = ""
+	var mouse := event as InputEventMouse
+	if mouse != null:
+		# The board is all that is under the pointer while it is up: every
+		# mouse event is its own, and a left press goes to what it draws.
+		var click := mouse as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			_take_click(mouse.position)
+		_mark_input_handled()
+		return
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left") \
 			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
@@ -325,8 +353,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 
 
+## A left click the board takes: a tab not focused goes to it as LEFT/RIGHT
+## do; an entry not picked is picked; the picked entry is ENTER, through
+## _accept_current (QA, 21/10).
+func _take_click(point: Vector2) -> void:
+	var tab := tab_at(point)
+	if tab >= 0:
+		if tab == focus_index:
+			return
+		focus_index = tab
+		option_index = 0
+		_refresh()
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+		return
+	var option := option_at(point)
+	if option < 0:
+		return
+	var focus: String = focus_order[focus_index]
+	# FILE has one entry, and ENTER opens the report whatever option_index
+	# says there (case_board._accept_current).
+	if focus == "report":
+		_accept_current()
+		return
+	var offered: Array = _available_relations() if focus == "relations" else _offered_nodes(focus)
+	if offered.is_empty():
+		return
+	if wrapi(option_index, 0, offered.size()) == option:
+		_accept_current()
+		return
+	option_index = option
+	_refresh()
+	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+
+
 ## One of the presses the handler above answers (ui_accept exact, as there).
 func _is_press(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click != null:
+		return click.pressed and click.button_index == MOUSE_BUTTON_LEFT
 	for action in ["ui_right", "ui_left", "ui_up", "ui_down", "ui_cancel"]:
 		if event.is_action_pressed(action):
 			return true

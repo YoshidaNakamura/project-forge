@@ -8,6 +8,7 @@
 [node name="CaseBoard" type="Control"]
 visible = false
 z_index = 100
+mouse_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,6 +22,7 @@ layout_mode = 0
 offset_top = 0.0
 offset_right = 640.0
 offset_bottom = 360.0
+mouse_filter = 2
 light_mask = 0
 texture = ExtResource("ui_plate")
 patch_margin_left = 12
@@ -30,6 +32,7 @@ patch_margin_bottom = 12
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0
+mouse_filter = 2
 offset_left = 16.0
 offset_top = 6.0
 offset_right = 624.0
@@ -41,6 +44,7 @@ text = "CASE BOARD — arranging evidence does not advance time"
 visible = false
 unique_name_in_owner = true
 layout_mode = 0
+mouse_filter = 2
 offset_left = 16.0
 offset_top = 31.0
 offset_right = 624.0
@@ -51,6 +55,7 @@ text = "FOCUS: ACTOR"
 visible = false
 unique_name_in_owner = true
 layout_mode = 0
+mouse_filter = 2
 offset_left = 16.0
 offset_top = 56.0
 offset_right = 624.0
@@ -62,6 +67,7 @@ autowrap_mode = 2
 visible = false
 unique_name_in_owner = true
 layout_mode = 0
+mouse_filter = 2
 offset_left = 16.0
 offset_top = 106.0
 offset_right = 624.0
@@ -72,6 +78,7 @@ autowrap_mode = 2
 [node name="EvidenceText" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
+mouse_filter = 2
 offset_left = 120.0
 offset_top = 208.0
 offset_right = 520.0
@@ -81,6 +88,7 @@ theme_override_font_sizes/font_size = 12
 
 [node name="HintLabel" type="Label" parent="."]
 layout_mode = 0
+mouse_filter = 2
 offset_left = 16.0
 offset_top = 335.0
 offset_right = 624.0
@@ -92,6 +100,7 @@ text = "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close ·
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("bc1")
 
 [node name="HintKeys" type="Control" parent="."]
