@@ -458,8 +458,8 @@ msgid "every sound at once"
 msgstr "所有声音"
 
 #: scripts/ui/pause_menu.gd
-msgid "the score, and the tension under an alarm"
-msgstr "配乐，以及警报下的紧张感"
+msgid "the score, still playing while you set it"
+msgstr "配乐，调节时仍在播放"
 
 #: scripts/ui/pause_menu.gd
 msgid "the cues: time spent, clues, alarms, menus"

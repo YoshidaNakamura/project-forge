@@ -35,7 +35,7 @@ const ROW_HEIGHT := 22
 const ROWS_KEYS := "UP / DOWN to choose · LEFT / RIGHT to set"  # i18n
 const ROW_NOTES := {
 	"Master": "every sound at once",  # i18n
-	"Music": "the score, and the tension under an alarm",  # i18n
+	"Music": "the score, still playing while you set it",  # i18n
 	"SFX": "the cues: time spent, clues, alarms, menus",  # i18n
 	"display": "full screen: FILL stretches to the edges, CRISP stays sharp",  # i18n
 	"language": "the words on screen; the story's own from the next shift",  # i18n

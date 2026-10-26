@@ -457,8 +457,8 @@ msgid "every sound at once"
 msgstr "todo o som de uma vez"
 
 #: scripts/ui/pause_menu.gd
-msgid "the score, and the tension under an alarm"
-msgstr "a trilha, e a tensão sob um alarme"
+msgid "the score, still playing while you set it"
+msgstr "a trilha; segue tocando enquanto ajusta"
 
 #: scripts/ui/pause_menu.gd
 msgid "the cues: time spent, clues, alarms, menus"
