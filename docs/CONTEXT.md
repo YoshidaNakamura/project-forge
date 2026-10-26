@@ -3126,3 +3126,17 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   Earlier detection: the suite handed events straight to Main, so GUI
   controls that eat clicks were invisible to it; test_input_reaches_the_game
   now checks no Control on the title or the dialogue stops the mouse.
+- 2026-10-26 (session 18, cont. 120): FIRST DELEGATED FIX (Foreman pilot,
+  ~/.claude/CLAUDE.md section 11). The founder: from now on let other tools
+  and models write the code to save Claude tokens. Claude wrote the test
+  first (test_music_under_pause: red on the unchanged code, and red on a
+  deliberately wrong fix that made Main itself ALWAYS), then handed the fix
+  to DeepSeek V4.1 Flash Free through the OpenCode CLI (build agent; shell,
+  web and outside-folder access denied in a worktree opencode.json). It
+  added `process_mode = 3` to MusicBed in 38 s. Graded: only main.tscn
+  changed, test files' hashes unchanged, TESTS PASSED, RUN_CERT PASSED
+  (windowed; headless cannot draw the FILED stamp). The score now plays on
+  under the pause menu, so the MUSIC row is heard while it is set; Main and
+  the cues still stop. Not shipped: itch is still build 61. Noticed, not
+  changed: the pause menu's MUSIC row still describes "the tension under an
+  alarm", which no longer plays (since build 61).

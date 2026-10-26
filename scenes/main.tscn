@@ -50,6 +50,7 @@ layer = 2
 [node name="ShiftLog" parent="." instance=ExtResource("18")]
 
 [node name="MusicBed" type="AudioStreamPlayer" parent="."]
+process_mode = 3
 bus = &"Music"
 
 [node name="TensionBed" type="AudioStreamPlayer" parent="."]
