@@ -23,16 +23,20 @@ Trang vẫn để Draft, chỉ ai có link mới vào được.
 > - Mở bằng **máy tính** (Chrome hoặc Edge), bấm **Run game**. Điện thoại không
 >   chơi được vì cần bàn phím (có tay cầm thì càng tốt).
 > - Lần đầu mở, game hỏi ngôn ngữ: bấm mũi tên lên/xuống chọn **Tiếng Việt**
->   rồi **ENTER**. Lỡ chọn sai thì bấm **Esc** → dòng **NGÔN NGỮ**.
+>   rồi **ENTER** (hoặc bấm chuột vào dòng đó hai lần). Lỡ chọn sai thì bấm
+>   **Esc** → dòng **NGÔN NGỮ**.
 > - **Tắt bộ gõ tiếng Việt** (Unikey/EVKey/bàn phím Telex) trước khi chơi, hoặc
 >   chuyển sang chế độ gõ tiếng Anh: bộ gõ có thể nuốt phím W, S, D, E. Dùng
 >   phím mũi tên để đi thì không bị ảnh hưởng.
 > - **W A S D** hoặc mũi tên để đi, **E** để xem/hỏi, **B** mở bảng chứng cứ,
->   **L** xem nhật ký ca, **ENTER** xác nhận, **Esc** tạm dừng.
+>   **L** xem nhật ký ca, **ENTER** xác nhận, **Esc** tạm dừng. Ở bảng chứng
+>   cứ, tờ báo cáo và lựa chọn cuối cũng dùng chuột được: bấm một lần để chọn,
+>   bấm lần nữa vào đúng chỗ đó để xác nhận.
 > - Đi lại, đọc, xem bảng chứng cứ đều miễn phí; chỉ những việc ghi
 >   **XÁC NHẬN** mới tốn lượt. Mỗi ca nộp một kết luận, game không nói đúng
 >   hay sai cho tới cuối.
-> - Game tự lưu khi xong mỗi ca.
+> - Game tự lưu sau mỗi việc bạn xác nhận, nên tắt tab giữa chừng cũng không
+>   mất tiến trình.
 >
 > Bản tiếng Việt do máy (AI) dịch, nên thấy câu nào lạ, khó hiểu thì chụp màn
 > hình gửi mình (trên Windows: **Win + Shift + S**).
