@@ -13,7 +13,8 @@ Dùng trang này làm sổ tra **miễn phí** khi bắt đầu nghĩ game kế 
   - mỗi cơ chế dẫn nguồn gameplay (tài liệu nhà phát triển, cửa hàng chính thức, wiki cộng đồng có ghi rõ);
   - ảnh là ảnh chụp game thật;
   - phần phân tích, thông số, gợi ý kết hợp là ý kiến riêng của trang.
-- **Không thấy giấy phép hay điều khoản dùng lại.** Vì vậy coi chữ và ảnh của trang là giữ mọi quyền.
+- **Không thấy giấy phép hay điều khoản dùng lại.** Câu duy nhất về quyền nói rằng ảnh và thương hiệu thuộc về chủ của chúng, và việc trang đưa ảnh vào không cấp quyền dùng lại ảnh. Câu này nằm trong `app.js` của trang, được dựng bằng JS nên không có trong HTML thô; Claude đã kiểm ngày 01/11. Vì vậy coi cả chữ lẫn ảnh là giữ mọi quyền.
+- **Trang rất mới, chủ ẩn danh.** Theo RDAP, tên miền `loopyhop.com` đăng ký ngày 18/10/2026 qua Cloudflare. Bản lưu đầu tiên trên Wayback là ngày 26/10/2026. Phát hiện này đến từ lab OpenMausBot (Nova), và Claude đã kiểm lại cả hai mốc. Hệ quả: phần phân tích chưa ai kiểm chứng, còn trang có thể đổi hay biến mất bất cứ lúc nào. Ý nào dùng được thì ghi lại bằng lời của mình vào file của dự án, đừng dựa vào đường link.
 - Nhóm gần thể loại của Forge nhất: `narrative` (10 cơ chế) và `puzzles` (10 cơ chế).
 
 ## 2. Nó có giúp Project Forge không?
