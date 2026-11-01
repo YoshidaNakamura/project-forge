@@ -664,6 +664,15 @@ msgid "THE RECORD CLOSES"
 msgstr "ПРОТОКОЛ ЗАКРЫТ"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "КОД ПРОХОЖДЕНИЯ: %s"
+
+#: scripts/app/main.gd
+msgid "Paste it into the feedback form linked on the game's page."
+msgstr "Вставьте его в форму отзыва по ссылке на странице игры."
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R новая игра"
 

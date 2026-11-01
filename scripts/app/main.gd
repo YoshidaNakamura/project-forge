@@ -19,6 +19,7 @@ const InterestGlint := preload("res://scripts/presentation/interest_glint.gd")
 const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
 const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+const CompletionCode := preload("res://scripts/app/completion_code.gd")
 
 var presentation
 var interaction
@@ -67,6 +68,8 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 ## row - R for a new game (SELECT on a pad, through the glyphs), a digit per
 ## registered shift to replay from there - and ENTER does nothing on it.
 const SIGN_OFF_TITLE := "THE RECORD CLOSES"  # i18n
+const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
+const COMPLETION_CODE_HINT := "Paste it into the feedback form linked on the game's page."  # i18n
 const NEW_GAME_KEYS := "R new game"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
@@ -119,6 +122,10 @@ var _paused := false
 # reads the same on the way through and on the way round again.
 var _ending: Dictionary = {}
 var _ending_offered := false
+## Pins the board refused this run (beta, 01/11): bucketed into the sign-off code.
+var _refused_pins := 0
+## Generated once when the ending sign-off first shows; reused if it returns.
+var _completion_code := ""
 # The target the player is standing at, and the bracket that marks it. The
 # marker is a child of the current room so it can never outlive the door it
 # points at.
@@ -714,6 +721,8 @@ func _wire_signals() -> void:
 			board_ui.visibility_changed.connect(_on_board_visibility_changed)
 		if board_ui.has_signal("board_changed"):
 			board_ui.board_changed.connect(_save_progress_now.bind("board"))
+		if board_ui.has_signal("pin_refused"):
+			board_ui.pin_refused.connect(_on_pin_refused)
 		# One readiness source for the FILE pane and the report (R3-01).
 		if "readiness" in board_ui:
 			board_ui.readiness = filing_readiness
@@ -1233,6 +1242,22 @@ func _present_ending_close() -> void:
 	))
 	if not _ending.is_empty():
 		body = _closing_line()
+		if _completion_code.is_empty():
+			var true_count := 0
+			for pillar in pillars:
+				if typeof(pillar) == TYPE_DICTIONARY and bool((pillar as Dictionary).get("is_canonical", false)):
+					true_count += 1
+			_completion_code = CompletionCode.encode(
+				String(_ending.get("id", "")),
+				true_count,
+				_refused_pins,
+				# No language chosen reads as the source language.
+				settings.language() if settings.has_language() else SettingsService.SOURCE_LANGUAGE,
+				InputGlyphs.pad,
+				randi() & 0x3FFF,
+			)
+		body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
+		body += "\n" + tr(COMPLETION_CODE_HINT)
 	var keys := tr(NEW_GAME_KEYS)
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
 		if InputGlyphs.pad:
@@ -2613,6 +2638,11 @@ func _save_progress_now(why: String) -> void:
 		push_error("%s checkpoint failed: %s" % [why, str(saved.get("error", "unknown"))])
 
 
+## Each place_node refusal on the case board (beta, 01/11).
+func _on_pin_refused() -> void:
+	_refused_pins += 1
+
+
 ## The board's pins are saved when it closes (R4-20): they used to reach
 ## disk only with a commit or a quit to the title, and a player who closed
 ## the tab during the board work came back to an empty board. Only a board
@@ -2756,6 +2786,7 @@ func make_snapshot() -> Dictionary:
 		"report": report.snapshot(),
 		"pillars": pillars.duplicate(true),
 		"transcript": _transcript.duplicate(true),
+		"refused_pins": _refused_pins,
 	}
 
 
@@ -2777,6 +2808,7 @@ func _restore_snapshot(snapshot: Dictionary) -> bool:
 	pillars = restored.duplicate(true)
 	var remembered: Array = snapshot.get("transcript", [])
 	_transcript = remembered.duplicate(true)
+	_refused_pins = int(snapshot.get("refused_pins", 0))
 	# The log is bounded on disk as it is live: an older or longer save keeps
 	# only its newest lines.
 	while _transcript.size() > TRANSCRIPT_LIMIT:

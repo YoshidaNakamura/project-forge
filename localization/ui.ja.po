@@ -664,6 +664,15 @@ msgid "THE RECORD CLOSES"
 msgstr "記録を閉じる"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "クリアコード：%s"
+
+#: scripts/app/main.gd
+msgid "Paste it into the feedback form linked on the game's page."
+msgstr "ゲームページにリンクされたアンケートに貼り付けてください。"
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R ニューゲーム"
 

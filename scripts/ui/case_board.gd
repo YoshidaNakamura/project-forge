@@ -1,6 +1,9 @@
 extends Control
 
 signal report_requested
+## The board's place_node refused this pin (beta, 01/11): Main counts refusals
+## for the sign-off completion code.
+signal pin_refused
 ## A pin placed or lifted, or a link made: Main saves at once (QA, 21/10:
 ## the board was saved only when it closed, so a tab closed with it open lost
 ## the work).
@@ -442,6 +445,7 @@ func _pin(slot_id: String, node_id: String) -> bool:
 	if not board.place_node(slot_id, node_id):
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
 		_refused_line = tr("%s does not take %s.") % [BoardCanvas.slot_name(slot_id), _node_label(node_id)]
+		pin_refused.emit()
 		return false
 	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
 	if not evidence_id.is_empty() and evidence != null:
