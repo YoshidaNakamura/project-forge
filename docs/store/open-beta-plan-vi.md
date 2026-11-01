@@ -83,9 +83,13 @@ Luật đăng lấy từ nghiên cứu ngày 17/10 (`feedback-outreach.md` mục
 | r/playtesters, flair "Unpaid Playtest" | Viết dạng xin người thử, không quảng cáo | 2–6 |
 | intfiction.org "Beta Testing" | Tài khoản mới phải tương tác trước mới được mở chủ đề; nhận góp ý qua tin nhắn riêng | 2–6 |
 | Discord: Twine, inkle, Godot forum showcase | Đọc kênh luật trước | 1–5 |
-| **Tổng** | | **18–61** |
+| Nhóm Facebook "Vibe Coding is Life" (facebook.com/groups/vibecodinglife) | Nhóm của người làm sản phẩm bằng công cụ AI (Claude Code, Codex, Cursor), thành viên đăng dự án và xin góp ý. Theo The Hive Index (nguồn thứ cấp) nhóm có khoảng 350.000 thành viên. THE SYSTEM thấy trong nhóm có bài đăng game trình duyệt trên itch xin góp ý thẳng (01/11). Bài phải nói rõ làm cùng Claude; Minh đọc luật nhóm trước | 3–10 |
+| Discord "Detection Club" của Mystery Gamedev (mysterygamedev.substack.com) | Cộng đồng người làm và người chơi game trinh thám, suy luận (bài giới thiệu 11/07/2023). Trang không ghi luật đăng game: vào rồi đọc kênh luật trước | 1–5 |
+| Diễn đàn Adventure Game Hotspot, mục Adventure Games (community.adventuregamehotspot.com/forumdisplay.php?fid=4) | Đã có nhà làm game xin người chơi thử ở mục này. Luật đăng chưa đọc được: Minh đọc trước | 1–4 |
+| Nhóm fan game trinh thám, giải đố người Việt | Nguồn công khai không tìm ra nhóm cụ thể (tìm 01/11). Minh tự tìm trên Facebook: "game trinh thám", "giải đố", "escape room Việt Nam"; đọc luật nhóm, nói rõ có AI | 0–5 |
+| **Tổng** | | **23–85** |
 
-Ước đoán thấp nhất (18) còn dưới 50. Vì vậy phương án dự phòng ở mục 6 được dựng sẵn từ đầu, không đợi tới lúc hụt.
+Ước đoán thấp nhất (23) còn dưới 50. Vì vậy phương án dự phòng ở mục 6 được dựng sẵn từ đầu, không đợi tới lúc hụt.
 
 ## 4. Bài nháp (Minh tự đăng)
 
@@ -143,6 +147,24 @@ Nội dung như 4b, rút còn 5 dòng, kèm 1 ảnh. Gắn flair [PC] (Web). Tr�
 ### 4d. intfiction.org
 Dùng bản (a) trong `feedback-outreach.md` mục 3, thay link bằng `[GAME LINK]`, thêm câu về mã hoàn thành và form.
 
+### 4f. Nhóm "Vibe Coding is Life"
+```
+I built a small pixel detective game with Claude (Claude Code wrote the code with me; the story
+too). It's free in the browser, about 40 minutes, nine languages - and I need 50 honest
+playtesters before Christmas.
+
+You audit a night shift on a generation ship, pin evidence to a case board and file three
+conclusions; nothing tells you if you were right until the end. The last card shows a
+completion code - paste it into a 7-minute form (no email needed).
+
+Game: [GAME LINK]   Form: [FORM LINK]
+Blunt feedback welcome, especially: did the deduction feel fair, or did you guess?
+(Backdrops, portraits and cover are AI images too; music, sound and UI come from the game's own scripts.)
+```
+
+### 4g. Nhóm fan cùng thể loại (Detection Club, Adventure Game Hotspot, nhóm Việt)
+Dùng 4b (tiếng Anh) hoặc 4a (tiếng Việt). Mở bằng một câu cho người mê truyện trinh thám: "A short deduction game in the spirit of filing a case, not finding pixels." Không nêu tên game của hãng khác trong bài.
+
 ### 4e. Tin nhắc lại cho người đã chơi (dùng ở phương án dự phòng)
 ```
 Cảm ơn bạn đã chơi Project Forge! Mình còn thiếu [N] người nữa để đủ 50 góp ý
@@ -159,10 +181,10 @@ trong game (nếu muốn) và được tặng nhạc cùng artbook của game kh
 | **T7 07/11** | — | **(1)** Cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế: 15 phút | 0 |
 | CN 08/11 | Gửi Minh bản tóm tắt 1 trang để duyệt | **(2)** Duyệt build beta, chữ trang itch, form (chọn cách làm): 20 phút | 0 |
 | **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(3)** Bật Public, chọn "trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD": 3 phút. **(4)** Publish form: 1 phút. **(5)** Gửi bạn bè: 15 phút. **(6)** Đăng nhóm Việt (4a): 5 phút. **(7)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề: 15 phút | 3 |
-| T5 12/11 | — | **(8)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b): 20 phút | 8 |
+| T5 12/11 | — | **(8)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b): 20 phút. **(8b)** Đăng nhóm Vibe Coding is Life (4f): 5 phút | 9 |
 | T2 16/11 | Đọc góp ý đầu, sửa lỗi chặn đường chơi | **(9)** Đăng r/playmygame (4c) và r/playtesters (4b): 15 phút | 12 |
 | T5 19/11 | Build sửa lần 1 | **(10)** Duyệt đẩy build: 1 phút | 16 |
-| T2 23/11 | — | **(11)** Đăng intfiction.org (4d) và Discord: 20 phút | 20 |
+| T2 23/11 | — | **(11)** Đăng intfiction.org (4d) và Discord: 20 phút. **(11b)** Vào Detection Club, đọc luật, đăng (4g); đăng diễn đàn Adventure Game Hotspot (4g): 10 phút | 21 |
 | T2 30/11 | Tổng hợp 10 cổng giữa kỳ | **(12)** Trả lời bình luận: 10 phút | 25 |
 | T2 07/12 | Soạn bảng so sánh Epic / Steam / itch cập nhật số liệu beta | **(13)** Trả lời bình luận: 10 phút | 31 |
 | **T5 10/12** | **Đếm mã; dưới 25 thì chạy mục 6.** Đưa bảng so sánh cửa hàng | **(14)** Chọn cửa hàng trả tiền: 15 phút | 34 |
@@ -172,7 +194,7 @@ trong game (nếu muốn) và được tặng nhạc cùng artbook của game kh
 | **T5 24/12** | **Chốt: ≥ 50 mã hợp lệ** | — | **50** |
 | T2 28/12 | Bảng quyết định theo 10 cổng (ROADMAP) | **(18)** Chọn LÀM TIẾP / SỬA / DỪNG: 15 phút | — |
 
-**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 28/12 là 3 giờ 50 phút (cộng 18 việc trên), chưa tính phương án dự phòng (thêm 55 phút nếu phải chạy).
+**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 28/12 là 4 giờ 5 phút (cộng 20 việc trên), chưa tính phương án dự phòng (thêm 55 phút nếu phải chạy).
 
 ## 6. Phương án dự phòng: Thứ Năm 10/12 mà chưa được 25 mã hợp lệ
 

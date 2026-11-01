@@ -102,7 +102,7 @@ Dùng 10 cổng của thiết kế gốc (docs/prototype/requirement-checklist.m
 
 | Chặng | Giờ Minh | Giờ AI |
 |---|---|---|
-| 07/11 → 28/12 (beta, chọn cửa hàng) | 3 giờ 50 phút (thêm 55 phút nếu chạy phương án dự phòng) | 15 giờ |
+| 07/11 → 28/12 (beta, chọn cửa hàng) | 4 giờ 5 phút (thêm 55 phút nếu chạy phương án dự phòng) | 15 giờ |
 | 29/12 → 28/01/2027 (ca 4, bản trả tiền đầu tiên) | 3 giờ | 25 giờ |
 | 22/01 → 25/03/2027 (ca 5, bản 1.0) | 6 giờ | 40 giờ |
 
