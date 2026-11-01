@@ -670,7 +670,7 @@ msgstr "完成码：%s"
 
 #: scripts/app/main.gd
 msgid "Paste it into the feedback form linked on the game's page."
-msgstr "请将其粘贴到游戏页面上链接的反馈表中。"
+msgstr "请把此码填入游戏页面上链接的意见表。"
 
 #: scripts/app/main.gd
 msgid "R new game"

@@ -670,7 +670,7 @@ msgstr "クリアコード：%s"
 
 #: scripts/app/main.gd
 msgid "Paste it into the feedback form linked on the game's page."
-msgstr "ゲームページにリンクされたフィードバックフォームに貼り付けてください。"
+msgstr "ゲームページにリンクされたアンケートに貼り付けてください。"
 
 #: scripts/app/main.gd
 msgid "R new game"
