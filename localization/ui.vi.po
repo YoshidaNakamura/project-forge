@@ -663,6 +663,15 @@ msgid "THE RECORD CLOSES"
 msgstr "HỒ SƠ KHÉP LẠI"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "MÃ HOÀN THÀNH: %s"
+
+#: scripts/app/main.gd
+msgid "Paste it into the feedback form linked on the game's page."
+msgstr "Dán mã này vào form góp ý có link ở trang game."
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R ván mới"
 

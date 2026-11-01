@@ -657,6 +657,15 @@ msgid "THE RECORD CLOSES"
 msgstr ""
 
 #: scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "Paste it into the feedback form linked on the game's page."
+msgstr ""
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr ""
 

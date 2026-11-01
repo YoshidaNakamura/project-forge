@@ -663,6 +663,15 @@ msgid "THE RECORD CLOSES"
 msgstr "LE DOSSIER SE CLÔT"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "CODE DE FIN : %s"
+
+#: scripts/app/main.gd
+msgid "Paste it into the feedback form linked on the game's page."
+msgstr "Collez-le dans le formulaire de retour lié sur la page du jeu."
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R nouvelle partie"
 
