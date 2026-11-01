@@ -155,24 +155,24 @@ trong game (nếu muốn) và được tặng nhạc cùng artbook của game kh
 
 | Ngày | Claude làm | Minh bấm | Mục tiêu mã hợp lệ cộng dồn |
 |---|---|---|---|
-| T2 02/11 – T6 06/11 (thi) | Mã hoàn thành; build beta; chữ trang itch bản 2; trang Steam nháp (chữ, ảnh capsule từ tranh có sẵn); form; bài nháp | Không gì | 0 |
-| **T7 07/11** | — | **(1)** Mở tài khoản Steamworks, trả 100 USD phí Steam Direct, làm phỏng vấn thuế và ngân hàng: 45 phút. **(2)** Cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế: 15 phút | 0 |
-| CN 08/11 | Gửi Minh bản tóm tắt 1 trang để duyệt | **(3)** Duyệt build beta, chữ trang itch, form (chọn cách làm), chữ trang Steam: 20 phút | 0 |
-| **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(4)** Bật Public, chọn "trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD": 3 phút. **(5)** Publish form: 1 phút. **(6)** Gửi bạn bè: 15 phút. **(7)** Đăng nhóm Việt (4a): 5 phút. **(8)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề: 15 phút | 3 |
-| T5 12/11 | Điền sẵn trang Steam | **(9)** Nộp trang Steam để duyệt: 5 phút. **(10)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b): 20 phút | 8 |
-| T2 16/11 | Đọc góp ý đầu, sửa lỗi chặn đường chơi | **(11)** Đăng r/playmygame (4c) và r/playtesters (4b): 15 phút | 12 |
-| T4 18/11 | — | **(12)** Bấm công khai trang Steam khi đã duyệt (hạn chót 25/11): 2 phút | 14 |
-| T5 19/11 | Build sửa lần 1 | **(13)** Duyệt đẩy build: 1 phút | 16 |
-| T2 23/11 | — | **(14)** Đăng intfiction.org (4d) và Discord: 20 phút | 20 |
-| T2 30/11 | Tổng hợp 10 cổng giữa kỳ | **(15)** Trả lời bình luận: 10 phút | 25 |
-| T2 07/12 | — | **(16)** Trả lời bình luận: 10 phút | 31 |
-| **T5 10/12** | **Đếm mã. Dưới 25 thì chạy mục 6** | (theo mục 6) | 34 |
-| T2 14/12 | — | **(17)** Đăng tiếp vào chủ đề cũ trên itch và Reddit (không mở chủ đề mới): 10 phút | 41 |
-| T2 21/12 | Báo số còn thiếu | **(18)** Gửi 4e cho người đã chơi có để lại email: 10 phút | 47 |
+| T2 02/11 – T6 06/11 (thi) | Mã hoàn thành (xong 01/11); build beta; chữ trang itch bản 2; form; bài nháp; ảnh chụp 1920×1080 | Không gì | 0 |
+| **T7 07/11** | — | **(1)** Cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế: 15 phút | 0 |
+| CN 08/11 | Gửi Minh bản tóm tắt 1 trang để duyệt | **(2)** Duyệt build beta, chữ trang itch, form (chọn cách làm): 20 phút | 0 |
+| **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(3)** Bật Public, chọn "trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD": 3 phút. **(4)** Publish form: 1 phút. **(5)** Gửi bạn bè: 15 phút. **(6)** Đăng nhóm Việt (4a): 5 phút. **(7)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề: 15 phút | 3 |
+| T5 12/11 | — | **(8)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b): 20 phút | 8 |
+| T2 16/11 | Đọc góp ý đầu, sửa lỗi chặn đường chơi | **(9)** Đăng r/playmygame (4c) và r/playtesters (4b): 15 phút | 12 |
+| T5 19/11 | Build sửa lần 1 | **(10)** Duyệt đẩy build: 1 phút | 16 |
+| T2 23/11 | — | **(11)** Đăng intfiction.org (4d) và Discord: 20 phút | 20 |
+| T2 30/11 | Tổng hợp 10 cổng giữa kỳ | **(12)** Trả lời bình luận: 10 phút | 25 |
+| T2 07/12 | Soạn bảng so sánh Epic / Steam / itch cập nhật số liệu beta | **(13)** Trả lời bình luận: 10 phút | 31 |
+| **T5 10/12** | **Đếm mã; dưới 25 thì chạy mục 6.** Đưa bảng so sánh cửa hàng | **(14)** Chọn cửa hàng trả tiền: 15 phút | 34 |
+| T6 11/12 | Soạn sẵn chữ và ảnh trang bán | **(15)** Mở tài khoản cửa hàng đã chọn, tự trả phí đăng nếu có, dựng trang: 30 phút | 36 |
+| T2 14/12 | — | **(16)** Đăng tiếp vào chủ đề cũ trên itch và Reddit (không mở chủ đề mới): 10 phút | 41 |
+| T2 21/12 | Báo số còn thiếu | **(17)** Gửi 4e cho người đã chơi có để lại email: 10 phút | 47 |
 | **T5 24/12** | **Chốt: ≥ 50 mã hợp lệ** | — | **50** |
-| T2 28/12 | Bảng quyết định theo 10 cổng (ROADMAP) | **(19)** Chọn LÀM TIẾP / SỬA / DỪNG: 15 phút | — |
+| T2 28/12 | Bảng quyết định theo 10 cổng (ROADMAP) | **(18)** Chọn LÀM TIẾP / SỬA / DỪNG: 15 phút | — |
 
-**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 28/12 là 3 giờ 57 phút (cộng 19 việc trên), chưa tính phương án dự phòng (thêm 55 phút nếu phải chạy).
+**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 28/12 là 3 giờ 50 phút (cộng 18 việc trên), chưa tính phương án dự phòng (thêm 55 phút nếu phải chạy).
 
 ## 6. Phương án dự phòng: Thứ Năm 10/12 mà chưa được 25 mã hợp lệ
 
@@ -181,7 +181,7 @@ Vẫn 0 đồng quảng cáo. Mỗi việc có ngày:
 - **T6 11/12:** đưa ưu đãi lên trang itch và mọi chủ đề cũ:
   - ai gửi mã hợp lệ được ghi tên cảm ơn trong game (nếu muốn);
   - được tặng nhạc và artbook của gói "Case Files" khi bản 1.0 ra, bằng mã tải miễn phí của itch.
-  - Ưu đãi chỉ gắn với góp ý qua form, **không bao giờ** gắn với đánh giá trên Steam.
+  - Ưu đãi chỉ gắn với góp ý qua form, **không bao giờ** gắn với đánh giá trên bất kỳ cửa hàng nào.
 - **T7 12/12:** đăng vào 2 nhóm Việt mới; nhờ 5 bạn đã chơi chia sẻ lên trang cá nhân (Minh, 15 phút).
 - **T2 14/12:**
   - đăng r/indiegames với flair "Public Game Test";
@@ -208,7 +208,7 @@ Hiện trạng: itch là build 61 (Draft); build 62 đã export và kiểm xong 
 - [ ] **Chế độ hiển thị: Public** (ngày 09/11, Minh bấm). Draft không cho tải bản Windows, và người lạ không tìm thấy.
 - [ ] **Form:** đã publish và nộp thử bằng một mã thật, rồi xóa bản nộp thử. Bảng trả lời riêng tư. Câu về quyền riêng tư nằm ở đầu form.
 - [ ] **Mở link game ở cửa sổ ẩn danh**, chơi 1 phút.
-- [ ] **Trang Steam nháp:**
+- [ ] **Trang cửa hàng trả tiền** (sau ngày chọn 10/12; nếu là Steam thì dùng `steam-page.md`):
   - [ ] mô tả ngắn và dài;
   - [ ] ảnh chụp **1920×1080 trở lên**, khung 16:9. Steam đòi tối thiểu cỡ này, mà công cụ chụp hiện lưu 1280×720, nên phải chụp lại ở 3 lần cỡ gốc 640×360;
   - [ ] ảnh capsule đúng 8 cỡ bắt buộc của Steam (xem `steam-page.md`);
