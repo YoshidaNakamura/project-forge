@@ -26,7 +26,8 @@ Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
 **Vì sao chọn các ngày này:**
 - **Ngày chọn 10/12:** lúc này beta đã có từ 25 mã hoàn thành trở lên, và số người trả tiền thật trên itch, đủ để nhìn thị trường mà vẫn kịp dựng trang trước 28/01.
 - **Nếu chọn Steam:** trả phí ngày 11/12 thì sớm nhất được phát hành ngày 10/01/2027 (chờ 30 ngày). Trang "coming soon" công khai từ 21/12 là đã quá 2 tuần trước 28/01. Nguồn: https://partner.steamgames.com/steamdirect, kiểm 01/11/2026.
-- **Nếu chọn Epic:** quy trình và thời gian chờ ghi ở store-compare-vi.md; Claude chỉ dùng số liệu đã kiểm.
+- **Nếu chọn Epic:** quy trình và thời gian chờ ghi ở store-compare-vi.md (giấy tờ tới 10 ngày làm việc, thuế và tài khoản nhận tiền tới 2 tuần), nên mở tài khoản ngày 11/12 vẫn kịp 28/01.
+- **Lưu ý trước 09/11:** Epic First Run (độc quyền 6 tháng, có chỗ trên trang chủ Epic) không nhận game đã ra mắt ở cửa hàng PC khác. Beta Public trên itch có bị tính là đã ra mắt không: UNVERIFIED. Muốn giữ đường này thì trước 09/11 Minh hỏi Epic Support (eoshelp.epicgames.com, 5 phút), hoặc để beta ở chế độ Restricted.
 - **Thời gian cửa hàng duyệt trang và duyệt build:** UNVERIFIED. Vì vậy chừa 2 tuần cho build (14/01 → 28/01).
 - Ra bản trả tiền trước Next Fest 06/2027 thì game không còn được dự Next Fest, vì lễ hội chỉ nhận game chưa phát hành. Minh đã chọn không chờ.
 
