@@ -210,8 +210,8 @@ Hiện trạng: itch là build 61 (Draft); build 62 đã export và kiểm xong 
 - [ ] **Mở link game ở cửa sổ ẩn danh**, chơi 1 phút.
 - [ ] **Trang Steam nháp:**
   - [ ] mô tả ngắn và dài;
-  - [ ] 5 ảnh chụp 1280×720 trở lên;
-  - [ ] ảnh capsule đúng các cỡ Steam yêu cầu;
+  - [ ] ảnh chụp **1920×1080 trở lên**, khung 16:9. Steam đòi tối thiểu cỡ này, mà công cụ chụp hiện lưu 1280×720, nên phải chụp lại ở 3 lần cỡ gốc 640×360;
+  - [ ] ảnh capsule đúng 8 cỡ bắt buộc của Steam (xem `steam-page.md`);
   - [ ] khai báo AI trong Content Survey;
   - [ ] câu viết cùng Claude.
 - [ ] **Bộ tin cho bạn bè:** thêm câu về mã hoàn thành và link form.
