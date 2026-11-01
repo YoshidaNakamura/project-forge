@@ -1,185 +1,217 @@
-# Project Forge: kế hoạch open beta để có khoảng 50 góp ý thật
+# Project Forge: open beta, ≥ 50 góp ý thật trước 24/12/2026 (bản 2, 01/11/2026)
 
-Bản đầu, 01/11/2026. Viết theo yêu cầu của phiên THE SYSTEM, gửi thay Minh. Lộ trình chung ở [ROADMAP-vi.md](ROADMAP-vi.md).
-**Claude không đăng, không gửi, không publish gì.** Mọi bước bên ngoài là việc Minh bấm, ghi rõ ở mục 5.
+Bản 2 theo chốt của Minh ngày 01/11, do phiên THE SYSTEM chuyển. Lộ trình chung ở [ROADMAP-vi.md](ROADMAP-vi.md).
+**Claude không đăng, không gửi, không publish, không trả tiền.** Mọi bước ra ngoài là việc Minh bấm, có ngày ở mục 5.
 
-## 1. "Góp ý thật" là gì
+## 1. Góp ý thật = có mã hoàn thành hợp lệ
 
-Một góp ý được tính là **thật** khi có ít nhất một trong hai bằng chứng sau.
-
-**(a) Mã hoàn thành hợp lệ.** Mã hiện trên thẻ cuối của game (thẻ "HỒ SƠ KHÉP LẠI"), dạng `FRG-XXXX-XXXX`. Người chơi gõ mã vào form.
-- Mã mã hóa 40 bit theo Crockford base32:
-  - phiên bản mã;
-  - kết thúc đạt được (4 loại);
+**Mã hoàn thành.** Mã hiện trên thẻ cuối của game ("HỒ SƠ KHÉP LẠI"), dạng `FRG-XXXX-XXXX`; người chơi dán mã vào form.
+- Mã mang 40 bit:
+  - kết thúc đạt được;
   - số ca nộp đúng (0–3);
-  - số lần ghim bị bảng từ chối, chia nhóm 0 / 1–2 / 3–5 / 6+ (đo cổng 3, "đoán bừa");
-  - thời gian chơi, chia nhóm;
+  - số lần ghim bị bảng từ chối, chia nhóm (dùng đo cổng 3, "đoán bừa");
   - ngôn ngữ;
-  - có dùng tay cầm hay chuột không;
-  - một số ngẫu nhiên để mỗi lần chơi ra mã khác nhau;
+  - có dùng tay cầm không;
+  - một số ngẫu nhiên, để mỗi lần chơi ra mã khác nhau;
   - 12 bit kiểm tra.
-- **Không chứa dữ liệu cá nhân nào.** Game không gửi gì lên mạng; mã chỉ đi theo đường người chơi tự gõ vào form, đúng như thiết kế gốc cấm telemetry.
-- Claude kiểm bằng `tools/check_completion_code.py`, sẽ viết cùng tính năng. Mã gõ bừa hay sửa tay gần như chắc chắn sai bit kiểm tra. Bản web thì ai cũng xem được code, nên đây là bộ lọc spam, không phải bảo mật; với 50 góp ý miễn phí thì như vậy là đủ.
-- **Việc code:** làm theo kiểu Foreman. Claude viết test (giải mã ngược đúng, sai một ký tự thì phải bị loại, mã không lộ gì ngoài các trường trên); OpenCode DeepSeek viết code; chấm bằng TESTS, RUN_CERT và MOUSE_CERT. Có thêm 1–2 câu chữ mới, dịch đủ 9 ngôn ngữ. **Chưa làm**: chờ Minh duyệt hướng này.
+- Không có dữ liệu cá nhân. Game không gửi gì lên mạng.
+- **Bản tham chiếu và bộ kiểm:** `tools/check_completion_code.py`. Lệnh `python tools/check_completion_code.py --csv <file trả lời> --column <cột mã>` in từng mã hợp lệ hay không, và đánh dấu mã trùng.
+- **Độ tin:**
+  - Gõ sai một ký tự thì mã bị loại. Đã thử trên 3 mã mẫu: cả 744 biến thể sai đều bị bắt.
+  - Bản web thì ai cũng đọc được code, nên đây là bộ lọc lỗi gõ và mã bịa, không phải bảo mật.
+- **Trạng thái 01/11:** đang làm theo kiểu Foreman. Test và bản tham chiếu do Claude viết; code trong game do worker viết. Qua đủ cổng thì commit; không đẩy itch, không push.
 
-**(b) Câu hỏi chỉ người đã chơi mới trả lời được**, dành cho ai bỏ dở giữa chừng: "Lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai?" (Đáp án: BIO-6.) Ai nghe hết lời dặn đầu ca một cũng biết, và câu này không làm lộ lời giải.
+**Mốc 50 chỉ đếm người có mã hợp lệ, mỗi mã một lần.** Người bỏ dở giữa chừng vẫn được góp ý qua form, nếu trả lời đúng câu chỉ người đã chơi mới biết ("Lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai?", đáp án BIO-6). Những góp ý này được đọc và dùng để sửa game, nhưng không tính vào 50.
 
-**Lọc spam trên form:**
-- bắt buộc có (a) hoặc (b);
-- ô mã kiểm định dạng bằng regex `^FRG-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$`;
-- câu trả lời ngắn hơn 20 ký tự ở mọi câu mở thì không tính;
-- Claude loại bản trùng: cùng một mã, hoặc cùng lời văn.
+**Lọc spam:**
+- ô mã kiểm định dạng bằng regex `^FRG-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$` (không phân biệt hoa thường);
+- Claude kiểm bit kiểm tra và loại mã trùng;
+- câu mở trả lời dưới 20 ký tự thì không chấm.
 
-## 2. Form góp ý (sửa form nháp trong Drive)
+## 2. Form góp ý
 
-- **Hiện trạng:** trong Drive của Minh chỉ có một form tên "Untitled form" (tạo 17/10, chưa có câu hỏi nào được lưu lại trong repo). Công cụ Drive của Claude không đọc hay sửa được Google Forms.
-- **Hai cách, Minh chọn một:**
-  - Minh cho phép Claude điền form qua Chrome (khoảng 10 phút, Claude không bấm Publish);
-  - hoặc Minh tự dán theo đặc tả dưới đây (khoảng 20 phút).
+- **Hiện trạng:** Drive của Minh chỉ có một form tên "Untitled form", tạo ngày 17/10. Công cụ Drive của Claude không đọc hay sửa được Google Forms.
+- **Ngày 08/11 Minh chọn một trong hai cách:**
+  - cho phép Claude điền form qua Chrome (10 phút; Claude không bấm Publish);
+  - hoặc tự dán theo đặc tả dưới đây (20 phút).
 
 **Cài đặt:**
 - tiêu đề "Project Forge — open beta feedback";
 - **không** bật "Collect email addresses";
 - không bắt đăng nhập Google;
-- mỗi người một lần không bắt buộc (bắt buộc sẽ đòi đăng nhập);
 - bảng trả lời để riêng tư.
-- Có hai bản: tiếng Anh và tiếng Việt (form riêng, hoặc một form với câu hỏi song ngữ).
+- Câu hỏi song ngữ Anh và Việt trong cùng một form.
 
 **Câu mở đầu:**
 > Please fill this in after your first ending, before replaying. There are no wrong answers - I'm testing the game, not you. Privacy: this form does not collect your email or name; answers are read only by the developer (with Claude, the AI assistant the game was made with) and are never sold or shared. Email at the end is optional, only if you want a reply or a credit.
 
-**Câu hỏi (cổng của thiết kế gốc ghi trong ngoặc):**
+**Câu hỏi** (cổng của thiết kế gốc ghi trong ngoặc):
 1. Mã hoàn thành ở thẻ cuối (`FRG-…`). Nếu chưa chơi xong thì để trống và trả lời câu 2.
 2. Chỉ khi không có mã: lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai? Bạn dừng ở ca mấy?
 3. Việc nào làm thời gian của ca trôi đi? (chọn nhiều: đi lại / đọc chứng cứ đã có / xếp bảng chứng cứ / việc ghi XÁC NHẬN / nói chuyện / không chắc) **(cổng 1)**
 4. Ca một, bạn nộp kết luận gì? Viết bằng lời của bạn. Hai chứng cứ nào khiến bạn chọn nó? (Hoặc ghi "tôi đoán".) **(cổng 2)**
-5. Có lúc nào bạn thử ghép bừa trên bảng cho tới khi game cho nộp không? (không / một lần / nhiều lần) **(cổng 3, đối chiếu với mã)**
+5. Có lúc nào bạn thử ghép bừa trên bảng cho tới khi game cho nộp không? (không / một lần / nhiều lần) **(cổng 3)**
 6. Lần đầu nhìn thấy, bạn có nhận ra từng thứ này không: cái máy trạm, Mara, con dấu C-17, trạm giám sát? (có / không / không nhớ, từng cái) **(cổng 5)**
 7. Bạn có để ý mức báo động trên tàu thay đổi trong ca không? Lúc nào? **(cổng 6)**
 8. Âm nào báo thời gian trôi, âm nào báo có chứng cứ mới? (Có ô "tôi chơi tắt tiếng".) **(cổng 7)**
 9. Áp lực khi phải xác nhận một việc, chấm 1 (không có) tới 5 (rất mạnh). **(cổng 8)**
 10. Đi lại bình thường có tạo cảm giác bị tính giờ hay bị phạt không? (có / không, kèm vì sao) **(cổng 9)**
 11. Trước vụ vỡ, Command có vẻ đã biết hay đang che chắn điều gì? **(cổng 10)**
-12. Bạn bị rối hay kẹt ở đâu? (một thuật ngữ, không biết làm gì tiếp, bảng chứng cứ, điều khiển…)
-13. Muốn chơi thêm ca không? (1–5) Với bản đủ 5 ca, bạn sẵn sàng trả bao nhiêu? (0 / dưới 5 USD / 5–10 USD / trên 10 USD) **(tín hiệu thị trường)**
-14. Nếu được đổi một điều trong game, bạn đổi gì? Báo lỗi (nếu có) ghi ở đây, kèm ảnh chụp màn hình nếu được.
-15. Không bắt buộc: email nếu muốn được trả lời hay ghi tên cảm ơn; có cho trích lời ẩn danh không (có / không).
+12. Bạn bị rối hay kẹt ở đâu?
+13. Muốn chơi thêm ca không? (1–5) Với bản đủ 5 ca, bạn sẵn sàng trả bao nhiêu? (0 / dưới 5 USD / 5–10 USD / trên 10 USD)
+14. Nếu được đổi một điều, bạn đổi gì? Báo lỗi (nếu có) ghi ở đây.
+15. Không bắt buộc: email nếu muốn được trả lời hay được ghi tên cảm ơn; có cho trích lời ẩn danh không (có / không).
 
-Mười câu đầu đo đúng 10 cổng. Các câu hỏi không gợi ý đáp án đúng, và form không cho chọn sẵn kết luận, vì thứ tự và cách diễn đạt của các lựa chọn tự nó đã là gợi ý (R4, P2). Một lượt điền mất khoảng 7–8 phút.
+Form không cho chọn sẵn kết luận, vì thứ tự và cách diễn đạt của các lựa chọn tự nó đã là gợi ý (R4, P2). Một lượt điền mất 7–8 phút.
 
 **Dữ liệu góp ý là dữ liệu khách hàng (loại C):**
-- chỉ Claude phân tích, không đưa cho model free;
-- Minh tải bảng trả lời về `docs/playtest/` (thư mục này sẽ bị chặn khỏi git để không lộ email);
+- chỉ Claude phân tích, không gửi cho model free;
+- bản tải về để trong `docs/playtest/`, thư mục này đã bị chặn khỏi git;
 - email chỉ dùng để trả lời, xong việc thì xóa.
 
-## 3. Kênh tìm người chơi (0 đồng quảng cáo)
+## 3. Kênh (0 đồng quảng cáo)
 
-Luật đăng bài lấy từ nghiên cứu ngày 17/10 trong `feedback-outreach.md` mục 1, có ghi nguồn ở đó. **Số góp ý là ước đoán, không phải số liệu.**
+Luật đăng lấy từ nghiên cứu ngày 17/10 (`feedback-outreach.md` mục 1). Luật Reddit **UNVERIFIED**, vì Reddit chặn đọc tự động; Minh tự đọc sidebar trước khi đăng. Số góp ý là ước đoán.
 
-| Kênh | Luật chính, và cách để không bị coi là spam | Ước đoán góp ý thật |
+| Kênh | Luật chính | Ước đoán mã hợp lệ |
 |---|---|---|
-| Bạn bè Việt (bộ tin `gui-ban-be-vi.md`) | Nhắn riêng từng người, không nhắn hàng loạt | 5–10 |
-| Nhóm Việt mà Minh đã ở trong (Facebook, Discord) | Đọc luật nhóm trước; một bài; nói rõ có AI; trả lời mọi bình luận | 3–10 |
-| itch.io "Get Feedback" | Một chủ đề cho mỗi dự án; ghi rõ cần góp ý gì; không chỉ thả link; nên góp ý cho 2 chủ đề của người khác trước | 2–6 |
-| intfiction.org, "Beta Testing Requests" | Tài khoản mới chưa được mở chủ đề ngay (cần nuôi tài khoản 1–2 tuần); tuyển công khai nhưng nhận góp ý riêng; cảm ơn, không cãi | 2–6 (nhưng dài và kỹ) |
-| r/playmygame | Phải có link trực tiếp tới game chơi được miễn phí; gắn flair [PC] (Web); phải là người làm game; khoảng một bài mỗi tháng. **UNVERIFIED:** luật lấy gián tiếp, và Reddit chặn đọc tự động (403), nên Minh phải tự đọc sidebar và bài ghim trước khi đăng | 3–8 |
-| r/playtesters | Flair "Unpaid Playtest"; viết theo dạng xin người thử, không phải quảng cáo | 2–6 |
-| Trang itch khi bật Public ("In development", có thẻ) | Không cần đăng bài; người tự tìm thấy | 0–10 |
-| Discord: Twine, inkle, Godot (kênh showcase hoặc testing) | Đọc kênh luật trước; không chưa đọc luật đã thả link | 1–5 |
-| CLB phát triển game QUT, buổi chơi thử | Sau kỳ thi; có thể ngừng sinh hoạt trong kỳ nghỉ hè (UNVERIFIED) | 0–6 |
-| **Tổng** | | **khoảng 18–67, giữa khoảng 40** |
+| Bạn bè Việt (`gui-ban-be-vi.md`) | Nhắn riêng từng người | 5–10 |
+| Nhóm Việt Minh đã ở trong | Đọc luật nhóm; một bài; nói rõ có AI; trả lời mọi bình luận | 3–10 |
+| itch "Get Feedback" | Một chủ đề cho mỗi dự án; nói rõ cần góp ý gì; góp ý 2 chủ đề của người khác trước | 2–6 |
+| itch, trang Public (mục "In development") | Không cần đăng; người tự tìm thấy | 0–10 |
+| r/playmygame, flair [PC] (Web) | Link trực tiếp tới game chơi miễn phí; phải là người làm game; một bài mỗi tháng | 3–8 |
+| r/playtesters, flair "Unpaid Playtest" | Viết dạng xin người thử, không quảng cáo | 2–6 |
+| intfiction.org "Beta Testing" | Tài khoản mới phải tương tác trước mới được mở chủ đề; nhận góp ý qua tin nhắn riêng | 2–6 |
+| Discord: Twine, inkle, Godot forum showcase | Đọc kênh luật trước | 1–5 |
+| **Tổng** | | **18–61** |
 
-Muốn chắc có 50 thì cần thêm đợt thứ hai trên itch và Reddit sau lần sửa đầu, đăng vào chủ đề cũ chứ không mở chủ đề mới. Không dùng: r/gamedev (luật tự quảng cáo), r/DestroyMyGame (chỉ chấm video), TIGSource (rất vắng), và mọi kênh trả phí.
+Ước đoán thấp nhất (18) còn dưới 50. Vì vậy phương án dự phòng ở mục 6 được dựng sẵn từ đầu, không đợi tới lúc hụt.
 
 ## 4. Bài nháp (Minh tự đăng)
 
-Mọi bài đều nói rõ: miễn phí; khoảng 40 phút; chơi trên trình duyệt máy tính, cần bàn phím hoặc tay cầm (hoặc chuột ở bảng chứng cứ); đây là bản beta; **truyện và code viết cùng trợ lý AI Claude**, tranh nền, chân dung và ảnh bìa là ảnh AI (Gemini); bản dịch do máy làm.
+Mọi bài đều nói rõ:
+- miễn phí, trả tiền tùy ý;
+- chơi xong trong 40 phút;
+- chơi trên trình duyệt máy tính;
+- đây là bản beta;
+- **truyện và code viết cùng trợ lý AI Claude;** tranh nền, chân dung và ảnh bìa là ảnh AI (Gemini);
+- bản dịch do máy làm.
 
-### 4a. Nhóm Việt (Facebook, Discord)
+### 4a. Nhóm Việt
 ```
 Chào mọi người. Mình là du học sinh, đang làm một game trinh thám pixel nhỏ tên
 Project Forge, làm cùng trợ lý AI (truyện và code viết cùng Claude, tranh nền và
-chân dung có dùng AI vẽ). Game miễn phí, chơi trên trình duyệt máy tính, khoảng
-40 phút, có tiếng Việt (bản dịch do máy làm).
+chân dung có dùng AI vẽ). Game miễn phí (ai muốn ủng hộ thì tùy), chơi trên
+trình duyệt máy tính, 40 phút, có tiếng Việt (bản dịch do máy làm).
 
 Bạn là kiểm toán viên ca đêm trên một con tàu di cư: đọc dấu vết, xếp chứng cứ
 lên bảng, nộp ba kết luận, và game không nói bạn đúng hay sai cho tới cuối.
 
-Mình đang mở bản thử và cần khoảng 50 người góp ý. Chơi xong, game hiện một mã
-ở thẻ cuối, bạn dán mã đó vào form (khoảng 7 phút, không cần email):
+Mình cần 50 người chơi thử trước Giáng sinh. Chơi xong, thẻ cuối hiện một mã
+FRG-…, bạn dán mã vào form (7 phút, không cần email):
 Game: [GAME LINK]
 Form: [FORM LINK]
 
-Lần đầu mở game chọn Tiếng Việt. Nhớ tắt bộ gõ tiếng Việt (Unikey/EVKey) khi
-chơi, vì nó có thể nuốt phím W, S, D, E. Cảm ơn mọi người!
+Lần đầu mở game chọn Tiếng Việt, và tắt bộ gõ (Unikey/EVKey) khi chơi vì nó có
+thể nuốt phím W, S, D, E. Cảm ơn mọi người!
 ```
 
-### 4b. itch.io "Get Feedback" (cũng dùng cho r/playtesters)
-Tiêu đề: `Free browser mystery (~40 min) - looking for 50 playtesters: is the deduction fair?`
+### 4b. itch "Get Feedback" (dùng cả cho r/playtesters)
+Tiêu đề: `Free browser mystery (40 min) - looking for 50 playtesters: is the deduction fair?`
 ```
 Project Forge is a short pixel detective game: you audit a night shift on a
 generation ship, pin evidence to a case board and file three conclusions - and
 the game never tells you if you were right until the end.
 
 What I'd love to know: did you file each conclusion because of the evidence, or
-did you guess? Where did you get stuck? A 7-minute form (no email needed); the
-game shows a completion code on its last card to paste in.
+did you guess? Where did you get stuck? The last card shows a completion code;
+paste it into a 7-minute form (no email needed).
 
 Game: [GAME LINK]   Form: [FORM LINK]
-Free, browser, ~40 min, keyboard or gamepad (mouse works on the board too).
-Nine languages (machine-translated). Honest note on how it was made: the story
-and code were written with an AI assistant (Claude); the backdrops, portraits
-and cover are AI images; music, sound and UI are generated by the game's own
-scripts. It's a beta - bug reports are very welcome.
+Free (pay what you want), browser, 40 min, keyboard or gamepad, mouse on the
+board. Nine languages (machine-translated). How it was made: the story and code
+were written with an AI assistant (Claude); the backdrops, portraits and cover
+are AI images; music, sound and UI come from the game's own scripts. It's a
+beta - bug reports are very welcome.
 ```
-Trước khi đăng: góp ý cho 2 chủ đề của người khác trên cùng board, và đính kèm 1 ảnh chụp màn hình bảng chứng cứ.
+Trước khi đăng: góp ý cho 2 chủ đề của người khác trên cùng board; đính kèm 1 ảnh bảng chứng cứ.
 
 ### 4c. r/playmygame
 Tiêu đề: `[PC] (Web) Project Forge - a free 40-minute detective game where nothing tells you if you're right`
-Nội dung như 4b, rút còn 5 dòng, kèm 1 ảnh GIF hoặc ảnh chụp. Đăng bằng nút "Make a Post" của subreddit, gắn flair [PC] (Web). Trả lời mọi bình luận trong 24 giờ đầu.
+Nội dung như 4b, rút còn 5 dòng, kèm 1 ảnh. Gắn flair [PC] (Web). Trả lời mọi bình luận trong 24 giờ đầu.
 
-### 4d. intfiction.org (sau khi tài khoản được phép mở chủ đề)
-Dùng bản (a) trong `feedback-outreach.md` mục 3, thay `[SECRET LINK]` bằng `[GAME LINK]`, thêm câu về mã hoàn thành và form. Giữ lối viết của diễn đàn: tuyển người công khai nhưng xin góp ý gửi riêng, có ghi chú nội dung và 2–4 câu hỏi đánh số.
+### 4d. intfiction.org
+Dùng bản (a) trong `feedback-outreach.md` mục 3, thay link bằng `[GAME LINK]`, thêm câu về mã hoàn thành và form.
 
-## 5. Lịch theo tuần, và việc Minh phải tự bấm
+### 4e. Tin nhắc lại cho người đã chơi (dùng ở phương án dự phòng)
+```
+Cảm ơn bạn đã chơi Project Forge! Mình còn thiếu [N] người nữa để đủ 50 góp ý
+trước Giáng sinh. Nếu bạn có một người bạn thích truyện trinh thám, gửi giúp
+mình link này nhé: [GAME LINK]. Ai gửi mã hoàn thành sẽ được ghi tên cảm ơn
+trong game (nếu muốn) và được tặng nhạc cùng artbook của game khi bản đầy đủ ra.
+```
 
-Minh thi tới 06/11 (EFB201). Việc KDP và PIXon cũng dồn vào tuần 09–15/11, nên Forge chỉ nhận việc nhỏ.
+## 5. Lịch cố định, và việc Minh bấm
 
-| Tuần | AI làm | Minh bấm (ước tính) | Mục tiêu cộng dồn |
+| Ngày | Claude làm | Minh bấm | Mục tiêu mã hợp lệ cộng dồn |
 |---|---|---|---|
-| 02–08/11 (thi) | Mã hoàn thành (Foreman), đặc tả form, chữ trang itch, bài nháp, bảng tổng hợp | Không gì. Tùy ý: trả lời "ok" cho build 62 (1 phút) | 0 |
-| 09–15/11 | Ra build beta có mã hoàn thành; chạy thử link ở cửa sổ ẩn danh | (1) Duyệt đẩy build beta lên itch, giữ Draft hoặc Restricted, 2 phút. (2) Làm form, hoặc cho phép Claude điền qua Chrome, 10–20 phút. (3) Publish form, 1 phút. (4) Gửi bộ tin cho 5–10 bạn, 15 phút. (5) Tạo tài khoản intfiction.org, trả lời 2 chủ đề, 15 phút | 5–10 |
-| 16–22/11 | Đọc 10 góp ý đầu, sửa lỗi chặn đường chơi, ra build mới | (6) Quyết định bật Public, 2 phút. (7) Đăng nhóm Việt (4a), 5 phút. (8) Góp ý 2 chủ đề rồi đăng itch Get Feedback (4b), 20 phút | 15–20 |
-| 23–29/11 | Tổng hợp 10 cổng giữa chừng | (9) Đăng r/playmygame (4c), 10 phút. (10) Đăng r/playtesters (4b), 5 phút | 25–30 |
-| 30/11–06/12 | Sửa vòng một nếu trượt cổng | (11) Đăng intfiction.org (4d), 10 phút. (12) Trả lời bình luận, khoảng 15 phút | 33–40 |
-| 07–20/12 | Đăng tiếp vào chủ đề cũ (itch, Reddit); chốt số | (13) Đăng tiếp hai chủ đề cũ, 10 phút. (14) Kênh Discord, 10 phút | **khoảng 45–55** |
-| khoảng 20/12 | Bảng quyết định theo 10 cổng | (15) Đọc 1 trang tóm tắt, chọn LÀM TIẾP / SỬA / DỪNG, 15 phút | 50 |
+| T2 02/11 – T6 06/11 (thi) | Mã hoàn thành; build beta; chữ trang itch bản 2; trang Steam nháp (chữ, ảnh capsule từ tranh có sẵn); form; bài nháp | Không gì | 0 |
+| **T7 07/11** | — | **(1)** Mở tài khoản Steamworks, trả 100 USD phí Steam Direct, làm phỏng vấn thuế và ngân hàng: 45 phút. **(2)** Cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế: 15 phút | 0 |
+| CN 08/11 | Gửi Minh bản tóm tắt 1 trang để duyệt | **(3)** Duyệt build beta, chữ trang itch, form (chọn cách làm), chữ trang Steam: 20 phút | 0 |
+| **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(4)** Bật Public, chọn "trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD": 3 phút. **(5)** Publish form: 1 phút. **(6)** Gửi bạn bè: 15 phút. **(7)** Đăng nhóm Việt (4a): 5 phút. **(8)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề: 15 phút | 3 |
+| T5 12/11 | Điền sẵn trang Steam | **(9)** Nộp trang Steam để duyệt: 5 phút. **(10)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b): 20 phút | 8 |
+| T2 16/11 | Đọc góp ý đầu, sửa lỗi chặn đường chơi | **(11)** Đăng r/playmygame (4c) và r/playtesters (4b): 15 phút | 12 |
+| T4 18/11 | — | **(12)** Bấm công khai trang Steam khi đã duyệt (hạn chót 25/11): 2 phút | 14 |
+| T5 19/11 | Build sửa lần 1 | **(13)** Duyệt đẩy build: 1 phút | 16 |
+| T2 23/11 | — | **(14)** Đăng intfiction.org (4d) và Discord: 20 phút | 20 |
+| T2 30/11 | Tổng hợp 10 cổng giữa kỳ | **(15)** Trả lời bình luận: 10 phút | 25 |
+| T2 07/12 | — | **(16)** Trả lời bình luận: 10 phút | 31 |
+| **T5 10/12** | **Đếm mã. Dưới 25 thì chạy mục 6** | (theo mục 6) | 34 |
+| T2 14/12 | — | **(17)** Đăng tiếp vào chủ đề cũ trên itch và Reddit (không mở chủ đề mới): 10 phút | 41 |
+| T2 21/12 | Báo số còn thiếu | **(18)** Gửi 4e cho người đã chơi có để lại email: 10 phút | 47 |
+| **T5 24/12** | **Chốt: ≥ 50 mã hợp lệ** | — | **50** |
+| T2 28/12 | Bảng quyết định theo 10 cổng (ROADMAP) | **(19)** Chọn LÀM TIẾP / SỬA / DỪNG: 15 phút | — |
 
-Tổng giờ của Minh khoảng 3–4 giờ trong 7 tuần. **Ngày dự kiến có 50 góp ý thật: khoảng 20/12/2026** (ước đoán; sớm nhất khoảng 13/12, muộn thì giữa tháng 1/2027).
+**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 28/12 là 3 giờ 57 phút (cộng 19 việc trên), chưa tính phương án dự phòng (thêm 55 phút nếu phải chạy).
 
-## 6. Cổng sau 50 góp ý
+## 6. Phương án dự phòng: Thứ Năm 10/12 mà chưa được 25 mã hợp lệ
 
-Xem bảng ở ROADMAP-vi.md, mốc M3. Tóm tắt:
-- **LÀM TIẾP** (ca 4–5, rồi trang Steam): đạt cổng 2 (kết luận có dẫn chứng ≥ 63%) và cổng 3 (đoán bừa ≤ 25%); đạt ≥ 8/9 cổng người chơi; và ≥ 2/3 tín hiệu thị trường (≥ 50% muốn chơi thêm, ≥ 25% sẵn sàng trả từ 5 USD, số mã / lượt chơi trình duyệt ≥ 15%).
-- **SỬA MỘT VÒNG** (tối đa 2 vòng, theo thiết kế gốc): trượt cổng 2 hoặc 3, hoặc trượt từ 2 cổng trở lên.
-- **DỪNG hoặc ĐỔI HƯỚNG:** sau 2 vòng vẫn trượt; hoặc dưới 20 góp ý thật sau 6 tuần; hoặc tín hiệu thị trường dưới một nửa ngưỡng.
+Vẫn 0 đồng quảng cáo. Mỗi việc có ngày:
+- **T6 11/12:** gửi 4e cho mọi người đã chơi có để lại email, nhờ mỗi người rủ 1 bạn (Minh, 10 phút).
+- **T6 11/12:** đưa ưu đãi lên trang itch và mọi chủ đề cũ:
+  - ai gửi mã hợp lệ được ghi tên cảm ơn trong game (nếu muốn);
+  - được tặng nhạc và artbook của gói "Case Files" khi bản 1.0 ra, bằng mã tải miễn phí của itch.
+  - Ưu đãi chỉ gắn với góp ý qua form, **không bao giờ** gắn với đánh giá trên Steam.
+- **T7 12/12:** đăng vào 2 nhóm Việt mới; nhờ 5 bạn đã chơi chia sẻ lên trang cá nhân (Minh, 15 phút).
+- **T2 14/12:**
+  - đăng r/indiegames với flair "Public Game Test";
+  - đăng Godot forum mục showcase;
+  - đăng kênh feedback của Discord Twine (Minh, 20 phút).
+- **T5 17/12:** còn dưới 35 thì rút form xuống 5 câu bắt buộc: câu 1, 3, 4, 11, 13. Các câu còn lại để tùy chọn, vì form ngắn thì nhiều người điền hơn.
+- **T5 24/12:** vẫn dưới 50 thì quyết định ngày 28/12 dùng số thật đang có, ghi rõ là độ tin thấp. Dưới 25 thì theo ROADMAP là DỪNG, vì không tìm được người chơi miễn phí; đó cũng là một kết quả cần biết.
 
-## 7. Checklist trước khi đẩy bản open beta
+## 7. Checklist trước khi đẩy bản beta (Claude làm trước 08/11, Minh duyệt ngày 08/11)
 
-Hiện trạng: itch đang là build 61 (Draft). Build 62 đã export và kiểm xong, nhưng chưa đẩy. `main` đi trước GitHub nhiều commit, chưa push.
+Hiện trạng: itch là build 61 (Draft); build 62 đã export và kiểm xong nhưng chưa đẩy; `main` chưa push.
 
-- [ ] **Mã hoàn thành** trên thẻ cuối, kèm `tools/check_completion_code.py`. Câu chữ mới dịch đủ 9 ngôn ngữ, chữ vừa khung.
-- [ ] **Dòng mời góp ý trong game:** thẻ cuối ghi "Dán mã này vào form góp ý, link ở trang game". Chưa gắn link cứng vào game, vì link form có thể còn đổi.
+- [ ] **Mã hoàn thành** trên thẻ cuối, kèm `tools/check_completion_code.py`; 2 câu chữ mới dịch đủ 9 ngôn ngữ và vừa khung.
 - [ ] **Qua đủ cổng kỹ thuật:** TESTS, RUN_CERT (en, pad, vi), WALK_AUDIT, MOUSE_CERT, EXPORT_VERIFIED; nhạc giữ nguyên từng byte.
-- [ ] **Trang itch** (sửa từ `itch-page.md`):
-  - [ ] Dòng đầu "Open beta: 15–20 minutes of your feedback helps", kèm link form.
-  - [ ] Câu viết cùng Claude và đoạn "How it was made" (đã có).
-  - [ ] Mục **AI Disclosure** trên trang sửa dự án đã gắn thẻ đúng. Bắt buộc theo itch quality guidelines; thiếu thì có thể bị gỡ.
-  - [ ] Ghi chú ngôn ngữ (đã có).
-  - [ ] Mục "Lỗi đã biết": mất thẻ "ĐÃ NỘP" hay đoạn kết nếu đóng game đúng lúc đó; nhật ký ca giữ ngôn ngữ lúc viết.
-  - [ ] Cách báo lỗi: câu 14 của form, hoặc bình luận trên trang.
-  - [ ] Ảnh chụp màn hình mới (bảng chứng cứ có chuột).
-- [ ] **Chế độ hiển thị:** Draft chỉ cho chơi trên trình duyệt (bản Windows không tải được) và người lạ không tìm thấy. Open beta cần **Public**, hoặc Restricted có mật khẩu. Minh quyết.
-- [ ] **Form:** đã publish và nộp thử một lần bằng mã thật, rồi xóa bản nộp thử. Bảng trả lời để riêng tư. Câu về quyền riêng tư có ở đầu form.
-- [ ] **Mở link game ở cửa sổ ẩn danh** (chưa đăng nhập), chơi 1 phút.
+- [ ] **Trang itch bản 2:**
+  - [ ] dòng đầu về open beta, kèm link form;
+  - [ ] câu viết cùng Claude và đoạn "How it was made" (đã có);
+  - [ ] mục **AI Disclosure** đã gắn thẻ;
+  - [ ] ghi chú ngôn ngữ (đã có);
+  - [ ] mục "Lỗi đã biết": mất thẻ "ĐÃ NỘP" hay đoạn kết nếu đóng game đúng lúc đó; nhật ký ca giữ ngôn ngữ lúc viết;
+  - [ ] cách báo lỗi: form câu 14, hoặc bình luận trên trang;
+  - [ ] ảnh chụp mới (bảng chứng cứ có chuột);
+  - [ ] giá: trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD.
+- [ ] **Chế độ hiển thị: Public** (ngày 09/11, Minh bấm). Draft không cho tải bản Windows, và người lạ không tìm thấy.
+- [ ] **Form:** đã publish và nộp thử bằng một mã thật, rồi xóa bản nộp thử. Bảng trả lời riêng tư. Câu về quyền riêng tư nằm ở đầu form.
+- [ ] **Mở link game ở cửa sổ ẩn danh**, chơi 1 phút.
+- [ ] **Trang Steam nháp:**
+  - [ ] mô tả ngắn và dài;
+  - [ ] 5 ảnh chụp 1280×720 trở lên;
+  - [ ] ảnh capsule đúng các cỡ Steam yêu cầu;
+  - [ ] khai báo AI trong Content Survey;
+  - [ ] câu viết cùng Claude.
 - [ ] **Bộ tin cho bạn bè:** thêm câu về mã hoàn thành và link form.
