@@ -3181,3 +3181,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     the suite cannot hear - left for the founder's ear); the 55 Hz drone.
   - Measured: the workers wrote ~600 lines in 4-7 min each; Claude's part was
     the tests, briefs, probes, review and two one-line fixes.
+- 2026-11-01 (session 18, cont. 122): ROADMAP V2 AND THE COMPLETION CODE.
+  Minh's decisions (relayed by THE SYSTEM): fixed dates, no "about"; open
+  beta on itch 09/11 (pay what you want, min 0), >= 50 real responses by
+  24/12 counted by completion code; Steam coming-soon in November (fee
+  07/11, page 18/11), Early Access 21/01/2027, 1.0 25/03/2027; prices 7.99
+  EA, 9.99 at 1.0, 14.99 Case Files bundle (own music, artbook, printable
+  case files). docs/store/ROADMAP-vi.md, open-beta-plan-vi.md (dated
+  fallback from 10/12), steam-page.md (texts, AI disclosure, EA answers;
+  screenshots must be 1920x1080, ours are 1280x720 - recapture at 3x).
+  - Completion code FRG-XXXX-XXXX on the sign-off: ending, true
+    conclusions, refused-pin bucket (gate 3), language, pad, salt, 12-bit
+    check; no personal data, nothing sent. tools/check_completion_code.py is
+    the reference and the form checker (--csv). OpenCode's free quota ran
+    out ("Free usage limit reached"); Composer 2.5 (Cursor in WSL, sandboxed)
+    wrote it against Claude's test and vectors; Claude fixed one line (no
+    language chosen -> "en"). zh/ja hint lines reworded to glyphs the
+    subset faces hold (the source faces are gone; re-download needs Minh).
+    End to end: Main's Vietnamese sign-off printed FRG-DW8X-DE0F, decoded by
+    the Python checker to the fields set.
+  - Gates on c6b0782: TESTS, RUN_CERT en/pad/vi, WALK_AUDIT, MOUSE_CERT,
+    EXPORT_VERIFIED, music 6/6. Build 63 exported, NOT pushed; itch is still
+    build 61; main not pushed.
