@@ -4,3 +4,6 @@ build/
 .venv/
 
 __pycache__/
+
+# Playtest responses are customer data (class C): never committed.
+docs/playtest/
