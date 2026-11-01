@@ -1,4 +1,4 @@
-# Chọn cửa hàng trả tiền: Epic, Steam, itch (bảng cho ngày chọn T5 10/12/2026)
+# Chọn cửa hàng trả tiền: Epic, Steam, itch (bảng cho ngày chọn T2 23/11/2026, hạn chót 30/11)
 
 Bản 01/11/2026, theo chốt của Minh do THE SYSTEM chuyển: thử Epic Games Store trước, so với Steam và itch, nhìn thị trường rồi mới chọn. Open beta vẫn chạy trên itch.
 **Luật của bảng:** chỉ ghi số liệu có nguồn chính thức, Claude tự đọc ngày 01/11/2026. Lab OpenMausBot đã hết lượt nên không tra được. Thiếu nguồn thì ghi UNVERIFIED. Ô "dễ được tìm thấy" chỉ ghi số liệu có nguồn, không ghi cảm nhận.
@@ -19,25 +19,25 @@ Bản 01/11/2026, theo chốt của Minh do THE SYSTEM chuyển: thử Epic Game
 
 ## Điều quan trọng riêng cho Forge
 
-1. **Beta công khai trên itch có thể khóa cửa Epic First Run.** Epic ghi rằng game đã ra mắt ở một cửa hàng PC khác thì không vào được First Run [4]. Beta trả tiền tùy ý ở chế độ Public ngày 09/11 có tính là "đã ra mắt" không: UNVERIFIED.
+1. **Beta công khai trên itch có thể khóa cửa Epic First Run.** Claude đọc trực tiếp trên trang tài liệu Epic [4] (mở bằng trình duyệt có JavaScript ngày 01/11) câu: game đã ra mắt ở một cửa hàng PC khác thì không vào được First Run. Chưa có nguồn thứ hai để kiểm chéo: bài tin của Epic chỉ nói chương trình nhận game mới ra từ 16/10/2023. Beta trả tiền tùy ý ở chế độ Public ngày 09/11 có tính là "đã ra mắt" không: UNVERIFIED.
    - Muốn giữ đường First Run thì **trước 09/11** Minh hỏi Epic Developer Support (eoshelp.epicgames.com).
    - Hoặc để beta ở chế độ Restricted, có mật khẩu, thay vì Public. Đổi lại, người lạ sẽ không tự tìm thấy beta.
    - Bỏ First Run thì Epic vẫn cho giữ 100% của 1 triệu USD đầu mỗi năm, nhưng mất phần chỗ trên trang chủ.
 2. **Với một game nhỏ, mức phí ngang nhau:** Epic và Steam cùng 100 USD. Về phần nơi bán giữ lại, Epic giữ 0% dưới 1 triệu USD mỗi năm, còn của Steam thì chưa kiểm được.
 3. **Quy mô có nguồn:** người chơi chi 400 triệu USD cho game của hãng ngoài trên Epic năm 2025 [10]. Steam không công bố số tương ứng, nên không ghi tỉ lệ so sánh nào.
 
-## Đề xuất tạm của Claude (Minh quyết ngày 10/12), độ tin 60%
+## Đề xuất tạm của Claude (Minh quyết ngày 23/11), độ tin 60%
 
 - **Steam làm cửa hàng chính, giữ itch song song, Epic thêm sau khi đã có doanh thu**, vì cả ba nơi đều không đòi độc quyền nếu không vào First Run. Lý do:
   - First Run, đòn bẩy hiển thị lớn nhất của Epic, nhiều khả năng đóng với Forge vì beta công khai trên itch;
   - Steam có wishlist và Next Fest, và quy mô người dùng cùng lúc do chính Valve công bố;
   - mức phí như nhau.
 - **Chọn Epic trước nếu:** trước 09/11 Epic xác nhận beta trên itch không chặn First Run, và Minh chấp nhận độc quyền 6 tháng để đổi lấy chỗ trên trang chủ.
-- **Số liệu beta ngày 10/12 có thể đổi đề xuất:**
+- **Số liệu beta ngày 23/11 có thể đổi đề xuất:**
   - nếu người chơi beta tìm tới chủ yếu từ itch và có người trả tiền thật ở đó, thì bán trên itch trước, 0 phí;
   - nếu tín hiệu muốn trả tiền yếu, thì chưa trả phí ở đâu cả.
 
-## Số liệu beta đưa vào ngày 10/12 (Claude điền hôm đó)
+## Số liệu beta đưa vào ngày 23/11 (Claude điền hôm đó)
 
 - Số mã hoàn thành hợp lệ, và tỉ lệ so với số lượt chơi trên trình duyệt (itch analytics).
 - Số người trả tiền thật trên itch, và số tiền.

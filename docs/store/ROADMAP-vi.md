@@ -1,7 +1,8 @@
-# Project Forge: lộ trình tới khi bán (bản 2.1, 01/11/2026)
+# Project Forge: lộ trình tới khi bán (bản 3, 01/11/2026)
 
 Bản 2 theo chốt của Minh ngày 01/11, do phiên THE SYSTEM chuyển: đi nhanh, mọi mốc là ngày cố định, không chờ Next Fest.
-Bản 2.1 (01/11, 22:55): **khoan bán trên Steam.** Đặt Epic, Steam và itch cạnh nhau, nhìn thị trường rồi mới chọn cửa hàng trả tiền (mốc 10/12, bảng ở [store-compare-vi.md](store-compare-vi.md)). Open beta vẫn chạy trên itch.
+Bản 2.1 (01/11, 22:55): khoan bán trên Steam; so Epic, Steam và itch rồi mới chọn ([store-compare-vi.md](store-compare-vi.md)).
+**Bản 3 (01/11, 23:30):** chọn chỗ bán và đủ ≥ 50 góp ý thật **đều xong trong tháng 11**: chọn chỗ bán ngày 23/11, chốt 50 góp ý ngày 30/11, có đăng thêm lên mạng xã hội.
 Claude không đẩy build, không đăng bài, không bật Public, không publish form, không trả tiền. Mọi việc ra bên ngoài là Minh bấm, theo danh sách ở open-beta-plan-vi.md mục 5.
 Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
 
@@ -11,31 +12,34 @@ Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
 |---|---|---|
 | T6 06/11/2026 | Minh thi môn cuối (EFB201) | — |
 | T7 07/11 | **Việc đầu tiên Minh bấm:** cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế, để bật chế độ trả tiền tùy ý | Minh, 15 phút |
-| CN 08/11 | Minh duyệt: build beta, chữ trang itch, form | Minh, 20 phút |
-| **T2 09/11** | **Mở open beta trên itch** (Public, trả tiền tùy ý, tối thiểu 0); publish form; gửi bạn bè và nhóm Việt. Beta kín gộp vào open beta | Minh bấm, Claude đẩy build sau khi Minh duyệt |
-| T5 12/11 | Đăng itch Get Feedback | Minh |
-| T2 16/11 | Đăng r/playmygame và r/playtesters | Minh |
-| **T5 10/12** | **Chốt giữa kỳ beta,** và **chọn cửa hàng trả tiền: Epic, Steam hay itch** (bảng store-compare-vi.md, cộng số liệu beta tới ngày này) | Claude soạn bảng, Minh chọn, 15 phút |
-| T6 11/12 | Mở tài khoản cửa hàng đã chọn, tự trả phí đăng (nếu có), dựng trang "coming soon" hoặc trang bán | Minh bấm, Claude soạn sẵn chữ và ảnh |
-| **T5 24/12** | **Mốc cứng: ≥ 50 góp ý thật, đếm bằng mã hoàn thành hợp lệ** | — |
-| T2 28/12 | Quyết định theo 10 cổng: LÀM TIẾP / SỬA MỘT VÒNG / DỪNG | Minh chọn, 15 phút |
+| CN 08/11 | Minh duyệt: build beta, chữ trang itch, form; chọn beta Public hay Restricted (xem lưu ý Epic bên dưới) | Minh, 20 phút |
+| **T2 09/11** | **Mở open beta trên itch** (trả tiền tùy ý, tối thiểu 0); publish form; gửi bạn bè; đăng nhóm Việt và Vibe Coding is Life | Minh bấm, Claude đẩy build sau khi Minh duyệt |
+| T3 10/11 – T5 12/11 | Đăng itch Get Feedback, Reddit, Discord trinh thám, nhóm fan Việt, clip ngắn (nếu đã có tài khoản) | Minh, theo open-beta-plan mục 5 |
+| **T6 20/11** | **Chốt giữa kỳ:** dưới 25 mã hoàn thành thì chạy phương án dự phòng (open-beta-plan mục 6) | Claude đếm, Minh bấm |
+| **T2 23/11** | **Chọn chỗ bán: Epic, Steam hay itch** (bảng store-compare-vi.md, cộng số liệu 2 tuần beta). Hạn chót 30/11 | Claude soạn bảng, Minh chọn, 15 phút |
+| T3 24/11 | Mở tài khoản chỗ bán đã chọn, tự trả phí đăng (nếu có), dựng trang "coming soon" hoặc trang bán | Minh bấm, Claude soạn sẵn chữ và ảnh |
+| **T2 30/11** | **Mốc cứng: ≥ 50 góp ý thật, đếm bằng mã hoàn thành hợp lệ** | — |
+| T5 03/12 | Quyết định theo 10 cổng: LÀM TIẾP / SỬA MỘT VÒNG / DỪNG | Minh chọn, 15 phút |
 | T5 14/01/2027 | Ca 4 xong; nộp build cho cửa hàng duyệt | Claude làm, Minh bấm nộp |
-| **T5 28/01/2027** | **Phát hành bản trả tiền đầu tiên** (ca 1–4) trên cửa hàng đã chọn: Early Access nếu cửa hàng có, không thì bản 4 ca; giá 7,99 USD | Minh bấm |
+| **T5 28/01/2027** | **Phát hành bản trả tiền đầu tiên** (ca 1–4) trên chỗ bán đã chọn: Early Access nếu nơi đó có, không thì bản 4 ca; giá 7,99 USD | Minh bấm |
 | T5 25/03/2027 | Bản 1.0 (đủ 5 ca), giá 9,99 USD; gói "Case Files" 14,99 USD | Minh bấm |
 
 **Vì sao chọn các ngày này:**
-- **Ngày chọn 10/12:** lúc này beta đã có từ 25 mã hoàn thành trở lên, và số người trả tiền thật trên itch, đủ để nhìn thị trường mà vẫn kịp dựng trang trước 28/01.
-- **Nếu chọn Steam:** trả phí ngày 11/12 thì sớm nhất được phát hành ngày 10/01/2027 (chờ 30 ngày). Trang "coming soon" công khai từ 21/12 là đã quá 2 tuần trước 28/01. Nguồn: https://partner.steamgames.com/steamdirect, kiểm 01/11/2026.
-- **Nếu chọn Epic:** quy trình và thời gian chờ ghi ở store-compare-vi.md (giấy tờ tới 10 ngày làm việc, thuế và tài khoản nhận tiền tới 2 tuần), nên mở tài khoản ngày 11/12 vẫn kịp 28/01.
-- **Lưu ý trước 09/11:** Epic First Run (độc quyền 6 tháng, có chỗ trên trang chủ Epic) không nhận game đã ra mắt ở cửa hàng PC khác. Beta Public trên itch có bị tính là đã ra mắt không: UNVERIFIED. Muốn giữ đường này thì trước 09/11 Minh hỏi Epic Support (eoshelp.epicgames.com, 5 phút), hoặc để beta ở chế độ Restricted.
+- **Chọn chỗ bán ngày 23/11:** sau 2 tuần beta đã có số mã hoàn thành, số người trả tiền thật trên itch và nguồn người chơi tìm tới. Minh muốn xong trong tháng 11; hạn chót 30/11.
+- **Nếu chọn Steam:** trả phí ngày 24/11 thì sớm nhất được phát hành ngày 24/12 (chờ 30 ngày). Trang "coming soon" công khai trước 14/01 là đủ 2 tuần trước 28/01. Nguồn: https://partner.steamgames.com/steamdirect, kiểm 01/11/2026.
+- **Nếu chọn Epic:** giấy tờ mất tới 10 ngày làm việc, thuế và tài khoản nhận tiền mất tới 2 tuần (store-compare-vi.md). Mở tài khoản ngày 24/11 thì xong trước giữa tháng 12, kịp 28/01.
+- **Lưu ý trước 09/11 (Epic First Run):**
+  - Claude đọc trực tiếp trên trang tài liệu Epic (dev.epicgames.com/docs/epic-games-store/store-presence/epic-first-run, mở bằng trình duyệt có JavaScript ngày 01/11) câu: game đã ra mắt ở cửa hàng PC khác thì không vào được First Run.
+  - Chưa có nguồn thứ hai để kiểm chéo: bài tin của Epic chỉ nói chương trình nhận game mới ra từ 16/10/2023.
+  - Beta Public trên itch có bị tính là đã ra mắt không: UNVERIFIED. THE SYSTEM sẽ hỏi Minh chọn beta Public hay Restricted trước 09/11.
 - **Thời gian cửa hàng duyệt trang và duyệt build:** UNVERIFIED. Vì vậy chừa 2 tuần cho build (14/01 → 28/01).
 - Ra bản trả tiền trước Next Fest 06/2027 thì game không còn được dự Next Fest, vì lễ hội chỉ nhận game chưa phát hành. Minh đã chọn không chờ.
 
-**Nếu ngày 28/12 quyết định DỪNG:** không phát hành, hạ trang cửa hàng. Phí đăng đã trả ngày 11/12 (nếu có) không lấy lại được.
+**Nếu ngày 03/12 quyết định DỪNG:** không phát hành, hạ trang cửa hàng. Phí đăng đã trả ngày 24/11 (nếu có) không lấy lại được.
 
 ## Giá (Minh chốt; Claude đề xuất số lẻ)
 
-- **100 USD không phải giá bán.** Đó là phí đăng ký Steam Direct, trả một lần cho mỗi game, không hoàn lại, chỉ phải trả nếu ngày 10/12 chọn Steam. Valve trả lại khoản này khi game đạt 1.000 USD doanh thu gộp đã điều chỉnh trên Steam. Nguồn: https://partner.steamgames.com/doc/gettingstarted/appfee, kiểm 01/11/2026. Phí đăng của Epic ghi ở store-compare-vi.md.
+- **100 USD không phải giá bán.** Đó là phí đăng ký Steam Direct, trả một lần cho mỗi game, không hoàn lại, chỉ phải trả nếu ngày 23/11 chọn Steam. Valve trả lại khoản này khi game đạt 1.000 USD doanh thu gộp đã điều chỉnh trên Steam. Nguồn: https://partner.steamgames.com/doc/gettingstarted/appfee, kiểm 01/11/2026. Phí đăng của Epic ghi ở store-compare-vi.md.
 - **Beta trên itch:** trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD, để đo xem có ai chịu trả. Lưu ý: bản chơi trên trình duyệt thì chơi được mà không cần trả, lời mời ủng hộ chủ yếu hiện khi tải bản Windows. Vì vậy đây là tín hiệu yếu, phải đọc cùng câu hỏi giá trong form.
 - **Bản trả tiền đầu tiên (28/01/2027, ca 1–4): 7,99 USD.** Ít nội dung hơn bản đủ, nên rẻ hơn.
 - **Bản 1.0 (25/03/2027): 9,99 USD**, nằm trong mức 8–10 USD Minh đã chốt.
@@ -46,9 +50,9 @@ Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
   - Trên Steam, nhạc và artbook là DLC bán kèm theo gói. Trên itch là mức giá thứ hai có file tặng kèm.
 - **Phần tiền các nơi giữ lại:**
   - **itch:** mặc định 10% (người bán tự chỉnh 0–100%), cộng phí cổng thanh toán 0,30 USD + 2,9%. Một bản 10 USD còn về 8,41 USD. Nguồn: https://itch.io/docs/creators/payments, kiểm 01/11/2026.
-  - **Steam:** UNVERIFIED, vì nằm trong Steam Distribution Agreement chỉ đối tác đã đăng nhập mới đọc được. Không ghi con số nào cho tới khi Minh đọc thỏa thuận lúc mở tài khoản ngày 07/11.
+  - **Steam:** UNVERIFIED, vì nằm trong Steam Distribution Agreement chỉ đối tác đã đăng nhập mới đọc được. Không ghi con số nào cho tới khi Minh đọc thỏa thuận lúc mở tài khoản (24/11, nếu chọn Steam).
 
-## Cổng quyết định ngày 28/12
+## Cổng quyết định ngày 03/12
 
 Dùng 10 cổng của thiết kế gốc (docs/prototype/requirement-checklist.md). Ngưỡng gốc tính trên 8 người, ở đây quy ra tỉ lệ trên số góp ý thật:
 
@@ -69,12 +73,12 @@ Dùng 10 cổng của thiết kế gốc (docs/prototype/requirement-checklist.m
 - ≥ 50% chấm 4–5 cho câu "muốn chơi thêm ca";
 - ≥ 25% sẵn sàng trả từ 5 USD;
 - ≥ 1 người trả tiền thật trên itch;
-- Wishlist hoặc lượt theo dõi trên cửa hàng đã chọn: chỉ ghi lại, không chấm, vì tới 28/12 trang mới mở một tuần.
+- Wishlist hoặc lượt theo dõi trên cửa hàng đã chọn: chỉ ghi lại, không chấm, vì tới 03/12 trang mới mở vài ngày.
 
 **Quyết định:**
 - **LÀM TIẾP:** cổng 2 và 3 đều đạt; ≥ 8/9 cổng người chơi đạt; và ≥ 2/3 tín hiệu thị trường đạt.
 - **SỬA MỘT VÒNG:** trượt cổng 2 hoặc 3, hoặc trượt từ 2 cổng trở lên. Sửa đúng một gói, rồi bản trả tiền vẫn ra ngày 28/01/2027 nếu bản sửa qua được 15 người chơi mới trước 21/01. Không qua thì lùi sang 25/03/2027, ra luôn bản 1.0.
-- **DỪNG:** sau 2 vòng sửa vẫn trượt; hoặc ngày 24/12 có dưới 25 góp ý thật dù đã chạy phương án dự phòng; hoặc tín hiệu thị trường dưới một nửa ngưỡng.
+- **DỪNG:** sau 2 vòng sửa vẫn trượt; hoặc ngày 30/11 có dưới 25 góp ý thật dù đã chạy phương án dự phòng; hoặc tín hiệu thị trường dưới một nửa ngưỡng.
 
 ## Ca 4–5 (làm song song, kiểu Foreman)
 
@@ -97,14 +101,14 @@ Dùng 10 cổng của thiết kế gốc (docs/prototype/requirement-checklist.m
 - **Visa 500, điều kiện 8105:** giờ làm, kể cả việc kinh doanh của mình, tính vào trần trong kỳ học; Minh chốt 40 giờ mỗi 2 tuần. Từ 07/11 là kỳ nghỉ, luật cho kỳ nghỉ phải kiểm ở đây: https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500
 - **ABN:** https://www.abr.gov.au/business-super-funds-charities/applying-abn
 - **Thu nhập và thuế:** https://www.ato.gov.au/businesses-and-organisations/starting-registering-or-closing-a-business
-- **Phỏng vấn thuế của Steam và itch** (W-8BEN cho người không ở Mỹ): làm trong tài khoản, ngày 07/11.
+- **Phỏng vấn thuế của Steam và itch** (W-8BEN cho người không ở Mỹ): itch làm ngày 07/11; nơi bán đã chọn làm ngày 24/11.
 
 ## Giờ công
 
 | Chặng | Giờ Minh | Giờ AI |
 |---|---|---|
-| 07/11 → 28/12 (beta, chọn cửa hàng) | 4 giờ 5 phút (thêm 55 phút nếu chạy phương án dự phòng) | 15 giờ |
-| 29/12 → 28/01/2027 (ca 4, bản trả tiền đầu tiên) | 3 giờ | 25 giờ |
+| 07/11 → 03/12 (beta, chọn chỗ bán) | xem open-beta-plan mục 5 | 15 giờ |
+| 04/12 → 28/01/2027 (ca 4, bản trả tiền đầu tiên) | 3 giờ | 25 giờ |
 | 22/01 → 25/03/2027 (ca 5, bản 1.0) | 6 giờ | 40 giờ |
 
 Giờ AI là ước đoán cho phiên Claude và worker. Giờ của Minh tính vào trần 40 giờ mỗi 2 tuần trong kỳ học; Claude ghi lại mỗi tuần để Minh đối chiếu.
