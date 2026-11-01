@@ -82,7 +82,7 @@ Luật đăng bài lấy từ nghiên cứu ngày 17/10 trong `feedback-outreach
 | Nhóm Việt mà Minh đã ở trong (Facebook, Discord) | Đọc luật nhóm trước; một bài; nói rõ có AI; trả lời mọi bình luận | 3–10 |
 | itch.io "Get Feedback" | Một chủ đề cho mỗi dự án; ghi rõ cần góp ý gì; không chỉ thả link; nên góp ý cho 2 chủ đề của người khác trước | 2–6 |
 | intfiction.org, "Beta Testing Requests" | Tài khoản mới chưa được mở chủ đề ngay (cần nuôi tài khoản 1–2 tuần); tuyển công khai nhưng nhận góp ý riêng; cảm ơn, không cãi | 2–6 (nhưng dài và kỹ) |
-| r/playmygame | Phải có link trực tiếp tới game chơi được miễn phí; gắn flair [PC] (Web); phải là người làm game; khoảng một bài mỗi tháng (luật lấy gián tiếp; lab đang kiểm lại) | 3–8 |
+| r/playmygame | Phải có link trực tiếp tới game chơi được miễn phí; gắn flair [PC] (Web); phải là người làm game; khoảng một bài mỗi tháng. **UNVERIFIED:** luật lấy gián tiếp, và Reddit chặn đọc tự động (403), nên Minh phải tự đọc sidebar và bài ghim trước khi đăng | 3–8 |
 | r/playtesters | Flair "Unpaid Playtest"; viết theo dạng xin người thử, không phải quảng cáo | 2–6 |
 | Trang itch khi bật Public ("In development", có thẻ) | Không cần đăng bài; người tự tìm thấy | 0–10 |
 | Discord: Twine, inkle, Godot (kênh showcase hoặc testing) | Đọc kênh luật trước; không chưa đọc luật đã thả link | 1–5 |
