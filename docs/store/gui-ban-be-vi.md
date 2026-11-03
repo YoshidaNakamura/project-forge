@@ -37,6 +37,9 @@ Trang vẫn để Draft, chỉ ai có link mới vào được.
 >   hay sai cho tới cuối.
 > - Game tự lưu sau mỗi việc bạn xác nhận, nên tắt tab giữa chừng cũng không
 >   mất tiến trình.
+> - Chơi xong, thẻ cuối hiện một **mã hoàn thành** dạng FRG-XXXX-XXXX. Bạn
+>   dán mã đó vào form này (7 phút, không cần email): [FORM LINK]
+> - Bản thử chỉ mở từ 9/11 tới hết 30/11/2026.
 >
 > Bản tiếng Việt do máy (AI) dịch, nên thấy câu nào lạ, khó hiểu thì chụp màn
 > hình gửi mình (trên Windows: **Win + Shift + S**).

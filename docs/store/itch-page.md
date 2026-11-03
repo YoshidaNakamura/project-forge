@@ -50,6 +50,33 @@ A night-shift detective game on an ark ship. Three shifts, three conclusions, on
 
 ---
 
+## Open beta, 9-30 November 2026 (added 03/11; paste on 09/11)
+
+**Pricing**, chosen by Minh on 08/11 (open-beta-plan-vi.md, 1b):
+- A: *No payments*. Keeps the Epic First Run road safe.
+- B: *Paid*, minimum 0, suggested 5 USD. Measures real money, but Epic may treat it as a release (UNVERIFIED).
+
+**Visibility**: Public on 09/11. If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
+
+**Top of the page body** (above "What you actually do"):
+```
+OPEN BETA - 9 to 30 November 2026. Free to play in your browser, about 40 minutes.
+When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
+Paste it into the 7-minute feedback form - no email needed: [FORM LINK]
+I'm looking for 50 honest players: did you file each conclusion because of the
+evidence, or did you guess? Bugs, confusion and blunt opinions all help.
+Made by one developer with an AI assistant (Claude) - details below.
+```
+
+**Known issues** (add under "Honest notes"):
+```
+- Closing the game exactly while the REPORT FILED card or the ending is on screen
+  can lose that card when you come back.
+- The shift log keeps the language it was written in if you switch languages mid-run.
+```
+
+---
+
 ## Page body
 
 > Paste from here down into the description field.
