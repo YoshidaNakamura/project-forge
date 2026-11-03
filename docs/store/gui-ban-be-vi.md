@@ -44,7 +44,8 @@ Trang vẫn để Draft, chỉ ai có link mới vào được.
 > Bản tiếng Việt do máy (AI) dịch, nên thấy câu nào lạ, khó hiểu thì chụp màn
 > hình gửi mình (trên Windows: **Win + Shift + S**).
 >
-> Chơi xong trả lời giúp mình mấy câu:
+> Form có các câu dưới đây. Ai ngại điền form thì nhắn trả lời cho mình cũng
+> được, nhưng nhớ dán kèm mã hoàn thành:
 > 1. Có chỗ nào bạn bị kẹt, không biết làm gì tiếp không? Ở đâu?
 > 2. Câu chữ tiếng Việt có chỗ nào khó hiểu hay nghe "dịch máy" không?
 > 3. Bạn chơi hết cả 3 ca không? Nếu bỏ giữa chừng thì vì sao?
