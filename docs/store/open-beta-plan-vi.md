@@ -28,6 +28,17 @@ Bản 2 theo chốt của Minh ngày 01/11, do phiên THE SYSTEM chuyển. **B�
 - Claude kiểm bit kiểm tra và loại mã trùng;
 - câu mở trả lời dưới 20 ký tự thì không chấm.
 
+## 1b. Giá beta: hai phương án, Minh chọn ngày 08/11
+
+Beta trên itch là **beta có giới hạn thời gian**: trang ghi rõ "Open beta: 9–30 November 2026", và sau 30/11 thì đóng nếu chọn Epic First Run. Theo FAQ của Epic (Claude đọc ngày 03/11), một beta có hạn ở cửa hàng khác không chặn First Run, miễn bản đầy đủ ra mắt ở Epic trước.
+
+| | A. Miễn phí (THE SYSTEM đề xuất) | B. Trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD |
+|---|---|---|
+| Đường Epic First Run | Giữ an toàn: đúng kiểu "limited-time beta" trong FAQ | Có rủi ro: người chơi trả tiền có thể bị coi là đã bán, tức đã phát hành; FAQ không nói (UNVERIFIED) |
+| Đo sẵn lòng trả tiền | Chỉ qua form câu 13 (lời nói, không phải tiền) | Có tiền thật, nhưng tín hiệu yếu: chơi trên trình duyệt không cần trả |
+| Việc 07/11 (cài nhận tiền itch) | Chưa cần cho beta; vẫn nên làm để bán trên itch về sau | Bắt buộc trước 09/11 |
+| Claude đề xuất | **Chọn A**, nếu Minh còn muốn giữ đường Epic First Run | Chọn B nếu Minh đã bỏ ý First Run |
+
 ## 2. Form góp ý
 
 - **Hiện trạng:** Drive của Minh chỉ có một form tên "Untitled form", tạo ngày 17/10. Công cụ Drive của Claude không đọc hay sửa được Google Forms.
@@ -194,7 +205,7 @@ trong game (nếu muốn) và được tặng nhạc cùng artbook của game kh
 | T2 02/11 – T6 06/11 (thi) | Build beta (mã hoàn thành đã xong); chữ trang itch bản 2; form; bài nháp; ảnh 1920×1080; 2 clip dọc (4h) | Không gì | 0 |
 | **T7 07/11** | — | **(1)** Cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế (15 phút) | 0 |
 | CN 08/11 | Gửi Minh bản tóm tắt 1 trang | **(2)** Duyệt build beta, chữ trang itch, form; chọn beta Public hay Restricted (20 phút) | 0 |
-| **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(3)** Bật chế độ đã chọn, trả tiền tùy ý (tối thiểu 0, gợi ý 5 USD). **(4)** Publish form. **(5)** Gửi bạn bè. **(6)** Đăng nhóm Việt thứ nhất (4a). **(7)** Đăng Vibe Coding is Life (4f). **(8)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề (3 + 1 + 15 + 5 + 5 + 15 phút) | 6 |
+| **T2 09/11** | Đẩy build beta lên itch sau khi Minh nói "ok"; kiểm link ở cửa sổ ẩn danh | **(3)** Bật Public, đặt giá theo mục 1b (miễn phí hoặc trả tiền tùy ý), ghi hạn beta 9–30/11 trên trang. **(4)** Publish form. **(5)** Gửi bạn bè. **(6)** Đăng nhóm Việt thứ nhất (4a). **(7)** Đăng Vibe Coding is Life (4f). **(8)** Tạo tài khoản intfiction.org, trả lời 2 chủ đề (3 + 1 + 15 + 5 + 5 + 15 phút) | 6 |
 | T3 10/11 | — | **(9)** Góp ý 2 chủ đề, rồi đăng itch Get Feedback (4b). **(10)** Đăng nhóm Việt về AI hoặc làm game (4a) (20 + 5 phút) | 10 |
 | T4 11/11 | — | **(11)** Đăng r/playmygame (4c) và r/playtesters (4b); đọc sidebar trước (15 phút) | 14 |
 | T5 12/11 | — | **(12)** Vào Detection Club, đọc luật, đăng; đăng diễn đàn Adventure Game Hotspot (4g). **(13)** Đăng một nhóm fan trinh thám hoặc giải đố người Việt (4g). **(14)** Clip 1 lên TikTok hoặc Shorts, nếu đã có tài khoản (4h) (10 + 5 + 10 phút) | 18 |
@@ -206,10 +217,10 @@ trong game (nếu muốn) và được tặng nhạc cùng artbook của game kh
 | T3 24/11 | Soạn sẵn chữ và ảnh trang bán | **(21)** Mở tài khoản chỗ bán đã chọn, tự trả phí đăng nếu có, dựng trang (30 phút) | 35 |
 | T4 25/11 | — | **(22)** Đăng tiếp vào chủ đề cũ trên itch và Reddit (không mở chủ đề mới) (10 phút) | 40 |
 | T6 27/11 | Báo số còn thiếu | **(23)** Gửi 4e cho người đã chơi có để lại email (10 phút) | 45 |
-| **T2 30/11** | **Chốt: ≥ 50 mã hợp lệ** | — | **50** |
+| **T2 30/11** | **Chốt: ≥ 50 mã hợp lệ** | **(23b)** Nếu đã chọn Epic First Run: chuyển trang itch về Draft, beta đóng (2 phút) | **50** |
 | T5 03/12 | Bảng quyết định theo 10 cổng (ROADMAP) | **(24)** Chọn LÀM TIẾP / SỬA / DỪNG (15 phút) | — |
 
-**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 03/12 là 4 giờ 25 phút (24 việc trên). Trong đó 20 phút là 2 clip, chỉ tính khi đã có tài khoản. Chưa tính phương án dự phòng.
+**Việc đầu tiên Minh bấm: Thứ Bảy 07/11/2026.** Tổng giờ của Minh từ 07/11 tới 03/12 là 4 giờ 27 phút (25 việc trên, tính cả việc đóng beta ngày 30/11). Trong đó 20 phút là 2 clip, chỉ tính khi đã có tài khoản. Chưa tính phương án dự phòng.
 
 ## 6. Phương án dự phòng: Thứ Sáu 20/11 mà chưa được 25 mã hợp lệ
 
@@ -237,7 +248,8 @@ Hiện trạng: itch là build 61 (Draft); build 62 đã export và kiểm xong 
   - [ ] mục "Lỗi đã biết": mất thẻ "ĐÃ NỘP" hay đoạn kết nếu đóng game đúng lúc đó; nhật ký ca giữ ngôn ngữ lúc viết;
   - [ ] cách báo lỗi: form câu 14, hoặc bình luận trên trang;
   - [ ] ảnh chụp mới (bảng chứng cứ có chuột);
-  - [ ] giá: trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD.
+  - [ ] giá theo mục 1b (miễn phí hoặc trả tiền tùy ý);
+  - [ ] dòng đầu ghi rõ: "Open beta: 9–30 November 2026" (beta có hạn, để giữ đường Epic First Run).
 - [ ] **Chế độ hiển thị: Public** (ngày 09/11, Minh bấm). Draft không cho tải bản Windows, và người lạ không tìm thấy.
 - [ ] **Form:** đã publish và nộp thử bằng một mã thật, rồi xóa bản nộp thử. Bảng trả lời riêng tư. Câu về quyền riêng tư nằm ở đầu form.
 - [ ] **Mở link game ở cửa sổ ẩn danh**, chơi 1 phút.

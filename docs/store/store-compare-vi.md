@@ -1,6 +1,6 @@
 # Chọn cửa hàng trả tiền: Epic, Steam, itch (bảng cho ngày chọn T2 23/11/2026, hạn chót 30/11)
 
-Bản 01/11/2026, theo chốt của Minh do THE SYSTEM chuyển: thử Epic Games Store trước, so với Steam và itch, nhìn thị trường rồi mới chọn. Open beta vẫn chạy trên itch.
+Bản 01/11/2026, sửa 03/11 (FAQ Epic First Run đã kiểm), theo chốt của Minh do THE SYSTEM chuyển: thử Epic Games Store trước, so với Steam và itch, nhìn thị trường rồi mới chọn. Open beta vẫn chạy trên itch.
 **Luật của bảng:** chỉ ghi số liệu có nguồn chính thức, Claude tự đọc ngày 01/11/2026. Lab OpenMausBot đã hết lượt nên không tra được. Thiếu nguồn thì ghi UNVERIFIED. Ô "dễ được tìm thấy" chỉ ghi số liệu có nguồn, không ghi cảm nhận.
 
 | Tiêu chí | Epic Games Store | Steam | itch.io |
@@ -10,29 +10,48 @@ Bản 01/11/2026, theo chốt của Minh do THE SYSTEM chuyển: thử Epic Game
 | Thời gian trước khi bán được | Khâu giấy tờ mất tới 10 ngày làm việc; xác minh người bán, thuế và tài khoản nhận tiền mất tới 2 tuần [1]. Không thấy quy định phải chờ một số ngày cố định | Chờ 30 ngày từ lúc trả phí; trang "coming soon" phải công khai ít nhất 2 tuần trước ngày phát hành [6] | Không có |
 | Wishlist / trang trước khi ra | Có wishlist [2]; dựng "product home page" ngay sau Onboarding [1] | Có trang "coming soon" và wishlist [6] | Không có wishlist; có "follow" và mục "In development" (UNVERIFIED trên trang chính thức) |
 | Early Access | **Có:** bật "Early Access Product" và làm trang FAQ trả lời 3 câu bắt buộc [3] | Có (bộ câu hỏi Early Access trên trang bán) | Bán bản đang làm được (UNVERIFIED trên trang chính thức) |
-| Bán cùng lúc ở nơi khác | Được, trừ khi tham gia **Epic First Run**: chương trình độc quyền tự chọn, cho giữ 100% trong 6 tháng đầu cùng chỗ trên trang chủ và bộ sưu tập riêng. **Game đã ra mắt ở một cửa hàng PC khác thì không được vào First Run** [4] | Được, không thấy yêu cầu độc quyền (UNVERIFIED trên trang chính thức) | Được (UNVERIFIED trên trang chính thức) |
+| Bán cùng lúc ở nơi khác | Được, trừ khi tham gia **Epic First Run** (mục riêng bên dưới) [4][13] | Được, không thấy yêu cầu độc quyền (UNVERIFIED trên trang chính thức) | Được (UNVERIFIED trên trang chính thức) |
 | Khai báo AI | Không tìm thấy quy định bắt buộc trong tài liệu Epic (tìm 01/11; UNVERIFIED). Vẫn tự ghi trên trang, đúng luật trung thực của GSMstudio | Bắt buộc trong Content Survey: nội dung tạo sẵn và tạo khi chạy [7] | Bắt buộc gắn thẻ ở mục "AI Disclosure"; thiếu thì có thể bị gỡ [9] |
 | Quy mô (số do chính nơi bán công bố) | Hơn 295 triệu người dùng ở 187 nước [2]. Năm 2025: kỷ lục 78 triệu người dùng PC hoạt động mỗi tháng; người chơi chi 400 triệu USD cho game của hãng ngoài trên PC (+57%) [10] | Đỉnh 41.977.951 người dùng cùng lúc (trang thống kê của Valve, 01/11/2026) [11]. Valve không công bố doanh thu năm 2025 hay 2026. Số 11,1 tỉ USD cho nửa đầu 2026 là ước tính của Alinea Analytics, bên thứ ba | Không có số chính thức (UNVERIFIED) |
 | Sự kiện cho game chưa ra | First Run (độc quyền) [4] | Next Fest 14–21/06/2027, đăng ký trước 25/04/2027, mỗi game một lần [12]. Ra bản trả tiền trước đó thì mất quyền dự | Game jam, bảng "Get Feedback" |
+
+## Epic First Run: điều kiện (Claude tự đọc FAQ [13] ngày 03/11, trùng với bản THE SYSTEM đối chiếu)
+
+- **Là gì:** chương trình độc quyền tự chọn. Trong 6 tháng đầu người làm game giữ 100% doanh thu ròng, không giới hạn số tiền; game được xếp chỗ ở trang chủ, trang bộ sưu tập và bài biên tập.
+- **Game nào được vào:** game mới, chưa từng phát hành ở cửa hàng PC nào khác, chưa từng nằm trong gói thuê bao của cửa hàng khác [13].
+- **Beta ở nơi khác:** đã có demo, hoặc đã chạy **beta có giới hạn thời gian** ở cửa hàng khác, thì vẫn được vào, miễn bản đầy đủ ra mắt ở Epic trước và giữ độc quyền trên mọi cửa hàng PC trong 6 tháng đầu [13].
+- **Early Access:** thời gian Early Access tính vào 6 tháng độc quyền [13].
+- **Bán ở cửa hàng khác trong 6 tháng:**
+  - chỉ qua hệ thống "keyless" của Epic, nghĩa là người mua ở cửa hàng đối tác nhận game vào thư viện Epic;
+  - đối tác được nêu: Green Man Gaming, Fanatical, Genba Digital, Humble Bundle và một số nơi khác [13];
+  - **không có Steam và itch**, nên bán trên Steam hay itch phải chờ hết 6 tháng (thời gian chờ này Claude suy ra từ FAQ).
+- **Bán trên web của chính mình trong 6 tháng:** theo lab, được phép. Claude chưa mở được câu trả lời này trên trang.
+- **Phải có achievements trên PC:** theo lab, đọc từ trang tài liệu; Claude chưa đối chiếu, UNVERIFIED. Nếu đúng thì phải tích hợp EOS SDK vào Godot để có achievements. Đây là việc code có khối lượng chưa ước được, phải kiểm trước ngày 23/11.
 
 **Không so được hai con số người dùng:** số của Steam là người dùng cùng lúc, số của Epic là người dùng mỗi tháng, hai chỉ số khác nhau.
 
 ## Điều quan trọng riêng cho Forge
 
-1. **Beta công khai trên itch có thể khóa cửa Epic First Run.** Claude đọc trực tiếp trên trang tài liệu Epic [4] (mở bằng trình duyệt có JavaScript ngày 01/11) câu: game đã ra mắt ở một cửa hàng PC khác thì không vào được First Run. Chưa có nguồn thứ hai để kiểm chéo: bài tin của Epic chỉ nói chương trình nhận game mới ra từ 16/10/2023. Beta trả tiền tùy ý ở chế độ Public ngày 09/11 có tính là "đã ra mắt" không: UNVERIFIED.
-   - Muốn giữ đường First Run thì **trước 09/11** Minh hỏi Epic Developer Support (eoshelp.epicgames.com).
-   - Hoặc để beta ở chế độ Restricted, có mật khẩu, thay vì Public. Đổi lại, người lạ sẽ không tự tìm thấy beta.
-   - Bỏ First Run thì Epic vẫn cho giữ 100% của 1 triệu USD đầu mỗi năm, nhưng mất phần chỗ trên trang chủ.
+1. **Beta trên itch giữ được đường First Run, nếu là beta có hạn thật** [13]:
+   - trang itch ghi rõ beta đóng ngày 30/11/2026;
+   - bản đầy đủ (ca 4–5) không ra ở cửa hàng PC nào trước ngày chọn;
+   - **beta miễn phí là an toàn nhất**. Beta trả tiền tùy ý có thể bị coi là đã bán, tức đã phát hành; Epic xử lý trường hợp này thế nào thì FAQ không nói (UNVERIFIED). Hai phương án giá beta ở open-beta-plan-vi.md mục 1b; Minh chọn trước 09/11.
 2. **Với một game nhỏ, mức phí ngang nhau:** Epic và Steam cùng 100 USD. Về phần nơi bán giữ lại, Epic giữ 0% dưới 1 triệu USD mỗi năm, còn của Steam thì chưa kiểm được.
 3. **Quy mô có nguồn:** người chơi chi 400 triệu USD cho game của hãng ngoài trên Epic năm 2025 [10]. Steam không công bố số tương ứng, nên không ghi tỉ lệ so sánh nào.
 
-## Đề xuất tạm của Claude (Minh quyết ngày 23/11), độ tin 60%
+## Đề xuất tạm của Claude (Minh quyết ngày 23/11), độ tin 55%
 
-- **Steam làm cửa hàng chính, giữ itch song song, Epic thêm sau khi đã có doanh thu**, vì cả ba nơi đều không đòi độc quyền nếu không vào First Run. Lý do:
-  - First Run, đòn bẩy hiển thị lớn nhất của Epic, nhiều khả năng đóng với Forge vì beta công khai trên itch;
-  - Steam có wishlist và Next Fest, và quy mô người dùng cùng lúc do chính Valve công bố;
-  - mức phí như nhau.
-- **Chọn Epic trước nếu:** trước 09/11 Epic xác nhận beta trên itch không chặn First Run, và Minh chấp nhận độc quyền 6 tháng để đổi lấy chỗ trên trang chủ.
+Sửa ngày 03/11. Đề xuất cũ (Steam trước) dựa trên giả định First Run đã đóng; FAQ cho thấy nó vẫn mở nếu beta có hạn.
+
+- **Nghiêng về Epic First Run trước, Steam và itch sau 6 tháng**, với điều kiện beta miễn phí và có hạn, và yêu cầu achievements không quá nặng. Lý do:
+  - **hai đường không ngang nhau.** Đi Epic First Run trước thì 6 tháng sau vẫn lên được Steam và itch, vì Steam và itch không đòi game chưa từng phát hành ở đâu (UNVERIFIED trên trang chính thức). Đi Steam trước thì cửa First Run đóng hẳn, vì game đã phát hành ở cửa hàng PC khác [13];
+  - First Run cho 100% doanh thu 6 tháng và chỗ trên trang chủ Epic, đúng thứ một game nhỏ thiếu nhất là người tìm thấy;
+  - Minh đã muốn thử Epic trước;
+  - cái giá: bản trên Steam và itch lùi 6 tháng, từ 28/01/2027 sang 28/07/2027, và mất wishlist Steam trong thời gian đó.
+- **Chọn Steam trước nếu:**
+  - Minh muốn beta trả tiền tùy ý, tức chấp nhận mất First Run;
+  - hoặc achievements bắt buộc mà tích hợp vào Godot quá nặng;
+  - hoặc số liệu beta cho thấy người chơi tìm tới chủ yếu từ cộng đồng gần với Steam (Reddit, Discord).
 - **Số liệu beta ngày 23/11 có thể đổi đề xuất:**
   - nếu người chơi beta tìm tới chủ yếu từ itch và có người trả tiền thật ở đó, thì bán trên itch trước, 0 phí;
   - nếu tín hiệu muốn trả tiền yếu, thì chưa trả phí ở đâu cả.
@@ -58,3 +77,4 @@ Bản 01/11/2026, theo chốt của Minh do THE SYSTEM chuyển: thử Epic Game
 10. https://store.epicgames.com/news/epic-games-store-2025-year-in-review
 11. https://store.steampowered.com/stats/stats/
 12. https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027
+13. https://store.epicgames.com/en-US/distribution/revenue-programs/epic-first-run-program (FAQ, Claude mở từng câu ngày 03/11)
