@@ -21,6 +21,10 @@ Bản 2 theo chốt của Minh ngày 01/11, do phiên THE SYSTEM chuyển. **B�
   - Bản web thì ai cũng đọc được code, nên đây là bộ lọc lỗi gõ và mã bịa, không phải bảo mật.
 - **Trạng thái 01/11:** đang làm theo kiểu Foreman. Test và bản tham chiếu do Claude viết; code trong game do worker viết. Qua đủ cổng thì commit; không đẩy itch, không push.
 
+**Đếm mỗi ngày từ ngày mở beta** (lệnh "tổng lực" 05/11), không chờ mốc 20/11:
+- form ghi câu trả lời vào một Google Sheet của Minh;
+- mỗi tối Claude đọc sheet qua kết nối Drive, chạy `python tools/check_completion_code.py --csv <file> --column <cột mã>` và báo dòng `SUMMARY valid=… invalid=… duplicate=…`.
+
 **Mốc 50 chỉ đếm người có mã hợp lệ, mỗi mã một lần.** Người bỏ dở giữa chừng vẫn được góp ý qua form, nếu trả lời đúng câu chỉ người đã chơi mới biết ("Lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai?", đáp án BIO-6). Những góp ý này được đọc và dùng để sửa game, nhưng không tính vào 50.
 
 **Lọc spam:**

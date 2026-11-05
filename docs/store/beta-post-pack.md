@@ -1,0 +1,103 @@
+# Gói bài đăng open beta: đăng một lượt (soạn 05/11/2026)
+
+Theo lệnh "tổng lực" của Minh ngày 05/11: mọi kênh đăng **cùng một buổi**, ngày mở beta (07/11 hoặc 09/11, theo quyết định D2), thay cho lịch rải 09–12/11.
+**Minh tự đăng.** Claude không đăng gì. Trước khi đăng, thay hai chỗ trống:
+- `[GAME LINK]` = link trang itch (sau khi bật Public);
+- `[FORM LINK]` = link form đã publish.
+
+Mỗi bài đều nói rõ game làm cùng AI (Claude). Nếu D1 chọn B (trả tiền tùy ý), đổi "miễn phí" và "Free" thành "miễn phí, ai muốn ủng hộ thì tùy" và "Free (pay what you want)".
+
+Thứ tự dưới đây tính sẵn thời gian: chỗ nào phải đọc luật trước thì để sau. Tổng 60 phút.
+
+| # | Kênh | Việc trước khi đăng | Phút |
+|---|---|---|---|
+| 1 | Bạn bè (nhắn riêng) | — | 10 |
+| 2 | Nhóm Facebook Việt mà Minh đã ở trong (1–2 nhóm về game, AI hoặc trinh thám) | Đọc luật nhóm | 5 |
+| 3 | Facebook "Vibe Coding is Life" | Đọc luật nhóm | 5 |
+| 4 | itch "Get Feedback" | Góp ý cho 2 chủ đề của người khác trước | 15 |
+| 5 | r/playmygame, rồi r/playtesters | Đọc sidebar và bài ghim (luật UNVERIFIED) | 10 |
+| 6 | Discord "Detection Club" (Mystery Gamedev) và diễn đàn Adventure Game Hotspot | Vào nhóm, đọc kênh luật | 10 |
+| 7 | intfiction.org | Tài khoản mới chưa được mở chủ đề ngay: hôm nay chỉ tạo tài khoản và trả lời 2 chủ đề; bài đăng (mục 7) để dành tới khi được phép | 5 |
+
+Ảnh đính kèm cho mọi bài: `build/screenshots/1920x1080/05_case_board.png` (bảng chứng cứ).
+
+---
+
+## 1. Bạn bè
+
+Dùng nguyên bộ tin `gui-ban-be-vi.md` mục 2. Đã có dòng về mã hoàn thành, link form và hạn beta 9–30/11.
+
+## 2. Nhóm Facebook Việt
+```
+Chào mọi người. Mình là du học sinh, đang làm một game trinh thám pixel nhỏ tên
+Project Forge, làm cùng trợ lý AI (truyện và code viết cùng Claude, tranh nền và
+chân dung có dùng AI vẽ). Game miễn phí, chơi trên trình duyệt máy tính, 40 phút,
+có tiếng Việt (bản dịch do máy làm).
+
+Bạn là kiểm toán viên ca đêm trên một con tàu di cư: đọc dấu vết, xếp chứng cứ
+lên bảng, nộp ba kết luận, và game không nói bạn đúng hay sai cho tới cuối.
+
+Bản thử chỉ mở từ nay tới hết 30/11, mình cần 50 người chơi thử. Chơi xong, thẻ
+cuối hiện một mã FRG-…, bạn dán mã vào form (7 phút, không cần email):
+Game: [GAME LINK]
+Form: [FORM LINK]
+
+Lần đầu mở game chọn Tiếng Việt, và tắt bộ gõ (Unikey/EVKey) khi chơi vì nó có
+thể nuốt phím W, S, D, E. Cảm ơn mọi người!
+```
+
+## 3. Vibe Coding is Life
+```
+I built a small pixel detective game with Claude (Claude Code wrote the code with
+me; the story too). It's free in the browser, about 40 minutes, nine languages -
+and I need 50 honest playtesters by 30 November.
+
+You audit a night shift on a generation ship, pin evidence to a case board and file
+three conclusions; nothing tells you if you were right until the end. The last card
+shows a completion code - paste it into a 7-minute form (no email needed).
+
+Game: [GAME LINK]   Form: [FORM LINK]
+Blunt feedback welcome, especially: did the deduction feel fair, or did you guess?
+(Backdrops, portraits and cover are AI images too; music, sound and UI come from
+the game's own scripts.)
+```
+
+## 4. itch "Get Feedback"
+Tiêu đề: `Free browser mystery (40 min) - looking for 50 playtesters: is the deduction fair?`
+```
+Project Forge is a short pixel detective game: you audit a night shift on a
+generation ship, pin evidence to a case board and file three conclusions - and the
+game never tells you if you were right until the end.
+
+What I'd love to know: did you file each conclusion because of the evidence, or did
+you guess? Where did you get stuck? The last card shows a completion code; paste it
+into a 7-minute form (no email needed).
+
+Game: [GAME LINK]   Form: [FORM LINK]
+Free, browser, 40 min, keyboard or gamepad, mouse on the board. Open beta until
+30 November. Nine languages (machine-translated). How it was made: the story and
+code were written with an AI assistant (Claude); the backdrops, portraits and cover
+are AI images; music, sound and UI come from the game's own scripts. Bug reports
+are very welcome.
+```
+
+## 5. Reddit
+- **r/playmygame:**
+  - Tiêu đề: `[PC] (Web) Project Forge - a free 40-minute detective game where nothing tells you if you're right`
+  - Gắn flair [PC] (Web), đính 1 ảnh.
+  - Nội dung: 5 dòng đầu của mục 4, cộng hai link và dòng "How it was made".
+- **r/playtesters:**
+  - Flair "Unpaid Playtest".
+  - Nội dung: nguyên mục 4.
+- Trả lời mọi bình luận trong 24 giờ đầu.
+
+## 6. Detection Club và Adventure Game Hotspot
+Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác.
+
+## 7. intfiction.org (đăng khi tài khoản được phép mở chủ đề)
+Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng `[GAME LINK]`, thêm câu về mã hoàn thành và form, ghi hạn beta 30/11. Giữ lối của diễn đàn: tuyển công khai, góp ý gửi riêng, có ghi chú nội dung và 2–4 câu hỏi đánh số.
+
+## Không đăng hôm nay
+
+- **TikTok / YouTube Shorts:** chỉ khi Minh đã tạo tài khoản. Kịch bản clip ở open-beta-plan-vi.md mục 4h.
+- **Mọi kênh trả tiền:** không dùng.

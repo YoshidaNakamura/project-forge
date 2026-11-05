@@ -115,12 +115,21 @@ def main(argv: list) -> int:
     else:
         codes = argv
     seen = set()
+    valid = invalid = duplicates = 0
     for code in codes:
         result = decode(code)
         key = _normalise(code)
         dup = " DUPLICATE" if result.get("ok") and key in seen else ""
+        if not result.get("ok"):
+            invalid += 1
+        elif dup:
+            duplicates += 1
+        else:
+            valid += 1
         seen.add(key)
         print(code, result, dup)
+    # The beta's count (01/11: fifty real responses), read every day.
+    print("SUMMARY valid=%d invalid=%d duplicate=%d" % (valid, invalid, duplicates))
     return 0
 
 

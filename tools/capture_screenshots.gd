@@ -70,11 +70,24 @@ func _initialize() -> void:
 	DisplayServer.window_set_position(
 		DisplayServer.screen_get_position() + DisplayServer.screen_get_size() - Vector2i(6, 6)
 	)
+	var size := Vector2i.ZERO
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			_lang = arg.trim_prefix("--lang=")
+		elif arg.begins_with("--size="):
+			var parts := arg.trim_prefix("--size=").split("x")
+			if parts.size() == 2:
+				size = Vector2i(int(parts[0]), int(parts[1]))
 	if not _lang.is_empty():
 		_out_dir = "res://build/screenshots/lang/%s" % _lang
+		_extra_dir = _out_dir
+	# Store pages ask for more than the 1280x720 window: Steam's screenshots
+	# start at 1920x1080 (store assets page, read 01/11), three times 640x360.
+	if size != Vector2i.ZERO:
+		# A framed window may not outgrow the screen; a borderless one may.
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		DisplayServer.window_set_size(size)
+		_out_dir = "res://build/screenshots/%dx%d" % [size.x, size.y]
 		_extra_dir = _out_dir
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_extra_dir))
