@@ -21,7 +21,7 @@ A night-shift detective game on an ark ship. Three shifts, three conclusions, on
 **Classification**: Games
 **Kind of project**: HTML (playable in browser)
 **Release status**: Released (itch offers no other status for this project; the page says it is still being tested)
-**Pricing**: No payments — tick *Donations accepted* underneath
+**Pricing**: No payments, with *Donations accepted* left **off** during the beta (D1, 06/11: a free limited-time beta keeps the Epic First Run road open)
 
 **Genre**: Adventure
 **Tags**: `detective`, `mystery`, `investigation`, `pixel-art`, `sci-fi`, `story-rich`, `narrative`, `singleplayer`
@@ -50,22 +50,27 @@ A night-shift detective game on an ark ship. Three shifts, three conclusions, on
 
 ---
 
-## Open beta, 9-30 November 2026 (added 03/11; paste on 09/11)
+## Open beta, 7-30 November 2026 (added 03/11; paste on 07/11)
 
 **Pricing**, chosen by Minh on 08/11 (open-beta-plan-vi.md, 1b):
 - A: *No payments*. Keeps the Epic First Run road safe.
 - B: *Paid*, minimum 0, suggested 5 USD. Measures real money, but Epic may treat it as a release (UNVERIFIED).
 
-**Visibility**: Public on 09/11. If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
+**Visibility**: Public on 07/11 (Minh clicks). If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
 
 **Top of the page body** (above "What you actually do"):
 ```
-OPEN BETA - 9 to 30 November 2026. Free to play in your browser, about 40 minutes.
+OPEN BETA - 7 to 30 November 2026. Free to play in your browser, about 40 minutes.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
 Paste it into the 7-minute feedback form - no email needed: [FORM LINK]
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
+```
+
+**Copyright line** (last line of the page body, D4, 06/11; the same line is in the game's credits from build 64):
+```
+© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer.
 ```
 
 **Known issues** (add under "Honest notes"):

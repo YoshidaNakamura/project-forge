@@ -1,5 +1,17 @@
 # Project Forge: 4 quyết định cho tối 06/11 (D1–D4)
 
+## Minh đã chọn ngày 06/11 (THE SYSTEM chuyển)
+
+- **D1:** beta **miễn phí**. Sẵn lòng trả tiền đo bằng form câu 13.
+- **D2:** mở beta công khai **07/11**, đóng **30/11**.
+- **D3:** **chờ** số liệu beta, chốt chỗ bán ngày **23/11**. Chưa làm achievements, chưa mở tài khoản cửa hàng nào.
+- **D4:**
+  - thêm dòng "© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer." ngay, trong game và trên trang itch. Màn credits đã có từ build 64; chữ cho trang itch nằm trong itch-page.md;
+  - lưu mã băm và ngày của từng build (`builds.md`);
+  - mã hóa PCK để làm trước bản bán.
+
+Phần dưới là bản đề xuất gốc, giữ lại để đối chiếu.
+
 Soạn ngày 05/11 theo danh sách tổng `AI-Automation\plans\TONG-LUC-06-11.md`. Minh trả lời một lượt; mỗi mục có lựa chọn Claude khuyên.
 
 ## D1. Giá beta trên itch (9–30/11)

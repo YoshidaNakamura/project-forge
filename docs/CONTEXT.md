@@ -3217,3 +3217,16 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   briefing; the sign-off code from Main decoded by the checker. Still
   Draft: Public, the form, the posts, the price and any store account wait
   for Minh's D1-D4 (docs/store/QUYET-DINH-06-11.md).
+- 2026-11-06 (session 18, cont. 124): MINH'S D1-D4, BUILD 64 ON DRAFT.
+  Minh chose (relayed by THE SYSTEM): D1 free beta, willingness to pay via
+  form question 13; D2 public 07/11, closes 30/11; D3 wait for beta numbers,
+  choose the store 23/11 (no achievements, no store account yet); D4 the
+  copyright line now in the game and on the itch page, build hashes kept,
+  PCK encryption before the paid release. The credits carry "© 2026
+  GSMstudio. All rights reserved. Do not decompile or reverse-engineer."
+  between the licence notice (now 140 px) and the key hint, English in
+  every language; test_copyright_notice red first; all gates passed; build
+  64 pushed html then windows, both processed; hashes in builds.md. The
+  store docs now say 7-30 November, free, donations off. Minh's morning of
+  07/11: play the Draft, Secret URL, publish the form, Public, then post
+  everything once from beta-post-pack.md.

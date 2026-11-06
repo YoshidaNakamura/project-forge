@@ -34,7 +34,7 @@ Bản 2 theo chốt của Minh ngày 01/11, do phiên THE SYSTEM chuyển. **B�
 
 ## 1b. Giá beta: hai phương án, Minh chọn ngày 08/11
 
-Beta trên itch là **beta có giới hạn thời gian**: trang ghi rõ "Open beta: 9–30 November 2026", và sau 30/11 thì đóng nếu chọn Epic First Run. Theo FAQ của Epic (Claude đọc ngày 03/11), một beta có hạn ở cửa hàng khác không chặn First Run, miễn bản đầy đủ ra mắt ở Epic trước.
+**Minh chọn ngày 06/11: A, miễn phí; mở 07/11** (D1, D2). Beta trên itch là **beta có giới hạn thời gian**: trang ghi rõ "Open beta: 7–30 November 2026", và sau 30/11 thì đóng nếu chọn Epic First Run. Theo FAQ của Epic (Claude đọc ngày 03/11), một beta có hạn ở cửa hàng khác không chặn First Run, miễn bản đầy đủ ra mắt ở Epic trước.
 
 | | A. Miễn phí (THE SYSTEM đề xuất) | B. Trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD |
 |---|---|---|
@@ -253,8 +253,9 @@ Hiện trạng: itch là build 61 (Draft); build 62 đã export và kiểm xong 
   - [ ] cách báo lỗi: form câu 14, hoặc bình luận trên trang;
   - [ ] ảnh chụp mới (bảng chứng cứ có chuột);
   - [ ] giá theo mục 1b (miễn phí hoặc trả tiền tùy ý);
-  - [ ] dòng đầu ghi rõ: "Open beta: 9–30 November 2026" (beta có hạn, để giữ đường Epic First Run).
-- [ ] **Chế độ hiển thị: Public** (ngày 09/11, Minh bấm). Draft không cho tải bản Windows, và người lạ không tìm thấy.
+  - [ ] dòng đầu ghi rõ: "Open beta: 7–30 November 2026" (beta có hạn, để giữ đường Epic First Run);
+  - [ ] dòng © ở cuối trang (D4).
+- [ ] **Chế độ hiển thị: Public** (ngày 07/11, Minh bấm). Draft không cho tải bản Windows, và người lạ không tìm thấy.
 - [ ] **Form:** đã publish và nộp thử bằng một mã thật, rồi xóa bản nộp thử. Bảng trả lời riêng tư. Câu về quyền riêng tư nằm ở đầu form.
 - [ ] **Mở link game ở cửa sổ ẩn danh**, chơi 1 phút.
 - [ ] **Trang chỗ bán** (sau ngày chọn 23/11; nếu là Steam thì dùng `steam-page.md`):

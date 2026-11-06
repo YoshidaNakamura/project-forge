@@ -1,6 +1,6 @@
 # Gói bài đăng open beta: đăng một lượt (soạn 05/11/2026)
 
-Theo lệnh "tổng lực" của Minh ngày 05/11: mọi kênh đăng **cùng một buổi**, ngày mở beta (07/11 hoặc 09/11, theo quyết định D2), thay cho lịch rải 09–12/11.
+Theo lệnh "tổng lực" của Minh ngày 05/11: mọi kênh đăng **cùng một buổi**, ngày mở beta **07/11** (D2, Minh chọn 06/11), thay cho lịch rải 09–12/11.
 **Minh tự đăng.** Claude không đăng gì. Trước khi đăng, thay hai chỗ trống:
 - `[GAME LINK]` = link trang itch (sau khi bật Public);
 - `[FORM LINK]` = link form đã publish.
@@ -25,7 +25,7 @@ Thứ tự dưới đây tính sẵn thời gian: chỗ nào phải đọc luậ
 
 ## 1. Bạn bè
 
-Dùng nguyên bộ tin `gui-ban-be-vi.md` mục 2. Đã có dòng về mã hoàn thành, link form và hạn beta 9–30/11.
+Dùng nguyên bộ tin `gui-ban-be-vi.md` mục 2. Đã có dòng về mã hoàn thành, link form và hạn beta 7–30/11.
 
 ## 2. Nhóm Facebook Việt
 ```

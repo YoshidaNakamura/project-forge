@@ -13,7 +13,7 @@ Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
 | T6 06/11/2026 | Minh thi môn cuối (EFB201) | — |
 | T7 07/11 | **Việc đầu tiên Minh bấm:** cài nhận tiền trên itch (PayPal hoặc Stripe) và mẫu thuế, để bật chế độ trả tiền tùy ý | Minh, 15 phút |
 | CN 08/11 | Minh duyệt: build beta, chữ trang itch, form; **chọn giá beta: miễn phí hay trả tiền tùy ý** (lưu ý Epic bên dưới) | Minh, 20 phút |
-| **T2 09/11** | **Mở open beta trên itch, có hạn tới 30/11** (miễn phí hoặc trả tiền tùy ý, theo lựa chọn 08/11); publish form; gửi bạn bè; đăng nhóm Việt và Vibe Coding is Life | Minh bấm, Claude đẩy build sau khi Minh duyệt |
+| **T7 07/11** | **Mở open beta trên itch, miễn phí, có hạn tới 30/11** (D1, D2: Minh chọn 06/11). Minh chơi thử Draft, lấy Secret URL, publish form, bật Public, đăng một lượt theo `beta-post-pack.md` | Minh bấm; build 64 đã trên Draft |
 | T3 10/11 – T5 12/11 | Đăng itch Get Feedback, Reddit, Discord trinh thám, nhóm fan Việt, clip ngắn (nếu đã có tài khoản) | Minh, theo open-beta-plan mục 5 |
 | **T6 20/11** | **Chốt giữa kỳ:** dưới 25 mã hoàn thành thì chạy phương án dự phòng (open-beta-plan mục 6) | Claude đếm, Minh bấm |
 | **T2 23/11** | **Chọn chỗ bán: Epic, Steam hay itch** (bảng store-compare-vi.md, cộng số liệu 2 tuần beta). Hạn chót 30/11 | Claude soạn bảng, Minh chọn, 15 phút |
@@ -43,7 +43,7 @@ Kế hoạch beta chi tiết ở [open-beta-plan-vi.md](open-beta-plan-vi.md).
 ## Giá (Minh chốt; Claude đề xuất số lẻ)
 
 - **100 USD không phải giá bán.** Đó là phí đăng ký Steam Direct, trả một lần cho mỗi game, không hoàn lại, chỉ phải trả nếu ngày 23/11 chọn Steam. Valve trả lại khoản này khi game đạt 1.000 USD doanh thu gộp đã điều chỉnh trên Steam. Nguồn: https://partner.steamgames.com/doc/gettingstarted/appfee, kiểm 01/11/2026. Phí đăng của Epic ghi ở store-compare-vi.md.
-- **Beta trên itch (09/11–30/11):** Minh chọn ngày 08/11 giữa miễn phí (giữ an toàn đường Epic First Run; đo sẵn lòng trả bằng form câu 13) và trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD (đo được tiền thật, nhưng có rủi ro mất First Run). Dù chọn cách nào, bản chơi trên trình duyệt vẫn chơi được không cần trả, nên tiền thật trên itch luôn là tín hiệu yếu.
+- **Beta trên itch (07/11–30/11), Minh chọn miễn phí ngày 06/11 (D1).** Phương án đã cân nhắc: Minh chọn ngày 08/11 giữa miễn phí (giữ an toàn đường Epic First Run; đo sẵn lòng trả bằng form câu 13) và trả tiền tùy ý, tối thiểu 0, gợi ý 5 USD (đo được tiền thật, nhưng có rủi ro mất First Run). Dù chọn cách nào, bản chơi trên trình duyệt vẫn chơi được không cần trả, nên tiền thật trên itch luôn là tín hiệu yếu.
 - **Bản trả tiền đầu tiên (28/01/2027, ca 1–4): 7,99 USD.** Ít nội dung hơn bản đủ, nên rẻ hơn.
 - **Bản 1.0 (25/03/2027): 9,99 USD**, nằm trong mức 8–10 USD Minh đã chốt.
 - **Gói "Case Files", 14,99 USD:** game, cộng 3 vật phẩm chỉ dùng thứ mình có quyền:
