@@ -26,6 +26,7 @@ const ASSISTED := "Written with an AI assistant (Claude): the story and all the 
 ## the original, so in English this line is not shown: it appears only in a
 ## language whose catalogue translates it, worded in that language.
 const MACHINE_MADE := "This translation is machine-made (AI)."  # i18n
+const COPYRIGHT := "© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer."
 ## The engine's heading: everything above it ends before this.
 const ENGINE_Y := 144.0
 
@@ -59,7 +60,7 @@ func _ready() -> void:
 	# The notice keeps its own line breaks (about 80 characters); a column
 	# that wide, centred, reads as a document rather than a ragged edge.
 	notice.position = Vector2(138, 164)
-	notice.size = Vector2(368, 156)
+	notice.size = Vector2(368, 140)
 	notice.scroll_active = true
 	notice.bbcode_enabled = false
 	notice.add_theme_font_size_override("normal_font_size", 12)
@@ -67,6 +68,11 @@ func _ready() -> void:
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.text = Engine.get_license_text() + "\n\n" + font_notice()
 	_root.add_child(notice)
+
+	# Whose the game is, before the beta goes public (D4, 06/11). A legal
+	# notice, so it stays in English in every language.
+	var rights := _line(COPYRIGHT, Vector2(0, 310), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
+	rights.name = "Copyright"
 
 	var hint := _line(tr("ESC back"), Vector2(0, 330), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
 	hint.name = "Hint"
