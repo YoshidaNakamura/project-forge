@@ -1,0 +1,6 @@
+88cba27b16c088c71cbef4f98fe86d68 *assets/audio/finale_music.ogg
+a37b04f6430c5734d2520446c3255d69 *assets/audio/tension_high.ogg
+dd2b4790e963bc12d931729bd5450d25 *assets/audio/cargo_music.ogg
+f479755066714f456ee0629938d7a406 *assets/audio/growth_music.ogg
+f630d0ca34a2a6e0fbe8bad735ad0659 *assets/audio/holding_music.ogg
+feaa2f5d53555ad833c9fb3f6560f706 *assets/audio/tension_low.ogg
