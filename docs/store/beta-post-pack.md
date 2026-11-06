@@ -3,9 +3,9 @@
 Theo lệnh "tổng lực" của Minh ngày 05/11: mọi kênh đăng **cùng một buổi**, ngày mở beta **07/11** (D2, Minh chọn 06/11), thay cho lịch rải 09–12/11.
 **Minh tự đăng.** Claude không đăng gì. Trước khi đăng, thay hai chỗ trống:
 - `[GAME LINK]` = link trang itch (sau khi bật Public);
-- `[FORM LINK]` = link form đã publish.
+- `[FORM LINK]` = link form đã publish. Dựng form theo `form-beta-paste.md` trước: bản nháp 6 câu trong Drive (17/10) chưa có câu dán mã hoàn thành, đừng publish bản đó.
 
-Mỗi bài đều nói rõ game làm cùng AI (Claude). Nếu D1 chọn B (trả tiền tùy ý), đổi "miễn phí" và "Free" thành "miễn phí, ai muốn ủng hộ thì tùy" và "Free (pay what you want)".
+Mỗi bài đều nói rõ game làm cùng AI (Claude). D1 đã chốt ngày 06/11: beta miễn phí, nên giữ nguyên chữ "miễn phí" và "Free".
 
 Thứ tự dưới đây tính sẵn thời gian: chỗ nào phải đọc luật trước thì để sau. Tổng 60 phút.
 
@@ -19,7 +19,7 @@ Thứ tự dưới đây tính sẵn thời gian: chỗ nào phải đọc luậ
 | 6 | Discord "Detection Club" (Mystery Gamedev) và diễn đàn Adventure Game Hotspot | Vào nhóm, đọc kênh luật | 10 |
 | 7 | intfiction.org | Tài khoản mới chưa được mở chủ đề ngay: hôm nay chỉ tạo tài khoản và trả lời 2 chủ đề; bài đăng (mục 7) để dành tới khi được phép | 5 |
 
-Ảnh đính kèm cho mọi bài: `build/screenshots/1920x1080/05_case_board.png` (bảng chứng cứ).
+Ảnh đính kèm cho mọi bài: `build/screenshots/1920x1080/05_case_board.png` (bảng chứng cứ). Thư mục `build/` không có trong git: file này có trên máy HP, máy Asus chưa có (kiểm 07/11). Không lấy được từ HP thì lưu ảnh bảng chứng cứ (ảnh thứ 3) trên trang itch.
 
 ---
 

@@ -3261,3 +3261,19 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     hold until Minh approves a re-download from github.com/TakWolf/
     fusion-pixel-font. HP-only list: OneDrive
     AI-Automation\forge-hp-only\README.md.
+- 2026-11-07 (Asus, cont. 126): THE ARM SESSION MOVES TO THE ASUS
+  (hostname DucMinh; the HP is Minh's own machine now). Clone at feac7c8 =
+  origin/main. Import exit 0 in 10 s with no errors; suite TESTS PASSED,
+  exit 0, 26 s. butler 15.27.0 (scoop shim, not the HP's
+  %LOCALAPPDATA%\butler 15.31.0) is NOT logged in: no butler_creds, so
+  `butler status` was not run (it would start a login). Not on the Asus:
+  .venv (Pillow, numpy: verify_export and the art tools need it) and all of
+  build/ (exports, zips, store assets, screenshots/1920x1080 - the post
+  pack's attachment). THE FORM IS NOT READY: Drive's only form is the
+  17/10 six-question draft ("Untitled form", 1tu3E9Hz...NO3Bw, last
+  modified 2026-10-17 07:24 UTC), with no completion-code question and no
+  question 13. docs/store/form-beta-paste.md is the bilingual paste-ready
+  version of open-beta-plan-vi.md section 2 (code first, so the checker
+  reads `--csv responses.csv --column 1`; the CSV header counts as one
+  invalid; regex and the test code FRG-DW8X-DE0F checked). Stale D1
+  lines fixed in beta-post-pack.md and itch-page.md.

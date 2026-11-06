@@ -52,9 +52,7 @@ A night-shift detective game on an ark ship. Three shifts, three conclusions, on
 
 ## Open beta, 7-30 November 2026 (added 03/11; paste on 07/11)
 
-**Pricing**, chosen by Minh on 08/11 (open-beta-plan-vi.md, 1b):
-- A: *No payments*. Keeps the Epic First Run road safe.
-- B: *Paid*, minimum 0, suggested 5 USD. Measures real money, but Epic may treat it as a release (UNVERIFIED).
+**Pricing**: *No payments*, donations off. Minh chose this on 06/11 (D1): a free, time-limited beta keeps the Epic First Run road safe. Willingness to pay is asked in the form instead (question 13b in form-beta-paste.md).
 
 **Visibility**: Public on 07/11 (Minh clicks). If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
 

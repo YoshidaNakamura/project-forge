@@ -1,0 +1,133 @@
+# Form open beta: bản dán sẵn (soạn 07/11/2026)
+
+**Vì sao có file này:** form trong Drive của Minh ("Untitled form", id `1tu3E9Hz…NO3Bw`) vẫn là bản nháp 6 câu từ 17/10, chưa sửa lần nào từ đó (Drive ghi sửa lần cuối 17/10 07:24 UTC). Nó thiếu câu dán **mã hoàn thành**, nên không đếm được mốc 50 người, và thiếu câu 13 (sẵn lòng trả tiền, D1). Đừng publish bản cũ. Đặc tả gốc nằm ở `open-beta-plan-vi.md` mục 2; file này là bản song ngữ để dán.
+
+Có hai cách, Minh chọn một:
+- Claude điền qua Chrome, khoảng 10 phút. Claude không bấm Publish.
+- Minh tự dán theo file này, khoảng 20 phút. Nên sửa luôn form cũ, khỏi phải tạo form mới.
+
+## Cài đặt (Settings)
+
+- Tiêu đề form: `Project Forge — open beta feedback`
+- Responses: **Collect email addresses = Do not collect**; tắt "Limit to 1 response" (vì nó bắt đăng nhập Google).
+- Bảng trả lời (Responses → Link to Sheets) để riêng tư, chỉ Minh xem.
+- **Câu 1 phải là câu hỏi đầu tiên.** CSV xuất ra sẽ có cột 0 là Timestamp, cột 1 là mã, nên lệnh đếm là:
+  `python tools/check_completion_code.py --csv responses.csv --column 1`
+  Dòng tiêu đề của CSV sẽ bị đếm thành 1 mã `invalid`; trừ đi 1.
+
+## Mô tả form (Form description)
+
+```
+Please fill this in after your first ending, before replaying. There are no wrong answers - I'm testing the game, not you. Privacy: this form does not collect your email or name; answers are read only by the developer (with Claude, the AI assistant the game was made with) and are never sold or shared. Email at the end is optional, only if you want a reply or a credit.
+
+Hãy điền sau khi bạn tới đoạn kết đầu tiên, trước khi chơi lại. Không có câu trả lời sai - mình thử game, không thử bạn. Form không thu email hay tên; chỉ người làm game (cùng Claude, trợ lý AI đã cùng làm game) đọc câu trả lời, không bán hay chia sẻ cho ai. Email ở cuối là tùy chọn, chỉ khi bạn muốn được trả lời hoặc được ghi tên cảm ơn.
+```
+
+## Câu hỏi
+
+Không câu nào bắt buộc. Google Forms không tự đánh số, nên số ở đây chỉ để đối chiếu với ROADMAP.
+
+**1. Short answer**
+```
+Completion code from the last card (FRG-XXXX-XXXX). Not finished? Leave this blank and answer the next question. / Mã hoàn thành ở thẻ cuối (FRG-XXXX-XXXX). Chưa chơi xong thì để trống và trả lời câu tiếp theo.
+```
+Tùy chọn: Response validation → Regular expression → Matches → `^\s*[Ff][Rr][Gg]-?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\s*$`, lời báo `Looks like FRG-XXXX-XXXX / Dạng FRG-XXXX-XXXX`.
+
+**2. Short answer**
+```
+Only if you have no code: the first duty of shift one asks you to reconcile which container against the manifest? And which shift did you stop in? / Chỉ khi không có mã: lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai? Bạn dừng ở ca mấy?
+```
+(Đáp án BIO-6. Không có mã mà trả lời đúng thì góp ý vẫn được đọc, nhưng không tính vào 50.)
+
+**3. Checkboxes**
+```
+What made the shift's time move on? (tick all that apply) / Việc nào làm thời gian của ca trôi đi? (chọn nhiều)
+```
+Lựa chọn:
+- `Walking around / Đi lại`
+- `Reading evidence I already had / Đọc chứng cứ đã có`
+- `Arranging the case board / Xếp bảng chứng cứ`
+- `Actions marked COMMIT / Việc ghi XÁC NHẬN`
+- `Talking to people / Nói chuyện`
+- `Not sure / Không chắc`
+
+**4. Paragraph**
+```
+Shift one: what conclusion did you file? Say it in your own words. Which two pieces of evidence made you choose it? (Or write "I guessed".) / Ca một, bạn nộp kết luận gì? Viết bằng lời của bạn. Hai chứng cứ nào khiến bạn chọn nó? (Hoặc ghi "tôi đoán".)
+```
+
+**5. Multiple choice**
+```
+Did you ever pin things on the board at random until the game let you file? / Có lúc nào bạn thử ghép bừa trên bảng cho tới khi game cho nộp không?
+```
+Lựa chọn: `No / Không` · `Once / Một lần` · `Several times / Nhiều lần`
+
+**6. Multiple choice grid**
+```
+The first time you saw each of these, did you recognise what it was? / Lần đầu nhìn thấy, bạn có nhận ra từng thứ này không?
+```
+Hàng: `The cargo terminal / Máy trạm hàng hóa` · `Mara` · `Seal C-17 / Con dấu C-17` · `The CCTV monitor / Trạm giám sát`
+Cột: `Yes / Có` · `No / Không` · `Don't remember / Không nhớ`
+
+**7. Paragraph**
+```
+Did you notice the ship's alert level change during a shift? When? / Bạn có để ý mức báo động trên tàu thay đổi trong ca không? Lúc nào?
+```
+
+**8. Paragraph**
+```
+Which sound told you time had passed, and which told you you had found new evidence? (Played with the sound off? Just write "muted".) / Âm nào báo thời gian trôi, âm nào báo có chứng cứ mới? (Chơi tắt tiếng thì ghi "tắt tiếng".)
+```
+
+**9. Linear scale, 1 to 5** (nhãn 1 = `None / Không có`, 5 = `Very strong / Rất mạnh`)
+```
+How much pressure did you feel when you had to commit to an action? / Áp lực khi phải xác nhận một việc?
+```
+
+**10. Paragraph**
+```
+Did ordinary walking ever feel timed or punished? Yes or no, and why. / Đi lại bình thường có tạo cảm giác bị tính giờ hay bị phạt không? Có hay không, và vì sao.
+```
+
+**11. Paragraph**
+```
+Before the breach, what did Command seem to already know, or to be protecting? / Trước vụ vỡ, Command có vẻ đã biết hay đang che chắn điều gì?
+```
+
+**12. Paragraph**
+```
+Where were you confused or stuck? / Bạn bị rối hay kẹt ở đâu?
+```
+
+**13a. Linear scale, 1 to 5** (1 = `Not at all / Không`, 5 = `Very much / Rất muốn`)
+```
+Would you want to play more shifts? / Bạn muốn chơi thêm ca không?
+```
+
+**13b. Multiple choice**
+```
+For a full version with five shifts, how much would you be willing to pay? / Với bản đủ 5 ca, bạn sẵn sàng trả bao nhiêu?
+```
+Lựa chọn: `0` · `Under 5 USD / Dưới 5 USD` · `5-10 USD` · `Over 10 USD / Trên 10 USD`
+
+**14. Paragraph**
+```
+If you could change one thing about the game, what would it be? Bug reports go here too. / Nếu được đổi một điều, bạn đổi gì? Báo lỗi (nếu có) ghi ở đây.
+```
+
+**15a. Short answer**
+```
+Optional: your email, only if you want a reply or to be thanked by name. / Không bắt buộc: email, chỉ khi bạn muốn được trả lời hay được ghi tên cảm ơn.
+```
+
+**15b. Multiple choice**
+```
+May I quote you, anonymously? / Mình có được trích lời bạn (ẩn danh) không?
+```
+Lựa chọn: `Yes / Có` · `No / Không`
+
+## Trước khi publish
+
+1. Bấm Preview (con mắt), nộp thử một lượt với mã thật `FRG-DW8X-DE0F` (mã của lần chạy kiểm ngày 01/11).
+2. Mở Responses, xóa bản nộp thử.
+3. Bấm **Publish**, copy link (nút Send → biểu tượng link → Shorten URL). Đó là `[FORM LINK]`.
