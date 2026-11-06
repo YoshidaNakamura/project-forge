@@ -3203,3 +3203,17 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Gates on c6b0782: TESTS, RUN_CERT en/pad/vi, WALK_AUDIT, MOUSE_CERT,
     EXPORT_VERIFIED, music 6/6. Build 63 exported, NOT pushed; itch is still
     build 61; main not pushed.
+- 2026-11-06 (session 18, cont. 123): BUILD 63 ON ITCH (DRAFT). Minh's
+  last exam done; the push he asked for on 03/11 ran from
+  docs/store/ship-2026-11-06.md: TESTS, RUN_CERT en/pad/vi, WALK_AUDIT,
+  MOUSE_CERT all passed; re-exported, EXPORT_VERIFIED; music 6/6 by md5
+  (list now kept in docs/store/music-md5.txt); butler pushed html then
+  windows as 63, both processed; commit and zip hashes in
+  docs/store/builds.md; main pushed to GitHub (7816434..2466b0c). Play
+  check: the itch Draft page 404s logged out (the app's browser is not
+  signed in to itch, and Claude does not sign in), so the identical
+  build/web files were served on 127.0.0.1 with COOP/COEP and played: the
+  picker by mouse (two clicks), the Vietnamese title, BEGIN by click, the
+  briefing; the sign-off code from Main decoded by the checker. Still
+  Draft: Public, the form, the posts, the price and any store account wait
+  for Minh's D1-D4 (docs/store/QUYET-DINH-06-11.md).
