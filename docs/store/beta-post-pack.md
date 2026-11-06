@@ -19,7 +19,7 @@ Thứ tự dưới đây tính sẵn thời gian: chỗ nào phải đọc luậ
 | 6 | Discord "Detection Club" (Mystery Gamedev) và diễn đàn Adventure Game Hotspot | Vào nhóm, đọc kênh luật | 10 |
 | 7 | intfiction.org | Tài khoản mới chưa được mở chủ đề ngay: hôm nay chỉ tạo tài khoản và trả lời 2 chủ đề; bài đăng (mục 7) để dành tới khi được phép | 5 |
 
-Ảnh đính kèm cho mọi bài: `build/screenshots/1920x1080/05_case_board.png` (bảng chứng cứ). Thư mục `build/` không có trong git: file này có trên máy HP, máy Asus chưa có (kiểm 07/11). Không lấy được từ HP thì lưu ảnh bảng chứng cứ (ảnh thứ 3) trên trang itch.
+Ảnh đính kèm cho mọi bài: `build/screenshots/1920x1080/05_case_board.png` (bảng chứng cứ). Thư mục `build/` không có trong git. Trên Asus đã chụp lại ngày 07/11, ở `C:\Users\minhn\dev\project-forge\build\screenshots\1920x1080\05_case_board.png`.
 
 ---
 
