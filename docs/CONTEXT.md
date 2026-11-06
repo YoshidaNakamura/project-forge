@@ -3230,3 +3230,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   store docs now say 7-30 November, free, donations off. Minh's morning of
   07/11: play the Draft, Secret URL, publish the form, Public, then post
   everything once from beta-post-pack.md.
+- 2026-11-07 (session 18, cont. 125): HANDOVER TO THE ASUS. Minh moved
+  Claude's workplace to the Asus (relayed by THE SYSTEM, [CHUYEN-ASUS]);
+  this HP session takes no new work. The Asus Game Lab session continues
+  from this commit (git pull first).
+  - State: build 64 (copyright line) on the itch Draft, html and windows
+    both processed; main = origin/main; no worktrees left; repo PRIVATE.
+    tools/serve_web.py added (was a scratch script): serves build/web on
+    127.0.0.1:8763 with COOP/COEP, to play a build when the Draft page
+    404s for a browser not signed in to itch.
+  - Waiting on Minh, morning of 07/11 (docs/store/beta-post-pack.md,
+    gui-ban-be-vi.md): play the Draft once, copy the Secret URL, publish
+    the form (open-beta-plan-vi.md), turn the page Public, paste the © line
+    from itch-page.md, then post every channel once (Minh posts, Claude
+    does not). Beta free, 07/11 to 30/11.
+  - Daily from 07/11, once Minh shares the form's response sheet: count the
+    completion codes with `python tools/check_completion_code.py --csv
+    <export> --column N` (prints SUMMARY valid/invalid/duplicate). Player
+    answers are class C: Claude only, never a free model.
+  - Dated: 20/11 fallback check (open-beta-plan-vi.md); 23/11 Minh chooses
+    the store (store-compare-vi.md; no achievements and no store account
+    before that); 01-03/12 gate decision. PCK encryption before the first
+    paid build (D4).
+  - Needed on the Asus before the next push: butler (Minh runs `butler
+    login`; butler_creds is never copied), Godot 4.7.1 export templates,
+    Cursor CLI reinstalled and signed in by Minh, WSL-only with --sandbox
+    enabled. OpenCode free is still out of quota; do not subscribe.
+  - Lost, recorded: the Fusion Pixel source faces (fusion_x/fusion_dl are
+    empty on the HP too). New zh/ja words must use glyphs the cut faces
+    hold until Minh approves a re-download from github.com/TakWolf/
+    fusion-pixel-font. HP-only list: OneDrive
+    AI-Automation\forge-hp-only\README.md.
