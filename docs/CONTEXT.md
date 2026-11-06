@@ -3277,3 +3277,19 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   reads `--csv responses.csv --column 1`; the CSV header counts as one
   invalid; regex and the test code FRG-DW8X-DE0F checked). Stale D1
   lines fixed in beta-post-pack.md and itch-page.md.
+- 2026-11-07 (Asus, cont. 127): build/ REBUILT ON THE ASUS for the
+  morning's posts (THE SYSTEM's request). capture_screenshots at
+  --size=1920x1080 (14 shots, all 1920x1080; 05_case_board.png sha256
+  801c21f0...) and at 1280x720 (12); Web and Windows exported (exit 0, no
+  errors), EXPORT_VERIFIED; package_store_assets made build/store. Nothing
+  pushed to itch. HASHES: the zips do NOT match build 64's row in
+  builds.md (web e85f72a9..., windows 74b67947...), and that is expected:
+  zipfile stores each file's mtime (here 2026-11-07 00:45:48), so a fresh
+  export always zips to new bytes. Since be4d258 only docs/ and tools/
+  changed, both in exclude_filter, so the exported game is the same
+  source. The export itself is deterministic: a second export gave
+  byte-identical index.pck (fc8d511f08b4a0ce...), index.wasm, index.js,
+  index.html and ProjectForge.exe (e0cf2d8f8acb800a...). Whether those
+  equal build 64's files cannot be proven here: build 64's files exist
+  only on the HP and on itch (Draft; butler not logged in). builds.md is
+  unchanged: it records pushed builds only.
