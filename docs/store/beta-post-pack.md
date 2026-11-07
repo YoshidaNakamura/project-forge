@@ -96,7 +96,40 @@ are very welcome.
 - Trả lời mọi bình luận trong 24 giờ đầu.
 
 ## 6. Detection Club và Adventure Game Hotspot
-Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác.
+Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
+```
+A short deduction game in the spirit of filing a case, not finding pixels.
+
+Project Forge is a short pixel detective game: you audit a night shift on a
+generation ship, pin evidence to a case board and file three conclusions - and the
+game never tells you if you were right until the end.
+
+What I'd love to know: did you file each conclusion because of the evidence, or did
+you guess? Where did you get stuck? The last card shows a completion code; paste it
+into a 7-minute form (no email needed).
+
+Game: https://gsmstudio.itch.io/project-forge
+Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
+Free, browser, 40 min, keyboard or gamepad, mouse on the board. Open beta until
+30 November. Nine languages (machine-translated). How it was made: the story and
+code were written with an AI assistant (Claude); the backdrops, portraits and cover
+are AI images; music, sound and UI come from the game's own scripts.
+```
+
+## 6b. X (Twitter) (thêm 08/11, Minh chọn)
+Đính ảnh `build/screenshots/1920x1080/05_case_board.png`. 269/280 ký tự (link tính 23):
+```
+Free pixel detective game, 40 min in your browser: audit a night shift on a generation ship, pin evidence, file 3 conclusions. Nothing says if you were right until dawn.
+Open beta to 30 Nov. Made with AI (Claude; some art AI).
+https://gsmstudio.itch.io/project-forge
+#indiedev #gamedev
+```
+Ghim bài lên đầu trang cá nhân. Ai trả lời thì gửi kèm link form.
+
+## 6c. Facebook bằng tài khoản phụ: không nên
+- Điều khoản của Meta chỉ cho mỗi người một tài khoản cá nhân, dùng tên thật. Tài khoản "clone" bị khóa khi Meta phát hiện, và bài trong nhóm mất theo.
+- Cách đúng để không lộ tên thật: tạo **Trang (Page) "GSMstudio"** từ tài khoản chính. Người xem chỉ thấy tên Trang.
+- Nhiều nhóm chỉ cho tài khoản cá nhân đăng, nên đọc luật nhóm trước. Nếu không đăng được bằng Trang, bỏ Facebook, dồn sức cho các kênh còn lại.
 
 ## 7. intfiction.org (đăng khi tài khoản được phép mở chủ đề)
 Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng link game ở trên, thêm câu về mã hoàn thành và form, ghi hạn beta 30/11. Giữ lối của diễn đàn: tuyển công khai, góp ý gửi riêng, có ghi chú nội dung và 2–4 câu hỏi đánh số.
