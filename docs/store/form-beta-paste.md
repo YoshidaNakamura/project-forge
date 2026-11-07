@@ -1,10 +1,17 @@
 # Form open beta: bản dán sẵn (soạn 07/11/2026)
 
-**Vì sao có file này:** form trong Drive của Minh ("Untitled form", id `1tu3E9Hz…NO3Bw`) vẫn là bản nháp 6 câu từ 17/10, chưa sửa lần nào từ đó (Drive ghi sửa lần cuối 17/10 07:24 UTC). Nó thiếu câu dán **mã hoàn thành**, nên không đếm được mốc 50 người, và thiếu câu 13 (sẵn lòng trả tiền, D1). Đừng publish bản cũ. Đặc tả gốc nằm ở `open-beta-plan-vi.md` mục 2; file này là bản song ngữ để dán.
+**ĐÃ DỰNG XONG (07/11/2026, Claude qua Chrome, Minh chọn "Claude điền form"):**
+- Form: `Project Forge — open beta feedback`, id `1tu3E9HzsyDiazrAYoxLy1SVtr39EnUagfjddOfNO3Bw`. Đây là form cũ, đã sửa: 6 câu cũ bị xóa, thay bằng 17 mục dưới đây.
+- Đã kiểm khi dựng:
+  - cả 17 mục khớp đúng tiêu đề, kiểu câu và số lựa chọn;
+  - phần xem trước hiện đúng ô chữ, ô tick, nút tròn, bảng lưới, thang 1–5;
+  - câu 1 từ chối "hello" kèm lời báo, và nhận `frg-dw8x-de0f`;
+  - không thu email, không giới hạn 1 lượt;
+  - **chưa publish**.
+- Bảng trả lời: `Project Forge — open beta feedback (Responses)`, id `18iOO2qAYH1niNqT5bXr9XBFgXVCxMTJg4kdSuJllO0c`. Chỉ Minh là chủ, không chia sẻ cho ai. Cột A là Timestamp, cột B là mã. Claude đọc được bảng này qua Drive, nên đếm hằng ngày không cần Minh xuất file.
+- **Minh còn làm:** mở form và bấm **Publish**. Rồi lấy link: Copy responder link, hoặc Send, biểu tượng link, Shorten URL. Đó là `[FORM LINK]`. Nộp thử thì dùng `FRG-DW8X-DE0F`; Claude bỏ mã này khi đếm, nên không phải xóa bản nộp thử.
 
-Có hai cách, Minh chọn một:
-- Claude điền qua Chrome, khoảng 10 phút. Claude không bấm Publish.
-- Minh tự dán theo file này, khoảng 20 phút. Nên sửa luôn form cũ, khỏi phải tạo form mới.
+Phần dưới là đặc tả đã dùng để dựng, giữ lại để đối chiếu. Lý do làm lại: form cũ là bản nháp 6 câu từ 17/10, thiếu câu dán **mã hoàn thành** và câu 13 (D1). Đặc tả gốc nằm ở `open-beta-plan-vi.md` mục 2.
 
 ## Cài đặt (Settings)
 
@@ -128,6 +135,5 @@ Lựa chọn: `Yes / Có` · `No / Không`
 
 ## Trước khi publish
 
-1. Bấm Preview (con mắt), nộp thử một lượt với mã thật `FRG-DW8X-DE0F` (mã của lần chạy kiểm ngày 01/11).
-2. Mở Responses, xóa bản nộp thử.
-3. Bấm **Publish**, copy link (nút Send → biểu tượng link → Shorten URL). Đó là `[FORM LINK]`.
+1. Bấm **Publish**, rồi copy link: Copy responder link, hoặc Send, biểu tượng link, Shorten URL. Đó là `[FORM LINK]`.
+2. Tùy chọn: mở link ở cửa sổ ẩn danh và nộp thử một lượt bằng mã `FRG-DW8X-DE0F` (mã của lần chạy kiểm ngày 01/11). Bản nộp này cho thấy form đã nhận câu trả lời. Không cần xóa nó, vì Claude bỏ mã này khi đếm.

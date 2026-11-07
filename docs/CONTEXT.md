@@ -3293,3 +3293,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   equal build 64's files cannot be proven here: build 64's files exist
   only on the HP and on itch (Draft; butler not logged in). builds.md is
   unchanged: it records pushed builds only.
+- 2026-11-07 (Asus, cont. 128): THE BETA FORM IS BUILT (Minh chose
+  "Claude điền form"). Claude edited Minh's draft form through Claude in
+  Chrome: 1tu3E9HzsyDiazrAYoxLy1SVtr39EnUagfjddOfNO3Bw, renamed "Project
+  Forge — open beta feedback". The six 17/10 questions were deleted and
+  the 17 items of form-beta-paste.md were added, with the bilingual
+  description. Checked: a JS diff of all 17 titles, kinds and option counts
+  against the spec, all OK. Two typing slips were caught and fixed: Q9
+  had lost its first words, and Q12's text had landed on Q11. The preview
+  showed the right controls; the Q1 regex rejected "hello" with the
+  message and accepted "frg-dw8x-de0f"; no email collection, no
+  limit-to-1. NOT published (Minh clicks Publish). Responses are linked
+  to a new sheet owned only by Minh: 18iOO2qAYH1niNqT5bXr9XBFgXVCxMTJg4kdSuJllO0c,
+  A = Timestamp, B = code. Claude reads it through the Drive connector, so
+  the daily count needs no export. FRG-DW8X-DE0F is the test code:
+  exclude it from the count. Player answers are class C (Claude only).
+  Recipe for Forms editing by extension: Add question (floating toolbar),
+  type the title, focus the type listbox's tabindex=0 option, real
+  Return, then a synthetic click on the visible [role=option][data-value]
+  (0 short, 1 paragraph, 2 multiple choice, 4 checkboxes, 5 scale,
+  7 grid); Return in an option field adds the next option. Wait about
+  2 s after Add question before typing, or the text lands on the
+  previous card.
