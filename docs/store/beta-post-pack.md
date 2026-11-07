@@ -40,7 +40,7 @@ Bạn là kiểm toán viên ca đêm trên một con tàu di cư: đọc dấu 
 lên bảng, nộp ba kết luận, và game không nói bạn đúng hay sai cho tới cuối.
 
 Bản thử chỉ mở từ nay tới hết 30/11, mình cần 50 người chơi thử. Chơi xong, thẻ
-cuối hiện một mã FRG-…, bạn dán mã vào form (7 phút, không cần email):
+cuối hiện một mã FRG-…, bạn dán mã vào form (khoảng 10 phút, không cần email):
 Game: https://gsmstudio.itch.io/project-forge
 Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
 
@@ -51,12 +51,12 @@ thể nuốt phím W, S, D, E. Cảm ơn mọi người!
 ## 3. Vibe Coding is Life
 ```
 I built a small pixel detective game with Claude (Claude Code wrote the code with
-me; the story too). It's free in the browser, about 40 minutes, nine languages -
-and I need 50 honest playtesters by 30 November.
+me; the story too). It's free in the browser, about 40 minutes, nine languages
+(machine-translated) - and I need 50 honest playtesters by 30 November.
 
 You audit a night shift on a generation ship, pin evidence to a case board and file
 three conclusions; nothing tells you if you were right until the end. The last card
-shows a completion code - paste it into a 7-minute form (no email needed).
+shows a completion code - paste it into a feedback form (about 10 minutes, no email needed).
 
 Game: https://gsmstudio.itch.io/project-forge
 Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
@@ -74,7 +74,7 @@ game never tells you if you were right until the end.
 
 What I'd love to know: did you file each conclusion because of the evidence, or did
 you guess? Where did you get stuck? The last card shows a completion code; paste it
-into a 7-minute form (no email needed).
+into the feedback form (about 10 minutes, no email needed).
 
 Game: https://gsmstudio.itch.io/project-forge
 Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
@@ -106,7 +106,7 @@ game never tells you if you were right until the end.
 
 What I'd love to know: did you file each conclusion because of the evidence, or did
 you guess? Where did you get stuck? The last card shows a completion code; paste it
-into a 7-minute form (no email needed).
+into the feedback form (about 10 minutes, no email needed).
 
 Game: https://gsmstudio.itch.io/project-forge
 Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
@@ -117,12 +117,12 @@ are AI images; music, sound and UI come from the game's own scripts.
 ```
 
 ## 6b. X (Twitter) (thêm 08/11, Minh chọn)
-Đính ảnh `build/screenshots/1920x1080/05_case_board.png`. 269/280 ký tự (link tính 23):
+Đính ảnh `build/screenshots/1920x1080/05_case_board.png`. 268/280 ký tự (link tính 23). Sửa 08/11 theo lớp 2: ghi đủ phần AI.
 ```
-Free pixel detective game, 40 min in your browser: audit a night shift on a generation ship, pin evidence, file 3 conclusions. Nothing says if you were right until dawn.
-Open beta to 30 Nov. Made with AI (Claude; some art AI).
+Free pixel detective game, 40 min in your browser: pin evidence on a case board, file 3 conclusions, learn at dawn if you were right.
+Open beta to 30 Nov. Made with AI: code & story with Claude; backdrops, portraits, cover are AI art.
 https://gsmstudio.itch.io/project-forge
-#indiedev #gamedev
+#indiedev
 ```
 Ghim bài lên đầu trang cá nhân. Ai trả lời thì gửi kèm link form.
 
