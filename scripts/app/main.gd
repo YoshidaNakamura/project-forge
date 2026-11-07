@@ -11,6 +11,7 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
+const ObjectivePointer := preload("res://scripts/ui/objective_pointer.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
 const NpcPresence := preload("res://scripts/presentation/npc_presence.gd")
 const CreaturePresence := preload("res://scripts/presentation/creature_presence.gd")
@@ -131,6 +132,9 @@ var _completion_code := ""
 # points at.
 var _focused_target := ""
 var _target_marker
+## The arrow at the screen's edge toward the next step's fitting while it is
+## off the screen (buyer-eye review, 08/11/2026). It lives on the HUD.
+var _objective_pointer
 ## target_id -> the glint over that interaction in the current room.
 var _glints := {}
 # Every line the chapter has presented, in order, so the player can re-read
@@ -514,6 +518,8 @@ func _apply_motion_setting() -> void:
 		return
 	# The panels' arrival too (UiMotion.pop): the fade alone on a steady camera.
 	UiMotion.steady = settings.steady_camera()
+	if _objective_pointer != null and is_instance_valid(_objective_pointer):
+		_objective_pointer.steady = settings.steady_camera()
 	if room == null or room.get_child_count() == 0:
 		return
 	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
@@ -1494,9 +1500,6 @@ func filing_ready() -> bool:
 func _light_objectives() -> void:
 	if room == null or room.get_child_count() == 0 or chapter == null:
 		return
-	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
-	if lights == null or not lights.has_method("set_objectives"):
-		return
 	var completers := {}
 	for item in content.get("interactions", []):
 		if typeof(item) != TYPE_DICTIONARY:
@@ -1522,8 +1525,37 @@ func _light_objectives() -> void:
 	if goal.is_empty():
 		goal = _find_interaction("submit_report")
 	var current := _step_target(goal)
+	_point_at(current)
+	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
+	if lights == null or not lights.has_method("set_objectives"):
+		return
 	open.erase(current)
 	lights.set_objectives(current, open, done)
+
+
+## Aims the edge arrow at the fitting `target_id` stands for ("" for none):
+## the same step the room's warm light picks.
+func _point_at(target_id: String) -> void:
+	var pointer = _ensure_objective_pointer()
+	if pointer == null:
+		return
+	pointer.target_world = Vector2.INF if target_id.is_empty() else _anchor_position(target_id)
+
+
+## The HUD's edge arrow, made the first time it is wanted. Tests that hand
+## Main a plain stub for the HUD get none.
+func _ensure_objective_pointer():
+	if _objective_pointer != null and is_instance_valid(_objective_pointer):
+		return _objective_pointer
+	if not (hud is CanvasLayer):
+		return null
+	_objective_pointer = hud.get_node_or_null("ObjectivePointer")
+	if _objective_pointer == null:
+		_objective_pointer = ObjectivePointer.new()
+		_objective_pointer.name = "ObjectivePointer"
+		hud.add_child(_objective_pointer)
+	_objective_pointer.steady = settings != null and settings.steady_camera()
+	return _objective_pointer
 
 
 ## The fitting the player works at next on the way to `action`: its own
@@ -1833,6 +1865,9 @@ func _live() -> bool:
 ## the board's title until this hid it.
 func _sync_hud_visibility() -> void:
 	_frame_dialogue()
+	# A line of dialogue holds the edge arrow back; panels hide the whole HUD.
+	if _objective_pointer != null and is_instance_valid(_objective_pointer):
+		_objective_pointer.hold = dialogue != null and dialogue.visible
 	# Tests substitute a plain stub for the HUD, and Main tolerates a missing
 	# one everywhere else too.
 	if hud == null or not ("visible" in hud):
