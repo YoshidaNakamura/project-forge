@@ -150,7 +150,7 @@ No individual shift ever tells you whether your conclusion was right — that is
 the design, not an omission. The reckoning comes once, at the end of the night,
 as consequence rather than as a score. The sign-off says how many of your
 conclusions held and names the first shift that did not, and nothing more.
-A full run is about forty minutes by our own estimate; seeing every ending
+A full run takes about forty minutes to an hour by our own estimate; seeing every ending
 takes more than one, and the replay keys make the second run shorter than the
 first.
 

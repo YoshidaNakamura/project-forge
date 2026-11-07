@@ -32,9 +32,9 @@ Dùng nguyên bộ tin `gui-ban-be-vi.md` mục 2. Đã có dòng về mã hoàn
 ## 2. Nhóm Facebook Việt
 ```
 Chào mọi người. Mình là du học sinh, đang làm một game trinh thám pixel nhỏ tên
-Project Forge, làm cùng trợ lý AI (truyện và code viết cùng Claude, tranh nền và
-chân dung có dùng AI vẽ). Game miễn phí, chơi trên trình duyệt máy tính, 40 phút,
-có tiếng Việt (bản dịch do máy làm).
+Project Forge, làm cùng trợ lý AI (truyện và code viết cùng Claude; tranh nền,
+chân dung và ảnh bìa là ảnh AI). Game miễn phí, chơi trên trình duyệt máy tính,
+khoảng 40 phút, có tiếng Việt và 8 ngôn ngữ khác (bản dịch do máy làm).
 
 Bạn là kiểm toán viên ca đêm trên một con tàu di cư: đọc dấu vết, xếp chứng cứ
 lên bảng, nộp ba kết luận, và game không nói bạn đúng hay sai cho tới cuối.

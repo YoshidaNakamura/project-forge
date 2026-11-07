@@ -39,14 +39,11 @@ Từ 08/11 trang đã Public, ai có link cũng chơi được, không cần Sec
 > Bản tiếng Việt do máy (AI) dịch, nên thấy câu nào lạ, khó hiểu thì chụp màn
 > hình gửi mình (trên Windows: **Win + Shift + S**).
 >
-> Form có các câu dưới đây. Ai ngại điền form thì nhắn trả lời cho mình cũng
-> được, nhưng nhớ dán kèm mã hoàn thành:
-> 1. Có chỗ nào bạn bị kẹt, không biết làm gì tiếp không? Ở đâu?
-> 2. Câu chữ tiếng Việt có chỗ nào khó hiểu hay nghe "dịch máy" không?
-> 3. Bạn chơi hết cả 3 ca không? Nếu bỏ giữa chừng thì vì sao?
-> 4. Bạn đoán đúng mấy ca? Đoạn nào hay nhất, đoạn nào chán nhất?
-> 5. Chấm game bao nhiêu điểm trên 10, và có muốn giới thiệu cho người khác
->    không?
+> Form song ngữ Anh–Việt, khoảng 15 câu, câu nào cũng không bắt buộc. Ai ngại
+> điền form thì nhắn cho mình 3 điều cũng được:
+> 1. Mã hoàn thành ở thẻ cuối (nếu chơi xong).
+> 2. Chỗ nào bạn bị kẹt, không biết làm gì tiếp?
+> 3. Câu chữ tiếng Việt nào khó hiểu hay nghe "dịch máy"?
 
 ## 3. Nhận góp ý
 
