@@ -3339,3 +3339,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Minh closes it.
   - Real links are filled into beta-post-pack.md and gui-ban-be-vi.md.
   - Posting stays with Minh.
+- 2026-11-08 (Asus, cont. 130): THREE-LAYER CHECK (Minh's new rules, relayed
+  by THE SYSTEM HP: no "ready" without technical + fresh buyer-eye review +
+  price/demand, each reported separately; plus the two product questions).
+  docs/store/BAO-CAO-3-LOP-2026-11-08.md:
+  - Technical PASS.
+  - Buyer-eye FAIL on page metadata, promises, posts and form; play
+    borderline PASS. A fresh general-purpose subagent played the web
+    build on itch in Chrome.
+  - Demand: NO EVIDENCE yet (0 views, 0 responses).
+  Claude re-checked the key findings itself:
+  - the itch info panel: Status Released, "About a half-hour", Languages
+    English only, no Mouse;
+  - "7-minute form" in the posts;
+  - "some art AI";
+  - Steam prices via the appdetails API and A Case of Fraud's 614 reviews;
+  - itch tag-detective 4,608.
+  Proposed: A text fixes (no code), B build 65 (C-17 guidance, prop
+  contrast, crane-pillar draw order, black bars at 125% DPI, ENTER chip
+  click). The page stays Public; no posts until Minh decides.
