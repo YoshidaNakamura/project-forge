@@ -1,9 +1,11 @@
 # Gói bài đăng open beta: đăng một lượt (soạn 05/11/2026)
 
 Theo lệnh "tổng lực" của Minh ngày 05/11: mọi kênh đăng **cùng một buổi**, ngày mở beta **07/11** (D2, Minh chọn 06/11), thay cho lịch rải 09–12/11.
-**Minh tự đăng.** Claude không đăng gì. Trước khi đăng, thay hai chỗ trống:
-- `[GAME LINK]` = link trang itch (sau khi bật Public);
-- `[FORM LINK]` = link form sau khi publish. Form "Project Forge — open beta feedback" đã dựng xong ngày 07/11; Minh chỉ cần bấm Publish (xem `form-beta-paste.md`).
+**Minh tự đăng.** Claude không đăng gì. Hai link:
+- Game: https://gsmstudio.itch.io/project-forge (Public từ 08/11, kiểm khi chưa đăng nhập: mở được)
+- Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform (đã publish 08/11; link xem trước `/preview` chỉ dành cho chủ form, không gửi cho người chơi)
+
+Các bài dưới đây đã điền sẵn hai link này, chỉ việc copy.
 
 Mỗi bài đều nói rõ game làm cùng AI (Claude). D1 đã chốt ngày 06/11: beta miễn phí, nên giữ nguyên chữ "miễn phí" và "Free".
 
@@ -39,8 +41,8 @@ lên bảng, nộp ba kết luận, và game không nói bạn đúng hay sai ch
 
 Bản thử chỉ mở từ nay tới hết 30/11, mình cần 50 người chơi thử. Chơi xong, thẻ
 cuối hiện một mã FRG-…, bạn dán mã vào form (7 phút, không cần email):
-Game: [GAME LINK]
-Form: [FORM LINK]
+Game: https://gsmstudio.itch.io/project-forge
+Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
 
 Lần đầu mở game chọn Tiếng Việt, và tắt bộ gõ (Unikey/EVKey) khi chơi vì nó có
 thể nuốt phím W, S, D, E. Cảm ơn mọi người!
@@ -56,7 +58,8 @@ You audit a night shift on a generation ship, pin evidence to a case board and f
 three conclusions; nothing tells you if you were right until the end. The last card
 shows a completion code - paste it into a 7-minute form (no email needed).
 
-Game: [GAME LINK]   Form: [FORM LINK]
+Game: https://gsmstudio.itch.io/project-forge
+Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
 Blunt feedback welcome, especially: did the deduction feel fair, or did you guess?
 (Backdrops, portraits and cover are AI images too; music, sound and UI come from
 the game's own scripts.)
@@ -73,7 +76,8 @@ What I'd love to know: did you file each conclusion because of the evidence, or 
 you guess? Where did you get stuck? The last card shows a completion code; paste it
 into a 7-minute form (no email needed).
 
-Game: [GAME LINK]   Form: [FORM LINK]
+Game: https://gsmstudio.itch.io/project-forge
+Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
 Free, browser, 40 min, keyboard or gamepad, mouse on the board. Open beta until
 30 November. Nine languages (machine-translated). How it was made: the story and
 code were written with an AI assistant (Claude); the backdrops, portraits and cover
@@ -95,7 +99,7 @@ are very welcome.
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác.
 
 ## 7. intfiction.org (đăng khi tài khoản được phép mở chủ đề)
-Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng `[GAME LINK]`, thêm câu về mã hoàn thành và form, ghi hạn beta 30/11. Giữ lối của diễn đàn: tuyển công khai, góp ý gửi riêng, có ghi chú nội dung và 2–4 câu hỏi đánh số.
+Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng link game ở trên, thêm câu về mã hoàn thành và form, ghi hạn beta 30/11. Giữ lối của diễn đàn: tuyển công khai, góp ý gửi riêng, có ghi chú nội dung và 2–4 câu hỏi đánh số.
 
 ## Không đăng hôm nay
 

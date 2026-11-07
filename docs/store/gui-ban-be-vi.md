@@ -3,21 +3,16 @@
 Dành cho bạn bè không đọc tiếng Anh. Game có tiếng Việt từ build 56; build mới
 nhất trên itch luôn là bản đã kiểm kỹ nhất. Mọi tin nhắn đều do anh tự gửi.
 
-## 1. Lấy link (2 phút)
+## 1. Link
 
-1. Đăng nhập itch, mở https://gsmstudio.itch.io/project-forge
-2. Bấm nút **DRAFT** đỏ ở thanh trên cùng → **Secret URL** → copy link.
-3. Mở link đó trong **cửa sổ ẩn danh** (Ctrl+Shift+N) để chắc người ngoài vào
-   được, bấm **Run game**, thấy màn chọn ngôn ngữ là ổn.
+Từ 08/11 trang đã Public, ai có link cũng chơi được, không cần Secret URL. Link đã điền sẵn trong tin mẫu ở mục 2.
 
-Trang vẫn để Draft, chỉ ai có link mới vào được.
-
-## 2. Tin nhắn mẫu (copy, dán link vào chỗ [LINK])
+## 2. Tin nhắn mẫu (đã điền sẵn link, copy nguyên khối)
 
 > Ê, mình đang làm một game trinh thám nhỏ (làm cùng trợ lý AI), muốn nhờ bạn
 > chơi thử rồi góp ý thật lòng. Chơi ngay trên trình duyệt máy tính, khoảng 40
 > phút, có tiếng Việt:
-> [LINK]
+> https://gsmstudio.itch.io/project-forge
 >
 > Cách chơi:
 > - Mở bằng **máy tính** (Chrome hoặc Edge), bấm **Run game**. Điện thoại không
@@ -38,7 +33,7 @@ Trang vẫn để Draft, chỉ ai có link mới vào được.
 > - Game tự lưu sau mỗi việc bạn xác nhận, nên tắt tab giữa chừng cũng không
 >   mất tiến trình.
 > - Chơi xong, thẻ cuối hiện một **mã hoàn thành** dạng FRG-XXXX-XXXX. Bạn
->   dán mã đó vào form này (7 phút, không cần email): [FORM LINK]
+>   dán mã đó vào form này (7 phút, không cần email): https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform
 > - Bản thử chỉ mở từ 7/11 tới hết 30/11/2026.
 >
 > Bản tiếng Việt do máy (AI) dịch, nên thấy câu nào lạ, khó hiểu thì chụp màn

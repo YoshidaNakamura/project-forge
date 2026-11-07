@@ -3315,3 +3315,27 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   7 grid); Return in an option field adds the next option. Wait about
   2 s after Add question before typing, or the text lands on the
   previous card.
+- 2026-11-08 (Asus, cont. 129): THE BETA IS OPEN. Minh published the form
+  himself and approved, in chat, Claude doing the itch page (Public), butler
+  login and the stuck tab.
+  - The public form link is /forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform:
+    200 logged out. The /preview link Minh pasted is the owner's preview.
+  - In Minh's Chrome (already signed in to itch as GSMstudio):
+    - played the Draft on itch: the language picker, the title, BEGIN, the
+      SHIFT ONE card;
+    - description: added the OPEN BETA block with the form link at the top,
+      Known issues after the content notes, the copyright line at the end
+      (via the page's Redactor 2.13: code.set);
+    - pricing "$0 or donate" -> No payments (D1);
+    - visibility Draft -> Public; Saved.
+  - curl logged out: 200; OPEN BETA, the form id, Known issues, the
+    copyright line, Run game and Version 64 all present; "Name your own
+    price" gone.
+  - butler login: itch's own OAuth page (client butler, scope wharf),
+    authorised in that Chrome with no password. `butler status
+    gsmstudio/project-forge`: html and windows both at version 64. butler
+    15.27.0 suggests an upgrade.
+  - The form's preview tab would not close (a "Leave site?" prompt), so
+    Minh closes it.
+  - Real links are filled into beta-post-pack.md and gui-ban-be-vi.md.
+  - Posting stays with Minh.
