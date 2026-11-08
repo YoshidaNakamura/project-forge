@@ -3627,3 +3627,15 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     build-68 and export again first.
   - A stray file `nul` (a reading agent's `cd /d ... 2>nul`) landed in the
     repo at 01:37 and blocked a commit; moved out to the scratchpad.
+- 2026-11-09 (Asus, cont. 141, night shift): BUILD 69 THROUGH EVERY GATE
+  AFTER 2 REVIEW ROUNDS, NOT PUSHED.
+  - Round 1 "ship" with optional finds, all fixed in 0ebf185: the empty-press
+    line hid the key strip (now sound only while the strip holds); the line
+    came back after leaving a fitting or a panel within 2.5 s (now reset);
+    zh/ja read "nothing here, walk forward" (now "within reach, go closer",
+    ja plain). Round 2 "ship"; nit left: no test checks the refusal sound
+    stays silent under a panel.
+  - Gates on 0ebf185 (02:04): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
+  - Reading so far: 10 games (oss-study 01-10), SO-TAY-NHA-MAY.md first pass
+    (7 patterns, each seen in 2+ games); 3 random citations checked, all right.
