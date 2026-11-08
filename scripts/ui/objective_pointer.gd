@@ -1,0 +1,150 @@
+extends Node2D
+
+## An arrow at the screen's edge toward the next step's fitting, shown only
+## while that fitting is off the screen (buyer-eye review, 08/11/2026: after
+## shift one's briefing seal C-17 sat off-screen with nothing pointing at it,
+## and a stranger walked the bay for minutes looking for it). On screen the
+## room's warm hero light (Main._light_objectives) already marks the fitting,
+## so the arrow keeps away; a panel or a line of dialogue holds it back.
+##
+## It lives on the HUD (a CanvasLayer) in screen pixels. Main sets
+## target_world, the fitting's anchor in world space, and the viewport's own
+## canvas transform - the room camera's - carries it onto the screen.
+## The free cyan, not the cost's amber: walking there spends nothing (house
+## rule, UiPalette). A double chevron, not a triangle: a lone white triangle
+## read as the mouse cursor on the first capture.
+
+## The arrow keeps out of whatever the HUD covers right now (HUD.occupied_rects:
+## the status and duty plates at the player's text size, the prompt chip or
+## the controls strip, a caption, the evidence card). Build 65's first cut
+## used fixed margins instead and the review caught it on the key band and
+## the duty plate (71-SOAT-BUILD65, 08/11).
+## How far in from the screen's edges the arrow's whole box stands, px.
+const MARGIN := 4.0
+## Room left between the arrow's box and a HUD plate, px: enough that the
+## arrow does not read as part of the prompt chip beside it.
+const CLEARANCE := 4.0
+## A fitting's anchor counts as seen only this far inside the screen and out
+## from under the HUD: an anchor on the very edge leaves its fitting off it.
+## (The first cut counted 8 px past the edge as seen, and hid the arrow at
+## shift two's start.)
+const SEEN_INSET := 6.0
+## How far the arrow steps back along its own line looking for a clear spot.
+const STEP := 2.0
+## One chevron: arm length along and across the direction, stroke width,
+## and the gap to the second chevron behind it.
+const LENGTH := 6.0
+const HALF_WIDTH := 7.0
+const STROKE := 2.0
+const GAP := 6.0
+const INK := Color(UiPalette.FREE, 0.95)
+const KEYLINE := Color(0.03, 0.04, 0.07, 0.85)
+## The arrow's breath along its own direction, px and seconds; none on the
+## steady camera.
+const BOB_PX := 2.0
+const BOB_PERIOD := 1.2
+
+var target_world := Vector2.INF
+## True while a panel or a line of dialogue is up.
+var hold := false
+var steady := false
+var _place := {"visible": false, "pos": Vector2.ZERO, "angle": 0.0}
+var _clock := 0.0
+
+
+## Where the arrow goes for a target at `target` in screen space, inside
+## `view`, with the HUD covering `occupied`: {visible, pos, angle}. A target
+## in the clear on the screen gets none. Otherwise the arrow points along the
+## line from the screen's centre to the target, its tip as far out along that
+## line as it can stand with its whole box on the screen and clear of the HUD.
+static func place(view: Rect2, target: Vector2, occupied: Array = []) -> Dictionary:
+	var hidden := {"visible": false, "pos": Vector2.ZERO, "angle": 0.0}
+	if not target.is_finite():
+		return hidden
+	if view.grow(-SEEN_INSET).has_point(target) and not _covered(target, occupied):
+		return hidden
+	var centre := view.get_center()
+	var direction := target - centre
+	if direction.is_zero_approx():
+		return hidden
+	var angle := direction.angle()
+	var forward := Vector2.from_angle(angle)
+	var exit := INF
+	if forward.x > 0.0:
+		exit = minf(exit, (view.end.x - centre.x) / forward.x)
+	elif forward.x < 0.0:
+		exit = minf(exit, (view.position.x - centre.x) / forward.x)
+	if forward.y > 0.0:
+		exit = minf(exit, (view.end.y - centre.y) / forward.y)
+	elif forward.y < 0.0:
+		exit = minf(exit, (view.position.y - centre.y) / forward.y)
+	var safe := view.grow(-MARGIN)
+	var distance := minf(direction.length(), exit)
+	while distance > 0.0:
+		var pos := centre + forward * distance
+		var box := arrow_box(pos, angle)
+		if safe.encloses(box) and not _overlaps(box.grow(CLEARANCE), occupied):
+			return {"visible": true, "pos": pos, "angle": angle}
+		distance -= STEP
+	return hidden
+
+
+static func _covered(point: Vector2, occupied: Array) -> bool:
+	for rect in occupied:
+		if (rect as Rect2).has_point(point):
+			return true
+	return false
+
+
+static func _overlaps(box: Rect2, occupied: Array) -> bool:
+	for rect in occupied:
+		if (rect as Rect2).intersects(box):
+			return true
+	return false
+
+
+func _process(delta: float) -> void:
+	_clock = fmod(_clock + delta, BOB_PERIOD)
+	var next := {"visible": false, "pos": Vector2.ZERO, "angle": 0.0}
+	if not hold and target_world.is_finite() and is_inside_tree():
+		var viewport := get_viewport()
+		var screen := viewport.get_canvas_transform() * target_world
+		var hud := get_parent()
+		var occupied: Array = hud.occupied_rects() if hud != null and hud.has_method("occupied_rects") else []
+		next = place(viewport.get_visible_rect(), screen, occupied)
+	var moved: bool = next.visible != _place.visible or not (next.pos as Vector2).is_equal_approx(_place.pos)
+	_place = next
+	if moved or (_place.visible and not steady):
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not _place.visible:
+		return
+	var bob := 0.0 if steady else sin(_clock / BOB_PERIOD * TAU) * BOB_PX * 0.5
+	var forward := Vector2.from_angle(float(_place.angle))
+	var side := forward.orthogonal()
+	var tip: Vector2 = (_place.pos as Vector2) + forward * bob
+	for pass_index in 2:
+		var colour := KEYLINE if pass_index == 0 else INK
+		var width := STROKE + 2.0 if pass_index == 0 else STROKE
+		for chevron in 2:
+			var point := tip - forward * GAP * chevron
+			var back := point - forward * LENGTH
+			draw_polyline(PackedVector2Array([
+				(back + side * HALF_WIDTH).round(), point.round(), (back - side * HALF_WIDTH).round(),
+			]), colour, width)
+
+
+## The arrow's drawn box for a tip at `pos` pointing along `angle`: both
+## chevrons, their keyline and the bob.
+static func arrow_box(pos: Vector2, angle: float) -> Rect2:
+	var forward := Vector2.from_angle(angle)
+	var side := forward.orthogonal()
+	var box := Rect2(pos, Vector2.ZERO)
+	for chevron in 2:
+		var point := pos - forward * GAP * chevron
+		var back := point - forward * LENGTH
+		for corner in [point, back + side * HALF_WIDTH, back - side * HALF_WIDTH]:
+			box = box.expand(corner)
+	return box.grow((STROKE + 2.0) / 2.0 + BOB_PX * 0.5)
