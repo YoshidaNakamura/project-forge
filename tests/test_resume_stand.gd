@@ -24,6 +24,8 @@ func run(a) -> void:
 		a.is_true(false, "SceneTree required")
 		return
 	_test_escape_keeps_the_stand_and_continue_returns_to_it(a)
+	_test_losing_focus_keeps_the_stand(a)
+	_test_a_shift_with_nothing_done_starts_at_the_door(a)
 	_test_a_stand_from_another_room_is_not_used(a)
 	_test_a_malformed_stand_leaves_the_player_at_the_door(a)
 	_test_a_save_without_a_stand_loads_as_before(a)
@@ -56,6 +58,55 @@ func _test_escape_keeps_the_stand_and_continue_returns_to_it(a) -> void:
 	a.equals(relaunched.chapter.action_count, 1, "The shift comes back with its action spent")
 	a.equals(relaunched.player.position, STAND, "CONTINUE puts the player where they stood")
 	a.is_true(relaunched.player.position != door, "...not at the room's door")
+	_cleanup(relaunched)
+
+
+## The window losing focus - another tab, the page closed from the taskbar -
+## saves where the player stands, as Escape does.
+func _test_losing_focus_keeps_the_stand(a) -> void:
+	var save_root := "user://saves_test_resume_stand_focus_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	_read_every_line(main)
+	_commit_first_action(main)
+	_read_every_line(main)
+	main.player.position = STAND
+	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var saved: Dictionary = main.saves.load_with_recovery()
+	var stand: Dictionary = (saved.get("snapshot", {}) as Dictionary).get("player_at", {})
+	a.equals(Vector2(float(stand.get("x", -1)), float(stand.get("y", -1))), STAND,
+		"Losing focus saves where the player stands")
+	_shutdown(main)
+	var relaunched = _boot(a, save_root)
+	if relaunched == null:
+		return
+	relaunched._dismiss_title()
+	a.equals(relaunched.player.position, STAND, "...and CONTINUE puts the player there")
+	_cleanup(relaunched)
+
+
+## A shift one with nothing done is not a record (R4-12): the next launch
+## offers BEGIN SHIFT ONE and plays the briefing, so the player starts at the
+## door, wherever they had walked to.
+func _test_a_shift_with_nothing_done_starts_at_the_door(a) -> void:
+	var save_root := "user://saves_test_resume_stand_r412_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	_read_every_line(main)
+	var door: Vector2 = _door(main)
+	main.player.position = STAND
+	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_shutdown(main)
+	var relaunched = _boot(a, save_root)
+	if relaunched == null:
+		return
+	a.equals(relaunched.chapter.action_count, 0, "Nothing was done in the shift")
+	relaunched._dismiss_title()
+	a.equals(relaunched.player.position, door, "A shift with nothing done starts at the door")
 	_cleanup(relaunched)
 
 

@@ -345,12 +345,14 @@ func boot() -> void:
 		final_choice.close()
 
 	var recovered: Dictionary = saves.load_with_recovery()
+	# The save restored whole, kept for where the player stood (fault 7).
+	var restored_from: Dictionary = {}
 	if recovered.get("ok", false) and not _restore_snapshot(recovered.get("snapshot", {})):
 		_fall_back_to_chapter_start()
 		_refresh_hud_from_state()
 	elif recovered.get("ok", false):
 		_refresh_hud_from_state()
-		_place_player_from(recovered.get("snapshot", {}))
+		restored_from = recovered.get("snapshot", {})
 		# Only a candidate that existed and failed is damage. A missing checkpoint on
 		# a first launch is a normal fresh start and must not alarm the player.
 		var damaged: Array = recovered.get("damaged", [])
@@ -378,6 +380,10 @@ func boot() -> void:
 	# NEW GAME - erases your record, and never saw the keys.
 	if _had_save_at_boot and not _save_has_progress():
 		_had_save_at_boot = false
+	# The stand comes back only with a record: a shift one with nothing done
+	# is not one (R4-12), and starts at its door, briefing and all.
+	if not restored_from.is_empty() and _save_has_progress():
+		_place_player_from(restored_from)
 
 	if title_screen != null and not _title_dismissed:
 		if _needs_language_choice():

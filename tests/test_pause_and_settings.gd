@@ -656,13 +656,14 @@ func _test_text_scale(a, path: String) -> void:
 
 ## The status plate's width at 100%, as it was before R3-09, for each
 ## chapter's state lines in order: GREEN - ROUTINE, then each threshold.
-## Build 68 (teardown 85, fault 2): the threshold lines open AMBER ALERT /
-## RED ALERT instead of ACTION n, which read as a turn counter, so their
-## plates are the new words' widths (were 190/225, 193/218, 175/246).
+## Build 68 (teardown 85, fault 2): the threshold lines open AMBER - / RED -,
+## like GREEN - ROUTINE, instead of ACTION n, which read as a turn counter,
+## so their plates are the new words' widths, each narrower than before
+## (were 190/225, 193/218, 175/246).
 const STATUS_PLATE_WIDTH_TODAY := {
-	"cargo_seal_breach": [147.0, 210.0, 233.0],
-	"hydroponics_second_growth": [147.0, 213.0, 226.0],
-	"genetics_common_stock": [147.0, 197.0, 254.0],
+	"cargo_seal_breach": [147.0, 177.0, 200.0],
+	"hydroponics_second_growth": [147.0, 180.0, 193.0],
+	"genetics_common_stock": [147.0, 164.0, 221.0],
 }
 
 

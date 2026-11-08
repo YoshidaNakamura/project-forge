@@ -34,7 +34,7 @@
         "amber_alarm",
         "holm_watching"
       ],
-      "hud_text": "AMBER ALERT — Block G held, Class 3",
+      "hud_text": "AMBER — Block G held, Class 3",
       "caption": "[Amber standing tone: Block G remains under Class 3 hold]",
       "npc_line": "You are the fourth person tonight to read that rack out loud. The other three had keys.",
       "npc_speaker": "HOLM"
@@ -46,7 +46,7 @@
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "RED ALERT — Archive access flagged; block sealed",
+      "hud_text": "RED — Archive access flagged; block sealed",
       "caption": "[Bulkhead lock: Block G sealed for audit]",
       "npc_line": "They will reissue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
       "npc_speaker": "HOLM"

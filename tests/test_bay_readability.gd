@@ -26,6 +26,7 @@ func run(a) -> void:
 		return
 	_test_the_gantry_lets_the_player_be_seen(a, tree)
 	_test_the_dead_end_console_carries_no_light(a)
+	_test_what_blocks_the_way_stands_out_from_the_deck(a)
 
 
 ## Under the crane the player is seen: the gantry fades while the player's
@@ -63,6 +64,62 @@ func _test_the_gantry_lets_the_player_be_seen(a, tree: SceneTree) -> void:
 	a.equals(gantry.modulate.a, 1.0, "Stepping out, the gantry is whole again")
 	tree.root.remove_child(room)
 	room.free()
+
+
+## What the player cannot walk through stands out from the deck: across the
+## bay, the top edge of every solid prop is lighter than the deck right
+## above it by at least MIN_RIM_CONTRAST - a luminance ratio, (rim + 0.05) /
+## (deck + 0.05), on linear light. Build 67 measured 1.14, which the review
+## walked into; build 68 is drawn to clear 1.4.
+const MIN_RIM_CONTRAST := 1.4
+const TILES := "res://assets/art/cargo_tiles.png"
+
+
+func _test_what_blocks_the_way_stands_out_from_the_deck(a) -> void:
+	var room: Node = (load(ROOM) as PackedScene).instantiate()
+	var paint := (load(BACKDROP) as Texture2D).get_image()
+	var atlas := (load(TILES) as Texture2D).get_image()
+	if paint.is_compressed():
+		paint.decompress()
+	if atlas.is_compressed():
+		atlas.decompress()
+	# Every texel a solid prop stands on, from the tile art's own alpha.
+	var footprint := {}
+	for layer_name in ["MachineryAndGreenery", "Signage"]:
+		var tiles := room.get_node_or_null(layer_name) as TileMapLayer
+		if tiles == null:
+			continue
+		for cell in tiles.get_used_cells():
+			var data := tiles.get_cell_tile_data(cell)
+			if data == null or data.get_collision_polygons_count(0) == 0:
+				continue
+			var at := tiles.get_cell_atlas_coords(cell) * 16
+			for ty in 16:
+				for tx in 16:
+					if atlas.get_pixel(at.x + tx, at.y + ty).a >= 0.5:
+						footprint[Vector2i(cell.x * 16 + tx, cell.y * 16 + ty)] = true
+	room.free()
+	var rim_sum := 0.0
+	var deck_sum := 0.0
+	var count := 0
+	for texel in footprint:
+		var above: Vector2i = texel + Vector2i(0, -1)
+		if footprint.has(above) or above.y < 0:
+			continue
+		rim_sum += _luma(paint.get_pixel(texel.x * 2, texel.y * 2))
+		deck_sum += _luma(paint.get_pixel(above.x * 2, above.y * 2))
+		count += 1
+	a.is_true(count > 100, "The bay's solid props have top edges to measure (%d)" % count)
+	if count == 0:
+		return
+	var ratio := (rim_sum / count + 0.05) / (deck_sum / count + 0.05)
+	a.is_true(ratio >= MIN_RIM_CONTRAST,
+		"Solid props' top edges stand out from the deck above them (%.2f, need %.2f)" % [ratio, MIN_RIM_CONTRAST])
+
+
+func _luma(c: Color) -> float:
+	var lin := c.srgb_to_linear()
+	return 0.2126 * lin.r + 0.7152 * lin.g + 0.0722 * lin.b
 
 
 ## The console at the top of the left corridor: steel only, no lamp.
