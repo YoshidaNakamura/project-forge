@@ -160,10 +160,15 @@ func _process(_delta: float) -> bool:
 				return false
 			_click_game(card_one)
 			_check(report.selected_index == 1, "a click picks conclusion 1")
-			_click_game(card_one)
-			_check(report.armed(), "a click on the picked conclusion arms the filing")
+			# The bar is found before the filing is armed: the arm lasts
+			# ARM_MS of real time, and the screen-wide search takes about
+			# 1.7 s on the Asus - on a loaded machine it outlasted the arm,
+			# and the bar click armed again instead of filing (build 68).
 			var bar := _game_point(func(p: Vector2) -> bool: return report.file_bar_at(p))
 			_check(bar.x >= 0.0, "the filing bar lies under a point")
+			_click_game(card_one)
+			_check(report.armed(), "a click on the picked conclusion arms the filing")
+			_check(bar.x < 0.0 or report.file_bar_at(bar), "arming leaves the bar where it was found")
 			_file_ready = report.has_method("can_file") and bool(report.can_file())
 			if bar.x >= 0.0:
 				_click_game(bar)
