@@ -390,7 +390,7 @@ func _draw_controls_strip(font: Font, alpha: float) -> void:
 		widths.append(w)
 		total += w
 	total += 12.0 * (pairs.size() - 1)
-	var plate := Rect2(floorf(320.0 - total / 2.0 - 9.0), 314.0, total + 18.0, 17.0)
+	var plate := _controls_strip_plate(total)
 	draw_rect(plate, Color(PLATE, PLATE.a * alpha))
 	UiDraw.frame(self, plate, Color(PLATE_EDGE, PLATE_EDGE.a * alpha))
 	var x := plate.position.x + 9.0
@@ -404,6 +404,34 @@ func _draw_controls_strip(font: Font, alpha: float) -> void:
 		draw_string(font, Vector2(x, plate.position.y + 13.0), String(pair[1]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(STEEL_WORDS, alpha))
 		x += font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
+
+
+## The controls strip's plate for keys and words `total` px wide.
+static func _controls_strip_plate(total: float) -> Rect2:
+	return Rect2(floorf(320.0 - total / 2.0 - 9.0), 314.0, total + 18.0, 17.0)
+
+
+## The controls strip's plate as drawn now; empty while it is faded out. The
+## same sum _draw_controls_strip makes.
+func controls_strip_rect() -> Rect2:
+	_resolve_hud()
+	if hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0:
+		return Rect2()
+	var font := get_theme_default_font()
+	var pairs := [
+		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
+		[InputGlyphs.keys(["E"]), tr("interact")],
+		[InputGlyphs.keys(["B"]), tr("case board")],
+		[InputGlyphs.keys(["L"]), tr("shift log")],
+		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
+	]
+	var total := 0.0
+	for pair in pairs:
+		for key in pair[0]:
+			total += _strip_cap_width(font, String(key)) + 2.0
+		total += 3.0 + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	total += 12.0 * (pairs.size() - 1)
+	return _controls_strip_plate(total)
 
 
 func _strip_cap_width(font: Font, key: String) -> float:

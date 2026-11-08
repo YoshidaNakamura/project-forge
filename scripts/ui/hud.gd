@@ -358,6 +358,25 @@ func _place_caption() -> void:
 
 
 ## The caption's rect on the canvas - the label as placed (tests).
+## What the HUD covers on the screen right now, in screen px: the status
+## and duty plates, the prompt chip or the controls strip, a caption, the
+## evidence card. The edge arrow keeps out of all of it (build 65 review).
+func occupied_rects() -> Array:
+	var out: Array = []
+	var canvas = get_node_or_null("HudCanvas")
+	if canvas != null:
+		for rect in [canvas.status_plate_rect(), canvas.duty_plate_rect(), canvas.prompt_chip_rect(), canvas.controls_strip_rect()]:
+			if (rect as Rect2).has_area():
+				out.append(rect)
+	if caption_label != null and caption_label.visible and not caption_label.text.is_empty():
+		var caption := caption_rect()
+		if caption.has_area():
+			out.append(caption)
+	if _evidence_card != null and is_instance_valid(_evidence_card) and _evidence_card.visible:
+		out.append(Rect2(_evidence_card.position, _evidence_card.size))
+	return out
+
+
 func caption_rect() -> Rect2:
 	if caption_label == null:
 		return Rect2()
