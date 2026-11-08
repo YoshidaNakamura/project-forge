@@ -608,8 +608,8 @@ msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER ―― 开始第一班"
 
 #: scripts/ui/title_screen.gd
-msgid "A DUTY ROUTE MYSTERY"
-msgstr "一场值班路线上的悬案"
+msgid "A DETECTIVE GAME"
+msgstr "推理游戏"
 
 #: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."

@@ -34,7 +34,7 @@
         "amber_alarm",
         "rask_supervised"
       ],
-      "hud_text": "ACTION 3 — Ring B under growth hold",
+      "hud_text": "AMBER ALERT — Ring B under growth hold",
       "caption": "[Amber klaxon: growth hold declared on Ring B]",
       "npc_line": "Write contamination. Contamination has a procedure — sterilise, strip, reseed, close the file. Write anything else and the file stays open, and Bank B keeps growing.",
       "npc_speaker": "RASK"
@@ -46,7 +46,7 @@
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 6 — Contamination survey declared",
+      "hud_text": "RED ALERT — Contamination survey declared",
       "caption": "[Bulkhead lock: Ring B sealed for survey]",
       "npc_line": "I have grown this line in reclaim, in the cold, in dead substrate, in a tray I forgot to plumb for nine days. It has never once failed at anything. A thing that cannot fail was not being tested.",
       "npc_speaker": "RASK"
@@ -197,7 +197,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Log the supply routing for both banks?",
+      "prompt": "Check the supply loop: log the routing for both banks?",
       "text": "Bank A: dosed, dyed, eighteen degrees. Bank B: bypass spool upstream of the injector, raw reclaim, eleven degrees. The collar paint is unbroken. Nobody retrofitted this."
     },
     {
@@ -248,7 +248,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Record the state of the boundary trays?",
+      "prompt": "Inspect the boundary trays: record their state?",
       "text": "The front has moved two rows since last shift. Nothing germinated in the replant plugs. The root mat crosses dry deck against the drain and against the air. Overhead, the deck's air return draws straight off the canopy."
     },
     {
@@ -322,7 +322,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Accept the SG-2 assay into your shift log?",
+      "prompt": "Read the nutrient indices: accept the SG-2 assay into your shift log?",
       "text": "Edible fraction 4.1 per cent. Protein trace. The terminal recommends termination. Behind the readout, the nutrient rail is intact and pressurised. Over TRIAL FAILED, the screen's header reads RING B · SECOND GROWTH · ON SCHEDULE."
     },
     {

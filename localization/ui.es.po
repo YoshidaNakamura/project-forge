@@ -607,8 +607,8 @@ msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — EMPEZAR EL TURNO UNO"
 
 #: scripts/ui/title_screen.gd
-msgid "A DUTY ROUTE MYSTERY"
-msgstr "UN MISTERIO DE RONDA DE SERVICIO"
+msgid "A DETECTIVE GAME"
+msgstr "UN JUEGO DE DETECTIVES"
 
 #: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."

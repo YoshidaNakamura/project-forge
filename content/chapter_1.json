@@ -34,7 +34,7 @@
         "amber_alarm",
         "mara_guarded"
       ],
-      "hud_text": "ACTION 3 — Bay C under seal review",
+      "hud_text": "AMBER ALERT — Bay C under seal review",
       "caption": "[Amber klaxon: seal review declared on Bay C]",
       "npc_line": "There it is. That tone means the bay stops and somebody signs for the stop, so nobody has to sit a hearing. This one they will want signed before wake cycle.",
       "npc_speaker": "MARA"
@@ -46,7 +46,7 @@
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 6 — Bay C sealed for incident review",
+      "hud_text": "RED ALERT — Bay C sealed for incident review",
       "caption": "[Bulkhead lock: Bay C sealed for review]",
       "npc_line": "They have shut us in with it. Whatever you write is the only version of tonight that leaves this bay, and what I took out of C-17 is not going in it. Write what is on the deck.",
       "npc_speaker": "MARA"
@@ -181,7 +181,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Log the state of seal C-17 and the deck behind it?",
+      "prompt": "Verify seal C-17: log its state and the deck behind it?",
       "text": "Outer stripe over the hazard mark, one run, no cut. On the deck: one straight melt line from cradle 2-4 to the transfer lock, and one set of boot prints in and out by the cage. The stripe was laid after the cradle emptied. Nothing here says by whom."
     },
     {
@@ -206,7 +206,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Accept the BIO-6 transfer line into your shift log?",
+      "prompt": "Reconcile container BIO-6: accept its transfer line into your shift log?",
       "text": "MANIFEST BIO-6 · SUBLOT 6-C · ORIG-ACC VG-0031 | 23:10 HOLD | 23:12 TRANSFER | CLASS K-BLACK | OPERATOR — | COUNTERSIGN I. ILYAN. A sublot is one share of a lot; ORIG-ACC names the accession the lot was first shelved under. The transfer line is printed over the countersign ink, not under it. The stamp block is in the open tray beside a berth-transfer receipt for three cryo numbers under his own surname. On his card of override classes, K-BLACK is struck through and never replaced."
     },
     {
@@ -302,7 +302,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Archive the 23:14 Lane 2 still?",
+      "prompt": "Confirm transfer lane: archive the 23:14 Lane 2 still?",
       "text": "STILL 23:14:02 · LANE 2 · frame integrity verified. Cradle 2-4 empty, clamps standing open, lane lock shut. Mara Vale in the aisle beyond the boundary line with a hand cart, the cage between her and the cradle shut."
     },
     {

@@ -184,7 +184,7 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	# The card's own words, authored in the scene, in the current language.
 	var subtitle := get_node_or_null("Root/SubtitleLabel") as Label
 	if subtitle != null:
-		subtitle.text = tr("A DUTY ROUTE MYSTERY")
+		subtitle.text = tr("A DETECTIVE GAME")
 	var tagline := get_node_or_null("Root/FooterLabel") as Label
 	if tagline != null:
 		tagline.text = tr("Log only what you can prove.")

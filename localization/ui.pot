@@ -601,7 +601,7 @@ msgid "ENTER — BEGIN SHIFT ONE"
 msgstr ""
 
 #: scripts/ui/title_screen.gd
-msgid "A DUTY ROUTE MYSTERY"
+msgid "A DETECTIVE GAME"
 msgstr ""
 
 #: scripts/ui/title_screen.gd

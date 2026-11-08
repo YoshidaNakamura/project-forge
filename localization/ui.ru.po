@@ -608,8 +608,8 @@ msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — НАЧАТЬ ПЕРВУЮ СМЕНУ"
 
 #: scripts/ui/title_screen.gd
-msgid "A DUTY ROUTE MYSTERY"
-msgstr "ДЕТЕКТИВ ДЕЖУРНОГО ОБХОДА"
+msgid "A DETECTIVE GAME"
+msgstr "ДЕТЕКТИВНАЯ ИГРА"
 
 #: scripts/ui/title_screen.gd
 msgid "Log only what you can prove."

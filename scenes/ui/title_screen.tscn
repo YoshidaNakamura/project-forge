@@ -76,7 +76,7 @@ theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("wide")
 theme_override_font_sizes/font_size = 12
-text = "A DUTY ROUTE MYSTERY"
+text = "A DETECTIVE GAME"
 
 [node name="Rule" type="ColorRect" parent="Root"]
 mouse_filter = 2

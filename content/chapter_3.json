@@ -34,7 +34,7 @@
         "amber_alarm",
         "holm_watching"
       ],
-      "hud_text": "ACTION 1 — Block G held, Class 3",
+      "hud_text": "AMBER ALERT — Block G held, Class 3",
       "caption": "[Amber standing tone: Block G remains under Class 3 hold]",
       "npc_line": "You are the fourth person tonight to read that rack out loud. The other three had keys.",
       "npc_speaker": "HOLM"
@@ -46,7 +46,7 @@
         "red_lockdown",
         "report_only"
       ],
-      "hud_text": "ACTION 6 — Archive access flagged; block sealed",
+      "hud_text": "RED ALERT — Archive access flagged; block sealed",
       "caption": "[Bulkhead lock: Block G sealed for audit]",
       "npc_line": "They will reissue the certificate by morning. Certificates are easy. Ask me in a week what the shelf label says.",
       "npc_speaker": "HOLM"
@@ -258,7 +258,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Log the rack strips and release 6-E to the cold line?",
+      "prompt": "Release the transfer rack: log its strips and send 6-E to the cold line?",
       "text": "Rack BIO-6, sublot 6-E, released to the cold line under intake class K-BLACK, key C0-ASH. The SG-2 return from HC-9 rides with it. Each strip's ORIG-ACC footer names the accession it was first shelved under, in a prefix this series stopped using years ago. Its retention class says how long the file is kept and how it is closed."
     },
     {
@@ -284,7 +284,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Mark the clearance cross-check for tonight's handlers?",
+      "prompt": "Cross-check handler clearance: mark it done for tonight's handlers?",
       "text": "Eight badges, eight matches. MV-06: Class 3, forty hours, governing OH-0092. The check passes: two subjects, two standards, no conflict. Your own card stops at four tenths of a part per million. The gallery gauge behind you reads two tenths."
     },
     {
@@ -310,7 +310,7 @@
       ],
       "advances_time": true,
       "confirmation": "COMMIT — TIME ADVANCES",
-      "prompt": "Confirm the holding row readings against the board?",
+      "prompt": "Walk the holding row: confirm its readings against the board?",
       "text": "Ten cells agree with the board. Cell 14 is a silhouette on frosted glass and cell 11 is a mass figure and a sound. Cell 7 is on its service cycle with the window clear, and the animal inside is grooming one forearm, unhurried, the way something does when nothing is wrong. The shutter drops while you are still writing."
     },
     {

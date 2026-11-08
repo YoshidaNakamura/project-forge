@@ -58,7 +58,7 @@ def main() -> int:
     from build_wordmark import mark
     logo = mark(1)
     canvas.alpha_composite(logo, ((640 - logo.width) // 2, 92))
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
+    sub = line_image("A DETECTIVE GAME", 1, HEAD, tracking=2)
     canvas.alpha_composite(sub, ((640 - sub.width) // 2, 172))
     for px in range(296, 344):
         canvas.putpixel((px, 192), RULE)
