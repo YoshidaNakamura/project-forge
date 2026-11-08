@@ -1013,7 +1013,7 @@ func _on_interaction_missed() -> void:
 	_refresh_target_prompt()
 	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 	if is_inside_tree():
-		get_tree().create_timer(MISS_HINT_MS / 1000.0 + 0.05).timeout.connect(_refresh_target_prompt)
+		UiMotion.beat(self, MISS_HINT_MS / 1000.0 + 0.05).timeout.connect(_refresh_target_prompt)
 
 
 func _on_confirmation_requested(interaction_data: Dictionary) -> void:
