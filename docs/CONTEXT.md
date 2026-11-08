@@ -3422,3 +3422,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     another session does not count. Replies to comments: drafted daily,
     one approval per batch.
   - Reddit and itch's Get Feedback board stay Minh's to paste.
+- 2026-11-08 (Asus, cont. 134): COVER C2, NEW TAGLINE, SCREENSHOT ORDER LIVE.
+  HP's studio brief 83 (2 critic rounds) and Minh's "ok bìa mới" in HP's
+  chat; Minh clicked "Thay cả 3" in this session.
+  - `tools/build_cover_ai.py` builds cover C2 (A DETECTIVE GAME; bottom line
+    WERE YOU RIGHT? FIND OUT AT DAWN). The build is pixel-identical to
+    83-bia-forge/C2 at both sizes; scrim() takes an optional fade (777cbc8).
+  - Swapped 16:36 AEST: cover id 31966746, short description "A free detective
+    game for desktop browsers: three night shifts on an ark ship, a case board,
+    and no verdict until dawn." (119), screenshots case board first, GIF last.
+  - Checked logged out (curl): og:image is the new cover (served PNG
+    pixel-identical to C2); og:description is the new line; the order is right;
+    the profile grid shows both.
+  - Baseline for the 15/11 CTR check: 310 impressions in 7 days, 0.65% (16:30).
+  - Same batch, read-only:
+    - 0 comments on the page and the devlog;
+    - form: only the test response;
+    - RUN_CERT PASSED on build 65's game code (26 shots);
+    - itch web build 65 boots to shift one with no console errors.
+  - Devlog 2 draft (docs/store/devlog-2-draft.md, cd4bf6f): critic round 1
+    applied; post only with a real game change or week-one numbers.
+  - Not in sync, left alone: the banner and the title screen still read
+    A DUTY ROUTE MYSTERY.

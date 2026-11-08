@@ -48,12 +48,22 @@ swap: 271 browse impressions in 7 days, 0.74% click-through.)
 `tools/build_cover_ai.py`: cover C2 from studio brief 83 (08/11/2026),
 subtitle A DETECTIVE GAME and the bottom line WERE YOU RIGHT? FIND OUT AT
 DAWN. The build matches the approved C2 file pixel for pixel.
-**Screenshots**, in this order:
-1. `project-forge-screenshot-1-cargo-bay-1280x720.png`
+**Screenshots**, in this order on the live page (reordered 08/11/2026 16:36,
+Minh approved "Thay cả 3"; the case board is the page's and the tagline's
+main promise and sat fourth, behind a walking GIF):
+1. `project-forge-screenshot-3-case-board-1280x720.png`
 2. `project-forge-screenshot-2-mara-alarm-1280x720.png`
-3. `project-forge-screenshot-3-case-board-1280x720.png`
-4. `project-forge-screenshot-4-growth-ring-1280x720.png`
-5. `project-forge-screenshot-5-final-choice-1280x720.png` — the locked door; it sells the replay
+3. `project-forge-screenshot-1-cargo-bay-1280x720.png`
+4. `project-forge-screenshot-5-final-choice-1280x720.png` — the locked door; it sells the replay
+5. `project-forge-screenshot-4-growth-ring-1280x720.png`
+6. the trailer GIF (320x180, walking to seal C-17)
+
+**Swapped live 08/11/2026 16:36 AEST:** cover C2, the short description above
+and the screenshot order. Checked logged out: the page's og:image is the new
+cover (pixel-identical to C2), og:description is the new line, and the
+GSMstudio profile grid shows both. Re-measure click-through on 15/11 against
+the baseline taken 16:30 the same day: 310 impressions in 7 days, 0.65% CTR
+(14:04 reading: 271, 0.74%).
 
 ---
 
