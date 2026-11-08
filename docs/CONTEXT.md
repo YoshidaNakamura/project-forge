@@ -3492,3 +3492,45 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Deferred by HP: fault 5 (prop contrast), the title screen and HUD part of
     fault 2. Faults 8 and 9: kept as they are (Minh). Fault 10 (shift-one
     code): build 67.
+- 2026-11-08 (Asus, cont. 136): BUILD 67 LIVE, SHIFT-ONE CODE FS1; FORM Q1
+  TAKES IT. Fault 10, which Minh chose via HP. In this session Minh clicked
+  "Đẩy build 67", "Sửa form, đẩy 67" and "Thêm cả mô tả".
+  - Shift one's closing card adds "SHIFT ONE CODE: FS1-XXXX-XXXX" and
+    "Stopping here is fine: paste it into the feedback form on the game's
+    page.", in 9 languages. Not shown on other shifts, nor to a player with a
+    finished run on record.
+  - completion_code.gd encode/decode_shift_one, bit for bit with
+    tools/check_completion_code.py:
+    - version 2, check tag FORGE-S1-1:;
+    - a prefix is read only off 11 characters (FS1, or an FSI/FSL/F51 slip).
+    - Fuzzed 30-40k codes of each kind: 0 crossings with FRG.
+  - Checker:
+    - classify() reads a bare body as FRG first (whole), then FS1;
+    - SUMMARY valid= (FRG only, the 30/11 gate) shift_one= blank=;
+    - one key per code body, so the same code with and without its prefix
+      is a duplicate.
+  - Review: 2 rounds (fresh subagents), every finding fixed:
+    - the form regex refused FS1;
+    - same version bits;
+    - a bare FRG body starting FS1;
+    - prefix slips;
+    - FS1 shown after a finished run;
+    - the zh term and a long de line;
+    - duplicate keys and blank cells in the checker;
+    - the form's description contradicted the new line.
+  - The suite caught 丈夫 missing from the ja pixel font; the ja line now uses
+    kana.
+  - Gates on bb96d1c (game files same as HEAD):
+    - TESTS PASSED;
+    - RUN_CERT kb, pad, vi, de;
+    - WALK_AUDIT 19;
+    - MOUSE_CERT;
+    - EXPORT_VERIFIED;
+    - music 6/6;
+    - closing-card shots en/de/vi/ja/ru/zh fit with no scroll.
+  - Form (live, checked logged out with curl):
+    - Q1 title adds the FS1 code;
+    - regex `^\s*([Ff][Rr][Gg]|[Ff][Ss5][1IiLl])-?…`;
+    - error text "…or FS1-XXXX-XXXX";
+    - the description says "or after shift one, if you stop there".
+  - Responses stay in column B.
