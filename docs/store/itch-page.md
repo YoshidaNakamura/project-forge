@@ -58,6 +58,14 @@ main promise and sat fourth, behind a walking GIF):
 5. `project-forge-screenshot-4-growth-ring-1280x720.png`
 6. the trailer GIF (320x180, walking to seal C-17)
 
+**Banner** (theme editor, Images > Banner): `build/store/project-forge-banner-1280x150.png`,
+built by `tools/build_store_banner.py` - the PROJECT FORGE mark with A DETECTIVE GAME
+beside it, over the gallery band of the key art. Live 08/11/2026 20:50 AEST
+(teardown 85, faults 1 and 2): the old 1280x280 banner put Run game below the
+first screen of a 1536x674 window (a 1080p laptop at 125%). The second line of
+the page body ("To play: ...") went live 20:48 the same evening (fault 3).
+Minh approved both, with build 66, in the Game Lab session ("Đẩy cả 3").
+
 **Swapped live 08/11/2026 16:36 AEST:** cover C2, the short description above
 and the screenshot order. Checked logged out: the page's og:image is the new
 cover (pixel-identical to C2), og:description is the new line, and the
@@ -76,6 +84,7 @@ the baseline taken 16:30 the same day: 310 impressions in 7 days, 0.65% CTR
 **Top of the page body** (above "What you actually do"):
 ```
 OPEN BETA - 7 to 30 November 2026. Free to play in your browser, about 40 minutes to an hour.
+To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
 Paste it into the feedback form (short form, email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
 I'm looking for 50 honest players: did you file each conclusion because of the

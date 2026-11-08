@@ -3444,3 +3444,51 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     applied; post only with a real game change or week-one numbers.
   - Not in sync, left alone: the banner and the title screen still read
     A DUTY ROUTE MYSTERY.
+- 2026-11-08 (Asus, cont. 135): BUILD 66 LIVE, LOWER BANNER, "TO PLAY" LINE.
+  From teardown 85 (research\thanh-loc-2026-11-08\85-mo-xe-forge\
+  TEARDOWN-08-11.md); HP chose faults 1, 2 (banner part), 3, 4, 6 and 7 (easy
+  part). Minh clicked "Đẩy cả 3" in this session.
+  - Fault 4: room_camera.glance(at, hold): eases to a world point, holds,
+    eases back. It is stepped in _process and waits out an establishing
+    shot; none on the steady camera. Main glances at the first step (where
+    the edge arrow points) once the shift-one briefing and time rule are read.
+    Not on CONTINUE, not in shifts 2-3, not after a finished run on record.
+  - Fault 6: a click on the commit plate's ENTER chip confirms, with the open
+    guard (dialogue_panel.confirm_chip_rect). Clicks elsewhere, ESC chip
+    included, commit nothing.
+  - Fault 7: CONTINUE into a shift with actions spent opens on its card and
+    room, without the briefing or time rule (both stay logged). Not when the
+    recovery banner is up. The chapter card is modal until it lifts.
+  - Language picker takes the mouse (click a row, click it again to confirm;
+    tests/test_input_reaches_the_game.gd) - nothing to fix.
+  - tests/test_first_minutes.gd (7 tests) written from the brief first.
+    Review round 1 (fresh subagent): FIX THEN SHIP. Fixed in b1156a0: the
+    glance ran unseen under the 4 s wide shot, the recovery banner stuck on
+    CONTINUE, a player could walk under the card, a glance after a finished
+    run, test gaps. Not re-reviewed (2-round cap; each fix has a test).
+  - Gates on b1156a0:
+    - TESTS PASSED;
+    - RUN_CERT kb, pad and vi (26 shots each);
+    - WALK_AUDIT 19;
+    - MOUSE_CERT;
+    - EXPORT_VERIFIED;
+    - music 6/6.
+  - Glance shots (fast reader): the camera waits for the wide shot to settle,
+    then frames SEAL C-17 for about 1 s.
+  - butler 20:48: html #2330338 and windows #2330342, both 66; hashes in
+    builds.md.
+  - Page:
+    - line 2 of the body "To play: click the game once, then use the keyboard
+      (or a gamepad). Your progress saves in this browser as you go." (saved
+      20:48:59);
+    - banner 1280x150 (A DETECTIVE GAME beside the mark, image 31973520,
+      theme saved 20:50:35).
+  - Inputs to the first COMMIT are NOT re-measured with a person. Estimated
+    floor:
+    - about 8 fixed inputs: focus click, language, BEGIN, two pages read,
+      E, the plate (and its reveal);
+    - plus the walk.
+    - HP's "under 10" is not reachable by the glance alone.
+  - Deferred by HP: fault 5 (prop contrast), the title screen and HUD part of
+    fault 2. Faults 8 and 9: kept as they are (Minh). Fault 10 (shift-one
+    code): build 67.
