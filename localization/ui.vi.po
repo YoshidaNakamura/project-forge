@@ -360,14 +360,6 @@ msgstr "di chuyển"
 msgid "interact"
 msgstr "tương tác"
 
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "case board"
-msgstr "bảng chứng cứ"
-
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "shift log"
-msgstr "nhật ký ca"
-
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr "tạm dừng"
@@ -383,6 +375,14 @@ msgstr "UP/DOWN chọn · ENTER xác nhận"
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "NHẬT KÝ CA"
+
+#: scripts/ui/pause_canvas.gd
+msgid "case board"
+msgstr "bảng chứng cứ"
+
+#: scripts/ui/pause_canvas.gd
+msgid "shift log"
+msgstr "nhật ký ca"
 
 #: scripts/ui/pause_canvas.gd
 msgid "confirm"

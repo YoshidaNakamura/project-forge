@@ -361,14 +361,6 @@ msgstr "идти"
 msgid "interact"
 msgstr "действие"
 
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "case board"
-msgstr "доска улик"
-
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "shift log"
-msgstr "журнал смены"
-
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr "пауза"
@@ -384,6 +376,14 @@ msgstr "UP/DOWN выбор · ENTER подтвердить"
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "ЖУРНАЛ СМЕНЫ"
+
+#: scripts/ui/pause_canvas.gd
+msgid "case board"
+msgstr "доска улик"
+
+#: scripts/ui/pause_canvas.gd
+msgid "shift log"
+msgstr "журнал смены"
 
 #: scripts/ui/pause_canvas.gd
 msgid "confirm"

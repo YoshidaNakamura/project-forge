@@ -369,17 +369,25 @@ func prompt_chip_rect() -> Rect2:
 	return chip["plate"] if chip.has("plate") else Rect2()
 
 
+## What the first shift's strip names: moving, interacting and pausing - what
+## the first minute needs (build 69; oss study 05 A Dark Room and 07 Shattered
+## Pixel Dungeon open bare and show each part when it starts to matter). The
+## case board is named by the first find's own card ("B case board"), the
+## shift log by a find that does not go on the board, and the pause menu
+## lists every key. Before build 69 the strip named all five at once.
+func controls_strip_pairs() -> Array:
+	return [
+		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
+		[InputGlyphs.keys(["E"]), tr("interact")],
+		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
+	]
+
+
 ## The first shift's reminder of the keys: keycaps beside what they do, on a
 ## plate where the prompt chip sits (the chip takes the spot when there is
 ## something to press E at).
 func _draw_controls_strip(font: Font, alpha: float) -> void:
-	var pairs := [
-		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
-		[InputGlyphs.keys(["E"]), tr("interact")],
-		[InputGlyphs.keys(["B"]), tr("case board")],
-		[InputGlyphs.keys(["L"]), tr("shift log")],
-		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
-	]
+	var pairs := controls_strip_pairs()
 	var widths: Array = []
 	var total := 0.0
 	for pair in pairs:
@@ -418,13 +426,7 @@ func controls_strip_rect() -> Rect2:
 	if hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0:
 		return Rect2()
 	var font := get_theme_default_font()
-	var pairs := [
-		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
-		[InputGlyphs.keys(["E"]), tr("interact")],
-		[InputGlyphs.keys(["B"]), tr("case board")],
-		[InputGlyphs.keys(["L"]), tr("shift log")],
-		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
-	]
+	var pairs := controls_strip_pairs()
 	var total := 0.0
 	for pair in pairs:
 		for key in pair[0]:

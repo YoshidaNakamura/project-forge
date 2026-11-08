@@ -361,14 +361,6 @@ msgstr "移動"
 msgid "interact"
 msgstr "調べる"
 
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "case board"
-msgstr "証拠ボード"
-
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "shift log"
-msgstr "当直日誌"
-
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr "一時停止"
@@ -383,6 +375,14 @@ msgstr "UP/DOWN 選択 · ENTER 決定"
 
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
+msgstr "当直日誌"
+
+#: scripts/ui/pause_canvas.gd
+msgid "case board"
+msgstr "証拠ボード"
+
+#: scripts/ui/pause_canvas.gd
+msgid "shift log"
 msgstr "当直日誌"
 
 #: scripts/ui/pause_canvas.gd

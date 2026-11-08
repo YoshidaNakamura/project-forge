@@ -360,14 +360,6 @@ msgstr "mover"
 msgid "interact"
 msgstr "interagir"
 
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "case board"
-msgstr "quadro"
-
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "shift log"
-msgstr "diário"
-
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr "pausa"
@@ -383,6 +375,14 @@ msgstr "UP/DOWN escolher · ENTER confirmar"
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "DIÁRIO DO TURNO"
+
+#: scripts/ui/pause_canvas.gd
+msgid "case board"
+msgstr "quadro"
+
+#: scripts/ui/pause_canvas.gd
+msgid "shift log"
+msgstr "diário"
 
 #: scripts/ui/pause_canvas.gd
 msgid "confirm"

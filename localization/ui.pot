@@ -357,14 +357,6 @@ msgstr ""
 msgid "interact"
 msgstr ""
 
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "case board"
-msgstr ""
-
-#: scripts/ui/hud_canvas.gd scripts/ui/pause_canvas.gd
-msgid "shift log"
-msgstr ""
-
 #: scripts/ui/hud_canvas.gd
 msgid "pause"
 msgstr ""
@@ -379,6 +371,14 @@ msgstr ""
 
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd
+msgid "case board"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd
+msgid "shift log"
 msgstr ""
 
 #: scripts/ui/pause_canvas.gd
