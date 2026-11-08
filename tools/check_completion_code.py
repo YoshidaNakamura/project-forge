@@ -229,11 +229,20 @@ def main(argv: list) -> int:
     else:
         codes = argv
     seen = set()
-    valid = invalid = duplicates = shift_one = 0
+    valid = invalid = duplicates = shift_one = blank = 0
     for code in codes:
+        # An empty cell is a tester with no code (they answer question 2),
+        # not a bad code.
+        if not code.strip():
+            blank += 1
+            continue
         result = classify(code)
         kind = result.get("kind", "")
-        key = (kind, _normalise_s1(code) if kind == "shift_one" else _normalise(code))
+        # The body the code was read from, so the same code pasted with and
+        # without its prefix is one key (build 67 review, round 2).
+        compact = _compact(code)
+        body = compact[3:] if len(compact) == 11 else compact
+        key = (kind, body.translate(str.maketrans({"O": "0", "I": "1", "L": "1"})))
         dup = " DUPLICATE" if result.get("ok") and key in seen else ""
         if not result.get("ok"):
             invalid += 1
@@ -247,7 +256,7 @@ def main(argv: list) -> int:
         print(code, result, dup)
     # The beta's count (01/11: fifty real responses), read every day. `valid`
     # is full runs only (FRG) - the 30/11 gate; shift-one stops (FS1) apart.
-    print("SUMMARY valid=%d invalid=%d duplicate=%d shift_one=%d" % (valid, invalid, duplicates, shift_one))
+    print("SUMMARY valid=%d invalid=%d duplicate=%d shift_one=%d blank=%d" % (valid, invalid, duplicates, shift_one, blank))
     return 0
 
 

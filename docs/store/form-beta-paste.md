@@ -40,6 +40,12 @@ Completion code from the last card (FRG-XXXX-XXXX). Not finished? Leave this bla
 ```
 Tùy chọn: Response validation → Regular expression → Matches → `^\s*[Ff][Rr][Gg]-?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\s*$`, lời báo `Looks like FRG-XXXX-XXXX / Dạng FRG-XXXX-XXXX`.
 
+**Từ build 67 (Minh duyệt "Sửa form, đẩy 67", 08/11 tối):** câu 1 nhận cả mã ca một.
+```
+Completion code from the last card (FRG-XXXX-XXXX), or the shift-one code (FS1-XXXX-XXXX) if you stopped after shift one. No code? Leave this blank and answer the next question. / Mã hoàn thành ở thẻ cuối (FRG-XXXX-XXXX), hoặc mã ca một (FS1-XXXX-XXXX) nếu bạn dừng sau ca một. Không có mã thì để trống và trả lời câu tiếp theo.
+```
+Regex `^\s*([Ff][Rr][Gg]|[Ff][Ss5][1IiLl])-?[0-9A-Za-z]{4}-?[0-9A-Za-z]{4}\s*$`, lời báo `Looks like FRG-XXXX-XXXX or FS1-XXXX-XXXX / Dạng FRG-XXXX-XXXX hoặc FS1-XXXX-XXXX`.
+
 **2. Short answer**
 ```
 Only if you have no code: the first duty of shift one asks you to reconcile which container against the manifest? And which shift did you stop in? / Chỉ khi không có mã: lệnh đầu ca một bảo bạn đối chiếu mã hàng nào với bản kê khai? Bạn dừng ở ca mấy?
@@ -145,7 +151,7 @@ Lựa chọn: `Yes / Có` · `No / Không`
 - **Cột trong bảng trả lời:** Sheets nối câu mới vào cuối bảng, nên mã vẫn ở **cột B**, câu 1b ở **cột V**, câu 1c ở **cột W**.
 - **Lượt nộp thử** 08/11 12:55:41: `FRG-DW8X-DE0F`, 1b "Yes - friend or family", 1c "A friend sent it". Không xóa; lúc đếm thì bỏ mã này.
 - **Đếm người lạ** (cổng 30/11, cần ít nhất 15): đọc bảng qua Drive (id `18iOO2qAYH1niNqT5bXr9XBFgXVCxMTJg4kdSuJllO0c`), lấy mã ở cột B. Một mã được tính khi:
-  - qua `check_completion_code.py`;
+  - qua `check_completion_code.py` với `kind: full_run` (mã FRG). Từ build 67, mã ca một `FS1-XXXX-XXXX` cũng qua công cụ nhưng là `kind: shift_one`, và dòng SUMMARY đếm riêng (`shift_one=`); **không tính vào cổng**;
   - không trùng;
   - khác `FRG-DW8X-DE0F`;
   - cột V bắt đầu bằng "No".
