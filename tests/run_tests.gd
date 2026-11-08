@@ -9,6 +9,9 @@ const AssertionsScript := preload("res://tests/test_assertions.gd")
 ## (R4-22: they used to scroll past a TESTS PASSED).
 const EXPECTED_ERRORS := [
 	"Parse JSON failed.",
+	# test_save_failure_told's store refuses every write: the checkpoint
+	# failure is logged, as it must be, and only these words are expected.
+	"checkpoint failed: storage refused on purpose by test_save_failure_told",
 ]
 
 

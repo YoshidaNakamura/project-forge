@@ -21,7 +21,7 @@ const AUDIO_PLAYERS := [
 ## Storage that refuses every write, as a blocked browser store does.
 class RefusingSaves extends CheckpointService:
 	func save_stable(_snapshot: Dictionary) -> Dictionary:
-		return {"ok": false, "error": "storage blocked"}
+		return {"ok": false, "error": "storage refused on purpose by test_save_failure_told"}
 
 
 func run(a) -> void:
