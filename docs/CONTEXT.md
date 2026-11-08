@@ -3572,3 +3572,18 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     gates again, then ask Minh to push build 68 and post the devlog.
     A scratch worktree of main sits in the scratchpad (b68/wt_main); remove
     it with `git worktree remove` when done.
+- 2026-11-09 (Asus, cont. 138): BUILD 68, STOPPED FOR A RESTART, NOT PUSHED.
+  Minh lifted the 00:40 pause (HP, about 00:45); work went on until HP said
+  the Asus would restart.
+  - 0e7b853 MOUSE_CERT fixed in the tool, not the game: the cert found the
+    filing bar after arming the report, and the arm lasts ARM_MS (3 s) of
+    real time. The screen-wide search took 1.7 s on a cool Asus and longer on
+    a loaded one, so the bar click armed again instead of filing (2 fails, 3
+    passes on the same code). With ARM_MS cut to 1 s for the test, the old
+    order failed exactly so and the new one passed; ARM_MS is 3000 again.
+    Bisect (worktree): 6c885d4 and d1f83ed passed; the failures followed
+    machine load, not a commit. MOUSE_CERT PASSED on 0e7b853.
+  - The fresh code reviewer (round 1) was stopped by the restart before it
+    reported. Its scratch is in scratchpad/review68; its findings are
+    unknown. Next: run the review again (max 2 rounds), then every gate
+    again (the last full run was on 5902953), then ask Minh to push.
