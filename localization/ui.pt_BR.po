@@ -877,6 +877,10 @@ msgstr "Falta: %s"
 msgid "The record will not take this conclusion yet."
 msgstr "O registro ainda não aceita esta conclusão."
 
+#: scripts/app/main.gd
+msgid "This browser did not keep your progress. You can play on, but closing the page will lose this shift."
+msgstr "Este navegador não guardou seu progresso. Você pode continuar jogando, mas, se fechar a página, perderá este turno."
+
 #: scripts/app/settings_service.gd
 msgid "MASTER"
 msgstr "GERAL"

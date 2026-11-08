@@ -878,6 +878,10 @@ msgstr "Не хватает: %s"
 msgid "The record will not take this conclusion yet."
 msgstr "Протокол пока не примет этот вывод."
 
+#: scripts/app/main.gd
+msgid "This browser did not keep your progress. You can play on, but closing the page will lose this shift."
+msgstr "Этот браузер не сохранил ваш прогресс. Можно играть дальше, но если закрыть страницу, эта смена будет потеряна."
+
 #: scripts/app/settings_service.gd
 msgid "MASTER"
 msgstr "ОБЩАЯ"

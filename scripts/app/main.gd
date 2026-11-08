@@ -374,6 +374,7 @@ func boot() -> void:
 		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 		if not start_save.get("ok", false):
 			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+			_tell_save_failed(start_save)
 
 	# A save of shift one with nothing done in it is not a record (R4-12): a
 	# visitor who loaded the page and left came back to CONTINUE SHIFT ONE,
@@ -1534,6 +1535,7 @@ func advance_to_next_chapter() -> bool:
 	var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
 	if not start_save.get("ok", false):
 		push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+		_tell_save_failed(start_save)
 	# The live checkpoint has to move to the new chapter as well, not just the
 	# chapter-start copy. Resuming reads the live one first, so without this a
 	# player who closes the tab in the gap between finishing a shift and taking
@@ -1544,6 +1546,7 @@ func advance_to_next_chapter() -> bool:
 	_toast_pending = tr("PROGRESS SAVED")
 	if not carry_save.get("ok", false):
 		push_error("chapter carry save failed: %s" % str(carry_save.get("error", "unknown")))
+		_tell_save_failed(carry_save)
 	_refresh_hud_from_state()
 	# The last shift's last cue caption would otherwise still be fading out
 	# over the new deck.
@@ -2851,6 +2854,23 @@ func _save_progress_now(why: String) -> void:
 	var saved: Dictionary = saves.save_stable(make_snapshot())
 	if not saved.get("ok", false):
 		push_error("%s checkpoint failed: %s" % [why, str(saved.get("error", "unknown"))])
+		_tell_save_failed(saved)
+
+
+## A checkpoint the browser did not keep is said aloud, once (build 69; oss
+## study 13, Twine 2: writes that fail to a full or blocked store tell
+## nobody - the gap not to copy). On itch the game runs in a frame from
+## another domain, where a browser may block or clear storage; before build
+## 69 a failed save went to the error log only.
+const SAVE_FAILED_LINE := "This browser did not keep your progress. You can play on, but closing the page will lose this shift."  # i18n
+var _save_failure_told := false
+
+
+func _tell_save_failed(result: Dictionary) -> void:
+	if result.get("ok", false) or _save_failure_told:
+		return
+	_save_failure_told = true
+	_show_recovery_notice(tr(SAVE_FAILED_LINE))
 
 
 ## Each place_node refusal on the case board (beta, 01/11).
@@ -2876,6 +2896,7 @@ func _on_board_visibility_changed() -> void:
 	var board_save: Dictionary = saves.save_stable(make_snapshot())
 	if not board_save.get("ok", false):
 		push_error("board checkpoint failed: %s" % str(board_save.get("error", "unknown")))
+		_tell_save_failed(board_save)
 
 
 ## The tab the board opens on (R4-27): FILE the first time it opens with the
@@ -2926,6 +2947,7 @@ func commit_interaction(result: InteractionResult) -> Dictionary:
 	var save_result: Dictionary = saves.save_stable(make_snapshot())
 	if not save_result.get("ok", false):
 		push_error("checkpoint failed: %s" % str(save_result.get("error", "unknown")))
+		_tell_save_failed(save_result)
 	return event
 
 
@@ -2955,6 +2977,7 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 	var pillar_save: Dictionary = saves.save_stable(make_snapshot())
 	if not pillar_save.get("ok", false):
 		push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))
+		_tell_save_failed(pillar_save)
 	return {
 		"ok": true,
 		"player_feedback": result.get("player_feedback", ""),
@@ -3050,7 +3073,7 @@ func _save_where_standing() -> void:
 		return
 	if not _title_dismissed or player == null or _is_modal_ui_open():
 		return
-	saves.save_stable(make_snapshot())
+	_tell_save_failed(saves.save_stable(make_snapshot()))
 
 
 func _notification(what: int) -> void:
@@ -3110,6 +3133,7 @@ func _fall_back_to_chapter_start() -> bool:
 	var rewrite: Dictionary = saves.save_stable(make_snapshot())
 	if not rewrite.get("ok", false):
 		push_error("fallback checkpoint failed: %s" % str(rewrite.get("error", "unknown")))
+		_tell_save_failed(rewrite)
 	return restored
 
 

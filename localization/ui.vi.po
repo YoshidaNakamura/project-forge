@@ -877,6 +877,10 @@ msgstr "Còn thiếu: %s"
 msgid "The record will not take this conclusion yet."
 msgstr "Hồ sơ chưa nhận kết luận này."
 
+#: scripts/app/main.gd
+msgid "This browser did not keep your progress. You can play on, but closing the page will lose this shift."
+msgstr "Trình duyệt này không giữ được tiến độ của bạn. Bạn vẫn chơi tiếp được, nhưng đóng trang sẽ mất ca này."
+
 #: scripts/app/settings_service.gd
 msgid "MASTER"
 msgstr "TỔNG"
