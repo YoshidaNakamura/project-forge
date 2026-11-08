@@ -15,6 +15,9 @@ extends RefCounted
 
 const Pointer := preload("res://scripts/ui/objective_pointer.gd")
 const VIEW := Rect2(0, 0, 640, 360)
+## The gap a player can see between the arrow and a plate, px: the spec's own
+## number, not the code's (round-2 review: CLEARANCE 0 still passed).
+const MIN_GAP := 3.0
 
 
 func run(a) -> void:
@@ -25,6 +28,7 @@ func run(a) -> void:
 	_test_reviewer_repros(a, main)
 	_test_sweep_clear_of_the_hud(a, main)
 	_test_evidence_card_counts(a, main)
+	_test_faded_caption_is_not_hud(a, main)
 	_test_main_points_at_the_seal(a, main)
 	main.saves.clear_saves()
 	main.queue_free()
@@ -56,12 +60,15 @@ func _hud_at(main, scale: float) -> Array:
 		duties.append({"id": "extra_%d" % duties.size(), "label": "Recover the shift audit", "complete_flag": "never"})
 	main.hud.show_duties(duties, {}, false)
 	main.hud.show_controls(20.0)
+	# A prompt up at the bottom too (round-2 review: the chip was never on).
+	main.hud.set_lower_band_hidden(false)
+	main.hud.target_hint.text = "E · SEAL C-17 · COMMIT — TIME ADVANCES"
 	return main.hud.occupied_rects()
 
 
 func _clear(box: Rect2, occupied: Array) -> bool:
 	for rect in occupied:
-		if (rect as Rect2).intersects(box):
+		if (rect as Rect2).grow(MIN_GAP).intersects(box):
 			return false
 	return true
 
@@ -69,7 +76,9 @@ func _clear(box: Rect2, occupied: Array) -> bool:
 func _test_reviewer_repros(a, main) -> void:
 	for scale in [1.0, 1.25, 1.5]:
 		var occupied := _hud_at(main, scale)
-		a.is_true(occupied.size() >= 3, "the HUD reports its plates, the duty list and the strip at %.2f (%d rects)" % [scale, occupied.size()])
+		a.is_true(occupied.size() >= 4, "the HUD reports its plates, the duty list, the strip and the chip at %.2f (%d rects)" % [scale, occupied.size()])
+		var chip: Rect2 = main.hud.get_node("HudCanvas").prompt_chip_rect()
+		a.is_true(chip.has_area() and occupied.has(chip), "the prompt chip is among them (%s)" % chip)
 		# Shift two's start: the DOSING STATION's anchor lands at (144, -8).
 		var dosing: Dictionary = Pointer.place(VIEW, Vector2(144, -8), occupied)
 		a.is_true(dosing.visible, "shift two's first fitting, 8 px above the screen, gets an arrow (text %.2f)" % scale)
@@ -123,7 +132,8 @@ func _test_sweep_clear_of_the_hud(a, main) -> void:
 ## duty plate, 8 px off the right edge: hud.gd show_evidence).
 func _test_evidence_card_counts(a, main) -> void:
 	var card := Control.new()
-	card.size = Vector2(170, 64)
+	# The real card's size at text 1.0 (round-2 review measured 220 x 70).
+	card.size = Vector2(220, 70)
 	card.position = Vector2(640.0 - card.size.x - 8.0, float(main.hud.evidence_card_top()))
 	card.visible = true
 	main.hud.add_child(card)
@@ -137,6 +147,37 @@ func _test_evidence_card_counts(a, main) -> void:
 			"an arrow toward %s keeps off the evidence card (card %s)" % [target, Rect2(card.position, card.size)])
 	main.hud.set("_evidence_card", null)
 	card.queue_free()
+
+
+## Round-2 review: the caption's full-width label counted as HUD even after
+## the caption had faded, so the band along the bottom was always "covered"
+## and the arrow pointed at Mara standing in plain view. Only the caption's
+## plate counts, and only while the caption shows.
+func _test_faded_caption_is_not_hud(a, main) -> void:
+	var label: Label = main.hud.caption_label
+	if label == null:
+		a.is_true(false, "the HUD has a caption label")
+		return
+	label.text = "Evidence added"
+	main.hud._plate_caption(false)
+	main.hud._place_caption()
+	label.visible = true
+	label.modulate.a = 1.0
+	var plate := label.get_node_or_null("CaptionPlate") as Control
+	a.is_true(plate != null and plate.visible, "a shown caption has its plate")
+	var shown: Array = main.hud.occupied_rects()
+	var plate_rect := Rect2(label.position + plate.position, plate.size) if plate != null else Rect2()
+	a.is_true(shown.has(plate_rect), "a shown caption counts as its plate (%s)" % plate_rect)
+	for rect in shown:
+		a.is_true((rect as Rect2).size.x < 600.0, "no HUD rect spans the screen (%s)" % rect)
+	label.modulate.a = 0.0
+	var faded: Array = main.hud.occupied_rects()
+	a.is_true(not faded.has(plate_rect), "a faded caption no longer counts")
+	# Mara in plain view along the bottom, beside where the caption was.
+	var mara := Vector2(150, 345)
+	a.is_true(not Pointer.place(VIEW, mara, faded).visible, "a fitting in plain view by the faded caption gets no arrow")
+	label.text = ""
+	label.modulate.a = 1.0
 
 
 ## Main, booted into shift one past the title and the briefing: the arrow
