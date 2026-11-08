@@ -372,6 +372,10 @@ msgstr "IDIOMA"
 msgid "UP/DOWN choose · ENTER confirm"
 msgstr "UP/DOWN escolher · ENTER confirmar"
 
+#: scripts/ui/language_picker.gd
+msgid "Keys do nothing? Click inside the game once."
+msgstr "As teclas não fazem nada? Clique uma vez dentro do jogo."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "DIÁRIO DO TURNO"

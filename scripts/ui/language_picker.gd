@@ -15,7 +15,16 @@ const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
 const HEADING := "LANGUAGE"  # i18n
 const HINT := "UP/DOWN choose · ENTER confirm"  # i18n
+## On the web the game runs in a frame on itch: the "Run game" click lands
+## on the page, and the keys reach the game only after a click inside it
+## (teardown 85, fault 3; oss backlog item 2). A first visit's first screen
+## says so, under the panel; off the web the line is not there.
+const WEB_NOTE := "Keys do nothing? Click inside the game once."  # i18n
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
+
+## Whether this is the web build (tests set it).
+var on_web := OS.has_feature("web")
+var _web_note: Label
 const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
 const PANEL_W := 240.0
 const ROW_H := 20.0
@@ -139,6 +148,8 @@ func _preview() -> void:
 		_heading.text = tr(HEADING)
 	if _hint != null:
 		_hint.text = tr(HINT)
+	if _web_note != null:
+		_web_note.text = tr(WEB_NOTE)
 	if _rows != null:
 		_rows.queue_redraw()
 
@@ -185,6 +196,15 @@ func _build() -> void:
 	keys.name = "HintKeys"
 	keys.source_path = NodePath("../Hint")
 	_root.add_child(keys)
+	_web_note = Label.new()
+	_web_note.name = "WebNote"
+	_web_note.text = tr(WEB_NOTE)
+	_web_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_web_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_web_note.add_theme_font_size_override("font_size", 12)
+	_web_note.add_theme_color_override("font_color", UiPalette.DIM)
+	_web_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_web_note)
 
 
 func _layout() -> void:
@@ -197,6 +217,10 @@ func _layout() -> void:
 	_heading.size = Vector2(panel.size.x, 16.0)
 	_hint.position = Vector2(panel.position.x, panel.end.y - 26.0)
 	_hint.size = Vector2(panel.size.x, 16.0)
+	if _web_note != null:
+		_web_note.visible = on_web
+		_web_note.position = Vector2(40.0, minf(panel.end.y + 10.0, 360.0 - 36.0))
+		_web_note.size = Vector2(560.0, 32.0)
 	_rows.queue_redraw()
 
 

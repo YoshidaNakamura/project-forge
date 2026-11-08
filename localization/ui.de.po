@@ -372,6 +372,10 @@ msgstr "SPRACHE"
 msgid "UP/DOWN choose · ENTER confirm"
 msgstr "UP/DOWN wählen · ENTER bestätigen"
 
+#: scripts/ui/language_picker.gd
+msgid "Keys do nothing? Click inside the game once."
+msgstr "Tasten reagieren nicht? Klicken Sie einmal ins Spiel."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "SCHICHTPROTOKOLL"

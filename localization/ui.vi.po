@@ -372,6 +372,10 @@ msgstr "NGÔN NGỮ"
 msgid "UP/DOWN choose · ENTER confirm"
 msgstr "UP/DOWN chọn · ENTER xác nhận"
 
+#: scripts/ui/language_picker.gd
+msgid "Keys do nothing? Click inside the game once."
+msgstr "Bấm phím mà không thấy gì? Hãy bấm chuột vào trong game một lần."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "NHẬT KÝ CA"
