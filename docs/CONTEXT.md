@@ -3358,3 +3358,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   Proposed: A text fixes (no code), B build 65 (C-17 guidance, prop
   contrast, crane-pillar draw order, black bars at 125% DPI, ENTER chip
   click). The page stays Public; no posts until Minh decides.
+- 2026-11-08 (Asus, cont. 131): BUILD 65 PREPARED, LOCAL ONLY. Branch
+  build-65-c17-pointer (2939bc1, NOT pushed, NOT exported) fixes the layer-2
+  finding that shift one's seal C-17 was hard to find.
+  - scripts/ui/objective_pointer.gd on the HUD: a double chevron in the free
+    cyan at the screen's edge toward the step the room's warm light picks.
+    Margins: 64 top (below the plates), 30 bottom, 12 sides. Hidden while
+    the target is on screen, behind panels and during dialogue; still on
+    the steady camera.
+  - Main._point_at is called from _light_objectives.
+  - Test first: tests/test_objective_pointer.gd.
+  - Gates on 2939bc1: TESTS, RUN_CERT keyboard/pad/vi, WALK_AUDIT 19,
+    MOUSE_CERT.
+  - Capture: side-session-notes/.../build65_pointer_shift1_start.png. The
+    first draft, a white triangle, read as the mouse cursor and became the
+    chevron.
+  - Code and test both by Claude (no worker available), so layer 2 needs
+    another reviewer.
+  - Waits for Minh's "Duyệt B1"; then export, EXPORT_VERIFIED, butler html
+    then windows, builds.md.
+  - Night pack for HP: research/thanh-loc-2026-11-08/61-GOI-FORGE.md.
+    Reddit rules are UNVERIFIED: the agent's fetches were blocked and the
+    Chrome extension refuses reddit.com.
