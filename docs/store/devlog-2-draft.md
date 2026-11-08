@@ -1,58 +1,62 @@
-# Devlog 2 (nháp, soạn 08/11/2026, chưa đăng)
+# Devlog 2: "Builds 66 to 68" (nháp, soạn lại 09/11/2026, chưa đăng)
 
-**Dùng khi nào:** khoảng 15–18/11, kênh #2 trong `82-KENH-DU-PHONG.md`.
+**Đăng khi nào:** sáng 09/11, cùng lúc đẩy build 68, sau khi Minh bấm duyệt trong phiên Game Lab.
+- Nếu build 68 chưa lên itch thì chưa đăng: phần lớn bài kể thay đổi của build 68.
+- Bản nháp cũ ("New words on the cover...") bỏ. Lý do: lúc đó chưa có thay đổi thật trong game. Giờ đã có ba build.
 
-**Điều kiện đăng:** bìa C2 và câu giới thiệu mới đã lên trang itch. Nếu chưa lên thì đoạn về bìa sai, không được đăng.
+**Luật viết** (Minh, 09/11): kể đúng những gì đã đổi, không tự khen, không hứa. Mọi bản sửa lấy từ teardown chỉ là giả thuyết cho tới khi người lạ xác nhận, nên bài không nói "dễ hơn" hay "tốt hơn".
 
-**Nhận định** (Game Lab và critic cùng ý): thứ mới thật chỉ có chữ trên bìa, nên tin còn mỏng. `82` ghi: đăng khi không có gì mới thì giống spam.
-- Nên đăng kèm một thay đổi thật trong game nếu có trước 18/11, hoặc kèm số tuần 1 nếu số đó đáng kể (lấy từ `81`, không ước đoán).
-- Không có cả hai thì đừng đăng.
-- Thêm ý nào thì soát lại vòng 2 bằng một critic ngữ cảnh mới.
-
-**Ảnh đính kèm:**
-- bìa C2: `build/store/project-forge-cover-630x500.png`;
-- một ảnh mũi tên: `itch-build65-ch1-arrow.jpg` trong thư mục ghi chú chung. Ảnh chụp ca 1 trên itch ngày 08/11, mũi tên chỉ con dấu C-17.
+**Ảnh đính kèm** (chụp trong game, ca 1, build 68; ảnh trước/sau ở thư mục ghi chú chung, `build68-*.png`):
+- ảnh nhân vật dưới cần cẩu, trước và sau.
 
 ---
 
 **Title**
 ```
-New words on the cover, and a closer look at the arrow
+Builds 66 to 68: what changed
 ```
 
 **Body**
 ```
 Project Forge is a free detective game for desktop browsers, in open beta until 30 November: three night shifts, about forty minutes to an hour.
 
-New words on the cover. The cover now says what the game is, a detective game, and asks: were you right? You find out at dawn.
+What builds 66, 67 and 68 change:
 
-A closer look at the arrow from the last post. If your next task is off screen, or hidden under the task list or another part of the on-screen display, a small double arrow at the edge of the screen points to it. When the task is in plain view, the arrow goes away. If you played on 7 November and got stuck looking for something, it is worth another try.
+- Shift one starts in line with seal C-17, your first task: hold the up key and you walk straight to it. Until you have finished the game once, the camera also rests on the seal for a moment after the shift-one briefing.
+- The status line says AMBER ALERT or RED ALERT where it said ACTION and a number.
+- The COMMIT question for each task on your list opens with that task, for example "Reconcile container BIO-6: accept its transfer line into your shift log?"
+- In Cargo Bay C, the crates, planters and consoles you cannot walk through are drawn a shade lighter, most of all along the top edge; a console at a dead end no longer has a lamp; and the gantry crane fades while you stand under it.
+- Coming back to a shift under way, the recorded briefing and the HOW THE SHIFT RUNS page do not play again. From build 68, you start where you stood at the last save, for example your last COMMIT or a press of Esc.
+- You can click the ENTER chip on a COMMIT question to confirm it.
+- The card at the end of shift one shows a shift-one code (FS1-XXXX-XXXX). If you stop there, you can paste that code into the feedback form.
+- The title screen says A DETECTIVE GAME, like the cover.
+
+These changes come from an AI reviewer's play-through of the first minutes and from looking at how other detective games open. Whether they help, I will only know from your answers.
 
 The request is the same: play to the last card, then paste the completion code (FRG-XXXX-XXXX) into the feedback form linked at the top of the game page - a short form, email optional. The question I care about most: did you file each conclusion because of the evidence, or did you guess?
 
-The cover art, like the backdrops and portraits, is an AI image (Gemini); the story and most of the code were written with Claude. The full list is on the game page.
+Made by one developer with an AI assistant (Claude); the backdrops, portraits and cover are AI images (Gemini). The full list is on the game page.
 ```
 
+## Căn cứ cho từng ý (kiểm 09/11, trên nhánh build-68)
+- Mở đầu ("free detective game for desktop browsers", "open beta until 30 November", "three night shifts", "about forty minutes to an hour"): trang itch.
+- Chỗ xuất phát thẳng hàng con dấu: `scenes/cargo_room.tscn` Player (88, 288); `tests/test_first_step_path.gd`. Thử bằng bộ điều khiển thật: giữ W thì dừng ở y 102, con dấu C-17 được nhắm tới.
+- Camera dừng ở con dấu: build 66, `main.gd` `_glance_at_first_step`: ca 1, chưa tốn lượt nào, chưa từng chơi xong một ván.
+- AMBER ALERT / RED ALERT: `content/chapter_*.json` `hud_text`, đủ 9 thứ tiếng.
+- Câu hỏi COMMIT mở bằng tên việc: 9 lời nhắc ở 3 ca; ví dụ lấy nguyên văn từ `content/chapter_1.json`.
+- Khoang C: `tools/build_backdrops.py` `lift_blockers` và `quiet_cells`; cần cẩu: `scripts/presentation/overhead_fade.gd`; `tests/test_bay_readability.gd`.
+- Vào lại ca: build 66 (không phát lại lời dặn), build 68 (`player_at` trong bản lưu; lưu lúc COMMIT và lúc bấm Esc); `tests/test_resume_stand.gd`. Bài không nhắc chuyện lưu khi cửa sổ mất focus, vì chưa thử trên trình duyệt.
+- Chip ENTER: build 66, `dialogue_panel.gd` `confirm_chip_rect`.
+- Mã FS1: build 67; form câu 1 nhận FS1 từ tối 08/11.
+- Tiêu đề A DETECTIVE GAME: build 68, `title_screen.gd`.
+- "an AI reviewer's play-through": người soát lớp 2 ngày 08/11 là một phiên Claude ngữ cảnh mới, không phải người thật, nên bài nói rõ.
+
 ## Soát
-**Vòng 1** (critic ngữ cảnh mới, 08/11 khoảng 16:40). Kết luận "sửa rồi mới đăng", có 8 điểm. Game Lab đã kiểm lại từng điểm trong code và sửa cả 8:
-1. Mũi tên bị trình bày như tin mới, trong khi devlog 1 đã báo nó là "New in this build". Đã đổi thành "a closer look at the arrow from the last post".
-2. Câu "A new cover" nói quá, vì hình vẫn là ảnh Gemini cũ, chỉ đổi chữ. Đã đổi thành "New words on the cover".
-3. Câu chê "A duty route mystery" tự hại mình, vì màn hình tiêu đề (`scripts/ui/title_screen.gd:187`) và banner trang (`tools/build_store_banner.py:63`) vẫn in cụm này. Đã bỏ.
-4. "Behind one of the on-screen panels" dễ hiểu ngược: mở case board hay shift log là ẩn cả HUD, kéo theo mũi tên (`scripts/app/main.gd` `_sync_hud_visibility`). Đã đổi thành "the task list or another part of the on-screen display".
-5. "First days of the beta" sai, vì build 64 chỉ chạy một ngày. Đã đổi thành "on 7 November".
-6. Câu "stops bobbing" đúng theo code nhưng chưa có test, và với người đọc lại thừa. Đã cắt.
-7. Người lạ không biết game là gì. Đã mở bài bằng free, chơi trên trình duyệt máy tính, 3 ca, 40–60 phút.
-8. Bài có tin chính là ảnh AI, nên đã ghi rõ ngay trong bài: bìa là ảnh Gemini, phần chữ và đa số code viết cùng Claude.
-
-**Vòng 2:** chưa chạy. Chạy khi chốt bài, vì lúc đó bài sẽ có thêm thay đổi game hoặc số tuần 1.
-
-## Căn cứ cho từng ý (kiểm 08/11)
-- "free detective game for desktop browsers", "open beta until 30 November", "three night shifts", "about forty minutes to an hour": trang itch và devlog 1.
-- "a detective game", "were you right? You find out at dawn": chữ trên bìa C2.
-- Mũi tên, theo `scripts/ui/objective_pointer.gd` `place()`:
-  - hiện khi mục tiêu ở ngoài màn hình hoặc bị một khung HUD che;
-  - ẩn khi mục tiêu nằm ở chỗ trống trên màn hình;
-  - `tests/test_objective_pointer.gd` kiểm cả hai trường hợp (bộ test HUD và `_test_faded_caption_is_not_hud`).
-- "played on 7 November": beta mở 07/11 với build 64. Build 65, có mũi tên, lên itch 08/11.
-- Câu xin chơi và câu hỏi: lấy nguyên từ devlog 1.
-- Dòng AI: lấy từ đoạn "How it was made" trên trang itch.
+- Vòng 1 (09/11, critic ngữ cảnh mới, chỉ đọc code): "sửa rồi mới đăng". Không có chữ khen hay lời hứa; 5 chỗ nói quá và 4 chỗ khó hiểu với người đọc tiếng Anh thứ hai. Game Lab kiểm lại trong code và sửa cả 9:
+  1. ca 3 ghi ACTION 1, không phải 3; "read like a turn counter" là suy đoán của người soát lớp 2, nên bỏ;
+  2. chỉ 9 câu COMMIT của việc trong danh sách đổi; các câu COMMIT khác giữ nguyên;
+  3. cả thân vật sáng hơn một bậc, viền trên hai bậc, không chỉ viền;
+  4. game còn lưu ở nhiều lúc khác; bản lưu trước build 68 không có chỗ đứng;
+  5. camera lướt ở mọi lần bắt đầu ca 1 mới cho tới khi chơi xong một ván, không chỉ lần đầu;
+  6–9. "hold up" → "hold the up key"; câu chip ENTER và câu mã FS1 viết lại cho rõ; câu dẫn danh sách gọn lại.
+- Vòng 2: không chạy (tối đa 2 vòng; bài đã sửa theo đúng câu người soát đề xuất).

@@ -3534,3 +3534,41 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     - error text "…or FS1-XXXX-XXXX";
     - the description says "or after shift one, if you stop there".
   - Responses stay in column B.
+- 2026-11-09 (Asus, cont. 137): BUILD 68 WORK IN PROGRESS, PAUSED, NOT PUSHED.
+  HP asked for the rest of teardown 85 (faults 2, 4, 5, 7) as build 68.
+  At 00:37 HP called a stop: the Asus was hot and freezing (Minh, about
+  00:20). Nothing is on itch; branch build-68, not merged into main.
+  - Done and committed:
+    - 58adafb fault 2: title and boot splash say A DETECTIVE GAME; the HUD
+      threshold lines say AMBER ALERT / RED ALERT, not ACTION n; the 9 duty
+      COMMIT prompts open with the duty's words. 9 languages, 0 hard misses;
+      CJK words use only glyphs the subset fonts have (zh 推理游戏 / 封锁警报,
+      ja 推理ゲーム / 封鎖警報). The status plate widths pinned in
+      test_pause_and_settings follow the new words.
+    - 6c885d4 fault 5: build_backdrops lift_blockers (cargo: body +1, top
+      edge +2 ramp steps; rim-to-deck contrast 1.14 -> 1.49) and quiet_cells
+      (the dead-end console at cell 2,12 loses its lamp); overhead_fade.gd
+      fades the gantry to 0.35 over the player; test_bay_readability. The
+      rebuild also takes the SealLamp and SurveillanceStation anchors added
+      since 16/10 (calm_hazard).
+    - d1f83ed fault 7: player_at in the save (room scene + stand); Esc and
+      window focus-out save while walking; CONTINUE puts the player there;
+      test_resume_stand.
+    - 5902953 fault 4: shift one starts at x 88 (was 64), in line with seal
+      C-17: holding up alone reaches it. Presses to the first COMMIT,
+      counted from code: 8 (10 if each typing line is skipped first). Not
+      measured with a person. test_first_step_path.
+  - Gates on 5902953: TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT 19;
+    EXPORT_VERIFIED; music 6/6. MOUSE_CERT FAILED, 2 checks: "a bar click
+    files the armed report" and "the report goes down once filed" (passed on
+    build 67). Not yet diagnosed. First suspect: the new _notification save
+    on window focus-out (the cert window has NO_FOCUS), or the save on Esc.
+  - Devlog 2 rewritten as "Builds 66 to 68: what changed"
+    (docs/store/devlog-2-draft.md), review round 1 done and every finding
+    fixed. Not posted: it waits for build 68 on itch and Minh's click.
+  - Before/after shots: side-session-notes\...\build68-*.png.
+  - Next, when HP says the machine is cool: diagnose MOUSE_CERT (one Godot
+    run at a time), then a fresh code reviewer (max 2 rounds), then the
+    gates again, then ask Minh to push build 68 and post the devlog.
+    A scratch worktree of main sits in the scratchpad (b68/wt_main); remove
+    it with `git worktree remove` when done.
