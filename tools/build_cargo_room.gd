@@ -14,7 +14,10 @@ const TILE_MANIFEST_PATH := "res://assets/art/tile_manifest.json"
 const TILESET_PATH := "res://assets/art/cargo_tileset.tres"
 const ROOM_PATH := "res://scenes/cargo_room.tscn"
 const PLAYER_PATH := "res://scenes/player.tscn"
-
+## x 88, not 64 (build 68, teardown 85 fault 4): from here W alone walks
+## between the crate and the planters to seal C-17, the shift's first step;
+## from 64 it stopped at a dark crate.
+const PLAYER_START := Vector2i(88, 288)
 # Atlas tile indices are NOT declared here. tools/generate_prototype_art.py owns
 # the order of the tiles it bakes into cargo_tiles.png and emits that contract to
 # TILE_MANIFEST_PATH; this builder paints by name and looks every index up there.
@@ -648,7 +651,7 @@ func _make_room(tileset: TileSet) -> Node2D:
 	# Player spawn marker — replaced with PackedScene instance after save.
 	var player_marker := Marker2D.new()
 	player_marker.name = "PlayerSpawnMarker"
-	player_marker.position = Vector2(64, 288)
+	player_marker.position = Vector2(PLAYER_START)
 	root.add_child(player_marker)
 	player_marker.owner = root
 
@@ -774,7 +777,7 @@ func _rewrite_room_with_player_instance() -> Error:
 		text = text.insert(nl + 1, '[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player_scene"]\n')
 
 	if text.find('name="Player"') == -1:
-		text += "\n[node name=\"Player\" parent=\".\" instance=ExtResource(\"player_scene\")]\nposition = Vector2(64, 288)\n"
+		text += "\n[node name=\"Player\" parent=\".\" instance=ExtResource(\"player_scene\")]\nposition = Vector2(%d, %d)\n" % [PLAYER_START.x, PLAYER_START.y]
 
 	# Bump load_steps roughly — Godot tolerates higher values; editor will fix.
 	var out := FileAccess.open(path, FileAccess.WRITE)

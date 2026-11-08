@@ -407,7 +407,7 @@ texture = ExtResource("5_we68i")
 texture_scale = 0.5
 
 [node name="Player" parent="." instance=ExtResource("player_scene")]
-position = Vector2(64, 288)
+position = Vector2(88, 288)
 
 [node name="AutoLights" type="Node2D" parent="."]
 script = ExtResource("rl_light")
