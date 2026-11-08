@@ -3380,3 +3380,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Night pack for HP: research/thanh-loc-2026-11-08/61-GOI-FORGE.md.
     Reddit rules are UNVERIFIED: the agent's fetches were blocked and the
     Chrome extension refuses reddit.com.
+- 2026-11-08 (Asus, cont. 132): BUILD 65 ON ITCH, PAGE AND FORM FIXED. Minh
+  typed "Đồng ý cả 3" in this session; HP had chosen release without a
+  third review.
+  - Build 65 history:
+    - review 1 (71-SOAT-BUILD65): 4 faults;
+    - fix 06c509d: HUD.occupied_rects, place() walks the arrow back along
+      its line until it is clear, tests from the reviewer's repros (old
+      logic 26 red);
+    - review 2: the 4 faults fixed, 1 new (a faded caption's full-width
+      label counted as HUD);
+    - fix 6627848: only a showing CaptionPlate counts; tests use a 3 px gap
+      independent of CLEARANCE, the real 220x70 card, chip on;
+    - not reviewed again (2-round cap).
+  - Gates on 6627848: TESTS, RUN_CERT kb/pad/vi, WALK_AUDIT 19, MOUSE_CERT;
+    the reviewers' probes are clean.
+  - Merged as 0fd786c (game code identical to 6627848); EXPORT_VERIFIED;
+    music 6/6; butler html then windows, both 65, processed; hashes in
+    builds.md (a0b33bd, pushed).
+  - Played on itch: the shift-one arrow is at the top edge, up-left to C-17,
+    clear of the plates.
+  - Shift two was NOT played on itch: the RUN_CERT/probe shot of the same
+    code shows the arrow there.
+  - Page: the AI line now says most code Claude, some features DeepSeek and
+    Cursor; "about 40 minutes to an hour"; "(short form, email optional)".
+  - Form: 1b and 1c after the code question (19 items). Sheet columns:
+    B code, V 1b, W 1c. Test response FRG-DW8X-DE0F kept, excluded when
+    counting.
+  - Known, not fixed: on 125% display scaling the game draws 1024x576 with
+    black bars (layer-2 finding, 08/11).

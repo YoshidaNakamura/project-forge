@@ -137,3 +137,15 @@ Lựa chọn: `Yes / Có` · `No / Không`
 
 1. Bấm **Publish**, rồi copy link: Copy responder link, hoặc Send, biểu tượng link, Shorten URL. Đó là `[FORM LINK]`.
 2. Tùy chọn: mở link ở cửa sổ ẩn danh và nộp thử một lượt bằng mã `FRG-DW8X-DE0F` (mã của lần chạy kiểm ngày 01/11). Bản nộp này cho thấy form đã nhận câu trả lời. Không cần xóa nó, vì Claude bỏ mã này khi đếm.
+
+## Cập nhật 08/11 khoảng 12:55: thêm câu 1b và 1c (Minh duyệt "Đồng ý cả 3")
+- **Câu 1b**, nằm ngay sau câu mã: "Do you know the person who made this game?" (No / friend or family / know online).
+- **Câu 1c**: "Where did you find the game?" (Reddit, itch.io, X, Discord, Facebook, bạn gửi, Other).
+- Form công khai giờ có 19 mục.
+- **Cột trong bảng trả lời:** Sheets nối câu mới vào cuối bảng, nên mã vẫn ở **cột B**, câu 1b ở **cột V**, câu 1c ở **cột W**.
+- **Lượt nộp thử** 08/11 12:55:41: `FRG-DW8X-DE0F`, 1b "Yes - friend or family", 1c "A friend sent it". Không xóa; lúc đếm thì bỏ mã này.
+- **Đếm người lạ** (cổng 30/11, cần ít nhất 15): đọc bảng qua Drive (id `18iOO2qAYH1niNqT5bXr9XBFgXVCxMTJg4kdSuJllO0c`), lấy mã ở cột B. Một mã được tính khi:
+  - qua `check_completion_code.py`;
+  - không trùng;
+  - khác `FRG-DW8X-DE0F`;
+  - cột V bắt đầu bằng "No".
