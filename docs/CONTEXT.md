@@ -3409,3 +3409,16 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     counting.
   - Known, not fixed: on 125% display scaling the game draws 1024x576 with
     black bars (layer-2 finding, 08/11).
+- 2026-11-08 (Asus, cont. 133): FIRST DEVLOG POSTED. Minh clicked "Đăng
+  devlog" in this session.
+  - Post: https://gsmstudio.itch.io/project-forge/devlog/1762012/open-beta-is-the-deduction-fair
+    General Update, comments on, published. The text is 72's devlog plus the
+    "New in this build" arrow line.
+  - Checked logged out: HTTP 200, all six approved paragraphs verbatim.
+  - itch notifications: only the build-65 notice, no comments yet.
+  - Standing rule (Claude's safety rules, said to HP): every public post,
+    and every batch of replies made in Minh's name, needs Minh's OK typed
+    in this session. A delegation written in AGENTS.md 1b or relayed by
+    another session does not count. Replies to comments: drafted daily,
+    one approval per batch.
+  - Reddit and itch's Get Feedback board stay Minh's to paste.
