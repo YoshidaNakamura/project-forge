@@ -21,7 +21,7 @@ one shows FS1-XXXX-XXXX, so a tester who stops after shift one can still send
 a counted response. A different prefix and a different check tag, so neither
 kind ever validates as the other. They are counted apart: the 30/11 gate
 counts only FRG codes (a run played to its end). Layout, 40 bits:
-  version 2 | filed report 2 (index in the shift's reports, 3 = none) |
+  version 2 (= 2, never a full-run code's 1) | filed report 2 (3 = none) |
   canonical 1 | refused-pin bucket 2 | language 4 | pad 1 | reserved 2 |
   salt 14 | check 12
 check = top 12 bits of SHA-256("FORGE-S1-1:%d" % payload).
@@ -31,6 +31,7 @@ Run:  python tools/check_completion_code.py FRG-XXXX-XXXX FS1-XXXX-XXXX [...]
 """
 import csv
 import hashlib
+import re
 import sys
 
 VERSION = 1
@@ -114,9 +115,14 @@ def decode(code: str) -> dict:
     }
 
 
-S1_VERSION = 1
+# Version 2, not 1: the version field sits where a full-run code keeps its
+# own version (1), so even a bare body (no prefix) can never pass for the
+# other kind - on top of the different check tag (build 67 review).
+S1_VERSION = 2
 S1_TAG = "FORGE-S1-1:"
 S1_PREFIX = "FS1"
+# A typed prefix: FS1, or FSI / FSL / F51 slips.
+S1_PREFIXES = re.compile(r"^F[S5][1IL]")
 
 
 def _s1_check(payload: int) -> int:
@@ -143,17 +149,23 @@ def encode_shift_one(report: int, canonical: bool, refused: int, lang: str, pad:
     return "%s-%s-%s" % (S1_PREFIX, chars[:4], chars[4:])
 
 
+def _compact(code: str) -> str:
+    return code.strip().upper().replace(" ", "").replace("-", "")
+
+
 def _normalise_s1(code: str) -> str:
-    text = code.strip().upper().replace(" ", "")
-    if text.startswith(S1_PREFIX):
-        text = text[len(S1_PREFIX):]
-    text = text.replace("-", "")
+    """The 8-character body of a shift-one code. A prefix is only read off
+    an 11-character code, so a bare body that happens to start FS1 stays
+    whole."""
+    text = _compact(code)
+    if len(text) == 11 and S1_PREFIXES.match(text):
+        text = text[3:]
     return text.translate(str.maketrans({"O": "0", "I": "1", "L": "1"}))
 
 
 def decode_shift_one(code: str) -> dict:
-    raw = code.strip().upper().replace(" ", "")
-    if raw.startswith("FRG"):
+    compact = _compact(code)
+    if len(compact) == 11 and not S1_PREFIXES.match(compact):
         return {"ok": False, "why": "format"}
     text = _normalise_s1(code)
     if len(text) != 8 or any(c not in ALPHABET for c in text):
@@ -188,15 +200,22 @@ def decode_shift_one(code: str) -> dict:
 
 
 def classify(code: str) -> dict:
-    """A pasted code read as a full run (FRG) or a shift-one stop (FS1)."""
-    raw = code.strip().upper().replace(" ", "")
-    if not raw.startswith(S1_PREFIX):
-        full = decode(code)
-        if full.get("ok"):
-            return dict(full, kind="full_run")
-        if raw.startswith("FRG"):
-            return full
-    return decode_shift_one(code)
+    """A pasted code read as a full run (FRG) or a shift-one stop (FS1). An
+    11-character code is read by its prefix; a bare 8-character body is
+    tried as both, and the version field lets at most one pass."""
+    compact = _compact(code)
+    if len(compact) == 11 and S1_PREFIXES.match(compact):
+        return decode_shift_one(code)
+    # A bare body is read whole: decode() strips a leading FRG, which would
+    # eat the start of a body that happens to begin FRG.
+    full = decode("FRG" + compact if len(compact) == 8 else code)
+    if full.get("ok"):
+        return dict(full, kind="full_run")
+    if len(compact) == 8:
+        shift_one = decode_shift_one(code)
+        if shift_one.get("ok"):
+            return shift_one
+    return full
 
 
 def main(argv: list) -> int:

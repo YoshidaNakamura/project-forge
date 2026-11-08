@@ -744,7 +744,7 @@ msgstr "按 ENTER 开始下一班。"
 #: scripts/app/main.gd
 #, c-format
 msgid "SHIFT ONE CODE: %s"
-msgstr "第一班代码：%s"
+msgstr "第一班完成码：%s"
 
 #: scripts/app/main.gd
 msgid "Stopping here is fine: paste it into the feedback form on the game's page."

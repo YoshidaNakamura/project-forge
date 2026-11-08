@@ -747,7 +747,7 @@ msgstr "CODE DER ERSTEN SCHICHT: %s"
 
 #: scripts/app/main.gd
 msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "Hier aufzuhören ist in Ordnung: Fügen Sie ihn in das Feedback-Formular auf der Spielseite ein."
+msgstr "Hier aufzuhören ist in Ordnung: den Code ins Feedback-Formular der Spielseite einfügen."
 
 #: scripts/app/main.gd
 #, c-format

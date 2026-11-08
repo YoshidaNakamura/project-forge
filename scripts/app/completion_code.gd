@@ -63,7 +63,9 @@ static func encode(ending: String, true_count: int, refused: int, lang: String, 
 ## tools/check_completion_code.py: version 2 | filed report 2 (3 = none) |
 ## canonical 1 | refused bucket 2 | language 4 | pad 1 | reserved 2 | salt 14
 ## | check 12.
-const SHIFT_ONE_VERSION := 1
+## 2, not 1: the version field sits where a full-run code keeps its own (1),
+## so not even a bare body can pass for the other kind (build 67 review).
+const SHIFT_ONE_VERSION := 2
 const SHIFT_ONE_TAG := "FORGE-S1-1:"
 const SHIFT_ONE_PREFIX := "FS1"
 
@@ -98,12 +100,14 @@ static func encode_shift_one(report: int, canonical: bool, refused: int, lang: S
 
 
 static func decode_shift_one(code: String) -> Dictionary:
-	var text := code.strip_edges().to_upper().replace(" ", "")
-	if text.begins_with("FRG"):
-		return {"ok": false, "why": "format"}
-	if text.begins_with(SHIFT_ONE_PREFIX):
-		text = text.substr(SHIFT_ONE_PREFIX.length())
-	text = text.replace("-", "").replace("O", "0").replace("I", "1").replace("L", "1")
+	var text := code.strip_edges().to_upper().replace(" ", "").replace("-", "")
+	# A prefix is read only off an 11-character code - FS1, or an FSI, FSL
+	# or F51 slip - so a bare body that happens to start FS1 stays whole.
+	if text.length() == 11:
+		if not RegEx.create_from_string("^F[S5][1IL]").search(text):
+			return {"ok": false, "why": "format"}
+		text = text.substr(3)
+	text = text.replace("O", "0").replace("I", "1").replace("L", "1")
 	if text.length() != 8:
 		return {"ok": false, "why": "format"}
 	var value := 0

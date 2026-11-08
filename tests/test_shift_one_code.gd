@@ -14,10 +14,10 @@ const CODE_PATH := "res://scripts/app/completion_code.gd"
 const AUDIO_PLAYERS := ["TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue"]
 ## [filed report index, canonical, refused pins, language, pad, salt, code]
 const VECTORS := [
-	[0, false, 0, "en", false, 0, "FS1-8000-03J5"],
-	[1, true, 4, "vi", true, 12345, "FS1-BGSG-775Y"],
-	[2, false, 7, "zh_CN", false, 16383, "FS1-CVHZ-ZW6X"],
-	[3, false, 1, "ja", true, 777, "FS1-EC83-15HN"],
+	[0, false, 0, "en", false, 0, "FS1-G000-00GG"],
+	[1, true, 4, "vi", true, 12345, "FS1-KGSG-743A"],
+	[2, false, 7, "zh_CN", false, 16383, "FS1-MVHZ-ZX10"],
+	[3, false, 1, "ja", true, 777, "FS1-PC83-15KX"],
 ]
 const FS1 := "FS1-[0-9A-Z]{4}-[0-9A-Z]{4}"
 
@@ -41,7 +41,10 @@ func _test_vectors(a, Code) -> void:
 		a.equals(String(back.get("lang", "")), v[3], "%s names its language" % v[6])
 		a.equals(bool(back.get("pad", not v[4])), v[4], "%s says pad or not" % v[6])
 		a.equals(int(back.get("salt", -1)), v[5], "%s keeps its salt" % v[6])
-	a.is_true(bool(Code.decode_shift_one(" fs1 bgsg 775y ").get("ok", false)), "A shift-one code typed loosely still reads")
+	a.is_true(bool(Code.decode_shift_one(" fs1 kgsg 743a ").get("ok", false)), "A shift-one code typed loosely still reads")
+	for slip in ["FSI-KGSG-743A", "FSL-KGSG-743A", "F51-KGSG-743A", "KGSG-743A"]:
+		a.is_true(bool(Code.decode_shift_one(slip).get("ok", false)), "%s reads (a prefix slip, or none)" % slip)
+	a.equals(bool(Code.decode_shift_one("XYZ-KGSG-743A").get("ok", true)), false, "Another prefix does not")
 
 
 func _test_the_two_kinds_never_cross(a, Code) -> void:
@@ -100,6 +103,21 @@ func _test_shift_one_closing_card_shows_the_code(a, Code) -> void:
 	a.is_true(RegEx.create_from_string(FS1).search(String(main.dialogue.body_label.text)) == null,
 		"Shift two's closing card shows no shift-one code")
 	_cleanup(main)
+
+	# A player with a finished run on record has a full-run code already.
+	var again_root := "user://saves_test_shift_one_code_done_%d" % Time.get_ticks_usec()
+	var replayer = _boot(a, again_root)
+	if replayer == null:
+		return
+	replayer.progress.record_ending("redirect", [])
+	replayer._dismiss_title()
+	replayer._dialogue_queue.clear()
+	replayer.dialogue.dismiss()
+	replayer._record_pillar(filed)
+	replayer._present_chapter_end()
+	a.is_true(RegEx.create_from_string(FS1).search(String(replayer.dialogue.body_label.text)) == null,
+		"No shift-one code for a player who has finished a run")
+	_cleanup(replayer)
 
 
 func _work_the_shift(main) -> void:

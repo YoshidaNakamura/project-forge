@@ -1173,6 +1173,9 @@ var _shift_one_code := ""
 func _shift_one_code_lines() -> String:
 	if chapter_paths.find(chapter_path) != 0:
 		return ""
+	# A player with a finished run on record already has a full-run code.
+	if progress != null and progress.replay_unlocked():
+		return ""
 	if _shift_one_code.is_empty():
 		var chapter_id := String(content.get("id", ""))
 		var report_index := -1
