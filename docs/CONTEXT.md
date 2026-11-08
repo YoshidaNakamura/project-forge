@@ -3639,3 +3639,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
   - Reading so far: 10 games (oss-study 01-10), SO-TAY-NHA-MAY.md first pass
     (7 patterns, each seen in 2+ games); 3 random citations checked, all right.
+- 2026-11-09 (Asus, cont. 142, night shift): BUILD 69 HAS FIVE CHANGES,
+  ALL THROUGH EVERY GATE AFTER 2 REVIEW ROUNDS EACH, NOT PUSHED.
+  Beyond cont. 141's two:
+  - d23c09a test: shift one's checkpoints round-trip through a relaunch
+    (every field, pins and a refused pin included; study 10 ink, 08 Mindustry).
+  - 06828c6: a first walk that spends nothing is told "FIRST STEP: WALK TO
+    <fitting>, THEN PRESS E" once after 40 s (study 08 Mindustry, 07 SPD);
+    in the pad's keys (0d2de80).
+  - afe2664 + 0d2de80: a save the browser does not keep is told once in the
+    recovery banner - at boot when OS.is_userfs_persistent() says the web
+    storage is not kept (a web write reports ok from memory), and at any
+    checkpoint failure; web build only; never over another banner (studies
+    13 Twine, 15 Monogatari). run_tests EXPECTED_ERRORS takes the test's own
+    refusal words only.
+  - Known, left: on a browser that keeps nothing, Q then CONTINUE shows the
+    briefing again (the boot banner reads as a damaged save) - one re-read.
+  - Gates on 0d2de80 (02:48): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
+  - Reading: 15 games (oss-study 01-15).
