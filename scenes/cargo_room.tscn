@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/light_cookie.png" id="5_we68i"]
 [ext_resource type="Script" path="res://scripts/presentation/room_lighting.gd" id="rl_light"]
 [ext_resource type="Script" path="res://scripts/presentation/room_camera.gd" id="rc_cam"]
+[ext_resource type="Script" path="res://scripts/presentation/overhead_fade.gd" id="oh_fade"]
 [ext_resource type="Texture2D" path="res://assets/art/backdrops/cargo_backdrop.png" id="bd_paint"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hcppm"]
@@ -255,6 +256,7 @@ texture_filter = 1
 position = Vector2(282, 128)
 texture = ExtResource("6_gantry")
 centered = false
+script = ExtResource("oh_fade")
 
 [node name="InteractionAnchors" type="Node2D" parent="." unique_id=1709634199]
 

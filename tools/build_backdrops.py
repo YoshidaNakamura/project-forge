@@ -252,6 +252,18 @@ FACE_MIN_AREA = 12  # smaller footprints are specks, not props
 FACE_MIN_COLUMN = 8  # a column shorter than this (a pipe's run) keeps its paint
 FACE_DARKER = 2  # face steps below the prop's body
 
+# Build 68 (teardown 85, fault 5): in the bay a buyer-review player walked
+# into crates, planters and consoles drawn a step or two off the dark deck.
+# Every prop the player bumps into now catches the ceiling light: its body
+# BLOCKER_LIFT[0] steps up its own ramp and its top edge BLOCKER_LIFT[1],
+# never past the environment's ceiling (palette.ENV_MAX_L). Structural paint
+# only (steel, warm), so a plant's leaves and a label keep their colour.
+BLOCKER_LIFT = {"cargo": (1, 2)}
+# Props that look like work and are not: their light is painted out, so only
+# what the shift uses keeps one. The bay's console at the top of the left
+# corridor (cell 2,12) read as a terminal at a dead end (fault 5).
+QUIET_CELLS = {"cargo": [(2, 12)]}
+
 # The growth ring's trays, redrawn from a small set of hand-drawn states
 # instead of one stamped motif: what grows above each tray's rim, three ways
 # each (studio review, R2-02). Letters: a-e foliage steps 1-5, w/x/X warm 1-3
@@ -1958,6 +1970,41 @@ def extrude_faces(canvas: EnvCanvas, footprints: np.ndarray) -> None:
             canvas.ramp[yb, x], canvas.step[yb, x] = steel, 0
 
 
+def lift_blockers(canvas: EnvCanvas, room: str, footprints: np.ndarray) -> None:
+    """The standing props a step or two up their own ramps (BLOCKER_LIFT),
+    the top edge more than the body, capped at the environment's ceiling."""
+    lift = BLOCKER_LIFT.get(room)
+    if lift is None:
+        return
+    body_steps, rim_steps = lift
+    ceiling = np.zeros(len(canvas.names), np.int16)
+    for (ri, step), lab in zip(canvas.entries, canvas.entry_lab):
+        if lab[0] <= palette.ENV_MAX_L:
+            ceiling[ri] = max(ceiling[ri], step)
+    structural = np.isin(canvas.ramp, [canvas.index(n) for n in FACE_BODY_RAMPS])
+    body = footprints & structural
+    rim = body & ~_shift(footprints, 0, 1)
+    for mask, steps in ((body & ~rim, body_steps), (rim, rim_steps)):
+        top = ceiling[canvas.ramp[mask]]
+        canvas.step[mask] = np.maximum(canvas.step[mask], np.minimum(canvas.step[mask] + steps, top))
+
+
+def quiet_cells(canvas: EnvCanvas, room: str, emissive: np.ndarray) -> None:
+    """A QUIET_CELLS prop's lights - anything off the steel ramp: its
+    status lamp is a warm dot, not an emissive one - painted in the prop's
+    own commonest steel step."""
+    steel = canvas.index("steel")
+    for x, y in QUIET_CELLS.get(room, []):
+        box = (slice(y * TILE, (y + 1) * TILE), slice(x * TILE, (x + 1) * TILE))
+        on_steel = canvas.ramp[box] == steel
+        lit = np.zeros((H, W), bool)
+        lit[box] = ~on_steel | emissive[box]
+        body = canvas.step[box][on_steel & ~emissive[box]]
+        if not lit.any() or body.size == 0:
+            continue
+        canvas.put(lit, "steel", int(np.bincount(body).argmax()))
+
+
 def contact_shadow(canvas: EnvCanvas, masks: dict) -> None:
     """A hard shadow down-right of everything standing: two tiers, deeper
     within SHADOW_NEAR texels of the thing that casts it."""
@@ -3270,7 +3317,10 @@ def build_room(room: str, scene: str, layers: list[str], raw: Path, atlas: np.nd
     muster_plates(canvas, scene, layers)
     grow_moss(canvas, room, masks, seed + 2)
     stamp_stripes(canvas, masks, atlas)
-    extrude_faces(canvas, prop_footprints(scene, layers, atlas))
+    footprints = prop_footprints(scene, layers, atlas)
+    quiet_cells(canvas, room, emissive)
+    lift_blockers(canvas, room, footprints)
+    extrude_faces(canvas, footprints)
     contact_shadow(canvas, masks)
     plug_trays(canvas, scene, layers, seed + 6)
     tray_shadows(canvas, scene, layers, masks)
