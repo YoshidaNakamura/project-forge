@@ -742,6 +742,15 @@ msgstr "Nhấn ENTER để bắt đầu ca tiếp theo."
 
 #: scripts/app/main.gd
 #, c-format
+msgid "SHIFT ONE CODE: %s"
+msgstr "MÃ CA MỘT: %s"
+
+#: scripts/app/main.gd
+msgid "Stopping here is fine: paste it into the feedback form on the game's page."
+msgstr "Dừng ở đây cũng được: dán mã này vào form góp ý ở trang game."
+
+#: scripts/app/main.gd
+#, c-format
 msgid "ON FILE — %s"
 msgstr "TRONG HỒ SƠ — %s"
 

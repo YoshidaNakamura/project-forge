@@ -1145,6 +1145,7 @@ func _present_chapter_end() -> void:
 		_run_complete = true
 		_queue_synthesis_cards(closing)
 	else:
+		body += _shift_one_code_lines()
 		body += "\n\n" + InputGlyphs.line(String(
 			closing.get("continue_line", tr("Press ENTER to begin the next shift."))
 		))
@@ -1157,6 +1158,44 @@ func _present_chapter_end() -> void:
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(closing.get("title", tr("END OF SHIFT"))), body)
 	_sync_player_controls()
+
+
+const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
+const SHIFT_ONE_CODE_HINT := "Stopping here is fine: paste it into the feedback form on the game's page."  # i18n
+var _shift_one_code := ""
+
+
+## Shift one's closing card carries a code of its own (build 67, teardown 85
+## fault 10): a full run takes about an hour, and a tester who stops after
+## shift one should still have something to paste. FS1, not FRG: the beta's
+## gate counts full runs only, and the checker counts the two apart. "" on
+## any other shift's card.
+func _shift_one_code_lines() -> String:
+	if chapter_paths.find(chapter_path) != 0:
+		return ""
+	if _shift_one_code.is_empty():
+		var chapter_id := String(content.get("id", ""))
+		var report_index := -1
+		var canonical := false
+		for pillar in pillars:
+			if typeof(pillar) != TYPE_DICTIONARY or String((pillar as Dictionary).get("chapter_id", "")) != chapter_id:
+				continue
+			canonical = bool((pillar as Dictionary).get("is_canonical", false))
+			var reports: Array = content.get("reports", [])
+			for i in reports.size():
+				if typeof(reports[i]) == TYPE_DICTIONARY \
+						and String((reports[i] as Dictionary).get("id", "")) == String((pillar as Dictionary).get("hypothesis", "")):
+					report_index = i
+			break
+		_shift_one_code = CompletionCode.encode_shift_one(
+			report_index,
+			canonical,
+			_refused_pins,
+			settings.language() if settings.has_language() else SettingsService.SOURCE_LANGUAGE,
+			InputGlyphs.pad,
+			randi() & 0x3FFF,
+		)
+	return "\n\n" + tr(SHIFT_ONE_CODE_LINE) % _shift_one_code + "\n" + tr(SHIFT_ONE_CODE_HINT)
 
 
 ## What the player concluded, in their own filed words - one shift per card.

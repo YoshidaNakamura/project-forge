@@ -56,6 +56,80 @@ static func encode(ending: String, true_count: int, refused: int, lang: String, 
 	return "FRG-%s-%s" % [chars.substr(0, 4), chars.substr(4)]
 
 
+## Shift-one codes (build 67, teardown 85 fault 10): FS1-XXXX-XXXX on shift
+## one's closing card, for a tester who stops there. Its own prefix and check
+## tag, so it never validates as a full-run code or the other way round; the
+## 30/11 gate counts full runs only. Layout as in
+## tools/check_completion_code.py: version 2 | filed report 2 (3 = none) |
+## canonical 1 | refused bucket 2 | language 4 | pad 1 | reserved 2 | salt 14
+## | check 12.
+const SHIFT_ONE_VERSION := 1
+const SHIFT_ONE_TAG := "FORGE-S1-1:"
+const SHIFT_ONE_PREFIX := "FS1"
+
+
+static func _shift_one_check(payload: int) -> int:
+	var digest: PackedByteArray = (SHIFT_ONE_TAG + str(payload)).sha256_buffer()
+	return (int(digest[0]) << 8 | int(digest[1])) >> 4
+
+
+static func encode_shift_one(report: int, canonical: bool, refused: int, lang: String, pad: bool, salt: int) -> String:
+	var lang_index := LANGS.find(lang)
+	if lang_index < 0:
+		lang_index = 15
+	var fields: Array = [
+		[SHIFT_ONE_VERSION, 2],
+		[report if report >= 0 and report <= 2 else 3, 2],
+		[1 if canonical else 0, 1],
+		[refused_bucket(refused), 2],
+		[lang_index, 4],
+		[1 if pad else 0, 1],
+		[0, 2],
+		[salt & 0x3FFF, 14],
+	]
+	var payload := 0
+	for entry in fields:
+		payload = (payload << int(entry[1])) | int(entry[0])
+	var value: int = (payload << 12) | _shift_one_check(payload)
+	var chars := ""
+	for i in range(8):
+		chars += ALPHABET[(value >> (35 - 5 * i)) & 31]
+	return "%s-%s-%s" % [SHIFT_ONE_PREFIX, chars.substr(0, 4), chars.substr(4)]
+
+
+static func decode_shift_one(code: String) -> Dictionary:
+	var text := code.strip_edges().to_upper().replace(" ", "")
+	if text.begins_with("FRG"):
+		return {"ok": false, "why": "format"}
+	if text.begins_with(SHIFT_ONE_PREFIX):
+		text = text.substr(SHIFT_ONE_PREFIX.length())
+	text = text.replace("-", "").replace("O", "0").replace("I", "1").replace("L", "1")
+	if text.length() != 8:
+		return {"ok": false, "why": "format"}
+	var value := 0
+	for i in text.length():
+		if not ALPHABET.contains(text[i]):
+			return {"ok": false, "why": "format"}
+		value = (value << 5) | ALPHABET.find(text[i])
+	var payload: int = value >> 12
+	if _shift_one_check(payload) != (value & 0xFFF):
+		return {"ok": false, "why": "check"}
+	var salt: int = payload & 0x3FFF
+	var rest: int = payload >> 14
+	if (rest >> 12) & 3 != SHIFT_ONE_VERSION or rest & 3 != 0:
+		return {"ok": false, "why": "version"}
+	var lang_bits: int = (rest >> 3) & 15
+	return {
+		"ok": true,
+		"report": (rest >> 10) & 3,
+		"canonical": ((rest >> 9) & 1) != 0,
+		"refused_bucket": (rest >> 7) & 3,
+		"lang": LANGS[lang_bits] if lang_bits < LANGS.size() else "?",
+		"pad": ((rest >> 2) & 1) != 0,
+		"salt": salt,
+	}
+
+
 static func _normalise(code: String) -> String:
 	var text := code.strip_edges().to_upper().replace(" ", "")
 	if text.begins_with("FRG"):

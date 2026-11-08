@@ -742,6 +742,15 @@ msgstr "Pressione ENTER para começar o próximo turno."
 
 #: scripts/app/main.gd
 #, c-format
+msgid "SHIFT ONE CODE: %s"
+msgstr "CÓDIGO DO TURNO UM: %s"
+
+#: scripts/app/main.gd
+msgid "Stopping here is fine: paste it into the feedback form on the game's page."
+msgstr "Pode parar aqui: cole-o no formulário de feedback da página do jogo."
+
+#: scripts/app/main.gd
+#, c-format
 msgid "ON FILE — %s"
 msgstr "NO REGISTRO — %s"
 

@@ -16,7 +16,17 @@ SHA-256("FORGE-CC-1:%d" % payload). Crockford base32, 8 characters.
 The web build's code is readable by anyone, so this filters typos and casual
 fakes; it is not security.
 
-Run:  python tools/check_completion_code.py FRG-XXXX-XXXX [...]
+Shift-one codes (build 67, teardown 85 fault 10): the closing card of shift
+one shows FS1-XXXX-XXXX, so a tester who stops after shift one can still send
+a counted response. A different prefix and a different check tag, so neither
+kind ever validates as the other. They are counted apart: the 30/11 gate
+counts only FRG codes (a run played to its end). Layout, 40 bits:
+  version 2 | filed report 2 (index in the shift's reports, 3 = none) |
+  canonical 1 | refused-pin bucket 2 | language 4 | pad 1 | reserved 2 |
+  salt 14 | check 12
+check = top 12 bits of SHA-256("FORGE-S1-1:%d" % payload).
+
+Run:  python tools/check_completion_code.py FRG-XXXX-XXXX FS1-XXXX-XXXX [...]
       python tools/check_completion_code.py --csv responses.csv --column 2
 """
 import csv
@@ -104,6 +114,91 @@ def decode(code: str) -> dict:
     }
 
 
+S1_VERSION = 1
+S1_TAG = "FORGE-S1-1:"
+S1_PREFIX = "FS1"
+
+
+def _s1_check(payload: int) -> int:
+    digest = hashlib.sha256((S1_TAG + str(payload)).encode("utf-8")).digest()
+    return int.from_bytes(digest[:2], "big") >> 4
+
+
+def encode_shift_one(report: int, canonical: bool, refused: int, lang: str, pad: bool, salt: int) -> str:
+    fields = [
+        (S1_VERSION, 2),
+        (report if 0 <= report <= 2 else 3, 2),
+        (1 if canonical else 0, 1),
+        (refused_bucket(refused), 2),
+        (LANGS.index(lang) if lang in LANGS else 15, 4),
+        (1 if pad else 0, 1),
+        (0, 2),
+        (salt & 0x3FFF, 14),
+    ]
+    payload = 0
+    for value, width in fields:
+        payload = (payload << width) | value
+    value = (payload << 12) | _s1_check(payload)
+    chars = "".join(ALPHABET[(value >> (35 - 5 * i)) & 31] for i in range(8))
+    return "%s-%s-%s" % (S1_PREFIX, chars[:4], chars[4:])
+
+
+def _normalise_s1(code: str) -> str:
+    text = code.strip().upper().replace(" ", "")
+    if text.startswith(S1_PREFIX):
+        text = text[len(S1_PREFIX):]
+    text = text.replace("-", "")
+    return text.translate(str.maketrans({"O": "0", "I": "1", "L": "1"}))
+
+
+def decode_shift_one(code: str) -> dict:
+    raw = code.strip().upper().replace(" ", "")
+    if raw.startswith("FRG"):
+        return {"ok": False, "why": "format"}
+    text = _normalise_s1(code)
+    if len(text) != 8 or any(c not in ALPHABET for c in text):
+        return {"ok": False, "why": "format"}
+    value = 0
+    for c in text:
+        value = (value << 5) | ALPHABET.index(c)
+    payload, check = value >> 12, value & 0xFFF
+    if _s1_check(payload) != check:
+        return {"ok": False, "why": "check"}
+    salt = payload & 0x3FFF
+    rest = payload >> 14
+    reserved = rest & 3
+    pad = (rest >> 2) & 1
+    lang = (rest >> 3) & 15
+    bucket = (rest >> 7) & 3
+    canonical = (rest >> 9) & 1
+    report = (rest >> 10) & 3
+    version = (rest >> 12) & 3
+    if version != S1_VERSION or reserved != 0:
+        return {"ok": False, "why": "version"}
+    return {
+        "ok": True,
+        "kind": "shift_one",
+        "report": report,
+        "canonical": bool(canonical),
+        "refused_bucket": bucket,
+        "lang": LANGS[lang] if lang < len(LANGS) else "?",
+        "pad": bool(pad),
+        "salt": salt,
+    }
+
+
+def classify(code: str) -> dict:
+    """A pasted code read as a full run (FRG) or a shift-one stop (FS1)."""
+    raw = code.strip().upper().replace(" ", "")
+    if not raw.startswith(S1_PREFIX):
+        full = decode(code)
+        if full.get("ok"):
+            return dict(full, kind="full_run")
+        if raw.startswith("FRG"):
+            return full
+    return decode_shift_one(code)
+
+
 def main(argv: list) -> int:
     codes = []
     if argv[:1] == ["--csv"]:
@@ -115,21 +210,25 @@ def main(argv: list) -> int:
     else:
         codes = argv
     seen = set()
-    valid = invalid = duplicates = 0
+    valid = invalid = duplicates = shift_one = 0
     for code in codes:
-        result = decode(code)
-        key = _normalise(code)
+        result = classify(code)
+        kind = result.get("kind", "")
+        key = (kind, _normalise_s1(code) if kind == "shift_one" else _normalise(code))
         dup = " DUPLICATE" if result.get("ok") and key in seen else ""
         if not result.get("ok"):
             invalid += 1
         elif dup:
             duplicates += 1
+        elif kind == "shift_one":
+            shift_one += 1
         else:
             valid += 1
         seen.add(key)
         print(code, result, dup)
-    # The beta's count (01/11: fifty real responses), read every day.
-    print("SUMMARY valid=%d invalid=%d duplicate=%d" % (valid, invalid, duplicates))
+    # The beta's count (01/11: fifty real responses), read every day. `valid`
+    # is full runs only (FRG) - the 30/11 gate; shift-one stops (FS1) apart.
+    print("SUMMARY valid=%d invalid=%d duplicate=%d shift_one=%d" % (valid, invalid, duplicates, shift_one))
     return 0
 
 

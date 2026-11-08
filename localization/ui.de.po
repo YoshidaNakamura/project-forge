@@ -742,6 +742,15 @@ msgstr "Drücken Sie ENTER, um die nächste Schicht zu beginnen."
 
 #: scripts/app/main.gd
 #, c-format
+msgid "SHIFT ONE CODE: %s"
+msgstr "CODE DER ERSTEN SCHICHT: %s"
+
+#: scripts/app/main.gd
+msgid "Stopping here is fine: paste it into the feedback form on the game's page."
+msgstr "Hier aufzuhören ist in Ordnung: Fügen Sie ihn in das Feedback-Formular auf der Spielseite ein."
+
+#: scripts/app/main.gd
+#, c-format
 msgid "ON FILE — %s"
 msgstr "IN DER AKTE — %s"
 
