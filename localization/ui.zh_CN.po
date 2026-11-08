@@ -802,7 +802,7 @@ msgstr " · 二选一"
 
 #: scripts/app/main.gd
 msgid "E · NOTHING IN REACH — WALK CLOSER"
-msgstr "E · 这里没有可用的东西――再往前走"
+msgstr "E · 手边没有可用的东西――再走过去些"
 
 #: scripts/app/main.gd
 msgid "INSPECT"

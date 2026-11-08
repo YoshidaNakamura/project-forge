@@ -2273,8 +2273,14 @@ func _refresh_target_prompt() -> void:
 			"spent":
 				hint = tr("ALREADY LOGGED — NOTHING MORE HERE")
 				mode = TargetMarker.Mode.SPENT
-	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
-			and Time.get_ticks_msec() < _miss_hint_until:
+	# A fitting coming into reach or a panel opening ends the answer to a
+	# press on nothing: it is not shown again when they go (review round 1).
+	# While the first shift's key strip holds, the strip stays - it already
+	# says what E is for - and the press is answered by the sound alone.
+	if not _focused_target.is_empty() or _is_modal_ui_open():
+		_miss_hint_until = 0
+	elif hint.is_empty() and Time.get_ticks_msec() < _miss_hint_until \
+			and (hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0):
 		hint = tr(NOTHING_IN_REACH)
 	if hud != null and hud.has_method("show_target_hint"):
 		hud.show_target_hint(hint)

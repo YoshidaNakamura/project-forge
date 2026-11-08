@@ -84,10 +84,27 @@ func _test_main_answers_a_press_on_nothing(a) -> void:
 	main._miss_hint_until = Time.get_ticks_msec() - 1
 	main._refresh_target_prompt()
 	a.equals(String(main.hud.target_hint.text), "", "After its moment the line goes")
-	# Nothing answers under a panel.
+	# A fitting coming into reach ends the answer: stepping off it within the
+	# moment shows nothing (review round 1).
+	main.player.interaction_missed.emit()
+	main._on_player_focus_changed("seal_c17")
+	main._on_player_focus_changed("")
+	a.equals(String(main.hud.target_hint.text), "", "Stepping off a fitting does not bring the answer back")
+	# Nothing answers under a panel, and closing it does not bring the answer
+	# back either.
+	main.player.interaction_missed.emit()
 	main.dialogue.present("MARA", "Not now.")
+	main._sync_player_controls()
 	main.player.interaction_missed.emit()
 	a.equals(String(main.hud.target_hint.text), "", "Under a panel, a press on nothing is not answered")
+	main.dialogue.dismiss()
+	main._sync_player_controls()
+	a.equals(String(main.hud.target_hint.text), "", "Closing the panel does not bring the answer back")
+	# While the first shift's key strip holds, it stays: the strip already
+	# says what E is for.
+	main.hud.show_controls(25.0)
+	main.player.interaction_missed.emit()
+	a.equals(String(main.hud.target_hint.text), "", "While the key strip holds, the press does not cover it")
 	_cleanup(main)
 
 
