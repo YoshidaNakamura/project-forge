@@ -800,6 +800,10 @@ msgid " · ONE OF TWO"
 msgstr " · MỘT TRONG HAI"
 
 #: scripts/app/main.gd
+msgid "E · NOTHING IN REACH — WALK CLOSER"
+msgstr "E · KHÔNG CÓ GÌ TRONG TẦM — LẠI GẦN HƠN"
+
+#: scripts/app/main.gd
 msgid "INSPECT"
 msgstr "XEM XÉT"
 

@@ -800,6 +800,10 @@ msgid " · ONE OF TWO"
 msgstr " · EINES VON ZWEI"
 
 #: scripts/app/main.gd
+msgid "E · NOTHING IN REACH — WALK CLOSER"
+msgstr "E · NICHTS IN REICHWEITE — GEHEN SIE NÄHER HERAN"
+
+#: scripts/app/main.gd
 msgid "INSPECT"
 msgstr "UNTERSUCHEN"
 

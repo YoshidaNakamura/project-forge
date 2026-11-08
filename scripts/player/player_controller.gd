@@ -6,6 +6,9 @@ signal interaction_requested(target_id: String)
 ## Main uses it to place the bracket and word the hint - the player itself
 ## knows where things are but not what they cost.
 signal focus_changed(target_id: String)
+## E pressed with nothing in reach (build 69): Main answers it, so a press is
+## never met with silence.
+signal interaction_missed
 
 const StepDust := preload("res://scripts/presentation/step_dust.gd")
 
@@ -237,9 +240,12 @@ func _scuff(left_foot: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled:
 		return
-	if event.is_action_pressed("interact") and not nearby_targets.is_empty():
+	if event.is_action_pressed("interact"):
 		if not event is InputEventAction \
 				and Time.get_ticks_msec() - _controls_back_msec < INTERACT_GUARD_MS:
+			return
+		if nearby_targets.is_empty():
+			interaction_missed.emit()
 			return
 		_face_target(nearby_targets[0])
 		_reach = -1.0 if nearby_targets[0] in people else 0.0

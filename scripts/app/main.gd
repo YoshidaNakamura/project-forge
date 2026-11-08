@@ -1004,6 +1004,18 @@ func _on_interaction_requested(target_id: String) -> void:
 	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 
 
+## E with nothing in reach: the line and the refusal's own sound, the way a
+## shut fitting answers - never silence.
+func _on_interaction_missed() -> void:
+	if _is_modal_ui_open():
+		return
+	_miss_hint_until = Time.get_ticks_msec() + MISS_HINT_MS
+	_refresh_target_prompt()
+	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
+	if is_inside_tree():
+		get_tree().create_timer(MISS_HINT_MS / 1000.0 + 0.05).timeout.connect(_refresh_target_prompt)
+
+
 func _on_confirmation_requested(interaction_data: Dictionary) -> void:
 	if dialogue != null and dialogue.has_method("present_confirmation"):
 		# The question shows what it costs: the shift's spend so far and its
@@ -2261,6 +2273,9 @@ func _refresh_target_prompt() -> void:
 			"spent":
 				hint = tr("ALREADY LOGGED — NOTHING MORE HERE")
 				mode = TargetMarker.Mode.SPENT
+	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
+			and Time.get_ticks_msec() < _miss_hint_until:
+		hint = tr(NOTHING_IN_REACH)
 	if hud != null and hud.has_method("show_target_hint"):
 		hud.show_target_hint(hint)
 	if _target_marker == null or not is_instance_valid(_target_marker):
@@ -2365,6 +2380,13 @@ func _target_state(target_id: String) -> String:
 ## A side scene's commit says it rules the other out (R4-11): both open
 ## together, and a player took one and only then learnt the other had gone.
 const ONE_OF_TWO := " · ONE OF TWO"  # i18n
+## E pressed with nothing in reach is answered, not met with silence (build
+## 69; oss study 04, Escoria: every verb has a default answer). The line
+## stands where E's own words go for MISS_HINT_MS, unless a fitting comes
+## into reach and its words take the place.
+const NOTHING_IN_REACH := "E · NOTHING IN REACH — WALK CLOSER"  # i18n
+const MISS_HINT_MS := 2500
+var _miss_hint_until := 0
 
 
 ## Whether `action` is one of a shift's two side scenes: it spends the side
@@ -3289,6 +3311,9 @@ func _wire_player() -> void:
 	if player.has_signal("focus_changed") \
 			and not player.focus_changed.is_connected(_on_player_focus_changed):
 		player.focus_changed.connect(_on_player_focus_changed)
+	if player.has_signal("interaction_missed") \
+			and not player.interaction_missed.is_connected(_on_interaction_missed):
+		player.interaction_missed.connect(_on_interaction_missed)
 	_sync_player_controls()
 
 
