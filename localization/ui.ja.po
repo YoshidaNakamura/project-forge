@@ -748,7 +748,7 @@ msgstr "第一当直コード：%s"
 
 #: scripts/app/main.gd
 msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "ここでやめても大丈夫です。ゲームページのアンケートに貼り付けてください。"
+msgstr "ここでやめてもかまいません。ゲームページのアンケートに貼り付けてください。"
 
 #: scripts/app/main.gd
 #, c-format
