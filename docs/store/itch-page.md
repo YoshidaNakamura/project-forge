@@ -81,8 +81,16 @@ the baseline taken 16:30 the same day: 310 impressions in 7 days, 0.65% CTR
 
 **Visibility**: Public on 07/11 (Minh clicks). If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
 
-**Top of the page body** (above "What you actually do"):
+**Top of the page body** (above "What you actually do"). The first line (bold up
+to "supported.") went live 08/11/2026 22:53 AEST, approved by Minh in the Game Lab
+session after one fresh-context review. The reason: a Craft Anything study of the
+page showed that at 390 and 768 px the page scrolls sideways and Run game is off
+screen. The game has no touch controls (walking is keys or a gamepad only), and
+`html/experimental_virtual_keyboard=false`. The line says "aren't supported", not
+"can't be played": a phone with a Bluetooth gamepad has not been tried. There is
+no "yet", because no phone version is planned.
 ```
+Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 OPEN BETA - 7 to 30 November 2026. Free to play in your browser, about 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
