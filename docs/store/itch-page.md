@@ -15,8 +15,12 @@ Project Forge
 
 **Short description / tagline** (shown under the title and in listings, 120 chars)
 ```
-A night-shift detective game on an ark ship. Three shifts, three conclusions, one question at dawn — one good ending.
+A free detective game for desktop browsers: three night shifts on an ark ship, a case board, and no verdict until dawn.
 ```
+(119 chars; studio brief 83, 08/11/2026, line TE, with cover C2. It replaced
+"A night-shift detective game on an ark ship. Three shifts, three
+conclusions, one question at dawn — one good ending." Baseline before the
+swap: 271 browse impressions in 7 days, 0.74% click-through.)
 
 **Classification**: Games
 **Kind of project**: HTML (playable in browser)
@@ -40,7 +44,10 @@ A night-shift detective game on an ark ship. Three shifts, three conclusions, on
   web template precisely so this is not needed. Turning it on adds
   cross-origin isolation headers the game does not want.
 
-**Cover image**: `build/store/project-forge-cover-630x500.png`
+**Cover image**: `build/store/project-forge-cover-630x500.png`, built by
+`tools/build_cover_ai.py`: cover C2 from studio brief 83 (08/11/2026),
+subtitle A DETECTIVE GAME and the bottom line WERE YOU RIGHT? FIND OUT AT
+DAWN. The build matches the approved C2 file pixel for pixel.
 **Screenshots**, in this order:
 1. `project-forge-screenshot-1-cargo-bay-1280x720.png`
 2. `project-forge-screenshot-2-mara-alarm-1280x720.png`

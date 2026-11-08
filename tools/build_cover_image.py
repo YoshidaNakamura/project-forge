@@ -68,9 +68,11 @@ def wordmark_block() -> Image.Image:
     return block
 
 
-def scrim(size: tuple[int, int], box: tuple[int, int, int, int]) -> Image.Image:
-    """PANEL at SCRIM_ALPHA over `box`, fading over FADE px outside it in four
-    dithered steps (3/4, 1/2, 1/4, none) on 2x2 cells."""
+def scrim(size: tuple[int, int], box: tuple[int, int, int, int], fade: int | None = None) -> Image.Image:
+    """PANEL at SCRIM_ALPHA over `box`, fading over `fade` px (FADE unless
+    given) outside it in four dithered steps (3/4, 1/2, 1/4, none) on 2x2
+    cells."""
+    fade = FADE if fade is None else fade
     out = Image.new("RGBA", size, PANEL + (0,))
     solid = PANEL + (round(255 * SCRIM_ALPHA),)
     px = out.load()
@@ -83,9 +85,9 @@ def scrim(size: tuple[int, int], box: tuple[int, int, int, int]) -> Image.Image:
             if reach == 0:
                 px[x, y] = solid
                 continue
-            if reach > FADE:
+            if reach > fade:
                 continue
-            cover = 1.0 - (min(3, (reach - 1) * 4 // FADE) + 1) / 4.0
+            cover = 1.0 - (min(3, (reach - 1) * 4 // fade) + 1) / 4.0
             if BAYER2[(y // 2) % 2][(x // 2) % 2] < cover:
                 px[x, y] = solid
     return out
