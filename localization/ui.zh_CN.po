@@ -805,6 +805,11 @@ msgid "E · NOTHING IN REACH — WALK CLOSER"
 msgstr "E · 手边没有可用的东西――再走过去些"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
+msgstr "第一步：走到%s前，然后按 E"
+
+#: scripts/app/main.gd
 msgid "INSPECT"
 msgstr "检查"
 

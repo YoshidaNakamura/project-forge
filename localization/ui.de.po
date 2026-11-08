@@ -804,6 +804,11 @@ msgid "E · NOTHING IN REACH — WALK CLOSER"
 msgstr "E · NICHTS IN REICHWEITE — GEHEN SIE NÄHER HERAN"
 
 #: scripts/app/main.gd
+#, c-format
+msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
+msgstr "ERSTER SCHRITT: ZU %s GEHEN, DANN E DRÜCKEN"
+
+#: scripts/app/main.gd
 msgid "INSPECT"
 msgstr "UNTERSUCHEN"
 

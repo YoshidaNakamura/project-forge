@@ -1004,6 +1004,30 @@ func _on_interaction_requested(target_id: String) -> void:
 	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
 
 
+## The first step, told once to a first walk that has spent nothing; see
+## FIRST_STEP_HINT.
+func _maybe_first_step_hint() -> void:
+	if _first_step_hint_shown or chapter == null or content.is_empty():
+		return
+	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
+		return
+	if progress != null and progress.replay_unlocked():
+		return
+	if _is_modal_ui_open() or not _focused_target.is_empty():
+		if is_inside_tree():
+			UiMotion.beat(self, FIRST_STEP_RETRY_S).timeout.connect(_maybe_first_step_hint)
+		return
+	var named := _anchor_name(_step_target_id)
+	if named.is_empty():
+		return
+	_first_step_hint_shown = true
+	_first_step_hint_text = tr(FIRST_STEP_HINT) % named
+	_first_step_hint_until = Time.get_ticks_msec() + FIRST_STEP_HINT_MS
+	_refresh_target_prompt()
+	if is_inside_tree():
+		UiMotion.beat(self, FIRST_STEP_HINT_MS / 1000.0 + 0.05).timeout.connect(_refresh_target_prompt)
+
+
 ## E with nothing in reach: the line and the refusal's own sound, the way a
 ## shut fitting answers - never silence.
 func _on_interaction_missed() -> void:
@@ -1373,6 +1397,7 @@ func _offer_controls() -> void:
 	_controls_offered = true
 	if hud != null and hud.has_method("show_controls"):
 		hud.show_controls(25.0)
+	UiMotion.beat(self, FIRST_STEP_HINT_S).timeout.connect(_maybe_first_step_hint)
 
 
 ## Seconds the first-step glance rests on the step.
@@ -1642,6 +1667,7 @@ func _light_objectives() -> void:
 	if goal.is_empty():
 		goal = _find_interaction("submit_report")
 	var current := _step_target(goal)
+	_step_target_id = current
 	_point_at(current)
 	var lights: Node = room.get_child(0).get_node_or_null("AutoLights")
 	if lights == null or not lights.has_method("set_objectives"):
@@ -2282,6 +2308,10 @@ func _refresh_target_prompt() -> void:
 	elif hint.is_empty() and Time.get_ticks_msec() < _miss_hint_until \
 			and (hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0):
 		hint = tr(NOTHING_IN_REACH)
+	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
+			and Time.get_ticks_msec() < _first_step_hint_until \
+			and chapter != null and chapter.action_count == 0:
+		hint = _first_step_hint_text
 	if hud != null and hud.has_method("show_target_hint"):
 		hud.show_target_hint(hint)
 	if _target_marker == null or not is_instance_valid(_target_marker):
@@ -2393,6 +2423,21 @@ const ONE_OF_TWO := " · ONE OF TWO"  # i18n
 const NOTHING_IN_REACH := "E · NOTHING IN REACH — WALK CLOSER"  # i18n
 const MISS_HINT_MS := 2500
 var _miss_hint_until := 0
+## A first-time player who has walked shift one for FIRST_STEP_HINT_S without
+## spending an action is told the first step once, where E's words go (build
+## 69; oss study 08, Mindustry: a hint shows on a condition measured in play
+## and is done when the player does the thing; 07, Shattered Pixel Dungeon:
+## help comes when it is needed). Never after the first COMMIT; a panel or a
+## fitting in reach defers it, and it is tried again a little later.
+const FIRST_STEP_HINT := "FIRST STEP: WALK TO %s, THEN PRESS E"  # i18n
+const FIRST_STEP_HINT_S := 40.0
+const FIRST_STEP_RETRY_S := 10.0
+const FIRST_STEP_HINT_MS := 6000
+var _first_step_hint_shown := false
+var _first_step_hint_until := 0
+var _first_step_hint_text := ""
+## The fitting the arrow and the room's warm light point at now.
+var _step_target_id := ""
 
 
 ## Whether `action` is one of a shift's two side scenes: it spends the side
