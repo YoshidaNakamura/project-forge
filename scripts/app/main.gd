@@ -350,6 +350,7 @@ func boot() -> void:
 		_refresh_hud_from_state()
 	elif recovered.get("ok", false):
 		_refresh_hud_from_state()
+		_place_player_from(recovered.get("snapshot", {}))
 		# Only a candidate that existed and failed is damage. A missing checkpoint on
 		# a first launch is a normal fresh start and must not alarm the player.
 		var damaged: Array = recovered.get("damaged", [])
@@ -946,6 +947,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# it before this runs. It only means "pause" when nothing is in the way.
 	if event.is_action_pressed("ui_cancel") and pause_menu != null \
 			and not pause_menu.visible and not _is_modal_ui_open():
+		_save_where_standing()
 		pause_menu.open()
 		_set_paused(true)
 		_sync_player_controls()
@@ -1357,6 +1359,8 @@ func _offer_controls() -> void:
 
 ## Seconds the first-step glance rests on the step.
 const FIRST_STEP_GLANCE := 1.0
+## Every room is 640x360 world pixels: a saved stand outside it is not used.
+const STAND_BOUNDS := Rect2(0, 0, 640, 360)
 var _first_step_glanced := false
 
 
@@ -2909,7 +2913,7 @@ func _record_pillar(hypothesis_id: String) -> void:
 
 
 func make_snapshot() -> Dictionary:
-	return {
+	var snapshot := {
 		"schema_version": CheckpointService.SCHEMA_VERSION,
 		"chapter_id": content.get("id", "cargo_seal_breach"),
 		"chapter": chapter.snapshot(),
@@ -2920,6 +2924,59 @@ func make_snapshot() -> Dictionary:
 		"transcript": _transcript.duplicate(true),
 		"refused_pins": _refused_pins,
 	}
+	var stand := _player_stand()
+	if not stand.is_empty():
+		snapshot["player_at"] = stand
+	return snapshot
+
+
+## Where the player stands, for the save (teardown 85, fault 7; build 68): a
+## shift taken up again starts there, not at the room's door. The room rides
+## with it, so a stand saved in another room is never used. Optional on
+## disk: a save without it - every save before build 68 - loads as before.
+func _player_stand() -> Dictionary:
+	if player == null or not is_instance_valid(player) or not player is Node2D:
+		return {}
+	var at: Vector2 = (player as Node2D).position
+	return {"room": String(content.get("room_scene", "")), "x": at.x, "y": at.y}
+
+
+## The saved stand, when it is this room's and inside it; anything else -
+## another room, a missing or malformed field - leaves the player at the door.
+func _place_player_from(snapshot: Dictionary) -> void:
+	var stand = snapshot.get("player_at")
+	if typeof(stand) != TYPE_DICTIONARY or player == null or not player is Node2D:
+		return
+	if String(stand.get("room", "")) != String(content.get("room_scene", "")):
+		return
+	var x = stand.get("x")
+	var y = stand.get("y")
+	if not typeof(x) in [TYPE_INT, TYPE_FLOAT] or not typeof(y) in [TYPE_INT, TYPE_FLOAT]:
+		return
+	var at := Vector2(float(x), float(y))
+	if not (is_finite(at.x) and is_finite(at.y)) or not STAND_BOUNDS.has_point(at):
+		return
+	(player as Node2D).position = at
+	var camera = _room_camera()
+	if camera != null and camera.has_method("snap_to_target"):
+		camera.snap_to_target()
+
+
+## A save that keeps where the player stands, at a moment a stable save is
+## true to the shift: in the room, walking, nothing open, the run not over.
+## Escape (the pause menu) and the window losing focus are when a player
+## leaves - closing the tab gives no warning - so both save (fault 7).
+func _save_where_standing() -> void:
+	if saves == null or content.is_empty() or _run_complete or not _ending.is_empty():
+		return
+	if not _title_dismissed or player == null or _is_modal_ui_open():
+		return
+	saves.save_stable(make_snapshot())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_save_where_standing()
 
 
 ## Whether the snapshot restored whole. A save can validate and still name
