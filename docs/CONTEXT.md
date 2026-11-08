@@ -3608,3 +3608,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Not checked: a person playing build 68 (layer 2 as a buyer); presses to
     the first COMMIT measured with a person; the focus-out save in a real
     browser.
+- 2026-11-09 (Asus, cont. 140, night shift): BUILD 69 ON ITS OWN BRANCH
+  (build-69, from build-68), NOT PUSHED; Minh chooses in the morning.
+  Two changes from the open-source reading (research\oss-study, 02-09):
+  - 38888a6 + afe3c4a: E pressed with nothing in reach is answered - the
+    refusal sound and "E · NOTHING IN REACH — WALK CLOSER" where E's prompt
+    goes, 2.5 s; not under a panel; 9 languages (study 04, Escoria: every
+    verb has a default answer). test_empty_press.
+  - a1e2792: the first shift's key strip names move, interact, pause (was
+    five keys); B is named by the first find's card, every key by the pause
+    menu (studies 05 A Dark Room and 07 Shattered Pixel Dungeon). test_first_strip.
+  - Dropped: a short input guard after a line finishes typing (study 02,
+    Dialogic) - it would change the decision pinned by test_input_guards
+    ("the next press moves on"); left for Minh to decide.
+  - Gates on a1e2792's content (01:51): TESTS PASSED; RUN_CERT kb, pad, vi;
+    WALK_AUDIT 19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6.
+  - build/ now holds build 69's exports. To push build 68, check out
+    build-68 and export again first.
+  - A stray file `nul` (a reading agent's `cd /d ... 2>nul`) landed in the
+    repo at 01:37 and blocked a commit; moved out to the scratchpad.
