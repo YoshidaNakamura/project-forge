@@ -3587,3 +3587,24 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     reported. Its scratch is in scratchpad/review68; its findings are
     unknown. Next: run the review again (max 2 rounds), then every gate
     again (the last full run was on 5902953), then ask Minh to push.
+- 2026-11-09 (Asus, cont. 139, night shift): BUILD 68 THROUGH EVERY GATE,
+  NOT PUSHED (Minh pushes in the morning).
+  - Code review, 2 rounds (fresh subagent):
+    - round 1 "fix then ship": the stand came back from a shift-one save
+      with nothing done (R4-12); 5 new 150% status-over-duty overlaps from
+      the longer ALERT words; a repeated verb in the rack prompt; missing
+      tests;
+    - all fixed in 9b5c024: the stand only with a record; the threshold
+      lines AMBER - / RED - like GREEN - ROUTINE (zh 黄色/封锁, ja 黄色/封鎖);
+      tests for focus-out, R4-12 and the props' rim contrast (>= 1.4; build
+      67's backdrop measures 1.14 and fails);
+    - round 2 "ship", one low finding (pt_BR VERMELHO wider than ACAO n),
+      fixed in b4fc9af. 150% overlaps: 4, against 7 on build 67.
+    - Left as is: a saved stand is checked to lie in the room, not to be
+      walkable; it only matters if a later build moves collision.
+  - Gates on b4fc9af (01:28): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. Zips: web 137200e2…f18b0,
+    windows bd26c29f…585b (record in builds.md at the push).
+  - Not checked: a person playing build 68 (layer 2 as a buyer); presses to
+    the first COMMIT measured with a person; the focus-out save in a real
+    browser.
