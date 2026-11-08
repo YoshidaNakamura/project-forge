@@ -31,6 +31,8 @@ func run(a) -> void:
 	_test_the_first_shift_glances_at_its_first_step(a)
 	_test_continuing_a_shift_under_way_skips_the_briefing(a)
 	_test_continuing_an_untouched_shift_keeps_the_briefing(a)
+	_test_a_damaged_record_keeps_the_briefing(a)
+	_test_a_player_who_finished_a_run_gets_no_glance(a)
 
 
 ## Fault 6: a click on the plate's ENTER chip commits, as ENTER does. A click
@@ -52,6 +54,11 @@ func _test_the_enter_chip_takes_a_click(a) -> void:
 	panel._unhandled_input(_click(Vector2(chip.position.x - 120.0, chip.get_center().y)))
 	a.equals(confirmed.size(), 0, "A click beside the chip commits nothing")
 	a.equals(panel.awaiting_confirmation, true, "and the plate keeps asking")
+	# The same row's ESC back chip starts just right of the ENTER chip.
+	panel._unhandled_input(_click(Vector2(chip.end.x + 24.0, chip.get_center().y)))
+	a.equals(confirmed.size(), 0, "A click on the row's ESC back chip commits nothing")
+	a.equals(panel.awaiting_confirmation, true, "and the plate keeps asking")
+	a.is_true(chip.size.x < 120.0, "The ENTER chip is the key and its word, not the whole row (%s)" % str(chip))
 	panel._unhandled_input(_click(chip.get_center()))
 	a.equals(confirmed.size(), 1, "A click on the ENTER chip commits, as ENTER does")
 	a.equals(panel.awaiting_confirmation, false, "and the plate is down")
@@ -106,6 +113,17 @@ func _test_a_glance_goes_to_the_point_and_comes_back(a) -> void:
 	camera.snap_to_target()
 	a.equals(camera.is_glancing(), false, "A snap to the player cuts a glance short")
 	a.equals(camera._aim(), on_player, "...and aims at the player")
+
+	# Under an establishing shot the frame is wide: the glance waits for it.
+	camera.establish(4.0)
+	camera.glance(point, 1.0)
+	camera._step_glance(2.0)
+	a.equals(camera._aim(), on_player, "A glance waits while the wide shot holds")
+	a.equals(camera.is_glancing(), true, "...still pending")
+	camera._establish = 1.0  # the shot settled (its tween does not run here)
+	camera._step_glance(camera.GLANCE_EASE + 0.01)
+	a.equals(camera._aim(), point, "Then it runs in full")
+	camera.snap_to_target()
 
 	camera.steady = true
 	camera.glance(point, 1.0)
@@ -165,8 +183,50 @@ func _test_continuing_a_shift_under_way_skips_the_briefing(a) -> void:
 	a.is_true(not relaunched.TIME_RULE_TITLE in spoken, "...nor the HOW THE SHIFT RUNS page")
 	var logged := str(relaunched._transcript)
 	a.is_true(logged.contains(relaunched.TIME_RULE_TITLE), "Both are still in the shift log")
+	# A later line read and put away runs the glance's own checks.
+	relaunched._on_dialogue_dismissed()
 	a.equals(relaunched._room_camera().is_glancing(), false, "and a continuing player gets no first-step glance")
 	_cleanup(relaunched)
+
+
+## A damaged record is announced by a banner that dismissing the briefing
+## clears: CONTINUE then keeps the briefing, as before build 66.
+func _test_a_damaged_record_keeps_the_briefing(a) -> void:
+	var save_root := "user://saves_test_first_minutes_damaged_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main._dismiss_title()
+	_read_every_line(main)
+	_commit_first_action(main)
+	_read_every_line(main)
+	var briefing_speaker := String((main.content.get("briefing", {}) as Dictionary).get("speaker", ""))
+	_shutdown(main)
+	var relaunched = _boot(a, save_root)
+	if relaunched == null:
+		return
+	relaunched._show_recovery_notice("Your saved shift could not be read.")
+	relaunched._dismiss_title()
+	a.equals(String(relaunched.dialogue.speaker_label.text), briefing_speaker,
+		"With the recovery banner up, CONTINUE plays the briefing")
+	_read_every_line(relaunched)
+	a.equals(relaunched.recovery_notice.visible, false, "and reading it clears the banner")
+	_cleanup(relaunched)
+
+
+## The glance is for a first time: not for a player who has played a run to
+## its end (a new game reloads Main, so a flag alone would forget).
+func _test_a_player_who_finished_a_run_gets_no_glance(a) -> void:
+	var save_root := "user://saves_test_first_minutes_finished_%d" % Time.get_ticks_usec()
+	var main = _boot(a, save_root)
+	if main == null:
+		return
+	main.progress.record_ending("redirect", [])
+	a.equals(main.progress.replay_unlocked(), true, "A finished run is on record")
+	main._dismiss_title()
+	_read_every_line(main)
+	a.equals(main._room_camera().is_glancing(), false, "Shift one opens with no glance for them")
+	_cleanup(main)
 
 
 ## A record with nothing spent is a new shift in all but name: the title

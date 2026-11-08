@@ -467,8 +467,10 @@ func _present_briefing() -> void:
 		_log_line(TIME_RULE_TITLE, rule)
 	# CONTINUE into a shift already under way (teardown 85, fault 7): its card
 	# and its room, not the recorded briefing and the time rule again - the
-	# player has heard both, and both are in the shift log.
-	if chapter != null and chapter.action_count > 0:
+	# player has heard both, and both are in the shift log. Not after a
+	# damaged record: its banner is cleared by dismissing the briefing.
+	var recovering: bool = recovery_notice != null and recovery_notice.visible
+	if chapter != null and chapter.action_count > 0 and not recovering:
 		_sync_player_controls()
 		return
 	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
@@ -551,6 +553,9 @@ func _show_chapter_card() -> bool:
 	var card = load("res://scripts/ui/chapter_card.gd").new()
 	add_child(card)
 	card.lifted.connect(_on_card_lifted)
+	# Holds the player still while it covers the room: the briefing used to,
+	# and CONTINUE into a shift under way no longer shows one (build 66).
+	_chapter_card_up = true
 	card.present(
 		_shift_name(chapter_paths.find(chapter_path)),
 		String(content.get("title", "")),
@@ -563,9 +568,15 @@ func _show_chapter_card() -> bool:
 ## (so they, and the recording's waveform, are seen), and the save receipt
 ## shows now - under the card it played unseen (R3-08).
 func _on_card_lifted() -> void:
+	_chapter_card_up = false
 	if dialogue != null and dialogue.has_method("restart_reveal"):
 		dialogue.restart_reveal()
 	_flush_toast()
+	_sync_player_controls()
+
+
+## True from a chapter card going up until it lifts.
+var _chapter_card_up := false
 
 
 func _flush_toast() -> void:
@@ -1318,6 +1329,10 @@ func _glance_at_first_step() -> void:
 	if _first_step_glanced or not chapter_cards or chapter == null:
 		return
 	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
+		return
+	# A player who has played a run to its end knows the room: the glance is
+	# for the first time (a new game reloads Main, so the flag alone forgets).
+	if progress != null and progress.replay_unlocked():
 		return
 	if dialogue != null and dialogue.visible:
 		return
@@ -2090,6 +2105,8 @@ func _is_log_key(event: InputEvent) -> bool:
 
 func _is_modal_ui_open() -> bool:
 	if language_picker_open():
+		return true
+	if _chapter_card_up:
 		return true
 	if pause_menu != null and pause_menu.visible:
 		return true

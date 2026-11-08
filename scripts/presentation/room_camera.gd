@@ -173,9 +173,14 @@ func is_glancing() -> bool:
 
 
 ## Moves a glance on by `delta` seconds: a sine ease onto the point, the
-## hold, a sine ease back.
+## hold, a sine ease back. It waits while an establishing shot holds the
+## whole room - the frame is wide then, so a glance run under it would be
+## seen by nobody (build 66 review: a fast reader is through the briefing
+## inside the 4 s wide shot).
 func _step_glance(delta: float) -> void:
 	if _glance_time < 0.0:
+		return
+	if _establish < 1.0:
 		return
 	_glance_time += delta
 	var t := _glance_time
