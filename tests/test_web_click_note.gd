@@ -13,6 +13,7 @@ extends RefCounted
 ## do nothing; off the web it is not there.
 
 const LanguagePickerScript := preload("res://scripts/ui/language_picker.gd")
+const SettingsServiceScript := preload("res://scripts/app/settings_service.gd")
 
 
 func run(a) -> void:
@@ -31,7 +32,8 @@ func run(a) -> void:
 	# not had its _ready yet, so it is called here, as the tree would.
 	if picker.get_node_or_null("Root") == null:
 		picker._ready()
-	picker.configure([{"code": "en", "name": "English"}, {"code": "vi", "name": "Tiếng Việt"}], "en")
+	# Every language the game offers: the panel at its real height (review).
+	picker.configure(SettingsServiceScript.LANGUAGES, "en")
 	var note := picker.get_node_or_null("Root/WebNote") as Label
 	a.is_true(note != null and note.visible, "On the web the first screen carries the click line")
 	if note != null:

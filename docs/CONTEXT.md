@@ -3658,3 +3658,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Gates on 0d2de80 (02:48): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
     19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
   - Reading: 15 games (oss-study 01-15).
+- 2026-11-09 (Asus, cont. 143, night shift): HP's oss backlog (THE SYSTEM
+  ASUS gathered 50 reads into research\oss-study\FORGE-BACKLOG-TU-OSS.md):
+  the S items of its top 5, on build-69, not pushed.
+  - 0760464 item 2: the web build's language picker (a first visit's first
+    screen) says under its panel "Keys do nothing? Click inside the game
+    once." (web only; 9 languages; test_web_click_note with all 9 languages).
+    focus_canvas_on_start was already on. 1 fresh review: ship.
+  - f220250 item 3: docs/store/web-load-size.md - 19.21 MB compressed (wasm
+    10.24, pck 8.89); about 15 s at 10 Mbps, 3 s at 50 Mbps, 96 s on fast 3G.
+    From sizes, not a throttled browser timing.
+  - Not done: item 4 ("1/3": the duty list already ticks three boxes; a
+    number means redrawing the plate - with item 1), item 5 (touches the
+    decision pinned by test_input_guards: the owner's call). Item 1 (M) is a
+    plan only: ca-dem-2026-11-09\GAME-LAB-KE-HOACH-MUC-1.md.
+  - Gates on f220250 (04:38): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
+  - Reading: 25 games (oss-study 01-25).
