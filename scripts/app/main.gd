@@ -386,6 +386,8 @@ func boot() -> void:
 	if not restored_from.is_empty() and _save_has_progress():
 		_place_player_from(restored_from)
 
+	_check_storage_kept()
+
 	if title_screen != null and not _title_dismissed:
 		if _needs_language_choice():
 			_open_language_picker()
@@ -1022,7 +1024,9 @@ func _maybe_first_step_hint() -> void:
 	if named.is_empty():
 		return
 	_first_step_hint_shown = true
-	_first_step_hint_text = tr(FIRST_STEP_HINT) % named
+	# In the device's own keys - the template before the name goes in, so a
+	# fitting called C-17 keeps its C (review, build 69 round 1).
+	_first_step_hint_text = InputGlyphs.line(tr(FIRST_STEP_HINT)) % named
 	_first_step_hint_until = Time.get_ticks_msec() + FIRST_STEP_HINT_MS
 	_refresh_target_prompt()
 	if is_inside_tree():
@@ -2864,13 +2868,37 @@ func _save_progress_now(why: String) -> void:
 ## 69 a failed save went to the error log only.
 const SAVE_FAILED_LINE := "This browser did not keep your progress. You can play on, but closing the page will lose this shift."  # i18n
 var _save_failure_told := false
+## Test seams: -1 asks the engine; 0 or 1 stand in for it.
+var _web_override := -1
+var _persistent_override := -1
 
 
+## The words are a browser's ("this browser", "the page"): the line is for
+## the web build. On the web a write lands in memory first and reaches the
+## browser's storage later, so a write can report ok and still be lost; the
+## engine knows at boot whether that storage is kept at all (review, build
+## 69 round 1), and _check_storage_kept asks it.
 func _tell_save_failed(result: Dictionary) -> void:
-	if result.get("ok", false) or _save_failure_told:
+	if result.get("ok", false) or _save_failure_told or not _on_web():
+		return
+	# Another banner up (a save that could not be read) keeps its words.
+	if recovery_notice != null and recovery_notice.visible:
 		return
 	_save_failure_told = true
 	_show_recovery_notice(tr(SAVE_FAILED_LINE))
+
+
+func _check_storage_kept() -> void:
+	if _on_web() and not _storage_kept():
+		_tell_save_failed({"ok": false})
+
+
+func _on_web() -> bool:
+	return OS.has_feature("web") if _web_override < 0 else _web_override == 1
+
+
+func _storage_kept() -> bool:
+	return OS.is_userfs_persistent() if _persistent_override < 0 else _persistent_override == 1
 
 
 ## Each place_node refusal on the case board (beta, 01/11).

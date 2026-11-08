@@ -28,6 +28,7 @@ func run(a) -> void:
 	_test_no_hint_after_the_first_commit(a)
 	_test_no_hint_under_a_panel_or_at_a_fitting(a)
 	_test_no_hint_after_a_finished_run(a)
+	_test_a_pad_player_is_told_the_pad_key(a)
 
 
 func _test_a_first_walk_is_told_the_first_step_once(a) -> void:
@@ -97,6 +98,24 @@ func _test_no_hint_after_a_finished_run(a) -> void:
 	main.progress.record_ending("accept_command", [])
 	main._maybe_first_step_hint()
 	a.equals(String(main.hud.target_hint.text), "", "A player who has finished a run is not told")
+	_cleanup(main)
+
+
+## A pad player is told the pad's button, and the fitting's name keeps its
+## letters (C-17 is not a key).
+func _test_a_pad_player_is_told_the_pad_key(a) -> void:
+	var main = _shift_one(a, "pad")
+	if main == null or not main.has_method("_maybe_first_step_hint"):
+		if main != null:
+			_cleanup(main)
+		return
+	var was: bool = InputGlyphs.pad
+	InputGlyphs.pad = true
+	main._maybe_first_step_hint()
+	var line := String(main.hud.target_hint.text)
+	InputGlyphs.pad = was
+	a.is_true(line.ends_with(InputGlyphs.PAD_NAMES["E"]), "On a pad the line names the pad's button ('%s')" % line)
+	a.is_true(line.contains(String(main._anchor_name("seal_c17"))), "...and the fitting's name whole")
 	_cleanup(main)
 
 

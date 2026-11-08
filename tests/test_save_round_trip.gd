@@ -6,11 +6,14 @@ extends RefCounted
 ##
 ## The save and resume tests check one case each - CONTINUE, a damaged
 ## record, the stand. This plays shift one action by action, and after each
-## committed action closes the game and launches it again: what CONTINUE
-## brings back must be what was there - the actions spent, the flags, the
-## duties, the thresholds, the evidence, the board, the report, the filed
-## pillars, the shift log and where the player stood. A field the save
-## forgets shows up here as a difference after one round trip.
+## committed action - with what it found pinned on the case board, and one
+## pin refused - closes the game and launches it again: what CONTINUE brings
+## back must be what was there - the actions spent, the flags, the duties,
+## the thresholds, the evidence, the board, the refused pins, the shift log
+## and where the player stood. A field the save forgets shows up here as a
+## difference after one round trip. The report and the filed pillars stay
+## empty in shift one before filing; filing and the next shift are the
+## chapter tests' (test_chapter_boundary_resume).
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const AUDIO_PLAYERS := [
@@ -35,6 +38,9 @@ func run(a) -> void:
 		if not _commit_next_action(main):
 			break
 		_read_every_line(main)
+		_pin_what_was_found(main)
+		if trips == 1:
+			main._on_pin_refused()
 		# Somewhere on the floor, as a player would be.
 		main.player.position = Vector2(200 + 20 * trips, 300)
 		main.saves.save_stable(main.make_snapshot())
@@ -51,6 +57,9 @@ func run(a) -> void:
 			a.equals(JSON.stringify(after.get(key)), JSON.stringify(before.get(key)),
 				"Round trip %d (%d actions): '%s' comes back as it was" % [trips, int(before["chapter"]["action_count"]), key])
 	a.is_true(trips >= 5, "Shift one was played through several checkpoints (%d)" % trips)
+	var placed: Dictionary = main.make_snapshot().get("board", {}).get("placements", {})
+	a.is_true(not placed.is_empty(), "The board carried pins through the round trips")
+	a.equals(int(main.make_snapshot().get("refused_pins", 0)), 1, "...and the refused pin")
 	_cleanup(main)
 
 
@@ -69,6 +78,23 @@ func _commit_next_action(main) -> bool:
 		main.commit_interaction(InteractionResult.from_content(action))
 		return true
 	return false
+
+
+## Each find pinned to a slot the board offers it, as a player would.
+func _pin_what_was_found(main) -> void:
+	for slot in main.content.get("board", {}).get("slots", []):
+		var slot_id := String((slot as Dictionary).get("id", ""))
+		var accepts: Array = (slot as Dictionary).get("accepts", [])
+		for node in main.content.get("board", {}).get("nodes", []):
+			var node_def: Dictionary = node
+			var evidence_id := String(node_def.get("evidence_id", ""))
+			if evidence_id.is_empty() or not accepts.has(String(node_def.get("type", ""))):
+				continue
+			if not main.evidence.slots_for(evidence_id).has(slot_id):
+				continue
+			var node_id := String(node_def.get("id", ""))
+			if not main.board.is_placed(slot_id, node_id):
+				main.board.place_node(slot_id, node_id)
 
 
 func _boot(a, save_root: String):

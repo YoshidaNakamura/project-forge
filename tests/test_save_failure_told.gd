@@ -31,6 +31,9 @@ func run(a) -> void:
 		return
 	_test_a_kept_save_says_nothing(a)
 	_test_a_save_not_kept_is_told_once(a)
+	_test_storage_the_browser_will_not_keep_is_told_at_boot(a)
+	_test_off_the_web_nothing_is_said(a)
+	_test_another_banner_keeps_its_words(a)
 
 
 func _test_a_kept_save_says_nothing(a) -> void:
@@ -50,6 +53,7 @@ func _test_a_save_not_kept_is_told_once(a) -> void:
 	if not "SAVE_FAILED_LINE" in main:
 		_cleanup(main)
 		return
+	main._web_override = 1
 	var real_saves = main.saves
 	main.saves = RefusingSaves.new("user://saves_test_save_failure_refused")
 	_commit_first_action(main)
@@ -64,7 +68,51 @@ func _test_a_save_not_kept_is_told_once(a) -> void:
 	_cleanup(main)
 
 
-func _shift_one(a, tag: String):
+## On the web a write lands in memory first, so it reports ok even when the
+## browser keeps nothing; the engine knows at boot whether its storage is
+## kept (OS.is_userfs_persistent), and the game says so then.
+func _test_storage_the_browser_will_not_keep_is_told_at_boot(a) -> void:
+	var main = _shift_one(a, "not_kept", 1, 0)
+	if main == null:
+		return
+	var label := main.recovery_notice.get_node_or_null("Label") as Label
+	a.equals(label.text if label != null else "", main.tr(main.SAVE_FAILED_LINE),
+		"Storage the browser will not keep is told at boot")
+	_cleanup(main)
+	var kept = _shift_one(a, "kept_web", 1, 1)
+	if kept == null:
+		return
+	a.equals(kept.recovery_notice.visible, false, "Storage that is kept says nothing")
+	_cleanup(kept)
+
+
+## The words are a browser's: off the web a failed write is logged only.
+func _test_off_the_web_nothing_is_said(a) -> void:
+	var main = _shift_one(a, "desktop", 0, 1)
+	if main == null:
+		return
+	var real_saves = main.saves
+	main.saves = RefusingSaves.new("user://saves_test_save_failure_desktop")
+	_commit_first_action(main)
+	a.equals(main.recovery_notice.visible, false, "Off the web, a save not kept is logged, not told")
+	main.saves = real_saves
+	_cleanup(main)
+
+
+## A banner already up - a save that could not be read - keeps its words.
+func _test_another_banner_keeps_its_words(a) -> void:
+	var main = _shift_one(a, "banner", 1, 1)
+	if main == null:
+		return
+	main._show_recovery_notice("Your saved shift could not be read. This shift starts over.")
+	main._tell_save_failed({"ok": false})
+	var label := main.recovery_notice.get_node_or_null("Label") as Label
+	a.equals(label.text if label != null else "", "Your saved shift could not be read. This shift starts over.",
+		"A banner already up keeps its words")
+	_cleanup(main)
+
+
+func _shift_one(a, tag: String, web := -1, kept := -1):
 	var save_root := "user://saves_test_save_failure_%s_%d" % [tag, Time.get_ticks_usec()]
 	var tree := Engine.get_main_loop() as SceneTree
 	var packed: PackedScene = load("res://scenes/main.tscn")
@@ -78,6 +126,8 @@ func _shift_one(a, tag: String):
 			main.remove_child(audio)
 			audio.free()
 	main.configure_for_test(save_root)
+	main._web_override = web
+	main._persistent_override = kept
 	tree.root.add_child(main)
 	if main.content.is_empty():
 		main.boot()
