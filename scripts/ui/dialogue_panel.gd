@@ -473,9 +473,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 		return
 	if awaiting_confirmation:
-		# Committing spends the shift: only the key does it, never a stray
-		# click on the panel.
-		if accept:
+		# Committing spends the shift: only the key does it, or a click on
+		# the key's own chip (teardown 85, fault 6: the chip looked like a
+		# button and ignored clicks) - never a stray click elsewhere on the
+		# panel.
+		if accept or (_is_click(event) and confirm_chip_rect().has_point((event as InputEventMouseButton).position)):
 			if not event is InputEventAction and Time.get_ticks_msec() - _opened_msec < OPEN_GUARD_MS:
 				_mark_input_handled()
 				return
@@ -492,6 +494,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		dismiss()
 		dismissed.emit()
 		_mark_input_handled()
+
+
+## The commit plate's ENTER chip - its keycap and its word - in the canvas
+## coordinates a click arrives in; empty while no plate is up. The chip is
+## the first pair of KEY_CONFIRM, drawn right-aligned in ConfirmKeys.
+func confirm_chip_rect() -> Rect2:
+	if not awaiting_confirmation or _confirm_keys == null or not _confirm_keys.visible \
+			or _key_hint == null:
+		return Rect2()
+	var font := _key_hint.get_theme_font("font")
+	var size := _key_hint.get_theme_font_size("font_size")
+	var text := tr(KEY_CONFIRM)
+	var pairs := KeyHintRow.parse(text)
+	if pairs.is_empty():
+		return Rect2()
+	var first: Array = pairs[0]
+	first[0] = InputGlyphs.keys(first[0])
+	var width := KeyHintRow.line_width(font, text, size)
+	var box := _confirm_keys.get_global_rect()
+	var left := floorf(box.position.x + box.size.x - width)
+	return Rect2(left, box.position.y, KeyHintRow._pair_width(font, first, size), box.size.y)
 
 
 func _is_click(event: InputEvent) -> bool:

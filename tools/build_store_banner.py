@@ -13,8 +13,14 @@ clicks it - the whole frame dimmed and unlettered: the banner sits right
 above it on the page, and the mark drawn twice in one screen read as a
 template (2026-10-17).
 
+Build 66 (teardown 85, 08/11/2026): the banner is 150 px tall, not 280. On a
+1080p laptop at 125% (a 1536x674 window) the 280-px banner pushed itch's Run
+game button below the first screen. The subtitle now sits beside the mark,
+level with its foot, and reads A DETECTIVE GAME, the cover's words (cover C2)
+- "a duty route mystery" was opaque English to the stranger-eye review.
+
 Run: .venv/Scripts/python.exe tools/build_store_banner.py
-Out: build/store/project-forge-banner-1280x280.png
+Out: build/store/project-forge-banner-1280x150.png
      build/store/project-forge-embed-bg-1280x720.png
 """
 from __future__ import annotations
@@ -32,18 +38,22 @@ from build_wordmark import mark  # noqa: E402
 
 ART = ROOT / "assets" / "art" / "title_backdrop_key.png"
 # As wide as the page: a 1280 embed widens itch's column to 1280.
-OUT = ROOT / "build" / "store" / "project-forge-banner-1280x280.png"
+OUT = ROOT / "build" / "store" / "project-forge-banner-1280x150.png"
 # itch draws the embed backdrop at its natural size, centred and TILED, in a
 # frame the size of the embed (1280x720: the game at an exact 2x, so every
 # pixel stays square; itch widens the page to fit) - so it is made exactly
 # that size, with the mark above the centre where "Run game" sits.
 EMBED_OUT = ROOT / "build" / "store" / "project-forge-embed-bg-1280x720.png"
 EMBED_SIZE = (1280, 720)
-SIZE = (1280, 280)
+SIZE = (1280, 150)
 NIGHT = (5, 8, 13)
-# The banner's top left in the key art, and the mark's left edge.
-BAND_AT = (0, 0)
+# The banner's top left in the key art - the band through the gallery
+# window, the three watchers at its right - and the mark's left edge.
+BAND_AT = (0, 20)
 MARK_X = 64
+SUBTITLE = "A DETECTIVE GAME"
+# The subtitle's gap from the mark, on the 2-px grid.
+SUB_GAP_X = 24
 
 
 def main() -> int:
@@ -60,14 +70,16 @@ def main() -> int:
             px[x, y] = NIGHT + (alpha,)
     banner = Image.alpha_composite(band, veil)
     logo = mark(2)
-    sub = line_image("A DUTY ROUTE MYSTERY", 1, HEAD, tracking=2)
+    sub = line_image(SUBTITLE, 1, HEAD, tracking=2)
     sub = sub.resize((sub.width * 2, sub.height * 2), Image.NEAREST)  # whole-pixel 2x
-    y = (SIZE[1] - logo.height - 14 - sub.height) // 4 * 2  # even rows: the 2-px grid
-    # The cover's scrim behind the mark: the pipe run crosses under it.
-    box = (MARK_X - PAD, y - PAD, MARK_X + max(logo.width, sub.width) + PAD, y + logo.height + 14 + sub.height + PAD)
+    y = (SIZE[1] - logo.height) // 4 * 2  # even rows: the 2-px grid
+    sub_x = MARK_X + logo.width + SUB_GAP_X
+    sub_y = y + logo.height - sub.height
+    # The cover's scrim behind the mark and the subtitle.
+    box = (MARK_X - PAD, y - PAD, sub_x + sub.width + PAD, y + logo.height + PAD)
     banner = Image.alpha_composite(banner, scrim(SIZE, box))
     banner.alpha_composite(logo, (MARK_X, y))
-    banner.alpha_composite(sub, (MARK_X, y + logo.height + 14))
+    banner.alpha_composite(sub, (sub_x, sub_y))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     banner.convert("RGB").save(OUT)
     print("wrote %s" % OUT)

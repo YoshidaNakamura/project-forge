@@ -71,8 +71,20 @@ var _kick_frames := 0
 ## snapped with the frame, so the shake moves in whole texels.
 var jolt := Vector2.ZERO
 ## The steady camera (a setting): no establishing zoom, no punch, no lead,
-## no closing withdrawal - it only follows.
+## no closing withdrawal, no glance - it only follows.
 var steady := false
+## Seconds a glance takes to ease onto its point, and back.
+const GLANCE_EASE := 0.6
+## A glance (Main, a fresh run's first shift): the frame eases from the
+## player to a world point, holds, and eases back (teardown 85, fault 4: the
+## first step sat off screen and strangers wandered for minutes). 0 = on the
+## player, 1 = on the point.
+var _glance := 0.0
+var _glance_at := Vector2.ZERO
+var _glance_hold := 0.0
+## Seconds into the glance; below 0 when none is under way. Stepped by
+## _process, not a Tween, so the harness can step it too.
+var _glance_time := -1.0
 
 
 func _ready() -> void:
@@ -88,6 +100,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_step_glance(delta)
 	if _kick_frames > 0:
 		_kick_frames -= 1
 		if _kick_frames == 0:
@@ -144,12 +157,47 @@ func punch(toward: Vector2 = Vector2.UP) -> void:
 	_frame()
 
 
+## Look at `at` (a world point) for `hold` seconds, then come back to the
+## player. Nothing for the steady camera.
+func glance(at: Vector2, hold: float) -> void:
+	if steady:
+		return
+	_glance_at = at
+	_glance_hold = maxf(0.0, hold)
+	_glance = 0.0
+	_glance_time = 0.0
+
+
+func is_glancing() -> bool:
+	return _glance_time >= 0.0
+
+
+## Moves a glance on by `delta` seconds: a sine ease onto the point, the
+## hold, a sine ease back.
+func _step_glance(delta: float) -> void:
+	if _glance_time < 0.0:
+		return
+	_glance_time += delta
+	var t := _glance_time
+	if t >= GLANCE_EASE * 2.0 + _glance_hold:
+		_glance_time = -1.0
+		_glance = 0.0
+	elif t < GLANCE_EASE:
+		_glance = 0.5 - 0.5 * cos(PI * t / GLANCE_EASE)
+	elif t < GLANCE_EASE + _glance_hold:
+		_glance = 1.0
+	else:
+		_glance = 0.5 + 0.5 * cos(PI * (t - GLANCE_EASE - _glance_hold) / GLANCE_EASE)
+
+
 ## Jump straight to the player - after a load or a teleport the frame should
 ## already be there, not glide across the room to find them. Cuts any
-## establishing shot short.
+## establishing shot, and any glance, short.
 func snap_to_target() -> void:
 	if _establish_tween != null:
 		_establish_tween.kill()
+	_glance_time = -1.0
+	_glance = 0.0
 	_establish = 1.0
 	_lead = Vector2.ZERO
 	if target != null and is_instance_valid(target):
@@ -200,7 +248,10 @@ func lift() -> float:
 
 
 func _aim() -> Vector2:
-	return target.global_position + Vector2(0, lift()) + _lead
+	var on_player := target.global_position + Vector2(0, lift()) + _lead
+	if _glance <= 0.0:
+		return on_player
+	return on_player.lerp(_glance_at, _glance)
 
 
 func _apply_limits() -> void:

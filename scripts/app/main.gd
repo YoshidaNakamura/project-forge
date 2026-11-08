@@ -465,6 +465,12 @@ func _present_briefing() -> void:
 	if _transcript.is_empty():
 		_log_line(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
 		_log_line(TIME_RULE_TITLE, rule)
+	# CONTINUE into a shift already under way (teardown 85, fault 7): its card
+	# and its room, not the recorded briefing and the time rule again - the
+	# player has heard both, and both are in the shift log.
+	if chapter != null and chapter.action_count > 0:
+		_sync_player_controls()
+		return
 	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
 	# The one rule on a page of its own, after the briefing (R4-08): it came
 	# last in a box of some 480 characters, about a COMMIT not yet seen.
@@ -1097,6 +1103,7 @@ func _on_dialogue_dismissed() -> void:
 	if _present_next_queued():
 		return
 	_offer_controls()
+	_glance_at_first_step()
 	# The recovery banner has no control of its own; clearing the briefing clears it.
 	if recovery_notice != null and recovery_notice.visible:
 		recovery_notice.hide()
@@ -1293,6 +1300,37 @@ func _offer_controls() -> void:
 	_controls_offered = true
 	if hud != null and hud.has_method("show_controls"):
 		hud.show_controls(25.0)
+
+
+## Seconds the first-step glance rests on the step.
+const FIRST_STEP_GLANCE := 1.0
+var _first_step_glanced := false
+
+
+## A fresh run's first shift, once the briefing is read: the camera looks at
+## the first step - where the edge arrow points - for a moment, then comes
+## back (teardown 85, fault 4: seal C-17 sat off screen and strangers
+## wandered for minutes). Once a session; not for a player continuing a
+## record. Presentation only, like the establishing shot.
+func _glance_at_first_step() -> void:
+	# No is_inside_tree() gate: a glance only sets the camera's aim, which is
+	# safe off the tree, and the headless harness boots Main off it.
+	if _first_step_glanced or not chapter_cards or chapter == null:
+		return
+	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
+		return
+	if dialogue != null and dialogue.visible:
+		return
+	if _objective_pointer == null or not is_instance_valid(_objective_pointer):
+		return
+	var at: Vector2 = _objective_pointer.target_world
+	if at == Vector2.INF:
+		return
+	var camera := _room_camera()
+	if camera == null or not camera.has_method("glance"):
+		return
+	_first_step_glanced = true
+	camera.glance(at, FIRST_STEP_GLANCE)
 
 
 ## The run is over: the camera draws back to the whole room behind the
