@@ -3741,3 +3741,40 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     scratchpad b70\build69-backup. Not pushed to itch.
   - AGENTS.md for Cursor: kept out of the repo; a 7-rule copy lives in the
     Cursor workspace template (scratchpad cursor-forge\AGENTS.md).
+- 2026-11-09 (Asus, cont. 146): FORGE BATCH 2 WRITTEN BY CURSOR (HP's brief:
+  one brief, two S items, same method as cont. 145). Not pushed to itch.
+  - f7dd3f6 item 1 (batch 1's leftover): the web title's click line stays
+    gone after the picker's Enter. The dismissal is a `static var` in
+    title_screen.gd, so the title main.gd rebuilds with
+    reload_current_scene after a language is chosen keeps it;
+    `static func reset_web_note()` for tests. Checked in the fresh web export
+    on a new origin (127.0.0.1:8764): first visit -> picker -> Enter -> title
+    without the line; page reload (returning visit) -> line shown
+    (side-session-notes\local_ff8a10b4…\batch2-*.jpg).
+  - f7dd3f6 item 2, oss backlog 16 (temp file + rename was already there):
+    checkpoint_service keeps a second backup checkpoint.backup2.json (saves
+    1, 2, 3 -> current 3 / backup 2 / backup2 1); saving the same text
+    rotates nothing; a current that does not parse as a Dictionary (garbled,
+    an array) is never copied over the backup; recovery reads current,
+    backup, backup2, chapter_start; peek and clear know backup2. Tests:
+    test_checkpoint_backup2.gd (6 cases), test_title_web_note.gd resets per
+    case + the rebuilt-title case. By design (review note): "is a save" means
+    parses as a Dictionary, not validate() - at a shift change the current
+    still holds the previous chapter's save - so a `{}` current still rotates.
+  - Cursor composer-2.5 in WSL (~/projects/forge-cursor-b2: the 2 files +
+    TASK.md + AGENTS.md; Shell denied; writes only the 2 files; --sandbox
+    enabled; privacyMode 2): ONE run, 84.7 s wall / 18.6 s server, tokens in
+    22.5k (+54k cache read) / out 2.8k. Hidden tests all passed on the first
+    try, 0 SCRIPT ERROR, 0 fix rounds. Fresh review (Sonnet, short brief:
+    TASK.md, diff, tests): SHIP. Claude added one comment block only.
+  - Gates on the final code (13:51-13:55): TESTS PASSED; RUN_CERT kb, pad,
+    vi; WALK_AUDIT 19; MOUSE_CERT; EXPORT_VERIFIED (17/17 in both builds;
+    .venv is absent on the Asus - verify_export ran on pythoncore-3.14).
+    build/ holds this candidate (web index.pck 06ad02a0…, index.wasm
+    2edab68e…, ProjectForge.exe ff3da5dd…); 0eb6f4f's candidate is backed up
+    in this session's scratchpad b2\build-backup-0eb6f4f. Not on itch: HP
+    pushes 0eb6f4f and this together, after HP agrees.
+  - Claude tokens: ~125k main session (context 113k -> ~240k; most went on
+    choosing the items from the 42 KB backlog and CONTEXT and reading the
+    code) + 30k reviewer, for ~50 code lines + 7 test cases. No saving
+    against batch 1 (~109k for ~55 lines); the Cursor part got cheaper.
