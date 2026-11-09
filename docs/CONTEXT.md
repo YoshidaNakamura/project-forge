@@ -3701,3 +3701,11 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     (SUMMARY valid=1; the header row counts as invalid). The public viewform,
     fetched logged out, carries both options. Screenshot:
     side-session-notes\form-where-found-2-options-0911.jpg.
+  - Embed measured 11:25-11:33 for HP (nothing changed): itch frame is a
+    fixed 1280x720. At a 100% scale, logged out, after Run game: 1366x768
+    nothing hidden; 1280-wide pages scroll sideways 15 px (7/8 px each side,
+    the duty list keeps 4 px); maximized-window heights hide the frame's
+    bottom: 80 px at 1366x640 (the dialogue key row), 150 px at 1280x585
+    (all but the first two dialogue lines). At 125% the 2x-bordered picture
+    (R3-04) loses 8 / 49 px. Proposal, not done: embed 1024x576. Details:
+    AI-Automation\research\ca-dem-2026-11-09\GAME-LAB-DO-KHUNG-NHUNG-0911.md.
