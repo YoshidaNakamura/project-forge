@@ -14,6 +14,7 @@ extends CanvasLayer
 ## through the backdrop. Its own layer, above the HUD and out of reach of the
 ## room's lights, is what a front door actually needs.
 
+const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const PROMPT_PATH := "Root/PromptLabel"
 const MENU_PATH := "Root/TitleMenu"
 const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"  # i18n
@@ -21,8 +22,11 @@ const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"  # i18n
 ## What the front door offers, in the order it offers it. One source of
 ## truth: the drawn menu reads this, the prompt label mirrors it in text,
 ## and Main acts on whichever entry is selected.
+var on_web: bool = OS.has_feature("web")
 var entries: Array[Dictionary] = []
 var selected := 0
+var _web_note: Label
+var _web_note_dismissed: bool = false
 ## NEW GAME armed by a first press (R2-10), until this many ms.
 const ERASE_WINDOW_MS := 3000
 var _erase_until := 0
@@ -109,8 +113,59 @@ func _ready() -> void:
 	motes.color_ramp = fade
 	root.add_child(motes)
 	root.move_child(motes, backdrop.get_index() + 1)
+	_sync_web_note()
 
 const BACKDROP_REST := Vector2(-2, -1)
+
+
+func _ensure_web_note() -> void:
+	if _web_note != null:
+		return
+	var root := get_node_or_null("Root") as Control
+	if root == null:
+		return
+	var existing := root.get_node_or_null("WebNote") as Label
+	if existing != null:
+		_web_note = existing
+		return
+	_web_note = Label.new()
+	_web_note.name = "WebNote"
+	_web_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_web_note.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_web_note.add_theme_font_size_override("font_size", 12)
+	_web_note.add_theme_color_override("font_color", UiPalette.DIM)
+	_web_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_web_note.position = Vector2(36, 310)
+	_web_note.size = Vector2(484, 16)
+	_web_note.visible = false
+	root.add_child(_web_note)
+
+
+func _sync_web_note() -> void:
+	_ensure_web_note()
+	if _web_note == null:
+		return
+	_web_note.text = tr(LanguagePicker.WEB_NOTE)
+	_web_note.visible = on_web and not _web_note_dismissed
+
+
+func _input(event: InputEvent) -> void:
+	if _web_note_dismissed or not on_web:
+		return
+	var is_press := false
+	if event is InputEventKey:
+		is_press = (event as InputEventKey).pressed
+	elif event is InputEventMouseButton:
+		is_press = (event as InputEventMouseButton).pressed
+	elif event is InputEventJoypadButton:
+		is_press = (event as InputEventJoypadButton).pressed
+	else:
+		return
+	if not is_press:
+		return
+	_web_note_dismissed = true
+	if _web_note != null:
+		_web_note.visible = false
 
 
 func _process(_delta: float) -> void:
@@ -230,3 +285,4 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 		footer.text = tr("ENDINGS FOUND  %d of %d") % [
 			int(summary.get("endings_found", 0)), int(summary.get("endings_total", 0)),
 		]
+	_sync_web_note()
