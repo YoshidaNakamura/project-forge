@@ -3693,3 +3693,11 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     out (http 200, body carries the build 69 lines):
     https://gsmstudio.itch.io/project-forge/devlog/1764191/builds-66-to-69-what-changed
     General update; build 69's two files attached. NEXT: the form options.
+  - Form ~11:20 (Minh approved in this session): "Where did you find the
+    game?" gained "Discord Mystery Gamedev" and "Reddit r/aigamedev", before
+    "Other:"; nothing else changed. Checked 11:22: the sheet export still has
+    23 columns (B code, V question 1b, W where-found);
+    check_completion_code.py --csv … --column 1 reads FRG-DW8X-DE0F as valid
+    (SUMMARY valid=1; the header row counts as invalid). The public viewform,
+    fetched logged out, carries both options. Screenshot:
+    side-session-notes\form-where-found-2-options-0911.jpg.
