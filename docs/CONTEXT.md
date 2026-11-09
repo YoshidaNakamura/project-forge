@@ -3709,3 +3709,11 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     (all but the first two dialogue lines). At 125% the 2x-bordered picture
     (R3-04) loses 8 / 49 px. Proposal, not done: embed 1024x576. Details:
     AI-Automation\research\ca-dem-2026-11-09\GAME-LAB-DO-KHUNG-NHUNG-0911.md.
+  - 11:43 itch embed set to 1024x576 (HP's request; Minh approved in this
+    session); only Viewport dimensions changed (fullscreen button kept, no
+    autostart; the other 44 form fields unchanged). Logged out, after Run
+    game: 1366x640 and 1280x585 at 100% now show the whole frame and the
+    fullscreen button, no sideways scroll (before: 80 / 150 px hidden, the
+    button hidden); 125% fills the frame at the same size, no border.
+    The game at 1.6x reads in a downscaled screenshot (not checked at true
+    pixels). To undo: Edit game -> Embed options -> 1280 x 720.
