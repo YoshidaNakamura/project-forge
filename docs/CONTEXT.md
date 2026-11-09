@@ -3717,3 +3717,27 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     button hidden); 125% fills the frame at the same size, no border.
     The game at 1.6x reads in a downscaled screenshot (not checked at true
     pixels). To undo: Edit game -> Embed options -> 1280 x 720.
+- 2026-11-09 (Asus, cont. 145): FIRST FORGE TASK WRITTEN BY CURSOR (Minh
+  approved in this session that Forge code may go to Cursor; HP's brief).
+  - 0eb6f4f: the web title carries the picker's "Keys do nothing? Click
+    inside the game once." (no new string) at (36,310) 484x16, until the
+    first key / mouse / pad press; off the web nothing. Oss backlog item 2.
+  - Method (Foreman): Claude wrote TASK.md + tests/test_title_web_note.gd
+    (red first); Cursor composer-2.5 in WSL (~/projects/forge-cursor-0911,
+    only the 5 files the task needs, .cursor/cli.json: Shell denied, write
+    only title_screen.gd; --sandbox enabled; privacyMode 2 checked each run).
+    Round 1 (88 s wall / 22 s server): all but motion - `event.pressed` on
+    InputEventMouseMotion errored. Round 2 (75 s): fixed. Fresh review:
+    pass, but the label started visible before configure(); test pinned it,
+    round 3 (79 s): fixed. Cursor tokens in 42k / out 4.7k.
+  - Gates on the final code: TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. Local web export checked
+    (localhost): a returning visit shows the line, a click takes it away.
+  - Known, not fixed (fix rounds used up): on a first visit the picker's
+    Enter does not dismiss the title's line (TASK.md guessed it would), so
+    the line shows once more until the next press.
+  - build/ now holds this unpushed candidate (zips a51078bb... web,
+    7b96d37f... windows); build 69 (live) is backed up in the session
+    scratchpad b70\build69-backup. Not pushed to itch.
+  - AGENTS.md for Cursor: kept out of the repo; a 7-rule copy lives in the
+    Cursor workspace template (scratchpad cursor-forge\AGENTS.md).
