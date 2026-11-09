@@ -53,26 +53,49 @@ func save_stable(snapshot: Dictionary) -> Dictionary:
 	if not validation.get("ok", false):
 		return validation
 
+	var new_text: String = JSON.stringify(snapshot)
 	var current := _path_current()
+	var current_is_save := false
+	var current_text: String = ""
+	# Only a current file that reads and parses as a Dictionary is a save worth
+	# backing up: an emptied, cut-short or garbled one is simply replaced, and
+	# never copied over a good backup (QA 21/10; oss backlog 16). Not validate():
+	# at a shift change the current still holds the previous chapter's save.
+	# Two earlier stable writes are kept (backup, backup2); saving the same
+	# text again rotates nothing, so the history is not pushed out.
 	if FileAccess.file_exists(current):
 		var existing: Dictionary = _read_text(current)
-		# A current file that cannot be read (emptied, cut short) is not worth
-		# backing up - the backup already holds the last good write - and
-		# refusing to overwrite it stopped every later save for good (QA,
-		# 21/10). A readable one is backed up before it is replaced.
 		if existing.get("ok", false):
-			var backup_write: Dictionary = _write_text_atomic(_path_backup(), existing["text"])
-			if not backup_write.get("ok", false):
-				return backup_write
+			var parsed: Variant = JSON.parse_string(existing["text"])
+			if typeof(parsed) == TYPE_DICTIONARY:
+				current_is_save = true
+				current_text = existing["text"]
 
-	return _write_atomic(current, snapshot)
+	if current_is_save and current_text != new_text:
+		var backup := _path_backup()
+		if FileAccess.file_exists(backup):
+			var backup_read: Dictionary = _read_text(backup)
+			if backup_read.get("ok", false):
+				var backup_parsed: Variant = JSON.parse_string(backup_read["text"])
+				if typeof(backup_parsed) == TYPE_DICTIONARY:
+					if String(backup_read["text"]) != current_text:
+						var backup2_write: Dictionary = _write_text_atomic(
+							_path_backup2(), backup_read["text"]
+						)
+						if not backup2_write.get("ok", false):
+							return backup2_write
+		var backup_write: Dictionary = _write_text_atomic(_path_backup(), current_text)
+		if not backup_write.get("ok", false):
+			return backup_write
+
+	return _write_text_atomic(current, new_text)
 
 
 func peek_chapter_id() -> Dictionary:
 	# Reads only the chapter id from whichever save file is readable, without
 	# validating the rest - used before a chapter is configured, to decide which
 	# chapter to configure for.
-	for path in [_path_current(), _path_backup(), _path_chapter_start()]:
+	for path in [_path_current(), _path_backup(), _path_backup2(), _path_chapter_start()]:
 		if not FileAccess.file_exists(path):
 			continue
 		var read_result: Dictionary = _read_text(path)
@@ -91,6 +114,7 @@ func load_with_recovery() -> Dictionary:
 	var candidates: Array = [
 		["current", _path_current()],
 		["backup", _path_backup()],
+		["backup2", _path_backup2()],
 		["chapter_start", _path_chapter_start()],
 	]
 	# Candidates that existed on disk but could not be used. A candidate that was
@@ -230,9 +254,11 @@ func clear_saves() -> void:
 	for path in [
 		_path_current(),
 		_path_backup(),
+		_path_backup2(),
 		_path_chapter_start(),
 		_path_tmp(_path_current()),
 		_path_tmp(_path_backup()),
+		_path_tmp(_path_backup2()),
 		_path_tmp(_path_chapter_start()),
 	]:
 		if FileAccess.file_exists(path):
@@ -253,6 +279,10 @@ func _path_current() -> String:
 
 func _path_backup() -> String:
 	return "%s/checkpoint.backup.json" % _root
+
+
+func _path_backup2() -> String:
+	return "%s/checkpoint.backup2.json" % _root
 
 
 func _path_chapter_start() -> String:

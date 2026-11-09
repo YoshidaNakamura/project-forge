@@ -30,7 +30,57 @@ func run(a) -> void:
 	_test_off_the_web_there_is_no_line(a, tree)
 	_test_the_line_is_made_once_and_placed_as_specified(a, tree)
 	_test_a_press_before_the_title_is_worded_still_counts(a, tree)
+	_test_a_press_outlives_the_title_being_built_again(a, tree)
 	TranslationServer.set_locale(SettingsService.SOURCE_LANGUAGE)
+
+
+## Batch 2: on a first visit the picker's Enter reaches the title, then the
+## chosen language reloads the scene (main.gd _on_language_chosen ->
+## reload_current_scene) and a NEW title is built - which forgot the press and
+## showed the line again until the next one. The press belongs to the game's
+## run, not to one title node.
+func _test_a_press_outlives_the_title_being_built_again(a, tree: SceneTree) -> void:
+	var first = _title(a, tree, true)
+	if first == null:
+		return
+	a.is_true(first.has_method("reset_web_note"), "The title can forget the first press (reset_web_note)")
+	first.configure("", {})
+	first._input(_key(true))
+	_free(tree, first)
+	# What reload_current_scene does to the title: the old node goes, a new
+	# one is instantiated from the same scene.
+	var second = _title(a, tree, true, false)
+	if second == null:
+		return
+	second.configure("", {})
+	var note := second.get_node_or_null("Root/WebNote") as Label
+	a.is_true(note == null or not note.visible,
+		"A press heard before the scene reloads keeps the line away on the rebuilt title")
+	_free(tree, second)
+	var third = _title(a, tree, true)
+	if third == null:
+		return
+	third.configure("", {})
+	note = third.get_node_or_null("Root/WebNote") as Label
+	a.is_true(note != null and note.visible, "After reset_web_note a new visitor sees the line again")
+	_free(tree, third)
+	_reset(_title_script())
+
+
+func _title_script() -> Script:
+	return load("res://scripts/ui/title_screen.gd")
+
+
+func _reset(script: Script) -> void:
+	if script != null and "reset_web_note" in _method_names(script):
+		script.call("reset_web_note")
+
+
+func _method_names(script: Script) -> Array:
+	var names: Array = []
+	for method in script.get_script_method_list():
+		names.append(String(method.get("name", "")))
+	return names
 
 
 ## Review round 1: the spec's exact place and look, one label however often
@@ -180,11 +230,15 @@ func _test_off_the_web_there_is_no_line(a, tree: SceneTree) -> void:
 	_free(tree, title)
 
 
-func _title(a, tree: SceneTree, web: bool):
+## A title as a new visitor meets it (fresh: the run's first press forgotten,
+## so cases do not share it), or as the reloaded scene rebuilds it.
+func _title(a, tree: SceneTree, web: bool, fresh: bool = true):
 	var packed: PackedScene = load(TITLE_SCENE)
 	if packed == null:
 		a.is_true(false, "%s should load" % TITLE_SCENE)
 		return null
+	if fresh:
+		_reset(_title_script())
 	var title = packed.instantiate()
 	a.is_true("on_web" in title, "The title knows whether it runs on the web")
 	if not "on_web" in title:

@@ -26,7 +26,7 @@ var on_web: bool = OS.has_feature("web")
 var entries: Array[Dictionary] = []
 var selected := 0
 var _web_note: Label
-var _web_note_dismissed: bool = false
+static var _web_note_dismissed: bool = false
 ## NEW GAME armed by a first press (R2-10), until this many ms.
 const ERASE_WINDOW_MS := 3000
 var _erase_until := 0
@@ -139,6 +139,10 @@ func _ensure_web_note() -> void:
 	_web_note.size = Vector2(484, 16)
 	_web_note.visible = false
 	root.add_child(_web_note)
+
+
+static func reset_web_note() -> void:
+	_web_note_dismissed = false
 
 
 func _sync_web_note() -> void:
