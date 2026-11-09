@@ -3689,3 +3689,7 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     account), then the form: add "Discord Mystery Gamedev" and "Reddit
     r/aigamedev" to "Where did you find the game?", check the sheet columns
     with tools/check_completion_code.py --column 1, screenshot, report HP.
+  - Devlog 2 posted ~11:20 (Minh approved in this session), checked logged
+    out (http 200, body carries the build 69 lines):
+    https://gsmstudio.itch.io/project-forge/devlog/1764191/builds-66-to-69-what-changed
+    General update; build 69's two files attached. NEXT: the form options.
