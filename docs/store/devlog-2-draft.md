@@ -13,14 +13,14 @@
 
 **Title**
 ```
-Builds 66 to 68: what changed
+Builds 66 to 69: what changed
 ```
 
 **Body**
 ```
 Project Forge is a free detective game for desktop browsers, in open beta until 30 November: three night shifts, about forty minutes to an hour.
 
-What builds 66, 67 and 68 change:
+What builds 66 to 69 change:
 
 - Shift one starts in line with seal C-17, your first task: hold the up key and you walk straight to it. Until you have finished the game once, the camera also rests on the seal for a moment after the shift-one briefing.
 - The status line says AMBER ALERT or RED ALERT where it said ACTION and a number.
@@ -30,8 +30,12 @@ What builds 66, 67 and 68 change:
 - You can click the ENTER chip on a COMMIT question to confirm it.
 - The card at the end of shift one shows a shift-one code (FS1-XXXX-XXXX). If you stop there, you can paste that code into the feedback form.
 - The title screen says A DETECTIVE GAME, like the cover.
+- Pressing E with nothing in reach gets a sound and a short line instead of nothing.
+- The key strip at the start of shift one names only moving, interacting and pausing.
+- If you walk for 40 seconds in your first shift without taking an action, one line names your first step.
+- In the browser: the first screen says to click inside the game once if the keys do nothing, and if your browser will not keep saves (some block storage in embedded games), the game tells you once.
 
-These changes come from an AI reviewer's play-through of the first minutes and from looking at how other detective games open. Whether they help, I will only know from your answers.
+These changes come from an AI reviewer's play-through of the first minutes, from looking at how other detective games open, and from reading how open-source games teach their first minutes. Whether they help, I will only know from your answers.
 
 The request is the same: play to the last card, then paste the completion code (FRG-XXXX-XXXX) into the feedback form linked at the top of the game page - a short form, email optional. The question I care about most: did you file each conclusion because of the evidence, or did you guess?
 
