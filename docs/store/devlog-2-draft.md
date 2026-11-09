@@ -30,10 +30,11 @@ What builds 66 to 69 change:
 - You can click the ENTER chip on a COMMIT question to confirm it.
 - The card at the end of shift one shows a shift-one code (FS1-XXXX-XXXX). If you stop there, you can paste that code into the feedback form.
 - The title screen says A DETECTIVE GAME, like the cover.
-- Pressing E with nothing in reach gets a sound and a short line instead of nothing.
-- The key strip at the start of shift one names only moving, interacting and pausing.
-- If you walk for 40 seconds in your first shift without taking an action, one line names your first step.
-- In the browser: the first screen says to click inside the game once if the keys do nothing, and if your browser will not keep saves (some block storage in embedded games), the game tells you once.
+- Pressing E with nothing in reach plays a sound and shows "NOTHING IN REACH" for 2.5 seconds, instead of nothing.
+- At the start of shift one, the key strip names three keys: move, interact, pause.
+- If you have not taken an action 40 seconds into your first play of shift one, one line, shown once, names your first step.
+- In the browser, the language screen on your first visit says to click inside the game once if the keys do nothing.
+- In the browser, if the game finds that your browser is not keeping saves, it shows one notice.
 
 These changes come from an AI reviewer's play-through of the first minutes, from looking at how other detective games open, and from reading how open-source games teach their first minutes. Whether they help, I will only know from your answers.
 
@@ -56,6 +57,7 @@ Made by one developer with an AI assistant (Claude); the backdrops, portraits an
 - "an AI reviewer's play-through": người soát lớp 2 ngày 08/11 là một phiên Claude ngữ cảnh mới, không phải người thật, nên bài nói rõ.
 
 ## Soát
+- Vòng 3 (09/11 sáng, phần build 69, critic ngữ cảnh mới): "sửa rồi mới đăng"; 3 dòng nói quá (dòng 40 giây chỉ cho lần chơi đầu và chỉ một lần; dòng bấm vào khung chỉ ở lần vào đầu; hai ý trong một gạch). Đã sửa theo, đổi "used E" thành "taken an action" cho đúng code.
 - Vòng 1 (09/11, critic ngữ cảnh mới, chỉ đọc code): "sửa rồi mới đăng". Không có chữ khen hay lời hứa; 5 chỗ nói quá và 4 chỗ khó hiểu với người đọc tiếng Anh thứ hai. Game Lab kiểm lại trong code và sửa cả 9:
   1. ca 3 ghi ACTION 1, không phải 3; "read like a turn counter" là suy đoán của người soát lớp 2, nên bỏ;
   2. chỉ 9 câu COMMIT của việc trong danh sách đổi; các câu COMMIT khác giữ nguyên;
