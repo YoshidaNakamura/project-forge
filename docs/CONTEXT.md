@@ -3778,3 +3778,25 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     choosing the items from the 42 KB backlog and CONTEXT and reading the
     code) + 30k reviewer, for ~50 code lines + 7 test cases. No saving
     against batch 1 (~109k for ~55 lines); the Cursor part got cheaper.
+- 2026-11-09 (Asus, cont. 147): BUILD 70 LIVE ON ITCH 14:20 (HP approved
+  under AGENTS.md 1b: 0eb6f4f + f7dd3f6, no devlog; condition first: an old
+  save must still open).
+  - Old save check (HP's condition): build 69's own source (git archive
+    0ab05a4, scratchpad b2\b69src) played shift one to 2 COMMITs (finds
+    pinned, a pin refused, player at 236,300) and saved; the new source
+    opened it: no recovery banner, 10 of 10 snapshot fields identical
+    (player_at included), re-saving unchanged left checkpoint.json
+    byte-identical and the backup untouched; one more action moved 69's
+    checkpoint to the backup and 69's backup to backup2. COMPAT write/read
+    PASSED. Script + log: side-session-notes\local_ff8a10b4…\
+    build70-old-save-check.gd/.log (helpers of test_save_round_trip.gd).
+    Headless on the sources, not in a browser: the browser storage layer is
+    unchanged since 69.
+  - Music 6/6 md5 OK. butler 14:20:39 html #2337439, 14:21 windows
+    #2337440, both version 70 (from #2336367 / #2336371); zips in
+    builds.md row 70.
+  - Logged out: curl 200, "Version 70", embed 1024x576. The app's browser
+    (not signed in): Run game -> title with the click line (returning
+    visitor) -> click, Enter -> Bay C, ACTIONS 0/7, Ilyan's first briefing
+    line (side-session-notes\local_ff8a10b4…\
+    build70-live-shift1-first-line-logged-out-1422.jpg).
