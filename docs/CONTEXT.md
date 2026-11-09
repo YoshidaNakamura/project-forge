@@ -3675,3 +3675,17 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Gates on f220250 (04:38): TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT
     19; MOUSE_CERT; EXPORT_VERIFIED; music 6/6. build/ holds build 69.
   - Reading: 25 games (oss-study 01-25).
+- 2026-11-09 (Asus, cont. 144): BUILD 69 LIVE ON ITCH 11:11 (Minh approved in
+  the Game Lab session: push 69, post devlog 2, add 2 form options).
+  - butler: html #2336367, windows #2336371, both version 69; zips web
+    85dc8fb0…7326, windows 76eded54…e7e (builds.md row 69). main = 0ab05a4,
+    pushed (build-69 fast-forwarded).
+  - Checked logged out (curl): "Version 69". In the app's own browser (not
+    signed in): Run game -> LANGUAGE picker -> English -> SHIFT ONE card ->
+    Bay C with ACTIONS 0/7 and the briefing (side-session-notes\
+    build69-live-shift1-logged-out-1112.jpg).
+  - Devlog 2 text: docs/store/devlog-2-draft.md "Builds 66 to 69: what
+    changed" (3 review rounds). NEXT: post it on itch (Chrome, Minh's
+    account), then the form: add "Discord Mystery Gamedev" and "Reddit
+    r/aigamedev" to "Where did you find the game?", check the sheet columns
+    with tools/check_completion_code.py --column 1, screenshot, report HP.
