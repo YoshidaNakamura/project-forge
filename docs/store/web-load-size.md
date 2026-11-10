@@ -2,8 +2,9 @@
 
 Teardown 85 fault 3 and oss backlog item 3: the seconds before the first frame
 may be where a stranger leaves. This is the size, and the time it takes on a
-few connections. **Estimated from sizes, not timed in a throttled browser**;
-wasm compile time on the visitor's machine is not included.
+few connections. The first tables are **estimated from sizes** and leave out
+starting the engine; the section "Timed in a browser" (10/11) has the
+measured seconds to the first frame.
 
 Build 69 (`build/web`, exported 09/11 02:48 from 0d2de80), gzip level 6 as a
 stand-in for what itch serves (the layer-2 review measured 19.7 MB over the
@@ -36,6 +37,31 @@ What this says, and does not:
 - The loading screen already shows a progress bar (export preset head_include);
   it does not say the size. Not changed.
 
-How to measure it for real (next step, not done): open the itch page in
-Chrome, DevTools > Network, throttle to "Fast 4G", disable cache, press Run
-game, and time from the click to the title's first frame (screen recording).
+## Timed in a browser (10/11/2026 17:42-17:46, build 71)
+
+Build 71's `build/web` (exported from 387e3a3) served by
+`tools/serve_web_throttled.py`: every file gzip level 6, as itch serves it,
+with one bandwidth cap shared by all downloads, and no cache. Opened in the
+Claude app's own browser (Chromium) on the Asus (i5-12500H, 8 GB). "First
+frame" is the moment the loading overlay (`#status`) goes away, read from
+`performance.now()` (ms since the page was asked for).
+
+| Cap | Download done (wasm 10.0 MB + pck 8.7 MB, gzip) | First frame | Start after download |
+|---|---|---|---|
+| none (localhost) | 1.2 s | **3.2 s** | 2.0 s |
+| 10 Mbps | 16.1 s | **20.3 s** | 4.2 s |
+| 3 Mbps | 51.9 s | **56.0 s** | 4.1 s |
+
+- The estimate above (15 s at 10 Mbps) left out starting the engine: about
+  2-4 s on this machine after the last byte. On a 10 Mbps line a visitor
+  waits about 20 s; on 3 Mbps about a minute.
+- Not modelled: network latency (round trips), itch's own CDN and
+  compression, a slower or busier computer, other browsers. One run each.
+- Not done: the loading screen saying the size. It is HTML before the game
+  loads, so its words would be English only; the game's rule is no new
+  player-visible words without all 9 languages.
+
+To repeat: `python -I tools/serve_web_throttled.py build/web 8772 10`, open
+http://127.0.0.1:8772/index.html in a fresh tab (a new port is a new cache),
+and in the console poll `#status` until it is hidden, reading
+`performance.now()`.

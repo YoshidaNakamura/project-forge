@@ -3916,3 +3916,9 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Gates on f5b1a9e (17:37-17:42): TESTS PASSED; RUN_CERT kb, pad, vi,
     --reload; WALK_AUDIT 19; MOUSE_CERT; music 6/6. Not exported: build/
     keeps build 71 (live).
+  - Item 3, measured 17:42-17:46 (docs/store/web-load-size.md, "Timed in a
+    browser"): build 71 gzip-served by tools/serve_web_throttled.py with one
+    shared bandwidth cap, in the app's Chromium on the Asus; first frame =
+    the loading overlay gone. No cap 3.2 s; 10 Mbps 20.3 s; 3 Mbps 56.0 s;
+    the engine starts 2-4 s after the last byte (the size-only estimate said
+    15 s at 10 Mbps). One run each; latency and itch's CDN not modelled.
