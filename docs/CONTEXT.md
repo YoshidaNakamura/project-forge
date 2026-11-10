@@ -3949,5 +3949,8 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Main shows it): first click on Español selects and chooses nothing,
     second click chooses "es"; PASSED. With the old one-click-chooses bug put
     back in language_picker.gd it FAILS both lines (file restored from git).
-    Still without a click check: pause/settings, credits, chapter card,
-    COMMIT chip.
+  - MOUSE_CERT also clicks the settings (opened over the title): a click on
+    the second row selects it; a right click closes them as ESC does.
+    PASSED; with the right-click branch disabled in pause_menu.gd it FAILS
+    that line (restored from git). Still without a click check: credits,
+    chapter card, COMMIT chip.

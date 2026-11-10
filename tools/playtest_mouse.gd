@@ -59,6 +59,7 @@ func _process(_delta: float) -> bool:
 	match _stage:
 		0:
 			_check_picker_by_click()
+			_check_settings_by_click()
 			_check(main.title_screen != null and main.title_screen.visible, "title visible at boot")
 			# The front door by mouse too (oss backlog 12 audit, 10/11: the
 			# title's rows had no real-click check): a click on the first row,
@@ -288,6 +289,27 @@ func _check_picker_by_click() -> void:
 	TranslationServer.set_locale("en")
 
 
+## The settings by mouse (oss backlog 12 audit, 10/11): their clicks take a
+## path of their own (pause_menu._input sets `selected` directly; a right
+## click goes back). Opened over the title as ESC opens them there.
+func _check_settings_by_click() -> void:
+	var menu = main.pause_menu
+	_check(menu != null, "the settings menu exists")
+	if menu == null:
+		return
+	menu.open(true)
+	var row := 1
+	var at := _game_point(func(p: Vector2) -> bool: return menu.row_at(p) == row and menu.track_fraction(p) < 0.0)
+	_check(at.x >= 0.0, "the settings' second row lies under a point of the screen")
+	if at.x >= 0.0:
+		_click_game(at)
+		_check(menu.selected == row, "a click on the settings' second row selects it")
+	_click_game(Vector2(320, 180), MOUSE_BUTTON_RIGHT)
+	_check(not menu.visible, "a right click closes the settings, as ESC does")
+	if menu.visible:
+		menu.close()
+
+
 func _check(ok: bool, what: String) -> void:
 	print("MOUSE_CERT %s%s" % ["ok " if ok else "FAIL ", what])
 	if not ok:
@@ -313,7 +335,7 @@ func _window_point(game: Vector2) -> Vector2:
 	return root.get_final_transform() * game
 
 
-func _click_game(game: Vector2) -> void:
+func _click_game(game: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var win := _window_point(game)
 	var motion := InputEventMouseMotion.new()
 	motion.position = win
@@ -321,7 +343,7 @@ func _click_game(game: Vector2) -> void:
 	Input.parse_input_event(motion)
 	for pressed in [true, false]:
 		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_index = button
 		click.pressed = pressed
 		click.position = win
 		click.global_position = win
