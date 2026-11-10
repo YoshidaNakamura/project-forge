@@ -3826,3 +3826,46 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Cursor: 0 runs, 0 tokens, no Cursor billing. Notes:
     side-session-notes\local_ff8a10b4…\batch3-premise-check.md. Lesson: check
     a brief's premise on the code before writing TASK.md.
+- 2026-11-10 (Asus, cont. 149): OSS BACKLOG CHECKED ON THE CODE; OLD-SAVE
+  FIXTURES; CURSOR BATCH 4 (grok-4.7-high vs composer-2.5). Not on itch.
+  - HP had the 16 open backlog items checked on the code (verdict + file:line
+    under each item in FORGE-BACKLOG-TU-OSS.md). Item 6's "drop unknown ids
+    on load" is against R4-21 (1997bc0, pinned by test_save_robustness): HP
+    kept R4-21 and chose B.
+  - 6b05a1d (Claude): tests/fixtures/checkpoints/build66/67/69/70.json, each
+    written by that released build's own source (git archive; 68 was never
+    released; shift one, 2 COMMITs, pins, a refused pin, player 236,300), and
+    tests/test_old_saves_open.gd: every field back as written, no recovery
+    banner, player_at may be new only before 68, the next action commits and
+    saves. Replaces cont. 147's by-hand check. A new released build adds its
+    fixture with plans\mau-cursor-foreman\lo4\gen_fixture.gd + gen_fixtures.sh.
+    Red under a mutant (_restore_snapshot zeroing refused_pins: 4/4 FAIL).
+    Note: a mutant dropping the restored transcript is NOT caught - the
+    briefing re-logs the same two lines on continue.
+  - 3fee2ae (Cursor grok-4.7-high, oss item 17): RUN_CERT `-- --reload`
+    (with --pad / --lang=xx): in each shift, after the work and the board
+    fill, save, free Main, boot a fresh Main on the same save root, check
+    title up, no banner, every snapshot field (sorted JSON) and live chapter
+    index / action count / flag keys / clue ids / player position, then file
+    on the fresh game; PASSED line ends "with 3 reloads". Plain run unchanged.
+    Use it as an extra gate line before an itch push.
+  - Grading (same for both models, hidden from Cursor): --reload on the real
+    code PASSED; evidence restore dropping a record -> FAILED (evidence, clue
+    ids); board restore emptying pins -> FAILED (board); plain run's check
+    lines = baseline but frame counts; --reload --pad and --lang=vi PASSED.
+    Both models passed all of it first try, 0 fix rounds.
+    - grok-4.7-high: 1191 s wall / 1113 s server (run.sh times out at 1200),
+      in 117.7k / out 62.1k (55.9k reasoning) / cache 2.07M; +211 -7 lines.
+      Sonnet review: SHIP, minors only.
+    - composer-2.5: 138 s / 61 s, in 87.5k / out 7.7k / cache 143k; +135 -5.
+      Review: SHIP, but "chapter index comes back" compares the runner's own
+      _chapter with a copy (composer.diff:148), so it cannot fail. Not merged.
+  - Gates on 3fee2ae: TESTS PASSED; RUN_CERT kb, pad, vi; WALK_AUDIT 19;
+    MOUSE_CERT; EXPORT_VERIFIED 17/17 web + Windows. build/ holds this
+    candidate; build 70 (live) is backed up in this session's scratchpad
+    build-backup-b70. verify_export: run with NO arguments (a relative
+    build/web/index.pck argument reports "pack failed to load").
+  - Not recorded: Cursor's Usage page and the Zed diff shot (computer-use
+    request for Zed and Cursor denied); `agent about` shows no usage.
+  - Claude: weekly use 89% -> 90% for batch 4; reviewers 115k + 106k
+    (subagent tokens). Logs, diffs, TASK.md: plans\mau-cursor-foreman\lo4\.
