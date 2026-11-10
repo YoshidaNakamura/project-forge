@@ -28,6 +28,8 @@ var _pin_row := Vector2(-1, -1)
 var _pin_n := 0
 var _first_open_card := 0
 var _file_ready := false
+## The first screens' clicks (picker, settings, credits) are checked once.
+var _front_checked := false
 
 
 func _initialize() -> void:
@@ -58,8 +60,15 @@ func _process(_delta: float) -> bool:
 	_wait = 0
 	match _stage:
 		0:
-			_check_picker_by_click()
-			_check_settings_by_click()
+			if not _front_checked:
+				_front_checked = true
+				_check_picker_by_click()
+				_check_settings_by_click()
+				_check_credits_by_click()
+				# The credits leave by queue_free: let them go before the
+				# title's own click.
+				_wait = SETTLE - 3
+				return false
 			_check(main.title_screen != null and main.title_screen.visible, "title visible at boot")
 			# The front door by mouse too (oss backlog 12 audit, 10/11: the
 			# title's rows had no real-click check): a click on the first row,
@@ -308,6 +317,26 @@ func _check_settings_by_click() -> void:
 	_check(not menu.visible, "a right click closes the settings, as ESC does")
 	if menu.visible:
 		menu.close()
+
+
+## The credits by mouse (oss backlog 12 audit, 10/11): a click on the title's
+## corner opens them, a click anywhere leaves them.
+func _check_credits_by_click() -> void:
+	var title = main.title_screen
+	if title == null or not title.has_method("credits_hint_at"):
+		_check(false, "the title has a credits corner")
+		return
+	var corner := _game_point(func(p: Vector2) -> bool: return title.credits_hint_at(p))
+	_check(corner.x >= 0.0, "the title's credits corner lies under a point of the screen")
+	if corner.x < 0.0:
+		return
+	_click_game(corner)
+	var credits = main.get("_credits")
+	_check(credits != null and is_instance_valid(credits), "a click on the credits corner opens the credits")
+	if credits == null or not is_instance_valid(credits):
+		return
+	_click_game(Vector2(320, 180))
+	_check(credits.is_queued_for_deletion(), "a click anywhere leaves the credits")
 
 
 func _check(ok: bool, what: String) -> void:
