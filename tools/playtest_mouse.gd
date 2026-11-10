@@ -33,6 +33,8 @@ var _front_checked := false
 ## The COMMIT chip check: 0 not yet, 1 plate open and waiting, 2 done.
 var _chip_state := 0
 var _chip_actions_before := 0
+var _chip_ticks := 0
+const CHIP_TICKS_MAX := 120
 
 
 func _initialize() -> void:
@@ -356,6 +358,13 @@ func _open_the_commit_plate() -> void:
 ## ENTER chip commits, as ENTER does.
 func _click_the_commit_chip() -> void:
 	var panel = main.dialogue
+	# A plate that never settles (a stuck hold beat: is_revealing() stays
+	# true) must fail the cert, not hang it (review 10/11).
+	_chip_ticks += 1
+	if _chip_ticks > CHIP_TICKS_MAX:
+		_check(false, "the commit plate settles within %d ticks" % CHIP_TICKS_MAX)
+		_chip_state = 2
+		return
 	if panel.is_revealing():
 		panel._finish_reveal()
 		return

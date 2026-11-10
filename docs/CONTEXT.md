@@ -3976,3 +3976,8 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     it; fails with the click removed from chapter_card.gd (restored). Every
     surface in the audit table now has a real-click check, except Main's own
     routing to the picker and the card.
+  - Second fresh review (chip + card): SHIP, one latent hang (a plate whose
+    hold beat never ends would loop the chip step; the cert has no timeout).
+    Bounded: CHIP_TICKS_MAX 120, then FAIL "the commit plate settles"; with
+    is_revealing() forced true it FAILS instead of hanging (restored).
+    Review rounds for the cert work: 2 of 2.
