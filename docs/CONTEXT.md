@@ -3926,3 +3926,11 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     COMMIT prompt opens with the duty's label, in the source and every
     content overlay (90/90 pairs); a vi label changed by hand fails it.
     Full suite TESTS PASSED after it. Left in 13: a per-box character limit.
+  - itch page as a phone sees it (app's browser emulating Android, 17:50):
+    "Version 71", itch's own "This game is not designed to run on your
+    device ... or you can try to run it anyway", and the page's "Play on a
+    computer - phones and tablets aren't supported" line. Run game opens a
+    full-screen layer the pane could not show ("Restore game"), so the
+    in-game phone line on itch mobile is not checked (it is checked on
+    localhost, 17:26). Shot: side-session-notes\local_ff8a10b4…\
+    build71-itch-page-emulated-phone-1752.jpg.
