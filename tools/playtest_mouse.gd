@@ -30,6 +30,9 @@ var _first_open_card := 0
 var _file_ready := false
 ## The first screens' clicks (picker, settings, credits) are checked once.
 var _front_checked := false
+## The COMMIT chip check: 0 not yet, 1 plate open and waiting, 2 done.
+var _chip_state := 0
+var _chip_actions_before := 0
 
 
 func _initialize() -> void:
@@ -82,6 +85,10 @@ func _process(_delta: float) -> bool:
 			if main.title_screen.visible:
 				main._dismiss_title()
 		1:
+			if _chip_state == 1:
+				_click_the_commit_chip()
+				_wait = SETTLE - 6
+				return false
 			if main.dialogue != null and main.dialogue.visible:
 				_tap_enter()
 				_wait = SETTLE - 6
@@ -90,7 +97,10 @@ func _process(_delta: float) -> bool:
 				main._on_dialogue_dismissed()
 				_wait = SETTLE - 6
 				return false
-			_check(main.dialogue == null or not main.dialogue.visible, "briefing drains on ENTER")
+			if _chip_state == 0:
+				_check(main.dialogue == null or not main.dialogue.visible, "briefing drains on ENTER")
+				_open_the_commit_plate()
+				return false
 			_tap_physical(KEY_B)
 		2:
 			_check(main.board_ui != null and main.board_ui.visible, "board opens on B")
@@ -321,6 +331,44 @@ func _check_settings_by_click() -> void:
 	_check(not menu.visible, "a right click closes the settings, as ESC does")
 	if menu.visible:
 		menu.close()
+
+
+## The first COMMIT by mouse (oss backlog 12 audit, 10/11: the chip shares
+## the key's path - dialogue_panel.gd, accept or a click on
+## confirm_chip_rect() - but no real click had pressed it). E at seal C-17
+## asks the commit question, as test_accessibility_contract does.
+func _open_the_commit_plate() -> void:
+	_chip_state = 2
+	if main.dialogue == null or not main.has_method("_on_interaction_requested"):
+		_check(false, "the commit plate can be asked for")
+		return
+	_chip_actions_before = int(main.chapter.action_count)
+	main._focused_target = "seal_c17"
+	main._on_interaction_requested("seal_c17")
+	var asking: bool = main.dialogue.visible and bool(main.dialogue.awaiting_confirmation)
+	_check(asking, "E at the seal asks the commit question")
+	if asking:
+		_chip_state = 1
+
+
+## Once the words are out and the open guard has passed, a click on the
+## ENTER chip commits, as ENTER does.
+func _click_the_commit_chip() -> void:
+	var panel = main.dialogue
+	if panel.is_revealing():
+		panel._finish_reveal()
+		return
+	if not _past_guard(panel):
+		return
+	_chip_state = 2
+	var chip := _game_point(func(p: Vector2) -> bool: return panel.confirm_chip_rect().has_point(p))
+	_check(chip.x >= 0.0, "the commit plate's ENTER chip lies under a point of the screen")
+	if chip.x < 0.0:
+		return
+	_click_game(chip)
+	_check(not bool(panel.awaiting_confirmation), "a click on the ENTER chip answers the plate")
+	_check(int(main.chapter.action_count) == _chip_actions_before + 1,
+		"...and commits the action (%d -> %d)" % [_chip_actions_before, int(main.chapter.action_count)])
 
 
 ## The credits by mouse (oss backlog 12 audit, 10/11): a click on the title's

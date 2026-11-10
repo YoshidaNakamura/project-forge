@@ -3965,3 +3965,9 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     test_banned_terms reads wrapped msgids, walks content/ at any depth and
     bounds its counts near today's (232 msgids, 916 story strings).
     MOUSE_CERT PASSED, TESTS PASSED after.
+  - MOUSE_CERT commits the first action by a click on the COMMIT plate's
+    ENTER chip (E at seal C-17 via _on_interaction_requested, words out, past
+    the open guard): plate answered, actions 0 -> 1; PASSED. With the chip
+    branch removed from dialogue_panel.gd it FAILS both lines (restored).
+    Only the chapter card has no click check now. itch: no calls after
+    17:52 (HP 18:08: itch answers 429/403 to the Asus until 11/11 09:00).
