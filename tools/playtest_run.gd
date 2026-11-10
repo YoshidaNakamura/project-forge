@@ -15,6 +15,7 @@ extends SceneTree
 ##       add `-- --pad` to play the same run on a gamepad: every key the
 ##       run presses is sent as the pad button that stands for it; add
 ##       `-- --lang=vi` (any offered code) to play it in that language.
+##       add `-- --reload` to save and reload mid-shift, then play the rest on that save.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
@@ -52,6 +53,21 @@ var _pad_heard := false
 ## its axes reached ("device:axis" -> |value|), so the log says what drift
 ## the run was played through.
 var _axis_peak := {}
+## `--reload`: save mid-shift, boot a fresh game from that save, prove it
+## came back, then file on the fresh game. `_reloads` is how many finished.
+var _reload: bool = false
+var _reloads: int = 0
+var _save_root: String = "user://saves_run_cert"
+var _reload_before: Dictionary = {}
+var _live_chapter: int = 0
+var _live_actions: int = 0
+var _live_flags: Array[String] = []
+var _live_evidence: Array[String] = []
+var _live_player: Vector2 = Vector2.ZERO
+var _live_had_player: bool = false
+var _reload_ticks: int = 0
+var _reload_drain: int = 0
+var _reload_card_wait: int = 0
 
 ## Keyboard key -> the pad button a pad player presses for it.
 const PAD_FOR_KEY := {
@@ -77,19 +93,19 @@ func _initialize() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_pad = OS.get_cmdline_user_args().has("--pad")
+	_reload = OS.get_cmdline_user_args().has("--reload")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			_lang = arg.trim_prefix("--lang=")
 	if not _lang.is_empty():
 		_out = "%s/%s" % [OUT, _lang]
+		_save_root = "user://saves_run_cert_%s" % _lang
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
-	if _lang.is_empty():
-		main.configure_for_test("user://saves_run_cert")
-	else:
+	main.configure_for_test(_save_root)
+	if not _lang.is_empty():
 		# Its own settings file, saved before boot, which reads it.
-		main.configure_for_test("user://saves_run_cert_%s" % _lang)
 		main.settings.set_language(_lang)
 		main.settings.save_settings()
 		if main.settings.language() != _lang:
@@ -140,6 +156,9 @@ func _process(_delta: float) -> bool:
 			# The case built to every slot's minimum, then filed the way a
 			# player files it (R3-01): B, FILE, ENTER, a pick, ENTER, ENTER.
 			_fill_board()
+			if _reload:
+				_stage = 18
+				return false
 			_tap_physical(KEY_B)
 		5:
 			_check(main.board_ui != null and main.board_ui.visible, "chapter %d board opens to file" % (_chapter + 1))
@@ -279,14 +298,17 @@ func _process(_delta: float) -> bool:
 			_check(body.contains("held") or named, "the closing card names the way back")
 			_shot("closing_card")
 		15:
-			if main.saves != null:
+			if is_instance_valid(main) and main.saves != null:
 				main.saves.clear_saves()
-			if main.progress != null and main.progress.has_method("clear"):
+			if is_instance_valid(main) and main.progress != null and main.progress.has_method("clear"):
 				main.progress.clear()
 			_report_glyphs()
 			if _failures.is_empty():
+				var passed_tail: String = " (on a gamepad)" if _pad else ""
+				if _reload:
+					passed_tail += " with %d reloads" % _reloads
 				print("RUN_CERT PASSED: full run to the good ending, %d shots%s" % [
-					_shot_index, " (on a gamepad)" if _pad else "",
+					_shot_index, passed_tail,
 				])
 			else:
 				for failure in _failures:
@@ -313,6 +335,80 @@ func _process(_delta: float) -> bool:
 			_check(_toast_up(tr("PROGRESS SAVED")), "chapter %d save receipt shows once the card has lifted" % (_chapter + 1))
 			_shot("ch%d_briefing" % (_chapter + 1))
 			_stage = 0  # on to stage 1: the briefing drains
+		# `--reload` only (stage 4 jumps here). New numbers, one step a tick.
+		18:
+			_reload_drain = 0
+			_reload_ticks = 0
+			_reload_card_wait = 0
+			_reload_before = {}
+			if is_instance_valid(main):
+				var before: Dictionary = main.make_snapshot()
+				_reload_before = before
+				var saved: Dictionary = {"ok": false}
+				if main.saves != null:
+					saved = main.saves.save_stable(before)
+				_check(bool(saved.get("ok", false)), "chapter %d saves before the reload" % (_chapter + 1))
+			else:
+				_check(false, "chapter %d saves before the reload" % (_chapter + 1))
+		19:
+			_remember_live()
+		20:
+			_drop_main()
+		21:
+			_boot_fresh_main()
+		22:
+			# SETTLE frames already ran since the fresh game was added. Then
+			# up to 120 ticks for the title. No title: fail and print (stage 15).
+			_reload_ticks += 1
+			var title_up: bool = is_instance_valid(main) and main.title_screen != null and main.title_screen.visible
+			if not title_up and _reload_ticks < 120:
+				_wait = SETTLE - 1
+				return false
+			_check(title_up, "chapter %d reload: the title offers to continue" % (_chapter + 1))
+			var banner_clear: bool = is_instance_valid(main) and (main.recovery_notice == null or not main.recovery_notice.visible)
+			_check(banner_clear, "chapter %d reload: no recovery banner" % (_chapter + 1))
+			if not title_up:
+				_stage = 15
+				return false
+			main._dismiss_title()
+		23:
+			if not is_instance_valid(main):
+				_check(false, "chapter %d reload: briefing drains" % (_chapter + 1))
+				_stage = 15
+				return false
+			var dialogue_up: bool = main.dialogue != null and main.dialogue.visible
+			var queued: bool = not main._dialogue_queue.is_empty()
+			if dialogue_up or queued:
+				_reload_drain += 1
+				if _reload_drain > 60:
+					_check(false, "chapter %d reload: briefing drains" % (_chapter + 1))
+				else:
+					if dialogue_up:
+						_tap_code(KEY_ENTER)
+					else:
+						main._on_dialogue_dismissed()
+					_wait = SETTLE - 6
+					return false
+		24:
+			_compare_reload_snapshot()
+		25:
+			_compare_live()
+		26:
+			# Continue puts the chapter card up, and that card blocks B.
+			# Wait it out (same bound as stage 17) so the fresh game can file.
+			if is_instance_valid(main) and _chapter_card(true) != null and _reload_card_wait < 600:
+				_reload_card_wait += 1
+				_wait = SETTLE - 6
+				return false
+			if not is_instance_valid(main):
+				_check(false, "chapter %d reload: the room is back" % (_chapter + 1))
+				_stage = 15
+				return false
+			_shot("ch%d_reloaded" % (_chapter + 1))
+			_tap_physical(KEY_B)
+			_reloads += 1
+			_stage = 5
+			return false
 	_stage += 1
 	return false
 
@@ -474,3 +570,111 @@ func _tap_pad(button: JoyButton) -> void:
 		event.pressed = pressed
 		event.pressure = 1.0 if pressed else 0.0
 		Input.parse_input_event(event)
+
+
+func _remember_live() -> void:
+	_live_chapter = _chapter
+	_live_actions = 0
+	_live_flags.clear()
+	_live_evidence.clear()
+	_live_had_player = false
+	_live_player = Vector2.ZERO
+	if not is_instance_valid(main):
+		return
+	if main.chapter != null:
+		_live_actions = int(main.chapter.action_count)
+		_live_flags = _flag_keys()
+	if main.evidence != null:
+		_live_evidence = _evidence_ids()
+	if main.player is Node2D:
+		_live_had_player = true
+		_live_player = (main.player as Node2D).position
+
+
+func _flag_keys() -> Array[String]:
+	var keys: Array[String] = []
+	if not is_instance_valid(main) or main.chapter == null:
+		return keys
+	for flag_key in main.chapter.flags.keys():
+		keys.append(String(flag_key))
+	keys.sort()
+	return keys
+
+
+func _evidence_ids() -> Array[String]:
+	var ids: Array[String] = []
+	if not is_instance_valid(main) or main.evidence == null:
+		return ids
+	for clue_id in main.evidence.collected_ids():
+		ids.append(String(clue_id))
+	ids.sort()
+	return ids
+
+
+func _drop_main() -> void:
+	if is_instance_valid(main):
+		var parent: Node = main.get_parent()
+		if parent != null:
+			parent.remove_child(main)
+		main.free()
+	main = null
+
+
+func _boot_fresh_main() -> void:
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	if packed == null:
+		main = null
+		return
+	main = packed.instantiate()
+	main.configure_for_test(_save_root)
+	root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	_reload_ticks = 0
+
+
+func _compare_reload_snapshot() -> void:
+	var after: Dictionary = {}
+	if is_instance_valid(main):
+		after = main.make_snapshot()
+	var names: Array[String] = []
+	for key in _reload_before.keys():
+		var name: String = String(key)
+		if not names.has(name):
+			names.append(name)
+	for key in after.keys():
+		var name: String = String(key)
+		if not names.has(name):
+			names.append(name)
+	names.sort()
+	var mismatched: bool = false
+	var chapter_no: int = _chapter + 1
+	for name in names:
+		var in_before: bool = _reload_before.has(name)
+		var in_after: bool = after.has(name)
+		var same: bool = in_before and in_after and JSON.stringify(_reload_before[name], "", true) == JSON.stringify(after[name], "", true)
+		if not same:
+			mismatched = true
+			_check(false, "chapter %d reload: field '%s' comes back as saved" % [chapter_no, name])
+	if not mismatched:
+		_check(true, "chapter %d reload: field 'all' comes back as saved" % chapter_no)
+
+
+func _compare_live() -> void:
+	var chapter_no: int = _chapter + 1
+	var fresh_chapter: int = -1
+	if is_instance_valid(main):
+		fresh_chapter = int(main.chapter_paths.find(main.chapter_path))
+	_check(fresh_chapter == _live_chapter, "chapter %d reload: chapter index comes back" % chapter_no)
+	var actions: int = -1
+	if is_instance_valid(main) and main.chapter != null:
+		actions = int(main.chapter.action_count)
+	_check(actions == _live_actions, "chapter %d reload: action count comes back" % chapter_no)
+	_check(_flag_keys() == _live_flags, "chapter %d reload: flag keys comes back" % chapter_no)
+	_check(_evidence_ids() == _live_evidence, "chapter %d reload: collected ids comes back" % chapter_no)
+	if _live_had_player:
+		var pos_ok: bool = false
+		if is_instance_valid(main) and main.player is Node2D:
+			var at: Vector2 = (main.player as Node2D).position
+			pos_ok = absf(at.x - _live_player.x) <= 1.0 and absf(at.y - _live_player.y) <= 1.0
+		_check(pos_ok, "chapter %d reload: player position comes back" % chapter_no)
