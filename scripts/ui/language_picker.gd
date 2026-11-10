@@ -20,11 +20,37 @@ const HINT := "UP/DOWN choose · ENTER confirm"  # i18n
 ## (teardown 85, fault 3; oss backlog item 2). A first visit's first screen
 ## says so, under the panel; off the web the line is not there.
 const WEB_NOTE := "Keys do nothing? Click inside the game once."  # i18n
+## On a phone or tablet that advice is wrong (Craft Anything study 10/11: at
+## 390 px the game is 390x219 and nothing handles touch). The line gives way
+## to the itch page's own two sentences, word for word.
+const PHONE_NOTE := "Play on a computer - phones and tablets aren't supported."  # i18n
+const PHONE_LINK := "On a phone? Send yourself the link to open on your computer."  # i18n
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
 ## Whether this is the web build (tests set it).
 var on_web := OS.has_feature("web")
+## Whether it runs in a phone's or tablet's browser (tests set it).
+var on_phone: bool = phone_web()
 var _web_note: Label
+
+
+## A phone or tablet browser: the touch platforms' tags, a coarse pointer
+## (touch is the main input), or a narrow screen. Never off the web.
+static func phone_web() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	if OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return true
+	var hint: Variant = JavaScriptBridge.eval(
+		"window.matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600", true)
+	return hint == true
+
+
+## The line under the panel: the click advice, or on a phone the page's words.
+func _note_words() -> String:
+	if on_phone:
+		return "%s %s" % [tr(PHONE_NOTE), tr(PHONE_LINK)]
+	return tr(WEB_NOTE)
 const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
 const PANEL_W := 240.0
 const ROW_H := 20.0
@@ -149,7 +175,7 @@ func _preview() -> void:
 	if _hint != null:
 		_hint.text = tr(HINT)
 	if _web_note != null:
-		_web_note.text = tr(WEB_NOTE)
+		_web_note.text = _note_words()
 	if _rows != null:
 		_rows.queue_redraw()
 
@@ -198,7 +224,7 @@ func _build() -> void:
 	_root.add_child(keys)
 	_web_note = Label.new()
 	_web_note.name = "WebNote"
-	_web_note.text = tr(WEB_NOTE)
+	_web_note.text = _note_words()
 	_web_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_web_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_web_note.add_theme_font_size_override("font_size", 12)

@@ -23,6 +23,9 @@ const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"  # i18n
 ## truth: the drawn menu reads this, the prompt label mirrors it in text,
 ## and Main acts on whichever entry is selected.
 var on_web: bool = OS.has_feature("web")
+## On a phone or tablet the line is the itch page's first sentence instead,
+## and a press does not take it away (tests set it).
+var on_phone: bool = LanguagePicker.phone_web()
 var entries: Array[Dictionary] = []
 var selected := 0
 var _web_note: Label
@@ -149,12 +152,16 @@ func _sync_web_note() -> void:
 	_ensure_web_note()
 	if _web_note == null:
 		return
+	if on_phone:
+		_web_note.text = tr(LanguagePicker.PHONE_NOTE)
+		_web_note.visible = on_web
+		return
 	_web_note.text = tr(LanguagePicker.WEB_NOTE)
 	_web_note.visible = on_web and not _web_note_dismissed
 
 
 func _input(event: InputEvent) -> void:
-	if _web_note_dismissed or not on_web:
+	if _web_note_dismissed or not on_web or on_phone:
 		return
 	var is_press := false
 	if event is InputEventKey:

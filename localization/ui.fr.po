@@ -376,6 +376,14 @@ msgstr "UP/DOWN choisir · ENTER confirmer"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Les touches ne font rien ? Cliquez une fois dans le jeu."
 
+#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+msgid "Play on a computer - phones and tablets aren't supported."
+msgstr "Jouez sur ordinateur - téléphones et tablettes non pris en charge."
+
+#: scripts/ui/language_picker.gd
+msgid "On a phone? Send yourself the link to open on your computer."
+msgstr "Sur téléphone ? Envoyez-vous le lien pour l'ouvrir sur votre ordinateur."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "JOURNAL DE QUART"

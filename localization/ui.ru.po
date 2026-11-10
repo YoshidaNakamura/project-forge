@@ -377,6 +377,14 @@ msgstr "UP/DOWN выбор · ENTER подтвердить"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Клавиши не работают? Щёлкните один раз внутри игры."
 
+#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+msgid "Play on a computer - phones and tablets aren't supported."
+msgstr "Играйте на компьютере - телефоны и планшеты не поддерживаются."
+
+#: scripts/ui/language_picker.gd
+msgid "On a phone? Send yourself the link to open on your computer."
+msgstr "С телефона? Отправьте себе ссылку и откройте её на компьютере."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "ЖУРНАЛ СМЕНЫ"

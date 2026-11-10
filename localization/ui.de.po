@@ -376,6 +376,14 @@ msgstr "UP/DOWN wählen · ENTER bestätigen"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Tasten reagieren nicht? Klicken Sie einmal ins Spiel."
 
+#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+msgid "Play on a computer - phones and tablets aren't supported."
+msgstr "Spielen Sie am Computer - Handys und Tablets werden nicht unterstützt."
+
+#: scripts/ui/language_picker.gd
+msgid "On a phone? Send yourself the link to open on your computer."
+msgstr "Am Handy? Schicken Sie sich den Link und öffnen Sie ihn am Computer."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "SCHICHTPROTOKOLL"

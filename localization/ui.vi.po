@@ -376,6 +376,14 @@ msgstr "UP/DOWN chọn · ENTER xác nhận"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Bấm phím mà không thấy gì? Hãy bấm chuột vào trong game một lần."
 
+#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+msgid "Play on a computer - phones and tablets aren't supported."
+msgstr "Hãy chơi trên máy tính - game không hỗ trợ điện thoại và máy tính bảng."
+
+#: scripts/ui/language_picker.gd
+msgid "On a phone? Send yourself the link to open on your computer."
+msgstr "Đang dùng điện thoại? Hãy gửi link cho chính mình để mở trên máy tính."
+
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "NHẬT KÝ CA"
