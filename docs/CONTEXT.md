@@ -3899,3 +3899,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - tests/fixtures/checkpoints/build71.json written by 71's own source
     (lo4\gen_fixture.gd; byte-identical to build70.json: the save format did
     not change); test_old_saves_open RELEASED += 71.
+- 2026-11-10 (Asus, cont. 151): OSS ITEMS 12 AND 13 (S, Claude), not on itch.
+  - c39317d item 12: the case board's row says "[CLICK] pin or unpin" while
+    the mouse is in use. InputGlyphs.mouse (a mouse press sets it; a key, a
+    pad button or a held stick clears it; motion does nothing), KeyHintRow
+    draws CLICK as a cap, case_board joins the glyph group. 9 languages =
+    each key row with CLICK for ENTER. tests/test_board_click_hint.gd (red
+    first). Fresh review: SHIP + one real minor (a stick waking the pad left
+    mouse on) - fixed, and its test case fails without the fix. Seen in a
+    real window: side-session-notes\local_ff8a10b4…\item12-board-hint-click-en.png.
+    Still open in 12: a mouse_filter audit test.
+  - f5b1a9e item 13: tests/test_banned_terms.gd - "duty route" and
+    "ACTION n" in ui.pot and content/*.json (+copy); the matcher is checked
+    on samples. Still open in 13: a per-box character limit (longest lines
+    485 / 512 chars: a decision) and "verbs match in three places".
+  - Gates on f5b1a9e (17:37-17:42): TESTS PASSED; RUN_CERT kb, pad, vi,
+    --reload; WALK_AUDIT 19; MOUSE_CERT; music 6/6. Not exported: build/
+    keeps build 71 (live).
