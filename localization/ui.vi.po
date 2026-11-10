@@ -171,6 +171,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr "LEFT/RIGHT thẻ · UP/DOWN chứng cứ · ENTER ghim/bỏ ghim · ESC đóng · ~thời gian dừng ở đây"
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chứng cứ · CLICK ghim/bỏ ghim · ESC đóng · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr "BẢNG CHỨNG CỨ"
 

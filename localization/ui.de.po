@@ -171,6 +171,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr "LEFT/RIGHT Reiter · UP/DOWN Beweise · ENTER anheften/lösen · ESC schließen · ~die Zeit steht hier"
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT Reiter · UP/DOWN Beweise · CLICK anheften/lösen · ESC schließen · ~die Zeit steht hier"
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr "FALLTAFEL"
 

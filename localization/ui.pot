@@ -170,6 +170,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr ""
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr ""
 

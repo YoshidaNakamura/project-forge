@@ -42,6 +42,10 @@ const STICK_HOLD_MS := 150
 const TRIGGERS := [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
 
 static var pad := false
+## The last press was a mouse button: the board's row then says CLICK where
+## it said ENTER (oss backlog 12). A key or a pad button takes it back;
+## moving the mouse changes nothing.
+static var mouse := false
 ## Each stick axis now past STICK_WAKE: "device:axis" -> [since msec, side].
 static var _held := {}
 
@@ -51,20 +55,25 @@ static var _held := {}
 ## the test; the game leaves it to Time.
 static func note(event: InputEvent, now_msec: int = -1) -> bool:
 	var was := pad
+	var was_mouse := mouse
 	if event is InputEventJoypadButton:
 		if (event as InputEventJoypadButton).pressed:
 			pad = true
+			mouse = false
 	elif event is InputEventJoypadMotion:
 		_note_stick(event as InputEventJoypadMotion, _now(now_msec))
 	elif (event is InputEventKey and (event as InputEventKey).pressed) \
 			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed):
 		pad = false
+		mouse = event is InputEventMouseButton
 		# A stick still held as the hands go back to the keys is not asked
 		# again until it moves.
 		_held.clear()
 	if pad:
 		_held.clear()
-	return was != pad
+		# A held stick woke the pad (review 10/11): the mouse is not in use.
+		mouse = false
+	return was != pad or was_mouse != mouse
 
 
 ## A stick pushed and held still sends no more events, so the device watch
@@ -76,6 +85,7 @@ static func tick(now_msec: int = -1) -> bool:
 	for axis in _held:
 		if now - int((_held[axis] as Array)[0]) >= STICK_HOLD_MS:
 			pad = true
+			mouse = false
 			_held.clear()
 			return true
 	return false

@@ -172,6 +172,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr "LEFT/RIGHT 分页 · UP/DOWN 证据 · ENTER 钉上/取下 · ESC 关闭 · ~此处时间不动"
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT 分页 · UP/DOWN 证据 · CLICK 钉上/取下 · ESC 关闭 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr "案情板"
 

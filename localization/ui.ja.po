@@ -172,6 +172,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr "LEFT/RIGHT タブ · UP/DOWN 証拠 · ENTER ピン留め/解除 · ESC 閉じる · ~ここでは時間が止まる"
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT タブ · UP/DOWN 証拠 · CLICK ピン留め/解除 · ESC 閉じる · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr "証拠ボード"
 

@@ -30,7 +30,9 @@ extends Control
 ## keys still.
 @export var align_left := false
 
-const KEYS := ["LEFT", "RIGHT", "UP", "DOWN", "ENTER", "ESC", "TAB", "SPACE"]
+## CLICK: the mouse's word, drawn as a cap like a key (the board's row says
+## it while the mouse is in use - InputGlyphs.mouse; oss backlog 12).
+const KEYS := ["LEFT", "RIGHT", "UP", "DOWN", "ENTER", "ESC", "TAB", "SPACE", "CLICK"]
 const COST_TAG := "!"
 const FREE_TAG := "~"
 const SHUT_TAG := "#"

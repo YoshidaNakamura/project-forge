@@ -48,12 +48,20 @@ const VERB_WORDS := {
 const UNCOUNTED_LINE := "Pinned, not counted. This card does not answer: %s"  # i18n
 ## The hint row's words, authored in the scene; its keycaps follow them.
 const HINT := "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"  # i18n
+## The same row while the mouse is in use: a click pins (oss backlog 12).
+const HINT_MOUSE := "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"  # i18n
 
 
 
 ## The house frame (studio review, UI-01), its tab cyan - the board: time holds here.
 func _ready() -> void:
 	UiFrame.apply(get_node_or_null("Backdrop") as NinePatchRect)
+	add_to_group(InputGlyphs.GROUP)
+	_reword_hint()
+
+
+## The device changed (InputGlyphs): the row names the mouse or the keys.
+func refresh_glyphs() -> void:
 	_reword_hint()
 
 
@@ -62,7 +70,7 @@ func _ready() -> void:
 func _reword_hint() -> void:
 	var hint := get_node_or_null("HintLabel") as Label
 	if hint != null:
-		hint.text = tr(HINT)
+		hint.text = tr(HINT_MOUSE) if InputGlyphs.mouse else tr(HINT)
 
 
 ## Reopened, the board starts clean: the last visit's refused pin is not

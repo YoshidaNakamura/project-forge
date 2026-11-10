@@ -171,6 +171,10 @@ msgid "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · 
 msgstr "LEFT/RIGHT onglet · UP/DOWN pièces · ENTER épingler/retirer · ESC fermer · ~le temps s'arrête ici"
 
 #: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT onglet · UP/DOWN pièces · CLICK épingler/retirer · ESC fermer · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
 msgid "CASE BOARD"
 msgstr "TABLEAU D'ENQUÊTE"
 
