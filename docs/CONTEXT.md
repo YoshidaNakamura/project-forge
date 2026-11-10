@@ -3969,5 +3969,10 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     ENTER chip (E at seal C-17 via _on_interaction_requested, words out, past
     the open guard): plate answered, actions 0 -> 1; PASSED. With the chip
     branch removed from dialogue_panel.gd it FAILS both lines (restored).
-    Only the chapter card has no click check now. itch: no calls after
-    17:52 (HP 18:08: itch answers 429/403 to the Asus until 11/11 09:00).
+    itch: no calls after 17:52 (HP 18:08: itch answers 429/403 to the Asus
+    until 11/11 09:00).
+  - MOUSE_CERT clicks a shift's card (presented as Main presents it; Main's
+    card flow is off under configure_for_test, not covered): a click lifts
+    it; fails with the click removed from chapter_card.gd (restored). Every
+    surface in the audit table now has a real-click check, except Main's own
+    routing to the picker and the card.

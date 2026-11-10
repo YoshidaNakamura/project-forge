@@ -68,6 +68,7 @@ func _process(_delta: float) -> bool:
 				_check_picker_by_click()
 				_check_settings_by_click()
 				_check_credits_by_click()
+				_check_card_by_click()
 				# The credits leave by queue_free: let them go before the
 				# title's own click.
 				_wait = SETTLE - 3
@@ -369,6 +370,23 @@ func _click_the_commit_chip() -> void:
 	_check(not bool(panel.awaiting_confirmation), "a click on the ENTER chip answers the plate")
 	_check(int(main.chapter.action_count) == _chip_actions_before + 1,
 		"...and commits the action (%d -> %d)" % [_chip_actions_before, int(main.chapter.action_count)])
+
+
+## A shift's card by mouse (oss backlog 12 audit, 10/11): the card's own
+## click handling, on a card presented as Main presents it (Main's
+## configure_for_test turns its cards off, so Main's card flow is NOT covered
+## here). A click lifts it. The card is then taken away so its fade cannot
+## cover the title's own click.
+func _check_card_by_click() -> void:
+	var card = load("res://scripts/ui/chapter_card.gd").new()
+	root.add_child(card)
+	card.present("SHIFT ONE", String(main.content.get("title", "")), String(main.content.get("central_question", "")))
+	_check(not bool(card.get("_leaving")), "a shift's card stands until it is answered")
+	_click_game(Vector2(320, 180))
+	_check(bool(card.get("_leaving")), "a click lifts a shift's card")
+	if is_instance_valid(card):
+		root.remove_child(card)
+		card.queue_free()
 
 
 ## The credits by mouse (oss backlog 12 audit, 10/11): a click on the title's
