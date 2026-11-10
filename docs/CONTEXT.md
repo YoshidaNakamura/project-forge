@@ -3922,3 +3922,7 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     the loading overlay gone. No cap 3.2 s; 10 Mbps 20.3 s; 3 Mbps 56.0 s;
     the engine starts 2-4 s after the last byte (the size-only estimate said
     15 s at 10 Mbps). One run each; latency and itch's CDN not modelled.
+  - Item 13, second part: tests/test_duty_words_match.gd - each duty's
+    COMMIT prompt opens with the duty's label, in the source and every
+    content overlay (90/90 pairs); a vi label changed by hand fails it.
+    Full suite TESTS PASSED after it. Left in 13: a per-box character limit.
