@@ -59,7 +59,17 @@ func _process(_delta: float) -> bool:
 	match _stage:
 		0:
 			_check(main.title_screen != null and main.title_screen.visible, "title visible at boot")
-			main._dismiss_title()
+			# The front door by mouse too (oss backlog 12 audit, 10/11: the
+			# title's rows had no real-click check): a click on the first row,
+			# BEGIN SHIFT ONE, starts the shift as ENTER does.
+			var title = main.title_screen
+			var begin := _game_point(func(p: Vector2) -> bool: return title.row_at(p) == 0)
+			_check(begin.x >= 0.0, "the title's first row lies under a point of the screen")
+			if begin.x >= 0.0:
+				_click_game(begin)
+				_check(not main.title_screen.visible, "a click on BEGIN SHIFT ONE begins the shift")
+			if main.title_screen.visible:
+				main._dismiss_title()
 		1:
 			if main.dialogue != null and main.dialogue.visible:
 				_tap_enter()

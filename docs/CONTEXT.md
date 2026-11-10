@@ -3934,3 +3934,15 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     in-game phone line on itch mobile is not checked (it is checked on
     localhost, 17:26). Shot: side-session-notes\local_ff8a10b4…\
     build71-itch-page-emulated-phone-1752.jpg.
+  - Item 12 audit (read-only subagent, 17:55; table in FORGE-BACKLOG-TU-OSS
+    item 12): MOUSE_CERT covers the board, report and final choice; the
+    language picker, title menu and credits corner, credits panel, chapter
+    card, pause/settings and the COMMIT chip had no real-click check. Mouse-
+    only branches: board tabs, report card pick, pause menu (sets selected
+    directly, right-click = back). Title hover selects rows; board, picker and
+    report do not.
+  - MOUSE_CERT now opens the shift by a real click on the title's BEGIN
+    SHIFT ONE row (was main._dismiss_title()): PASSED; with the click's
+    _activate_title_choice() removed from main.gd it FAILS on that line
+    (main.gd restored from git). Still without a click check: picker, pause,
+    credits, chapter card, COMMIT chip.
