@@ -3981,3 +3981,8 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Bounded: CHIP_TICKS_MAX 120, then FAIL "the commit plate settles"; with
     is_revealing() forced true it FAILS instead of hanging (restored).
     Review rounds for the cert work: 2 of 2.
+  - NEXT itch push (HP 18:25): carries c39317d (CLICK on the board row; the
+    rest of cont. 151 is tests/tools). Before it, run
+    AI-Automation\plans\craft_prepush.ps1; not before 11/11 09:00 (itch
+    blocks the Asus). HP takes the load timings to Minh as a hypothesis for
+    strangers leaving, not a finding.
