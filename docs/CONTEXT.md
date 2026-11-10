@@ -3800,3 +3800,29 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     visitor) -> click, Enter -> Bay C, ACTIONS 0/7, Ilyan's first briefing
     line (side-session-notes\local_ff8a10b4…\
     build70-live-shift1-first-line-logged-out-1422.jpg).
+- 2026-11-10 (Asus, cont. 148): CURSOR BATCH 3 CLOSED WITHOUT A RUN (Game Lab
+  chose A). HP's brief asked for oss items 16 (rest) and 11 on grok-4.7-high
+  vs composer-2.5. Checked the brief's premise on the code first; neither
+  item had M-size work left, so no Cursor run, no tests, no code change.
+  - Item 16 was already done: checkpoint_service._write_text_atomic (l. 314)
+    writes <file>.tmp, flushes, closes, then DirAccess.rename_absolute (l. 330)
+    since 3d8496b / 0ceded0 (2026-07-18); settings_service (l. 413-427) and
+    progress_service (l. 154) do the same. Web: rename works on the browser's
+    user:// - settings.json is written only by tmp + rename (no fallback),
+    and batch 2's fresh web export on a new origin opened a reloaded page
+    straight on the title without asking the language again
+    (side-session-notes\local_ff8a10b4…\batch2-return-visit-line-shown.jpg).
+    The checkpoint itself was not saved and reloaded in a browser (same call).
+  - Item 11 not done, by its own guardrail: the COMMIT plate opens only when
+    the action is open (request_target -> conditions_met), so it is never
+    greyed; every greyed fitting already says why in operation-state words
+    (blocked "NOT YET — X FIRST", closed "THE SHIFT MOVED PAST THIS", spent
+    "ALREADY LOGGED"); the board's FILE box says "next: <step>" when a step
+    is missing. Its one silent case is evidence short, which the guardrail
+    forbids naming (the slot counts "1 / 2 short" already stand there). Left:
+    a cut chain (_next_step empty) gives the FILE box no line (the report
+    says "The shift is not done.") - size S, not done.
+  - Claude: one session, ~176k context, no reviewer; weekly use 88% -> 89%.
+    Cursor: 0 runs, 0 tokens, no Cursor billing. Notes:
+    side-session-notes\local_ff8a10b4…\batch3-premise-check.md. Lesson: check
+    a brief's premise on the code before writing TASK.md.
