@@ -3869,3 +3869,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     request for Zed and Cursor denied); `agent about` shows no usage.
   - Claude: weekly use 89% -> 90% for batch 4; reviewers 115k + 106k
     (subagent tokens). Logs, diffs, TASK.md: plans\mau-cursor-foreman\lo4\.
+- 2026-11-10 (Asus, cont. 150): BUILD 71 LIVE ON ITCH 17:27 (HP's brief 16:50
+  under AGENTS.md 1b: phone notice + batch 4, no devlog).
+  - 387e3a3 (Claude, S): on a phone or tablet the web build's click line
+    gives way to the itch page's own words - picker: "Play on a computer -
+    phones and tablets aren't supported. On a phone? Send yourself the link
+    to open on your computer.", title: the first sentence; a press does not
+    hide it. Detection LanguagePicker.phone_web(): web_android / web_ios
+    tags, CSS pointer:coarse, or min(screen w,h) < 600; never off the web.
+    9 languages; zh/ja reworded to glyphs the cut faces carry (计算机,
+    プレイ, モバイル - the cut lacks 脑 遊 ホ ォ). tests/test_phone_note.gd
+    (red first). Fresh review (Sonnet): SHIP.
+  - Gates on 387e3a3 (17:19-17:24): TESTS PASSED (with test_old_saves_open);
+    RUN_CERT kb, pad, vi, --reload (3 reloads); WALK_AUDIT 19; MOUSE_CERT;
+    EXPORT_VERIFIED 17/17; music 6/6.
+  - Craft Anything Study (new default pre-push check) on the candidate,
+    17:25, 5/5 steps, 0 Claude tokens: research\craft-anything-forge-v71-1011.
+    Its 390 px shot still shows the click line - it narrows a desktop
+    Chrome (fine pointer, wide screen), not a phone. The phone path checked
+    in the app's browser emulating a phone (Android UA, pointer coarse,
+    375x812): the picker shows the page's two sentences (tiny: the whole
+    game is 375 px wide). Not checked on a real phone.
+  - butler 17:27 html #2346608, 17:28 windows #2346610, both 71; zips in
+    builds.md row 71. Logged out: curl 200, "Version 71", embed 1024x576;
+    app's browser: picker (click line, desktop) -> English -> title without
+    the line -> Enter -> Bay C, ACTIONS 0/7, Ilyan's first line
+    (side-session-notes\local_ff8a10b4…\build71-live-shift1-first-line-
+    logged-out-1731.jpg). itch answered 429 once at 17:29; a retry worked.
+  - tests/fixtures/checkpoints/build71.json written by 71's own source
+    (lo4\gen_fixture.gd; byte-identical to build70.json: the save format did
+    not change); test_old_saves_open RELEASED += 71.
