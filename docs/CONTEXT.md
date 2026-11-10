@@ -3944,5 +3944,10 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - MOUSE_CERT now opens the shift by a real click on the title's BEGIN
     SHIFT ONE row (was main._dismiss_title()): PASSED; with the click's
     _activate_title_choice() removed from main.gd it FAILS on that line
-    (main.gd restored from git). Still without a click check: picker, pause,
-    credits, chapter card, COMMIT chip.
+    (main.gd restored from git).
+  - MOUSE_CERT also clicks the language picker (a picker over the game, as
+    Main shows it): first click on Español selects and chooses nothing,
+    second click chooses "es"; PASSED. With the old one-click-chooses bug put
+    back in language_picker.gd it FAILS both lines (file restored from git).
+    Still without a click check: pause/settings, credits, chapter card,
+    COMMIT chip.
