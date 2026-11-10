@@ -3952,5 +3952,16 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - MOUSE_CERT also clicks the settings (opened over the title): a click on
     the second row selects it; a right click closes them as ESC does.
     PASSED; with the right-click branch disabled in pause_menu.gd it FAILS
-    that line (restored from git). Still without a click check: credits,
-    chapter card, COMMIT chip.
+    that line (restored from git).
+  - a9c3752 MOUSE_CERT: a click on the title's credits corner opens the
+    credits, a click anywhere leaves them; fails with the click-to-leave
+    removed from credits_panel.gd (restored). The front-screen checks run
+    once before the title click. Still without a click check: chapter card,
+    COMMIT chip.
+  - Fresh review of the cert and string tests (Sonnet): FIX, minors, all
+    taken: the picker check now compares with LANGUAGES[row]'s code (it
+    compared the picker with itself) and says it does not cover Main's
+    routing to the picker (configure_for_test turns it off);
+    test_banned_terms reads wrapped msgids, walks content/ at any depth and
+    bounds its counts near today's (232 msgids, 916 story strings).
+    MOUSE_CERT PASSED, TESTS PASSED after.

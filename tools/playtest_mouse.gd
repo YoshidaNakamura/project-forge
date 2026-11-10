@@ -272,23 +272,27 @@ func _process(_delta: float) -> bool:
 
 
 ## A first visit's first screen by mouse (oss backlog 12 audit, 10/11): the
-## language picker, over the game as Main shows it. A first click on a row
-## selects it and chooses nothing (that click may be the one that focuses a
-## web canvas, QA 21/10); a second click on it chooses it.
+## language picker's own click handling, on a picker added over the game
+## (Main's configure_for_test turns its picker off, so Main's routing to it -
+## language_picker_open() and its signal - is NOT covered here). A first
+## click on a row selects it and chooses nothing (that click may be the one
+## that focuses a web canvas, QA 21/10); a second click on it chooses it.
 func _check_picker_by_click() -> void:
 	var picker = load("res://scripts/ui/language_picker.gd").new()
 	root.add_child(picker)
 	if picker.get_node_or_null("Root") == null:
 		picker._ready()
-	picker.configure(preload("res://scripts/app/settings_service.gd").LANGUAGES, "en")
+	var offered: Array = preload("res://scripts/app/settings_service.gd").LANGUAGES
+	picker.configure(offered, "en")
 	var got: Array = []
 	picker.chosen.connect(func(code: String) -> void: got.append(code))
 	var row := 2
+	# The code the third row must stand for, from the list itself (review).
+	var expected := String((offered[row] as Dictionary).get("code", ""))
 	var at := _game_point(func(p: Vector2) -> bool: return picker.row_at(p) == row)
 	_check(at.x >= 0.0, "the language picker's third row lies under a point of the screen")
 	if at.x >= 0.0:
 		_click_game(at)
-		var expected: String = picker.current_code()
 		_check(picker.selected == row and got.is_empty(), "a first click on a language selects it and chooses nothing")
 		_click_game(at)
 		_check(got == [expected], "a second click on it chooses it (%s)" % [got])
