@@ -4112,3 +4112,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     EXPORT_VERIFIED 17/17; check_translations 234/234 in all 8 languages.
     Card captured in vi, fr (longest, one line) and ja (two lines): lo8\
     lo8-card-*.png.
+  - Web build played end to end on localhost (subagent, app browser, 512
+    inputs, 14:34-15:13): all 3 shifts to an ending (accept_command, 3/3 true;
+    the tester's Enter taps took the first final choice); codes read off the
+    screen all decode (FP1 x3, FS1-K01A-T37W, FRG-9G0H-RCVB); reload mid
+    shift 2 at 5/7 continues there; 0 console errors.
+  - 3c3d3b3 (Cursor composer-2.5, batch 7b, in the worktree
+    C:\Users\minhn\dev\forge-wt-arm because the main checkout held batch 8's
+    uncommitted work): report_panel._process disarms on the frame the 3 s
+    two-press window ends, so the bar no longer keeps saying "ENTER again to
+    SUBMIT" while a slower ENTER only re-arms (both web testers met it; a
+    player slower than 3 s per press could never file). ARM_MS and the
+    two-press rule unchanged. Test tests/test_report_arm_expiry.gd; fresh
+    review: ship; all 5 gates 15:17-15:23 before the rebase onto 7331cdf,
+    TESTS PASSED after it. Not on itch: goes with build 73.
+  - Found, not fixed (need new strings in 9 languages or art): the board's
+    footer says "ENTER pin or unpin" on the FILE tab too (case_board.gd:73);
+    the room sign reads AUDIT where the text says "cargo terminal".
