@@ -4162,3 +4162,45 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     test_old_saves_open (lo4\gen_fixture.gd makes it; the checkpoint code is
     unchanged since 72). build/ in the main checkout still holds 72; 73's
     files are in the worktree's build/.
+- 2026-11-11 (Asus, cont. 155, Game Lab on Fable 5.2): FAULT SWEEP BY PLAYER
+  TYPE on the web build 73 (HP's brief, 17:25). Real people playing in this
+  sweep: 0 - every run was a subagent on localhost, so itch's counts did not
+  move. Notes and evidence: AI-Automation\research\ca-ngay-2026-11-11\
+  quet-loi\ (QUET-LOI-TOM-TAT.md first).
+  - 1ef5721 (Cursor grok-4.7-high, batch 9, plans\mau-cursor-foreman\lo9):
+    a left click in the room, nothing open, holds the key strip 8 s; a left
+    click on the ESC pair of the pause footer, the board's hint row and the
+    report's header does what ESC does (resume_at / close_at / back_at).
+    Test tests/test_mouse_answers.gd (red with 7 failures). Fresh review:
+    ship; debt: _key_pair_rect is copied in case_board.gd and
+    report_canvas.gd and belongs in key_hint_row.gd.
+  - 0aad546 (Cursor grok-4.7-high, batch 10, lo10; the run timed out at
+    1500 s after writing the file): the commit plate widens to 600 px, then
+    wraps, and keeps its cost line 4 px clear of the keys. Measured before:
+    231 of 648 plates (9 languages x every commit question x 3 text sizes)
+    cut the question or had ENTER on the cost words - English too
+    ("...into your", "shift log?" lost). Test tests/test_commit_plate_fits.gd.
+    Fresh review: ship; debt: unreachable clamps at the end of
+    _layout_plate. Japanese and Chinese were measured without the game's
+    fallback fonts (a standalone panel); not checked by eye in the game.
+  - Gates on the working tree 20:51-20:57 (worktree forge-wt-arm, branch
+    sweep/blockers-1111): TESTS PASSED; RUN_CERT kb, pad, vi, --reload;
+    WALK_AUDIT 19; MOUSE_CERT; EXPORT_VERIFIED 17/17. The worktree's build/
+    now holds this export (a build 74 candidate); NOT pushed to itch, no
+    craft_prepush run, build 73 is still what is live.
+  - Probes kept with the notes (not in the repo): monkey.gd.txt (random keys
+    and clicks at a human pace, a calm ESC/ENTER rescue every 150 inputs:
+    3 runs x 3000 inputs, 0 stuck, 0 script errors, shallow coverage) and
+    reach_map.gd.txt (where E reaches around each fitting: front and sides
+    of the terminal and the CCTV monitor, not the terminal's east side).
+  - Found, not fixed: the desk signed AUDIT is "CARGO TERMINAL" in every
+    hint (two testers did not connect them; Minh to choose words or sign);
+    ENTER five times on the report files it (the second press has no
+    minimum gap); a double click on the board's FILE bar opens the report
+    and picks the middle card; mashing ENTER passes the end-of-shift card
+    and its FS1 code; a canvas that loses focus says nothing; "ONE OF TWO"
+    at the terminal took both (grading: left alone). The last five come
+    from the Japanese masher run and were not reproduced by hand.
+  - Not checked: the itch page at 1280x585 and a click outside the frame on
+    itch; one sighting of the game drawn 1.25x too large after the frame
+    changed size while the engine started (not repeated on reload).
