@@ -50,6 +50,16 @@ const MARGIN := 36.0
 ## faint outline and no lip, the words in the dim ink. Under the eighth row
 ## (TEXT SIZE) and the row hint.
 const LEGEND := Rect2(88, 268, 464, 54)
+## The progress code, in the 640x360 frame. The rows' notes are 12 px; a
+## line that does not fit drops toward 9, that line only. Both rects stay
+## inside PROGRESS_BOX, clear of the title's text, and clear of each other.
+const PROGRESS_CODE_LINE := "PROGRESS CODE: %s"  # i18n
+const PROGRESS_HINT := "Stopping here is fine: paste it into the feedback form on the game's page."
+const PROGRESS_BOX := Rect2(36, 20, 568, 42)
+const PROGRESS_CODE_RIGHT := 604.0
+const PROGRESS_HINT_X := 36.0
+const PROGRESS_NOTE_SIZE := 12
+const PROGRESS_MIN_SIZE := 9
 
 var menu: Node
 
@@ -65,14 +75,183 @@ func refresh_glyphs() -> void:
 
 
 func _draw() -> void:
+	var font := _ui_font()
+	if font != null:
+		_draw_progress(font)
 	if menu == null or not "_rows" in menu or menu.settings == null:
 		return
-	var font := get_theme_default_font()
+	if font == null:
+		return
 	var rows_host := get_parent().get_node_or_null("Rows") as Control
 	if rows_host != null:
 		_draw_rows(font, rows_host.position)
 	_draw_legend(font)
 	_draw_footer(font, 334.0)
+
+
+func _ui_font() -> Font:
+	var font := get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	return font
+
+
+func _menu_host() -> Node:
+	if menu != null:
+		return menu
+	if owner != null:
+		menu = owner
+		return menu
+	var parent_node := get_parent()
+	if parent_node != null:
+		menu = parent_node.get_parent()
+	return menu
+
+
+func _progress_code_text() -> String:
+	var host := _menu_host()
+	if host == null or not ("progress_code" in host):
+		return ""
+	return String(host.progress_code)
+
+
+## The two rectangles as drawn: the code on the title's row, then the note
+## under it. [] when no code is set.
+func progress_rects() -> Array:
+	var font := _ui_font()
+	if font == null:
+		return []
+	var laid := _progress_layout(font)
+	if laid.is_empty():
+		return []
+	return [laid["code_rect"], laid["hint_rect"]]
+
+
+func _draw_progress(font: Font) -> void:
+	var laid := _progress_layout(font)
+	if laid.is_empty():
+		return
+	var code_size: int = laid["code_size"]
+	var hint_size: int = laid["hint_size"]
+	var code_rect: Rect2 = laid["code_rect"]
+	var hint_rect: Rect2 = laid["hint_rect"]
+	var label: String = laid["label"]
+	var code_text: String = laid["code"]
+	var suffix: String = laid["suffix"]
+	var x := code_rect.position.x
+	var baseline := code_rect.position.y + font.get_ascent(code_size)
+	draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, DIM)
+	x += _text_width(font, label, code_size)
+	draw_string(font, Vector2(x, baseline), code_text, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, INK)
+	if not suffix.is_empty():
+		x += _text_width(font, code_text, code_size)
+		draw_string(font, Vector2(x, baseline), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, DIM)
+	draw_string(font, Vector2(hint_rect.position.x, hint_rect.position.y + font.get_ascent(hint_size)),
+		String(laid["hint"]), HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, DIM)
+
+
+func _progress_layout(font: Font) -> Dictionary:
+	var code_text := _progress_code_text()
+	if code_text.is_empty():
+		return {}
+	var pattern := tr(PROGRESS_CODE_LINE)
+	var split := pattern.find("%s")
+	var label := pattern if split < 0 else pattern.substr(0, split)
+	var suffix := "" if split < 0 else pattern.substr(split + 2)
+	var hint := tr(PROGRESS_HINT)
+	var title := _title_label()
+	var title_top := 26.0
+	var title_h := 26.0
+	var blocks: Array[Rect2] = []
+	if title != null:
+		title_top = title.position.y
+		title_h = title.size.y
+		blocks = _title_blocks(font, title)
+	var hint_top := title_top + title_h
+	var hint_limit := Rect2(PROGRESS_HINT_X, hint_top, PROGRESS_BOX.end.x - PROGRESS_HINT_X, maxf(0.0, PROGRESS_BOX.end.y - hint_top))
+	var hint_size := _fit_line(font, hint, hint_limit.size.x, hint_limit.size.y)
+	var hint_rect := Rect2(PROGRESS_HINT_X, hint_top, _text_width(font, hint, hint_size), _text_height(font, hint_size))
+	if hint_rect.size.y <= hint_limit.size.y and hint_rect.end.y > PROGRESS_BOX.end.y:
+		hint_rect.position.y = PROGRESS_BOX.end.y - hint_rect.size.y
+	var limit := PROGRESS_BOX.position.x
+	for block in blocks:
+		limit = maxf(limit, block.end.x)
+	var code_band_h := maxf(0.0, hint_rect.position.y - PROGRESS_BOX.position.y)
+	# One pixel clear of the title text, so a shared edge is not an overlap.
+	var code_size := _fit_code(font, label, code_text, suffix, maxf(0.0, PROGRESS_CODE_RIGHT - limit - 1.0), code_band_h)
+	var code_w := _code_width(font, label, code_text, suffix, code_size)
+	var code_h := _text_height(font, code_size)
+	var code_y := title_top + (title_h - code_h) * 0.5
+	if code_h <= code_band_h:
+		code_y = clampf(code_y, PROGRESS_BOX.position.y, hint_rect.position.y - code_h)
+	var code_rect := Rect2(PROGRESS_CODE_RIGHT - code_w, code_y, code_w, code_h)
+	return {
+		"code_rect": code_rect,
+		"hint_rect": hint_rect,
+		"code_size": code_size,
+		"hint_size": hint_size,
+		"label": label,
+		"code": code_text,
+		"suffix": suffix,
+		"hint": hint,
+	}
+
+
+## Title text as a bar from the label's left edge, and the same text centred
+## the way the label draws it. The code has to clear both.
+func _title_blocks(font: Font, title: Label) -> Array[Rect2]:
+	var title_font := title.get_theme_font("font")
+	if title_font == null:
+		title_font = font
+	var font_size := title.get_theme_font_size("font_size")
+	var text_w := title_font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var from_left := Rect2(title.position.x, title.position.y, text_w, title.size.y)
+	var left := title.position.x
+	if title.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		left += maxf(0.0, (title.size.x - text_w) * 0.5)
+	elif title.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		left += maxf(0.0, title.size.x - text_w)
+	var centered := Rect2(left, title.position.y, text_w, title.size.y)
+	return [from_left, centered]
+
+
+func _title_label() -> Label:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return null
+	return parent_node.get_node_or_null("Title") as Label
+
+
+func _fit_line(font: Font, text: String, max_w: float, max_h: float) -> int:
+	var size := PROGRESS_NOTE_SIZE
+	while size > PROGRESS_MIN_SIZE:
+		if _text_width(font, text, size) <= max_w and _text_height(font, size) <= max_h:
+			return size
+		size -= 1
+	return PROGRESS_MIN_SIZE
+
+
+func _fit_code(font: Font, label: String, code_text: String, suffix: String, max_w: float, max_h: float) -> int:
+	var size := PROGRESS_NOTE_SIZE
+	while size > PROGRESS_MIN_SIZE:
+		if _code_width(font, label, code_text, suffix, size) <= max_w and _text_height(font, size) <= max_h:
+			return size
+		size -= 1
+	return PROGRESS_MIN_SIZE
+
+
+func _text_width(font: Font, text: String, size: int) -> float:
+	if text.is_empty():
+		return 0.0
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+
+func _text_height(font: Font, size: int) -> float:
+	return font.get_ascent(size) + font.get_descent(size)
+
+
+func _code_width(font: Font, label: String, code_text: String, suffix: String, size: int) -> float:
+	return _text_width(font, label, size) + _text_width(font, code_text, size) + _text_width(font, suffix, size)
 
 
 func _draw_rows(font: Font, origin: Vector2) -> void:

@@ -98,6 +98,9 @@ var _dialogue_queue: Array[Dictionary] = []
 var _chapter_end_shown := false
 # The title screen is shown once per launch, not once per chapter.
 var _title_dismissed := false
+## Set when the shift is actually entered. Boot syncs the controls once
+## before the title (or the language picker) is up; that is not BEGAN.
+var _shift_opened := false
 # Whether a record existed when this launch began, which is what decides
 # whether the title card can honestly offer to continue.
 var _had_save_at_boot := false
@@ -453,6 +456,7 @@ func _on_language_chosen(code: String) -> void:
 ## the closing card, with nothing left in the shift. Then straight to that
 ## card (R3-02): CONTINUE used to replay the card and the briefing first.
 func _open_shift() -> void:
+	_shift_opened = true
 	if chapter.is_prototype_complete():
 		_chapter_end_shown = true
 		_present_chapter_end()
@@ -668,6 +672,7 @@ func _open_credits() -> void:
 func _open_settings_from_title() -> void:
 	if pause_menu == null or pause_menu.visible:
 		return
+	pause_menu.progress_code = progress_code()
 	pause_menu.open(true)
 	_set_paused(true)
 	_sync_player_controls()
@@ -957,6 +962,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and pause_menu != null \
 			and not pause_menu.visible and not _is_modal_ui_open():
 		_save_where_standing()
+		pause_menu.progress_code = progress_code()
 		pause_menu.open()
 		_set_paused(true)
 		_sync_player_controls()
@@ -1250,6 +1256,58 @@ func _shift_one_code_lines() -> String:
 	return "\n\n" + tr(SHIFT_ONE_CODE_LINE) % _shift_one_code + "\n" + tr(SHIFT_ONE_CODE_HINT)
 
 
+## The code on the pause menu and the title's SETTINGS: furthest milestone
+## and the shift open now. "" when there is no progress record to read.
+func progress_code() -> String:
+	if progress == null or not progress.has_method("furthest_milestone") \
+			or not progress.has_method("code_salt"):
+		return ""
+	var lang := SettingsService.SOURCE_LANGUAGE
+	if settings != null and settings.has_language():
+		lang = settings.language()
+	return CompletionCode.encode_progress(
+		int(progress.furthest_milestone()),
+		chapter_paths.find(chapter_path),
+		lang,
+		InputGlyphs.pad,
+		int(progress.code_salt()),
+	)
+
+
+func _record_milestone(value: int) -> void:
+	if progress == null or not progress.has_method("record_milestone"):
+		return
+	progress.record_milestone(value)
+
+
+## Shift one, once its opening lines are done and the player can move.
+## A continue that skipped those lines records it when the controls come on.
+## Not while the title or the language picker is up, and not on the boot
+## sync that runs before either of them is shown.
+func _maybe_record_began() -> void:
+	if not _shift_opened:
+		return
+	if language_picker_open():
+		return
+	if title_screen != null and title_screen.visible:
+		return
+	if chapter_paths.find(chapter_path) != 0:
+		return
+	if player == null or not ("controls_enabled" in player) or not bool(player.controls_enabled):
+		return
+	if not _dialogue_queue.is_empty():
+		return
+	if dialogue != null and dialogue.visible:
+		return
+	_record_milestone(ProgressService.BEGAN)
+
+
+func _record_filed_shift(shift_index: int) -> void:
+	if shift_index < 0 or shift_index > 2:
+		return
+	_record_milestone(ProgressService.SHIFT1_FILED + shift_index)
+
+
 ## What the player concluded, in their own filed words - one shift per card.
 ## Deliberately does not say whether any of it was right: the design resolves
 ## correctness only at a final synthesis this build does not reach.
@@ -1328,6 +1386,7 @@ func _on_final_choice(choice_id: String) -> void:
 		_present_ending_close()
 		return
 	_ending = resolved
+	_record_milestone(ProgressService.ENDING)
 	if board_ui != null:
 		board_ui.hide()
 	_withdraw_camera()
@@ -2261,6 +2320,7 @@ func _sync_player_controls() -> void:
 		return
 	if "controls_enabled" in player:
 		player.controls_enabled = not _is_modal_ui_open()
+		_maybe_record_began()
 
 
 func _on_player_focus_changed(target_id: String) -> void:
@@ -2915,6 +2975,7 @@ func _on_board_visibility_changed() -> void:
 		return
 	if board_ui.visible:
 		_board_open_seen = true
+		_record_milestone(ProgressService.BOARD_OPENED)
 		return
 	if not _board_open_seen:
 		return
@@ -2972,6 +3033,8 @@ func commit_interaction(result: InteractionResult) -> Dictionary:
 		return event
 	evidence.apply_committed_event(event)
 	presentation.publish(event)
+	if bool(event.get("advances_time", false)):
+		_record_milestone(ProgressService.FIRST_COMMIT)
 	var save_result: Dictionary = saves.save_stable(make_snapshot())
 	if not save_result.get("ok", false):
 		push_error("checkpoint failed: %s" % str(save_result.get("error", "unknown")))
@@ -3006,6 +3069,7 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 	if not pillar_save.get("ok", false):
 		push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))
 		_tell_save_failed(pillar_save)
+	_record_filed_shift(chapter_paths.find(chapter_path))
 	return {
 		"ok": true,
 		"player_feedback": result.get("player_feedback", ""),

@@ -15,9 +15,25 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://progress.json"
 
+## Furthest point reached on this machine, in order. A later one never
+## replaces an earlier one; the progress code reads the highest.
+const NONE := 0
+const BEGAN := 1
+const FIRST_COMMIT := 2
+const BOARD_OPENED := 3
+const SHIFT1_FILED := 4
+const SHIFT2_FILED := 5
+const SHIFT3_FILED := 6
+const ENDING := 7
+
 var _path: String = DEFAULT_PATH
 var _endings_seen: Array = []
 var _last_run_pillars: Array = []
+## Highest milestone recorded. 0 until the first one.
+var _furthest: int = NONE
+## 14-bit salt for the progress code. -1 until the first ask, so a stored 0
+## is a real salt and not "make one".
+var _code_salt: int = -1
 # A one-shot request written by the title or the closing card, consumed by the
 # next boot: which shift to start from, carrying the conclusions filed before
 # it. On disk because the scene reload between the keypress and the boot
@@ -35,6 +51,30 @@ func replay_unlocked() -> bool:
 
 func endings_seen() -> Array:
 	return _endings_seen.duplicate()
+
+
+## The highest milestone ever recorded on this machine, 0 if none.
+func furthest_milestone() -> int:
+	return _furthest
+
+
+## Keeps the maximum. A lower value never lowers it; anything outside 0..7
+## is clamped. A change is written at once.
+func record_milestone(value: int) -> void:
+	var clamped: int = clampi(value, NONE, ENDING)
+	if clamped <= _furthest:
+		return
+	_furthest = clamped
+	save_progress()
+
+
+## A random 14-bit number, made once and stored, so the same progress gives
+## the same code on the next visit. A missing or garbage salt is made here.
+func code_salt() -> int:
+	if _code_salt < 0 or _code_salt > 0x3FFF:
+		_code_salt = randi() & 0x3FFF
+		save_progress()
+	return _code_salt
 
 
 func last_run_pillars() -> Array:
@@ -135,14 +175,54 @@ func load_progress() -> Dictionary:
 					if typeof(entry) == TYPE_DICTIONARY:
 						pillars.append((entry as Dictionary).duplicate(true))
 			_replay_request = {"chapter_index": int(index), "pillars": pillars}
+
+	# Absent on every file written before the progress code. Garbage (a
+	# truncated write, a hand edit) is "nothing yet" or a salt made on first
+	# use — never a crash, never a made-up milestone.
+	_furthest = _stored_milestone(data.get("furthest", null))
+	_code_salt = _stored_salt(data.get("code_salt", null))
 	return {"ok": true, "existed": true}
+
+
+## An integer 0..7. JSON numbers arrive as floats; a fraction or anything
+## else is garbage and loads as none.
+func _stored_milestone(value: Variant) -> int:
+	if not _whole_number(value):
+		return NONE
+	var number := int(value)
+	if number < NONE or number > ENDING:
+		return NONE
+	return number
+
+
+## An integer 0..16383, or -1 when the file has none or garbage so the next
+## code_salt() makes one.
+func _stored_salt(value: Variant) -> int:
+	if not _whole_number(value):
+		return -1
+	var number := int(value)
+	if number < 0 or number > 0x3FFF:
+		return -1
+	return number
+
+
+func _whole_number(value: Variant) -> bool:
+	var kind := typeof(value)
+	if kind == TYPE_INT:
+		return true
+	if kind != TYPE_FLOAT:
+		return false
+	return float(value) == float(int(value))
 
 
 func save_progress() -> Dictionary:
 	var payload := {
 		"endings_seen": _endings_seen,
 		"last_run_pillars": _last_run_pillars,
+		"furthest": _furthest,
 	}
+	if _code_salt >= 0:
+		payload["code_salt"] = _code_salt
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
 	var tmp := _path + ".tmp"
@@ -163,6 +243,8 @@ func clear() -> void:
 	_endings_seen = []
 	_last_run_pillars = []
 	_replay_request = {}
+	_furthest = NONE
+	_code_salt = -1
 	for path in [_path, _path + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

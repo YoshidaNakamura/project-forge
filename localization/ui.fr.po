@@ -393,6 +393,11 @@ msgid "SHIFT LOG"
 msgstr "JOURNAL DE QUART"
 
 #: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "CODE DE PROGRESSION : %s"
+
+#: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "tableau d'enquête"
 

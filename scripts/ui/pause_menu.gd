@@ -94,6 +94,23 @@ func configure(settings_service) -> void:
 ## reaches out to pause the game is a menu that cannot be tested without one.
 ## True while the menu is open over the title as SETTINGS.
 var from_title := false
+## FP1, stamped by Main before every open. Empty draws nothing.
+var progress_code: String = "":
+	set(value):
+		if progress_code == value:
+			return
+		progress_code = value
+		if is_node_ready():
+			_redraw_canvas()
+
+
+## The code line and the note under the title, in the 640x360 frame.
+## Empty when no code is set.
+func progress_rects() -> Array:
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas != null and canvas.has_method("progress_rects"):
+		return canvas.progress_rects()
+	return []
 
 
 func open(title_mode := false) -> void:

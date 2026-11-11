@@ -390,6 +390,11 @@ msgid "SHIFT LOG"
 msgstr ""
 
 #: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr ""
 

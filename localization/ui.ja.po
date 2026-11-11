@@ -394,6 +394,11 @@ msgid "SHIFT LOG"
 msgstr "当直日誌"
 
 #: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "進行コード：%s"
+
+#: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "証拠ボード"
 
