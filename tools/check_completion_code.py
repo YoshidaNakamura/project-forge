@@ -33,6 +33,7 @@ title's SETTINGS. Version 3, tag FORGE-P-1:, prefix FP1. Layout, 40 bits:
 
 Run:  python tools/check_completion_code.py FRG-XXXX-XXXX FS1-XXXX-XXXX [...]
       python tools/check_completion_code.py --csv responses.csv --column 2
+      SUMMARY progress= counts FP1 stops; repaired= counts ok codes fixed by one look-alike.
 """
 import csv
 import hashlib
@@ -41,6 +42,19 @@ import sys
 
 VERSION = 1
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+LOOKALIKES: dict[str, str] = {
+    "G": "6",
+    "6": "G",
+    "B": "8",
+    "8": "B",
+    "S": "5",
+    "5": "S",
+    "Z": "2",
+    "2": "Z",
+    "D": "0",
+    "0": "DQ",
+    "Q": "0",
+}
 ENDINGS = ["accept_command", "blame_workers", "destroy_weapon", "redirect"]
 LANGS = ["en", "vi", "es", "pt_BR", "fr", "de", "ru", "zh_CN", "ja"]
 TAG = "FORGE-CC-1:"
@@ -310,6 +324,59 @@ def classify(code: str) -> dict:
     return full
 
 
+def repair(code: str) -> dict:
+    result = classify(code)
+    if result.get("ok"):
+        return result
+    compact = _compact(code)
+    if len(compact) == 11:
+        prefix = compact[:3]
+        raw_body = compact[3:]
+    elif len(compact) == 8:
+        prefix = None
+        raw_body = compact
+    else:
+        return result
+    trans = str.maketrans({"O": "0", "I": "1", "L": "1"})
+    body = raw_body.translate(trans)
+    if len(body) != 8 or any(c not in ALPHABET for c in body):
+        return result
+    stripped = code.strip()
+    has_dashes = "-" in stripped.upper().replace(" ", "")
+
+    def assemble(new_body: str) -> str:
+        if prefix is not None:
+            if has_dashes:
+                return "%s-%s-%s" % (prefix, new_body[:4], new_body[4:])
+            return prefix + new_body
+        return new_body
+
+    winners: list[tuple[dict, int, str, str, str]] = []
+    for i in range(8):
+        old = body[i]
+        for new_c in LOOKALIKES.get(old, ""):
+            if new_c == old:
+                continue
+            new_body = body[:i] + new_c + body[i + 1:]
+            cand = classify(assemble(new_body))
+            if cand.get("ok"):
+                winners.append((cand, i + 1, old, new_c, new_body))
+    if len(winners) != 1:
+        return result
+    cand_result, pos, x, y, rep_body = winners[0]
+    kind = cand_result.get("kind", "full_run")
+    if kind == "full_run":
+        pfx = "FRG"
+    elif kind == "shift_one":
+        pfx = S1_PREFIX
+    else:
+        pfx = P1_PREFIX
+    out = dict(cand_result)
+    out["repaired"] = "%s-%s-%s" % (pfx, rep_body[:4], rep_body[4:])
+    out["repair"] = "pos %d: %s->%s" % (pos, x, y)
+    return out
+
+
 def main(argv: list) -> int:
     codes = []
     if argv[:1] == ["--csv"]:
@@ -321,34 +388,47 @@ def main(argv: list) -> int:
     else:
         codes = argv
     seen = set()
-    valid = invalid = duplicates = shift_one = blank = 0
+    valid = invalid = duplicates = shift_one = blank = progress = repaired = 0
+    trans = str.maketrans({"O": "0", "I": "1", "L": "1"})
     for code in codes:
         # An empty cell is a tester with no code (they answer question 2),
         # not a bad code.
         if not code.strip():
             blank += 1
             continue
-        result = classify(code)
+        result = repair(code)
         kind = result.get("kind", "")
         # The body the code was read from, so the same code pasted with and
         # without its prefix is one key (build 67 review, round 2).
-        compact = _compact(code)
-        body = compact[3:] if len(compact) == 11 else compact
-        key = (kind, body.translate(str.maketrans({"O": "0", "I": "1", "L": "1"})))
+        if result.get("ok") and result.get("repaired"):
+            rep_compact = _compact(result["repaired"])
+            body = rep_compact[3:] if len(rep_compact) == 11 else rep_compact
+        else:
+            compact = _compact(code)
+            body = compact[3:] if len(compact) == 11 else compact
+        key = (kind, body.translate(trans))
         dup = " DUPLICATE" if result.get("ok") and key in seen else ""
+        rep = " REPAIRED" if result.get("ok") and result.get("repaired") else ""
         if not result.get("ok"):
             invalid += 1
         elif dup:
             duplicates += 1
         elif kind == "shift_one":
             shift_one += 1
-        else:
+        elif kind == "progress":
+            progress += 1
+        elif kind == "full_run":
             valid += 1
+        if result.get("ok") and not dup and result.get("repaired"):
+            repaired += 1
         seen.add(key)
-        print(code, result, dup)
+        print(code, result, dup + rep)
     # The beta's count (01/11: fifty real responses), read every day. `valid`
     # is full runs only (FRG) - the 30/11 gate; shift-one stops (FS1) apart.
-    print("SUMMARY valid=%d invalid=%d duplicate=%d shift_one=%d blank=%d" % (valid, invalid, duplicates, shift_one, blank))
+    print(
+        "SUMMARY valid=%d invalid=%d duplicate=%d shift_one=%d blank=%d progress=%d repaired=%d"
+        % (valid, invalid, duplicates, shift_one, blank, progress, repaired)
+    )
     return 0
 
 
