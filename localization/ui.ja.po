@@ -694,6 +694,10 @@ msgid "Paste it into the feedback form linked on the game's page."
 msgstr "ゲームページにリンクされたアンケートに貼り付けてください。"
 
 #: scripts/app/main.gd
+msgid "Follow GSMstudio on itch.io to hear when the next game is out."
+msgstr "itch.io で GSMstudio を Follow すると、次のゲームが出たときにわかります。"
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R ニューゲーム"
 

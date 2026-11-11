@@ -693,6 +693,10 @@ msgid "Paste it into the feedback form linked on the game's page."
 msgstr "Cole-o no formulário de feedback com link na página do jogo."
 
 #: scripts/app/main.gd
+msgid "Follow GSMstudio on itch.io to hear when the next game is out."
+msgstr "Siga o GSMstudio no itch.io para saber quando sair o próximo jogo."
+
+#: scripts/app/main.gd
 msgid "R new game"
 msgstr "R novo jogo"
 

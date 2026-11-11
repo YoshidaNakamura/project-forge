@@ -112,6 +112,14 @@ const BOX_CAP := 190.0
 const CEREMONY_TITLE := Rect2(20, 118, 600, 40)
 const CEREMONY_BODY := Rect2(120, 176, 400, 120)
 const CEREMONY_KEY := Rect2(20, 318, 600, 12)
+## The accent under the title. It has to follow a title that climbs, or it cuts the words.
+const CEREMONY_RULE := Rect2(280, 162, 80, 1)
+## A sign-off that carries a code, the form line and the follow line no longer
+## fits CEREMONY_BODY at the larger text sizes, and the last lines ran onto
+## the key row. Wider first, centred on x 320; only then may the body climb.
+const CEREMONY_BODY_WIDE := 480.0
+## Above this the title would leave the screen.
+const CEREMONY_BODY_CEILING := 64.0
 const VEIL_COLOUR := UiPalette.PANEL
 ## dither_fade's progress for each step before the last: 25, 50, 75% cover.
 const VEIL_STEPS := [0.75, 0.5, 0.25]
@@ -710,6 +718,60 @@ func _style_normal() -> void:
 			speaker_label.add_theme_stylebox_override("normal", _tab_style)
 
 
+## A ceremony whose words fit CEREMONY_BODY keeps that rect. A longer one
+## widens, then climbs, so the sign-off's last lines stay above the key row.
+func _ceremony_body_rect() -> Rect2:
+	var font := body_label.get_theme_font("normal_font")
+	var font_size := body_label.get_theme_font_size("normal_font_size")
+	var text := body_label.get_parsed_text()
+	if text.is_empty():
+		text = body_label.text
+	if lines_height(font, text, font_size, CEREMONY_BODY.size.x) <= CEREMONY_BODY.size.y:
+		return CEREMONY_BODY
+	var wide := lines_height(font, text, font_size, CEREMONY_BODY_WIDE)
+	# The body label's theme has a 1 px top margin, so a box exactly as tall
+	# as the lines clips the last line's bottom row.
+	var padded := wide + 2.0
+	var left := 320.0 - CEREMONY_BODY_WIDE * 0.5
+	if wide <= CEREMONY_BODY.size.y:
+		return Rect2(left, CEREMONY_BODY.position.y, CEREMONY_BODY_WIDE, padded)
+	var bottom := CEREMONY_BODY.position.y + CEREMONY_BODY.size.y
+	var top := bottom - padded
+	if top < CEREMONY_BODY_CEILING:
+		top = CEREMONY_BODY_CEILING
+		bottom = minf(CEREMONY_KEY.position.y - 6.0, top + padded)
+	return Rect2(left, top, CEREMONY_BODY_WIDE, bottom - top)
+
+
+## A card that still starts where CEREMONY_BODY does keeps the title where the
+## card always put it. Once the body climbs, the title follows so it does not
+## sit on the words.
+func _ceremony_title_rect(body: Rect2) -> Rect2:
+	if body.position.y == CEREMONY_BODY.position.y:
+		return CEREMONY_TITLE
+	var gap := CEREMONY_BODY.position.y - (CEREMONY_TITLE.position.y + CEREMONY_TITLE.size.y)
+	return Rect2(
+		CEREMONY_TITLE.position.x,
+		body.position.y - gap - CEREMONY_TITLE.size.y,
+		CEREMONY_TITLE.size.x,
+		CEREMONY_TITLE.size.y,
+	)
+
+
+## The rule stays on its authored rect while the title does. Once the title
+## climbs, the rule keeps the same 4 px gap so it does not cross the words.
+func _ceremony_rule_rect(title: Rect2) -> Rect2:
+	if title == CEREMONY_TITLE:
+		return CEREMONY_RULE
+	var under := CEREMONY_RULE.position.y - (CEREMONY_TITLE.position.y + CEREMONY_TITLE.size.y)
+	return Rect2(
+		CEREMONY_RULE.position.x,
+		title.position.y + title.size.y + under,
+		CEREMONY_RULE.size.x,
+		CEREMONY_RULE.size.y,
+	)
+
+
 ## Place every piece for the current mode. Called on each present and on any
 ## text-size change; cheap, so it never needs to be clever about when.
 func _layout() -> void:
@@ -733,8 +795,12 @@ func _layout() -> void:
 		_box_top = 0.0
 		body_label.scroll_active = false
 		speaker_label.visible = true
-		_place(speaker_label, CEREMONY_TITLE)
-		_place(body_label, CEREMONY_BODY)
+		var body_rect := _ceremony_body_rect()
+		var title_rect := _ceremony_title_rect(body_rect)
+		_place(speaker_label, title_rect)
+		_place(body_label, body_rect)
+		if _rule != null:
+			_place(_rule, _ceremony_rule_rect(title_rect))
 		if _key_hint != null:
 			_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_place(_key_hint, CEREMONY_KEY)

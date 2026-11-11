@@ -14,6 +14,20 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://settings.json"
 
+## CrazyGames forbids cross-promotion and a game-drawn fullscreen control, so an
+## export that carries this feature hides codes, itch links and full screen.
+const PORTAL_FEATURE := "crazygames"
+## The harness pins the build before boot (0 the itch build, 1 the portal)
+## and puts this back to -1; a shipped build reads the export feature.
+static var portal_forced: int = -1
+
+
+## True on the CrazyGames export, where the portal's rules replace the itch build's.
+static func portal_build() -> bool:
+	if portal_forced == 0 or portal_forced == 1:
+		return portal_forced == 1
+	return OS.has_feature(PORTAL_FEATURE)
+
 ## Bus name -> label shown in the pause menu, in display order. Master first
 ## because that is the one a player reaches for.
 const BUSES := [
@@ -188,6 +202,9 @@ func suggested_language(locale: String = OS.get_locale(), language: String = OS.
 
 
 func fullscreen() -> bool:
+	# The portal supplies full screen itself; a saved FILL must not take the page.
+	if portal_build():
+		return false
 	return _display != "window"
 
 
@@ -251,11 +268,14 @@ func apply_stretch() -> void:
 
 ## The window-mode half. Never from a resize handler: a browser refuses the
 ## screen outside a keypress or a click, and asking again from the resize
-## that follows an ESC would be refused a second time.
+## that follows an ESC would be refused a second time. The portal build never
+## asks: that portal draws its own full-screen control.
 func apply_window_mode() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED
+	var mode := DisplayServer.WINDOW_MODE_WINDOWED
+	if not portal_build() and fullscreen():
+		mode = DisplayServer.WINDOW_MODE_FULLSCREEN
 	if DisplayServer.window_get_mode() == mode:
 		return
 	# The switch resizes the window, on Windows sometimes through a windowed

@@ -8,6 +8,7 @@ extends Control
 ## the HUD tells it something changed.
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 # Near opaque (R2-08): the room never shows through a panel.
 const PLATE := Color(0.024, 0.035, 0.058, 0.96)
@@ -376,10 +377,16 @@ func prompt_chip_rect() -> Rect2:
 ## shift log by a find that does not go on the board, and the pause menu
 ## lists every key. Before build 69 the strip named all five at once.
 func controls_strip_pairs() -> Array:
+	var pause_key := "ESC"
+	if InputGlyphs.pad:
+		pause_key = "START"
+	elif SettingsService.portal_build():
+		# ESC leaves the portal's full screen, so the strip names P.
+		pause_key = "P"
 	return [
 		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
 		[InputGlyphs.keys(["E"]), tr("interact")],
-		[["START"] if InputGlyphs.pad else ["ESC"], tr("pause")],
+		[[pause_key], tr("pause")],
 	]
 
 

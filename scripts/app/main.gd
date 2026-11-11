@@ -74,6 +74,7 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 const SIGN_OFF_TITLE := "THE RECORD CLOSES"  # i18n
 const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
 const COMPLETION_CODE_HINT := "Paste it into the feedback form linked on the game's page."  # i18n
+const FOLLOW_LINE := "Follow GSMstudio on itch.io to hear when the next game is out."  # i18n
 const NEW_GAME_KEYS := "R new game"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
@@ -922,6 +923,13 @@ class DisplayKeys extends Node:
 
 
 func _take_display_key(event: InputEvent) -> void:
+	# The portal draws its own full screen, so F11 and Alt+Enter do not toggle
+	# it. Alt+Enter is still read as ENTER by whatever is open (R3-02), so the
+	# key is consumed there too.
+	if SettingsService.portal_build():
+		if _is_display_key(event):
+			_mark_input_handled()
+		return
 	if _is_display_key(event) and settings != null:
 		settings.set_fullscreen(not settings.fullscreen())
 		settings.save_settings()
@@ -1019,7 +1027,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Escape belongs to whatever is open: the dialogue and the board both consume
 	# it before this runs. It only means "pause" when nothing is in the way.
-	if event.is_action_pressed("ui_cancel") and pause_menu != null \
+	if (event.is_action_pressed("ui_cancel") or _is_portal_pause_key(event)) and pause_menu != null \
 			and not pause_menu.visible and not _is_modal_ui_open():
 		_save_where_standing()
 		pause_menu.progress_code = progress_code()
@@ -1292,8 +1300,11 @@ var _shift_one_code := ""
 ## fault 10): a full run takes about an hour, and a tester who stops after
 ## shift one should still have something to paste. FS1, not FRG: the beta's
 ## gate counts full runs only, and the checker counts the two apart. "" on
-## any other shift's card.
+## any other shift's card, and on the portal build, which may not point at
+## the form.
 func _shift_one_code_lines() -> String:
+	if SettingsService.portal_build():
+		return ""
 	if chapter_paths.find(chapter_path) != 0:
 		return ""
 	# A player with a finished run on record already has a full-run code.
@@ -1325,8 +1336,11 @@ func _shift_one_code_lines() -> String:
 
 
 ## The code on the pause menu and the title's SETTINGS: furthest milestone
-## and the shift open now. "" when there is no progress record to read.
+## and the shift open now. "" when there is no progress record to read, and
+## on the portal build, which may not point at the form.
 func progress_code() -> String:
+	if SettingsService.portal_build():
+		return ""
 	if progress == null or not progress.has_method("furthest_milestone") \
 			or not progress.has_method("code_salt"):
 		return ""
@@ -1498,8 +1512,10 @@ func _present_ending_close() -> void:
 				InputGlyphs.pad,
 				randi() & 0x3FFF,
 			)
-		body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
-		body += "\n" + tr(COMPLETION_CODE_HINT)
+		if not SettingsService.portal_build():
+			body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
+			body += "\n" + tr(COMPLETION_CODE_HINT)
+			body += "\n" + tr(FOLLOW_LINE)
 	var keys := tr(NEW_GAME_KEYS)
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
 		if InputGlyphs.pad:
@@ -2276,6 +2292,14 @@ func _is_pad_return_to_title(event: InputEvent) -> bool:
 func _is_pad_restart(event: InputEvent) -> bool:
 	var button := event as InputEventJoypadButton
 	return button != null and button.pressed and button.button_index == JOY_BUTTON_BACK
+
+
+## ESC leaves the portal's own full screen, so that build pauses on P.
+func _is_portal_pause_key(event: InputEvent) -> bool:
+	if not SettingsService.portal_build():
+		return false
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_P
 
 
 ## F11, or ALT+ENTER: the two keys players try for full screen.

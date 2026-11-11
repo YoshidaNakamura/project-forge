@@ -24,8 +24,11 @@ signal captions_changed
 ## Fired after LANGUAGE is stepped, so Main can re-word the open surfaces.
 signal language_changed
 
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+
 # 22, not 26: eight rows (three buses, display, language, camera, captions,
-# text size) fill the 176-px tray exactly.
+# text size) fill the 176-px tray exactly. The portal build has seven rows
+# (no DISPLAY).
 const ROW_HEIGHT := 22
 
 ## The line under the rows: the keys, then what the chosen row is for. The
@@ -228,7 +231,15 @@ func _build_rows() -> void:
 			"cursor": cursor,
 		})
 	var at := buses.size()
-	for kind in ["display", "language", "camera", "captions", "text"]:
+	# The portal draws its own full screen, so this build has no DISPLAY row.
+	var kinds: Array[String] = []
+	if not SettingsService.portal_build():
+		kinds.append("display")
+	kinds.append("language")
+	kinds.append("camera")
+	kinds.append("captions")
+	kinds.append("text")
+	for kind in kinds:
 		_rows.append(_build_stepper_row(host, at, String(ROW_LABELS[kind]), kind))
 		at += 1
 
@@ -462,7 +473,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart_requested.emit()
 		_mark_handled()
 		return
-	if event.is_action_pressed("ui_cancel") or _is_pad_back(event):
+	if event.is_action_pressed("ui_cancel") or _is_pad_back(event) \
+			or (not from_title and _is_portal_pause_key(event)):
 		close()
 		resume_requested.emit()
 		_mark_handled()
@@ -549,6 +561,14 @@ func _reword() -> void:
 		var name_label := (row as Dictionary).get("name") as Label
 		if name_label != null and (row as Dictionary).has("label"):
 			name_label.text = tr(String((row as Dictionary)["label"]))
+
+
+## ESC leaves the portal's own full screen, so P resumes a pause opened in play.
+func _is_portal_pause_key(event: InputEvent) -> bool:
+	if not SettingsService.portal_build():
+		return false
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_P
 
 
 func _is_restart_key(event: InputEvent) -> bool:
