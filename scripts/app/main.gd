@@ -200,6 +200,10 @@ const FALLBACK_CAPTIONS := {
 ## configure_for_test): they read English and must never wait on a question.
 var language_picker := true
 var _language_picker: Node
+## Tests set this true. A desktop window losing the focus is the player's own
+## doing and shows nothing; on the web that same event is the canvas blur,
+## and every key is ignored until a click comes back inside the frame.
+var focus_note_on_web: bool = OS.has_feature("web")
 
 
 func configure_for_test(save_root: String) -> void:
@@ -3232,9 +3236,174 @@ func _save_where_standing() -> void:
 	_tell_save_failed(saves.save_stable(make_snapshot()))
 
 
+## Above the language picker (layer 27) and the panel layer, so the line
+## still reads over the title, dialogue, the board, the report, pause, and cards.
+const FOCUS_NOTE_LAYER: int = 128
+const FOCUS_VIEW_SIZE: Vector2 = Vector2(640, 360)
+const FOCUS_FONT_SIZE: int = 12
+## Room for the 1 px edge so the words do not sit on it, and so the plate
+## stays inside the 12 to 40 px band in every language.
+const FOCUS_PAD: Vector2 = Vector2(8, 4)
+## Near the top of the 640x360 view, inside the band the line is allowed.
+const FOCUS_TOP: float = 8.0
+
+## Paints a plate already measured. A Label would still be waiting on layout
+## when the harness reads the rect, including while the tree is paused.
+class FocusNotePlate extends Control:
+	const FONT_SIZE: int = 12
+	var words: String = ""
+	var font: Font = null
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		process_mode = PROCESS_MODE_ALWAYS
+
+	## The project theme's pixel face, the same lookup as the other canvases.
+	## The engine default has no Japanese, Chinese, or Vietnamese glyphs on the web.
+	func _ui_font() -> Font:
+		var face: Font = get_theme_default_font()
+		if face == null:
+			return ThemeDB.fallback_font
+		return face
+
+	func _draw() -> void:
+		var plate: Rect2 = Rect2(Vector2.ZERO, size)
+		draw_rect(plate, UiPalette.PANEL)
+		UiDraw.frame(self, plate, UiPalette.EDGE)
+		if words.is_empty() or font == null:
+			return
+		var text_h: float = font.get_height(FONT_SIZE)
+		var baseline: float = (size.y - text_h) / 2.0 + font.get_ascent(FONT_SIZE)
+		draw_string(font, Vector2(0.0, baseline), words, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, UiPalette.INK)
+
+
+## Focus notifications also arrive before boot and while Main is being freed.
+var _focus_note: CanvasLayer = null
+var _focus_note_words: String = ""
+var _focus_note_plate: Rect2 = Rect2()
+var _focus_note_gone: bool = false
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_focus_note_gone = true
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_save_where_standing()
+		if focus_note_on_web:
+			_show_focus_note()
+	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_hide_focus_note()
+
+
+## Whether the line is up. The harness reads it at once, before a frame is drawn.
+func focus_note_visible() -> bool:
+	return _focus_note != null and is_instance_valid(_focus_note) and _focus_note.visible
+
+
+## The words on the line, or "" while it is hidden. Captured when it was shown,
+## so a later language change does not rewrite a line that is already up.
+func focus_note_text() -> String:
+	if not focus_note_visible():
+		return ""
+	return _focus_note_words
+
+
+## The plate in 640x360 view coordinates, or an empty rect while hidden.
+## Measured when the line is shown: the harness asks before any draw, and
+## Main may be outside the tree's drawing.
+func focus_note_rect() -> Rect2:
+	if not focus_note_visible():
+		return Rect2()
+	return _focus_note_plate
+
+
+func _focus_note_host_ok() -> bool:
+	if _focus_note_gone or not is_instance_valid(self) or is_queued_for_deletion():
+		return false
+	return true
+
+
+func _focus_note_plate_for(words: String, font: Font) -> Rect2:
+	var measured: Vector2 = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, FOCUS_FONT_SIZE)
+	var text_h: float = measured.y
+	if text_h <= 0.0:
+		text_h = font.get_height(FOCUS_FONT_SIZE)
+	var width: float = ceilf(measured.x + FOCUS_PAD.x * 2.0)
+	var height: float = ceilf(text_h + FOCUS_PAD.y * 2.0)
+	if height < 12.0:
+		height = 12.0
+	elif height > 40.0:
+		height = 40.0
+	var max_width: float = FOCUS_VIEW_SIZE.x - 4.0
+	if width > max_width:
+		width = max_width
+	var x: float = (FOCUS_VIEW_SIZE.x - width) / 2.0
+	return Rect2(x, FOCUS_TOP, width, height)
+
+
+func _ensure_focus_note() -> CanvasLayer:
+	if _focus_note != null and is_instance_valid(_focus_note):
+		return _focus_note
+	_focus_note = null
+	if not _focus_note_host_ok():
+		return null
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "FocusNote"
+	layer.layer = FOCUS_NOTE_LAYER
+	# Menus pause the tree; the line still has to show and hide over them.
+	layer.process_mode = PROCESS_MODE_ALWAYS
+	layer.visible = false
+	var box: FocusNotePlate = FocusNotePlate.new()
+	box.name = "Plate"
+	layer.add_child(box)
+	add_child(layer)
+	_focus_note = layer
+	return layer
+
+
+func _show_focus_note() -> void:
+	if not _focus_note_host_ok():
+		return
+	var layer: CanvasLayer = _ensure_focus_note()
+	if layer == null or not is_instance_valid(layer):
+		return
+	var box: FocusNotePlate = layer.get_node_or_null("Plate") as FocusNotePlate
+	if box == null:
+		return
+	# In the tree first, so the plate resolves the project theme's pixel face.
+	var font: Font = box._ui_font()
+	if font == null:
+		return
+	# Read on each show so the line follows the language.
+	var words: String = tr(LanguagePicker.WEB_NOTE)
+	var plate: Rect2 = _focus_note_plate_for(words, font)
+	box.words = words
+	box.font = font
+	box.position = plate.position
+	box.size = plate.size
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.visible = true
+	_focus_note_words = words
+	_focus_note_plate = plate
+	layer.visible = true
+	if box.is_inside_tree():
+		box.queue_redraw()
+
+
+func _hide_focus_note() -> void:
+	if not _focus_note_host_ok():
+		return
+	_focus_note_words = ""
+	_focus_note_plate = Rect2()
+	if _focus_note == null or not is_instance_valid(_focus_note):
+		_focus_note = null
+		return
+	var box: FocusNotePlate = _focus_note.get_node_or_null("Plate") as FocusNotePlate
+	if box != null:
+		box.words = ""
+		box.visible = false
+	_focus_note.visible = false
 
 
 ## Whether the snapshot restored whole. A save can validate and still name
