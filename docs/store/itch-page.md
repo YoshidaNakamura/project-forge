@@ -15,9 +15,17 @@ Project Forge
 
 **Short description / tagline** (shown under the title and in listings, 120 chars)
 ```
-A free detective game for desktop browsers: three night shifts on an ark ship, a case board, and no verdict until dawn.
+A free browser detective game. Log only what you can prove.
 ```
-(119 chars; studio brief 83, 08/11/2026, line TE, with cover C2. It replaced
+(59 chars; live 11/11/2026 about 15:20 AEST, HP's brief under AGENTS.md 1b
+after the 11/11 readiness pass: the other games studied had 31-70 character
+lines; one fresh-context review, SHIP. Draft and review:
+research\ca-ngay-2026-11-11\ITCH-DONG-DAU-NHAP.md. The 15/11 click-through
+reading mixes two lines; re-read a clean 7 days on 18/11. It replaced the
+119-character line "A free detective game for desktop browsers: three night
+shifts on an ark ship, a case board, and no verdict until dawn.")
+
+(That line's history: studio brief 83, 08/11/2026, line TE, with cover C2. It replaced
 "A night-shift detective game on an ark ship. Three shifts, three
 conclusions, one question at dawn — one good ending." Baseline before the
 swap: 271 browse impressions in 7 days, 0.74% click-through.)
@@ -88,10 +96,13 @@ page showed that at 390 and 768 px the page scrolls sideways and Run game is off
 screen. The game has no touch controls (walking is keys or a gamepad only), and
 `html/experimental_virtual_keyboard=false`. The line says "aren't supported", not
 "can't be played": a phone with a Bluetooth gamepad has not been tried. There is
-no "yet", because no phone version is planned.
+no "yet", because no phone version is planned. The second line names the
+genre since 11/11/2026 about 15:20 AEST (a stranger-eye read found the first two
+lines did not say what the game is, and "detective" was nowhere in the body);
+"OPEN BETA - 7 to 30 November 2026." stays bold.
 ```
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
-OPEN BETA - 7 to 30 November 2026. Free to play in your browser, about 40 minutes to an hour.
+OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
 Paste it into the feedback form (short form, email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
