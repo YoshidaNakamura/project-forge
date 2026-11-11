@@ -4066,3 +4066,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     test_old_saves_open RELEASED += 72; TESTS PASSED.
   - Real people (handover 11:40, not rechecked to spare itch): 0 FRG, 0 FS1;
     at most ~8 strangers have played on itch.
+- 2026-11-11 (Asus, cont. 153, Game Lab on Fable 5.2): READINESS REVIEW FOR
+  CLOSING THE OPEN BETA (HP's brief; result in AI-Automation\research\
+  ca-ngay-2026-11-11\FABLE-KET-LUAN.md). Verdict: NOT YET - 0 of the 15
+  stranger completion codes the 30/11 gate needs; the form still holds only
+  the test code (14:35).
+  - 5 gates on 3537123 (= build 72's game files), 14:31-14:36: TESTS PASSED;
+    RUN_CERT kb, pad, vi, --reload (3 reloads); WALK_AUDIT 19; MOUSE_CERT;
+    EXPORT_VERIFIED on the shipped files (zip hashes equal builds.md row 72).
+    First-frame download re-measured: 10.80 MB gzip.
+  - ad1408a (Cursor composer-2.5, batch 7, 95 s, hidden tests green on the
+    first run, fresh review: pass): tools/check_completion_code.py counted an
+    FP1 progress code in SUMMARY valid= (the gate count) - now progress=;
+    repair() recovers one mistyped look-alike character (G/6 B/8 S/5 Z/2 D/0
+    Q/0) when exactly one candidate validates, line marked REPAIRED, counted
+    in repaired=. Tests: python -I tools/test_check_completion_code.py. The
+    game is untouched.
+  - Stranger-eye pass (fresh subagent, live build 72, 1366x640): shift one
+    done in 11.7 min; page 1,007 words with 125 words of beta/code/form
+    before the story; form 20 questions though the page says "short form";
+    the room sign says AUDIT where the text says "cargo terminal" (real);
+    the clipped COMMIT prompt and the 3 s SUBMIT re-press are most likely
+    the harness (frames frozen) - not reproduced.
+  - Drafts, NOT applied (need Minh's OK): page top with the story first,
+    66-character short description, form split in two parts
+    (FABLE-NHAP-TRANG-VA-FORM.md beside the verdict).
