@@ -17,7 +17,7 @@ Project Forge
 ```
 A free browser detective game. Log only what you can prove.
 ```
-(59 chars; live 11/11/2026 about 15:20 AEST, HP's brief under AGENTS.md 1b
+(59 chars; live 11/11/2026 about 15:26 AEST (d68d7b7's message says 15:20 - wrong), HP's brief under AGENTS.md 1b
 after the 11/11 readiness pass: the other games studied had 31-70 character
 lines; one fresh-context review, SHIP. Draft and review:
 research\ca-ngay-2026-11-11\ITCH-DONG-DAU-NHAP.md. The 15/11 click-through
@@ -97,15 +97,20 @@ screen. The game has no touch controls (walking is keys or a gamepad only), and
 `html/experimental_virtual_keyboard=false`. The line says "aren't supported", not
 "can't be played": a phone with a Bluetooth gamepad has not been tried. There is
 no "yet", because no phone version is planned. The second line names the
-genre since 11/11/2026 about 15:20 AEST (a stranger-eye read found the first two
+genre since 11/11/2026 about 15:26 AEST (a stranger-eye read found the first two
 lines did not say what the game is, and "detective" was nowhere in the body);
-"OPEN BETA - 7 to 30 November 2026." stays bold.
+"OPEN BETA - 7 to 30 November 2026." stays bold. The feedback-form line said
+"(short form, email optional)" until 11/11/2026 15:51 AEST; the form has 20
+questions, none required, so it now asks for the one answer the 30/11 gate
+needs to count a stranger (HP's brief, one fresh-context review; draft and the
+form's question list in research\ca-ngay-2026-11-11\ITCH-SHORT-FORM-NHAP.md and
+FORM-20-CAU-1111.txt). Checked logged out at 15:52.
 ```
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
-Paste it into the feedback form (short form, email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
+Paste it into the feedback form (all questions optional, but please answer "Do you know the person who made this game?"; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
