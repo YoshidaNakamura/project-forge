@@ -21,6 +21,7 @@ const CreditsPanel := preload("res://scripts/ui/credits_panel.gd")
 const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const CompletionCode := preload("res://scripts/app/completion_code.gd")
+const MusicPack := preload("res://scripts/app/music_pack.gd")
 
 var presentation
 var interaction
@@ -36,6 +37,8 @@ var final_choice
 var shift_log
 var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
+var _music_pack: Node = null
+var _music_pack_test_off := false
 ## The bed's cross-fade in flight, if any. Two thresholds can fire inside
 ## one fade; the older fade's callback would then restart the bed on the
 ## stream it captured, after the newer one (free-model review, DeepSeek 1).
@@ -201,6 +204,9 @@ var _language_picker: Node
 
 func configure_for_test(save_root: String) -> void:
 	language_picker = false
+	_music_pack_test_off = true
+	if _music_pack != null:
+		_music_pack.on_web = false
 	saves = CheckpointService.new(save_root)
 	# Settings are keyed off the same root so a test never reads or writes the
 	# player's real volumes.
@@ -233,6 +239,15 @@ func _on_window_resized() -> void:
 
 func boot() -> void:
 	_resolve_children()
+	if _music_pack == null:
+		var pack: Node = MusicPack.new()
+		pack.name = "MusicPack"
+		add_child(pack)
+		_music_pack = pack
+		if not pack.ready_to_play.is_connected(_on_music_pack_ready):
+			pack.ready_to_play.connect(_on_music_pack_ready)
+		if _music_pack_test_off:
+			pack.on_web = false
 	if _display_keys == null:
 		_display_keys = DisplayKeys.new()
 		_display_keys.name = "DisplayKeys"
@@ -397,8 +412,10 @@ func boot() -> void:
 		else:
 			title_screen.call("configure", _resume_label(), _progress_summary())
 			title_screen.show()
+			_kick_music_pack()
 		_sync_player_controls()
 	else:
+		_kick_music_pack()
 		_open_shift()
 
 	_sync_tension_bed()
@@ -449,7 +466,24 @@ func _on_language_chosen(code: String) -> void:
 	if title_screen != null:
 		title_screen.call("configure", _resume_label(), _progress_summary())
 		title_screen.show()
+		_kick_music_pack()
 	_sync_player_controls()
+
+
+func music_pack() -> Node:
+	return _music_pack
+
+
+func _kick_music_pack() -> void:
+	if _music_pack != null and _music_pack.has_method("start"):
+		_music_pack.start()
+
+
+func _on_music_pack_ready() -> void:
+	if final_choice != null and final_choice.visible:
+		_play_music("res://assets/audio/finale_music.ogg")
+	else:
+		_apply_chapter_music()
 
 
 ## Into the shift: its card and its briefing - unless the record was saved on

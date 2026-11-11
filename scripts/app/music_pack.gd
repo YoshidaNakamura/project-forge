@@ -1,0 +1,111 @@
+extends Node
+
+signal ready_to_play
+
+const TRACKS: Array[String] = [
+	"res://assets/audio/cargo_music.ogg",
+	"res://assets/audio/growth_music.ogg",
+	"res://assets/audio/holding_music.ogg",
+	"res://assets/audio/finale_music.ogg",
+]
+
+var on_web: bool = OS.has_feature("web")
+var cache_path := "user://music.pck"
+var url := ""
+
+var _http: HTTPRequest = null
+var _busy := false
+var _ready_emitted := false
+
+
+func needed() -> bool:
+	if not on_web:
+		return false
+	for path in TRACKS:
+		if not ResourceLoader.exists(path):
+			return true
+	return false
+
+
+func start() -> void:
+	if _busy:
+		return
+	if not needed():
+		call_deferred("_emit_ready_if_possible")
+		return
+	if FileAccess.file_exists(cache_path) and load_from(cache_path):
+		call_deferred("_emit_ready_if_possible")
+		return
+	var fetch_url := _resolve_url()
+	if fetch_url.is_empty():
+		_delete_cache()
+		return
+	_busy = true
+	_http = HTTPRequest.new()
+	_http.timeout = 60.0
+	_http.download_file = cache_path
+	_http.request_completed.connect(_on_download_completed)
+	add_child(_http)
+	var error := _http.request(fetch_url)
+	if error != OK:
+		_finish_download(false)
+
+
+func load_from(path: String) -> bool:
+	ProjectSettings.load_resource_pack(path)
+	return _tracks_exist()
+
+
+func _tracks_exist() -> bool:
+	for path in TRACKS:
+		if not ResourceLoader.exists(path):
+			return false
+	return true
+
+
+func _resolve_url() -> String:
+	if not url.is_empty():
+		return url
+	if not on_web:
+		return ""
+	var js_result: Variant = JavaScriptBridge.eval(
+		"new URL('music.pck', document.baseURI).href", true
+	)
+	if js_result == null:
+		return ""
+	return str(js_result)
+
+
+func _on_download_completed(
+	result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray
+) -> void:
+	var ok := result == HTTPRequest.RESULT_SUCCESS and response_code == 200
+	if ok and FileAccess.file_exists(cache_path):
+		ok = load_from(cache_path)
+	_finish_download(ok)
+
+
+func _finish_download(ok: bool) -> void:
+	_busy = false
+	if _http != null and is_instance_valid(_http):
+		_http.queue_free()
+	_http = null
+	if ok:
+		call_deferred("_emit_ready_if_possible")
+	else:
+		_delete_cache()
+
+
+func _emit_ready_if_possible() -> void:
+	if _ready_emitted:
+		return
+	if needed() and not _tracks_exist():
+		return
+	_ready_emitted = true
+	ready_to_play.emit()
+
+
+func _delete_cache() -> void:
+	if not FileAccess.file_exists(cache_path):
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cache_path))

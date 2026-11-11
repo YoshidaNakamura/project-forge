@@ -26,6 +26,11 @@ counts only FRG codes (a run played to its end). Layout, 40 bits:
   salt 14 | check 12
 check = top 12 bits of SHA-256("FORGE-S1-1:%d" % payload).
 
+Progress codes (FP1): where a player stopped, on the pause menu and the
+title's SETTINGS. Version 3, tag FORGE-P-1:, prefix FP1. Layout, 40 bits:
+  version 2 (= 3) | milestone 4 | shift 2 | reserved 1 | language 4 |
+  pad 1 | salt 14 | check 12
+
 Run:  python tools/check_completion_code.py FRG-XXXX-XXXX FS1-XXXX-XXXX [...]
       python tools/check_completion_code.py --csv responses.csv --column 2
 """
@@ -199,13 +204,97 @@ def decode_shift_one(code: str) -> dict:
     }
 
 
+P1_VERSION = 3
+P1_TAG = "FORGE-P-1:"
+P1_PREFIX = "FP1"
+P1_PREFIXES = re.compile(r"^FP[1IL]")
+MILESTONES = [
+    "NONE",
+    "BEGAN",
+    "FIRST_COMMIT",
+    "BOARD_OPENED",
+    "SHIFT1_FILED",
+    "SHIFT2_FILED",
+    "SHIFT3_FILED",
+    "ENDING",
+]
+
+
+def _p1_check(payload: int) -> int:
+    digest = hashlib.sha256((P1_TAG + str(payload)).encode("utf-8")).digest()
+    return int.from_bytes(digest[:2], "big") >> 4
+
+
+def encode_progress(milestone: int, shift: int, lang: str, pad: bool, salt: int) -> str:
+    fields = [
+        (P1_VERSION, 2),
+        (max(0, min(7, milestone)), 4),
+        (max(0, min(2, shift)), 2),
+        (0, 1),
+        (LANGS.index(lang) if lang in LANGS else 15, 4),
+        (1 if pad else 0, 1),
+        (salt & 0x3FFF, 14),
+    ]
+    payload = 0
+    for value, width in fields:
+        payload = (payload << width) | value
+    value = (payload << 12) | _p1_check(payload)
+    chars = "".join(ALPHABET[(value >> (35 - 5 * i)) & 31] for i in range(8))
+    return "%s-%s-%s" % (P1_PREFIX, chars[:4], chars[4:])
+
+
+def _normalise_p1(code: str) -> str:
+    text = _compact(code)
+    if len(text) == 11 and P1_PREFIXES.match(text):
+        text = text[3:]
+    return text.translate(str.maketrans({"O": "0", "I": "1", "L": "1"}))
+
+
+def decode_progress(code: str) -> dict:
+    compact = _compact(code)
+    if len(compact) == 11 and not P1_PREFIXES.match(compact):
+        return {"ok": False, "why": "format"}
+    text = _normalise_p1(code)
+    if len(text) != 8 or any(c not in ALPHABET for c in text):
+        return {"ok": False, "why": "format"}
+    value = 0
+    for c in text:
+        value = (value << 5) | ALPHABET.index(c)
+    payload, check = value >> 12, value & 0xFFF
+    if _p1_check(payload) != check:
+        return {"ok": False, "why": "check"}
+    salt = payload & 0x3FFF
+    rest = payload >> 14
+    pad = rest & 1
+    lang = (rest >> 1) & 15
+    reserved = (rest >> 5) & 1
+    shift = (rest >> 6) & 3
+    milestone = (rest >> 8) & 15
+    version = (rest >> 12) & 3
+    if version != P1_VERSION or reserved != 0:
+        return {"ok": False, "why": "version"}
+    return {
+        "ok": True,
+        "kind": "progress",
+        "milestone": milestone,
+        "milestone_name": MILESTONES[milestone] if milestone < len(MILESTONES) else "?",
+        "shift": shift,
+        "lang": LANGS[lang] if lang < len(LANGS) else "?",
+        "pad": bool(pad),
+        "salt": salt,
+    }
+
+
 def classify(code: str) -> dict:
-    """A pasted code read as a full run (FRG) or a shift-one stop (FS1). An
-    11-character code is read by its prefix; a bare 8-character body is
-    tried as both, and the version field lets at most one pass."""
+    """A pasted code read as a full run (FRG), a shift-one stop (FS1), or a
+    progress stop (FP1). An 11-character code is read by its prefix; a bare
+    8-character body is tried as each kind, and the version field lets at most
+    one pass."""
     compact = _compact(code)
     if len(compact) == 11 and S1_PREFIXES.match(compact):
         return decode_shift_one(code)
+    if len(compact) == 11 and P1_PREFIXES.match(compact):
+        return decode_progress(code)
     # A bare body is read whole: decode() strips a leading FRG, which would
     # eat the start of a body that happens to begin FRG.
     full = decode("FRG" + compact if len(compact) == 8 else code)
@@ -215,6 +304,9 @@ def classify(code: str) -> dict:
         shift_one = decode_shift_one(code)
         if shift_one.get("ok"):
             return shift_one
+        progress = decode_progress(code)
+        if progress.get("ok"):
+            return progress
     return full
 
 

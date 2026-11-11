@@ -49,6 +49,10 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var ok := ProjectSettings.load_resource_pack(args[0], true)
 	print("PACK_LOADED=", ok)
+	# The web build fetches its music in a second pack beside the first (music.pck).
+	var extra := args[0].get_base_dir().path_join("music.pck")
+	if FileAccess.file_exists(extra):
+		print("EXTRA_PACK_LOADED=", ProjectSettings.load_resource_pack(extra, true))
 	for i in range(1, args.size()):
 		var path: String = args[i]
 		var present := false
