@@ -112,12 +112,19 @@ goes to 13 more, No or blank goes to the last 3 (change one thing / bugs, email,
 quote). No question removed or required; the response sheet kept columns A-X
 and gained Y (the branch answer). The line below changed to match at 16:39.
 Record: research\ca-ngay-2026-11-11\form-tach\.
+At 21:05-21:12 the same day (Minh approved via HP) the last section became "Last
+questions" with an optional tick box after the email question, "Email me when
+GSMstudio's next game is out" (one short note per new game; reply "stop" to be
+removed; never shared), so the quick path is 8 questions; the form intro and the
+email question say what the email is for and that no AI reads it. The sheet kept
+columns A-Y and gained Z (the tick). The line below changed to "8 quick
+questions" at 21:14. Drafts and review: research\ca-ngay-2026-11-11\GIU-NGUOI-CHOI-NHAP.md.
 ```
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
-Paste it into the feedback form (7 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
+Paste it into the feedback form (8 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.

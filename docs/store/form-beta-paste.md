@@ -155,3 +155,16 @@ Lựa chọn: `Yes / Có` · `No / Không`
   - không trùng;
   - khác `FRG-DW8X-DE0F`;
   - cột V bắt đầu bằng "No".
+
+## Cập nhật 11/11 21:05–21:12: câu nhận tin game mới (Minh duyệt qua HP)
+- Phần 3 đổi tên thành "Last questions / Câu cuối". Câu rẽ nhánh "No" giờ ghi "No, go to the last questions / Không, sang các câu cuối"; vẫn trỏ về phần 3.
+- Câu email (cột **T**) giờ ghi: "Optional: your email, only if you want a reply, a thank-you by name, or news of the next game. / …".
+- Câu mới ngay sau câu email (cột **Z**), loại checkbox, không bắt buộc: "Email me when GSMstudio's next game is out / Gửi email cho tôi khi GSMstudio ra game mới", với lựa chọn "Yes, email me / Có, gửi cho tôi". Mô tả của câu nói rõ: một email ngắn mỗi khi có game mới; trả lời "stop" để thôi nhận; không chia sẻ hay bán.
+- Lời mở form nói: form không tự thu email hay tên; ô email ở cuối là tùy chọn; chỉ người làm game xem email, AI không xem.
+- Cột A–Y giữ nguyên thứ tự. Bộ kiểm mã chạy trên A–B cho cùng SUMMARY như trước khi sửa (valid=1, chính là mã thử `FRG-DW8X-DE0F`).
+
+**Email là dữ liệu loại C (AGENTS.md mục 4).**
+- Cột T (email) chỉ nằm trong Google Sheet của Minh: không chép vào repo, OneDrive, file ghi chép hay log, và không đưa cho model nào.
+- Không phiên AI nào được mở tab Responses của form hay đọc bản xuất đầy đủ của Sheet.
+- Khi đếm cổng, chỉ đọc cột A–B (mã), V (quen người làm game) và Y, Z khi cần; ghi kết quả bằng SỐ LƯỢNG.
+- Gửi tin game mới: Minh tự gửi từ hộp thư của mình. Theo Spam Act 2003 (Úc), mỗi email phải ghi rõ người gửi và có cách thôi nhận.
