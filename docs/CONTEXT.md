@@ -4204,3 +4204,53 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Not checked: the itch page at 1280x585 and a click outside the frame on
     itch; one sighting of the game drawn 1.25x too large after the frame
     changed size while the engine started (not repeated on reload).
+- 2026-11-11 (Asus, cont. 156, Game Lab on Fable 5.2): SWEEP, SECOND ROUND
+  (HP 21:05: Minh chose words over the sign; reproduce the masher run's
+  three faults first). Real people playing: still 0 in this sweep.
+  - Reproduced on a17f7e0 before any fix: five real ENTER presses in 6 ms
+    filed the report; shift one's code card was gone after 2 presses; the
+    web export sends WM_WINDOW_FOCUS_OUT on the canvas's blur and the game
+    only saved on it.
+  - 5d4a79f (Cursor grok-4.7-high, batch 11, plans\mau-cursor-foreman\lo11):
+    report_panel.ARM_SETTLE_MS 300 - the filing press waits that long after
+    the last filing press while armed, an earlier one restarts the wait, the
+    3 s window is not extended; dialogue_panel.hold_dismissal(msec) holds a
+    line once its words are out and Main asks it for the card with the FS1
+    code (CODE_CARD_HOLD_MS 1500). The second-press-moves-on rule stands for
+    every other line. Test tests/test_mash_guards.gd. Adjusted to the new
+    rule: test_mouse_report, test_report_refusal (a wait before the filing
+    press) and both certified-run tools (OS.delay_msec before it; the
+    reviewer showed playtest_mouse clicked twice in one frame).
+  - a93ef12 (batch 12, lo12): the fitting under the AUDIT sign is shown as
+    AUDIT TERMINAL (scene display_name, ui.pot, 8 .po; the sign's word kept
+    in Latin capitals: MAY TRAM AUDIT in vi, AUDIT-TERMINAL in de, and so
+    on). The story's three "Cargo terminal" labels in chapter_1.json stand.
+    Test tests/test_audit_terminal_name.gd. Wording not yet read by a
+    native-language reviewer.
+  - Batch 14 (lo14, this commit's parent): on the web, while the canvas is
+    without the focus, the title's own line (LanguagePicker.WEB_NOTE) stands
+    on a plate at the top over whatever is up (CanvasLayer FocusNote, layer
+    128), and goes on FOCUS_IN. One fix round: the first version drew it in
+    the engine's default font; now the project theme's (shots in en, vi, ja,
+    zh_CN: research\ca-ngay-2026-11-11\quet-loi\dong-nhac-mat-tieu-diem.png).
+    Test tests/test_focus_note.gd. Review: no functional fault; debt: font
+    size 12 named twice, a few unreachable guards, a nested class in
+    main.gd. NOT checked in a real browser (FOCUS_IN on a hidden tab, a page
+    that loads unfocused).
+  - Fresh reviews: batch 11 fix (the two tools), batch 12 ship, batch 14
+    cleanups only. Gates 21:39-21:45 on a93ef12 and 22:00-22:07 with batch
+    14: TESTS PASSED; RUN_CERT kb, pad, vi, --reload; WALK_AUDIT 19;
+    MOUSE_CERT; EXPORT_VERIFIED 17/17. The worktree forge-wt-arm's build/
+    holds that last export: the build 74 candidate. NOT on itch; no
+    craft_prepush yet; Minh's OK for the push is to come in this session.
+  - The "drawn 1.25x too large" sighting of cont. 155 was the screenshot
+    tool: the factor is 1024/800 (its frame), and the game's GL viewport
+    read 1280x720 on a 1280x720 canvas while it showed.
+  - MY MISTAKE 21:26: I wrote my batch's TASK.md and run script into
+    plans\mau-cursor-foreman\lo13, which the other Game Lab session had
+    made six minutes before, and overwrote its two files. Told it at once;
+    it wrote them again from its context. My batch moved to lo14. Rule: list
+    a batch folder before writing into it.
+  - Left from the masher run, not done: a double click on the board's FILE
+    bar still opens the report and picks a card (it can no longer file);
+    "ONE OF TWO" at the terminal takes both (grading: Minh's).
