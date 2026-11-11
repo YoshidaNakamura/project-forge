@@ -205,6 +205,10 @@ func _process(_delta: float) -> bool:
 			_check(bar.x < 0.0 or report.file_bar_at(bar), "arming leaves the bar where it was found")
 			_file_ready = report.has_method("can_file") and bool(report.can_file())
 			if bar.x >= 0.0:
+				# The filing press waits ARM_SETTLE_MS after the arming one
+				# (a double click filed; sweep 11/11): a real wait, since the
+				# report reads the clock, not the frames.
+				OS.delay_msec(int(report.ARM_SETTLE_MS) + 40)
 				_click_game(bar)
 			if _file_ready:
 				_linger = 0

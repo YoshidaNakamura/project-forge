@@ -190,6 +190,11 @@ func _process(_delta: float) -> bool:
 			_tap_code(KEY_ENTER)
 		9:
 			_check(bool(main.report_ui.armed()), "chapter %d the first ENTER arms the filing" % (_chapter + 1))
+			# The filing press waits ARM_SETTLE_MS after the arming one (a
+			# mash filed; sweep 11/11). The stages are paced in frames and a
+			# parked window may run them faster than 60 a second, so the wait
+			# is taken on the clock the report reads.
+			OS.delay_msec(int(main.report_ui.ARM_SETTLE_MS) + 40)
 			_tap_code(KEY_ENTER)
 			# The stamp stands FILED_HOLD_S (0.45 s): back in two frames, then
 			# every frame, so it is caught standing and shot before it goes.

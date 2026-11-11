@@ -1252,11 +1252,13 @@ func _on_dialogue_dismissed() -> void:
 func _present_chapter_end() -> void:
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get("body", tr("Your report is filed.")))
+	var code_lines: String = ""
 	if next_chapter_path().is_empty():
 		_run_complete = true
 		_queue_synthesis_cards(closing)
 	else:
-		body += _shift_one_code_lines()
+		code_lines = _shift_one_code_lines()
+		body += code_lines
 		body += "\n\n" + InputGlyphs.line(String(
 			closing.get("continue_line", tr("Press ENTER to begin the next shift."))
 		))
@@ -1268,9 +1270,15 @@ func _present_chapter_end() -> void:
 		dialogue.present_ceremony(String(closing.get("title", tr("END OF SHIFT"))), body, SHIFT_END_ACCENT)
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(closing.get("title", tr("END OF SHIFT"))), body)
+	if not code_lines.is_empty() and dialogue != null and dialogue.has_method("hold_dismissal"):
+		dialogue.hold_dismissal(CODE_CARD_HOLD_MS)
 	_sync_player_controls()
 
 
+## Shift one's closing card carries the code the studio counts players by,
+## and the second press used to dismiss it before that code could be read.
+## The card stays up this long once its words are all out.
+const CODE_CARD_HOLD_MS := 1500
 const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
 const SHIFT_ONE_CODE_HINT := "Shift two is next. Paste this code in the feedback form on the game's page."  # i18n
 var _shift_one_code := ""

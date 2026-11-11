@@ -65,8 +65,12 @@ func run(a) -> void:
 	a.is_true(not panel.armed(), "and disarms the filing")
 	_click(panel, bar)
 	a.is_true(panel.armed(), "A click on the bar arms the filing")
+	# The second press waits ARM_SETTLE_MS after the first (fault sweep
+	# 11/11: a double click filed); the wait is stood for by moving its
+	# start back. test_mash_guards covers the double click itself.
+	panel._settle_from_msec = Time.get_ticks_msec() - panel.ARM_SETTLE_MS - 1
 	_click(panel, bar)
-	a.equals(filed, ["accident"], "and a second click files the picked conclusion")
+	a.equals(filed, ["accident"], "and a second click, after the wait, files the picked conclusion")
 
 	panel.open()   # the opening guard starts now
 	_click(panel, points[0])

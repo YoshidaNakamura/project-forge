@@ -101,6 +101,12 @@ func can_file() -> bool:
 ## ARM_MS; moving to another conclusion disarms it.
 const OPEN_GUARD_MS := 350
 const ARM_MS := 3000
+## A mash of ENTER, or a double click on the bar, filed on the second press
+## a few milliseconds later, and a filed report cannot be revised. The press
+## that files waits this long after the last filing press taken while armed
+## (the arming press included). An earlier one starts that wait again and
+## does not keep the window open.
+const ARM_SETTLE_MS := 300
 const SUBMIT_TEXT := "ENTER! to SUBMIT — TIME ADVANCES — CANNOT REVISE"  # i18n
 const ARMED_TEXT := "ENTER! again to SUBMIT — CANNOT REVISE"  # i18n
 ## The bar with nothing picked, and over a conclusion the record will not
@@ -124,6 +130,7 @@ const REFUSE_CUE := "res://assets/audio/ui_refuse.wav"
 const FILE_CUE := "res://assets/audio/commit_heavy.wav"
 var _opened_msec := -100000
 var _armed_until := 0
+var _settle_from_msec := 0
 var _filed := false
 
 
@@ -260,10 +267,17 @@ func _take_file(instant: bool) -> void:
 	if not can_file():
 		UiMotion.cue(self, REFUSE_CUE, -8.0)
 		return
+	var now: int = Time.get_ticks_msec()
 	if not armed():
-		_armed_until = Time.get_ticks_msec() + ARM_MS
+		_armed_until = now + ARM_MS
+		_settle_from_msec = now
 		_refresh()
 		UiMotion.cue(self, ARM_CUE, -8.0)
+		return
+	# Too soon after the arm, or after another mash: filing nothing leaves the
+	# window where it is, so a stuck key cannot hold it open.
+	if not instant and now - _settle_from_msec < ARM_SETTLE_MS:
+		_settle_from_msec = now
 		return
 	_disarm()
 	UiMotion.cue(self, FILE_CUE, 0.0)

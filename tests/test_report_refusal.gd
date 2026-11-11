@@ -136,8 +136,11 @@ func run(a) -> void:
 	main.report_ui._unhandled_input(_key(KEY_ENTER))
 	a.equals(main.report_ui.armed(), true, "The first ENTER arms the filing")
 	a.equals(submit.text, main.report_ui.ARMED_TEXT, "and says so")
+	# The second ENTER waits ARM_SETTLE_MS after the first (fault sweep
+	# 11/11: a mash filed); a real wait, as the opening guard's above.
+	OS.delay_msec(int(main.report_ui.ARM_SETTLE_MS) + 20)
 	main.report_ui._unhandled_input(_key(KEY_ENTER))
-	a.equals(main.chapter.flags.has("report_submitted"), true, "The second files it")
+	a.equals(main.chapter.flags.has("report_submitted"), true, "The second, after the wait, files it")
 	a.equals(main.report_ui.visible, false, "The report goes down")
 	a.equals(main.dialogue.visible, true, "and the payoff card comes up")
 	a.equals(main.dialogue.speaker_label.text, "REPORT FILED — SHIFT ONE", "under its own title, not a prototype's")

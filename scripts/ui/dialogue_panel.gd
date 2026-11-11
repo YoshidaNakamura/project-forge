@@ -221,6 +221,14 @@ var _held := false
 ## sent by code - the tests - are not keys.
 const OPEN_GUARD_MS := 350
 var _opened_msec := -100000
+## Shift one's closing card carries the code the studio counts players by.
+## The second press used to dismiss that card before the code could be read,
+## so a line that asks stays this long after its words are all out. Presenting
+## another line clears it: the hold must not carry.
+var _dismiss_hold_ms := 0
+## Counted from the moment the words were all out, so time spent typing is
+## not treated as time spent reading.
+var _whole_msec := 0
 const GAUGE_W := 7.0
 const GAUGE_H := 5.0
 const GAUGE_GAP := 2.0
@@ -265,8 +273,7 @@ func _process(delta: float) -> void:
 			_hold = PUNCT_HOLD
 			break
 	if _revealed >= total:
-		body_label.visible_characters = -1
-		_revealing = false
+		_finish_reveal()
 	else:
 		body_label.visible_characters = int(_revealed)
 
@@ -277,6 +284,9 @@ func _begin_reveal() -> void:
 	_revealed = 0.0
 	_hold = 0.0
 	_plain = body_label.get_parsed_text()
+	if body_label.text.is_empty():
+		_finish_reveal()
+		return
 	body_label.visible_characters = 0
 	_revealing = true
 
@@ -301,6 +311,7 @@ func present_held(speaker: String, body: String, hold: float) -> void:
 ## - a moving, fading panel would pull the cover off the grid and show the
 ## room through it; or the beat's hold.
 func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
+	_dismiss_hold_ms = 0
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
@@ -385,6 +396,7 @@ func _live() -> bool:
 
 
 func present_confirmation(interaction: Dictionary) -> void:
+	_dismiss_hold_ms = 0
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
@@ -417,6 +429,13 @@ func present_confirmation(interaction: Dictionary) -> void:
 func restart_reveal() -> void:
 	if visible and body_label != null and not _veiling and not _holding:
 		_begin_reveal()
+
+
+## The line up now carries something that must not be lost to the press that
+## moves a finished line on (shift one's code). `msec` is how long it stays
+## after its words are all out.
+func hold_dismissal(msec: int) -> void:
+	_dismiss_hold_ms = msec
 
 
 func dismiss() -> void:
@@ -507,6 +526,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mark_input_handled()
 	elif advance or event.is_action_pressed("ui_cancel"):
 		# Free-text / briefing: dismiss without confirming an advancing action.
+		# A line asked to stay (the code card) is not dismissed until its words
+		# have been whole long enough to be read. A synthetic action is a test
+		# and is not held.
+		if _dismiss_hold_ms > 0 and not event is InputEventAction \
+				and Time.get_ticks_msec() - _whole_msec < _dismiss_hold_ms:
+			_mark_input_handled()
+			return
 		dismiss()
 		dismissed.emit()
 		_mark_input_handled()
@@ -547,6 +573,7 @@ func _finish_reveal() -> void:
 	_revealing = false
 	if body_label != null:
 		body_label.visible_characters = -1
+	_whole_msec = Time.get_ticks_msec()
 
 
 ## True while a scrolling body still has lines under its bottom edge.
