@@ -46,6 +46,10 @@ const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]  # i18n
 ## Over the title the menu is SETTINGS, and the only way on is back.
 const TITLE_FOOT := [[["ESC"], "back"]]  # i18n
 const MARGIN := 36.0
+## The footer's baseline: the y _draw passes to _draw_footer. The keycaps
+## stand one px above it, 14 px tall — the footer row a click answers.
+const FOOTER_Y := 334.0
+const FOOTER_CAP_H := 14.0
 ## The controls legend: a framed reference, not live keys - flat caps with a
 ## faint outline and no lip, the words in the dim ink. Under the eighth row
 ## (TEXT SIZE) and the row hint.
@@ -86,7 +90,7 @@ func _draw() -> void:
 	if rows_host != null:
 		_draw_rows(font, rows_host.position)
 	_draw_legend(font)
-	_draw_footer(font, 334.0)
+	_draw_footer(font, FOOTER_Y)
 
 
 func _ui_font() -> Font:
@@ -390,6 +394,47 @@ static func footer(armed: bool, from_title: bool) -> Array:
 	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
 	pairs.append([InputGlyphs.keys(right[0]), String(TranslationServer.translate(right[1])), "right"])
 	return pairs
+
+
+## The first left footer pair — ESC and its words — as _draw_footer paints it,
+## in the coordinates row_at takes. The same sums as the paint (footer,
+## _pair_width), so a translation or a pad's glyphs cannot drift from the
+## click. Computed here, not cached in _draw: the harness asks before a frame.
+func resume_pair_rect() -> Rect2:
+	var font := _ui_font()
+	var host := _menu_host()
+	if font == null or host == null:
+		return Rect2()
+	var armed := host.has_method("erase_armed") and bool(host.erase_armed())
+	var pairs := footer(armed, bool(host.get("from_title")))
+	if pairs.is_empty():
+		return Rect2()
+	var pair: Array = pairs[0]
+	if String(pair[2]) != "left":
+		return Rect2()
+	var width := _pair_width(font, pair[0], String(pair[1]))
+	# The keycap's own row. The words share its baseline (y + 10 inside a
+	# 14-px cap); at most the glyph ink, and never more than 3 px past it.
+	var row := Rect2(MARGIN, FOOTER_Y - 1.0, width, FOOTER_CAP_H)
+	var baseline := FOOTER_Y + 10.0
+	var top := minf(row.position.y, baseline - font.get_ascent(12))
+	var bottom := maxf(row.end.y, baseline + font.get_descent(12))
+	top = clampf(top, row.position.y - 3.0, row.position.y)
+	bottom = clampf(bottom, row.end.y, row.end.y + 3.0)
+	row = Rect2(row.position.x, top, width, bottom - top)
+	return Rect2(_footer_origin() + row.position, row.size)
+
+
+## Where the footer is drawn, in the coordinates row_at takes: the canvas's
+## place on the viewport once it is in the tree, its place in the menu before.
+func _footer_origin() -> Vector2:
+	if is_inside_tree():
+		return global_position
+	var parent_node := get_parent() as Control
+	var origin := position
+	if parent_node != null:
+		origin += parent_node.position
+	return origin
 
 
 func _draw_footer(font: Font, y: float) -> void:

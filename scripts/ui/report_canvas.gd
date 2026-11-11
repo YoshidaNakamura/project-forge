@@ -194,9 +194,60 @@ func refresh_glyphs() -> void:
 ## the FILED stamp stands, when the panel takes no key (R4: they stood over
 ## the stamp for its whole hold).
 func header_keys() -> String:
-	if panel != null and panel.has_method("filed") and bool(panel.filed()):
+	var screen: Node = panel if panel != null else get_parent()
+	if screen != null and screen.has_method("filed") and bool(screen.filed()):
 		return ""
 	return tr(CHOOSE)
+
+
+## The header's ESC pair — the keycap and its word — as _draw lays the keys
+## line out in layout()'s keys rect. Empty when the header names no keys.
+## Found by the key, so a translation of "back" still answers; computed here,
+## not from a frame, so the harness can ask before anything is drawn.
+func back_pair_rect() -> Rect2:
+	if panel == null:
+		panel = get_parent() as Control
+	if panel == null or not ("hypotheses" in panel) or (panel.hypotheses as Array).is_empty():
+		return Rect2()
+	var keys := header_keys()
+	if keys.is_empty():
+		return Rect2()
+	var font := get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	if font == null:
+		return Rect2()
+	var l := _layout(font)
+	var box: Rect2 = l["keys"]
+	return _key_pair_rect(font, keys, box, int(l["size"]), "ESC")
+
+
+## The pair whose keys include `key`, as draw_line_of_keys lays `text` out in
+## `box`: its width, and the cap's height where the line centres the caps.
+static func _key_pair_rect(font: Font, text: String, box: Rect2, font_size: int, key: String) -> Rect2:
+	var pairs: Array = KeyHintRow.parse(text)
+	var found := -1
+	for index in pairs.size():
+		var keys: Array = (pairs[index] as Array)[0]
+		if keys.has(key):
+			found = index
+			break
+	if found < 0:
+		return Rect2()
+	for pair in pairs:
+		(pair as Array)[0] = InputGlyphs.keys((pair as Array)[0])
+	var gap := KeyHintRow._gap(KeyHintRow.PAIR_GAP, font_size)
+	var total := KeyHintRow.line_width(font, text, font_size)
+	var x := floorf(box.position.x + (box.size.x - total) / 2.0)
+	var cap_h := KeyHintRow.cap_height(font_size)
+	var top := floorf(box.position.y + (box.size.y - cap_h) / 2.0)
+	for index in pairs.size():
+		var item: Array = pairs[index]
+		var pair_width := KeyHintRow._pair_width(font, item, font_size)
+		if index == found:
+			return Rect2(x, top, pair_width, cap_h)
+		x += pair_width + gap
+	return Rect2()
 
 
 func _draw() -> void:

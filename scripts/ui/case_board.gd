@@ -33,6 +33,7 @@ var _refused_line := ""
 var text_scale := 1.0
 
 const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
 
 ## Authored relation verbs are ids. This is the one place they become words:
 ## the board's panes, the readout and the tests all ask here.
@@ -297,6 +298,65 @@ func _node_label(node_id: String) -> String:
 	return node_id
 
 
+## True when `point` (the same coordinates tab_at takes) lies on the hint
+## row's ESC pair — the keycap and its word — while the board is open. The
+## pair is found by its key, so a translation of "close" still answers. False
+## for the row's other pairs, the tabs and the entries, and while hidden.
+func close_at(point: Vector2) -> bool:
+	if not visible:
+		return false
+	var rect := _close_pair_rect()
+	return rect.has_area() and rect.has_point(point)
+
+
+## The hint row's ESC pair as HintKeys draws it: KeyHintRow's own parse,
+## line width and pair width, centred in the label the way _draw centres the
+## line. The label's place, not a cached draw — the harness asks before a frame.
+func _close_pair_rect() -> Rect2:
+	var hint := get_node_or_null("HintLabel") as Label
+	if hint == null or hint.text.is_empty():
+		return Rect2()
+	var keys_node := get_node_or_null("HintKeys") as Control
+	var font: Font = keys_node.get_theme_default_font() if keys_node != null else get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	if font == null:
+		return Rect2()
+	var font_size := hint.get_theme_font_size("font_size")
+	var box := Rect2(hint.position, hint.size)
+	if keys_node != null and bool(keys_node.get("align_left")):
+		box.size.x = KeyHintRow.line_width(font, hint.text, font_size)
+	return _key_pair_rect(font, hint.text, box, font_size, "ESC")
+
+
+## The pair whose keys include `key`, as draw_line_of_keys lays `text` out in
+## `box`: its width, and the cap's height where the line centres the caps.
+static func _key_pair_rect(font: Font, text: String, box: Rect2, font_size: int, key: String) -> Rect2:
+	var pairs: Array = KeyHintRow.parse(text)
+	var found := -1
+	for index in pairs.size():
+		var keys: Array = (pairs[index] as Array)[0]
+		if keys.has(key):
+			found = index
+			break
+	if found < 0:
+		return Rect2()
+	for pair in pairs:
+		(pair as Array)[0] = InputGlyphs.keys((pair as Array)[0])
+	var gap := KeyHintRow._gap(KeyHintRow.PAIR_GAP, font_size)
+	var total := KeyHintRow.line_width(font, text, font_size)
+	var x := floorf(box.position.x + (box.size.x - total) / 2.0)
+	var cap_h := KeyHintRow.cap_height(font_size)
+	var top := floorf(box.position.y + (box.size.y - cap_h) / 2.0)
+	for index in pairs.size():
+		var item: Array = pairs[index]
+		var pair_width := KeyHintRow._pair_width(font, item, font_size)
+		if index == found:
+			return Rect2(x, top, pair_width, cap_h)
+		x += pair_width + gap
+	return Rect2()
+
+
 ## The tab under a viewport point - the `position` _unhandled_input is given -
 ## or -1. The canvas owns the strip's geometry (QA, 21/10).
 func tab_at(point: Vector2) -> int:
@@ -364,10 +424,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark_input_handled()
 
 
-## A left click the board takes: a tab not focused goes to it as LEFT/RIGHT
-## do; an entry not picked is picked; the picked entry is ENTER, through
-## _accept_current (QA, 21/10).
+## A left click the board takes: the hint row's ESC pair closes, as ESC does;
+## a tab not focused goes to it as LEFT/RIGHT do; an entry not picked is
+## picked; the picked entry is ENTER, through _accept_current (QA, 21/10).
 func _take_click(point: Vector2) -> void:
+	if close_at(point):
+		UiMotion.closed(self)
+		hide()
+		return
 	var tab := tab_at(point)
 	if tab >= 0:
 		if tab == focus_index:

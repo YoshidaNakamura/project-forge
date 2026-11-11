@@ -336,12 +336,27 @@ func _refresh() -> void:
 		canvas.queue_redraw()
 
 
+## True when `point` (the same coordinates row_at takes) lies on the footer's
+## first left pair — ESC and its words — while the menu is open. That pair is
+## "resume shift" in play, "keep it" while R is armed, and "back" over the
+## title. False for the other pairs, the rows, and while the menu is hidden.
+func resume_at(point: Vector2) -> bool:
+	if not visible:
+		return false
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas == null or not canvas.has_method("resume_pair_rect"):
+		return false
+	var rect: Rect2 = canvas.resume_pair_rect()
+	return rect.has_area() and rect.has_point(point)
+
+
 ## A web player's first move is a click, and the title answers one; the
 ## settings did not (round 4, R4-13). Taken in _input, ahead of the GUI: the
 ## plate's controls would otherwise swallow the click, and over the title a
 ## click that got through would reach the title's own menu. A left click
 ## chooses the row under it and, on its track, sets it there; a right click
-## goes back, as ESC does. A click while R is armed only disarms it.
+## goes back, as ESC does. A click while R is armed only disarms it. A left
+## click on the footer's ESC pair resumes, as ESC does.
 func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if not visible or settings == null or click == null or not click.pressed:
@@ -354,6 +369,10 @@ func _input(event: InputEvent) -> void:
 		_redraw_canvas()
 		return
 	if click.button_index == MOUSE_BUTTON_RIGHT:
+		close()
+		resume_requested.emit()
+		return
+	if click.button_index == MOUSE_BUTTON_LEFT and resume_at(click.position):
 		close()
 		resume_requested.emit()
 		return

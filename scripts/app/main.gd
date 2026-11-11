@@ -924,7 +924,29 @@ func _take_display_key(event: InputEvent) -> void:
 		_mark_input_handled()
 
 
+## A left click in the room does not walk, and the key strip has already gone
+## after its first 25 seconds. Eight is long enough to read the keys, and
+## short of that first strip, which a click must not cut short.
+const ROOM_CLICK_CONTROLS_S := 8.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	# A press, and only a press: motion, a release and the other buttons
+	# start nothing. Nothing open — the title, the picker, a card, dialogue,
+	# the board, the report, pause, the log, the final choice — or the click
+	# belongs to that. No is_inside_tree() gate: the harness calls this
+	# directly, off the tree.
+	var room_click := event as InputEventMouseButton
+	if room_click != null and room_click.pressed and room_click.button_index == MOUSE_BUTTON_LEFT \
+			and not _is_modal_ui_open():
+		if hud == null:
+			hud = get_node_or_null("HUD")
+		if hud != null and hud.has_method("show_controls"):
+			var until: int = Time.get_ticks_msec() + int(ROOM_CLICK_CONTROLS_S * 1000.0)
+			if int(hud.controls_until_msec) < until:
+				hud.show_controls(ROOM_CLICK_CONTROLS_S)
+		_mark_input_handled()
+		return
 	# The picker answers its own keys; nothing behind it moves until it has.
 	if language_picker_open():
 		return

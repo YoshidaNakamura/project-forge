@@ -210,6 +210,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var click := mouse as InputEventMouseButton
 		if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 			return
+		# ESC's pair, before a card or the bar: it files nothing, armed or
+		# not, and the opening guard does not apply — ESC is not guarded.
+		if back_at(click.position):
+			UiMotion.closed(self)
+			hide()
+			return
 		var card := card_at(mouse.position)
 		if card >= 0 and card != _pick():
 			selected_index = card
@@ -376,6 +382,19 @@ func card_at(point: Vector2) -> int:
 ## since anchors size no control before the tree (QA, 21/10).
 func file_bar_at(point: Vector2) -> bool:
 	return ReportCanvas.file_bar_rect(report_layout()).has_point(point)
+
+
+## True when `point` (the same coordinates card_at takes) lies on the header's
+## ESC pair — the keycap and its word — while the report is open and not
+## filed. False for the cards, the filing bar, an empty key line, and hidden.
+func back_at(point: Vector2) -> bool:
+	if not visible or filed():
+		return false
+	var canvas := get_node_or_null("ReportCanvas")
+	if canvas == null or not canvas.has_method("back_pair_rect"):
+		return false
+	var rect: Rect2 = canvas.back_pair_rect()
+	return rect.has_area() and rect.has_point(point)
 
 
 func _pick() -> int:
