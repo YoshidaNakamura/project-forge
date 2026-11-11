@@ -4286,3 +4286,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT done: the follow line at the foot of the itch page (HP's ask; it is
     a page change, so it waits for Minh's own OK, and the app's browser is
     not signed in to itch).
+- 2026-11-12 (Asus, cont. 158, Game Lab on Fable 5.2): ITCH PAGE, FOLLOW
+  LINE 00:40 (HP's ask; Minh's "Thêm dòng follow" typed in this session).
+  Real people who have played build 74: 0 known (analytics not read since
+  the push).
+  - One paragraph added at the foot of the page body, above the copyright
+    line: "Want to hear about the next game? Follow GSMstudio here on
+    itch." (the reviewed wording of GIU-NGUOI-CHOI-NHAP.md, section B).
+    Done in Minh's Chrome, signed in to itch, on the project's edit page:
+    caret set before the copyright paragraph, the sentence typed, ENTER,
+    Save ("Saved"). Nothing else on the edit page was touched.
+  - Checked logged out 00:41 (curl of the public page against the copy
+    taken at 22:44): the line is there once, between "Made with Godot 4."
+    and the copyright line; "Version 74" still shows; the rest of the
+    description differs only in blank lines between blocks and in the
+    order of two attributes on the form link, both from itch's editor
+    writing the HTML again. docs/store/itch-page.md has the line.
+  - Tool log: the evening's seven Cursor runs (batches 9 to 14) are in
+    NHAT-KY-CONG-CU.csv with ly_do opening "tokClaude=?" (HP's new rule;
+    no per-batch count of Claude tokens was kept). No Zed diff shots were
+    taken for these batches.

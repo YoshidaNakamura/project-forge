@@ -130,6 +130,11 @@ evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
 ```
 
+**Follow line** (its own paragraph at the foot of the page body, straight above the copyright line; live 12/11/2026 00:40 AEST, Minh's "Thêm dòng follow" in the Game Lab session; wording reviewed in `AI-Automation\research\ca-ngay-2026-11-11\GIU-NGUOI-CHOI-NHAP.md`, section B; the game's last card carries its own follow line from build 74):
+```
+Want to hear about the next game? Follow GSMstudio here on itch.
+```
+
 **Copyright line** (last line of the page body, D4, 06/11; the same line is in the game's credits from build 64):
 ```
 © 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer.
