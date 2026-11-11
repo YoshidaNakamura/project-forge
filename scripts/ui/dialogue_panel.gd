@@ -129,6 +129,22 @@ const VEIL_HELD_MS := 150
 const PLATE_SIZE := Vector2(300, 44)
 const PLATE_MID := 300.0
 const PLATE_PAD := 8.0
+## A question that will not fit the plate above is given width up to this
+## before it wraps; the type stays the size the text setting asked for.
+const PLATE_CAP := 600.0
+## Spare the plate keeps inside the 640x360 view, on every side.
+const PLATE_MARGIN := 2.0
+## Low on the screen: the top sits at this y or further down, so the plate
+## does not climb into the room.
+const PLATE_LOW_TOP := 200.0
+## And the bottom sits at this y or further up, so the keys stay on screen.
+const PLATE_LOW_BOTTOM := 352.0
+## Least space between the cost words and the keys that share their row, or
+## the keycap stands on the last letters of the cost line.
+const COST_KEY_GAP := 4.0
+## _draw_cost paints its words at this size at every text scale, so the row
+## is measured there too and a larger text setting cannot push it under the keys.
+const COST_WORD_SIZE := 12
 
 var _veil: ColorRect
 var _rule: ColorRect
@@ -995,10 +1011,98 @@ func box_top() -> float:
 	return _box_top
 
 
-## The commit's plate: its size grows with the text size, its middle stays.
+## The widest line of a question, so the plate can open for it before wrapping.
+static func _widest_line(font: Font, text: String, font_size: int) -> float:
+	if font == null or text.is_empty():
+		return 0.0
+	var widest := 0.0
+	for part in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(String(part), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return widest
+
+
+## The gauge plus the "n/m after this" words, in the px _draw_cost spends.
+func _cost_row_width() -> float:
+	var budget := int(_cost.get("budget", 0))
+	var spent := int(_cost.get("spent", -1))
+	if spent < 0 or budget <= 0 or body_label == null:
+		return 0.0
+	var font := body_label.get_theme_font("normal_font")
+	if font == null:
+		return 0.0
+	var after := mini(spent + 1, budget)
+	var words := tr("%d/%d after this") % [after, budget]
+	var words_w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, COST_WORD_SIZE).x
+	return float(budget) * (GAUGE_W + GAUGE_GAP) + 6.0 + words_w
+
+
+## Plate width that lets the cost row finish COST_KEY_GAP px before the keys.
+func _cost_plate_width(keys_w: float) -> float:
+	var row := _cost_row_width()
+	if row <= 0.0:
+		return 0.0
+	return row + keys_w + PLATE_PAD * 2.0 + COST_KEY_GAP
+
+
+## Widest centred plate that keeps PLATE_MARGIN px inside the 640-wide view.
+func _plate_width_limit() -> float:
+	return 640.0 - PLATE_MARGIN * 2.0
+
+
+## The commit's plate. The size every short question had (PLATE_SIZE at the
+## text scale, centred on PLATE_MID) stays when the question and the cost
+## row both fit it. A longer question widens it up to PLATE_CAP and only
+## then wraps, the plate growing by those lines; the cost row widens it so
+## its words end before the keys. Past PLATE_LOW_BOTTOM the plate moves up.
 func _layout_plate(line: float) -> void:
-	var plate_size := Vector2(minf(600.0, PLATE_SIZE.x * _text_scale), PLATE_SIZE.y * _text_scale).round()
-	var plate := Rect2((Vector2(320.0, PLATE_MID) - plate_size / 2.0).floor(), plate_size)
+	var base := Vector2(minf(PLATE_CAP, PLATE_SIZE.x * _text_scale), PLATE_SIZE.y * _text_scale).round()
+	var body_font := body_label.get_theme_font("normal_font")
+	var body_size := body_label.get_theme_font_size("normal_font_size")
+	var question := body_label.get_parsed_text()
+	if question.is_empty():
+		question = body_label.text
+	var widest := _widest_line(body_font, question, body_size)
+	var keys_w := 0.0
+	if _key_hint != null:
+		var hint_font := _key_hint.get_theme_font("font")
+		keys_w = ceilf(KeyHintRow.line_width(hint_font, tr(KEY_CONFIRM), _key_hint.get_theme_font_size("font_size")))
+	var width := base.x
+	if widest > width - PLATE_PAD * 2.0:
+		width = minf(PLATE_CAP, maxf(width, ceilf(widest + PLATE_PAD * 2.0)))
+	var for_cost := _cost_plate_width(keys_w)
+	if for_cost > width:
+		width = minf(_plate_width_limit(), maxf(width, ceilf(for_cost)))
+	var for_keys := keys_w + PLATE_PAD * 2.0
+	if for_keys > width:
+		width = minf(_plate_width_limit(), maxf(width, ceilf(for_keys)))
+	var body_w := width - PLATE_PAD * 2.0
+	var one_slot := line + 4.0
+	# A question the old plate already held keeps that plate, including the
+	# one-line body. Anything wider, or a question that wraps, is measured.
+	var fits_today := width == base.x and not question.contains("\n") and widest <= body_w
+	var body_h := one_slot
+	if not fits_today and body_font != null and not question.is_empty():
+		var text_h := lines_height(body_font, question, body_size, body_w)
+		if text_h > one_slot:
+			body_h = text_h
+	var height := base.y
+	if body_h > one_slot:
+		height += ceilf(body_h - one_slot)
+	var plate_size := Vector2(width, height)
+	var pos := (Vector2(320.0, PLATE_MID) - plate_size / 2.0).floor()
+	if pos.y + plate_size.y > PLATE_LOW_BOTTOM:
+		pos.y = PLATE_LOW_BOTTOM - plate_size.y
+	elif pos.y < PLATE_LOW_TOP:
+		pos.y = PLATE_LOW_TOP
+	if pos.x < PLATE_MARGIN:
+		pos.x = PLATE_MARGIN
+	if pos.y < PLATE_MARGIN:
+		pos.y = PLATE_MARGIN
+	if pos.x + plate_size.x > 640.0 - PLATE_MARGIN:
+		pos.x = 640.0 - PLATE_MARGIN - plate_size.x
+	if pos.y + plate_size.y > 360.0 - PLATE_MARGIN:
+		pos.y = 360.0 - PLATE_MARGIN - plate_size.y
+	var plate := Rect2(pos, plate_size)
 	_box_top = plate.position.y
 	body_label.scroll_active = false
 	_place(_backdrop, plate)
@@ -1010,11 +1114,8 @@ func _layout_plate(line: float) -> void:
 	speaker_label.visible = not speaker_label.text.is_empty()
 	_place(speaker_label, Rect2(plate.position.x + 10.0, plate.position.y - line - 3.0, tab_w, line + 4.0))
 	var inner := plate.grow(-PLATE_PAD)
-	_place(body_label, Rect2(inner.position.x, inner.position.y - 2.0, inner.size.x, line + 4.0))
-	var keys_w := 0.0
+	_place(body_label, Rect2(inner.position.x, inner.position.y - 2.0, inner.size.x, body_h))
 	if _key_hint != null:
-		var hint_font := _key_hint.get_theme_font("font")
-		keys_w = ceilf(KeyHintRow.line_width(hint_font, tr(KEY_CONFIRM), _key_hint.get_theme_font_size("font_size")))
 		_key_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_place(_key_hint, Rect2(inner.end.x - keys_w, inner.end.y - line - 2.0, keys_w, line + 2.0))
 	_layout_confirmation(inner.position.x, inner.end.y - line * 2.0 - 4.0, line)
@@ -1070,7 +1171,7 @@ func _draw_cost() -> void:
 	var font := body_label.get_theme_font("normal_font") if body_label != null else null
 	if font == null:
 		return
-	var size := 12
+	var size := COST_WORD_SIZE
 	var base := 11.0
 	# The HUD's gauge, so it needs no name here.
 	var x := 0.0
