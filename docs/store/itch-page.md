@@ -105,12 +105,19 @@ questions, none required, so it now asks for the one answer the 30/11 gate
 needs to count a stranger (HP's brief, one fresh-context review; draft and the
 form's question list in research\ca-ngay-2026-11-11\ITCH-SHORT-FORM-NHAP.md and
 FORM-20-CAU-1111.txt). Checked logged out at 15:52.
+At 16:30-16:39 the same day the form was split (Minh approved via HP): section 1 =
+code, progress code, "Do you know the person...", "Where did you find the
+game?" and a branch question "Answer 13 more questions about the game?"; Yes
+goes to 13 more, No or blank goes to the last 3 (change one thing / bugs, email,
+quote). No question removed or required; the response sheet kept columns A-X
+and gained Y (the branch answer). The line below changed to match at 16:39.
+Record: research\ca-ngay-2026-11-11\form-tach\.
 ```
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
-Paste it into the feedback form (all questions optional, but please answer "Do you know the person who made this game?"; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
+Paste it into the feedback form (7 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
