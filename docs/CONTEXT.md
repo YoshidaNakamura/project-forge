@@ -4129,3 +4129,36 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Found, not fixed (need new strings in 9 languages or art): the board's
     footer says "ENTER pin or unpin" on the FILE tab too (case_board.gd:73);
     the room sign reads AUDIT where the text says "cargo terminal".
+- 2026-11-11 (Asus, cont. 154, Game Lab on Fable 5.2): BUILD 73 LIVE ON ITCH
+  15:47 (HP: the SUBMIT bar fault blocks players; Minh's "Đẩy build 73" in
+  this session; no devlog).
+  - Build 73 = 8844cfd: 3c3d3b3 (the report's bar goes back when its 3 s
+    window ends), 7331cdf (batch 8: shift one's closing card says shift two
+    is next), ad1408a (tool only). All 5 gates on 8844cfd 15:29-15:35 in the
+    worktree C:\Users\minhn\dev\forge-wt-arm (TESTS PASSED, RUN_CERT kb, pad,
+    vi, --reload, WALK_AUDIT 19, MOUSE_CERT, EXPORT_VERIFIED); music md5 6/6;
+    craft_prepush 15:35 with -LiveUrl: ĐẠT, 0 pixels differ from 72
+    (research\ca-prepush-1111-153542). Zips pushed as files from the
+    worktree's build/store (hashes in builds.md row 73).
+  - butler 15:37 html #2354207 and windows #2354210, both 73.
+  - MY MISTAKE, live for about 8 minutes (15:39-15:47): I fetched
+    index.pck / index.wasm / music.pck on the new frame path with GET while
+    itch still answered {"status":"extracting"}. Each got a 404 that
+    Cloudflare cached (cf-cache-status HIT, max-age 2677922 s), so the page's
+    frame 19193285-2354207 showed "Failed loading file 'index.pck'" although
+    the files were there (a ?cb= query answered 200). Fix: pushed the same web
+    zip again 15:46 -> html #2354253 (new path, version still 73).
+  - RULE for every push from now on: after butler, poll only
+    <page>/html_url/<upload>?sig=... until it names the new build; probe the
+    game files with HEAD (not cached), never GET, before the frame is
+    announced; then load the frame in a browser.
+  - Checked logged out in the app's browser 15:48-15:49: itch page "Version
+    73", frame 19193285-2354253, 1024x576, wasm / pck / music.pck all 200,
+    title with BEGIN SHIFT ONE and the click line; a save left by build 72
+    opened on CONTINUE SHIFT TWO (research\ca-ngay-2026-11-11\
+    build73-live-title-logged-out-1549.jpg; the broken state:
+    build73-loi-404-cache-1546.jpg).
+  - NOT DONE: tests/fixtures/checkpoints/build73.json and RELEASED += 73 in
+    test_old_saves_open (lo4\gen_fixture.gd makes it; the checkpoint code is
+    unchanged since 72). build/ in the main checkout still holds 72; 73's
+    files are in the worktree's build/.
