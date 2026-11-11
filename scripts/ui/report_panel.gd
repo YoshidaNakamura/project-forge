@@ -184,6 +184,14 @@ func _disarm() -> void:
 	_refresh_bar()
 
 
+## The arm window can end without a key; refresh the bar then, since
+## _unhandled_input only disarms when the next press arrives.
+func _process(_delta: float) -> void:
+	if not visible or _filed or _armed_until <= 0 or armed():
+		return
+	_disarm()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
