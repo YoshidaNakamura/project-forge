@@ -772,6 +772,10 @@ msgid "Stopping here is fine: paste it into the feedback form on the game's page
 msgstr "Можно остановиться здесь: вставьте его в форму отзыва на странице игры."
 
 #: scripts/app/main.gd
+msgid "Shift two is next. Paste this code in the feedback form on the game's page."
+msgstr "Дальше — вторая смена. Вставьте этот код в форму отзыва на странице игры."
+
+#: scripts/app/main.gd
 #, c-format
 msgid "ON FILE — %s"
 msgstr "В ДЕЛЕ — %s"

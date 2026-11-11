@@ -4091,3 +4091,24 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Drafts, NOT applied (need Minh's OK): page top with the story first,
     66-character short description, form split in two parts
     (FABLE-NHAP-TRANG-VA-FORM.md beside the verdict).
+- 2026-11-11 (Asus, cont. 154): SHIFT ONE'S CLOSING CARD SAYS SHIFT TWO IS
+  NEXT (Minh's choice via HP, option 2 of research\ca-ngay-2026-11-11\
+  ITCH-DONG-DAU-NHAP.md). In the repo, not on itch: ships with the next push
+  after craft_prepush.
+  - main.gd SHIFT_ONE_CODE_HINT is now "Shift two is next. Paste this code in
+    the feedback form on the game's page." (was "Stopping here is fine: ...",
+    which invited a stop where most strangers are). The pause menu's
+    PROGRESS_HINT (pause_canvas.gd) keeps the old text and msgid; ui.pot's old
+    entry now points at pause_canvas.gd. 8 translations given by Claude,
+    reusing each .po's own words for shift two and the feedback form; zh/ja
+    only use characters the cut faces already carry. No right/wrong hint
+    (the verdict-at-dawn design of faults 8 and 9 stays).
+  - Batch 8 (Cursor grok-4.7-high, 159 s, 40k in / 7k out, first try):
+    plans\mau-cursor-foreman\lo8. Hidden test tests/test_shift_one_next.gd
+    (red on 7497e76 with 15 failures, green after). Fresh review (Sonnet): SHIP.
+  - Gates on the working tree 15:05-15:10: TESTS PASSED; RUN_CERT kb, pad, vi,
+    --reload; WALK_AUDIT 19; MOUSE_CERT; export into the scratchpad (build/web
+    held build 72 for the Fable session's full web run until 15:50);
+    EXPORT_VERIFIED 17/17; check_translations 234/234 in all 8 languages.
+    Card captured in vi, fr (longest, one line) and ja (two lines): lo8\
+    lo8-card-*.png.

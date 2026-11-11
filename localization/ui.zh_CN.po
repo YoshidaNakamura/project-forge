@@ -772,6 +772,10 @@ msgid "Stopping here is fine: paste it into the feedback form on the game's page
 msgstr "在这里停下也可以：请把此码填入游戏页面上的意见表。"
 
 #: scripts/app/main.gd
+msgid "Shift two is next. Paste this code in the feedback form on the game's page."
+msgstr "接下来是第二班。请把此码填入游戏页面上的意见表。"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "ON FILE — %s"
 msgstr "已归档――%s"

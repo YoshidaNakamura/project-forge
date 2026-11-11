@@ -1250,7 +1250,7 @@ func _present_chapter_end() -> void:
 
 
 const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
-const SHIFT_ONE_CODE_HINT := "Stopping here is fine: paste it into the feedback form on the game's page."  # i18n
+const SHIFT_ONE_CODE_HINT := "Shift two is next. Paste this code in the feedback form on the game's page."  # i18n
 var _shift_one_code := ""
 
 

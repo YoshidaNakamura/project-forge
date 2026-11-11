@@ -4,8 +4,9 @@ extends RefCounted
 ##
 ## A full run takes about an hour, and only the last card showed a code. A
 ## tester who stopped after shift one had nothing to paste. Now shift one's
-## closing card shows a code of its own, FS1-XXXX-XXXX, with a line saying a
-## stop there is welcome. It must never pass for a full-run code (FRG): the
+## closing card shows a code of its own, FS1-XXXX-XXXX, with a line saying
+## shift two is next (11/11; it used to welcome a stop there - see
+## test_shift_one_next.gd). It must never pass for a full-run code (FRG): the
 ## 30/11 gate counts only full runs, and tools/check_completion_code.py counts
 ## the two apart. The vectors come from that file, the reference.
 
@@ -78,7 +79,7 @@ func _test_shift_one_closing_card_shows_the_code(a, Code) -> void:
 	var body := String(main.dialogue.body_label.text)
 	var found := RegEx.create_from_string(FS1).search(body)
 	a.is_true(found != null, "Shift one's closing card shows a shift-one code")
-	a.is_true(body.contains(main.tr(main.SHIFT_ONE_CODE_HINT)), "...and says stopping there is fine")
+	a.is_true(body.contains(main.tr(main.SHIFT_ONE_CODE_HINT)), "...and says shift two is next")
 	a.is_true(RegEx.create_from_string("FRG-").search(body) == null, "...and no full-run code")
 	if found != null:
 		var back: Dictionary = Code.decode_shift_one(found.get_string())

@@ -760,8 +760,12 @@ msgstr ""
 msgid "SHIFT ONE CODE: %s"
 msgstr ""
 
-#: scripts/app/main.gd
+#: scripts/ui/pause_canvas.gd
 msgid "Stopping here is fine: paste it into the feedback form on the game's page."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "Shift two is next. Paste this code in the feedback form on the game's page."
 msgstr ""
 
 #: scripts/app/main.gd

@@ -771,6 +771,10 @@ msgid "Stopping here is fine: paste it into the feedback form on the game's page
 msgstr "Pode parar aqui: cole-o no formulário de feedback da página do jogo."
 
 #: scripts/app/main.gd
+msgid "Shift two is next. Paste this code in the feedback form on the game's page."
+msgstr "A seguir, o turno dois. Cole este código no formulário de feedback da página do jogo."
+
+#: scripts/app/main.gd
 #, c-format
 msgid "ON FILE — %s"
 msgstr "NO REGISTRO — %s"
