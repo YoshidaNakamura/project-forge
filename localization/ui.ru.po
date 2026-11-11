@@ -928,8 +928,8 @@ msgid "SEAL LAMP"
 msgstr "ЛАМПА ПЛОМБЫ"
 
 #: scenes/cargo_room.tscn
-msgid "CARGO TERMINAL"
-msgstr "ГРУЗОВОЙ ТЕРМИНАЛ"
+msgid "AUDIT TERMINAL"
+msgstr "ТЕРМИНАЛ AUDIT"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"

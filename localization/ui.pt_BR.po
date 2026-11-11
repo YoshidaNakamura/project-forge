@@ -927,8 +927,8 @@ msgid "SEAL LAMP"
 msgstr "LUZ DO LACRE"
 
 #: scenes/cargo_room.tscn
-msgid "CARGO TERMINAL"
-msgstr "TERMINAL DE CARGA"
+msgid "AUDIT TERMINAL"
+msgstr "TERMINAL AUDIT"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"

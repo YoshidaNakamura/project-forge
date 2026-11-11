@@ -287,7 +287,7 @@ position = Vector2(496, 96)
 collision_layer = 2
 collision_mask = 0
 metadata/target_id = "cargo_terminal"
-metadata/display_name = "CARGO TERMINAL"
+metadata/display_name = "AUDIT TERMINAL"
 metadata/frame_rect = Rect2(480, 64, 48, 32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CargoTerminal" unique_id=801025589]

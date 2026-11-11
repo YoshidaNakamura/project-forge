@@ -928,8 +928,8 @@ msgid "SEAL LAMP"
 msgstr "封印ランプ"
 
 #: scenes/cargo_room.tscn
-msgid "CARGO TERMINAL"
-msgstr "貨物端末"
+msgid "AUDIT TERMINAL"
+msgstr "AUDIT端末"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"

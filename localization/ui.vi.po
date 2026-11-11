@@ -927,8 +927,8 @@ msgid "SEAL LAMP"
 msgstr "ĐÈN NIÊM PHONG"
 
 #: scenes/cargo_room.tscn
-msgid "CARGO TERMINAL"
-msgstr "MÁY TRẠM HÀNG HOÁ"
+msgid "AUDIT TERMINAL"
+msgstr "MÁY TRẠM AUDIT"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"

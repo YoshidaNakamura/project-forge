@@ -116,7 +116,7 @@ func run(a) -> void:
 	a.equals(warning.text.contains("You can still submit"), false, "without promising a filing while the bar asks for a pick")
 	_pick(main, wrong)
 	a.equals(submit.text, main.report_ui.NOT_READY_TEXT, "A conclusion behind a chain gap is not ready")
-	a.is_true(warning.text.contains("CARGO TERMINAL"), "and the warning names the fitting to use next (got '%s')" % warning.text)
+	a.is_true(warning.text.contains("AUDIT TERMINAL"), "and the warning names the fitting to use next (got '%s')" % warning.text)
 	a.equals(warning.text.contains("ACTOR"), false, "with no slot short to name")
 	a.equals(warning.text.contains("Not yet collected"), false, "and nothing uncollected")
 	main.report_ui._unhandled_input(_press("ui_cancel"))

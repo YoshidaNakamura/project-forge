@@ -928,8 +928,8 @@ msgid "SEAL LAMP"
 msgstr "封条指示灯"
 
 #: scenes/cargo_room.tscn
-msgid "CARGO TERMINAL"
-msgstr "货运终端"
+msgid "AUDIT TERMINAL"
+msgstr "AUDIT 终端"
 
 #: scenes/cargo_room.tscn
 msgid "MARA VALE"
