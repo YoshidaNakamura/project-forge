@@ -4043,3 +4043,26 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     FP1-RH0N-2NC5 decodes to BEGAN/shift 1/ja; pt-BR title and first line
     show their accents; music.pck fetched only after the title; 0 console
     errors. Not heard by ear. In this font at 1x, G and 6 look alike.
+- 2026-11-11 (Asus, cont. 152): BUILD 72 LIVE ON ITCH 14:19 (Minh's "Cho đẩy
+  bản 72" in chat after the checks in cont. 151; no devlog).
+  - Build 72 = d993c6f: FP1 progress code (c162c2b), tension tracks out
+    (dddeafe), music.pck after the title (c863a18), board CLICK hint
+    (c39317d), custom web template (d993c6f).
+  - craft_prepush 12:54 with -LiveUrl (no itch.io page call): ĐẠT, Study 4
+    widths with no sideways scroll, first screen 0 of 368,808 pixels differ
+    from 71 (research\ca-prepush-1111-125420). Fresh verifier (Sonnet):
+    0 of 410 classes the template drops are used by the game.
+  - Music md5 6/6 (sources). Zips pushed as files (build/store/; 71's moved
+    to build/store/71/); the web zip holds 10 files incl. music.pck.
+    butler 14:16 html #2353847 (patch 7.85 MiB), 14:19 windows #2353864
+    (patch 610 KiB), both 72, both processed (butler status 14:20).
+  - Logged out: curl 200, "Version 72", embed 1024x576; frame
+    html-classic.itch.zone/html/19193285-2353847; music.pck there answers
+    200. App's browser: picker -> English -> SHIFT ONE card -> Bay C,
+    ACTIONS 0/7, Ilyan's first line (side-session-notes\local_ff8a10b4…\
+    build72-live-shift1-first-line-logged-out-1424.jpg). Music not heard.
+  - tests/fixtures/checkpoints/build72.json from 72's own source
+    (byte-identical to build71.json: checkpoint format unchanged);
+    test_old_saves_open RELEASED += 72; TESTS PASSED.
+  - Real people (handover 11:40, not rechecked to spare itch): 0 FRG, 0 FS1;
+    at most ~8 strangers have played on itch.
