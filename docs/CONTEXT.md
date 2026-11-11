@@ -4015,3 +4015,31 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     text_driver=Fallback and exclude_filter all tried). Custom web template:
     toolchain installed in WSL (research\ca-ngay-2026-11-11\web-template\
     INSTALL-LOG.md), not built yet.
+- 2026-11-11 (Asus, cont. 151): THE WEB PRESET USES A FORGE-SIZED ENGINE
+  (custom template). Pushed to GitHub, not on itch.
+  - Template C:/Users/minhn/dev/godot-templates/forge-web-4.7.1-2d-nothreads-
+    release.zip (md5 aadeea047a2951ada77b31fb7cff38b8, README.txt beside it):
+    Godot 4.7.1-stable template_release, threads=no, disable_3d=yes,
+    optimize=size_extra, 37 of 58 modules off; ICU text server (text_server_adv)
+    and navigation_2d KEPT. Built in WSL ~/projects/godot-web-template with
+    research\ca-ngay-2026-11-11\web-template\build-adv-nav.sh (log in
+    INSTALL-LOG.md). Not on this machine = the Web export fails: rebuild it
+    with that script, or clear custom_template/release to use the stock one.
+  - Two dead ends, kept for whoever tries again: a Fallback-only template
+    shows NO text at all (also with text_driver="Fallback"); dropping
+    navigation_2d gives 6,300+ console errors (TileMapLayer navigation).
+  - Web download before the first frame (gzip -9): wasm 6.90 + index.pck 3.84
+    + js 0.06 = 10.8 MB (stock template 14.1; build 71 on itch 19.1).
+    music.pck 6.54 MB gzip still carries ICU (follow-up).
+  - Every node/resource type in scenes and scripts is a core 2D class (no 3D,
+    nothing from a dropped module); 38 of 39 textures are lossless.
+  - Gates with the template (12:21-12:26): TESTS PASSED; RUN_CERT kb, pad, vi,
+    --reload (3 reloads); WALK_AUDIT 19; MOUSE_CERT; EXPORT_VERIFIED 17/17.
+    These run on the stock Windows binary - only the browser runs exercise
+    the template itself.
+  - Browser at localhost (app's browser): vi run - dialogue, case board, pause
+    menu, code FP1-SG5H-12C5 decodes to BOARD_OPENED/shift 1/vi; ja run -
+    paragraph wraps with no line opening on 。or 、, pause menu 進行コード
+    FP1-RH0N-2NC5 decodes to BEGAN/shift 1/ja; pt-BR title and first line
+    show their accents; music.pck fetched only after the title; 0 console
+    errors. Not heard by ear. In this font at 1x, G and 6 look alike.
