@@ -4254,3 +4254,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Left from the masher run, not done: a double click on the board's FILE
     bar still opens the report and picks a card (it can no longer file);
     "ONE OF TWO" at the terminal takes both (grading: Minh's).
+- 2026-11-11 (Asus, cont. 157, Game Lab on Fable 5.2): BUILD 74 LIVE ON ITCH
+  22:47 (Minh's "Đẩy build 74" typed in this session; no devlog). Real
+  people who have played it: 0 so far.
+  - Build 74 = de22aff: the sweep's fixes (1ef5721 mouse answers, 0aad546
+    commit plate, 5d4a79f mash guards, a93ef12 AUDIT TERMINAL, d6152f6 focus
+    line) and the other Game Lab session's ec64138 (follow line on the last
+    card; the CrazyGames variant is behind a feature the itch preset does
+    not set) and de22aff (export preset only).
+  - Gates on de22aff 22:27-22:34 in the worktree forge-wt-arm with the
+    machine free: TESTS PASSED; RUN_CERT kb, pad, vi, --reload; WALK_AUDIT
+    19; MOUSE_CERT; EXPORT_VERIFIED 17/17. Music md5 6/6. craft_prepush
+    22:36 with -LiveUrl: DAT, 0 pixels differ from 73's first screen
+    (research\ca-prepush-1111-223430). Zips from the worktree's build/store,
+    web zip checked against the gated export (pck, wasm, music.pck, js the
+    same); hashes in builds.md row 74.
+  - butler 22:40 html #2356405, 22:41 windows #2356411, both 74. Waited as
+    the rule of cont. 154 says, one itch call a minute (ready\wait74.py in
+    the session scratchpad): butler status ticked 22:43; the page said
+    Version 74 at 22:44; html_url answered {"status":"extracting"} at 22:45
+    and 22:46 and named 19193285-2356405 at 22:47. Only then HEAD on
+    index.html, index.pck, index.wasm, music.pck, index.js: all 200,
+    cf-cache-status DYNAMIC. No GET on a game file before the frame was
+    announced.
+  - Checked logged out in the app's browser 22:48: page "Version 74", Run
+    game, frame src html-classic.itch.zone/html/19193285-2356405/index.html
+    at 1024x576, the title drew, no console error. Not played past the title
+    on the live page; audio not heard; Firefox and Safari not tried.
+  - tests/fixtures/checkpoints/build74.json (lo4\gen_fixture.gd on de22aff:
+    shift one, two COMMITs) and RELEASED += 74; test_old_saves_open passes.
+  - NOT done: the follow line at the foot of the itch page (HP's ask; it is
+    a page change, so it waits for Minh's own OK, and the app's browser is
+    not signed in to itch).
