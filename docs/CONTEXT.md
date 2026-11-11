@@ -3986,3 +3986,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     AI-Automation\plans\craft_prepush.ps1; not before 11/11 09:00 (itch
     blocks the Asus). HP takes the load timings to Minh as a hypothesis for
     strangers leaving, not a finding.
+- 2026-11-11 (Asus, cont. 150): PROGRESS CODE FP1; MUSIC AFTER THE TITLE ON
+  THE WEB; TENSION TRACKS OUT OF THE EXPORT. Pushed to GitHub, not on itch.
+  - c162c2b (Cursor grok-4.7-high, batch 5; composer-2.5 ran the same task and
+    was not merged): progress.json keeps the furthest milestone (0 none ...
+    7 ending, never lowered) and a code_salt; the pause menu and the title's
+    SETTINGS show "PROGRESS CODE: FP1-XXXX-XXXX" + the existing "Stopping
+    here is fine..." line. FP1 = version 3, tag FORGE-P-1:. ja string uses
+    進行コード (the subset font has no 捗; fontTools and the full Fusion Pixel
+    fonts are not on the Asus). Test tests/test_progress_code.gd.
+  - dddeafe: export_presets exclude tension_low/high.ogg (unplayed since
+    84936f4). Web pck gzip 8.90 -> 7.61 MB.
+  - c863a18 (composer-2.5): the 4 music tracks ship as build/web/music.pck
+    (preset "Web Music"; export it with `--export-pack "Web Music"
+    build/web/music.pck` after the Web export); scripts/app/music_pack.gd
+    fetches it after the title (cached in user://music.pck) and starts the
+    music; silent until then. Windows keeps the music inside. Web download
+    before the first frame 19.1 -> 14.1 MB gzip. music.pck is 6.6 MB because
+    the exporter adds the engine's ICU data again (follow-up). verify_export
+    loads a music.pck beside the pack. check_completion_code.py reads FP1.
+  - Gates on c863a18: TESTS PASSED; RUN_CERT kb, pad, vi, --reload;
+    WALK_AUDIT 19; MOUSE_CERT; EXPORT_VERIFIED 17/17. build/ holds this
+    candidate (index.pck + music.pck); build 71 is backed up in the session
+    scratchpad build-backup-b71. Before the next itch push run
+    plans\craft_prepush.ps1; the push must upload music.pck with the web zip.
+  - Official Godot 4.7.1 (WinGet) has no Fallback text server, and its web
+    export always packs icudt_godot.dat (include_text_server_data=false,
+    text_driver=Fallback and exclude_filter all tried). Custom web template:
+    toolchain installed in WSL (research\ca-ngay-2026-11-11\web-template\
+    INSTALL-LOG.md), not built yet.
