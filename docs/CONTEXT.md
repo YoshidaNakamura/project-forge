@@ -4339,3 +4339,6 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Its 8 s GIF is first in Screenshots since 13:06, the v2 GIF second;
     checked logged out, byte-identical. The MP4 itself is posted nowhere.
   - No game code changed. tools/capture_trailer_video.gd is untouched.
+  - 13:44, Minh's "Xóa GIF v2" clicked in this session: the v2 GIF taken
+    off the page (it sat second, a near twin of v3). Checked logged out
+    13:45: seven screenshots, v3 first, the six older ones in order.

@@ -94,6 +94,12 @@ page in second place at 13:05, before Save was pressed (the edit tab had
 been closed under the session twice; why the upload was already attached
 was not established). The 7 days still count from 12:40.
 
+**GIF v2 removed 12/11/2026 13:44 AEST** (Minh's "Xóa GIF v2" clicked in
+the Game Lab session): two moving pictures of the same walk sat first and
+second. Checked logged out 13:45: seven screenshots, GIF v3 first, then the
+six older entries in their order; page text the same. The v2 file stays in
+the video folder.
+
 **Banner** (theme editor, Images > Banner): `build/store/project-forge-banner-1280x150.png`,
 built by `tools/build_store_banner.py` - the PROJECT FORGE mark with A DETECTIVE GAME
 beside it, over the gallery band of the key art. Live 08/11/2026 20:50 AEST
