@@ -4327,7 +4327,7 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   GIF ON ITCH, 13:06 (HP relays Minh's wish for a better trailer; Minh's
   "Dùng v3" clicked in this session). Real people who have seen v3: 0.
   - forge-trailer-v3.mp4 (30.0 s, 1080p, -15.9 LUFS) in
-    AI-Automationesearchideo-forge-2026-11-12\: a new Movie Maker
+    AI-Automation\research\video-forge-2026-11-12\: a new Movie Maker
     capture (build/v3cap/capture_v3.gd, ignored; copy beside the video)
     with four pins made on camera and the amber threshold firing on
     camera, the game's Music bus held shut so only its cues are recorded;
