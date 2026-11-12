@@ -4342,3 +4342,50 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - 13:44, Minh's "Xóa GIF v2" clicked in this session: the v2 GIF taken
     off the page (it sat second, a near twin of v3). Checked logged out
     13:45: seven screenshots, v3 first, the six older ones in order.
+- 2026-11-12 (Asus, cont. 161, Game Lab on Fable 5.2): BUILD 74'S WEB
+  EXPORT PLAYED THROUGH ALL THREE SHIFTS IN A BROWSER, 17:02-17:28 (HP
+  relays Minh's "game lab làm tiếp"; one job, chosen for the number "FRG
+  codes from strangers", which stands at 0). Real people in this: 0. Read
+  16:15: 67 views, 18 browser plays, 0 new codes, 0 comments, 0 followers.
+  No game code changed; nothing pushed to itch; no page changed.
+  - Why: no browser run, by a person or an AI, had ever gone past the
+    start of shift three; RUN_CERT is desktop only.
+  - How: build/web (the gated export of 22:34 on 11/11) on localhost with
+    tools/serve_web.py, the app's browser at 1024x576, keyboard, English,
+    played knowing the answers. Shift three from a save made by a copy of
+    tools/playtest_run.gd that stops as shift three opens
+    (build/s3save/gen_s3.gd, ignored) and put into the page's IndexedDB;
+    then shifts one and two from an empty browser. Notes, shots and the
+    save: research\ca-ngay-2026-11-11\quet-loi\CA3-TOI-THE-CUOI-WEB-74.md.
+  - Held: all three shifts, the final choice, the ending cards and the
+    sign-off; FRG-FG02-KVQ2 and FS1-K00D-ZJP0 read off the screen pass
+    tools/check_completion_code.py; a reload mid shift one offers CONTINUE
+    SHIFT ONE; USE AUDIT TERMINAL and the whole COMMIT question show; the
+    focus line shows on a fresh page and goes at the first click.
+  - THE HOLE, from the code to the form (no real person has reached it):
+    the game cannot copy the code (no clipboard call anywhere) though its
+    card says "Paste it"; the form link on the itch page has no target, so
+    it opens over the tab the game runs in (clicked on the live page 17:13,
+    signed in as the owner); after a reload the FRG code is shown nowhere;
+    SETTINGS shows an FP1 code with milestone ENDING, which the checker
+    counts as progress, not as a finished run. The itch frame's allow list
+    has no clipboard-write.
+  - Proposed, NOT done, Minh's call: on the page, the form link in a new
+    tab and "Note it down, then type it" for "Paste it" (whether itch
+    keeps target="_blank" is not known); count FP1/ENDING as finished;
+    build 75 for the card's own wording.
+  - THE 1.25x SIGHTING IS REAL, and cont. 156's "it was the screenshot
+    tool" is wrong: at 17:17, right after a viewport change and a reload,
+    the game laid everything out 1.25 times too large (duty list, COMMIT
+    plate and dialogue cut at the right and bottom) while canvas 1280x720,
+    CSS 1024x576, dpr 1.25, GL buffer and GL viewport 1280x720 read the
+    same as on the good load that followed. Once in seven loads; one
+    deliberate retry did not bring it back. Guess, not checked: the
+    stretch is picked from a root size that is stale when the frame
+    changes size during boot (settings_service.apply_stretch). Not known
+    whether it can happen in itch's fixed frame.
+  - One fresh-context verifier ran the five checks again (all agreed) and
+    caught three overstatements in the note, since put right. Two spots in
+    shift two answer NOTHING IN REACH to a player standing against the
+    object (the dosing station from the pipe column; the boundary aisle
+    from anywhere but left of the striped post).
