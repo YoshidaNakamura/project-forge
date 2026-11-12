@@ -4409,3 +4409,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Not done: the game's own "Paste it" lines (build 75, Minh's call);
     whether an FP1 code with milestone ENDING counts as finished (Minh has
     not decided).
+- 2026-11-13 (Asus, cont. 163, Game Lab on Fable 5.2): THE COUNT FOR THE
+  30/11 GATE TAKES FP1 CODES AT MILESTONE ENDING, 00:25 (Minh left the call
+  to Game Lab; his words came through HP, not typed in this session). Real
+  people: 0 strangers known to have finished (last read 12/11 16:15).
+  - A stranger's form row with no FRG code but a valid FP1 code whose
+    milestone is ENDING counts as "reached an ending, which one unknown",
+    in a line of its own; the gate is FRG + FP1-ENDING, always written as
+    two numbers. By row, columns B and X; two FP1 rows with one salt are
+    one browser (the salt is kept in progress.json); an FRG code and an
+    FP1 code cannot be tied to one person, so the second number may
+    overlap the first. ENDING is recorded when the final choice is
+    committed (main.gd, _record_milestone(ProgressService.ENDING)), before
+    the ending cards.
+  - No code changed: tools/check_completion_code.py already prints
+    milestone_name per code; its SUMMARY still has only progress=. The
+    rule and the list of studio test codes:
+    research\ca-ngay-2026-11-11\quet-loi\SO-NGUOI-THAT-1211.md; the
+    decision: thanh-loc-2026-11-08\DECISIONS.md, 13/11. Not yet run on a
+    real stranger's row (the sheet has one row, a test code).
