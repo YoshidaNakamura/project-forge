@@ -407,7 +407,7 @@ msgstr "подтвердить"
 
 #: scripts/ui/pause_canvas.gd
 msgid "close or pause"
-msgstr "закрыть или пауза"
+msgstr "закрыть или приостановить"
 
 #: scripts/ui/pause_canvas.gd
 msgid "resume shift"

@@ -864,7 +864,7 @@ msgstr "PAS ENCORE — %s D'ABORD"
 
 #: scripts/app/main.gd
 msgid "THE SHIFT MOVED PAST THIS"
-msgstr "LE QUART EST PASSÉ OUTRE"
+msgstr "LE QUART A DÉPASSÉ CE POINT"
 
 #: scripts/app/main.gd
 msgid " · B FILE THE REPORT"

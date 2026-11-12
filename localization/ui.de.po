@@ -864,7 +864,7 @@ msgstr "NOCH NICHT — ERST %s"
 
 #: scripts/app/main.gd
 msgid "THE SHIFT MOVED PAST THIS"
-msgstr "DIE SCHICHT IST DARÜBER HINAUS"
+msgstr "DIE SCHICHT IST DARAN VORBEI"
 
 #: scripts/app/main.gd
 msgid " · B FILE THE REPORT"
