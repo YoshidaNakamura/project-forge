@@ -223,6 +223,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			UiMotion.closed(self)
 			hide()
 			return
+		# C-2: the second click of a double click on the board's FILE bar used
+		# to land on the report and pick the middle conclusion.
+		if click.double_click:
+			return
 		var card := card_at(mouse.position)
 		if card >= 0 and card != _pick():
 			selected_index = card
