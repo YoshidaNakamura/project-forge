@@ -4389,3 +4389,23 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     shift two answer NOTHING IN REACH to a player standing against the
     object (the dosing station from the pipe column; the boundary aisle
     from anywhere but left of the striped post).
+- 2026-11-12 (Asus, cont. 162, Game Lab on Fable 5.2): ITCH PAGE, THE FORM
+  LINK OPENS A NEW TAB, 19:57 (Minh's "Sửa trang itch" clicked in this
+  session; HP's relay of his "duyệt phương án A" at 19:3x was not taken as
+  the OK). Real people: 0 strangers known to have finished build 74.
+  - Two changes in the description (cont. 161's hole): target="_blank" on
+    the feedback-form link, which itch keeps, and "Note it down, then type
+    it into the feedback form (opens in a new tab; 8 quick questions" for
+    "Paste it into the feedback form (8 quick questions".
+  - Done in the editor with real typing over a selection set by script;
+    the target attribute and one non-breaking space the typing left were
+    set on the node and reached the form's textarea at the next real key.
+    Before Save the textarea's text had the fingerprint expected from the
+    old page with only the two swaps.
+  - Checked logged out 19:58 (same fingerprint, screenshots and Version 74
+    as before) and by a click on the live page as the owner: the form came
+    up in a second tab, the game's page stayed. docs/store/itch-page.md
+    has the record. The page's "Updated" stamp moved to 09:56 UTC.
+  - Not done: the game's own "Paste it" lines (build 75, Minh's call);
+    whether an FP1 code with milestone ENDING counts as finished (Minh has
+    not decided).

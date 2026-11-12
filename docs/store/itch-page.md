@@ -100,6 +100,25 @@ second. Checked logged out 13:45: seven screenshots, GIF v3 first, then the
 six older entries in their order; page text the same. The v2 file stays in
 the video folder.
 
+**Form link in a new tab, "Note it down, then type it", live 12/11/2026
+19:57 AEST** (Minh's "Sửa trang itch" clicked in the Game Lab session).
+Why: the game cannot copy its code, and the link used to open the form over
+the tab the game runs in, so a finished player lost the card with the code
+(found 12/11 on the web export; no real player has reached that card yet).
+Two changes in the description, in Minh's Chrome: the link carries
+`target="_blank"` (itch keeps it and its own `rel="nofollow noopener"`), and
+"Paste it into the feedback form (8 quick questions" reads "Note it down,
+then type it into the feedback form (opens in a new tab; 8 quick questions".
+Checked logged out 19:58: the description's text, stripped of spaces, has
+the fingerprint worked out beforehand from the old page with only those two
+swaps (4686 characters, sha256 af0caa33...); seven screenshots in the same
+order; Version 74; outside the description only itch's own tokens, widget
+ids and the "Updated" stamp differ. Clicked on the live page, signed in as
+the owner: the form opened in a second tab and the game's page stayed. The
+game's own cards still say "Paste it" (the last card, shift one's card and
+SETTINGS) until a build changes them. The 7 days of the GIF test still count
+from 12:40; this change falls inside them.
+
 **Banner** (theme editor, Images > Banner): `build/store/project-forge-banner-1280x150.png`,
 built by `tools/build_store_banner.py` - the PROJECT FORGE mark with A DETECTIVE GAME
 beside it, over the gallery band of the key art. Live 08/11/2026 20:50 AEST
@@ -158,7 +177,7 @@ Play on a computer - phones and tablets aren't supported. On a phone? Send yours
 OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
-Paste it into the feedback form (8 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform)
+Note it down, then type it into the feedback form (opens in a new tab; 8 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform with target="_blank")
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
