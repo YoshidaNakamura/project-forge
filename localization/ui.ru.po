@@ -381,7 +381,7 @@ msgstr "UP/DOWN выбор · ENTER подтвердить"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Клавиши не работают? Щёлкните один раз внутри игры."
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "Играйте на компьютере - телефоны и планшеты не поддерживаются."
 
@@ -392,11 +392,6 @@ msgstr "С телефона? Отправьте себе ссылку и отк�
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "ЖУРНАЛ СМЕНЫ"
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
-msgstr "КОД ПРОГРЕССА: %s"
 
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
@@ -437,6 +432,15 @@ msgstr "ещё раз — стереть этот протокол"
 #: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr "назад"
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "КОД ПРОГРЕССА: %s"
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
+msgstr "Можно остановиться здесь: запишите его, а затем введите в форму отзыва на странице игры."
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
@@ -690,8 +694,8 @@ msgid "COMPLETION CODE: %s"
 msgstr "КОД ПРОХОЖДЕНИЯ: %s"
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
-msgstr "Вставьте его в форму отзыва по ссылке на странице игры."
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "Запишите его, а затем введите в форму отзыва на странице игры."
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."
@@ -772,12 +776,8 @@ msgid "SHIFT ONE CODE: %s"
 msgstr "КОД ПЕРВОЙ СМЕНЫ: %s"
 
 #: scripts/app/main.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "Можно остановиться здесь: вставьте его в форму отзыва на странице игры."
-
-#: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
-msgstr "Дальше — вторая смена. Вставьте этот код в форму отзыва на странице игры."
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr "Дальше — вторая смена. Запишите этот код, а затем введите его в форму отзыва на странице игры."
 
 #: scripts/app/main.gd
 #, c-format

@@ -380,7 +380,7 @@ msgstr "UP/DOWN chọn · ENTER xác nhận"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Bấm phím mà không thấy gì? Hãy bấm chuột vào trong game một lần."
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "Hãy chơi trên máy tính - game không hỗ trợ điện thoại và máy tính bảng."
 
@@ -391,11 +391,6 @@ msgstr "Đang dùng điện thoại? Hãy gửi link cho chính mình để mở
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "NHẬT KÝ CA"
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
-msgstr "MÃ TIẾN ĐỘ: %s"
 
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
@@ -436,6 +431,15 @@ msgstr "nhấn lần nữa — xoá hồ sơ này"
 #: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr "quay lại"
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "MÃ TIẾN ĐỘ: %s"
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
+msgstr "Dừng ở đây cũng được: ghi lại mã này, rồi gõ vào form góp ý ở trang game."
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
@@ -689,8 +693,8 @@ msgid "COMPLETION CODE: %s"
 msgstr "MÃ HOÀN THÀNH: %s"
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
-msgstr "Dán mã này vào form góp ý có link ở trang game."
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "Hãy ghi lại mã này, rồi gõ vào form góp ý ở trang game."
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."
@@ -771,12 +775,8 @@ msgid "SHIFT ONE CODE: %s"
 msgstr "MÃ CA MỘT: %s"
 
 #: scripts/app/main.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "Dừng ở đây cũng được: dán mã này vào form góp ý ở trang game."
-
-#: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
-msgstr "Tiếp theo là ca hai. Dán mã này vào form góp ý ở trang game."
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr "Tiếp theo là ca hai. Hãy ghi lại mã này, rồi gõ vào form góp ý ở trang game."
 
 #: scripts/app/main.gd
 #, c-format

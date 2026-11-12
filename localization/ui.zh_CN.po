@@ -381,7 +381,7 @@ msgstr "UP/DOWN 选择 · ENTER 确认"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "按键没反应？请在游戏画面里点一下。"
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "请在计算机上玩 - 不支持手机和平板。"
 
@@ -392,11 +392,6 @@ msgstr "在用手机？把链接发给自己，在计算机上打开。"
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "值班日志"
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
-msgstr "进度码：%s"
 
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
@@ -437,6 +432,15 @@ msgstr "再按一次――清除这份记录"
 #: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr "返回"
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "进度码：%s"
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
+msgstr "在这里停下也可以：请把此码记下来，再填入游戏页面上的意见表。"
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
@@ -690,8 +694,8 @@ msgid "COMPLETION CODE: %s"
 msgstr "完成码：%s"
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
-msgstr "请把此码填入游戏页面上链接的意见表。"
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "请把此码记下来，再填入游戏页面上的意见表。"
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."
@@ -772,12 +776,8 @@ msgid "SHIFT ONE CODE: %s"
 msgstr "第一班完成码：%s"
 
 #: scripts/app/main.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "在这里停下也可以：请把此码填入游戏页面上的意见表。"
-
-#: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
-msgstr "接下来是第二班。请把此码填入游戏页面上的意见表。"
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr "接下来是第二班。请把此码记下来，再填入游戏页面上的意见表。"
 
 #: scripts/app/main.gd
 #, c-format

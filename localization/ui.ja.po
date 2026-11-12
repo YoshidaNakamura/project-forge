@@ -381,7 +381,7 @@ msgstr "UP/DOWN 選択 · ENTER 決定"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "キーが効かないときは、ゲームの中を一度クリックしてください。"
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "パソコンでプレイしてください - モバイルとタブレットには対応していません。"
 
@@ -392,11 +392,6 @@ msgstr "モバイルの方は、リンクを自分に送ってパソコンで開
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "当直日誌"
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
-msgstr "進行コード：%s"
 
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
@@ -437,6 +432,15 @@ msgstr "もう一度 ―― この記録を消去"
 #: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr "戻る"
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "進行コード：%s"
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
+msgstr "ここでやめてもかまいません。コードをメモして、ゲームページのアンケートに入力してください。"
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
@@ -690,8 +694,8 @@ msgid "COMPLETION CODE: %s"
 msgstr "クリアコード：%s"
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
-msgstr "ゲームページにリンクされたアンケートに貼り付けてください。"
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "コードをメモして、ゲームページのアンケートに入力してください。"
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."
@@ -772,12 +776,8 @@ msgid "SHIFT ONE CODE: %s"
 msgstr "第一当直コード：%s"
 
 #: scripts/app/main.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "ここでやめてもかまいません。ゲームページのアンケートに貼り付けてください。"
-
-#: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
-msgstr "次は第二当直です。このコードをゲームページのアンケートに貼り付けてください。"
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr "次は第二当直です。このコードをメモして、ゲームページのアンケートに入力してください。"
 
 #: scripts/app/main.gd
 #, c-format

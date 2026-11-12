@@ -377,7 +377,7 @@ msgstr ""
 msgid "Keys do nothing? Click inside the game once."
 msgstr ""
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr ""
 
@@ -387,11 +387,6 @@ msgstr ""
 
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
-msgstr ""
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
 msgstr ""
 
 #: scripts/ui/pause_canvas.gd
@@ -432,6 +427,15 @@ msgstr ""
 
 #: scripts/ui/pause_canvas.gd
 msgid "back"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
 msgstr ""
 
 #: scripts/ui/pause_canvas.gd
@@ -683,7 +687,7 @@ msgid "COMPLETION CODE: %s"
 msgstr ""
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
+msgid "Note it down, then type it into the feedback form on the game's page."
 msgstr ""
 
 #: scripts/app/main.gd
@@ -764,12 +768,8 @@ msgstr ""
 msgid "SHIFT ONE CODE: %s"
 msgstr ""
 
-#: scripts/ui/pause_canvas.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr ""
-
 #: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr ""
 
 #: scripts/app/main.gd

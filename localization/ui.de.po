@@ -380,7 +380,7 @@ msgstr "UP/DOWN wählen · ENTER bestätigen"
 msgid "Keys do nothing? Click inside the game once."
 msgstr "Tasten reagieren nicht? Klicken Sie einmal ins Spiel."
 
-#: scripts/ui/language_picker.gd scripts/ui/title_screen.gd
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "Spielen Sie am Computer - Handys und Tablets werden nicht unterstützt."
 
@@ -391,11 +391,6 @@ msgstr "Am Handy? Schicken Sie sich den Link und öffnen Sie ihn am Computer."
 #: scripts/ui/log_face.gd scripts/ui/shift_log.gd
 msgid "SHIFT LOG"
 msgstr "SCHICHTPROTOKOLL"
-
-#: scripts/ui/pause_canvas.gd
-#, c-format
-msgid "PROGRESS CODE: %s"
-msgstr "FORTSCHRITTSCODE: %s"
 
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
@@ -436,6 +431,15 @@ msgstr "nochmals — diese Akte löschen"
 #: scripts/ui/pause_canvas.gd
 msgid "back"
 msgstr "zurück"
+
+#: scripts/ui/pause_canvas.gd
+#, c-format
+msgid "PROGRESS CODE: %s"
+msgstr "FORTSCHRITTSCODE: %s"
+
+#: scripts/ui/pause_canvas.gd
+msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
+msgstr "Sie können hier aufhören: Notieren Sie den Code und tippen Sie ihn ins Feedback-Formular der Spielseite ein."
 
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
@@ -689,8 +693,8 @@ msgid "COMPLETION CODE: %s"
 msgstr "ABSCHLUSSCODE: %s"
 
 #: scripts/app/main.gd
-msgid "Paste it into the feedback form linked on the game's page."
-msgstr "Fügen Sie ihn in das Feedback-Formular ein, das auf der Spielseite verlinkt ist."
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "Notieren Sie ihn und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."
@@ -771,12 +775,8 @@ msgid "SHIFT ONE CODE: %s"
 msgstr "CODE DER ERSTEN SCHICHT: %s"
 
 #: scripts/app/main.gd
-msgid "Stopping here is fine: paste it into the feedback form on the game's page."
-msgstr "Hier aufzuhören ist in Ordnung: den Code ins Feedback-Formular der Spielseite einfügen."
-
-#: scripts/app/main.gd
-msgid "Shift two is next. Paste this code in the feedback form on the game's page."
-msgstr "Als Nächstes: die zweite Schicht. Den Code ins Feedback-Formular der Spielseite einfügen."
+msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr "Als Nächstes: die zweite Schicht. Notieren Sie diesen Code und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
 
 #: scripts/app/main.gd
 #, c-format

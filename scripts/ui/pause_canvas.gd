@@ -58,7 +58,7 @@ const LEGEND := Rect2(88, 268, 464, 54)
 ## line that does not fit drops toward 9, that line only. Both rects stay
 ## inside PROGRESS_BOX, clear of the title's text, and clear of each other.
 const PROGRESS_CODE_LINE := "PROGRESS CODE: %s"  # i18n
-const PROGRESS_HINT := "Stopping here is fine: paste it into the feedback form on the game's page."
+const PROGRESS_HINT := "Stopping here is fine: note it down, then type it into the feedback form on the game's page."  # i18n
 const PROGRESS_BOX := Rect2(36, 20, 568, 42)
 const PROGRESS_CODE_RIGHT := 604.0
 const PROGRESS_HINT_X := 36.0

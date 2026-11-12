@@ -73,7 +73,7 @@ const CHAPTER_LIST_PATH := "res://content/chapters.json"
 ## registered shift to replay from there - and ENTER does nothing on it.
 const SIGN_OFF_TITLE := "THE RECORD CLOSES"  # i18n
 const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
-const COMPLETION_CODE_HINT := "Paste it into the feedback form linked on the game's page."  # i18n
+const COMPLETION_CODE_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const FOLLOW_LINE := "Follow GSMstudio on itch.io to hear when the next game is out."  # i18n
 const NEW_GAME_KEYS := "R new game"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
@@ -1292,13 +1292,13 @@ func _present_chapter_end() -> void:
 ## The card stays up this long once its words are all out.
 const CODE_CARD_HOLD_MS := 1500
 const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
-const SHIFT_ONE_CODE_HINT := "Shift two is next. Paste this code in the feedback form on the game's page."  # i18n
+const SHIFT_ONE_CODE_HINT := "Shift two is next. Note this code down, then type it into the feedback form on the game's page."  # i18n
 var _shift_one_code := ""
 
 
 ## Shift one's closing card carries a code of its own (build 67, teardown 85
 ## fault 10): a full run takes about an hour, and a tester who stops after
-## shift one should still have something to paste. FS1, not FRG: the beta's
+## shift one should still have something to note down. FS1, not FRG: the beta's
 ## gate counts full runs only, and the checker counts the two apart. "" on
 ## any other shift's card, and on the portal build, which may not point at
 ## the form.

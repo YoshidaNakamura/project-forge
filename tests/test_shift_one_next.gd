@@ -4,20 +4,21 @@ extends RefCounted
 ## relayed by HP), no longer that stopping is fine: the old line invited a
 ## stranger to quit at the one point most of them reach. The pause menu keeps
 ## its own copy of the old line. The FS1 code still shows. No verdict hint.
-## Written by Claude from the brief, before Cursor's change (batch 8).
+## Written by Claude from the brief, before Cursor's change (batch 8). Batch 16
+## changed only the expected words: "Paste" became "Note ... down, then type".
 
 const ShiftOneCode := preload("res://tests/test_shift_one_code.gd")
-const NEW_EN := "Shift two is next. Paste this code in the feedback form on the game's page."
-const OLD_EN := "Stopping here is fine: paste it into the feedback form on the game's page."
+const NEW_EN := "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+const OLD_EN := "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
 const EXPECTED := {
-	"vi": "Tiếp theo là ca hai. Dán mã này vào form góp ý ở trang game.",
-	"es": "Ahora sigue el turno dos. Pega este código en el formulario de opinión de la página del juego.",
-	"pt_BR": "A seguir, o turno dois. Cole este código no formulário de feedback da página do jogo.",
-	"fr": "Ensuite : le deuxième quart. Collez ce code dans le formulaire de retour de la page du jeu.",
-	"de": "Als Nächstes: die zweite Schicht. Den Code ins Feedback-Formular der Spielseite einfügen.",
-	"ru": "Дальше — вторая смена. Вставьте этот код в форму отзыва на странице игры.",
-	"zh_CN": "接下来是第二班。请把此码填入游戏页面上的意见表。",
-	"ja": "次は第二当直です。このコードをゲームページのアンケートに貼り付けてください。",
+	"vi": "Tiếp theo là ca hai. Hãy ghi lại mã này, rồi gõ vào form góp ý ở trang game.",
+	"es": "Ahora sigue el turno dos. Anota este código y luego escríbelo en el formulario de opinión de la página del juego.",
+	"pt_BR": "A seguir, o turno dois. Anote este código e depois digite-o no formulário de feedback da página do jogo.",
+	"fr": "Ensuite : le deuxième quart. Notez ce code, puis saisissez-le dans le formulaire de retour de la page du jeu.",
+	"de": "Als Nächstes: die zweite Schicht. Notieren Sie diesen Code und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein.",
+	"ru": "Дальше — вторая смена. Запишите этот код, а затем введите его в форму отзыва на странице игры.",
+	"zh_CN": "接下来是第二班。请把此码记下来，再填入游戏页面上的意见表。",
+	"ja": "次は第二当直です。このコードをメモして、ゲームページのアンケートに入力してください。",
 }
 ## Words that would tell the player how their conclusions went.
 const VERDICT_WORDS := ["correct", "right", "wrong", "true", "false", "good", "bad", "well done"]
