@@ -4428,3 +4428,48 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     research\ca-ngay-2026-11-11\quet-loi\SO-NGUOI-THAT-1211.md; the
     decision: thanh-loc-2026-11-08\DECISIONS.md, 13/11. Not yet run on a
     real stranger's row (the sheet has one row, a test code).
+- 2026-11-13 (Asus, cont. 164, Game Lab on Fable 5.2 as coordinator only):
+  THE NIGHT OF 13/11, 01:54-05:20: A BUILD 75 CANDIDATE AND FIVE MORE FIXES,
+  NOTHING ON ITCH (HP relays Minh's order for the night; Fable's weekly
+  share stood at 79%, so four Opus leads in turn wrote the specs and hidden
+  tests and graded, Cursor wrote all game code, 10 runs, quota not out).
+  Real people: 0 strangers known to have finished; nobody played tonight.
+  - BUILD 75 CANDIDATE = 2c467e5 (all gates there, 02:52; its export kept
+    apart with hashes in the session scratchpad): 308c7e1 the three code
+    lines say "Note it down, then type it" for "Paste" in 9 languages (and
+    the pause hint gets its # i18n mark, without which the next string
+    extraction would have dropped it from 8 .po files); 2c467e5 the FRG
+    code is kept in progress.json and shown again in SETTINGS and the pause
+    menu (old progress files load; portal builds hide it).
+  - On top, TIP CANDIDATE = f7ea0fd (all gates again 04:30-04:37, a
+    fresh-context review of 2c467e5..f7ea0fd: nothing found): df757a8 the
+    FIRST STEP line comes about 26 s in, not 40; c0c666a the second click
+    of a double click on the report picks and files nothing (C-2); 5e09f59
+    the board's foot row shrinks to fit at text size 150% (ja was cut; ru,
+    es, de, fr, vi overflowed too; the old fit test measured the English
+    row in every language); e8952a3 shift two's dosing station and boundary
+    aisle answer E where they are drawn; f7ea0fd three UI translation
+    lines (de, fr, ru) out of 41 machine-review items.
+  - No change: C-5 (five mash patterns leave the FS1 card standing; 30
+    presses in 5 s still pass it after 1.7 s, by batch 11's design, and the
+    FS1 code is then shown nowhere: Minh's call). The 1.25x picture: one
+    mechanism reproduced, in the app's hidden browser pane (no animation
+    frames, so the canvas keeps its old size after a viewport change); its
+    numbers differ from the 12/11 sighting, so not proved the same; no code
+    changed. Story text in translation was not touched: 5 of 9 high items
+    confirmed against the English wait for Minh
+    (plans\mau-cursor-foreman\lo23\DICH-NOI-DUNG-CHO-MINH.md). The ja
+    "This browser..." line is wrong but the cut ja font has no ザ.
+  - Seen on the tip's web export on localhost (pieces, not one run): the
+    first-step timing, the double click with the mouse (the browser does
+    mark it), the ja 150% foot row, both shift-two spots, the FRG code on
+    the last card and again in SETTINGS after a reload.
+  - Game Lab ran the whole suite itself on 2c467e5 (03:05) and on f7ea0fd
+    (05:17): TESTS PASSED. The hidden tests of batches 18-22 were only in
+    their batch folders; they are in tests/ from this commit (suite passes
+    with them). build/ holds f7ea0fd's gated export; this commit adds
+    tests and this note only.
+  - Not checked: one unbroken web run of the tip from the first screen to
+    the last card; a real Chrome, Firefox, Safari, the itch frame; pad and
+    7 languages on the web; the FRG code in the pause menu by eye. State
+    and evidence: plans\mau-cursor-foreman\lo16\TRANG-THAI.md and lo17-23.
