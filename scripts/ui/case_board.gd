@@ -72,6 +72,7 @@ func _reword_hint() -> void:
 	var hint := get_node_or_null("HintLabel") as Label
 	if hint != null:
 		hint.text = tr(HINT_MOUSE) if InputGlyphs.mouse else tr(HINT)
+	_fit_hint_font_size()
 
 
 ## Reopened, the board starts clean: the last visit's refused pin is not
@@ -108,6 +109,7 @@ func set_text_scale(scale: float) -> void:
 		var label := get_node_or_null(String(label_name)) as Label
 		if label != null:
 			label.add_theme_font_size_override("font_size", size)
+	_fit_hint_font_size()
 	_refresh()
 
 
@@ -139,6 +141,29 @@ func readout_need() -> float:
 		need = maxf(need, BoardCanvas.words_height(font,
 			String((clue_definitions[clue_id] as Dictionary).get("body", "")), size, width, spacing))
 	return maxf(need, BoardCanvas.words_height(font, _refused_line, size, width, spacing))
+
+
+## TEXT SIZE 150%: translated rows were wider than the 608-px box; ja was cut at the right edge.
+func _fit_hint_font_size() -> void:
+	var hint := get_node_or_null("HintLabel") as Label
+	if hint == null or hint.text.is_empty():
+		return
+	var keys_node := get_node_or_null("HintKeys") as Control
+	var font: Font = keys_node.get_theme_default_font() if keys_node != null else get_theme_default_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	if font == null:
+		return
+	var max_fs: int = BoardCanvas.font_size_for(text_scale)
+	var limit: float = BoardCanvas.HINT.size.x
+	var fs: int = max_fs
+	while fs >= 12:
+		if KeyHintRow.line_width(font, hint.text, fs) <= limit:
+			break
+		fs -= 1
+	if fs < 12:
+		fs = 12
+	hint.add_theme_font_size_override("font_size", fs)
 
 
 func _board_font() -> Font:
