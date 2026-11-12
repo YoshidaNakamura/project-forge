@@ -86,6 +86,12 @@ sources/0 = SubResource("TileSetAtlasSource_qeukt")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7l8ck"]
 size = Vector2(24, 24)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_9dm2k"]
+size = Vector2(52, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3ba7l"]
+size = Vector2(68, 52)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_6k2mg"]
 atlas = ExtResource("2_skirf")
 region = Rect2(128, 0, 32, 48)
@@ -155,7 +161,8 @@ metadata/frame_rect = Rect2(32, 160, 32, 32)
 metadata/hero_scale = 1.5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/DosingManifold" unique_id=1017912632]
-shape = SubResource("RectangleShape2D_7l8ck")
+position = Vector2(-14, 0)
+shape = SubResource("RectangleShape2D_9dm2k")
 
 [node name="BoundaryAisle" type="Area2D" parent="InteractionAnchors" unique_id=707409871]
 position = Vector2(312, 168)
@@ -166,7 +173,8 @@ metadata/display_name = "BOUNDARY AISLE"
 metadata/frame_rect = Rect2(256, 128, 48, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/BoundaryAisle" unique_id=142115767]
-shape = SubResource("RectangleShape2D_7l8ck")
+position = Vector2(-22, -14)
+shape = SubResource("RectangleShape2D_3ba7l")
 
 [node name="Rask" type="Area2D" parent="InteractionAnchors" unique_id=1836400758]
 position = Vector2(488, 232)
