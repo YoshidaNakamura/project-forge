@@ -1568,7 +1568,7 @@ func _offer_controls() -> void:
 		return
 	_controls_offered = true
 	if hud != null and hud.has_method("show_controls"):
-		hud.show_controls(25.0)
+		hud.show_controls(CONTROLS_STRIP_S)
 	UiMotion.beat(self, FIRST_STEP_HINT_S).timeout.connect(_maybe_first_step_hint)
 
 
@@ -2606,14 +2606,16 @@ const ONE_OF_TWO := " · ONE OF TWO"  # i18n
 const NOTHING_IN_REACH := "E · NOTHING IN REACH — WALK CLOSER"  # i18n
 const MISS_HINT_MS := 2500
 var _miss_hint_until := 0
-## A first-time player who has walked shift one for FIRST_STEP_HINT_S without
-## spending an action is told the first step once, where E's words go (build
+## A first-time player who has not spent an action is told the first step once
+## a moment after the key strip has gone, where E's words go (build
 ## 69; oss study 08, Mindustry: a hint shows on a condition measured in play
 ## and is done when the player does the thing; 07, Shattered Pixel Dungeon:
 ## help comes when it is needed). Never after the first COMMIT; a panel or a
 ## fitting in reach defers it, and it is tried again a little later.
 const FIRST_STEP_HINT := "FIRST STEP: WALK TO %s, THEN PRESS E"  # i18n
-const FIRST_STEP_HINT_S := 40.0
+## How long a fresh run's first shift shows the key strip once the briefing is read.
+const CONTROLS_STRIP_S := 25.0
+const FIRST_STEP_HINT_S := CONTROLS_STRIP_S + 1.0
 const FIRST_STEP_RETRY_S := 10.0
 const FIRST_STEP_HINT_MS := 6000
 var _first_step_hint_shown := false
