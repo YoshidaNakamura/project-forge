@@ -81,6 +81,19 @@ served is byte-identical to the source. Not watched playing in a browser.
 of the case board as the first picture; if the ratio does not move, put the
 board back first.
 
+**GIF v3 in first place, live 12/11/2026 13:06 AEST** (Minh's "Dùng v3"
+clicked in the Game Lab session). `forge-loop-v3-560.gif` from the same
+folder (560x315, 80 frames, 8.0 s; sha256 1de4fb9af9011bde…; itch image id
+32133906): the same walk with A DETECTIVE GAME under the name, the card
+"Night shift on a ship." and the lamp read, all in the game's own pixel
+font. The v2 GIF now sits second and the six older entries follow in their
+order: eight screenshots, nothing removed, no page text changed. Checked
+logged out 13:08 to 13:09: v3 first, served file byte-identical to the
+source. Not watched playing in a browser. The upload showed on the public
+page in second place at 13:05, before Save was pressed (the edit tab had
+been closed under the session twice; why the upload was already attached
+was not established). The 7 days still count from 12:40.
+
 **Banner** (theme editor, Images > Banner): `build/store/project-forge-banner-1280x150.png`,
 built by `tools/build_store_banner.py` - the PROJECT FORGE mark with A DETECTIVE GAME
 beside it, over the gallery band of the key art. Live 08/11/2026 20:50 AEST

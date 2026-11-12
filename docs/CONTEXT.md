@@ -4323,3 +4323,19 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     docs/store/itch-page.md has the record.
   - From 12/11 the intro video is Game Lab's job (HP hands over; files in
     AI-Automation\research\video-forge-2026-11-12\).
+- 2026-11-12 (Asus, cont. 160, Game Lab on Fable 5.2): TRAILER V3 AND ITS
+  GIF ON ITCH, 13:06 (HP relays Minh's wish for a better trailer; Minh's
+  "Dùng v3" clicked in this session). Real people who have seen v3: 0.
+  - forge-trailer-v3.mp4 (30.0 s, 1080p, -15.9 LUFS) in
+    AI-Automationesearchideo-forge-2026-11-12\: a new Movie Maker
+    capture (build/v3cap/capture_v3.gd, ignored; copy beside the video)
+    with four pins made on camera and the amber threshold firing on
+    camera, the game's Music bus held shut so only its cues are recorded;
+    cuts on the measured onsets of the Pixabay track; words in the game's
+    pixel font; the game's cues under the music. One fresh-context review
+    (the last of two rounds): better than v2, fix then ship; three of
+    five points taken, two declined, reasons in BRIEF.md. The fixed cut
+    was not reviewed again and nobody has heard it.
+  - Its 8 s GIF is first in Screenshots since 13:06, the v2 GIF second;
+    checked logged out, byte-identical. The MP4 itself is posted nowhere.
+  - No game code changed. tools/capture_trailer_video.gd is untouched.
