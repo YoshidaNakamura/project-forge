@@ -441,6 +441,15 @@ msgstr "FORTSCHRITTSCODE: %s"
 msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
 msgstr "Sie können hier aufhören: Notieren Sie den Code und tippen Sie ihn ins Feedback-Formular der Spielseite ein."
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "ABSCHLUSSCODE: %s"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "Notieren Sie ihn und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
+
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
 msgstr "FENSTER"
@@ -686,15 +695,6 @@ msgstr "ENDEN GEFUNDEN  %d von %d"
 #: scripts/app/main.gd
 msgid "THE RECORD CLOSES"
 msgstr "DIE AKTE WIRD GESCHLOSSEN"
-
-#: scripts/app/main.gd
-#, c-format
-msgid "COMPLETION CODE: %s"
-msgstr "ABSCHLUSSCODE: %s"
-
-#: scripts/app/main.gd
-msgid "Note it down, then type it into the feedback form on the game's page."
-msgstr "Notieren Sie ihn und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."

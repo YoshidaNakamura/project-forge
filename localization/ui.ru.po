@@ -442,6 +442,15 @@ msgstr "КОД ПРОГРЕССА: %s"
 msgid "Stopping here is fine: note it down, then type it into the feedback form on the game's page."
 msgstr "Можно остановиться здесь: запишите его, а затем введите в форму отзыва на странице игры."
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+#, c-format
+msgid "COMPLETION CODE: %s"
+msgstr "КОД ПРОХОЖДЕНИЯ: %s"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "Note it down, then type it into the feedback form on the game's page."
+msgstr "Запишите его, а затем введите в форму отзыва на странице игры."
+
 #: scripts/ui/pause_canvas.gd
 msgid "WINDOW"
 msgstr "ОКНО"
@@ -687,15 +696,6 @@ msgstr "НАЙДЕНО ФИНАЛОВ  %d из %d"
 #: scripts/app/main.gd
 msgid "THE RECORD CLOSES"
 msgstr "ПРОТОКОЛ ЗАКРЫТ"
-
-#: scripts/app/main.gd
-#, c-format
-msgid "COMPLETION CODE: %s"
-msgstr "КОД ПРОХОЖДЕНИЯ: %s"
-
-#: scripts/app/main.gd
-msgid "Note it down, then type it into the feedback form on the game's page."
-msgstr "Запишите его, а затем введите в форму отзыва на странице игры."
 
 #: scripts/app/main.gd
 msgid "Follow GSMstudio on itch.io to hear when the next game is out."

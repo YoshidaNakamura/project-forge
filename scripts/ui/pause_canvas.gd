@@ -57,8 +57,12 @@ const LEGEND := Rect2(88, 268, 464, 54)
 ## The progress code, in the 640x360 frame. The rows' notes are 12 px; a
 ## line that does not fit drops toward 9, that line only. Both rects stay
 ## inside PROGRESS_BOX, clear of the title's text, and clear of each other.
+## The finished run's code sits on the left of the title: the progress code
+## already owns the right, and the two have to stay readable together.
 const PROGRESS_CODE_LINE := "PROGRESS CODE: %s"  # i18n
 const PROGRESS_HINT := "Stopping here is fine: note it down, then type it into the feedback form on the game's page."  # i18n
+const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
+const COMPLETION_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const PROGRESS_BOX := Rect2(36, 20, 568, 42)
 const PROGRESS_CODE_RIGHT := 604.0
 const PROGRESS_HINT_X := 36.0
@@ -82,6 +86,7 @@ func _draw() -> void:
 	var font := _ui_font()
 	if font != null:
 		_draw_progress(font)
+		_draw_completion(font)
 	if menu == null or not "_rows" in menu or menu.settings == null:
 		return
 	if font == null:
@@ -119,6 +124,13 @@ func _progress_code_text() -> String:
 	return String(host.progress_code)
 
 
+func _completion_code_text() -> String:
+	var host := _menu_host()
+	if host == null or not ("completion_code" in host):
+		return ""
+	return String(host.completion_code)
+
+
 ## The two rectangles as drawn: the code on the title's row, then the note
 ## under it. [] when no code is set.
 func progress_rects() -> Array:
@@ -129,6 +141,28 @@ func progress_rects() -> Array:
 	if laid.is_empty():
 		return []
 	return [laid["code_rect"], laid["hint_rect"]]
+
+
+## The completion line as drawn, in the 640x360 frame. [] when none is drawn.
+func completion_rects() -> Array:
+	var font := _ui_font()
+	if font == null:
+		return []
+	var laid := _completion_layout(font)
+	if laid.is_empty():
+		return []
+	return [laid["rect"]]
+
+
+## The hint under the code, in the words drawn now. "" when that line is not drawn.
+func progress_hint() -> String:
+	var font := _ui_font()
+	if font == null:
+		return ""
+	var laid := _progress_layout(font)
+	if laid.is_empty():
+		return ""
+	return String(laid["hint"])
 
 
 func _draw_progress(font: Font) -> void:
@@ -162,7 +196,9 @@ func _progress_layout(font: Font) -> Dictionary:
 	var split := pattern.find("%s")
 	var label := pattern if split < 0 else pattern.substr(0, split)
 	var suffix := "" if split < 0 else pattern.substr(split + 2)
-	var hint := tr(PROGRESS_HINT)
+	# A finished run's code replaces the "stopping here" note: the form wants
+	# that code, and the progress code is still on the row beside it.
+	var hint := tr(COMPLETION_HINT) if not _completion_code_text().is_empty() else tr(PROGRESS_HINT)
 	var title := _title_label()
 	var title_top := 26.0
 	var title_h := 26.0
@@ -185,9 +221,7 @@ func _progress_layout(font: Font) -> Dictionary:
 	var code_size := _fit_code(font, label, code_text, suffix, maxf(0.0, PROGRESS_CODE_RIGHT - limit - 1.0), code_band_h)
 	var code_w := _code_width(font, label, code_text, suffix, code_size)
 	var code_h := _text_height(font, code_size)
-	var code_y := title_top + (title_h - code_h) * 0.5
-	if code_h <= code_band_h:
-		code_y = clampf(code_y, PROGRESS_BOX.position.y, hint_rect.position.y - code_h)
+	var code_y := _row_y(title_top, title_h, code_h, hint_rect.position.y)
 	var code_rect := Rect2(PROGRESS_CODE_RIGHT - code_w, code_y, code_w, code_h)
 	return {
 		"code_rect": code_rect,
@@ -199,6 +233,79 @@ func _progress_layout(font: Font) -> Dictionary:
 		"suffix": suffix,
 		"hint": hint,
 	}
+
+
+## On the title's row, left of the words the label actually draws. The
+## progress code keeps the right; this one has to stay a pixel clear of the
+## centred title and of that code, or the two strings read as one.
+func _completion_layout(font: Font) -> Dictionary:
+	var code_text := _completion_code_text()
+	if code_text.is_empty():
+		return {}
+	var pattern := tr(COMPLETION_CODE_LINE)
+	var split := pattern.find("%s")
+	var label := pattern if split < 0 else pattern.substr(0, split)
+	var suffix := "" if split < 0 else pattern.substr(split + 2)
+	var title := _title_label()
+	var title_top := 26.0
+	var title_h := 26.0
+	var centred_left := PROGRESS_BOX.end.x
+	if title != null:
+		title_top = title.position.y
+		title_h = title.size.y
+		var blocks := _title_blocks(font, title)
+		if blocks.size() >= 2:
+			centred_left = blocks[1].position.x
+	var hint_y := title_top + title_h
+	var right_limit := centred_left - 1.0
+	var progress := _progress_layout(font)
+	if not progress.is_empty():
+		hint_y = (progress["hint_rect"] as Rect2).position.y
+		right_limit = minf(right_limit, (progress["code_rect"] as Rect2).position.x - 1.0)
+	right_limit = minf(right_limit, PROGRESS_BOX.end.x)
+	var band_h := maxf(0.0, hint_y - PROGRESS_BOX.position.y)
+	var max_w := maxf(0.0, right_limit - PROGRESS_HINT_X)
+	var code_size := _fit_code(font, label, code_text, suffix, max_w, band_h)
+	var code_w := _code_width(font, label, code_text, suffix, code_size)
+	var code_h := _text_height(font, code_size)
+	var code_y := _row_y(title_top, title_h, code_h, hint_y)
+	return {
+		"rect": Rect2(PROGRESS_HINT_X, code_y, code_w, code_h),
+		"size": code_size,
+		"label": label,
+		"code": code_text,
+		"suffix": suffix,
+	}
+
+
+func _draw_completion(font: Font) -> void:
+	var laid := _completion_layout(font)
+	if laid.is_empty():
+		return
+	var code_size: int = laid["size"]
+	var code_rect: Rect2 = laid["rect"]
+	var label: String = laid["label"]
+	var code_text: String = laid["code"]
+	var suffix: String = laid["suffix"]
+	var x := code_rect.position.x
+	var baseline := code_rect.position.y + font.get_ascent(code_size)
+	draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, DIM)
+	x += _text_width(font, label, code_size)
+	draw_string(font, Vector2(x, baseline), code_text, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, INK)
+	if not suffix.is_empty():
+		x += _text_width(font, code_text, code_size)
+		draw_string(font, Vector2(x, baseline), suffix, HORIZONTAL_ALIGNMENT_LEFT, -1, code_size, DIM)
+
+
+## Centred on the title's row and held above the hint, the same way the
+## progress code is. A line taller than that band is left where centring put
+## it; fitting the size is _fit_code's job.
+func _row_y(title_top: float, title_h: float, line_h: float, hint_y: float) -> float:
+	var band_h := maxf(0.0, hint_y - PROGRESS_BOX.position.y)
+	var line_y := title_top + (title_h - line_h) * 0.5
+	if line_h <= band_h:
+		line_y = clampf(line_y, PROGRESS_BOX.position.y, hint_y - line_h)
+	return line_y
 
 
 ## Title text as a bar from the label's left edge, and the same text centred

@@ -712,6 +712,7 @@ func _open_settings_from_title() -> void:
 	if pause_menu == null or pause_menu.visible:
 		return
 	pause_menu.progress_code = progress_code()
+	pause_menu.completion_code = stored_completion_code()
 	pause_menu.open(true)
 	_set_paused(true)
 	_sync_player_controls()
@@ -1031,6 +1032,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not pause_menu.visible and not _is_modal_ui_open():
 		_save_where_standing()
 		pause_menu.progress_code = progress_code()
+		pause_menu.completion_code = stored_completion_code()
 		pause_menu.open()
 		_set_paused(true)
 		_sync_player_controls()
@@ -1356,6 +1358,17 @@ func progress_code() -> String:
 	)
 
 
+## The FRG code kept with progress, for the pause menu and the title's
+## SETTINGS. The portal build may not point at the form, and with no
+## progress record there is nothing to show.
+func stored_completion_code() -> String:
+	if SettingsService.portal_build():
+		return ""
+	if progress == null or not progress.has_method("completion_code"):
+		return ""
+	return String(progress.completion_code())
+
+
 func _record_milestone(value: int) -> void:
 	if progress == null or not progress.has_method("record_milestone"):
 		return
@@ -1475,6 +1488,7 @@ func _on_final_choice(choice_id: String) -> void:
 	# The run is on the record the moment it resolves - found endings and the
 	# right to replay must survive whatever the player does next.
 	progress.record_ending(String(resolved.get("id", "")), pillars)
+	_make_completion_code()
 	# And the checkpoint goes: a finished run has nothing to CONTINUE into. Left
 	# on disk, the next launch offered shift three again, briefing and all,
 	# and the decision a second time (R3-02).
@@ -1485,6 +1499,29 @@ func _on_final_choice(choice_id: String) -> void:
 		_queue_dialogue(title, String(card))
 	_present_next_queued()
 	_sync_player_controls()
+
+
+## Made once, when the run resolves, and kept with progress in the same
+## breath: a reload during the ending cards must still show the string the
+## last card already showed. The salt is random, so a second pass must not
+## encode again.
+func _make_completion_code() -> void:
+	if _completion_code.is_empty() and not _ending.is_empty():
+		var true_count := 0
+		for pillar in pillars:
+			if typeof(pillar) == TYPE_DICTIONARY and bool((pillar as Dictionary).get("is_canonical", false)):
+				true_count += 1
+		_completion_code = CompletionCode.encode(
+			String(_ending.get("id", "")),
+			true_count,
+			_refused_pins,
+			# No language chosen reads as the source language.
+			settings.language() if settings.has_language() else SettingsService.SOURCE_LANGUAGE,
+			InputGlyphs.pad,
+			randi() & 0x3FFF,
+		)
+	if not _completion_code.is_empty() and progress != null and progress.has_method("record_completion_code"):
+		progress.record_completion_code(_completion_code)
 
 
 ## The last card of the run: the sign-off. Its ways out are its key row, it
@@ -1498,20 +1535,7 @@ func _present_ending_close() -> void:
 	))
 	if not _ending.is_empty():
 		body = _closing_line()
-		if _completion_code.is_empty():
-			var true_count := 0
-			for pillar in pillars:
-				if typeof(pillar) == TYPE_DICTIONARY and bool((pillar as Dictionary).get("is_canonical", false)):
-					true_count += 1
-			_completion_code = CompletionCode.encode(
-				String(_ending.get("id", "")),
-				true_count,
-				_refused_pins,
-				# No language chosen reads as the source language.
-				settings.language() if settings.has_language() else SettingsService.SOURCE_LANGUAGE,
-				InputGlyphs.pad,
-				randi() & 0x3FFF,
-			)
+		_make_completion_code()
 		if not SettingsService.portal_build():
 			body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
 			body += "\n" + tr(COMPLETION_CODE_HINT)

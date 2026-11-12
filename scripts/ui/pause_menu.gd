@@ -107,6 +107,16 @@ var progress_code: String = "":
 			_redraw_canvas()
 
 
+## The last finished run's FRG code, stamped by Main before every open; empty draws nothing.
+var completion_code: String = "":
+	set(value):
+		if completion_code == value:
+			return
+		completion_code = value
+		if is_node_ready():
+			_redraw_canvas()
+
+
 ## The code line and the note under the title, in the 640x360 frame.
 ## Empty when no code is set.
 func progress_rects() -> Array:
@@ -114,6 +124,25 @@ func progress_rects() -> Array:
 	if canvas != null and canvas.has_method("progress_rects"):
 		return canvas.progress_rects()
 	return []
+
+
+## The completion-code line, in the 640x360 frame. Empty when none is drawn.
+func completion_rects() -> Array:
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas != null and canvas.has_method("completion_rects"):
+		return canvas.completion_rects()
+	return []
+
+
+## The hint under the code, as the canvas draws it now. "" when no progress
+## code is set, so a menu with nothing to note does not invent a line.
+func progress_hint() -> String:
+	if progress_code.is_empty():
+		return ""
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas != null and canvas.has_method("progress_hint"):
+		return String(canvas.progress_hint())
+	return ""
 
 
 func open(title_mode := false) -> void:

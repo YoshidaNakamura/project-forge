@@ -13,7 +13,12 @@ extends RefCounted
 ## replay from have to outlive every wipe, the way finishing a book is not
 ## undone by starting it again.
 
+const CompletionCode := preload("res://scripts/app/completion_code.gd")
 const DEFAULT_PATH := "user://progress.json"
+## Full-run codes only. A progress or shift code shares the shape of a
+## dashed body and must not take this key: the form counts a run by this
+## exact string.
+const FULL_RUN_CODE := "^FRG-[0-9A-Z]{4}-[0-9A-Z]{4}$"
 
 ## Furthest point reached on this machine, in order. A later one never
 ## replaces an earlier one; the progress code reads the highest.
@@ -39,6 +44,8 @@ var _code_salt: int = -1
 # it. On disk because the scene reload between the keypress and the boot
 # forgets everything in memory.
 var _replay_request: Dictionary = {}
+## The last finished run's FRG code, "" until a run has ended.
+var _completion_code: String = ""
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -88,6 +95,31 @@ func record_ending(ending_id: String, pillars: Array) -> void:
 		_endings_seen.append(ending_id)
 	_last_run_pillars = pillars.duplicate(true)
 	save_progress()
+
+
+## The last finished run's code, "" until one has been kept.
+func completion_code() -> String:
+	return _completion_code
+
+
+## Written at once so a reload during the ending cards still has the string
+## the form's duplicate check expects. Anything that is not that full-run
+## code is left unread: an empty value, a progress code, a shift code or a
+## bad check must not replace it, and must not touch the file.
+func record_completion_code(code: String) -> void:
+	if not _full_run_code(code):
+		return
+	_completion_code = code
+	save_progress()
+
+
+func _full_run_code(code: String) -> bool:
+	if code.is_empty():
+		return false
+	var found := RegEx.create_from_string(FULL_RUN_CODE).search(code)
+	if found == null or found.get_string() != code:
+		return false
+	return bool(CompletionCode.decode(code)["ok"])
 
 
 ## Ask the next boot to start at chapter_index, keeping only the conclusions
@@ -181,6 +213,13 @@ func load_progress() -> Dictionary:
 	# use — never a crash, never a made-up milestone.
 	_furthest = _stored_milestone(data.get("furthest", null))
 	_code_salt = _stored_salt(data.get("code_salt", null))
+	# Absent on every file from builds 66-74. A non-string, a short or
+	# malformed string, a bad check, or an FP1/FS1 code is no finished run —
+	# the load still succeeds.
+	_completion_code = ""
+	var stored_code: Variant = data.get("completion_code", "")
+	if typeof(stored_code) == TYPE_STRING and _full_run_code(String(stored_code)):
+		_completion_code = String(stored_code)
 	return {"ok": true, "existed": true}
 
 
@@ -223,6 +262,9 @@ func save_progress() -> Dictionary:
 	}
 	if _code_salt >= 0:
 		payload["code_salt"] = _code_salt
+	# Omitted until a run has ended, so an older file's shape stays put.
+	if not _completion_code.is_empty():
+		payload["completion_code"] = _completion_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
 	var tmp := _path + ".tmp"
@@ -245,6 +287,7 @@ func clear() -> void:
 	_replay_request = {}
 	_furthest = NONE
 	_code_salt = -1
+	_completion_code = ""
 	for path in [_path, _path + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
