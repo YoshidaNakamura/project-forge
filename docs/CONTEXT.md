@@ -4306,3 +4306,20 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     NHAT-KY-CONG-CU.csv with ly_do opening "tokClaude=?" (HP's new rule;
     no per-batch count of Claude tokens was kept). No Zed diff shots were
     taken for these batches.
+- 2026-11-12 (Asus, cont. 159, Game Lab on Fable 5.2): ITCH PAGE, GAMEPLAY
+  GIF FIRST, 12:40 (HP's ask; Minh's "Thêm GIF" clicked in this session).
+  Real people: 0 strangers known to have finished build 74; 65 views and 18
+  browser plays in 30 days (read 11:21).
+  - forge-loop-v2-560.gif (HP's cut of real footage, 6.6 s, 560x315) added
+    to Screenshots in Minh's Chrome and moved to first place; the six older
+    entries keep their order; Save said "Saved". Checked logged out 12:41:
+    seven screenshots, the GIF first, served file byte-identical to the
+    source, page text the same. Not watched playing in a browser.
+  - One slip, put right before saving: a click on "Move up" landed on a
+    neighbour's "Move down" while the list was still moving, and swapped
+    two of the old pictures; moved back, and the saved order was checked
+    against the copy taken before.
+  - The 7 days for views to plays run from 12/11 12:40; read on 19/11.
+    docs/store/itch-page.md has the record.
+  - From 12/11 the intro video is Game Lab's job (HP hands over; files in
+    AI-Automation\research\video-forge-2026-11-12\).

@@ -66,6 +66,21 @@ main promise and sat fourth, behind a walking GIF):
 5. `project-forge-screenshot-4-growth-ring-1280x720.png`
 6. the trailer GIF (320x180, walking to seal C-17)
 
+**Gameplay GIF in first place, live 12/11/2026 12:40 AEST** (HP's ask; Minh's
+"Thêm GIF" clicked in the Game Lab session). `forge-loop-v2-560.gif` from
+`AI-Automation\research\video-forge-2026-11-12\` (560x315, 66 frames at 10 a
+second, 6.6 s, loops; sha256 fa701acc04d3d69b…; itch image id 32133198): the
+walk to seal C-17 under the PROJECT FORGE name, the card "Night shift on a
+ship.", then the seal lamp read. It sits above the six entries listed here,
+which keep their order; nothing was removed and no page text changed.
+Checked logged out 12:41 to 12:42: seven screenshots, the GIF first, the file
+served is byte-identical to the source. Not watched playing in a browser.
+**The test:** does a moving picture of real play raise views to plays? Count
+7 days from 12/11 12:40 (read on 19/11) against the baseline read 12/11
+11:21: 65 views, 18 browser plays in 30 days. This undoes the 08/11 choice
+of the case board as the first picture; if the ratio does not move, put the
+board back first.
+
 **Banner** (theme editor, Images > Banner): `build/store/project-forge-banner-1280x150.png`,
 built by `tools/build_store_banner.py` - the PROJECT FORGE mark with A DETECTIVE GAME
 beside it, over the gallery band of the key art. Live 08/11/2026 20:50 AEST
