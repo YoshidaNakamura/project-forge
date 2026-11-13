@@ -22,7 +22,7 @@
   "clues.second_growth.body": "Rask dice que segundo crecimiento no es un término agronómico. Un campo que se recupera es una recuperación. El segundo crecimiento es lo que queda en pie sobre un terreno cuando lo primero que había ha desaparecido. Todo el expediente del protocolo está escrito con ese vocabulario.",
   "clues.second_growth.source.label": "Dr Sofi Rask",
   "clues.index_fail.title": "Ensayo SG-2: ENSAYO FALLIDO",
-  "clues.index_fail.body": "Fracción comestible del 4.1 por ciento frente a un mínimo alimentario del 60 por ciento. Proteína en trazas. Cierre del dosel en nueve días, marcado exceso vegetativo. Viabilidad del banco de semillas competidor del 3 por ciento, marcado lecho estéril. Dispersión de estolones de 2.4 m por ciclo, marcado exceso de contención. Estado: ENSAYO FALLIDO — SE RECOMIENDA TERMINACIÓN.",
+  "clues.index_fail.body": "Fracción comestible del 4.1 por ciento frente a un mínimo alimentario del 60 por ciento. Proteína en trazas. Cierre del dosel en nueve días, marcado exceso vegetativo. Viabilidad del banco de semillas competidor del 3 por ciento, marcado lecho estéril. Dispersión de estolones de 2.4 m por ciclo, marcado rebase del límite de contención. Estado: ENSAYO FALLIDO — SE RECOMIENDA TERMINACIÓN.",
   "clues.index_fail.source.label": "Terminal de índices de nutrientes",
   "clues.closure_tags.title": "Etiquetas impresas antes de la admisión",
   "clues.closure_tags.body": "Las etiquetas de bandeja de SG-2 salen del lote de impresión 0447-S, fechado doce días antes de que llegara la cepa. Los campos impresos son CIERRE ≤ 10 d, SUPRESIÓN DE COMPETIDORES ≥ 95 por ciento, DISPERSIÓN ≥ 2.0 m, SUSTRATO sin dosificar ≤ 12 °C. No hay campo para masa comestible ni campo para proteína.",
