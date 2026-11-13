@@ -4537,3 +4537,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     live itch frame. Not fixed, seen in passing:
     scripts/ui/language_picker.gd line 46 compares the same kind of eval
     answer with true, so its phone check very likely always says no.
+- 2026-11-13 (Asus, cont. 167, Game Lab on Fable 5.2): BUILD 76 LIVE ON ITCH
+  18:46 (Minh's "Đẩy build 76" typed in this session; no devlog). Real
+  people who have played it: 0 so far.
+  - Build 76 = 55ffcfa: build 75 plus the O key that opens the feedback
+    form with the code filled in (cont. 166). Gates on 55ffcfa by the lead
+    (17:14 export, index.pck ffde10bb...), the whole suite again by Game
+    Lab 17:27.
+  - Before the push: music md5 6/6; both zips byte for byte the gated
+    export; craft_prepush 18:39 with -LiveUrl: DAT, 0 pixels differ from
+    75's first screen (research\ca-prepush-1113-183932). Hashes in
+    builds.md row 76.
+  - butler 18:41 html #2373147, windows #2373148, both 76. Waited by the
+    rule (one itch call a minute): status ticked 18:42, the page said
+    Version 76 at 18:43 (fetched logged out: the note-it-down line, the
+    form link's new tab and seven screenshots all there), html_url named
+    19193285-2373147 at 18:46; then HEAD on six files: all 200.
+  - ON THE LIVE PAGE, in Minh's Chrome signed in as the owner, 18:48: Run
+    game drew the title in the new frame; SETTINGS showed O open the form;
+    one real press of O opened the Google form in a second tab with
+    FP1-R01S-KGC6 in its progress-code box, and the game's tab stayed on
+    SETTINGS still saying O open the form. The form was not filled or
+    sent. This is the first check of the key inside itch's own frame. Not
+    tried there: the two cards, the mouse, a logged-out browser running
+    the game, Firefox, Safari, the Windows build.
+  - Seen there: at a 1536-wide window itch's own floating buttons (Add To
+    Collection, the jam link) lie over the frame's top right corner and
+    cover the end of the PROGRESS CODE in SETTINGS.
+  - tests/fixtures/checkpoints/build76.json and RELEASED += 76;
+    test_old_saves_open passes.
+  - THE GATE FOR THIS KEY (Minh, through HP): 7 days from 13/11 18:46. If
+    itch shows 15 or more plays in them and the sheet still has 0 codes
+    from strangers, stop spending on measuring. Read on 20/11.
