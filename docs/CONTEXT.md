@@ -4473,3 +4473,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     the last card; a real Chrome, Firefox, Safari, the itch frame; pad and
     7 languages on the web; the FRG code in the pause menu by eye. State
     and evidence: plans\mau-cursor-foreman\lo16\TRANG-THAI.md and lo17-23.
+- 2026-11-13 (Asus, cont. 165, Game Lab on Fable 5.2): BUILD 75 LIVE ON ITCH
+  10:36 (Minh's "Đẩy bản cuối f7ea0fd" clicked in this session; no devlog).
+  Real people who have played it: 0 so far.
+  - Build 75 = f7ea0fd: cont. 164's seven changes (note-it-down wording in
+    9 languages, the FRG code kept and shown again in SETTINGS, first-step
+    line at 26 s, double click on the report, board foot at 150%, shift
+    two's reach, three UI translation lines). Gates on f7ea0fd 04:30-04:37
+    (lead 3), the whole suite again by Game Lab 05:17; build/ still held
+    that export (index.pck a65c9331...).
+  - Before the push: music md5 6/6; tools/package_store_assets.py, both
+    zips byte for byte the gated export; craft_prepush 10:30 with -LiveUrl:
+    DAT, 0 pixels differ from 74's first screen
+    (research\ca-prepush-1113-103031). Hashes in builds.md row 75.
+  - butler 10:32 html #2370578, windows #2370580, both 75. Waited by the
+    rule (wait74.py, one itch call a minute): status ticked 10:32, the page
+    said Version 75 at 10:33, html_url answered extracting twice and named
+    19193285-2370578 at 10:36. Only then HEAD on index.html, index.js,
+    index.pck, index.wasm, music.pck, the audio worklet: all 200,
+    cf-cache-status DYNAMIC.
+  - Checked logged out in the app's browser 10:37: Version 75, the frame
+    src is the new one at 1024x576, Run game drew the language picker, no
+    console error; the form link still opens a new tab; seven screenshots.
+    Not played past the language picker on the live page (that click is
+    one logged-out view and one play in itch's count).
+  - tests/fixtures/checkpoints/build75.json (lo4\gen_fixture.gd on the
+    pushed source) and RELEASED += 75; test_old_saves_open passes.
+  - Not done: a Zed diff shot for batches 16-22; one unbroken run of 75 on
+    the live page; real Chrome, Firefox, Safari. The page's "Paste" is gone
+    since 12/11 and the game's since this build, so page and game agree.
