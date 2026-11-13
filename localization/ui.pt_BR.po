@@ -1004,8 +1004,8 @@ msgstr "Ilyan, supervisor do porão, gravado"
 
 #: content/chapter_2.json
 msgid "Ring Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, supervisor do anel, gravado"
+msgstr "Adeyemi, responsável pelo anel, gravado"
 
 #: content/chapter_3.json
 msgid "Block Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, supervisor do bloco, gravado"
+msgstr "Adeyemi, responsável pelo bloco, gravado"
