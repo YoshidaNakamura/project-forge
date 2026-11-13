@@ -24,6 +24,9 @@ const INSTRUCTION_FREE := "Walking, reading and the case board"  # i18n
 signal confirmed
 signal cancelled
 signal dismissed
+## O, or a click on its words, on a ceremony card that carries a code. The
+## card stays up: a browser only opens the tab from the press itself.
+signal form_requested
 ## A ceremony is coming up: Main clears the HUD, the marker, the glints, the
 ## prompt and the captions from behind it.
 signal ceremony_started
@@ -222,6 +225,9 @@ var _cost := {}
 ## card holds against ENTER and ESC once its words are out (`hold`) - the
 ## sign-off, whose ways out are its keys (R3-02).
 var ceremony_keys := CEREMONY_CONTINUE
+## The translated form segment at the end of the ceremony key row. Empty
+## leaves that row as ceremony_keys alone.
+var form_pair: String = ""
 var _held := false
 ## The commit plate takes no key for OPEN_GUARD_MS after it opens (the
 ## report's pattern, R3-02): on a pad A is interact and confirm at once, and
@@ -319,6 +325,9 @@ func present_held(speaker: String, body: String, hold: float) -> void:
 ## - a moving, fading panel would pull the cover off the grid and show the
 ## room through it; or the beat's hold.
 func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
+	# Every arrival starts without a form segment, so a card that has no code
+	# cannot keep the previous card's key.
+	form_pair = ""
 	_dismiss_hold_ms = 0
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
@@ -447,6 +456,7 @@ func hold_dismissal(msec: int) -> void:
 
 
 func dismiss() -> void:
+	form_pair = ""
 	awaiting_confirmation = false
 	if _ceremony:
 		_ceremony_dismissed_msec = Time.get_ticks_msec()
@@ -470,6 +480,14 @@ func set_text_scale(scale: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	# The form key is only live once the ceremony's words are out. Anything
+	# else, and every press while no form pair is shown, is handled below as
+	# it always was.
+	if not form_pair.is_empty() and _ceremony and not _revealing and not _veiling and not _holding \
+			and (_is_form_key(event) or _is_form_click(event)):
+		form_requested.emit()
+		_mark_input_handled()
 		return
 	# Matched exactly: ALT+ENTER is the full-screen key, not ENTER (R3-02).
 	var accept := event.is_action_pressed("ui_accept", false, true)
@@ -570,6 +588,66 @@ func confirm_chip_rect() -> Rect2:
 func _is_click(event: InputEvent) -> bool:
 	var click := event as InputEventMouseButton
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+
+
+## O opens the form. Ctrl, alt and meta belong to the browser and the desktop,
+## and a repeated key is not a new press.
+func _is_form_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_O \
+		and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
+
+
+## A left click on the form pair, in the coordinates the click arrives in.
+func _is_form_click(event: InputEvent) -> bool:
+	if not _is_click(event):
+		return false
+	return form_pair_rect().has_point((event as InputEventMouseButton).position)
+
+
+## The words the ceremony key row draws. The form segment is added; ceremony_keys
+## itself is left for the tests to read.
+func ceremony_row_text() -> String:
+	if form_pair.is_empty():
+		return tr(ceremony_keys)
+	return tr(ceremony_keys) + " · " + form_pair
+
+
+## Sets the form segment and redraws the key row. Empty clears it.
+func set_form_pair(text: String) -> void:
+	form_pair = text
+	if _ceremony_keys != null:
+		_ceremony_keys.queue_redraw()
+
+
+## The form pair as the row draws it: the last pair of ceremony_row_text(),
+## full row height, in the same coordinates confirm_chip_rect() uses. Empty
+## while there is no pair, the card is not up, or the row is still hidden.
+func form_pair_rect() -> Rect2:
+	if form_pair.is_empty() or not visible or not _ceremony or _revealing or _veiling:
+		return Rect2()
+	if _ceremony_keys == null:
+		return Rect2()
+	var font := get_theme_default_font()
+	if font == null:
+		return Rect2()
+	var font_size := 12
+	var pairs := KeyHintRow.parse(ceremony_row_text())
+	if pairs.is_empty():
+		return Rect2()
+	for pair in pairs:
+		pair[0] = InputGlyphs.keys(pair[0])
+	var pair_gap := KeyHintRow._gap(KeyHintRow.PAIR_GAP, font_size)
+	var total := 0.0
+	for pair in pairs:
+		total += KeyHintRow._pair_width(font, pair, font_size) + pair_gap
+	total -= pair_gap
+	var box := _ceremony_keys.get_global_rect()
+	var x := floorf((box.size.x - total) / 2.0)
+	for index in range(pairs.size() - 1):
+		x += KeyHintRow._pair_width(font, pairs[index], font_size) + pair_gap
+	var width := KeyHintRow._pair_width(font, pairs[pairs.size() - 1], font_size)
+	return Rect2(box.position.x + x, box.position.y, width, box.size.y)
 
 
 func _is_pad_b(event: InputEvent) -> bool:
@@ -1367,7 +1445,7 @@ func _resolve_nodes() -> void:
 		_ceremony_keys.visible = false
 		add_child(_ceremony_keys)
 		_ceremony_keys.draw.connect(func() -> void:
-			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), tr(ceremony_keys),
+			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_row_text(),
 				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
 	if _continue_keys == null:
 		_continue_keys = Control.new()

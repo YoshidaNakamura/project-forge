@@ -81,6 +81,19 @@ const REPLAY_KEYS := "%s~ replay"  # i18n
 ## title SELECT returns to lists a REPLAY entry per shift.
 const PAD_REPLAY_PROMPT := "B returns to the title, where REPLAY SHIFT goes back to one shift, keeping what came before it."  # i18n
 const SHIFT_NAMES := ["SHIFT ONE", "SHIFT TWO", "SHIFT THREE"]  # i18n
+## One address for every screen that opens the feedback form, so a card and
+## the pause menu cannot send the player to two different pages.
+const FORM_URL := "https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform?usp=pp_url"
+## The form's box for a run code (FRG- or FS1-). Named here so the URL is
+## assembled in one place and nothing else is ever added to it.
+const FORM_RUN_ENTRY := "entry.262892784"
+## The form's box for a progress code (FP1-).
+const FORM_PROGRESS_ENTRY := "entry.1607015164"
+## An extra way onto the form. The "note it down" lines stay for a player
+## whose browser will not open the tab.
+const FORM_KEY := "O open the form"  # i18n
+## The same key row when the tab was refused, so those lines are still the way.
+const FORM_BLOCKED := "O no tab opened"  # i18n
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
 const TRANSCRIPT_LIMIT := 200
@@ -134,6 +147,10 @@ var _ending_offered := false
 var _refused_pins := 0
 ## Generated once when the ending sign-off first shows; reused if it returns.
 var _completion_code := ""
+## The code on the card that is up, so the form opens for that card alone.
+var _card_form_code: String = ""
+## Tests set it so nothing really opens.
+var form_opener: Callable = Callable()
 # The target the player is standing at, and the bracket that marks it. The
 # marker is a child of the current room so it can never outlive the door it
 # points at.
@@ -773,6 +790,8 @@ func _wire_signals() -> void:
 			dialogue.cancelled.connect(_on_dialogue_cancelled)
 		if dialogue.has_signal("dismissed"):
 			dialogue.dismissed.connect(_on_dialogue_dismissed)
+		if dialogue.has_signal("form_requested"):
+			dialogue.form_requested.connect(_on_card_form_requested)
 		if dialogue.has_signal("ceremony_started"):
 			dialogue.ceremony_started.connect(_sync_player_controls)
 		if "kind_lookup" in dialogue:
@@ -865,6 +884,73 @@ func _wire_pause_menu() -> void:
 	if pause_menu.has_signal("resume_requested") \
 			and not pause_menu.resume_requested.is_connected(_on_resume_requested):
 		pause_menu.resume_requested.connect(_on_resume_requested)
+	if pause_menu.has_signal("form_requested") \
+			and not pause_menu.form_requested.is_connected(_on_pause_form_requested):
+		pause_menu.form_requested.connect(_on_pause_form_requested)
+
+
+## The only place a form URL is made. Empty on the portal build, and when
+## neither code is one the form's boxes can hold. Nothing about the player
+## is ever added.
+static func form_url(run_code: String, progress_code: String) -> String:
+	if SettingsService.portal_build():
+		return ""
+	var run := run_code if _is_form_code(run_code, "^(FRG|FS1)-[0-9A-Z]{4}-[0-9A-Z]{4}$") else ""
+	var progress := progress_code if _is_form_code(progress_code, "^FP1-[0-9A-Z]{4}-[0-9A-Z]{4}$") else ""
+	if run.is_empty() and progress.is_empty():
+		return ""
+	var url := FORM_URL
+	if not run.is_empty():
+		url += "&" + FORM_RUN_ENTRY + "=" + run.uri_encode()
+	if not progress.is_empty():
+		url += "&" + FORM_PROGRESS_ENTRY + "=" + progress.uri_encode()
+	return url
+
+
+## A code is put on the form only when the whole string is one the box accepts.
+static func _is_form_code(code: String, pattern: String) -> bool:
+	var regex := RegEx.create_from_string(pattern)
+	return regex != null and regex.search(code) != null
+
+
+## True only when the tab or the shell is known to have opened. A browser that
+## blocks the tab, an empty address, and the portal build all leave it shut.
+static func open_form_url(url: String) -> bool:
+	if url.is_empty() or SettingsService.portal_build():
+		return false
+	if OS.has_feature("web"):
+		# noopener in the features would make window.open return null always,
+		# so the opener is cut by hand after a real window comes back.
+		var script := "(function(u){var w=window.open(u,\"_blank\");if(!w){return false;}try{w.opener=null;}catch(e){}return true;})(" + JSON.stringify(url) + ")"
+		var opened: Variant = JavaScriptBridge.eval(script, true)
+		return typeof(opened) == TYPE_BOOL and opened == true
+	return OS.shell_open(url) == OK
+
+
+## Every open goes through here, in the same call as the key or the click, so
+## a browser counts it as the player's own action. An empty address opens
+## nothing, including a test's stand-in.
+func _open_form(url: String) -> bool:
+	if url.is_empty():
+		return false
+	if form_opener.is_valid():
+		return bool(form_opener.call(url))
+	return open_form_url(url)
+
+
+## The card stays up. Only the key row changes, and only to say the tab did
+## not open. An empty card code is not a request.
+func _on_card_form_requested() -> void:
+	if _card_form_code.is_empty():
+		return
+	var ok := _open_form(form_url(_card_form_code, ""))
+	dialogue.set_form_pair(tr(FORM_KEY) if ok else tr(FORM_BLOCKED))
+
+
+## The menu stays open. The footer says when the tab did not.
+func _on_pause_form_requested() -> void:
+	var ok := _open_form(form_url(pause_menu.completion_code, pause_menu.progress_code))
+	pause_menu.form_blocked = not ok
 
 
 func _on_resume_requested() -> void:
@@ -1234,7 +1320,8 @@ func _present_next_queued() -> bool:
 
 func _on_dialogue_dismissed() -> void:
 	# Whatever went down, the sign-off is no longer up (it comes back below
-	# if it was, and says so again).
+	# if it was, and says so again). The card's code goes with it.
+	_card_form_code = ""
 	_sign_off_up = false
 	if _present_next_queued():
 		return
@@ -1286,6 +1373,10 @@ func _present_chapter_end() -> void:
 		dialogue.present(String(closing.get("title", tr("END OF SHIFT"))), body)
 	if not code_lines.is_empty() and dialogue != null and dialogue.has_method("hold_dismissal"):
 		dialogue.hold_dismissal(CODE_CARD_HOLD_MS)
+	if not code_lines.is_empty():
+		_card_form_code = _shift_one_code
+		if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+			dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
 
 
@@ -1554,6 +1645,12 @@ func _present_ending_close() -> void:
 		dialogue.present_ceremony(SIGN_OFF_TITLE, body, _ending_accent(), keys, true)
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(SIGN_OFF_TITLE, body)
+	# The body carries the code only off the portal build. A pad press would
+	# not count as the player's own action, so the tab would be blocked.
+	if not SettingsService.portal_build() and not _completion_code.is_empty():
+		_card_form_code = _completion_code
+		if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+			dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
 
 

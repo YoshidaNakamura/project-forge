@@ -433,6 +433,14 @@ msgstr "再按一次――清除这份记录"
 msgid "back"
 msgstr "返回"
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr "O 打开意见表"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr "O 未能打开"
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"

@@ -429,6 +429,14 @@ msgstr ""
 msgid "back"
 msgstr ""
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr ""
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr ""
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"

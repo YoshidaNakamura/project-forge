@@ -432,6 +432,14 @@ msgstr "de novo — apagar este registro"
 msgid "back"
 msgstr "voltar"
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr "O abrir o formulário"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr "O não abriu"
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"

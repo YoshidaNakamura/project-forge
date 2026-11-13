@@ -1,5 +1,7 @@
 extends Control
 
+const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+
 ## The pause menu's instruments and keycaps.
 ##
 ## Volumes read as the same ten-segment gauge the HUD uses for the shift's
@@ -45,6 +47,10 @@ const ARMED_LEFT := [[["ESC"], "keep it"]]  # i18n
 const ARMED_RIGHT := [["R"], "again \u2014 erase this record"]  # i18n
 ## Over the title the menu is SETTINGS, and the only way on is back.
 const TITLE_FOOT := [[["ESC"], "back"]]  # i18n
+## The same words as Main's. A pad never shows them: a browser would not count
+## that press as the player's own action, so the tab would be blocked.
+const FORM_KEY := "O open the form"  # i18n
+const FORM_BLOCKED := "O no tab opened"  # i18n
 const MARGIN := 36.0
 ## The footer's baseline: the y _draw passes to _draw_footer. The keycaps
 ## stand one px above it, 14 px tall — the footer row a click answers.
@@ -490,12 +496,19 @@ func _notched_frame(rect: Rect2, colour: Color) -> void:
 ## device in the player's hands: on a pad the keys are its buttons (Q is Y),
 ## and the new-game line is dropped - a pad has no R, and its SELECT resumes;
 ## NEW GAME stays on the title (R3-02). `side` is "left", the free ways back,
-## or "right", the record's erasure in the danger rust.
-static func footer(armed: bool, from_title: bool) -> Array:
+## or "right", the record's erasure in the danger rust. `form`, when set and
+## not on a pad and not while R is armed, adds a "form" pair after the ways
+## back: a pad press would not open a tab the browser counts as the player's.
+static func footer(armed: bool, from_title: bool, form: String = "") -> Array:
 	var pairs: Array = []
 	var left: Array = TITLE_FOOT if from_title else (ARMED_LEFT if armed else FOOT_LEFT)
 	for item in left:
 		pairs.append([InputGlyphs.keys(item[0]), String(TranslationServer.translate(item[1])), "left"])
+	if not form.is_empty() and not armed and not InputGlyphs.pad:
+		var parsed: Array = KeyHintRow.parse(form)
+		if not parsed.is_empty():
+			var segment: Array = parsed[0]
+			pairs.append([InputGlyphs.keys(segment[0]), String(segment[1]), "form"])
 	if from_title or InputGlyphs.pad:
 		return pairs
 	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT
@@ -532,6 +545,40 @@ func resume_pair_rect() -> Rect2:
 	return Rect2(_footer_origin() + row.position, row.size)
 
 
+## The form pair as _draw_footer paints it, in the coordinates row_at takes.
+## Empty when the footer has no form pair. The same vertical extent as the
+## resume pair, so a translation cannot drift from the click.
+func form_pair_rect() -> Rect2:
+	var font := _ui_font()
+	var host := _menu_host()
+	if font == null or host == null:
+		return Rect2()
+	var armed := host.has_method("erase_armed") and bool(host.erase_armed())
+	var form := ""
+	if host.has_method("form_pair_text"):
+		form = String(host.form_pair_text())
+	var x := MARGIN
+	var width := 0.0
+	var found := false
+	for pair in footer(armed, bool(host.get("from_title")), form):
+		if String(pair[2]) == "form":
+			width = _pair_width(font, pair[0], String(pair[1]))
+			found = true
+			break
+		if String(pair[2]) != "right":
+			x += _pair_width(font, pair[0], String(pair[1])) + 34.0
+	if not found:
+		return Rect2()
+	var row := Rect2(x, FOOTER_Y - 1.0, width, FOOTER_CAP_H)
+	var baseline := FOOTER_Y + 10.0
+	var top := minf(row.position.y, baseline - font.get_ascent(12))
+	var bottom := maxf(row.end.y, baseline + font.get_descent(12))
+	top = clampf(top, row.position.y - 3.0, row.position.y)
+	bottom = clampf(bottom, row.end.y, row.end.y + 3.0)
+	row = Rect2(row.position.x, top, width, bottom - top)
+	return Rect2(_footer_origin() + row.position, row.size)
+
+
 ## Where the footer is drawn, in the coordinates row_at takes: the canvas's
 ## place on the viewport once it is in the tree, its place in the menu before.
 func _footer_origin() -> Vector2:
@@ -546,13 +593,16 @@ func _footer_origin() -> Vector2:
 
 func _draw_footer(font: Font, y: float) -> void:
 	var armed: bool = menu.has_method("erase_armed") and bool(menu.erase_armed())
+	var form := ""
+	if menu.has_method("form_pair_text"):
+		form = String(menu.form_pair_text())
 	var x := MARGIN
-	for pair in footer(armed, bool(menu.get("from_title"))):
+	for pair in footer(armed, bool(menu.get("from_title")), form):
 		if String(pair[2]) == "right":
 			var width := _pair_width(font, pair[0], pair[1])
 			_pair(font, floorf(size.x - MARGIN - width), y, pair[0], pair[1], WARN)
 		else:
-			# The ways back cost nothing.
+			# The ways back cost nothing, and neither does opening the form.
 			x = _pair(font, x, y, pair[0], pair[1], UiPalette.FREE) + 34.0
 
 

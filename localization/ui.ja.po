@@ -433,6 +433,14 @@ msgstr "もう一度 ―― この記録を消去"
 msgid "back"
 msgstr "戻る"
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr "O アンケートを開く"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr "O 開けませんでした"
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"

@@ -432,6 +432,14 @@ msgstr "nochmals — diese Akte löschen"
 msgid "back"
 msgstr "zurück"
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr "O Formular öffnen"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr "O nicht geöffnet"
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"

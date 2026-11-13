@@ -13,6 +13,8 @@ extends CanvasLayer
 ## reach for the tree itself.
 
 signal resume_requested
+## O, or a click on the form words, opens the feedback form. The menu stays.
+signal form_requested
 signal restart_requested
 ## Q: the shift is saved where it stands and the game goes to its title.
 signal title_requested
@@ -25,6 +27,7 @@ signal captions_changed
 signal language_changed
 
 const SettingsService := preload("res://scripts/app/settings_service.gd")
+const PauseCanvas := preload("res://scripts/ui/pause_canvas.gd")
 
 # 22, not 26: eight rows (three buses, display, language, camera, captions,
 # text size) fill the 176-px tray exactly. The portal build has seven rows
@@ -117,6 +120,16 @@ var completion_code: String = "":
 			_redraw_canvas()
 
 
+## The form tab did not open. The footer says so until the menu is opened again.
+var form_blocked: bool = false:
+	set(value):
+		if form_blocked == value:
+			return
+		form_blocked = value
+		if is_node_ready():
+			_redraw_canvas()
+
+
 ## The code line and the note under the title, in the 640x360 frame.
 ## Empty when no code is set.
 func progress_rects() -> Array:
@@ -147,6 +160,7 @@ func progress_hint() -> String:
 
 func open(title_mode := false) -> void:
 	from_title = title_mode
+	form_blocked = false
 	var heading := get_node_or_null("Root/Title") as Label
 	if heading != null:
 		heading.text = tr("SETTINGS") if title_mode else tr("SHIFT PAUSED")
@@ -390,6 +404,29 @@ func resume_at(point: Vector2) -> bool:
 	return rect.has_area() and rect.has_point(point)
 
 
+## True when `point` lies on the footer's form pair while the menu is open.
+## False when that pair is not drawn.
+func form_at(point: Vector2) -> bool:
+	if not visible:
+		return false
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas == null or not canvas.has_method("form_pair_rect"):
+		return false
+	var rect: Rect2 = canvas.form_pair_rect()
+	return rect.has_area() and rect.has_point(point)
+
+
+## The form segment for the footer. Empty on the portal build (no progress
+## code), on a pad, and while a new game is armed — a pad press would not
+## open a tab, and an armed R is asking a different question.
+func form_pair_text() -> String:
+	if progress_code.is_empty() or InputGlyphs.pad or erase_armed():
+		return ""
+	if form_blocked:
+		return tr(PauseCanvas.FORM_BLOCKED)
+	return tr(PauseCanvas.FORM_KEY)
+
+
 ## A web player's first move is a click, and the title answers one; the
 ## settings did not (round 4, R4-13). Taken in _input, ahead of the GUI: the
 ## plate's controls would otherwise swallow the click, and over the title a
@@ -411,6 +448,9 @@ func _input(event: InputEvent) -> void:
 	if click.button_index == MOUSE_BUTTON_RIGHT:
 		close()
 		resume_requested.emit()
+		return
+	if click.button_index == MOUSE_BUTTON_LEFT and form_at(click.position):
+		form_requested.emit()
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT and resume_at(click.position):
 		close()
@@ -500,6 +540,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if again:
 			close()
 			restart_requested.emit()
+		_mark_handled()
+		return
+	if _is_form_key(event) and not form_pair_text().is_empty():
+		form_requested.emit()
 		_mark_handled()
 		return
 	if event.is_action_pressed("ui_cancel") or _is_pad_back(event) \
@@ -603,6 +647,14 @@ func _is_portal_pause_key(event: InputEvent) -> bool:
 func _is_restart_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
 	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
+
+
+## O opens the form. Ctrl, alt and meta belong to the browser and the desktop,
+## and a repeated key is not a new press.
+func _is_form_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_O \
+		and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
 
 
 ## A pad's BACK (SELECT) resumes: it used to start a new game in one press.

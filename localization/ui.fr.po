@@ -432,6 +432,14 @@ msgstr "encore — effacer ce dossier"
 msgid "back"
 msgstr "retour"
 
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O open the form"
+msgstr "O formulaire"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
+msgid "O no tab opened"
+msgstr "O non ouvert"
+
 #: scripts/ui/pause_canvas.gd
 #, c-format
 msgid "PROGRESS CODE: %s"
