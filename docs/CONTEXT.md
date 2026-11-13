@@ -4502,3 +4502,38 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Not done: a Zed diff shot for batches 16-22; one unbroken run of 75 on
     the live page; real Chrome, Firefox, Safari. The page's "Paste" is gone
     since 12/11 and the game's since this build, so page and game agree.
+- 2026-11-13 (Asus, cont. 166, Game Lab on Fable 5.2 as coordinator): THE O
+  KEY OPENS THE FEEDBACK FORM WITH THE CODE FILLED IN, IN THE REPO, NOT ON
+  ITCH, 15:50-17:28 (P1 of research\dem-1311\CLAUDE-G15.md; Minh's approval
+  came through HP). Real people: 0 strangers known to have finished; the
+  numbers have not been read since build 75 went up.
+  - 94f42f4 (batch 24, Opus lead, Cursor grok-4.7-high, one run): O, and a
+    click on its line, on shift one's closing card (FS1), the last card
+    (FRG) and SETTINGS / the pause menu (FP1, with the kept FRG code when
+    there is one). Main.form_url builds the one address
+    (docs.google.com/forms/.../viewform?usp=pp_url&entry.262892784=<FRG or
+    FS1>&entry.1607015164=<FP1>), nothing else is sent. Never on a portal
+    build. No pad button: a browser does not count one as the player's own
+    action. The "note it down" lines stay. Two new strings in 9 languages.
+  - 55ffcfa (fix round 1): in Godot 4.7.1 JavaScriptBridge.eval hands a
+    JavaScript true back as the int 1, not a bool, so the game said "O no
+    tab opened" after every open that had worked. Game Lab found it by
+    trying the export in Minh's Chrome (one window.open call, a window
+    returned, the form's tab up with the code in its box, and the footer
+    wrong); the lead named the cause from the engine source. Now
+    Main.js_said_opened reads the answer. tests/test_form_link.gd and
+    tests/test_form_open_answer.gd.
+  - Seen in a real Chrome, in a stand-in for itch's frame (a cross-origin
+    iframe, 1024x576, itch's allow string, no sandbox; build/frame/, not in
+    git): by the lead, all three screens by key and two by mouse open the
+    form with the code filled and keep their screen, and a press with no
+    user action left gets "O no tab opened"; by Game Lab again at 17:26,
+    SETTINGS on the 55ffcfa export. No form was filled or sent.
+  - TIP CANDIDATE = 55ffcfa: all gates there (lead, 17:14 export), the
+    whole suite again by Game Lab 17:27: TESTS PASSED. A fresh reader found
+    the 16 new translation lines right.
+  - Not checked: OS.shell_open on the desktop build; the pause menu during
+    play in a browser; other languages in a browser; Firefox, Safari; the
+    live itch frame. Not fixed, seen in passing:
+    scripts/ui/language_picker.gd line 46 compares the same kind of eval
+    answer with true, so its phone check very likely always says no.
