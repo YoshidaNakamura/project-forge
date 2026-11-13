@@ -913,6 +913,18 @@ static func _is_form_code(code: String, pattern: String) -> bool:
 	return regex != null and regex.search(code) != null
 
 
+## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.
+static func js_said_opened(value: Variant) -> bool:
+	var t: int = typeof(value)
+	if t == TYPE_BOOL:
+		return value == true
+	if t == TYPE_INT:
+		return value == 1
+	if t == TYPE_FLOAT:
+		return value == 1.0
+	return false
+
+
 ## True only when the tab or the shell is known to have opened. A browser that
 ## blocks the tab, an empty address, and the portal build all leave it shut.
 static func open_form_url(url: String) -> bool:
@@ -923,7 +935,7 @@ static func open_form_url(url: String) -> bool:
 		# so the opener is cut by hand after a real window comes back.
 		var script := "(function(u){var w=window.open(u,\"_blank\");if(!w){return false;}try{w.opener=null;}catch(e){}return true;})(" + JSON.stringify(url) + ")"
 		var opened: Variant = JavaScriptBridge.eval(script, true)
-		return typeof(opened) == TYPE_BOOL and opened == true
+		return js_said_opened(opened)
 	return OS.shell_open(url) == OK
 
 
