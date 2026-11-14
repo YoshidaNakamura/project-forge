@@ -4616,10 +4616,13 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Nobody publishes a finish rate for a free 40-60 minute click detective
     game in a browser. Web portal sessions are mostly 30 minutes or less
     (Poki 2026 survey, CrazyGames); where drop-off was counted it is at
-    the start; commenters on ten comparable itch games say they stop for
-    being stuck, bugs and lost saves, none for length. Two of five draft
-    claims fell to the adversary. For the 30/11 gate: 15 finishers needs
-    on the order of 50-150 starts; Forge has 23 plays in 30 days.
+    the start; commenters on ten comparable itch games mostly say they
+    stop for being stuck, bugs and lost saves; pace or length is named
+    twice. Two of five draft claims fell to the adversary, and a fresh
+    reader then caught four kinds of fault in the report's first version
+    (since put right, not read a second time). For the 30/11 gate: at
+    10-30% finishing, 15 finishers needs 50-150 starters; Forge has 23
+    plays in 30 days. The study does not show that length is harmless.
   - `C:\Users\minhn\Game Lab` made (a junction project-forge to this
     repo's main checkout) and pinned to Quick access, with the shop
     folder under its new name.
