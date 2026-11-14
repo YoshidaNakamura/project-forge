@@ -4657,3 +4657,8 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     browser's number. Game Lab checked the zip's files and hash itself.
     Record: research\dem-1311\G17-KET-QUA-DUNG-1411.md. Not submitted;
     what blocks it is Minh's: a friend finishing, the six boxes.
+  - 19:2x, Minh's "Chờ gộp lô dịch" clicked in this session: 8b7c236 is
+    NOT pushed to itch on its own. The next itch build waits for the
+    translation branch dich-cao-75 (Game Lab 2's; Minh has yet to choose
+    its variant a or b) and goes up with it, after the gates on the
+    merged tip. Build 76 stays live.
