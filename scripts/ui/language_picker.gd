@@ -12,6 +12,7 @@ extends CanvasLayer
 signal chosen(code: String)
 
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 const HEADING := "LANGUAGE"  # i18n
 const HINT := "UP/DOWN choose · ENTER confirm"  # i18n
@@ -43,7 +44,12 @@ static func phone_web() -> bool:
 		return true
 	var hint: Variant = JavaScriptBridge.eval(
 		"window.matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600", true)
-	return hint == true
+	return phone_answer(hint)
+
+
+## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.
+static func phone_answer(hint: Variant) -> bool:
+	return SettingsService.js_true(hint)
 
 
 ## The line under the panel: the click advice, or on a phone the page's words.

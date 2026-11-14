@@ -28,6 +28,18 @@ static func portal_build() -> bool:
 		return portal_forced == 1
 	return OS.has_feature(PORTAL_FEATURE)
 
+
+## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.
+static func js_true(value: Variant) -> bool:
+	var t: int = typeof(value)
+	if t == TYPE_BOOL:
+		return value == true
+	if t == TYPE_INT:
+		return value == 1
+	if t == TYPE_FLOAT:
+		return value == 1.0
+	return false
+
 ## Bus name -> label shown in the pause menu, in display order. Master first
 ## because that is the one a player reaches for.
 const BUSES := [

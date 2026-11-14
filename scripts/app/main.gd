@@ -915,14 +915,7 @@ static func _is_form_code(code: String, pattern: String) -> bool:
 
 ## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.
 static func js_said_opened(value: Variant) -> bool:
-	var t: int = typeof(value)
-	if t == TYPE_BOOL:
-		return value == true
-	if t == TYPE_INT:
-		return value == 1
-	if t == TYPE_FLOAT:
-		return value == 1.0
-	return false
+	return SettingsService.js_true(value)
 
 
 ## True only when the tab or the shell is known to have opened. A browser that
