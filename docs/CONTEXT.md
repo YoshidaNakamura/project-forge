@@ -4569,3 +4569,57 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - THE GATE FOR THIS KEY (Minh, through HP): 7 days from 13/11 18:46. If
     itch shows 15 or more plays in them and the sheet still has 0 codes
     from strangers, stop spending on measuring. Read on 20/11.
+- 2026-11-14 (Asus, cont. 168, Game Lab on Fable 5.2): THE O KEY SEEN ON THE
+  LIVE PAGE ON ALL THREE SCREENS; THE PHONE CHECK'S EVAL ANSWER FIXED IN THE
+  REPO; A STUDY OF HOW LONG BROWSER PLAYERS PLAY, 16:54-18:10 (HP relays
+  Minh's order for the afternoon). Real people, read 17:41: 0 strangers'
+  codes (0 FRG, 0 FP1 at ENDING, 0 past shift one; the sheet still holds
+  the one test row); itch 30 days 88 views, 23 browser plays (+21, +5
+  since 12/11 16:15), 0 comments, 0 ratings; at most 4 of the new plays
+  can be strangers'. Nothing pushed to itch today.
+  - Build 76 on the live page, Minh's Chrome signed in as the owner (an
+    Opus agent; notes and 18 shots in
+    research\ca-ngay-2026-11-11\quet-loi\P1-TREN-ITCH-THAT-1411.md):
+    inside itch's frame, shift one played to its closing card with quick
+    key presses (about 40 minutes: the browser tool cannot hold a key);
+    O by key and by mouse on that card, and by mouse in the pause menu,
+    each opened the form in a second tab with the screen's code in its box
+    and left the game's screen as it was. The last card the same by key
+    and by mouse, but on the frame's own files opened as a page, not
+    inside the frame. No form filled or sent. Owner plays do not show in
+    itch's count (0 plays listed for 14/11).
+  - The agent's NEW GAME erased a save that sat in that Chrome's frame
+    storage: Vietnamese, start of shift one, no action logged (progress
+    code milestone NONE); whose it was is not known. The game there is
+    now in English with a shift-one-filed save.
+  - Measured on the live page logged out: itch's fixed buttons at the top
+    right (the jam badge is the widest) lie 117 px into the frame at a
+    1366-wide window, 69 px at 1536, 0 at 1920, when the page is scrolled
+    so the frame's top is under them; the agent's shots show the end of
+    the duty row "File the report" covered.
+  - 8b7c236 (batch 25, Opus lead, Cursor composer-2.5): the same
+    eval-returns-an-int fault as cont. 166 sat in
+    language_picker.phone_web (`hint == true`: a script error on every
+    desktop web load, shown by a one-line run here). One reader now,
+    SettingsService.js_true, for all three eval sites;
+    tests/test_eval_answers.gd. All gates by the lead; the whole suite
+    again by Game Lab 18:01: TESTS PASSED. TIP CANDIDATE = 8b7c236, not on
+    itch. Since the fix the coarse-pointer / narrow-screen half of the
+    phone check answers for the first time: the lead saw the phone note on
+    a first load in the app's zero-size pane; not tried on a real phone.
+  - C-5's remainder (30 presses in 5 s pass shift one's card): left as it
+    is. With the O key on the card and the progress code in the pause menu
+    and SETTINGS a player who mashes past loses nothing that is counted.
+  - Shift one asks 91 words on two cards of a new player before control.
+  - Market study (three Sonnet readers, one Sonnet adversary, Game Lab
+    reopened six sources): research\thi-truong-forge-2026-11-14\BAO-CAO.md.
+    Nobody publishes a finish rate for a free 40-60 minute click detective
+    game in a browser. Web portal sessions are mostly 30 minutes or less
+    (Poki 2026 survey, CrazyGames); where drop-off was counted it is at
+    the start; commenters on ten comparable itch games say they stop for
+    being stuck, bugs and lost saves, none for length. Two of five draft
+    claims fell to the adversary. For the 30/11 gate: 15 finishers needs
+    on the order of 50-150 starts; Forge has 23 plays in 30 days.
+  - `C:\Users\minhn\Game Lab` made (a junction project-forge to this
+    repo's main checkout) and pinned to Quick access, with the shop
+    folder under its new name.
