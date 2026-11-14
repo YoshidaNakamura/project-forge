@@ -4626,3 +4626,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - `C:\Users\minhn\Game Lab` made (a junction project-forge to this
     repo's main checkout) and pinned to Quick access, with the shop
     folder under its new name.
+- 2026-11-14 (Asus, cont. 169, Game Lab on Fable 5.2): BUILD 76 PLAYED TO
+  THE LAST CARD INSIDE ITCH'S OWN FRAME, AND THE CRAZYGAMES ZIP REBUILT
+  FROM MAIN, 18:10-19:13 (HP's two jobs). Real people: 0 strangers' codes
+  (read 17:41); CrazyGames 0 plays, nothing submitted.
+  - Three Opus agents in turn, in Minh's Chrome as the owner, continued the
+    frame's own save with quick key presses (the browser tool cannot hold
+    a key: shift two took 29 minutes and about 150,000 presses) through
+    shifts two and three to THE RECORD CLOSES at 19:10. There, one press
+    of O and one click on its line each opened the form in a second tab
+    with the card's code in its box (FRG-FG1R-7P0D, full_run by the
+    checker); the itch tab kept the card; the focus line came up because
+    the new tab took the focus. No form filled or sent. Notes and shots:
+    quet-loi\P1-TREN-ITCH-THAT-1411.md ("Lần 2", "Lần 3"). So every
+    screen with the key has now been seen inside the live frame. Still
+    not checked: a submitted row arriving in the sheet.
+  - On the way: in shift three the character stood stuck on a small box
+    under the clearance console (thousands of S, A, D presses did not move
+    it; the next agent got out); on the board a mouse click selects and a
+    second click a second later pins, two fast clicks pin and unpin.
+  - CrazyGames: project-forge-crazygames-web.zip rebuilt 18:13 from
+    origin/main 15e740b by the steps of research\dem-1311\G17-KE-HOACH-CG.md
+    (10 files, 38,343,593 bytes unpacked, sha256 73cec79a...; the de22aff
+    zip kept under another name). Gates 1-9 and 11 passed by the agent
+    (suite, export, verify, no outside address in index.html, four frame
+    sizes with no code, no form key and no display row, the last card with
+    no FRG and no follow line); gate 10 in part (Continue returns to the
+    shift, not to the spot); the 7.3 s to the title was measured in the
+    app's hidden pane with the frame-timer workaround, so it is not a real
+    browser's number. Game Lab checked the zip's files and hash itself.
+    Record: research\dem-1311\G17-KET-QUA-DUNG-1411.md. Not submitted;
+    what blocks it is Minh's: a friend finishing, the six boxes.
