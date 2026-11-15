@@ -144,7 +144,7 @@ msgstr "前 / 後"
 
 #: scripts/ui/case_board.gd
 msgid "moved / accessed"
-msgstr "移動 / 接触"
+msgstr "移動 / アクセス"
 
 #: scripts/ui/case_board.gd
 msgid "was at"

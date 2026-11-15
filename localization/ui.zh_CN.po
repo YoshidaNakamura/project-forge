@@ -295,7 +295,7 @@ msgstr "执行后 %d/%d"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER! commit"
-msgstr "LEFT/RIGHT~ 斟酌 · ENTER! 决定"
+msgstr "LEFT/RIGHT~ 斟酌 · ENTER! 执行"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER# locked"

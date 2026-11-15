@@ -67,7 +67,7 @@
   "board.slots.purpose.prompt": "Wofür ist dieser Stamm wirklich da?",
   "board.slots.mechanism.prompt": "Wie nimmt er Bank A ein?",
   "board.slots.design.prompt": "Was zeigt, dass es so gewollt war?",
-  "reports.replacement_trial.label": "SG-2 ist ein Stamm, der ein Ökosystem ersetzen soll, scharf gegen die Nahrungsbeete eingesetzt, und sein Ertragsversagen ist das Design, das jedes gedruckte Verdrängungsziel erreicht.",
+  "reports.replacement_trial.label": "SG-2 ist ein Stamm, der ein Ökosystem ersetzen soll, scharf gegen die Nahrungsbeete eingesetzt, und sein Ertragsversagen ist das Design selbst: Es erreicht jedes gedruckte Verdrängungsziel.",
   "reports.contamination_event.label": "SG-2 ist ein Nahrungsstamm, der seinen Versuch nicht bestanden hat, 4.1 Prozent essbar gegen ein Minimum von 60, und als Kontaminant in Bank A entkommen ist, der abgeräumt und neu ausgesät werden muss.",
   "reports.rask_sabotage.label": "Dr Sofi Rask hat einen Nahrungsversuch sabotiert: Rask hat den undosierten Bypass von Bank B selbst eingebaut, damit SG-2 bei der Analyse durchfällt und entfernt wird.",
   "conclusion_copy.title": "BERICHT EINGEREICHT — ZWEITE SCHICHT",
@@ -75,7 +75,7 @@
   "conclusion_copy.command_line": "KOMMANDO: Anbauring B bleibt innerhalb der Programmtoleranz. Ihr Bericht zu Laderaum C ist Vorfall HC-9 als Anlage beigefügt.",
   "conclusion_copy.npc_line": "RASK: Morgen früh säen sie Bank A neu aus. Kommen Sie in neun Tagen wieder und sehen Sie, wo die Linie steht.",
   "chapter_end.title": "ENDE DER ZWEITEN SCHICHT",
-  "chapter_end.body": "Ring B ist protokolliert und versiegelt. Über VERSUCH GESCHEITERT zeigte der Bildschirmkopf die ganze Schicht dasselbe: RING B · SEKUNDÄRWUCHS · PLANMÄSSIG.",
+  "chapter_end.body": "Ring B ist protokolliert und zur Erhebung versiegelt. Über VERSUCH GESCHEITERT zeigte die Kopfzeile die ganze Schicht dasselbe: RING B · SEKUNDÄRWUCHS · PLANMÄSSIG.",
   "chapter_end.continue_line": "Neuer Auftrag liegt vor. Drücken Sie ENTER, um die Schicht zu beginnen.",
   "chapter_end.final_line": "Das Schichtprotokoll wird geschlossen."
 }

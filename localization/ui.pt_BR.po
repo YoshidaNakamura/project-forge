@@ -1008,12 +1008,12 @@ msgstr "LISTA DA TRIPULAÇÃO"
 
 #: content/chapter_1.json
 msgid "Bay Supervisor Ilyan, recorded"
-msgstr "Ilyan, supervisor do porão, gravado"
+msgstr "Ilyan, supervisor do porão, gravação"
 
 #: content/chapter_2.json
 msgid "Ring Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, responsável pelo anel, gravado"
+msgstr "Adeyemi, responsável pelo anel, gravação"
 
 #: content/chapter_3.json
 msgid "Block Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, responsável pelo bloco, gravado"
+msgstr "Adeyemi, responsável pelo bloco, gravação"
