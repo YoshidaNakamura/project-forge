@@ -4686,3 +4686,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     the browser tool's quick presses were. Not tried in a real browser.
   - The Sunday tool count for 09-15/11 (108 runs, 73 usable) and today's
     numbers: research\thanh-loc-2026-11-08\82-SO-GAME-LAB-1511.md.
+- 2026-11-15 (Asus, cont. 171, Game Lab on Fable 5.2): BUILD 77 LIVE ON ITCH
+  16:34 (Minh's "Đẩy build 77" clicked in this session; no devlog). Real
+  people who have played it: 0 so far.
+  - Build 77 = 6333c35 (cont. 170): build 76, the phone check's eval
+    answer (8b7c236) and the 13 translation lines of dich-cao-75, variant
+    b. Gates on 6333c35 by the agent (15:58 export, index.pck
+    fd9685d7...), the whole suite again by Game Lab 16:00.
+  - Before the push: music md5 6/6; both zips byte for byte the gated
+    export; craft_prepush 16:28 with -LiveUrl: DAT, 0 pixels differ from
+    76's first screen (research\ca-prepush-1115-162809). Hashes in
+    builds.md row 77.
+  - butler 16:30 html #2391912, windows #2391913, both 77. Waited by the
+    rule: the page said Version 77 at 16:31 (fetched logged out: the
+    note-it-down line, the form link's new tab, seven screenshots),
+    html_url named 19193285-2391912 at 16:34; then HEAD on six files: all
+    200.
+  - Checked logged out in the app's browser 16:38: Version 77, Run game
+    put the new frame in at 1024x576, no console error. The title was not
+    made out by eye (the pane was hidden, and Minh's Chrome would not give
+    a screenshot); not played on the live page; the new translation lines
+    not seen in the game by anyone.
+  - tests/fixtures/checkpoints/build77.json and RELEASED += 77;
+    test_old_saves_open passes.
+  - Still open for a later build: "grabado" / "gravado" after Adeyemi's
+    title (masculine); the three weaker lines of cont. 170.
