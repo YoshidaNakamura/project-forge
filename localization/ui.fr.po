@@ -751,7 +751,7 @@ msgstr "[Signal d'avertissement]"
 
 #: scripts/app/main.gd
 msgid "[Amber klaxon: seal review escalated]"
-msgstr "[Klaxon ambre : revue de scellé aggravée]"
+msgstr "[Klaxon ambre : revue de scellé passée à l'échelon supérieur]"
 
 #: scripts/app/main.gd
 msgid "[Bulkhead lock: Bay C sealed]"

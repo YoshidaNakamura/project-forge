@@ -3,6 +3,6 @@
   "clue_acquired": "[Pièce ajoutée]",
   "board_ready": "[Tableau d'enquête prêt au dépôt]",
   "warning": "[Signal d'avertissement]",
-  "alarm_state": "[Klaxon ambre : revue de scellé aggravée]",
+  "alarm_state": "[Klaxon ambre : revue de scellé passée à l'échelon supérieur]",
   "lockdown_state": "[Verrouillage des cloisons : Soute C scellée]"
 }
