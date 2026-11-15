@@ -4711,3 +4711,38 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     test_old_saves_open passes.
   - Still open for a later build: "grabado" / "gravado" after Adeyemi's
     title (masculine); the three weaker lines of cont. 170.
+- 2026-11-15 (Asus, cont. 172, Game Lab on Fable 5.2): BUILD 78 LIVE ON ITCH
+  22:31 (frame 19193285-2394078). Strangers who have finished the game: 0.
+  This build changes words and the Windows file's details only.
+  - Minh typed in the Game Lab session on 15/11: "Theo System HP" (itch
+    pushes and itch page edits go by AGENTS.md 1b and System HP's weekly
+    plan, no typed OK here), "Có, theo ca" (shift 23:00-18:30), and for
+    this build "Gộp và đẩy".
+  - Build 78 = 2e93773, made by Game Lab 2 on branch build-78-ung-vien
+    (Cursor composer-2.5 wrote the .po / json / preset lines; hidden tests
+    first; records plans\mau-cursor-foreman\lo29\KET-QUA.md): 12 of the
+    MEDIUM translation items (es, pt_BR, de, zh_CN, ja), the three
+    "..., recorded" labels in es and pt_BR now end in the noun
+    ("grabación" / "gravação"), and the Windows preset carries product
+    name, company, description, copyright and version 0.78.0.0. Kept as
+    they were, each with a reason in KET-QUA.md: de #23, ja #41, ru #28,
+    zh #34 (font lacks 近) and the three weaker lines of cont. 170.
+  - Game Lab's own gates on 2e93773, 22:11-22:21
+    (plans\mau-cursor-foreman\lo28\gates-28.txt): TESTS PASSED; RUN_CERT
+    kb, pad, vi, reload, es, pt_BR, de, ja, zh_CN; WALK_AUDIT; MOUSE_CERT;
+    EXPORT_VERIFIED 17/17; the exported exe reads FileVersion 0.78.0.0.
+    craft_prepush against build 77's frame: pass, 0 pixels different.
+  - After the push: page says Version 78 logged out; six game files 200 on
+    the new frame; the frame opens on the language picker with no console
+    error. Not seen: a new translation line in the game by eye.
+  - tests/fixtures/checkpoints/build78.json (byte-identical to build 77's)
+    and RELEASED += 78. tests/test_exe_version_info.gd wants the preset at
+    0.<last released + 1>.0.0, so the preset now says 0.79.0.0: bump it in
+    the same commit that adds a build to RELEASED.
+  - Windows build 77 on the Asus outside the dev tree (15/11 21:22-21:44,
+    research\phat-hanh-forge\WINDOWS-77-CHAY-NGUOI.md): opens from a folder
+    with Japanese and Russian letters, Minh played 139 s in Vietnamese
+    (two duties, save, quit, Continue lands in the same run). Open: the
+    whole game on Windows, a clean machine, an exit-time texture leak
+    message in the console. The release checklist for Epic is
+    research\phat-hanh-forge\CON-THIEU.md.
