@@ -4662,3 +4662,27 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     translation branch dich-cao-75 (Game Lab 2's; Minh has yet to choose
     its variant a or b) and goes up with it, after the gates on the
     merged tip. Build 76 stays live.
+- 2026-11-15 (Asus, cont. 170, Game Lab on Fable 5.2): THE TRANSLATION
+  BRANCH MERGED (VARIANT B), TIP CANDIDATE 6333c35 FOR BUILD 77, NOT ON
+  ITCH, 15:30-16:00 (Minh's "tiếp tục tiến trình project forge" and his
+  "Trung tính (b)", both in this session). Real people, read 15:30: 0
+  strangers' codes; itch 30 days 89 views, 23 plays, none on 14/11 or
+  15/11; 7-day impressions 327 (670 on 12/11). The 20/11 alarm (under 50
+  plays: add channels) stands to fire.
+  - 6333c35 = 8b7c236 + dich-cao-75 at 93e1740 (Game Lab 2's branch: 13
+    lines in 9 translation files, es / pt_BR / fr / ja; Adeyemi's title in
+    es and pt_BR in gender-neutral words, Minh's choice). Merged clean by
+    an Opus agent; all gates there, RUN_CERT also in es, pt_BR, fr and ja;
+    a fresh reader found no wrong line, three weaker ones (pt_BR chapter 1
+    "Contra-assinatura da transferência" drops "under the transfer line";
+    es chapter 2 "rebase"; ja 閲覧ソフト, stiff, kept because the cut font
+    lacks ザ). The whole suite again by Game Lab 16:00: TESTS PASSED.
+    Records: plans\mau-cursor-foreman\lo27\. Left as it was: "grabado" /
+    "gravado" after Adeyemi's title is still the masculine form.
+  - The shift-three "stuck on a box" of cont. 169 is not a trap (batch 26,
+    no code change): held keys from 7,374 start points in the three rooms
+    found no point that every direction leaves standing; a key pressed and
+    released inside one frame moves the body 0 px anywhere, which is what
+    the browser tool's quick presses were. Not tried in a real browser.
+  - The Sunday tool count for 09-15/11 (108 runs, 73 usable) and today's
+    numbers: research\thanh-loc-2026-11-08\82-SO-GAME-LAB-1511.md.
