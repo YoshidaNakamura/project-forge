@@ -4746,3 +4746,29 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     whole game on Windows, a clean machine, an exit-time texture leak
     message in the console. The release checklist for Epic is
     research\phat-hanh-forge\CON-THIEU.md.
+- 2026-11-17 (Asus, cont. 173, Game Lab on Fable 5.2): a picture gate, a
+  CrazyGames zip from build 78, and a Windows export that plays itself.
+  Strangers who have finished the game: 0. None of this is in a build.
+  - 489434e tools/visual_check.gd (batch 31, Cursor composer-2.5, one run;
+    batch 30 on grok-4.7-high ended with no commit after two fix rounds):
+    `godot --path . --script res://tools/visual_check.gd` opens a window,
+    stages six interface poses (log_line, hud_after_commit, shift_log,
+    recording, pause_frame, board_icons), and compares each 640x360 frame
+    with tests/fixtures/visual/<pose>.png; any differing pixel fails;
+    `-- --update` rewrites the references after an intended change to how
+    the HUD, the log, the recording strip, the pause frame or the evidence
+    icons are drawn. Not in the headless suite: run it with the gates
+    before a push. Game Lab's own run 17/11 00:52: 6 poses, 0 pixels;
+    TESTS PASSED. Gaps: the person, place, dialogue and image icons are in
+    no pose; another machine or driver may differ with a zero limit.
+  - CrazyGames zip rebuilt from da3baac (research\ca-ngay-2026-11-11\
+    crazygames\, sha256 80e31b6d..., record plans\mau-cursor-foreman\lo28\
+    D-ZIP-CG-BUILD78.md): 11 gates pass, gate 8 only at 1216x684, gate 9
+    not run; first screen after 7.3-7.6 s on the 20 Mbps local server,
+    measured in the app's hidden browser pane, not in Chrome.
+  - A released Windows exe ignores --script (the official templates turn
+    path overrides off). A throwaway export of da3baac with
+    tools/playtest_run.gd as the main loop (not the shipped file) played
+    all three shifts by itself: RUN_CERT PASSED plain, --reload, --lang=vi
+    (research\phat-hanh-forge\WINDOWS-78-EXE-TU-CHOI.md). No person has
+    played the shipped exe past shift one.
