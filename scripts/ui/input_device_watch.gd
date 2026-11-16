@@ -16,6 +16,12 @@ func _ready() -> void:
 		Input.set_custom_mouse_cursor(load(CURSOR), Input.CURSOR_ARROW, Vector2.ZERO)
 
 
+## The engine would otherwise keep the arrow's texture past the renderer at quit.
+func _exit_tree() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+
+
 func _input(event: InputEvent) -> void:
 	if InputGlyphs.note(event) and is_inside_tree():
 		get_tree().call_group(InputGlyphs.GROUP, "refresh_glyphs")
