@@ -1608,7 +1608,8 @@ func _make_completion_code() -> void:
 			if typeof(pillar) == TYPE_DICTIONARY and bool((pillar as Dictionary).get("is_canonical", false)):
 				true_count += 1
 		_completion_code = CompletionCode.encode(
-			String(_ending.get("id", "")),
+			# CompletionCode.ENDINGS holds doors, not ending ids.
+			String(_ending.get("choice", _ending.get("id", ""))),
 			true_count,
 			_refused_pins,
 			# No language chosen reads as the source language.
