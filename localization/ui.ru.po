@@ -74,7 +74,7 @@ msgstr "ЗАМЫСЕЛ"
 
 #: scripts/ui/board_canvas.gd
 msgid "ORIGIN"
-msgstr "ПРОИСХОЖДЕНИЕ"
+msgstr "ИСТОК"
 
 #: scripts/ui/board_canvas.gd
 msgid "AUTHORITY"
