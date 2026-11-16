@@ -4772,3 +4772,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     all three shifts by itself: RUN_CERT PASSED plain, --reload, --lang=vi
     (research\phat-hanh-forge\WINDOWS-78-EXE-TU-CHOI.md). No person has
     played the shipped exe past shift one.
+- 2026-11-17 (Asus, cont. 174, Game Lab on Opus 5.5): BUILD 79 LIVE ON ITCH
+  09:29 (frame 19193285-2410473), pushed under AGENTS.md 1b (Minh typed
+  "Theo System HP" on 15/11). Strangers who have finished the game: 0.
+  - Build 79 = 8c376ab (batch 34, Cursor composer-2.5, hidden tests first;
+    plans\mau-cursor-foreman\lo34\KET-QUA.md): ru shift-three ORIGIN reads
+    ИСТОК and fits its column (tests/test_slot_names_fit_columns.gd; de
+    ZUSTÄNDIGKEIT sits 3 px from its count at 100% and is a recorded
+    exception there); ru final-choice hint "ENTER! зафиксировать"; the
+    custom mouse cursor is handed back in _exit_tree (no texture leak at
+    quit; tests/exit_errors_gate.sh, windowed, not in the headless suite);
+    the completion code now names the ending's choice (scapegoat and ruin
+    encoded as index 0 before: FRG codes collected before build 79 that
+    decode to accept_command may be obedience, scapegoat or ruin).
+  - Game Lab's own gates on 8c376ab 09:08-09:21
+    (plans\mau-cursor-foreman\lo28\gates-79.txt): TESTS PASSED; RUN_CERT
+    kb, pad, reload, vi, es, pt_BR, fr, de, ru, zh_CN, ja; WALK_AUDIT;
+    MOUSE_CERT; VISUAL_CHECK 6 poses 0 px; EXIT_GATE leaked=0 rs_null=0;
+    EXPORT_VERIFIED 17/17; the exported exe run with a throwaway APPDATA
+    printed no ERROR line. craft_prepush: pass, 0 pixels different.
+  - After the push: page says Version 79; six game files 200 on the new
+    frame; the frame loads with no console error.
+  - tests/fixtures/checkpoints/build79.json (byte-identical to 78's),
+    RELEASED += 79, Windows preset to 0.80.0.0.
+  - Same morning, records outside the repo (research\phat-hanh-forge\):
+    the shipped build 78 exe needs nothing outside Windows but an OpenGL
+    3.3 driver, opens no connection in its first minute, writes a new
+    player's data where APPDATA points (WINDOWS-78-CON-MO-1711.md); a
+    throwaway self-playing export passed --pad and all 8 languages; the
+    store-page draft (TRANG-CUA-HANG-NHAP.md, two review rounds); Epic's
+    achievement and image rules (EPIC-ACHIEVEMENTS-VA-ANH.md).
