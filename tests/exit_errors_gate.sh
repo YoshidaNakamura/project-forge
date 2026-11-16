@@ -17,6 +17,10 @@
 # saves/chapter_start.json in the stand-in user folder (Main never booted, so the
 # arrow was never set); a non-zero exit. Counts, without failing:
 # "resources still in use at exit" and "ObjectDB instances were leaked".
+# Review round (verifier, 08:56): "leaked at exit" also matched the engine's
+# WARNING "N ObjectDB instances were leaked at exit", which this header counts
+# and does not fail on; the leak check now takes ERROR lines only - the spec's
+# "ERROR: 1 RID allocations of type ... were leaked at exit." is one.
 #
 # Usage: bash tests/exit_errors_gate.sh <label> [project dir]   (default: this repo)
 # Env: FRAMES (default 600), OUT (log folder), GODOT_GUI (the editor exe).
@@ -40,7 +44,7 @@ both() { cat "$O.stdout.txt" "$O.stderr.txt"; }
 n() { both | grep -c -E "$1"; }
 header=$(grep -c "^Godot Engine v4.7.1" "$O.stdout.txt")
 booted=0; [ -f "$AD/Roaming/Godot/app_userdata/Project Forge/saves/chapter_start.json" ] && booted=1
-leaked=$(n "leaked at exit")
+leaked=$(n "^ERROR: .*leaked at exit")
 rs_null=$(n 'RenderingServer::get_singleton\(\)" is null')
 script_err=$(n "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource")
 in_use=$(n "resources still in use at exit")
