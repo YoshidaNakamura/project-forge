@@ -295,7 +295,7 @@ msgstr "после: %d/%d"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER! commit"
-msgstr "LEFT/RIGHT~ обдумать · ENTER! решить"
+msgstr "LEFT/RIGHT~ обдумать · ENTER! зафиксировать"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER# locked"

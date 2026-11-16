@@ -29,12 +29,16 @@ const PO := [  # [lang, msgid, wanted]
 	["pt_BR", "Block Supervisor Adeyemi, recorded", "Adeyemi, responsável pelo bloco, gravação"],
 	["zh_CN", "LEFT/RIGHT~ consider · ENTER! commit", "LEFT/RIGHT~ 斟酌 · ENTER! 执行"],
 	["ja", "moved / accessed", "移動 / アクセス"],
+	# Spec change, lô 34 (17/11, Game Lab's brief BRIEF-BUILD79-SUA.md fix 2): ru #28,
+	# kept here as "решить" until then, now reads "зафиксировать" (reason in
+	# plans\ca-truc\DICH-VUA-1511.md, "Còn lại sau build 78"). test_ru_commit_hint
+	# checks the endings overlay and the final choice too.
+	["ru", "LEFT/RIGHT~ consider · ENTER! commit", "LEFT/RIGHT~ обдумать · ENTER! зафиксировать"],
 ]
 ## Kept on purpose (lo29\CHUOI-DE-XUAT.md and KET-QUA.md give the reasons).
 const KEPT_PO := [
 	["de", "moved / accessed", "bewegt / geöffnet"],
 	["ja", "%d made", "%d 件"],
-	["ru", "LEFT/RIGHT~ consider · ENTER! commit", "LEFT/RIGHT~ обдумать · ENTER! решить"],
 	["zh_CN", "E · NOTHING IN REACH — WALK CLOSER", "E · 手边没有可用的东西――再走过去些"],
 ]
 const KEPT_OVERLAY := [
