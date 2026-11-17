@@ -834,7 +834,7 @@ msgstr "DÉJÀ CONSIGNÉ — RIEN DE PLUS ICI"
 
 #: scripts/app/main.gd
 msgid " · ONE OF TWO"
-msgstr " · UN SUR DEUX"
+msgstr " · L'UN OU L'AUTRE"
 
 #: scripts/app/main.gd
 msgid "E · NOTHING IN REACH — WALK CLOSER"
