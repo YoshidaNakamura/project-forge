@@ -4836,3 +4836,26 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     lines above the incident" where the cache shows two
     (research\soat-dich-1711\CHO-MINH-LOI-TRUYEN.json); the English story
     is his to change.
+- 2026-11-17 (Asus, cont. 176, Game Lab on Opus 5.5): BUILD 81 LIVE ON ITCH
+  13:10 (frame 19193285-2411994), under AGENTS.md 1b. Strangers who have
+  finished the game: 0.
+  - Build 81 = ccfe64f (batch 37, Cursor composer-2.5, no fix round;
+    plans\mau-cursor-foreman\lo37\KET-QUA.md): tools/check_translations.py
+    reads a decimal comma as the English point in de, es, fr, pt_BR, ru,
+    vi (tools/check_decimal_comma.py, 138 checks); 18 chapter-2 prose
+    lines use the decimal comma (the capitals tag "2.0 m" keeps the
+    point); the 6 MEDIUM items of the review's second pass
+    (research\soat-dich-1711\findings-vong2.json). de-ui-3 stays as build
+    75 fixed it. tests/test_lo36_translations.gd: its md5 rows for lines
+    outside batch 36's targets were updated (batch 37 edited those files);
+    such "nothing else changed" pins belong in a batch's hidden folder,
+    not in the suite (to move later).
+  - Game Lab's gates on ccfe64f 12:46-13:01
+    (plans\mau-cursor-foreman\lo28\gates-81.txt): TESTS PASSED; 11/11
+    RUN_CERT; WALK_AUDIT; MOUSE_CERT; VISUAL_CHECK 6 poses 0 px;
+    EXIT_GATE 0 and 0; EXPORT_VERIFIED; exported exe clean;
+    check_translations 0 hard misses in 8 languages; DECIMAL COMMA PASSED
+    138. craft_prepush pass, 0 pixels. After the push: Version 81 logged
+    out, six files 200, no console error.
+  - tests/fixtures/checkpoints/build81.json (identical to 80's), RELEASED
+    += 81, Windows preset to 0.82.0.0.
