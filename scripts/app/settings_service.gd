@@ -320,22 +320,25 @@ static func display_after_window_mode(display: String, mode: DisplayServer.Windo
 
 
 ## In a window - on the web, the browser's canvas - whole-pixel scaling is
-## the default whenever the canvas is within NEAR_WHOLE of a whole multiple
-## of 640x360 (studio review, TECH-01): a 1350-wide canvas draws at 2x with a
-## thin border rather than at 2.1x with uneven pixel columns. FILL is the
-## player's explicit choice to fill a screen and keeps fractional scaling.
+## the default when the canvas is at or just over a whole multiple of 640x360,
+## within NEAR_WHOLE above it (studio review, TECH-01): a 1350-wide canvas
+## draws at 2x with a thin border rather than at 2.1x with uneven pixel columns.
+## A canvas just under a whole multiple is not near, because integer stretch
+## draws at the floor (1133x637 would draw at 1x). FILL is the player's explicit
+## choice to fill a screen and keeps fractional scaling.
 const NEAR_WHOLE := 0.15
 
 
 static func near_whole_scale(size: Vector2i) -> bool:
 	var scale := minf(size.x / 640.0, size.y / 360.0)
-	var whole := roundf(scale)
-	return whole >= 1.0 and absf(scale - whole) <= NEAR_WHOLE * whole
+	var whole := floorf(scale)
+	return whole >= 1 and scale - whole <= NEAR_WHOLE * whole
 
 
 ## Which stretch a canvas of `size` gets under `display`. Whole pixels
-## (INTEGER) for CRISP anywhere; in a window when the canvas is near a whole
-## multiple of 640x360; and in a browser whenever the canvas is 2x or more
+## (INTEGER) for CRISP anywhere; in a window when the canvas is at or just over
+## a whole multiple of 640x360 (within NEAR_WHOLE above it, not just under);
+## and in a browser whenever the canvas is 2x or more
 ## (studio review, R3-04). A browser canvas is sized in device pixels, so a
 ## 1280x720 embed on a 125% laptop is 1600x900 - a 2.5x fit whose texels
 ## alternate between two and three pixels wide and crawl under the camera.
