@@ -816,7 +816,7 @@ msgstr "CA %d"
 
 #: scripts/app/main.gd
 msgid "PROGRESS SAVED"
-msgstr "ĐÃ LƯU TIẾN TRÌNH"
+msgstr "ĐÃ LƯU TIẾN ĐỘ"
 
 #: scripts/app/main.gd
 #, c-format
