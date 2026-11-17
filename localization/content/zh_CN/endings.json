@@ -1,7 +1,7 @@
 {
   "prompt.title": "距唤醒周期还有四十分钟",
   "prompt.body": "三个班次以你的名义写成了报告，没有一份得到回应。唤醒周期一到，日志就会离开你的手。在那之前它会怎样，是你在这艘船上决定的最后一件事。",
-  "prompt.hint": "LEFT/RIGHT~ 斟酌 · ENTER! 决定",
+  "prompt.hint": "LEFT/RIGHT~ 斟酌 · ENTER! 执行",
   "prompt.hint_locked": "LEFT/RIGHT~ 斟酌 · ENTER# 已锁定",
   "prompt.locked_note": "你没有足够的分量让这件事成立。凭你提交的东西，不够。",
   "choices.accept_command.label": "按现状提交日志",

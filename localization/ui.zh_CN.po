@@ -233,7 +233,7 @@ msgstr "已锁定"
 
 #: scripts/ui/choice_canvas.gd
 msgid "commit"
-msgstr "决定"
+msgstr "执行"
 
 #: scripts/ui/credits_panel.gd
 msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
