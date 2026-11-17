@@ -1012,8 +1012,8 @@ msgstr "Superviseur de soute Ilyan, enregistrement"
 
 #: content/chapter_2.json
 msgid "Ring Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, supervision de l'anneau, enregistrement"
+msgstr "Adeyemi, superviseur de l'anneau, enregistrement"
 
 #: content/chapter_3.json
 msgid "Block Supervisor Adeyemi, recorded"
-msgstr "Adeyemi, supervision du bloc, enregistrement"
+msgstr "Adeyemi, superviseur du bloc, enregistrement"

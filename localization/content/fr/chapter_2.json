@@ -67,7 +67,7 @@
   "board.slots.purpose.prompt": "À quoi sert vraiment cette souche ?",
   "board.slots.mechanism.prompt": "Comment prend-elle la Batterie A ?",
   "board.slots.design.prompt": "Qu'est-ce qui montre que c'était voulu ?",
-  "reports.replacement_trial.label": "SG-2 est une souche de remplacement d'écosystème lancée en conditions réelles contre les cultures vivrières, et son échec de rendement, c'est la conception qui atteint chaque objectif de déplacement imprimé.",
+  "reports.replacement_trial.label": "SG-2 est une souche de remplacement d'écosystème lancée en conditions réelles contre les cultures vivrières, et son échec de rendement est voulu : la conception atteint chaque objectif d'éviction imprimé.",
   "reports.contamination_event.label": "SG-2 est une souche vivrière qui a échoué à son essai, 4.1 pour cent comestible contre un minimum de 60, et qui s'est échappée dans la Batterie A comme un contaminant à arracher et réensemencer.",
   "reports.rask_sabotage.label": "Dr Sofi Rask a saboté un essai vivrier : c'est Rask qui a posé la dérivation non dosée de la Batterie B, pour que SG-2 échoue à son analyse et soit arrachée.",
   "conclusion_copy.title": "RAPPORT DÉPOSÉ — DEUXIÈME QUART",
