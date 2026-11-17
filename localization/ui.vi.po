@@ -290,7 +290,7 @@ msgstr "ENTER!  xác nhận    ESC~  quay lại"
 #: scripts/ui/dialogue_panel.gd
 #, c-format
 msgid "%d/%d after this"
-msgstr "còn %d/%d sau đó"
+msgstr "%d/%d sau lần này"
 
 #: scripts/ui/final_choice.gd
 msgid "LEFT/RIGHT~ consider · ENTER! commit"
@@ -859,7 +859,7 @@ msgstr "XEM"
 
 #: scripts/app/main.gd
 msgid "TALK TO"
-msgstr "NÓI CHUYỆN"
+msgstr "NÓI VỚI"
 
 #: scripts/app/main.gd
 msgid "NOT YET — SOMETHING ELSE COMES FIRST"
