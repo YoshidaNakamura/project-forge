@@ -10,6 +10,7 @@ const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
+const AchievementTracker := preload("res://scripts/app/achievement_tracker.gd")
 const TargetMarker := preload("res://scripts/presentation/target_marker.gd")
 const ObjectivePointer := preload("res://scripts/ui/objective_pointer.gd")
 const TimePulse := preload("res://scripts/presentation/time_pulse.gd")
@@ -64,6 +65,8 @@ var endings = EndingResolver.new()
 # outlives every wipe. See progress_service.gd for why it is not the
 # checkpoint.
 var progress = ProgressService.new()
+## Store achievements are an Epic-export record; other builds must not open or write that file.
+var achievements = AchievementTracker.new()
 var content: Dictionary = {}
 var captions: Dictionary = {}
 
@@ -234,6 +237,7 @@ func configure_for_test(save_root: String) -> void:
 	# player's real volumes.
 	settings = SettingsService.new(save_root + "_settings.json")
 	progress = ProgressService.new(save_root + "_progress.json")
+	achievements = AchievementTracker.new(save_root + "_achievements.json")
 
 
 func _ready() -> void:
@@ -314,6 +318,7 @@ func boot() -> void:
 	var progress_loaded: Dictionary = progress.load_progress()
 	if not progress_loaded.get("ok", false):
 		push_warning("progress: %s" % str(progress_loaded.get("error", "unknown")))
+	achievements.boot(progress)
 
 	_load_chapter_list()
 	# A pending replay outranks whatever is saved: the player asked to go back
@@ -1469,6 +1474,7 @@ func _record_milestone(value: int) -> void:
 	if progress == null or not progress.has_method("record_milestone"):
 		return
 	progress.record_milestone(value)
+	achievements.note_milestone(value)
 
 
 ## Shift one, once its opening lines are done and the player can move.
@@ -1584,6 +1590,7 @@ func _on_final_choice(choice_id: String) -> void:
 	# The run is on the record the moment it resolves - found endings and the
 	# right to replay must survive whatever the player does next.
 	progress.record_ending(String(resolved.get("id", "")), pillars)
+	achievements.note_ending(String(resolved.get("id", "")), progress.endings_seen())
 	_make_completion_code()
 	# And the checkpoint goes: a finished run has nothing to CONTINUE into. Left
 	# on disk, the next launch offered shift three again, briefing and all,
@@ -2464,6 +2471,7 @@ func _request_replay(chapter_index: int) -> void:
 	_sign_off_up = false
 	# This run's own record goes with the request: a conclusion corrected in
 	# an unfinished replay must not revert to the last finished run's (R3-02).
+	achievements.note_replay(chapter_index)
 	progress.request_replay(chapter_index, pillars)
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
@@ -3254,6 +3262,7 @@ func commit_interaction(result: InteractionResult) -> Dictionary:
 		return event
 	evidence.apply_committed_event(event)
 	presentation.publish(event)
+	achievements.note_commit(event)
 	if bool(event.get("advances_time", false)):
 		_record_milestone(ProgressService.FIRST_COMMIT)
 	var save_result: Dictionary = saves.save_stable(make_snapshot())

@@ -1,0 +1,149 @@
+{
+  "_comment": "Achievements for the store portals (Epic first; one list for every PC store). Data, not player-facing text: no tr(), not in ui.pot. Read only by scripts/app/achievement_tracker.gd, and only when the game runs with the epic_achievements feature tag. Spec: plans/mau-cursor-foreman/lo33/SPEC-ACHIEVEMENTS.md (batch 33, 17/11/2026). XP: 1,000 in total, each a multiple of 5 from 5 to 200; Epic's platinum is automatic and outside the 1,000.",
+  "schema_version": 1,
+  "achievements": [
+    {
+      "id": "first_commit",
+      "eos_id": "firstCommit",
+      "xp": 10,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 2},
+      "locked_name": "On the Clock",
+      "locked_description": "Commit your first action of a shift.",
+      "unlocked_name": "On the Clock",
+      "unlocked_description": "Commit your first action of a shift."
+    },
+    {
+      "id": "board_opened",
+      "eos_id": "boardOpened",
+      "xp": 10,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 3},
+      "locked_name": "Case Board",
+      "locked_description": "Open the case board.",
+      "unlocked_name": "Case Board",
+      "unlocked_description": "Open the case board."
+    },
+    {
+      "id": "side_scene",
+      "eos_id": "sideScene",
+      "xp": 25,
+      "hidden": false,
+      "condition": {"kind": "side_scene"},
+      "locked_name": "One of Two",
+      "locked_description": "Commit one of a shift's two optional scenes, the ones marked ONE OF TWO.",
+      "unlocked_name": "One of Two",
+      "unlocked_description": "Commit one of a shift's two optional scenes, the ones marked ONE OF TWO."
+    },
+    {
+      "id": "shift_one_filed",
+      "eos_id": "shiftOneFiled",
+      "xp": 60,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 4},
+      "locked_name": "Shift One Filed",
+      "locked_description": "File your report at the end of shift one.",
+      "unlocked_name": "Shift One Filed",
+      "unlocked_description": "File your report at the end of shift one."
+    },
+    {
+      "id": "shift_two_filed",
+      "eos_id": "shiftTwoFiled",
+      "xp": 80,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 5},
+      "locked_name": "Shift Two Filed",
+      "locked_description": "File your report at the end of shift two.",
+      "unlocked_name": "Shift Two Filed",
+      "unlocked_description": "File your report at the end of shift two."
+    },
+    {
+      "id": "shift_three_filed",
+      "eos_id": "shiftThreeFiled",
+      "xp": 100,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 6},
+      "locked_name": "Shift Three Filed",
+      "locked_description": "File your report at the end of shift three.",
+      "unlocked_name": "Shift Three Filed",
+      "unlocked_description": "File your report at the end of shift three."
+    },
+    {
+      "id": "run_finished",
+      "eos_id": "runFinished",
+      "xp": 100,
+      "hidden": false,
+      "condition": {"kind": "milestone", "milestone": 7},
+      "locked_name": "The Record Closes",
+      "locked_description": "Make the last decision at the end of a run.",
+      "unlocked_name": "The Record Closes",
+      "unlocked_description": "Make the last decision at the end of a run."
+    },
+    {
+      "id": "replay_shift",
+      "eos_id": "replayShift",
+      "xp": 25,
+      "hidden": false,
+      "condition": {"kind": "replay"},
+      "locked_name": "Second Pass",
+      "locked_description": "After a run ends, replay one of its shifts.",
+      "unlocked_name": "Second Pass",
+      "unlocked_description": "After a run ends, replay one of its shifts."
+    },
+    {
+      "id": "ending_obedience",
+      "eos_id": "endingObedience",
+      "xp": 80,
+      "hidden": true,
+      "condition": {"kind": "ending", "ending": "obedience"},
+      "locked_name": "Hidden Achievement",
+      "locked_description": "Keep playing to reveal it.",
+      "unlocked_name": "As It Stands",
+      "unlocked_description": "End a run by submitting the log as it stands."
+    },
+    {
+      "id": "ending_scapegoat",
+      "eos_id": "endingScapegoat",
+      "xp": 80,
+      "hidden": true,
+      "condition": {"kind": "ending", "ending": "scapegoat"},
+      "locked_name": "Hidden Achievement",
+      "locked_description": "Keep playing to reveal it.",
+      "unlocked_name": "Countersigned",
+      "unlocked_description": "End a run by countersigning the incident reports."
+    },
+    {
+      "id": "ending_ruin",
+      "eos_id": "endingRuin",
+      "xp": 80,
+      "hidden": true,
+      "condition": {"kind": "ending", "ending": "ruin"},
+      "locked_name": "Hidden Achievement",
+      "locked_description": "Keep playing to reveal it.",
+      "unlocked_name": "Nothing Lives",
+      "unlocked_description": "End a run by killing Growth Ring B."
+    },
+    {
+      "id": "ending_redirect",
+      "eos_id": "endingRedirect",
+      "xp": 200,
+      "hidden": true,
+      "condition": {"kind": "ending", "ending": "redirect"},
+      "locked_name": "Hidden Achievement",
+      "locked_description": "Keep playing to reveal it.",
+      "unlocked_name": "On the Record",
+      "unlocked_description": "End a run by putting the log where it cannot be erased."
+    },
+    {
+      "id": "all_endings",
+      "eos_id": "allEndings",
+      "xp": 150,
+      "hidden": true,
+      "condition": {"kind": "all_endings", "endings": ["obedience", "scapegoat", "ruin", "redirect"]},
+      "locked_name": "Hidden Achievement",
+      "locked_description": "Keep playing to reveal it.",
+      "unlocked_name": "Every Ending",
+      "unlocked_description": "See all four endings."
+    }
+  ]
+}
