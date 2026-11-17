@@ -30,7 +30,7 @@ msgstr "断片はどうつながるか。つながりは自分のためのもの
 
 #: scripts/ui/board_canvas.gd
 msgid "File when every slot holds. A filed report cannot be revised."
-msgstr "すべての欄が埋まったら提出する。提出した報告書は修正できない。"
+msgstr "すべての欄が充足したら提出する。提出した報告書は修正できない。"
 
 #: scripts/ui/board_canvas.gd
 msgid "Nothing gathered yet."
@@ -643,7 +643,7 @@ msgstr "ニューゲーム ―― もう一度で記録消去"
 #: scripts/ui/title_menu.gd
 #, c-format
 msgid "REPLAY SHIFT %d — again to erase your run"
-msgstr "第%d当直 ―― もう一度で記録消去"
+msgstr "第%d当直をやり直す――もう一度で消去"
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
