@@ -965,7 +965,7 @@ msgstr "ГРАНИЧНЫЙ ПРОХОД"
 
 #: scenes/growth_ring.tscn
 msgid "DR. SOFI RASK"
-msgstr "DR. SOFI RASK"
+msgstr "Д-Р SOFI RASK"
 
 #: scenes/growth_ring.tscn
 msgid "INDEX TERMINAL"
