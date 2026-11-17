@@ -195,7 +195,7 @@ msgstr "CHƯA THU THẬP ĐƯỢC GÌ"
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "NODE: %s   [%s]"
-msgstr "NÚT: %s   [%s]"
+msgstr "THẺ: %s   [%s]"
 
 #: scripts/ui/case_board.gd
 msgid "ON BOARD - ENTER REMOVES"

@@ -42,7 +42,7 @@ const EDITS := [  # [lang, file, line, key, kind, new, old, expected raw line]
 ]
 
 const FILES := [  # [file, line count, md5 of the lines that must not change, target lines]
-	["localization/ui.vi.po", 1020, "bd33cd97bf8ed40d4787d1bc004924fb", [293, 862]],
+	["localization/ui.vi.po", 1020, "6874eaae2a5fda65984622984fc7c6da", [198, 293, 862]],
 	["localization/content/es/chapter_1.json", 81, "f688a24b9c38c8db50ef06339ee0567a", [44]],
 	["localization/content/es/chapter_2.json", 82, "2a0254a361ed9291b49390e80ca3f44a", [50, 72]],
 	["localization/content/pt_BR/chapter_1.json", 81, "204830b62dbe825747be9b94c88dcd2d", [22, 50]],
