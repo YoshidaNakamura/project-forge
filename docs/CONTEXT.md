@@ -4907,3 +4907,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     the tag no file (research\phat-hanh-forge\ACHIEVEMENTS-E2E-1711.md).
     The CrazyGames zip was rebuilt from build 81 (sha256 716a50e0...);
     gates 8 and 9 pass; it is one build behind again.
+  - Later the same afternoon the CrazyGames zip was rebuilt from build 82
+    (sha256 cca0270f...): 907x510, 821x462 and 800x450 all fill.
+- 2026-11-17 (Asus, cont. 179, Game Lab on Opus 5.5): BUILD 83 LIVE ON ITCH
+  17:13 (frame 19193285-2413337), under AGENTS.md 1b. Strangers who have
+  finished the game: 0.
+  - Build 83 = 73391b1 (batch 39, Cursor composer-2.5, no fix round;
+    plans\mau-cursor-foreman\lo39\KET-QUA.md): backlog item 22. Pressing
+    the interact key while touching a solid prop that cannot be used now
+    says "NOTHING TO USE HERE" (new string, 8 translations, CJK glyphs
+    already in the cut fonts); open floor keeps "NOTHING IN REACH — WALK
+    CLOSER". Measured by a headless probe: before, every contact spot
+    showed WALK CLOSER (shift 1: 321, shift 2: 547, shift 3: 407); after,
+    every one shows the new line; open floor 32/32 unchanged
+    (research\oss-study\MUC-22-DO-1711.md). tests/test_lo39_translations.gd
+    pins the new line. tests/test_lo36_translations.gd and
+    test_lo37_translations.gd had their FILE-LAYOUT rows (line count, md5
+    of other lines, line numbers) recomputed because a new msgid shifts
+    every .po; their pinned translations are byte-identical (Game Lab
+    decision, DECISIONS 17/11 16:34; such layout pins are to move out of
+    the suite).
+  - Game Lab's gates on 73391b1 16:50-17:03
+    (plans\mau-cursor-foreman\lo28\gates-83.txt): all pass; the exported
+    exe's first run printed the known intermittent "4 ObjectDB instances
+    were leaked" / "2 resources still in use" pair at quit (music stream,
+    batch 34 saw it in 2 of 17 runs); three reruns printed nothing; no
+    texture leak. craft_prepush pass. After the push: Version 83 logged
+    out, six files 200, no console error.
+  - tests/fixtures/checkpoints/build83.json (identical to 82's), RELEASED
+    += 83, Windows preset to 0.84.0.0.
