@@ -841,6 +841,10 @@ msgid "E · NOTHING IN REACH — WALK CLOSER"
 msgstr "E · RIEN À PORTÉE — APPROCHEZ-VOUS"
 
 #: scripts/app/main.gd
+msgid "E · NOTHING TO USE HERE"
+msgstr "E · RIEN À UTILISER ICI"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
 msgstr "PREMIÈRE ÉTAPE : ALLER JUSQU'À %s, PUIS APPUYER SUR E"

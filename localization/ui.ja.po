@@ -842,6 +842,10 @@ msgid "E · NOTHING IN REACH — WALK CLOSER"
 msgstr "E · 手の届く所に何もない ―― もっとそばへ"
 
 #: scripts/app/main.gd
+msgid "E · NOTHING TO USE HERE"
+msgstr "E · ここには使えるものがない"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
 msgstr "最初の手順：%sまで行き、E を押す"

@@ -61,6 +61,7 @@ const REACH_FIRST := 12
 const REACH_FPS := 2.5
 ## A reach lasts at least this long, even when E opened nothing that holds.
 const REACH_MIN := 0.5
+const TOUCH_REACH := 2.0
 ## Left standing with nothing open, the worker glances aside now and then.
 const GLANCE_AFTER := 9.0
 const GLANCE_HOLD := 1.4
@@ -142,6 +143,24 @@ func _facing_of(direction: Vector2) -> String:
 	if absf(direction.x) >= absf(direction.y):
 		return "E" if direction.x > 0.0 else "W"
 	return "S" if direction.y > 0.0 else "N"
+
+
+## True when the body is flush against solid geometry in the direction it
+## faces; Main uses this to say "nothing to use here" instead of "walk closer".
+func touching_solid() -> bool:
+	if not is_inside_tree():
+		return false
+	var dir := Vector2.ZERO
+	match _facing:
+		"N":
+			dir = Vector2(0.0, -1.0)
+		"S":
+			dir = Vector2(0.0, 1.0)
+		"E":
+			dir = Vector2(1.0, 0.0)
+		"W":
+			dir = Vector2(-1.0, 0.0)
+	return test_move(global_transform, dir * TOUCH_REACH)
 
 
 ## `pace` is the stride's share of its full cadence: 1 at full speed, less

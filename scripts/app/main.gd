@@ -1210,6 +1210,8 @@ func _maybe_first_step_hint() -> void:
 func _on_interaction_missed() -> void:
 	if _is_modal_ui_open():
 		return
+	_miss_touching = player != null and is_instance_valid(player) \
+			and player.has_method("touching_solid") and player.touching_solid()
 	_miss_hint_until = Time.get_ticks_msec() + MISS_HINT_MS
 	_refresh_target_prompt()
 	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
@@ -2601,7 +2603,7 @@ func _refresh_target_prompt() -> void:
 		_miss_hint_until = 0
 	elif hint.is_empty() and Time.get_ticks_msec() < _miss_hint_until \
 			and (hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0):
-		hint = tr(NOTHING_IN_REACH)
+		hint = tr(NOTHING_TO_USE) if _miss_touching else tr(NOTHING_IN_REACH)
 	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
 			and Time.get_ticks_msec() < _first_step_hint_until \
 			and chapter != null and chapter.action_count == 0:
@@ -2715,8 +2717,10 @@ const ONE_OF_TWO := " · ONE OF TWO"  # i18n
 ## stands where E's own words go for MISS_HINT_MS, unless a fitting comes
 ## into reach and its words take the place.
 const NOTHING_IN_REACH := "E · NOTHING IN REACH — WALK CLOSER"  # i18n
+const NOTHING_TO_USE := "E · NOTHING TO USE HERE"  # i18n
 const MISS_HINT_MS := 2500
 var _miss_hint_until := 0
+var _miss_touching := false
 ## A first-time player who has not spent an action is told the first step once
 ## a moment after the key strip has gone, where E's words go (build
 ## 69; oss study 08, Mindustry: a hint shows on a condition measured in play
