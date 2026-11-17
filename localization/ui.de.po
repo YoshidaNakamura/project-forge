@@ -216,7 +216,7 @@ msgstr "BERICHT ÖFFNEN"
 #: scripts/ui/case_board.gd
 #, c-format
 msgid "%s | RELATIONS: %d"
-msgstr "%s | BEZÜGE: %d"
+msgstr "%s | VERBINDUNGEN: %d"
 
 #: scripts/ui/case_board.gd
 msgid "NO CONNECTIONS MADE YET"
