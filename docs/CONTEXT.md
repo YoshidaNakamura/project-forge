@@ -4936,3 +4936,46 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     out, six files 200, no console error.
   - tests/fixtures/checkpoints/build83.json (identical to 82's), RELEASED
     += 83, Windows preset to 0.84.0.0.
+- 2026-11-18 (Asus, cont. 180, Game Lab on Opus 5.5): BUILD 84 LIVE ON ITCH
+  02:27 (frame 19193285-2417263; web uploaded 02:22, Windows 02:23), under
+  AGENTS.md 1b. Strangers who have finished the game: 0.
+  - Build 84 = f415253, three batches since build 83:
+    - Batch 40 (8ad34c3, Cursor composer-2.5, no fix round;
+      plans\mau-cursor-foreman\lo40\KET-QUA.md): a new export preset
+      "Windows Epic" (features epic_store,epic_achievements,
+      build/windows-epic/ProjectForge.exe). SettingsService gains
+      epic_build() and store_build(); the seven readers in main.gd that hide
+      the form link, the codes and the follow line now read store_build().
+      portal_build() stays CrazyGames-only, so F11, the DISPLAY row and ESC
+      pausing stay on a desktop store build. The itch presets carry no tag
+      and behave as before. Two committed tests were refined by Game Lab's
+      decision (DECISIONS 17/11 21:00): only "Windows Epic" may carry the
+      epic tags; every Windows Desktop preset pins the exe's version
+      details. Hidden test: tests/test_epic_store.gd.
+    - Batch 41 (ed31d5a): tests/test_lo36_translations.gd and
+      test_lo37_translations.gd pin the translated text by key or msgid
+      only; the line-count, md5-of-other-lines and raw-line pins named in
+      cont. 179 are gone.
+    - Batch 42 (77a7781..f415253, one commit per language;
+      plans\mau-cursor-foreman\lo42\KET-QUA.md): 17 of the 21 LOW items of
+      the translation review (research\soat-dich-1711\SUA-LOW-1811.json)
+      fixed in 20 lines; the other 4 are one line (chapter_2
+      closure_tags "... >= 2.0 m"), kept as batch 37 set it. The German
+      AUTHORITY slot reads BEFUGNIS. tests/test_lo42_translations.gd pins
+      the new text. English text unchanged.
+  - Game Lab's gates on f415253, ended 18/11 02:15
+    (plans\mau-cursor-foreman\lo28\gates-84.txt): TESTS PASSED; RUN_CERT
+    11/11 (keyboard, pad, 3 reloads, 8 languages); WALK_AUDIT 19 anchors;
+    MOUSE_CERT; VISUAL_CHECK 11 poses; EXIT_GATE PASS (it counted the known
+    "2 resources still in use at exit" line, which it does not fail on);
+    EXPORT_VERIFIED; ui.pot current (238 strings); music 6 of 6; exe
+    FileVersion 0.84.0.0, exported exe run leaked=0; check_translations 8/8,
+    0 hard misses (story 285/290, interface 238/238); DECIMAL COMMA 138;
+    old saves ONE PASSED. craft_prepush pass against frame
+    19193285-2413337. After the push: both channels at version 84 (html
+    build 2417263, windows build 2417274), Version 84 on the page logged
+    out, six files 200, the frame boots to the language screen; console:
+    no error, two WebGL "framebuffer zero size" warnings at first paint.
+  - tests/fixtures/checkpoints/build84.json (identical to 83's), RELEASED
+    += 84, both Windows presets (Windows Prototype, Windows Epic) to
+    0.85.0.0.
