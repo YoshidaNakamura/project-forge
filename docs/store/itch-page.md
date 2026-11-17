@@ -15,9 +15,17 @@ Project Forge
 
 **Short description / tagline** (shown under the title and in listings, 120 chars)
 ```
-A free browser detective game. Log only what you can prove.
+A night-shift detective game on an ark ship. Log only what you can prove.
 ```
-(59 chars; live 11/11/2026 about 15:26 AEST (d68d7b7's message says 15:20 - wrong), HP's brief under AGENTS.md 1b
+(73 chars; live 18/11/2026 05:08 AEST, Game Lab 2 under AGENTS.md 1b, B2 of
+the week plan: AI-Automation\plans\ca-truc\B2-DOI-TRANG-1811.md. Line C of
+AI-Automation\research\dem-1311\G16-NHAP-TRANG.md, one fresh-context review.
+Read just before the swap, the clean 7 days of the line below: 215 browse
+impressions, 0 clicks, 0% click-through (itch shows no CTR box at 0 clicks).
+Re-measure on 25/11 against that.)
+
+(The line before it: "A free browser detective game. Log only what you can prove."
+59 chars; live 11/11/2026 about 15:26 AEST (d68d7b7's message says 15:20 - wrong), HP's brief under AGENTS.md 1b
 after the 11/11 readiness pass: the other games studied had 31-70 character
 lines; one fresh-context review, SHIP. Draft and review:
 research\ca-ngay-2026-11-11\ITCH-DONG-DAU-NHAP.md. The 15/11 click-through
@@ -36,7 +44,8 @@ swap: 271 browse impressions in 7 days, 0.74% click-through.)
 **Pricing**: No payments, with *Donations accepted* left **off** during the beta (D1, 06/11: a free limited-time beta keeps the Epic First Run road open)
 
 **Genre**: Adventure
-**Tags**: `detective`, `mystery`, `investigation`, `pixel-art`, `sci-fi`, `story-rich`, `narrative`, `singleplayer`
+**Tags**: `detective`, `mystery`, `investigation`, `pixel-art`, `sci-fi`, `story-rich`, `narrative`, `singleplayer`, `deduction`
+(`deduction` added 18/11/2026 05:08 AEST with B2; the tag box says "Max of 10", so 9 leaves one free.)
 
 **Uploads**
 | File | Setting |
@@ -56,7 +65,36 @@ swap: 271 browse impressions in 7 days, 0.74% click-through.)
 `tools/build_cover_ai.py`: cover C2 from studio brief 83 (08/11/2026),
 subtitle A DETECTIVE GAME and the bottom line WERE YOU RIGHT? FIND OUT AT
 DAWN. The build matches the approved C2 file pixel for pixel.
-**Screenshots**, in this order on the live page (reordered 08/11/2026 16:36,
+**Screenshots**, in this order on the live page since B2 (18/11/2026 05:08
+AEST; itch image ids in brackets):
+1. GIF v3, `forge-loop-v3-560.gif` (32133906), unchanged in first place
+2. `10_mara_alarm.png` (32448022)
+3. `03_cargo_bay.png` (32448025)
+4. `06_growth_ring.png` (32448024)
+5. `07_holding_row.png` (32448023), a shift-three scene, new to the page
+6. the trailer GIF (320x180, walking to seal C-17; 30977877)
+
+Images 2-5 are real 1920x1080 frames of build 78, from
+`AI-Automation\research\phat-hanh-forge\anh-1920x1080-build78\`; the five a
+fresh-context reviewer ranked best are in `SOAT-ANH-1920.md` there. Removed
+the same morning, Minh's "Ừ hết" relayed by System HP on 18/11 (removing is
+deleting, so it waited for him): the five 1280x720 entries below. The case
+board (30977876) gave away shift one's answer to every visitor, and the
+final choice (30977878) showed how the run ends; the Mara, cargo bay and
+growth ring frames (30977875, 30977874, 30977879) had build-78 versions.
+Byte-exact copies, taken from itch before the removal, are in
+`AI-Automation\research\phat-hanh-forge\anh-itch-go-1811\`. Devlog 1762012
+("Open beta: is the deduction fair") uses those same five image ids; logged
+out on 18/11 at 05:43 and 09:0x it still showed them, and the four it shows
+full size came back byte-identical to the copies (md5; Mara is shown at
+200 px there). If it ever loses them, Minh's "Được, gỡ
+và sửa devlog" applies: put the build-78 frames of the same scenes in, never
+the two that give the story away, and leave its text alone. Checked logged
+out 05:09: six screenshots in the order above, none of the removed ids.
+The GIF test below was still counting (read 19/11): its last day has the new
+images in it.
+
+The order before B2 (reordered 08/11/2026 16:36,
 Minh approved "Thay cả 3"; the case board is the page's and the tagline's
 main promise and sat fourth, behind a walking GIF):
 1. `project-forge-screenshot-3-case-board-1280x720.png`
@@ -138,9 +176,10 @@ the baseline taken 16:30 the same day: 310 impressions in 7 days, 0.65% CTR
 
 ## Open beta, 7-30 November 2026 (added 03/11; pasted on the live page 08/11, page Public, No payments)
 
-**Pricing**: *No payments*, donations off. Minh chose this on 06/11 (D1): a free, time-limited beta keeps the Epic First Run road safe. Willingness to pay is asked in the form instead (question 13b in form-beta-paste.md).
+**Pricing**: *No payments*, donations off. Minh chose this on 06/11 (D1): a free, time-limited beta keeps the Epic First Run road safe. Willingness to pay is asked in the form instead (question 13b in form-beta-paste.md). Since 18/11/2026 the form also asks it for the game as sold, the three shifts (A2 below; Minh's Q1 of 18/11: the game sold is these three shifts, complete, no Early Access, no promise of shifts four and five). Question 13b still says "a planned full version with five shifts"; whether to change or drop it is open with System HP and Minh.
 
 **Visibility**: Public on 07/11 (Minh clicks). If Epic First Run is chosen on 23/11, the page goes back to Draft when the beta closes on 30/11.
+Superseded 18/11/2026 by Minh's Q2: on 30/11 this page becomes a browser demo of shift one and the Windows file comes down (Game Lab builds the demo, batch 43); until then the "OPEN BETA - 7 to 30 November" line stays as it is. Draft of the demo page text, not live: AI-Automation\plans\ca-truc\NHAP-FORM-VA-DEMO-1811.md, part B.
 
 **Top of the page body** (above "What you actually do"). The first line (bold up
 to "supported.") went live 08/11/2026 22:53 AEST, approved by Minh in the Game Lab
@@ -172,12 +211,29 @@ removed; never shared), so the quick path is 8 questions; the form intro and the
 email question say what the email is for and that no AI reads it. The sheet kept
 columns A-Y and gained Z (the tick). The line below changed to "8 quick
 questions" at 21:14. Drafts and review: research\ca-ngay-2026-11-11\GIU-NGUOI-CHOI-NHAP.md.
+On 18/11/2026 about 05:2x AEST (Game Lab 2 under AGENTS.md 1b, after Minh's
+Q1) two optional single-choice questions went in at the top of "Last
+questions": A1 "Did the game feel complete, or did it feel like it stopped
+halfway?" and A2 "If Project Forge were sold as it is now, with these three
+shifts, how much would you be willing to pay?" (the same four price options
+as 13b, so the Q3 gate can count answers of 5 USD or more). The form has 26
+items now, none required; the quick path is 10 questions, and the line below
+changed to "10 quick questions" at 05:42. Draft, review and the check of the
+public form: AI-Automation\plans\ca-truc\NHAP-FORM-VA-DEMO-1811.md, part A.
+B2 (18/11/2026 05:08 AEST, see the tagline above) put the story hook on top
+as its own paragraph, took it out of the start of the page body below so it
+appears once, and moved "Play on a computer..." under the OPEN BETA line;
+both lines stay bold up to their first full stop. B2 changed no word of the
+block (the "10 quick questions" change above came after it). Checked logged
+out 05:09 and 09:0x.
 ```
-Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
+The ark's records say nothing happened tonight. The deck says otherwise.
+
 OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
+Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
-Note it down, then type it into the feedback form (opens in a new tab; 8 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform with target="_blank")
+Note it down, then type it into the feedback form (opens in a new tab; 10 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform with target="_blank")
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
 Made by one developer with an AI assistant (Claude) - details below.
@@ -205,8 +261,9 @@ Want to hear about the next game? Follow GSMstudio here on itch.
 ## Page body
 
 > Paste from here down into the description field.
-
-The ark's records say nothing happened tonight. The deck says otherwise.
+> (Since B2, 18/11/2026, the story hook "The ark's records say nothing happened
+> tonight. The deck says otherwise." opens the description above the OPEN BETA
+> block, as its own paragraph; it is no longer repeated here.)
 
 You are the night-shift auditor: verify a seal, reconcile a manifest, confirm
 a lane — and log only what you can prove, because what you file becomes what
