@@ -14,19 +14,35 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://settings.json"
 
-## CrazyGames forbids cross-promotion and a game-drawn fullscreen control, so an
-## export that carries this feature hides codes, itch links and full screen.
+## The CrazyGames portal draws full screen itself and ESC leaves it, so this
+## export keeps P for pause and does not toggle fullscreen from the game.
 const PORTAL_FEATURE := "crazygames"
 ## The harness pins the build before boot (0 the itch build, 1 the portal)
 ## and puts this back to -1; a shipped build reads the export feature.
 static var portal_forced: int = -1
 
+const EPIC_FEATURE := "epic_store"
+## The harness pins the store build before boot (0 off, 1 on) and puts this
+## back to -1; a shipped build reads the export feature.
+static var epic_forced: int = -1
 
-## True on the CrazyGames export, where the portal's rules replace the itch build's.
+
+## True on the CrazyGames export (and when the harness pins portal_forced).
 static func portal_build() -> bool:
 	if portal_forced == 0 or portal_forced == 1:
 		return portal_forced == 1
 	return OS.has_feature(PORTAL_FEATURE)
+
+
+static func epic_build() -> bool:
+	if epic_forced == 0 or epic_forced == 1:
+		return epic_forced == 1
+	return OS.has_feature(EPIC_FEATURE)
+
+
+## A storefront build may not point off itself (portal or Epic).
+static func store_build() -> bool:
+	return portal_build() or epic_build()
 
 
 ## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.

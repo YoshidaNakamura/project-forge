@@ -894,11 +894,11 @@ func _wire_pause_menu() -> void:
 		pause_menu.form_requested.connect(_on_pause_form_requested)
 
 
-## The only place a form URL is made. Empty on the portal build, and when
+## The only place a form URL is made. Empty on a store build, and when
 ## neither code is one the form's boxes can hold. Nothing about the player
 ## is ever added.
 static func form_url(run_code: String, progress_code: String) -> String:
-	if SettingsService.portal_build():
+	if SettingsService.store_build():
 		return ""
 	var run := run_code if _is_form_code(run_code, "^(FRG|FS1)-[0-9A-Z]{4}-[0-9A-Z]{4}$") else ""
 	var progress := progress_code if _is_form_code(progress_code, "^FP1-[0-9A-Z]{4}-[0-9A-Z]{4}$") else ""
@@ -924,9 +924,9 @@ static func js_said_opened(value: Variant) -> bool:
 
 
 ## True only when the tab or the shell is known to have opened. A browser that
-## blocks the tab, an empty address, and the portal build all leave it shut.
+## blocks the tab, an empty address, and a store build all leave it shut.
 static func open_form_url(url: String) -> bool:
-	if url.is_empty() or SettingsService.portal_build():
+	if url.is_empty() or SettingsService.store_build():
 		return false
 	if OS.has_feature("web"):
 		# noopener in the features would make window.open return null always,
@@ -1405,10 +1405,10 @@ var _shift_one_code := ""
 ## fault 10): a full run takes about an hour, and a tester who stops after
 ## shift one should still have something to note down. FS1, not FRG: the beta's
 ## gate counts full runs only, and the checker counts the two apart. "" on
-## any other shift's card, and on the portal build, which may not point at
+## any other shift's card, and on a store build, which may not point at
 ## the form.
 func _shift_one_code_lines() -> String:
-	if SettingsService.portal_build():
+	if SettingsService.store_build():
 		return ""
 	if chapter_paths.find(chapter_path) != 0:
 		return ""
@@ -1442,9 +1442,9 @@ func _shift_one_code_lines() -> String:
 
 ## The code on the pause menu and the title's SETTINGS: furthest milestone
 ## and the shift open now. "" when there is no progress record to read, and
-## on the portal build, which may not point at the form.
+## on a store build, which may not point at the form.
 func progress_code() -> String:
-	if SettingsService.portal_build():
+	if SettingsService.store_build():
 		return ""
 	if progress == null or not progress.has_method("furthest_milestone") \
 			or not progress.has_method("code_salt"):
@@ -1462,10 +1462,10 @@ func progress_code() -> String:
 
 
 ## The FRG code kept with progress, for the pause menu and the title's
-## SETTINGS. The portal build may not point at the form, and with no
+## SETTINGS. A store build may not point at the form, and with no
 ## progress record there is nothing to show.
 func stored_completion_code() -> String:
-	if SettingsService.portal_build():
+	if SettingsService.store_build():
 		return ""
 	if progress == null or not progress.has_method("completion_code"):
 		return ""
@@ -1642,7 +1642,7 @@ func _present_ending_close() -> void:
 	if not _ending.is_empty():
 		body = _closing_line()
 		_make_completion_code()
-		if not SettingsService.portal_build():
+		if not SettingsService.store_build():
 			body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
 			body += "\n" + tr(COMPLETION_CODE_HINT)
 			body += "\n" + tr(FOLLOW_LINE)
@@ -1660,9 +1660,9 @@ func _present_ending_close() -> void:
 		dialogue.present_ceremony(SIGN_OFF_TITLE, body, _ending_accent(), keys, true)
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(SIGN_OFF_TITLE, body)
-	# The body carries the code only off the portal build. A pad press would
+	# The body carries the code only outside a store build. A pad press would
 	# not count as the player's own action, so the tab would be blocked.
-	if not SettingsService.portal_build() and not _completion_code.is_empty():
+	if not SettingsService.store_build() and not _completion_code.is_empty():
 		_card_form_code = _completion_code
 		if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
 			dialogue.set_form_pair(tr(FORM_KEY))

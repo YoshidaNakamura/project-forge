@@ -75,7 +75,7 @@ func run(a) -> void:
 	_no_names(a, list)
 	_not_player_text(a, list)
 	_where_it_lives(a)
-	_no_preset_has_the_tag(a)
+	_only_the_epic_preset_has_the_tags(a)
 
 
 ## Exactly the spec's table, in its order.
@@ -311,19 +311,29 @@ func _where_it_lives(a) -> void:
 	a.equals(stray, [], "no achievement file under content/")
 
 
-## No export preset carries the tag in this batch: every shipped build keeps
-## the tracker inert.
-func _no_preset_has_the_tag(a) -> void:
+## Epic's parity rule: the itch and portal builds keep the tracker inert, so
+## no preset but "Windows Epic" carries epic_achievements, and none of the four
+## older presets carries epic_store either; "Windows Epic" carries both.
+func _only_the_epic_preset_has_the_tags(a) -> void:
 	var presets := ConfigFile.new()
 	a.equals(presets.load(PRESETS_PATH), OK, "export_presets.cfg reads")
 	var checked := 0
+	var epic_seen := false
 	for section in presets.get_sections():
 		if not RegEx.create_from_string("^preset\\.[0-9]+$").search(section):
 			continue
 		checked += 1
+		var name := String(presets.get_value(section, "name", ""))
 		var features := String(presets.get_value(section, "custom_features", ""))
-		a.is_true(not features.contains(FEATURE), "%s (%s) does not carry %s" % [section, String(presets.get_value(section, "name", "")), FEATURE])
-	a.is_true(checked >= 4, "the four export presets were read (%d)" % checked)
+		if name == "Windows Epic":
+			epic_seen = true
+			a.is_true(features.contains(FEATURE), "%s (%s) carries %s" % [section, name, FEATURE])
+			a.is_true(features.contains("epic_store"), "%s (%s) carries epic_store" % [section, name])
+		else:
+			a.is_true(not features.contains(FEATURE), "%s (%s) does not carry %s" % [section, name, FEATURE])
+			a.is_true(not features.contains("epic_store"), "%s (%s) does not carry epic_store" % [section, name])
+	a.is_true(epic_seen, "a preset named Windows Epic is there")
+	a.is_true(checked >= 5, "the five export presets were read (%d)" % checked)
 
 
 func _find(list: Array, id: String) -> Dictionary:
