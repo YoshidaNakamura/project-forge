@@ -52,7 +52,7 @@ const FILES := [  # [file, line count, md5 of the lines that must not change, ta
 	["localization/ui.fr.po", 1020, "72fd2cd89e97df11892d304b0cca0343", [837, 1015, 1019]],
 	["localization/content/de/chapter_3.json", 95, "70c9de73ffd6d74ad5a9ef66ee6facff", [47, 88]],
 	["localization/content/ru/chapter_1.json", 81, "5213ea15949a5402cb654eaff91f8b81", [16, 28, 44, 47, 56]],
-	["localization/content/ru/chapter_2.json", 82, "ec0d28d38d28904d9c84558143deac22", [74, 78]],
+	["localization/content/ru/chapter_2.json", 82, "32a72e1b1aad93c60bf7a311c259edc0", [25, 53, 71, 74, 78]],
 	["localization/content/ru/chapter_3.json", 95, "c92034f1c8b45ebca3778541663aeca3", [4, 9, 10, 38]],
 	["localization/content/zh_CN/endings.json", 38, "21022a93dad6ff446db1e5b169e4aa18", [4]],
 	["localization/ui.zh_CN.po", 1021, "64679d4b63fe1a879eb24cd0fb9feeb5", [236]],
