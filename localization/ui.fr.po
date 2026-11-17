@@ -143,7 +143,7 @@ msgstr "avant / après"
 
 #: scripts/ui/case_board.gd
 msgid "moved / accessed"
-msgstr "déplacé / accédé"
+msgstr "déplacé / consulté"
 
 #: scripts/ui/case_board.gd
 msgid "was at"
