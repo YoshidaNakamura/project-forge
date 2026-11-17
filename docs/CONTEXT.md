@@ -4878,3 +4878,32 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     story (research\soat-truyen-1711\BAO-CAO.md: 3 shifts x 4 lenses, two
     skeptics each): 0 confirmed problems, 11 refuted, 20 LOW; the known
     "Three lines above" count stays with the owner.
+- 2026-11-17 (Asus, cont. 178, Game Lab on Opus 5.5): BUILD 82 LIVE ON ITCH
+  15:52 (frame 19193285-2412884), under AGENTS.md 1b. Strangers who have
+  finished the game: 0.
+  - Build 82 = 108e212 (batch 38, Cursor composer-2.5, no fix round;
+    plans\mau-cursor-foreman\lo38\KET-QUA.md): near_whole_scale() in
+    scripts/app/settings_service.gd used to ROUND the fit scale, so a
+    canvas at 1.7-2.0x (CrazyGames' 907x510 frame at devicePixelRatio
+    1.25; the itch embed at browser zoom 85-99%; a desktop window a little
+    under 2x) took INTEGER stretch and Godot drew it at 1x, half the
+    frame. It now uses the floor: integer stretch only at or up to 0.15
+    above a whole scale. tests/test_near_whole_one_sided.gd (red on
+    466905a in 4 cases, green after); test_pause_and_settings untouched.
+    Browser check on localhost: 907x510 at dpr 1.25 fills; 1280x720 as
+    before. Cause found by reading code
+    (research\phat-hanh-forge\KHUNG-907-1711.md).
+  - Game Lab's gates on 108e212 15:29-15:43
+    (plans\mau-cursor-foreman\lo28\gates-82.txt): TESTS PASSED; 11/11
+    RUN_CERT; WALK_AUDIT; MOUSE_CERT; VISUAL_CHECK 11 poses 0 px; EXIT_GATE
+    0 and 0; EXPORT_VERIFIED; exported exe clean; check_translations 8/8;
+    DECIMAL COMMA 138. craft_prepush pass, 0 pixels. After the push:
+    Version 82 logged out, six files 200, no console error.
+  - tests/fixtures/checkpoints/build82.json (identical to 81's), RELEASED
+    += 82, Windows preset to 0.83.0.0.
+  - Also 17/11 (outside the repo): the achievement tracker switched on in
+    a throwaway self-playing Windows export unlocked exactly the 8 ids the
+    spec gives for the good-ending path, with and without reloads; without
+    the tag no file (research\phat-hanh-forge\ACHIEVEMENTS-E2E-1711.md).
+    The CrazyGames zip was rebuilt from build 81 (sha256 716a50e0...);
+    gates 8 and 9 pass; it is one build behind again.
