@@ -480,11 +480,11 @@ msgstr "FIXA"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "ON"
-msgstr "SIM"
+msgstr "LIGADO"
 
 #: scripts/ui/pause_canvas.gd scripts/ui/pause_menu.gd
 msgid "OFF"
-msgstr "NÃO"
+msgstr "DESLIGADO"
 
 #: scripts/ui/pause_canvas.gd
 msgid "CONTROLS"
