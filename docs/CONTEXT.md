@@ -4802,3 +4802,37 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     throwaway self-playing export passed --pad and all 8 languages; the
     store-page draft (TRANG-CUA-HANG-NHAP.md, two review rounds); Epic's
     achievement and image rules (EPIC-ACHIEVEMENTS-VA-ANH.md).
+- 2026-11-17 (Asus, cont. 175, Game Lab on Opus 5.5): BUILD 80 LIVE ON ITCH
+  11:34 (frame 19193285-2411408), under AGENTS.md 1b. Strangers who have
+  finished the game: 0.
+  - Build 80 = c516405: 837eb38 (batch 33, Cursor grok-4.7-high) adds
+    scripts/app/achievement_tracker.gd and data/achievements.json: 13
+    achievements, 1,000 XP (Epic's rule), INERT unless the game runs with
+    the feature tag `epic_achievements` (no export preset has it); when
+    enabled it derives unlocks from progress.json, writes only
+    user://achievements.json and hands ids to a backend (none yet: the EOS
+    side needs the owner's Epic account). Tests: test_achievement_list,
+    test_achievement_tracker, test_achievement_hooks.
+  - 5bbf4ef..c516405 (batch 36, Cursor composer-2.5, one commit per
+    language): 25 translation items (29 lines) from the 17/11 adversarial
+    review (research\soat-dich-1711\BAO-CAO.md: 121 Sonnet agents, every
+    HIGH/MEDIUM finding checked by two skeptics; disputes settled by a
+    third judge). Kept as they were: de-ui-3 (pinned by
+    tests/test_translation_fixes_75.gd), pt_BR-ch2-1 and de-ch2-3
+    (tools/check_translations.py reads a decimal comma as a number
+    mismatch), zh_CN-ch3-1 (needs glyphs the cut font lacks).
+    tests/test_lo36_translations.gd pins the new lines.
+  - Game Lab's own gates on c516405 11:12-11:26
+    (plans\mau-cursor-foreman\lo28\gates-80.txt): TESTS PASSED; 11
+    RUN_CERT; WALK_AUDIT; MOUSE_CERT; VISUAL_CHECK 6 poses 0 px; EXIT_GATE
+    leaked=0 rs_null=0; EXPORT_VERIFIED; the exported exe (throwaway
+    APPDATA) printed no ERROR line and wrote no achievements.json;
+    check_translations 0 hard misses in all 8 languages. craft_prepush:
+    pass, 0 pixels different. After the push: Version 80 logged out, six
+    game files 200, no console error.
+  - tests/fixtures/checkpoints/build80.json (byte-identical to 79's),
+    RELEASED += 80, Windows preset to 0.81.0.0.
+  - Waiting on the owner: the shift-one clue command_access says "Three
+    lines above the incident" where the cache shows two
+    (research\soat-dich-1711\CHO-MINH-LOI-TRUYEN.json); the English story
+    is his to change.
