@@ -4859,3 +4859,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     out, six files 200, no console error.
   - tests/fixtures/checkpoints/build81.json (identical to 80's), RELEASED
     += 81, Windows preset to 0.82.0.0.
+- 2026-11-17 (Asus, cont. 177, Game Lab on Opus 5.5): the picture gate
+  widened (not in a build; a tool). Strangers who have finished: 0.
+  - ebd2a8f (batch 35, Cursor composer-2.5, two fix rounds;
+    plans\mau-cursor-foreman\lo35\KET-QUA.md): tools/visual_check.gd now
+    stages 11 poses (adds log_dialogue, log_image, dv4_looks, step_dust,
+    hero_coarse); the six old references are byte-identical; limit still
+    zero. Mutations caught: the terminal, object, time, dialogue and image
+    icons and each presentation face. Game Lab's run 14:35: 11 poses, 0
+    pixels; TESTS PASSED.
+  - Gaps: the person and place icons are drawn by no shipped screen (no
+    slot accepts a place node), so no pose can show them; step_dust shows
+    2 pixels of dust; `--only` fails for dv4_looks, step_dust and
+    hero_coarse in a cold process (full runs pass); after `-- --update`
+    the five new references must be re-compressed losslessly to stay
+    under the 600 KB budget of the batch brief.
+  - Also 17/11 (records outside the repo): a clue audit of the English
+    story (research\soat-truyen-1711\BAO-CAO.md: 3 shifts x 4 lenses, two
+    skeptics each): 0 confirmed problems, 11 refuted, 20 LOW; the known
+    "Three lines above" count stays with the owner.
