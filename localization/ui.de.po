@@ -77,7 +77,7 @@ msgstr "HERKUNFT"
 
 #: scripts/ui/board_canvas.gd
 msgid "AUTHORITY"
-msgstr "ZUSTÄNDIGKEIT"
+msgstr "BEFUGNIS"
 
 #: scripts/ui/board_canvas.gd
 msgid "INTENT"

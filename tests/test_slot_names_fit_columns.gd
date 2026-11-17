@@ -26,13 +26,6 @@ const SHIFT_WORDS := ["one", "two", "three"]
 const NAME_X := 9.0
 const CASE_GAP := 3.0
 const FILE_GAP := 6.0
-## Found by this test on 085c4ab and recorded, not fixed in lô 34 (its files
-## are the Russian ones; see lo34\KET-QUA.md): de AUTHORITY, "ZUSTÄNDIGKEIT",
-## ends 3 px before its count in the FILE pane at 100% - not clipped, short of
-## the 6 px. It is held to what it has (no clip, at least 3 px) until a
-## shorter German word is chosen; then this entry goes. Keyed by size: at 125%
-## and 150% it keeps the 6 px (review round, 17/11).
-const KNOWN_TIGHT := {"de|AUTHORITY|100%": 3.0}
 
 
 func run(a) -> void:
@@ -81,7 +74,7 @@ func run(a) -> void:
 						"%s: THE CASE's name column gives %d px, the name needs %d px - its end is clipped" % [
 							at, int(case_room), ceili(width)])
 					if bool(entry[2]):
-						var gap := float(KNOWN_TIGHT.get("%s|%s|%s" % [code, id, pct], FILE_GAP))
+						var gap := FILE_GAP
 						var file_room := value_x - NAME_X - gap
 						a.is_true(width <= file_room,
 							"%s: in the FILE pane it ends %d px before its count at %d (a gap of %d px wanted)" % [
