@@ -10,7 +10,8 @@ Hard misses - exit 1:
     or a value that is not a string;
   - a code (BIO-6, C-17, K-BLACK, C0-ASH, OH-0092...), number, time
     (23:12), {token} or %s / %d in the English that the translation does
-    not carry unchanged;
+    not carry unchanged; in de, es, fr, pt_BR, ru and vi a decimal comma in
+    the translation (4,1) counts as the English decimal point (4.1);
   - the shift rule's two cues: when ui.<code>.po translates "COMMIT" or
     "Walking, reading and the case board", the translated time rule must
     contain those words, or the HOW THE SHIFT RUNS card loses its colours;
@@ -55,6 +56,8 @@ TAGS = "!~#"
 NAMES = ["Mara Vale", "Sofi Rask", "Ester Holm", "Ilyan", "Adeyemi", "DV-4"]
 CUES = ["COMMIT", "Walking, reading and the case board"]
 LONGEST = 8
+DECIMAL_COMMA = frozenset({"de", "es", "fr", "pt_BR", "ru", "vi"})
+DECIMAL_COMMA_IN_TEXT = re.compile(r"(?<=\d),(?=\d)")
 
 
 def _is_key(word: str) -> bool:
@@ -103,9 +106,12 @@ def protected(text: str) -> Counter:
     return found
 
 
-def missing_tokens(english: str, translated: str) -> list[str]:
+def missing_tokens(english: str, translated: str, code: str = "") -> list[str]:
     want = protected(english)
     have = protected(translated)
+    if code in DECIMAL_COMMA:
+        normalized: str = DECIMAL_COMMA_IN_TEXT.sub(".", translated)
+        have = have | protected(normalized)
     return sorted(token for token, count in want.items() if have[token] < count)
 
 
@@ -152,7 +158,7 @@ def check_content(code: str, root: Path, english_root: Path, ui: dict[str, str])
                 untranslated.append(key)
                 continue
             stats["translated"] += 1
-            for token in missing_tokens(line, value):
+            for token in missing_tokens(line, value, code):
                 hard.append(f"{code}/{rel}: {key} drops {token!r}")
             for name in NAMES:
                 if name in line and name not in value:
@@ -194,7 +200,7 @@ def check_ui(code: str, ui: dict[str, str]) -> tuple[list[str], list[str], dict]
     for msgid, msgstr in translated.items():
         if Counter(FORMAT.findall(msgid)) != Counter(FORMAT.findall(msgstr)):
             hard.append(f"ui.{code}.po: {msgid!r} changes its %s / %d")
-        for token in missing_tokens(msgid, msgstr):
+        for token in missing_tokens(msgid, msgstr, code):
             if not FORMAT.fullmatch(token):
                 hard.append(f"ui.{code}.po: {msgid!r} drops {token!r}")
         for key in sorted(hint_keys(msgid)):
