@@ -53,7 +53,7 @@
   "interactions.crosscheck_clearance.text": "Oito crachás, oito correspondências. MV-06: Classe 3, quarenta horas, norma regente OH-0092. A conferência passa: dois sujeitos, duas normas, nenhum conflito. O seu próprio cartão vai até quatro décimos de parte por milhão. O medidor da galeria, atrás de você, marca dois décimos.",
   "interactions.walk_holding_row.prompt": "Percorrer o corredor de contenção: confirmar as leituras com o painel?",
   "interactions.walk_holding_row.confirmation": "CONFIRMAR — O TEMPO AVANÇA",
-  "interactions.walk_holding_row.text": "Dez celas conferem com o painel. A cela 14 é uma silhueta atrás de vidro fosco e a cela 11 é um número de massa e um som. A cela 7 está no ciclo de serviço com a janela limpa, e o animal lá dentro limpa um antebraço, sem pressa, como faz algo quando nada está errado. A persiana desce enquanto você ainda está escrevendo.",
+  "interactions.walk_holding_row.text": "Dez celas conferem com o painel. A cela 14 é uma silhueta atrás de vidro fosco e a cela 11 é uma leitura de massa e um som. A cela 7 está no ciclo de serviço com a janela limpa, e o animal lá dentro limpa um antebraço, sem pressa, como faz algo quando nada está errado. A persiana desce enquanto você ainda está escrevendo.",
   "interactions.read_cell_names.prompt": "Ler o que está riscado dentro da armação da cela 7?",
   "interactions.read_cell_names.confirmation": "CONFIRMAR — O TEMPO AVANÇA",
   "interactions.read_cell_names.text": "Embaixo na armação, onde o esfregão não alcança: nomes. Não tombos — nomes, em três letras diferentes, os mais antigos riscados e refeitos na letra mais nova que a tripulação usa. Atrás da persiana baixada, algo na cela 7 desloca o peso enquanto você os lê. Não faz nenhum som.",
