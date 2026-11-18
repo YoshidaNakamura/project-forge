@@ -1915,7 +1915,7 @@ static func _t(message: String) -> String:
 
 
 func advance_to_next_chapter() -> bool:
-	# Shifts two and three are not in this build.
+	# The demo never loads shift two or three, though their files still ship in its pack.
 	if _demo():
 		return false
 	var next_path := next_chapter_path()
