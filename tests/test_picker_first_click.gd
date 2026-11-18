@@ -122,6 +122,22 @@ func _test_a_pad_press_first_means_the_click_is_meant(a) -> void:
 	_done(picker)
 
 
+	# A key or a pad button coming back up is not a press (review, lo45).
+	picker = _picker(true, got)
+	var key_up := InputEventKey.new()
+	key_up.keycode = KEY_DOWN
+	key_up.physical_keycode = KEY_DOWN
+	key_up.pressed = false
+	picker._unhandled_input(key_up)
+	var pad_up := InputEventJoypadButton.new()
+	pad_up.button_index = JOY_BUTTON_Y
+	pad_up.pressed = false
+	picker._unhandled_input(pad_up)
+	picker._unhandled_input(_press(_row_centre(picker, 2)))
+	a.equals(picker.current_code(), "en", "Web: a key and a pad button coming up do not make the first click a meant one")
+	_done(picker)
+
+
 func _test_calls_do_not_spend_it(a) -> void:
 	var got := [""]
 	var picker = _picker(true, got)
