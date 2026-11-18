@@ -102,7 +102,7 @@ const FORM_BLOCKED := "O no tab opened"  # i18n
 const TRANSCRIPT_LIMIT := 200
 
 # Which chapter to boot. Overridden by a save that names a later chapter, and
-# advanced when one is completed.
+# advanced when one is completed. A demo build stays on shift one either way.
 var chapter_path := "res://content/chapter_1.json"
 var chapter_paths: Array[String] = []
 var room: Node2D = null
@@ -134,6 +134,13 @@ var _run_complete := false
 # replay digits act (R3-02): keyed to _run_complete, they wiped a run from the
 # decision, or from the card numbered 2.
 var _sign_off_up := false
+## The demo's shift-one end card is up: R and a pad's restart start a new
+## game, and a pad's B returns to the title. Digits do not, because this
+## build has no other shift to go back to.
+var _demo_end_up: bool = false
+## A demo launch found a checkpoint past shift one. That file stays untouched
+## until the player confirms NEW GAME, and the title may only offer that.
+var _demo_later_save: bool = false
 ## Set just before reload when the sign-off sends a pad player to the title
 ## (QA, 21/10); the headless harness reads it on the instance that asked.
 var _returning_to_title := false
@@ -263,6 +270,26 @@ func _on_window_resized() -> void:
 		settings.apply_stretch()
 
 
+## True on the shift-one demo export (and when the harness pins demo_forced).
+func _demo() -> bool:
+	return SettingsService.demo_build()
+
+
+## The checkpoint names a shift this build does not play. Peek only: the file
+## itself is left for the full game until the player confirms NEW GAME.
+func _demo_save_past_shift_one() -> bool:
+	if not _demo() or chapter_paths.is_empty():
+		return false
+	var saved_id := String(saves.peek_chapter_id().get("chapter_id", ""))
+	if saved_id.is_empty():
+		return false
+	var probe: Dictionary = ContentLoader.load_chapter(chapter_paths[0])
+	if not probe.get("ok", false):
+		return false
+	var first_id := String((probe["value"] as Dictionary).get("id", ""))
+	return not first_id.is_empty() and saved_id != first_id
+
+
 func boot() -> void:
 	_resolve_children()
 	if _music_pack == null:
@@ -327,9 +354,14 @@ func boot() -> void:
 	var replay: Dictionary = progress.consume_replay_request()
 	if not replay.is_empty():
 		# A new game is the same request for shift one with nothing before it.
+		# The demo has no later shift, so any request starts shift one with
+		# nothing carried in.
 		var replay_index := clampi(int(replay.get("chapter_index", 0)), 0, chapter_paths.size() - 1)
-		chapter_path = chapter_paths[replay_index]
 		var inherited: Array = replay.get("pillars", [])
+		if _demo():
+			replay_index = 0
+			inherited = []
+		chapter_path = chapter_paths[replay_index]
 		pillars = inherited.duplicate(true)
 		saves.clear_saves()
 		_had_save_at_boot = false
@@ -338,7 +370,11 @@ func boot() -> void:
 		# Asked before the fresh-start save below is written, or every first
 		# launch would offer to continue a shift the player has not begun.
 		_had_save_at_boot = not String(saves.peek_chapter_id().get("chapter_id", "")).is_empty()
-		_resume_chapter_from_save()
+		if _demo_save_past_shift_one():
+			_demo_later_save = true
+			chapter_path = chapter_paths[0]
+		else:
+			_resume_chapter_from_save()
 
 	# The story text in the chosen language: read here, at each chapter load,
 	# so a language changed mid-shift reaches the story at the next shift or
@@ -389,47 +425,54 @@ func boot() -> void:
 	if final_choice != null:
 		final_choice.close()
 
-	var recovered: Dictionary = saves.load_with_recovery()
-	# The save restored whole, kept for where the player stood (fault 7).
-	var restored_from: Dictionary = {}
-	if recovered.get("ok", false) and not _restore_snapshot(recovered.get("snapshot", {})):
-		_fall_back_to_chapter_start()
-		_refresh_hud_from_state()
-	elif recovered.get("ok", false):
-		_refresh_hud_from_state()
-		restored_from = recovered.get("snapshot", {})
-		# Only a candidate that existed and failed is damage. A missing checkpoint on
-		# a first launch is a normal fresh start and must not alarm the player.
-		var damaged: Array = recovered.get("damaged", [])
-		if not damaged.is_empty():
-			_show_recovery_notice(
-				tr("The latest checkpoint was damaged. An earlier stable checkpoint was restored.")
-			)
+	# A checkpoint past shift one belongs to the full game. Reading it in, or
+	# writing a shift-one start over it, would destroy that record. It stays
+	# put until the player confirms NEW GAME. _had_save_at_boot stays true so
+	# R on the title still asks twice.
+	if _demo_later_save:
+		_show_recovery_notice(tr(DEMO_LATER_SAVE_NOTE))
 	else:
-		# Nothing on disk could be restored. If something WAS on disk, that is a
-		# loss the player must hear about - silently starting over while the
-		# title card still promised CONTINUE read exactly like the game eating a
-		# save. And with the record gone, CONTINUE would be a lie: demote the
-		# launch to a fresh start so the front door tells the truth.
-		if _had_save_at_boot:
-			_had_save_at_boot = false
-			_show_recovery_notice(
-				tr("Your saved shift could not be read. This shift starts over.")
-			)
-		var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
-		if not start_save.get("ok", false):
-			push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
-			_tell_save_failed(start_save)
+		var recovered: Dictionary = saves.load_with_recovery()
+		# The save restored whole, kept for where the player stood (fault 7).
+		var restored_from: Dictionary = {}
+		if recovered.get("ok", false) and not _restore_snapshot(recovered.get("snapshot", {})):
+			_fall_back_to_chapter_start()
+			_refresh_hud_from_state()
+		elif recovered.get("ok", false):
+			_refresh_hud_from_state()
+			restored_from = recovered.get("snapshot", {})
+			# Only a candidate that existed and failed is damage. A missing checkpoint on
+			# a first launch is a normal fresh start and must not alarm the player.
+			var damaged: Array = recovered.get("damaged", [])
+			if not damaged.is_empty():
+				_show_recovery_notice(
+					tr("The latest checkpoint was damaged. An earlier stable checkpoint was restored.")
+				)
+		else:
+			# Nothing on disk could be restored. If something WAS on disk, that is a
+			# loss the player must hear about - silently starting over while the
+			# title card still promised CONTINUE read exactly like the game eating a
+			# save. And with the record gone, CONTINUE would be a lie: demote the
+			# launch to a fresh start so the front door tells the truth.
+			if _had_save_at_boot:
+				_had_save_at_boot = false
+				_show_recovery_notice(
+					tr("Your saved shift could not be read. This shift starts over.")
+				)
+			var start_save: Dictionary = saves.save_chapter_start(make_snapshot())
+			if not start_save.get("ok", false):
+				push_error("chapter_start save failed: %s" % str(start_save.get("error", "unknown")))
+				_tell_save_failed(start_save)
 
-	# A save of shift one with nothing done in it is not a record (R4-12): a
-	# visitor who loaded the page and left came back to CONTINUE SHIFT ONE,
-	# NEW GAME - erases your record, and never saw the keys.
-	if _had_save_at_boot and not _save_has_progress():
-		_had_save_at_boot = false
-	# The stand comes back only with a record: a shift one with nothing done
-	# is not one (R4-12), and starts at its door, briefing and all.
-	if not restored_from.is_empty() and _save_has_progress():
-		_place_player_from(restored_from)
+		# A save of shift one with nothing done in it is not a record (R4-12): a
+		# visitor who loaded the page and left came back to CONTINUE SHIFT ONE,
+		# NEW GAME - erases your record, and never saw the keys.
+		if _had_save_at_boot and not _save_has_progress():
+			_had_save_at_boot = false
+		# The stand comes back only with a record: a shift one with nothing done
+		# is not one (R4-12), and starts at its door, briefing and all.
+		if not restored_from.is_empty() and _save_has_progress():
+			_place_player_from(restored_from)
 
 	_check_storage_kept()
 
@@ -530,6 +573,7 @@ func _present_briefing() -> void:
 		_flush_toast()
 		return
 	_sign_off_up = false
+	_demo_end_up = false
 	if not _show_chapter_card():
 		_flush_toast()
 	_establish_room()
@@ -685,12 +729,15 @@ func _save_has_progress() -> bool:
 
 ## What the title card may say about the runs that came before this one.
 func _progress_summary() -> Dictionary:
-	return {
-		"replay_unlocked": progress.replay_unlocked(),
+	var summary := {
+		"replay_unlocked": false if _demo() else progress.replay_unlocked(),
 		"chapter_count": chapter_paths.size(),
 		"endings_found": progress.endings_seen().size(),
 		"endings_total": (endings.content.get("endings", {}) as Dictionary).size(),
 	}
+	if _demo_later_save:
+		summary["new_game_only"] = true
+	return summary
 
 
 ## The menu and the shortcuts are the same doors. ENTER acts on whatever is
@@ -768,10 +815,16 @@ func _return_to_title() -> void:
 func _restart_run() -> void:
 	_set_paused(false)
 	_sign_off_up = false
+	_demo_end_up = false
+	_demo_later_save = false
 	_ending = {}
 	_ending_offered = false
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
+	# A new filing needs a new code. Before the request, so the write that
+	# carries the new game does not keep the old one.
+	if _demo() and progress != null and progress.has_method("forget_shift_one_code"):
+		progress.forget_shift_one_code()
 	if progress != null and progress.has_method("request_replay"):
 		progress.request_replay(0, [])
 	if is_inside_tree():
@@ -1103,7 +1156,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _had_save_at_boot and _is_restart_key(event):
 			_ask_to_erase()
 			_mark_input_handled()
-		elif progress.replay_unlocked() and _replay_key_index(event) >= 0:
+		elif not _demo() and progress.replay_unlocked() and _replay_key_index(event) >= 0:
 			_ask_to_replay(_replay_key_index(event))
 			_mark_input_handled()
 		return
@@ -1116,9 +1169,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_player_controls()
 		_mark_input_handled()
 		return
-	# Only on the sign-off card. B is ui_cancel on a pad but goes to the title,
-	# not the pause menu (QA, 21/10).
-	if _sign_off_up and _is_pad_return_to_title(event):
+	# Only on the sign-off card and the demo's end card. B is ui_cancel on a
+	# pad but goes to the title, not the pause menu (QA, 21/10).
+	if (_sign_off_up or _demo_end_up) and _is_pad_return_to_title(event):
 		_return_to_title_from_sign_off()
 		_mark_input_handled()
 		return
@@ -1134,13 +1187,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_player_controls()
 		_mark_input_handled()
 		return
-	# Only on the sign-off card. Everything before it - the closing card, the
-	# filed conclusions, the decision - is still the run.
-	if _sign_off_up and (_is_restart_key(event) or _is_pad_restart(event)):
+	# Only on the sign-off card and the demo's end card. Everything before the
+	# sign-off - the closing card, the filed conclusions, the decision - is
+	# still the run. The demo stops on its card, so R starts a new game there.
+	if (_sign_off_up or _demo_end_up) and (_is_restart_key(event) or _is_pad_restart(event)):
 		_restart_run()
 		_mark_input_handled()
 		return
-	if _sign_off_up and progress.replay_unlocked() and _replay_key_index(event) >= 0:
+	if _sign_off_up and not _demo() and progress.replay_unlocked() and _replay_key_index(event) >= 0:
 		_request_replay(_replay_key_index(event))
 		_mark_input_handled()
 		return
@@ -1317,6 +1371,7 @@ func _present_next_queued() -> bool:
 	if dialogue == null or not dialogue.has_method("present"):
 		return false
 	_sign_off_up = false
+	_demo_end_up = false
 	var accent: Color = next.get("accent", Color(0, 0, 0, 0))
 	if not _ending.is_empty() and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(
@@ -1335,6 +1390,7 @@ func _on_dialogue_dismissed() -> void:
 	# if it was, and says so again). The card's code goes with it.
 	_card_form_code = ""
 	_sign_off_up = false
+	_demo_end_up = false
 	if _present_next_queued():
 		return
 	_offer_controls()
@@ -1346,6 +1402,8 @@ func _on_dialogue_dismissed() -> void:
 		# Dismissing the closing card either starts the next shift or, when this was
 		# the last chapter, walks the player out of the run: the conclusions they
 		# filed, then the one decision the game asks them to make, then its result.
+		# A demo has no next shift and does not walk out into a decision, so
+		# advance fails and the same card is shown again, with the same code.
 		if _chapter_end_shown and advance_to_next_chapter():
 			_chapter_end_shown = false
 			return
@@ -1363,6 +1421,12 @@ func _on_dialogue_dismissed() -> void:
 
 
 func _present_chapter_end() -> void:
+	# The demo stops on shift one's card. No walk-out, no decision, and no
+	# load of a later shift.
+	if _demo():
+		if chapter_paths.find(chapter_path) == 0:
+			_present_demo_end()
+		return
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get("body", tr("Your report is filed.")))
 	var code_lines: String = ""
@@ -1392,12 +1456,39 @@ func _present_chapter_end() -> void:
 	_sync_player_controls()
 
 
+## Shift one's closing card, held. The demo has nowhere to go next, so the
+## card stays, and a kept code is shown again rather than minted again.
+func _present_demo_end() -> void:
+	var closing: Dictionary = content.get("chapter_end", {})
+	var title := String(closing.get("title", tr("END OF SHIFT")))
+	var body := String(closing.get("body", tr("Your report is filed.")))
+	var code := _demo_shift_one_code()
+	body += "\n\n" + tr(DEMO_END_LINE)
+	body += "\n\n" + tr(SHIFT_ONE_CODE_LINE) % code
+	body += "\n" + tr(COMPLETION_CODE_HINT)
+	_log_line(title, body)
+	_withdraw_camera()
+	_demo_end_up = true
+	if dialogue != null and dialogue.has_method("present_ceremony"):
+		dialogue.present_ceremony(title, body, SHIFT_END_ACCENT, tr(NEW_GAME_KEYS), true)
+	elif dialogue != null and dialogue.has_method("present"):
+		dialogue.present(title, body)
+	if dialogue != null and dialogue.has_method("hold_dismissal"):
+		dialogue.hold_dismissal(CODE_CARD_HOLD_MS)
+	_card_form_code = code
+	if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+		dialogue.set_form_pair(tr(FORM_KEY))
+	_sync_player_controls()
+
+
 ## Shift one's closing card carries the code the studio counts players by,
 ## and the second press used to dismiss it before that code could be read.
 ## The card stays up this long once its words are all out.
 const CODE_CARD_HOLD_MS := 1500
 const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
 const SHIFT_ONE_CODE_HINT := "Shift two is next. Note this code down, then type it into the feedback form on the game's page."  # i18n
+const DEMO_END_LINE := "Shift one is done. This demo covers only shift one, the first of the game's three shifts."  # i18n
+const DEMO_LATER_SAVE_NOTE := "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."  # i18n
 var _shift_one_code := ""
 
 
@@ -1438,6 +1529,47 @@ func _shift_one_code_lines() -> String:
 			randi() & 0x3FFF,
 		)
 	return "\n\n" + tr(SHIFT_ONE_CODE_LINE) % _shift_one_code + "\n" + tr(SHIFT_ONE_CODE_HINT)
+
+
+## The demo's FS1. A kept code is the one already filed, including after a
+## reload and CONTINUE; otherwise one is minted and kept.
+func _demo_shift_one_code() -> String:
+	if progress != null and progress.has_method("shift_one_code"):
+		var kept := String(progress.shift_one_code())
+		if not kept.is_empty():
+			_shift_one_code = kept
+			return kept
+	var code := _mint_shift_one_code()
+	_shift_one_code = code
+	if progress != null and progress.has_method("record_shift_one_code"):
+		progress.record_shift_one_code(code)
+	return code
+
+
+## Same fields as _shift_one_code_lines(): the filing on this shift, the
+## language, the pad, and a fresh salt.
+func _mint_shift_one_code() -> String:
+	var chapter_id := String(content.get("id", ""))
+	var report_index := -1
+	var canonical := false
+	for pillar in pillars:
+		if typeof(pillar) != TYPE_DICTIONARY or String((pillar as Dictionary).get("chapter_id", "")) != chapter_id:
+			continue
+		canonical = bool((pillar as Dictionary).get("is_canonical", false))
+		var reports: Array = content.get("reports", [])
+		for i in reports.size():
+			if typeof(reports[i]) == TYPE_DICTIONARY \
+					and String((reports[i] as Dictionary).get("id", "")) == String((pillar as Dictionary).get("hypothesis", "")):
+				report_index = i
+		break
+	return CompletionCode.encode_shift_one(
+		report_index,
+		canonical,
+		_refused_pins,
+		settings.language() if settings.has_language() else SettingsService.SOURCE_LANGUAGE,
+		InputGlyphs.pad,
+		randi() & 0x3FFF,
+	)
 
 
 ## The code on the pause menu and the title's SETTINGS: furthest milestone
@@ -1783,6 +1915,9 @@ static func _t(message: String) -> String:
 
 
 func advance_to_next_chapter() -> bool:
+	# Shifts two and three are not in this build.
+	if _demo():
+		return false
 	var next_path := next_chapter_path()
 	if next_path.is_empty():
 		return false
@@ -2415,6 +2550,7 @@ func _ask_to_replay(chapter_index: int) -> void:
 func _return_to_title_from_sign_off() -> void:
 	_set_paused(false)
 	_sign_off_up = false
+	_demo_end_up = false
 	_returning_to_title = true
 	if is_inside_tree():
 		get_tree().reload_current_scene()
@@ -2471,6 +2607,7 @@ func _replay_key_index(event: InputEvent) -> int:
 func _request_replay(chapter_index: int) -> void:
 	_set_paused(false)
 	_sign_off_up = false
+	_demo_end_up = false
 	# This run's own record goes with the request: a conclusion corrected in
 	# an unfinished replay must not revert to the last finished run's (R3-02).
 	achievements.note_replay(chapter_index)

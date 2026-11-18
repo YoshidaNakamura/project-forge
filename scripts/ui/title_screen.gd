@@ -256,12 +256,17 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 		tagline.text = tr("Log only what you can prove.")
 	entries.clear()
 	selected = 0
-	if resume_label.is_empty():
+	# A later shift's save is still on disk. BEGIN or CONTINUE would play
+	# shift one on top of that record; the only offer is to erase it.
+	var new_game_only: bool = bool(summary.get("new_game_only", false))
+	if new_game_only:
+		entries.append({"action": "restart", "label": tr("NEW GAME"), "note": tr("erases your record")})
+	elif resume_label.is_empty():
 		entries.append({"action": "start", "label": tr("BEGIN SHIFT ONE"), "note": ""})
 	else:
 		entries.append({"action": "start", "label": tr("CONTINUE %s") % resume_label, "note": ""})
 		entries.append({"action": "restart", "label": tr("NEW GAME"), "note": tr("erases your record")})
-	if bool(summary.get("replay_unlocked", false)):
+	if not new_game_only and bool(summary.get("replay_unlocked", false)):
 		for index in int(summary.get("chapter_count", 0)):
 			entries.append({
 				"action": "replay",
@@ -292,7 +297,7 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	# The footer trades its tagline for the tally once there is one - the
 	# count is what tells a finished player there is more here than they saw.
 	var footer := get_node_or_null("Root/FooterLabel") as Label
-	if footer != null and bool(summary.get("replay_unlocked", false)):
+	if footer != null and not new_game_only and bool(summary.get("replay_unlocked", false)):
 		footer.text = tr("ENDINGS FOUND  %d of %d") % [
 			int(summary.get("endings_found", 0)), int(summary.get("endings_total", 0)),
 		]

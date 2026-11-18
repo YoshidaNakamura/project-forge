@@ -26,6 +26,11 @@ const EPIC_FEATURE := "epic_store"
 ## back to -1; a shipped build reads the export feature.
 static var epic_forced: int = -1
 
+const DEMO_FEATURE := "demo_shift1"
+## The harness pins the demo before boot (0 off, 1 on) and puts this
+## back to -1; a shipped build reads the export feature.
+static var demo_forced: int = -1
+
 
 ## True on the CrazyGames export (and when the harness pins portal_forced).
 static func portal_build() -> bool:
@@ -38,6 +43,12 @@ static func epic_build() -> bool:
 	if epic_forced == 0 or epic_forced == 1:
 		return epic_forced == 1
 	return OS.has_feature(EPIC_FEATURE)
+
+
+static func demo_build() -> bool:
+	if demo_forced == 0 or demo_forced == 1:
+		return demo_forced == 1
+	return OS.has_feature(DEMO_FEATURE)
 
 
 ## A storefront build may not point off itself (portal or Epic).

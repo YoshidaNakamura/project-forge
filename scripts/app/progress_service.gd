@@ -19,6 +19,9 @@ const DEFAULT_PATH := "user://progress.json"
 ## dashed body and must not take this key: the form counts a run by this
 ## exact string.
 const FULL_RUN_CODE := "^FRG-[0-9A-Z]{4}-[0-9A-Z]{4}$"
+## Shift-one codes only. A progress or full-run code shares the dashed shape
+## and must not take this key: the demo shows one string for one filing.
+const SHIFT_ONE_RUN_CODE := "^FS1-[0-9A-Z]{4}-[0-9A-Z]{4}$"
 
 ## Furthest point reached on this machine, in order. A later one never
 ## replaces an earlier one; the progress code reads the highest.
@@ -46,6 +49,9 @@ var _code_salt: int = -1
 var _replay_request: Dictionary = {}
 ## The last finished run's FRG code, "" until a run has ended.
 var _completion_code: String = ""
+## The demo's FS1 code, "" until a demo filing has been kept. A reload has
+## to show the same string; the full game never writes this.
+var _shift_one_code: String = ""
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -120,6 +126,38 @@ func _full_run_code(code: String) -> bool:
 	if found == null or found.get_string() != code:
 		return false
 	return bool(CompletionCode.decode(code)["ok"])
+
+
+## The demo's kept FS1 code, "" until one has been recorded.
+func shift_one_code() -> String:
+	return _shift_one_code
+
+
+## Written at once so a reload during the demo's end card still has the
+## string. Anything that is not that shift-one code is left unread: it must
+## not replace a kept code, and must not touch the file.
+func record_shift_one_code(code: String) -> void:
+	if not _shift_one_code_ok(code):
+		return
+	_shift_one_code = code
+	save_progress()
+
+
+## A new game in the demo mints a new code. Nothing to write when none was kept.
+func forget_shift_one_code() -> void:
+	if _shift_one_code.is_empty():
+		return
+	_shift_one_code = ""
+	save_progress()
+
+
+func _shift_one_code_ok(code: String) -> bool:
+	if code.is_empty():
+		return false
+	var found := RegEx.create_from_string(SHIFT_ONE_RUN_CODE).search(code)
+	if found == null or found.get_string() != code:
+		return false
+	return bool(CompletionCode.decode_shift_one(code)["ok"])
 
 
 ## Ask the next boot to start at chapter_index, keeping only the conclusions
@@ -220,6 +258,12 @@ func load_progress() -> Dictionary:
 	var stored_code: Variant = data.get("completion_code", "")
 	if typeof(stored_code) == TYPE_STRING and _full_run_code(String(stored_code)):
 		_completion_code = String(stored_code)
+	# Absent unless a demo kept one. A non-string, or a string that fails the
+	# same check as record, is no kept code — the load still succeeds.
+	_shift_one_code = ""
+	var stored_shift: Variant = data.get("shift_one_code", "")
+	if typeof(stored_shift) == TYPE_STRING and _shift_one_code_ok(String(stored_shift)):
+		_shift_one_code = String(stored_shift)
 	return {"ok": true, "existed": true}
 
 
@@ -265,6 +309,9 @@ func save_progress() -> Dictionary:
 	# Omitted until a run has ended, so an older file's shape stays put.
 	if not _completion_code.is_empty():
 		payload["completion_code"] = _completion_code
+	# Omitted until a demo has kept one, so a file without it keeps its old shape.
+	if not _shift_one_code.is_empty():
+		payload["shift_one_code"] = _shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
 	var tmp := _path + ".tmp"
@@ -288,6 +335,7 @@ func clear() -> void:
 	_furthest = NONE
 	_code_salt = -1
 	_completion_code = ""
+	_shift_one_code = ""
 	for path in [_path, _path + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
