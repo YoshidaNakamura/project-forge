@@ -41,6 +41,29 @@ func run(a) -> void:
 	_test_the_first_step_line_waits_out_a_pause(a, h)
 	_test_the_first_step_line_still_ends_in_play(a, h)
 	_test_a_clock_that_does_not_move_forward_changes_nothing(a, h)
+	_test_the_game_feeds_the_clock_while_paused(a, h)
+
+
+# The wiring (review, lo44): the node that runs while the tree is paused gives
+# the clock the real time and the tree's pause, frame by frame. The headless
+# runner's nodes are not inside the tree yet, so the call is read in the source,
+# as test_first_step_after_strip reads _offer_controls; the web run of the
+# build is what shows it live.
+func _test_the_game_feeds_the_clock_while_paused(a, h) -> void:
+	var main = h._shift_one(a, "wiring")
+	if main == null:
+		return
+	var keys: Node = main.get_node_or_null("DisplayKeys")
+	a.is_true(keys != null and keys.process_mode == Node.PROCESS_MODE_ALWAYS,
+		"Main keeps a child that runs while the tree is paused")
+	a.is_true(keys != null and keys.get("main") == main, "...and it knows Main")
+	var source := String((main.get_script() as Script).source_code)
+	var at := source.find("class DisplayKeys extends Node:")
+	var body := source.substr(at, source.find("\n\n\n", at) - at) if at >= 0 else ""
+	a.is_true(body.contains("func _process("), "That child has a _process")
+	a.is_true(body.contains("clock_frame(Time.get_ticks_msec(), get_tree().paused)"),
+		"...which gives the clock the real time and the tree's pause")
+	h._cleanup(main)
 
 
 # The case seen on build 84: two seconds of strip, 35 seconds of pause menu.
