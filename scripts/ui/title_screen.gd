@@ -243,6 +243,42 @@ func _redraw_menu() -> void:
 		menu.queue_redraw()
 
 
+## The recovery notice is on a layer under this card, so a note left there
+## is covered. Drawn here, it stays in the column under the menu.
+func set_notice(text: String) -> void:
+	var root := get_node_or_null("Root") as Control
+	if root == null:
+		return
+	var label := root.get_node_or_null("NoticeLabel") as Label
+	if label == null:
+		label = Label.new()
+		label.name = "NoticeLabel"
+		label.position = Vector2(36, 212)
+		label.size = Vector2(260, 72)
+		label.offset_left = 36.0
+		label.offset_top = 212.0
+		label.offset_right = 296.0
+		label.offset_bottom = 284.0
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		label.add_theme_font_size_override("font_size", 12)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var footer := root.get_node_or_null("FooterLabel") as Label
+		if footer != null:
+			if footer.has_theme_color_override("font_color"):
+				label.add_theme_color_override("font_color", footer.get_theme_color("font_color"))
+			if footer.has_theme_color_override("font_shadow_color"):
+				label.add_theme_color_override("font_shadow_color", footer.get_theme_color("font_shadow_color"))
+			if footer.has_theme_constant_override("shadow_offset_x"):
+				label.add_theme_constant_override("shadow_offset_x", footer.get_theme_constant("shadow_offset_x"))
+			if footer.has_theme_constant_override("shadow_offset_y"):
+				label.add_theme_constant_override("shadow_offset_y", footer.get_theme_constant("shadow_offset_y"))
+		root.add_child(label)
+	label.text = text
+	label.visible = not text.is_empty()
+
+
 func configure(resume_label: String, summary: Dictionary = {}) -> void:
 	var prompt := get_node_or_null(PROMPT_PATH) as Label
 	if prompt == null:
@@ -301,4 +337,8 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 		footer.text = tr("ENDINGS FOUND  %d of %d") % [
 			int(summary.get("endings_found", 0)), int(summary.get("endings_total", 0)),
 		]
+	if new_game_only:
+		set_notice(String(summary.get("notice", "")))
+	else:
+		set_notice("")
 	_sync_web_note()

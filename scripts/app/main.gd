@@ -737,6 +737,7 @@ func _progress_summary() -> Dictionary:
 	}
 	if _demo_later_save:
 		summary["new_game_only"] = true
+		summary["notice"] = tr(DEMO_LATER_SAVE_NOTE)
 	return summary
 
 
