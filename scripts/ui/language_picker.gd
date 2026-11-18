@@ -73,6 +73,10 @@ var _frame: NinePatchRect
 var _heading: Label
 var _hint: Label
 var _rows: Control
+## On the web, leave the first left press to keyboard-focus alone.
+var _web_first_left_press_pending: bool = true
+## A real key or pad press proves the game already has the keyboard.
+var _keyboard_has_been_used: bool = false
 
 
 func _ready() -> void:
@@ -147,11 +151,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouse
 	if mouse != null:
 		# A click selects a row; a click on the row already chosen confirms
-		# it. Hover moves nothing. One click used to choose at once whatever
-		# lay under the pointer - and the first click a web player gives the
-		# game is the one that focuses its canvas (QA, 21/10).
+		# it. Hover moves nothing. On the web the first left press only gives
+		# the game the keyboard and changes nothing, unless a key or pad press
+		# came first (first-minute look at build 84, 18/11; before that QA
+		# 21/10: one click used to choose at once whatever lay under the pointer).
 		var click := mouse as InputEventMouseButton
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			if on_web and not _keyboard_has_been_used and _web_first_left_press_pending:
+				_web_first_left_press_pending = false
+				_mark_handled()
+				return
 			var row := row_at(mouse.position)
 			if row >= 0 and row == selected:
 				confirm()
@@ -159,11 +168,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				select(row)
 		_mark_handled()
 		return
+
+	# A key or pad press that reaches the picker shows the game already has the keyboard, so a first click after it is meant.
+	var key_event := event as InputEventKey
+	if key_event != null and key_event.pressed:
+		_keyboard_has_been_used = true
+	else:
+		var pad_event := event as InputEventJoypadButton
+		if pad_event != null and pad_event.pressed:
+			_keyboard_has_been_used = true
+
 	if event.is_action_pressed("ui_up"):
+		_keyboard_has_been_used = true
 		move(-1)
 	elif event.is_action_pressed("ui_down"):
+		_keyboard_has_been_used = true
 		move(1)
 	elif event.is_action_pressed("ui_accept"):
+		_keyboard_has_been_used = true
 		confirm()
 	elif not (event is InputEventKey or event is InputEventJoypadButton):
 		return
