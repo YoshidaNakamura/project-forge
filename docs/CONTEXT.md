@@ -5025,3 +5025,55 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - Before 30/11: the demo's O key opens the beta form (Main.form_url); if
     the form closes or changes, change the link first. The Windows presets
     stay at 0.85.0.0; no build number was used.
+- 2026-11-18 (Asus, cont. 182, Game Lab on Fable 5.2): BUILD 85 LIVE ON ITCH
+  17:32 (frame 19193285-2424683; web and Windows uploaded 17:27-17:28),
+  under AGENTS.md 1b, on System HP's 16:30 assignment. Strangers who have
+  finished the game: 0; 18/11 UTC so far 0 views, 0 plays.
+  - Build 85 = ea42b52's game files (HEAD 106af38 adds a test only). One
+    batch since build 84, batch 44 (backlog 23;
+    plans\mau-cursor-foreman\lo44\TRANG-THAI.md): the opening key strip
+    (hud.controls_until_msec) and the FIRST STEP line
+    (_first_step_hint_until) last for time played. Main.clock_frame(now_msec,
+    paused) is called every frame by DisplayKeys (PROCESS_MODE_ALWAYS);
+    time with the tree paused, or a gap over AWAY_GAP_MS (250) between
+    frames, moves a deadline that was still running forward by that time.
+    Both stay tick deadlines, so the tests that set them directly are
+    unchanged. _miss_hint_until is left on the wall clock.
+  - Reproduced first on the build 84 web zip (localhost, the app's browser,
+    frames fed by a timer because the window was hidden): ESC two seconds
+    after the briefing, 35 s in the pause menu, strip gone; the FIRST STEP
+    line still came about 22 s later (its beat timers stop with the tree).
+    With frames held for 40 s the strip stayed drawn and the line came
+    about 23 s later (the engine caps the step after a gap). On ea42b52's
+    web export the same two runs keep the strip for its remaining time and
+    the line follows it. NOT CHECKED: a really hidden tab in Chrome, the
+    itch frame beyond its boot to the language screen.
+  - tests/test_play_clock.gd (Game Lab, from the spec; Cursor composer-2.5
+    wrote the code, one run, no fix round). Its first version used times
+    before the process started (negative ticks) and failed for that
+    reason; rewritten on forward timelines with exact equality. Two
+    mutations (drop "paused or"; "until > 0") give 6 FAILs. The wiring is
+    pinned in the source, as test_first_step_after_strip does: the
+    headless runner's nodes are not inside the tree.
+  - Fresh-context review, one round: no confirmed finding; its one
+    unproven risk (the beat timers after a hidden tab) was run in the
+    browser and does not happen; its note that the wiring was unpinned is
+    the source pin above.
+  - Game Lab's gates on ea42b52, 16:55-17:09
+    (plans\mau-cursor-foreman\lo28\gates-85b.txt): TESTS PASSED; RUN_CERT
+    11/11; WALK_AUDIT 19 anchors; MOUSE_CERT; VISUAL_CHECK 11 poses;
+    EXIT_GATE PASS leaked=0; EXPORT_VERIFIED; ui.pot current (240
+    strings); music 6 of 6; exe FileVersion 0.85.0.0, exported exe run
+    leaked=0; check_translations 8/8, 0 hard misses; DECIMAL COMMA 138;
+    old saves ONE PASSED. craft_prepush pass (0 pixels differ) against
+    frame 19193285-2417263. After the push: both channels at version 85
+    (html build 2424683, windows build 2424684), "Version 85" on the
+    page, six files 200, the frame boots to the language screen.
+  - tests/fixtures/checkpoints/build85.json (written by this source,
+    identical to 84's), RELEASED += 85, both Windows presets to 0.86.0.0.
+  - plans\ca-truc\PHUT-DAU-1811.md: three places in shift one's first
+    minute where a new player may not know what to press (AI's own look,
+    no fix): a click in the middle of the language screen switches the
+    game to French; nothing in words says which way to walk until the
+    FIRST STEP line at 26 s; ESC on the briefing closes the page being
+    read.
