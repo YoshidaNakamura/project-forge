@@ -4979,3 +4979,49 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - tests/fixtures/checkpoints/build84.json (identical to 83's), RELEASED
     += 84, both Windows presets (Windows Prototype, Windows Epic) to
     0.85.0.0.
+- 2026-11-18 (Asus, cont. 181, Game Lab on Fable 5.2): THE SHIFT-ONE WEB
+  DEMO, built and gated, NOT on itch (Minh's Q2 of 18/11: the itch page
+  becomes this demo on 30/11 and the Windows file comes down; until then the
+  full game stays). Strangers who have finished the game: 0; nobody has
+  played the demo.
+  - Batch 43 (ca254d6, 27b3b4d, 485b7b4, b6fc62d by the lead with Cursor
+    grok-4.7-high / composer-2.5; fe26b55 and the test change after it by
+    Game Lab; plans\mau-cursor-foreman\lo43\KET-QUA.md). Feature tag
+    demo_shift1, presets "Web Demo" (build/web_demo/) and "Web Demo Music".
+    SettingsService.demo_build(), pinned in tests by demo_forced. Under the
+    tag: shift one plays as in the full game; filing its report leads to a
+    card END OF SHIFT ONE with "Shift one is done. This demo covers only
+    shift one, the first of the game's three shifts.", the FS1 code (the
+    existing kind; kept in progress.json so CONTINUE shows the same code)
+    and the keys R new game / O open the form. advance_to_next_chapter
+    refuses; the replay digits are off; a replay request boots shift one. A
+    save from a later shift is neither read nor written: the title offers
+    NEW GAME ("erases your record") and SETTINGS with the notice "This demo
+    plays shift one only. Your record from a later shift stays saved. NEW
+    GAME erases it." on the title's own label. The later shifts' files still
+    ship in the demo pack; they never load. Two new strings, 8 translations
+    (ui.pot 240).
+  - Test decisions by Game Lab (DECISIONS 18/11): tests/test_epic_store.gd
+    pins the first five presets, not exactly five; test_demo_presets.gd
+    carries no length/sha pin of the old preset file (a version bump would
+    break it); test_demo_shift1.gd presses the replay digit twice, since
+    one press only arms (a fresh-context verifier removed the guard at
+    main.gd:1160 and the suite stayed green; now 6 failures on that
+    mutation). The verifier's other finding is by design: a replay request
+    left by the full game clears the saves in the demo too, as the full
+    game's own reload would have.
+  - Game Lab's gates on fe26b55 11:36-11:50
+    (plans\mau-cursor-foreman\lo28\gates-85.txt): all pass, with the Web
+    Demo exports added (demo pack 17/17 files). Game Lab's own run of the
+    exported demo on localhost in the app's browser pane, real keys from a
+    generated late shift-one save: the card and code FS1-G017-DCRB (checker:
+    ok, shift_one); ENTER and 2 leave the card; O asks to open the form with
+    the code filled in; reload + CONTINUE gives the same card and code; with
+    a shift-three save the title shows the notice and the six .json files
+    keep their sha256. Not checked: real Chrome, the itch iframe, a pad, R
+    on the card, shift one played by hand from NEW GAME in a browser, any
+    person. Shift one's reading load: 1,456 story words; no person timed
+    (lo43\THOI-GIAN-CA-1.md).
+  - Before 30/11: the demo's O key opens the beta form (Main.form_url); if
+    the form closes or changes, change the link first. The Windows presets
+    stay at 0.85.0.0; no build number was used.

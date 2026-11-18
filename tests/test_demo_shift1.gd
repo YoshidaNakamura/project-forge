@@ -248,8 +248,11 @@ func _later_save_is_left_alone(a) -> void:
 	a.equals(_hashes(root), before, "demo on a shift-two save: one press of NEW GAME only arms it")
 	a.equals(demo.title_screen.visible, true, "demo on a shift-two save: ...and the title stays")
 	demo._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	# Twice: in the full game the first press of a digit arms the replay and
+	# the second confirms it (verifier, 18/11: one press did not pin the guard).
 	demo._unhandled_input(_key(KEY_2))
-	a.equals(demo.progress.consume_replay_request(), {}, "demo on a shift-two save: digit 2 asks for no replay")
+	demo._unhandled_input(_key(KEY_2))
+	a.equals(demo.progress.consume_replay_request(), {}, "demo on a shift-two save: digit 2, pressed twice, asks for no replay")
 	a.equals(_hashes(root), before, "demo on a shift-two save: focus out and digit keys changed no save file")
 	a.equals(String(demo.stored_completion_code()), "FRG-8000-0181", "demo on a shift-two save: the full run's code is still kept")
 	a.equals(demo.progress.replay_unlocked(), true, "demo on a shift-two save: ...and its ending")
