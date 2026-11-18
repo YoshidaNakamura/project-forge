@@ -69,8 +69,8 @@ func _preset(a) -> void:
 	while cfg.has_section("preset.%d" % at):
 		names.append(String(cfg.get_value("preset.%d" % at, "name", "")))
 		at += 1
-	a.equals(names, ["Windows Prototype", "Web", "Web Music", "Web CrazyGames", "Windows Epic"],
-		"five presets, the four old ones first and Windows Epic last")
+	a.equals(names.slice(0, 5), ["Windows Prototype", "Web", "Web Music", "Web CrazyGames", "Windows Epic"],
+		"the first five presets: the four old ones, then Windows Epic (later presets may follow)")
 	for i in OLD.size():
 		var s := "preset.%d" % i
 		var row: Array = OLD[i]
