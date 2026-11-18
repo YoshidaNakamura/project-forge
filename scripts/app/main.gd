@@ -1060,6 +1060,30 @@ func _set_paused(value: bool) -> void:
 		get_tree().paused = value
 
 
+const AWAY_GAP_MS: int = 250
+var _clock_prev_msec: int = -1
+
+
+## Key-strip and first-step deadlines count only time the player is playing;
+## tests call this with their own tick numbers (no tree or wall clock here).
+func clock_frame(now_msec: int, paused: bool) -> void:
+	if _clock_prev_msec < 0 or now_msec <= _clock_prev_msec:
+		_clock_prev_msec = now_msec
+		return
+	var elapsed: int = now_msec - _clock_prev_msec
+	var prev: int = _clock_prev_msec
+	if paused or elapsed > AWAY_GAP_MS:
+		if hud != null and "controls_until_msec" in hud:
+			var until: int = int(hud.controls_until_msec)
+			if until > prev:
+				hud.controls_until_msec = until + elapsed
+				if hud.has_method("_redraw"):
+					hud._redraw()
+		if _first_step_hint_until > prev:
+			_first_step_hint_until += elapsed
+	_clock_prev_msec = now_msec
+
+
 ## F11 and ALT+ENTER, the full-screen keys, are taken in _input, before any
 ## panel's _unhandled_input (R3-02): matched loosely, ALT+ENTER read as ENTER
 ## to whatever was up - it confirmed a commit, filed a report, committed the
@@ -1068,6 +1092,12 @@ func _set_paused(value: bool) -> void:
 ## nothing there.
 class DisplayKeys extends Node:
 	var main: Node
+
+	func _process(_delta: float) -> void:
+		if main == null or not is_instance_valid(main) or not is_inside_tree():
+			return
+		if main.has_method("clock_frame"):
+			main.clock_frame(Time.get_ticks_msec(), get_tree().paused)
 
 	func _input(event: InputEvent) -> void:
 		main._take_display_key(event)
