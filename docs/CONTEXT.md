@@ -5077,3 +5077,54 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     game to French; nothing in words says which way to walk until the
     FIRST STEP line at 26 s; ESC on the briefing closes the page being
     read.
+- 2026-11-18 (Asus, cont. 183, Game Lab on Fable 5.2): BUILD 86 LIVE ON ITCH
+  23:40 (frame 19193285-2427064; web and Windows uploaded 23:33-23:34),
+  under AGENTS.md 1b, on System HP's 21:35 assignment. Strangers who have
+  finished the game: 0.
+  - Build 86 = edd6f65's game files (HEAD 44b03e8 adds a test case only).
+    One batch since build 85, batch 45
+    (plans\mau-cursor-foreman\lo45\TRANG-THAI.md; item 1 of
+    plans\ca-truc\PHUT-DAU-1811.md): with LanguagePicker.on_web, the first
+    left press the language screen receives changes nothing (no select,
+    no preview, no sound), on a row or off it, unless a key or pad press
+    reached the picker first; after it a click selects and a click on the
+    selected row confirms, as before. Off the web nothing changes. No
+    string changed.
+  - FIRST BATCH CODED BY GITHUB COPILOT, through its desktop app by
+    computer-use (System HP 21:35 and 21:45, relaying Minh: on the Asus
+    every AI tool is used through its app window, never its CLI; the
+    Cursor run.sh template is retired). Copilot saw one folder only,
+    C:\Users\minhn\dev\forge-copilot-lo45 (a git archive of scripts,
+    scenes, content, localization, project.godot with its own one-commit
+    git; no tests, no link to the repo), ran no command and no git. Turns:
+    a read-only analysis (45 s; the functions and lines it named match the
+    code; it proposed swallowing the first web press), the code (+20 -4,
+    the hidden test passed on this turn), one fix round for the comments
+    it had deleted. Game Lab wrote the spec and
+    tests/test_picker_first_click.gd, applied the patch, ran the tests,
+    committed. Tool log: plans\NHAT-KY-CONG-CU.csv, with the comparison to
+    Cursor on batch 44.
+  - Fresh-context review, one round: nothing against the spec. Three notes,
+    NOT fixed: (A) after the window loses and regains focus, the click
+    that brings focus back selects a row again; (B) a mouse-only web
+    player sees nothing happen on the first click and no words say to
+    click again (a new string would be needed; English text is Minh's);
+    (C) a phone browser loses one tap. The review's missing test case (a
+    key or pad button coming up is not a press) was added (44b03e8).
+  - Game Lab's gates on edd6f65, 23:11-23:25
+    (plans\mau-cursor-foreman\lo28\gates-86.txt): TESTS PASSED; RUN_CERT
+    11/11; WALK_AUDIT 19 anchors; MOUSE_CERT; VISUAL_CHECK 11 poses;
+    EXIT_GATE PASS leaked=0; EXPORT_VERIFIED; ui.pot current (240
+    strings); music 6 of 6; exe FileVersion 0.86.0.0, exported exe run
+    leaked=0; check_translations 8/8, 0 hard misses; DECIMAL COMMA 138;
+    old saves ONE PASSED. On the web export (localhost) and on the live
+    itch frame: one click on a row leaves the screen in English; on
+    localhost the second click selects the row. craft_prepush pass (0
+    pixels differ) against frame 19193285-2424683. After the push: both
+    channels at version 86 (html build 2427064, windows build 2427065),
+    "Version 86" on the page, six files 200, the frame boots to the
+    language screen, console without errors. NOT CHECKED: real Chrome,
+    "a key first, then a click" in a browser, play past the language
+    screen in the itch frame.
+  - tests/fixtures/checkpoints/build86.json (written by this source,
+    identical to 85's), RELEASED += 86, both Windows presets to 0.87.0.0.
