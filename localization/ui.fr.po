@@ -657,6 +657,14 @@ msgid "Log only what you can prove."
 msgstr "Ne consignez que ce que vous pouvez prouver."
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "NOUVELLE PARTIE"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "efface votre dossier"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "COMMENCER LE PREMIER QUART"
 
@@ -664,14 +672,6 @@ msgstr "COMMENCER LE PREMIER QUART"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "CONTINUER %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "NOUVELLE PARTIE"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "efface votre dossier"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -785,6 +785,14 @@ msgstr "CODE DU PREMIER QUART : %s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "Ensuite : le deuxième quart. Notez ce code, puis saisissez-le dans le formulaire de retour de la page du jeu."
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "Le premier quart est terminé. Cette démo ne couvre que le premier quart, le premier des trois quarts du jeu."
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "Cette démo ne joue que le premier quart. Votre dossier d'un quart ultérieur reste sauvegardé. NOUVELLE PARTIE l'efface."
 
 #: scripts/app/main.gd
 #, c-format

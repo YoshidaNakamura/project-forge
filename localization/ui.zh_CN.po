@@ -658,6 +658,14 @@ msgid "Log only what you can prove."
 msgstr "只记录你能证明的。"
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "新游戏"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "清除你的记录"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "开始第一班"
 
@@ -665,14 +673,6 @@ msgstr "开始第一班"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "继续：%s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "新游戏"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "清除你的记录"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -786,6 +786,14 @@ msgstr "第一班完成码：%s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "接下来是第二班。请把此码记下来，再填入游戏页面上的意见表。"
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "第一班结束了。本试玩版只有第一班，是游戏中三个班次的第一个。"
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "本试玩版只能玩第一班。你后面班次的记录仍会保存。新游戏会清除它。"
 
 #: scripts/app/main.gd
 #, c-format

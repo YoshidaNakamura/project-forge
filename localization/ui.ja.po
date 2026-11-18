@@ -658,6 +658,14 @@ msgid "Log only what you can prove."
 msgstr "証明できることだけを記録せよ。"
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "ニューゲーム"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "記録を消去する"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "第一当直を始める"
 
@@ -665,14 +673,6 @@ msgstr "第一当直を始める"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "再開 %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "ニューゲーム"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "記録を消去する"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -786,6 +786,14 @@ msgstr "第一当直コード：%s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "次は第二当直です。このコードをメモして、ゲームページのアンケートに入力してください。"
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "第一当直は終了した。このデモは第一当直のみで、ゲームの三つの当直の最初だ。"
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "このデモは第一当直のみ。後の当直の記録は保存されたまま。ニューゲームで消去する。"
 
 #: scripts/app/main.gd
 #, c-format

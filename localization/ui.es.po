@@ -657,6 +657,14 @@ msgid "Log only what you can prove."
 msgstr "Registra solo lo que puedas probar."
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "PARTIDA NUEVA"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "borra tu expediente"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "EMPEZAR EL TURNO UNO"
 
@@ -664,14 +672,6 @@ msgstr "EMPEZAR EL TURNO UNO"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "CONTINUAR %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "PARTIDA NUEVA"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "borra tu expediente"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -785,6 +785,14 @@ msgstr "CÓDIGO DEL TURNO UNO: %s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "Ahora sigue el turno dos. Anota este código y luego escríbelo en el formulario de opinión de la página del juego."
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "El turno uno ha terminado. Esta demo solo incluye el turno uno, el primero de los tres turnos del juego."
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "Esta demo solo incluye el turno uno. Tu expediente de un turno posterior sigue guardado. PARTIDA NUEVA lo borra."
 
 #: scripts/app/main.gd
 #, c-format

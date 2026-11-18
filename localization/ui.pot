@@ -651,20 +651,20 @@ msgid "Log only what you can prove."
 msgstr ""
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr ""
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr ""
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr ""
 
 #: scripts/ui/title_screen.gd
 #, c-format
 msgid "CONTINUE %s"
-msgstr ""
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr ""
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
 msgstr ""
 
 #: scripts/ui/title_screen.gd
@@ -778,6 +778,14 @@ msgstr ""
 
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
 msgstr ""
 
 #: scripts/app/main.gd

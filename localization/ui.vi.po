@@ -657,6 +657,14 @@ msgid "Log only what you can prove."
 msgstr "Chỉ ghi những gì bạn chứng minh được."
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "VÁN MỚI"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "xoá hồ sơ của bạn"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "BẮT ĐẦU CA MỘT"
 
@@ -664,14 +672,6 @@ msgstr "BẮT ĐẦU CA MỘT"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "TIẾP TỤC %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "VÁN MỚI"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "xoá hồ sơ của bạn"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -785,6 +785,14 @@ msgstr "MÃ CA MỘT: %s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "Tiếp theo là ca hai. Hãy ghi lại mã này, rồi gõ vào form góp ý ở trang game."
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "Ca một đã xong. Bản demo này chỉ có ca một, ca đầu trong ba ca của game."
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "Bản demo này chỉ chơi ca một. Hồ sơ ca sau vẫn được lưu. VÁN MỚI sẽ xoá."
 
 #: scripts/app/main.gd
 #, c-format

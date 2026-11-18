@@ -658,6 +658,14 @@ msgid "Log only what you can prove."
 msgstr "Записывайте только то, что можете доказать."
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "НОВАЯ ИГРА"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "стирает ваш протокол"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "НАЧАТЬ ПЕРВУЮ СМЕНУ"
 
@@ -665,14 +673,6 @@ msgstr "НАЧАТЬ ПЕРВУЮ СМЕНУ"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "ПРОДОЛЖИТЬ: %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "НОВАЯ ИГРА"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "стирает ваш протокол"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -786,6 +786,14 @@ msgstr "КОД ПЕРВОЙ СМЕНЫ: %s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "Дальше — вторая смена. Запишите этот код, а затем введите его в форму отзыва на странице игры."
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "Первая смена завершена. В этом демо только первая смена — первая из трёх смен игры."
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "В этом демо только первая смена. Ваш протокол из более поздней смены остаётся сохранённым. НОВАЯ ИГРА его стирает."
 
 #: scripts/app/main.gd
 #, c-format

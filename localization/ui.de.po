@@ -657,6 +657,14 @@ msgid "Log only what you can prove."
 msgstr "Protokollieren Sie nur, was Sie beweisen können."
 
 #: scripts/ui/title_screen.gd
+msgid "NEW GAME"
+msgstr "NEUES SPIEL"
+
+#: scripts/ui/title_screen.gd
+msgid "erases your record"
+msgstr "löscht Ihre Akte"
+
+#: scripts/ui/title_screen.gd
 msgid "BEGIN SHIFT ONE"
 msgstr "ERSTE SCHICHT BEGINNEN"
 
@@ -664,14 +672,6 @@ msgstr "ERSTE SCHICHT BEGINNEN"
 #, c-format
 msgid "CONTINUE %s"
 msgstr "WEITER: %s"
-
-#: scripts/ui/title_screen.gd
-msgid "NEW GAME"
-msgstr "NEUES SPIEL"
-
-#: scripts/ui/title_screen.gd
-msgid "erases your record"
-msgstr "löscht Ihre Akte"
 
 #: scripts/ui/title_screen.gd
 #, c-format
@@ -785,6 +785,14 @@ msgstr "CODE DER ERSTEN SCHICHT: %s"
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
 msgstr "Als Nächstes: die zweite Schicht. Notieren Sie diesen Code und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
+
+#: scripts/app/main.gd
+msgid "Shift one is done. This demo covers only shift one, the first of the game's three shifts."
+msgstr "Die erste Schicht ist erledigt. Diese Demo umfasst nur die erste Schicht, die erste der drei Schichten des Spiels."
+
+#: scripts/app/main.gd
+msgid "This demo plays shift one only. Your record from a later shift stays saved. NEW GAME erases it."
+msgstr "Diese Demo spielt nur die erste Schicht. Ihre Akte aus einer späteren Schicht bleibt gespeichert. NEUES SPIEL löscht sie."
 
 #: scripts/app/main.gd
 #, c-format
