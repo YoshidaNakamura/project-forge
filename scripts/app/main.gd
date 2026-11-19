@@ -2131,15 +2131,21 @@ func _light_objectives() -> void:
 ## Aims the edge arrow at the fitting `target_id` stands for ("" for none):
 ## the same step the room's warm light picks.
 func _point_at(target_id: String) -> void:
-	var pointer = _ensure_objective_pointer()
+	var pointer: ObjectivePointer = _ensure_objective_pointer() as ObjectivePointer
 	if pointer == null:
 		return
 	pointer.target_world = Vector2.INF if target_id.is_empty() else _anchor_position(target_id)
+	pointer.label = ""
+	if target_id.is_empty():
+		return
+	if chapter != null and chapter_paths.find(chapter_path) <= 0 and chapter.action_count == 0 \
+			and (progress == null or not progress.replay_unlocked()):
+		pointer.label = _anchor_name(target_id)
 
 
 ## The HUD's edge arrow, made the first time it is wanted. Tests that hand
 ## Main a plain stub for the HUD get none.
-func _ensure_objective_pointer():
+func _ensure_objective_pointer() -> Node:
 	if _objective_pointer != null and is_instance_valid(_objective_pointer):
 		return _objective_pointer
 	if not (hud is CanvasLayer):
@@ -2150,6 +2156,8 @@ func _ensure_objective_pointer():
 		_objective_pointer.name = "ObjectivePointer"
 		hud.add_child(_objective_pointer)
 	_objective_pointer.steady = settings != null and settings.steady_camera()
+	if settings != null:
+		_objective_pointer.text_scale = settings.text_scale()
 	return _objective_pointer
 
 
@@ -2696,6 +2704,8 @@ func _apply_text_scale() -> void:
 	var scale: float = settings.text_scale()
 	if hud != null and hud.has_method("set_text_scale"):
 		hud.set_text_scale(scale)
+	if _objective_pointer != null and is_instance_valid(_objective_pointer):
+		_objective_pointer.text_scale = scale
 	if dialogue != null and dialogue.has_method("set_text_scale"):
 		dialogue.set_text_scale(scale)
 	if board_ui != null and board_ui.has_method("set_text_scale"):
