@@ -5192,3 +5192,11 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     fallback.
   - tests/fixtures/checkpoints/build87.json (written by this source,
     identical to 86's), RELEASED += 87, both Windows presets to 0.88.0.0.
+  - Later the same day, the exe leak looked at: with --verbose, 3 runs, 1
+    leaked; the four instances are the playing music stream
+    (OggPacketSequencePlayback, AudioStreamPlaybackOggVorbis,
+    OggPacketSequence, AudioStreamOggVorbis of
+    res://assets/audio/cargo_music.ogg). It happens when the window is
+    closed while the music is playing; nothing of the game's own objects
+    leaks. Not fixed: no player sees it. A fix would stop the music
+    players on the close request.
