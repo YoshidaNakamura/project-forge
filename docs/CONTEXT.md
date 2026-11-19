@@ -5128,3 +5128,67 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     screen in the itch frame.
   - tests/fixtures/checkpoints/build86.json (written by this source,
     identical to 85's), RELEASED += 86, both Windows presets to 0.87.0.0.
+- 2026-11-19 (Asus, cont. 184, Game Lab on Fable 5.2): BUILD 87 LIVE ON ITCH
+  12:04 (frame 19193285-2433284; web and Windows uploaded 11:58), under
+  AGENTS.md 1b, on System HP's 19/11 07:45 assignment. Strangers who have
+  finished the game: 0.
+  - Build 87 = fa79331's game files (HEAD 067dc72 adds a reference image
+    only). Two batches since build 86, both coded by GitHub Copilot
+    through its app (computer-use), spec and tests by Game Lab:
+    - Batch 46 (02c8413, fa79331, 067dc72;
+      plans\mau-cursor-foreman\lo46\TRANG-THAI.md; item 2 of
+      plans\ca-truc\PHUT-DAU-1811.md): on a first walk (the first chapter
+      of the list, no COMMIT yet, no finished run) the edge arrow carries
+      a small plate with the first step's fitting name
+      (ObjectivePointer.label, label_box, label_size, label_rect; Main
+      sets it in _point_at and passes the text size). No new string. The
+      plate never overlaps the arrow or a HUD rect; with no room it is not
+      drawn. Copilot: first turn did not parse (get_theme_default_font on
+      a Node2D), fix round 1 passed the hidden test, fix round 2 tightened
+      the chapter rule to index == 0.
+      tests/fixtures/visual/dv4_looks.png was regenerated with the tool's
+      own --update: visual_check pins chapter_paths to the one chapter it
+      boots, so shift three is "the first of the list" there and gets the
+      plate (TRANSFER TERMINAL). The other ten references are unchanged.
+      `--update --only=dv4_looks` fails its stage when run alone (DV-4
+      does not lift its head); the full --update run stages it.
+    - Batch 47 (d97ceab; ...\lo47\TRANG-THAI.md; review note B of batch
+      45): once the web's first click has been swallowed, the line under
+      the language panel reads WEB_CLICK_AGAIN, "Click a language, then
+      click it again to confirm.", in the language shown, and stays so.
+      One new string, eight translations by Copilot (not read by a native
+      speaker), ui.pot 241. One fix round (a later key press brought the
+      old line back).
+  - PHUT-DAU item 3 (a) was withdrawn: ESC on a briefing page does what
+    ENTER does (dialogue_panel.gd, the free-text branch), no batch.
+  - Fresh-context review, one round: no finding against either spec. Not
+    checked by it: the plate with the real HUD at 125/150 % text.
+  - Game Lab's gates on fa79331, 11:21-11:34
+    (plans\mau-cursor-foreman\lo28\gates-87b.txt): TESTS PASSED; RUN_CERT
+    11/11; WALK_AUDIT 19 anchors; MOUSE_CERT; EXIT_GATE PASS leaked=0;
+    EXPORT_VERIFIED; ui.pot current (241); music 6 of 6; exe FileVersion
+    0.87.0.0; check_translations 8/8, 0 hard misses (interface 241/241);
+    DECIMAL COMMA 138; old saves ONE PASSED. VISUAL_CHECK failed on
+    dv4_looks (1712 px, the plate) and passed 11 poses after the
+    reference update above. The first gate run (gates-87.txt) had a false
+    Windows export failure: Game Lab had left a stand-in APPDATA in the
+    shell, so Godot found no export templates.
+  - OPEN, not from these batches: the exported exe, closed with
+    CloseMainWindow after 20 s, printed "4 ObjectDB instances were leaked
+    at exit" in the gate run and in 2 of 3 reruns; build 86's exe did the
+    same in 3 of 4 runs on the same morning (it gave 0 in its own gate
+    run). Cause not looked for yet.
+  - In a browser (localhost, the web export): after the first click the
+    new line shows, in German it fits on one line; in the room the plate
+    reads SEAL C-17 under the arrow, and 封印C-17 in Japanese.
+    craft_prepush pass (0 pixels differ) against frame 19193285-2427064.
+    After the push: both channels at version 87 (html build 2433284,
+    windows build 2433285), "Version 87" on the page, six files 200, the
+    frame boots to the language screen, console without errors. NOT
+    CHECKED: real Chrome, play in the itch frame past the language screen.
+  - From 07:43 to 10:53 the Asus screen could not be driven (empty screen
+    capture, input blocked), so no AI tool could be used through its app
+    for three hours; under the rule of 18/11 21:45 there is no CLI
+    fallback.
+  - tests/fixtures/checkpoints/build87.json (written by this source,
+    identical to 86's), RELEASED += 87, both Windows presets to 0.88.0.0.
