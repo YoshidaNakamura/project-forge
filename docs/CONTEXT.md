@@ -5230,3 +5230,31 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     no local check has seen it. Nobody has listened on the itch page.
   - tests/fixtures/checkpoints/build88.json (identical to 87's), RELEASED
     += 88, both Windows presets to 0.89.0.0.
+- 2026-11-19 (Asus, cont. 186, Game Lab on Fable 5.2): BUILD 89 LIVE ON ITCH
+  15:48 under 1b (strangers who finished: 0), from 542fe73. THE ITCH PAGE
+  HAD NO MUSIC: Minh listened on the page and said so.
+  - Cause: itch serves music.pck with Content-Encoding: gzip. The browser
+    unpacks the body; HTTPRequest's accept_gzip (on by default) made Godot
+    unpack it again, which failed (stream_peer_gzip.cpp:117), and
+    music_pack.gd threw the download away. Localhost does not gzip, so no
+    local check and no gate ever saw it. How long the page was silent is
+    not known; the frames of builds 87 and 88 both print the error.
+  - Batch 49 (GitHub Copilot through its app, one turn; test first by
+    Game Lab): music_pack.gd builds its request in _new_request() with
+    accept_gzip off. tests/test_music_pack_no_second_unzip.gd. A fresh
+    reviewer (one round, read only): nothing blocking; gaps noted: start()
+    using _new_request is pinned by a source count, no test feeds a real
+    gzip body.
+  - A/B on localhost with a scratch server that sends music.pck gzipped as
+    itch does: build 88's export prints the error, the same server without
+    gzip does not; build 89's export under gzip prints nothing. On the
+    live frame 19193285-2434728: music.pck fetched, console without
+    errors, six files 200, boots to the title. NOT CHECKED: nobody has
+    heard the music on the page after the fix; "Version 89" on the page.
+  - Gates (lo28\gates-89.txt) as build 88, with the Windows Epic export
+    (0.89.0.0, 0 leaked). craft_prepush pass (0 pixels) against
+    19193285-2434544. html build 2434728, windows build 2434729.
+  - OPEN: a gate that serves the web export gzipped, so this cannot come
+    back unseen. VERIFY_demo "pack failed to load" still not looked at.
+  - tests/fixtures/checkpoints/build89.json (identical to 88's), RELEASED
+    += 89, both Windows presets to 0.90.0.0.
