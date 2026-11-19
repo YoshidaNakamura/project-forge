@@ -27,6 +27,16 @@ func needed() -> bool:
 	return false
 
 
+## A browser has already unpacked the gzip response body before Godot receives
+## it, so accepting gzip again would unpack the PCK twice and fail the download.
+func _new_request() -> HTTPRequest:
+	var request := HTTPRequest.new()
+	request.timeout = 60.0
+	request.download_file = cache_path
+	request.accept_gzip = false
+	return request
+
+
 func start() -> void:
 	if _busy:
 		return
@@ -41,9 +51,7 @@ func start() -> void:
 		_delete_cache()
 		return
 	_busy = true
-	_http = HTTPRequest.new()
-	_http.timeout = 60.0
-	_http.download_file = cache_path
+	_http = _new_request()
 	_http.request_completed.connect(_on_download_completed)
 	add_child(_http)
 	var error := _http.request(fetch_url)
