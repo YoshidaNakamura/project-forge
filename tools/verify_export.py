@@ -174,7 +174,7 @@ def lint_art_builders() -> bool:
 
 
 def main() -> int:
-    packs = [Path(a) for a in sys.argv[1:]] or DEFAULT_PACKS
+    packs = [Path(a).resolve() for a in sys.argv[1:]] or DEFAULT_PACKS
     lint_ok = lint_art_builders()
     paths = required_paths()
     source_time, source_path = newest_source()
