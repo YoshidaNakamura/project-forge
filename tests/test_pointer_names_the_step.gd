@@ -160,6 +160,15 @@ func _test_no_name_after_a_finished_run_or_in_shift_two(a) -> void:
 	main._refresh_duty_panel()
 	pointer = main.hud.get_node_or_null("ObjectivePointer")
 	a.is_true(pointer != null and not String(pointer.label).is_empty(), "Shift one, fresh: the name is there")
+	# Only the first shift of the list: a chapter the list does not hold (a
+	# tool that boots shift three on its own, gates of 19/11) gets no name.
+	var own_path := String(main.chapter_path)
+	main.chapter_path = "res://content/not_in_the_list.json"
+	main._refresh_duty_panel()
+	a.equals(String(pointer.label) if pointer != null else "?", "", "A chapter that is not in the list gets the arrow without a name")
+	main.chapter_path = own_path
+	main._refresh_duty_panel()
+	a.is_true(pointer != null and not String(pointer.label).is_empty(), "...and shift one has it back")
 	a.is_true(main.advance_to_next_chapter(), "Shift two opens")
 	h._read_every_line(main)
 	main._refresh_duty_panel()

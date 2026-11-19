@@ -2129,7 +2129,8 @@ func _light_objectives() -> void:
 
 
 ## Aims the edge arrow at the fitting `target_id` stands for ("" for none):
-## the same step the room's warm light picks.
+## the same step the room's warm light picks. The name shows only on the
+## first listed shift's first walk; an unknown chapter gets no name plate.
 func _point_at(target_id: String) -> void:
 	var pointer: ObjectivePointer = _ensure_objective_pointer() as ObjectivePointer
 	if pointer == null:
@@ -2138,7 +2139,7 @@ func _point_at(target_id: String) -> void:
 	pointer.label = ""
 	if target_id.is_empty():
 		return
-	if chapter != null and chapter_paths.find(chapter_path) <= 0 and chapter.action_count == 0 \
+	if chapter != null and chapter_paths.find(chapter_path) == 0 and chapter.action_count == 0 \
 			and (progress == null or not progress.replay_unlocked()):
 		pointer.label = _anchor_name(target_id)
 
