@@ -21,6 +21,8 @@ const HINT := "UP/DOWN choose · ENTER confirm"  # i18n
 ## (teardown 85, fault 3; oss backlog item 2). A first visit's first screen
 ## says so, under the panel; off the web the line is not there.
 const WEB_NOTE := "Keys do nothing? Click inside the game once."  # i18n
+## After the focus click is spent, the mouse needs a separate click to confirm.
+const WEB_CLICK_AGAIN := "Click a language, then click it again to confirm."  # i18n
 ## On a phone or tablet that advice is wrong (Craft Anything study 10/11: at
 ## 390 px the game is 390x219 and nothing handles touch). The line gives way
 ## to the itch page's own two sentences, word for word.
@@ -56,6 +58,8 @@ static func phone_answer(hint: Variant) -> bool:
 func _note_words() -> String:
 	if on_phone:
 		return "%s %s" % [tr(PHONE_NOTE), tr(PHONE_LINK)]
+	if on_web and _web_first_left_press_was_swallowed:
+		return tr(WEB_CLICK_AGAIN)
 	return tr(WEB_NOTE)
 const FOCUS_FILL := Color(0.10, 0.12, 0.16, 0.92)
 const PANEL_W := 240.0
@@ -77,6 +81,8 @@ var _rows: Control
 var _web_first_left_press_pending: bool = true
 ## A real key or pad press proves the game already has the keyboard.
 var _keyboard_has_been_used: bool = false
+## The focus click was swallowed on web, so later key presses must keep the mouse instruction.
+var _web_first_left_press_was_swallowed: bool = false
 
 
 func _ready() -> void:
@@ -159,6 +165,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 			if on_web and not _keyboard_has_been_used and _web_first_left_press_pending:
 				_web_first_left_press_pending = false
+				_web_first_left_press_was_swallowed = true
+				if _web_note != null:
+					_web_note.text = _note_words()
 				_mark_handled()
 				return
 			var row := row_at(mouse.position)

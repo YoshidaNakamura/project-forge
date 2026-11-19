@@ -381,6 +381,10 @@ msgid "Keys do nothing? Click inside the game once."
 msgstr "Bấm phím mà không thấy gì? Hãy bấm chuột vào trong game một lần."
 
 #: scripts/ui/language_picker.gd
+msgid "Click a language, then click it again to confirm."
+msgstr "Chọn một ngôn ngữ, rồi bấm lại để xác nhận."
+
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "Hãy chơi trên máy tính - game không hỗ trợ điện thoại và máy tính bảng."
 

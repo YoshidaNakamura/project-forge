@@ -381,6 +381,10 @@ msgid "Keys do nothing? Click inside the game once."
 msgstr "Tasten reagieren nicht? Klicken Sie einmal ins Spiel."
 
 #: scripts/ui/language_picker.gd
+msgid "Click a language, then click it again to confirm."
+msgstr "Wählen Sie eine Sprache mit einem Klick aus und bestätigen Sie sie mit einem weiteren Klick."
+
+#: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
 msgstr "Spielen Sie am Computer - Handys und Tablets werden nicht unterstützt."
 
