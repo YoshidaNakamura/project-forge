@@ -5200,3 +5200,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     closed while the music is playing; nothing of the game's own objects
     leaks. Not fixed: no player sees it. A fix would stop the music
     players on the close request.
+- 2026-11-19 (Asus, cont. 185, Game Lab on Fable 5.2): BUILD 88 LIVE ON ITCH
+  15:12 under 1b (strangers who finished: 0), from 1d37899.
+  - Batch 48: the click-again line in German and Vietnamese, changed after
+    two independent reviews (Grok Bot's Lumine through its app; Game Lab
+    2's SOAT-DICH-LO47-GL2.md); edits by GitHub Copilot through its app.
+    No code changed since build 87.
+  - B2 of CON-THIEU (Minh's "Làm B2"): the gate script (lo28\gates88.sh)
+    now exports the "Windows Epic" preset and runs that exe for 20 s on a
+    throwaway APPDATA. Epic exe 0.88.0.0, 0 leaked, 0 errors. Seen by
+    eye from screen captures: language screen, title, the first briefing
+    of shift one; the title is the same as the itch exe's. NOT SEEN in the
+    Epic exe: credits, pause menu, end card (the places the store rules
+    change). Images: AI-Automation\research\phat-hanh-forge\exe-epic-88\.
+  - Gates (lo28\gates-88.txt): all as build 87, VISUAL_CHECK 11 poses.
+    VERIFY_demo prints "pack failed to load EXPORT_INCOMPLETE" as it did
+    in gates 86 and 87; not looked at.
+  - craft_prepush pass (0 pixels) against frame 19193285-2433284. After the
+    push: html build 2434544, windows build 2434546, "Version 88", six
+    files 200 on frame 19193285-2434544, the frame boots to the title.
+  - OPEN, found at this check, not new to 88: the browser console on the
+    itch frame prints "stream_peer_gzip.cpp:117 ... Returning: FAILED"
+    (also on the build 87 frame). itch serves music.pck with
+    Content-Encoding: gzip; music_pack.gd fetches it with HTTPRequest,
+    whose accept_gzip is on by default; 20 s after load user://music.pck
+    was not in the browser's storage. Guess, NOT PROVEN: the browser has
+    already unpacked the body, Godot tries again, the download fails and
+    the web build on itch plays without music. Localhost does not gzip, so
+    no local check has seen it. Nobody has listened on the itch page.
+  - tests/fixtures/checkpoints/build88.json (identical to 87's), RELEASED
+    += 88, both Windows presets to 0.89.0.0.
