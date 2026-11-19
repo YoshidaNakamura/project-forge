@@ -382,7 +382,7 @@ msgstr "Bấm phím mà không thấy gì? Hãy bấm chuột vào trong game m�
 
 #: scripts/ui/language_picker.gd
 msgid "Click a language, then click it again to confirm."
-msgstr "Chọn một ngôn ngữ, rồi bấm lại để xác nhận."
+msgstr "Bấm chuột vào một ngôn ngữ, rồi bấm lại vào đó để xác nhận."
 
 #: scripts/ui/language_picker.gd
 msgid "Play on a computer - phones and tablets aren't supported."
