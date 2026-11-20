@@ -5258,3 +5258,21 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     back unseen. VERIFY_demo "pack failed to load" still not looked at.
   - tests/fixtures/checkpoints/build89.json (identical to 88's), RELEASED
     += 89, both Windows presets to 0.90.0.0.
+- 2026-11-21 (Asus, cont. 187, Game Lab on Fable 5.2): BUILD 90 LIVE ON ITCH
+  08:07 under 1b (strangers who finished: 0), from 8c1c266. One change a
+  player can meet: the Godot licence notice in the credits scrolls with
+  up/down (batch 53).
+  - Gates (lo28\gates-90.txt) as build 89; VERIFY_demo now passes (17
+    files) after 2f1d0ed. Exes 0.90.0.0, 0 leaked. craft_prepush pass
+    (0 pixels) against 19193285-2434728; its first run failed on a 429
+    from the itch page, the rerun took -LiveUrl.
+  - html build 2451690, windows build 2451741 (2451692 was the folder
+    pushed first; the zip was pushed again, same tree). Frame
+    19193285-2451690: seven files 200, boots to the title.
+  - Seen in Chrome on the itch page: credits open on C; six presses of
+    down move the notice from "Copyright (c) 2014" to "EXPRESS OR
+    IMPLIED", three presses of up move it back. NOT CLEAR: the wheel.
+    The tool's wheel scrolled the itch page and not the notice, and did
+    nothing on the bare frame; no real mouse has tried it.
+  - tests/fixtures/checkpoints/build90.json (identical to 89's), RELEASED
+    += 90, both Windows presets to 0.91.0.0.
