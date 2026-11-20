@@ -177,7 +177,8 @@ func _test_free_text_dialogue_is_modal(a) -> void:
 	a.is_true(rule.contains("COMMIT"), "It names COMMIT (got '%s')" % rule)
 	a.is_true(rule.contains("%d actions" % int(main.content.get("action_budget", 0))),
 		"and the shift's action count, read from the content (got '%s')" % rule)
-	a.is_true(rule.contains("case board (B)"), "and the board's key (got '%s')" % rule)
+	a.is_true(rule.contains("the case board cost nothing") and not rule.contains("(B)"),
+		"and the board as free work; its key is on the HUD when the report opens (batch 54; got '%s')" % rule)
 	a.is_true(not rule.contains("{actions}"), "with no token left in it")
 	# Painted as an instruction card (COMMIT in the cost ink, the free work in
 	# the free ink), the words on screen are still exactly the rule, once.

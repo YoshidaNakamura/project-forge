@@ -25,6 +25,8 @@ const InteractionControllerScript := preload("res://scripts/interaction/interact
 const Story := preload("res://tests/story_lookup.gd")
 
 const TIME_RULE_LINE := "Before you file, there is room for one thing nobody asked you to do."
+## The shift that says the line at the step that opens its side scenes.
+const LINE_AT_THE_OPENER := "cargo_seal_breach"
 ## Each shift's side scenes and the chain step that opens them.
 const SIDE_SCENES := {
 	"cargo_seal_breach": [["linger_mara", "pull_berth_receipt"], "audit_recovered"],
@@ -59,10 +61,20 @@ func _side_actions(content: Dictionary) -> Array:
 func _check_authoring(a, content: Dictionary) -> void:
 	var id := String(content.get("id", ""))
 	var time_rule := String(content.get("briefing", {}).get("time_rule", ""))
-	a.is_true(time_rule.contains(TIME_RULE_LINE), "%s: the time rule says there is room for one (got '%s')" % [id, time_rule])
 	a.is_true(SIDE_SCENES.has(id), "%s: its side scenes are listed here" % id)
 	if not SIDE_SCENES.has(id):
 		return
+	if id == LINE_AT_THE_OPENER:
+		# Shift one says it where the two scenes open, not on the rule page
+		# (batch 54: the opening cards were cut, the line moved, not dropped).
+		var opened_by := ""
+		for entry in content.get("interactions", []):
+			if ((entry as Dictionary).get("set", []) as Array).has(String(SIDE_SCENES[id][1])):
+				opened_by = String((entry as Dictionary).get("text", ""))
+		a.is_true(opened_by.ends_with(TIME_RULE_LINE), "%s: the step that opens the side scenes says there is room for one (got '%s')" % [id, opened_by])
+		a.is_true(not time_rule.contains(TIME_RULE_LINE), "%s: and the rule page no longer says it a shift early" % id)
+	else:
+		a.is_true(time_rule.contains(TIME_RULE_LINE), "%s: the time rule says there is room for one (got '%s')" % [id, time_rule])
 	var expected: Array = SIDE_SCENES[id][0]
 	var opener := String(SIDE_SCENES[id][1])
 	var filing: Array = Story.interaction(content, "submit_report").get("requires", [])

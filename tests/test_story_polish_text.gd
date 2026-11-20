@@ -51,13 +51,15 @@ func run(a) -> void:
 		"and the certificate's own definition is plain")
 
 	var full := String((one.get("briefing", {}) as Dictionary).get("time_rule", ""))
-	a.is_true(full.contains("Walking, reading and the case board cost nothing.") and full.contains("case board (B)"),
-		"Shift 1 has the whole rule page")
+	a.equals(full, "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions.",
+		"Shift 1's rule page is the two rules a first COMMIT needs (batch 54)")
 	for chapter in [two, three]:
 		var reminder := String((chapter.get("briefing", {}) as Dictionary).get("time_rule", ""))
 		a.is_true(reminder.begins_with("As before: only COMMIT spends tonight's {actions} actions."),
 			"%s: a later shift has a one-line reminder (got '%s')" % [chapter.get("id", ""), reminder])
-		a.is_true(reminder.length() < full.length() * 2 / 3, "%s: and it is short" % chapter.get("id", ""))
+		# Two thirds of shift one's rule page as it was before batch 54 cut it
+		# (218 characters): the bound the reminders were written to.
+		a.is_true(reminder.length() < 146, "%s: and it is short" % chapter.get("id", ""))
 
 	var lamp := String(Story.interaction(one, "read_seal_lamp").get("text", ""))
 	a.is_true(lamp.contains("BAY C · LANE 2 · CLEAR") and lamp.contains("the seal it vouches for was cut, and has been laid again in one fresh stripe."),
