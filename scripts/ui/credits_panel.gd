@@ -10,7 +10,7 @@ extends CanvasLayer
 ## than pasted in, and cannot drift from the build it ships in.
 ##
 ## Opened from the title with C (or a click on its hint); any of ESC, ENTER,
-## C or a click closes it.
+## C or a click closes it. The notice scrolls with up/down and the wheel.
 
 signal closed
 
@@ -29,6 +29,7 @@ const MACHINE_MADE := "This translation is machine-made (AI)."  # i18n
 const COPYRIGHT := "© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer."
 ## The engine's heading: everything above it ends before this.
 const ENGINE_Y := 144.0
+const SCROLL_STEP := 28.0
 
 var _root: Control
 
@@ -115,6 +116,31 @@ func license_text() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var notice := _root.get_node_or_null("LicenseNotice") as RichTextLabel
+	if notice != null:
+		var bar := notice.get_v_scroll_bar()
+		var scrolled := false
+		if event.is_action_pressed("ui_down", true):
+			bar.value += SCROLL_STEP
+			scrolled = true
+		elif event.is_action_pressed("ui_up", true):
+			bar.value -= SCROLL_STEP
+			scrolled = true
+		else:
+			var wheel := event as InputEventMouseButton
+			if wheel != null and wheel.pressed:
+				if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					bar.value += SCROLL_STEP
+					scrolled = true
+				elif wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+					bar.value -= SCROLL_STEP
+					scrolled = true
+		if scrolled:
+			var viewport := get_viewport()
+			if viewport != null:
+				viewport.set_input_as_handled()
+			return
+
 	var click := event as InputEventMouseButton
 	var key := event as InputEventKey
 	var leave := (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) \
