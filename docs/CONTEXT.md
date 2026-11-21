@@ -5276,3 +5276,33 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     nothing on the bare frame; no real mouse has tried it.
   - tests/fixtures/checkpoints/build90.json (identical to 89's), RELEASED
     += 90, both Windows presets to 0.91.0.0.
+- 2026-11-21 (Asus, cont. 188, Game Lab on Fable 5.2): BUILD 91 LIVE ON ITCH
+  10:00 under 1b (strangers who finished: 0), from 53c1e15. SHIFT ONE'S TWO
+  OPENING CARDS ARE CUT, 91 words to 51. The first real player's words
+  (Minh's friend, 20/11): "m dùng nhiều chữ quá"; where they stopped is
+  not known. Minh, through System HP: "Cắt đi".
+  - Batch 54 (Cursor composer-2.5, two turns; hidden check first by Game
+    Lab, kept as tests/check_batch54_cut.py). No sentence is written anew:
+    the countersign line moves to the END of the manifest's question as
+    Ilyan: "...", the room-for-one line to the end of the audit cache's
+    text; the wake-cycle and board-key lines are dropped. Eight
+    translations move the same sentences; no native reader has seen them.
+  - NOT cut, though the proposal had it dropped: "I am off the floor from
+    twenty-three hundred". It is the clue test_story_fair_play pins. So
+    51 words, not the proposal's 31.
+  - Round 1 put the quote before the question; test_duty_words_match
+    wants the duty's words first (Game Lab's brief was wrong, not Cursor).
+  - Tests moved to the new text by Game Lab: test_side_scene_choice
+    (shift one: the line is at the step that opens the side scenes),
+    test_story_polish_text (the rule page is exactly two sentences; the
+    reminders' bound stays the old number, 146), test_main_boot (no "(B)"
+    on the rule page). Visual references shift_log and recording retaken
+    (3670e45). Shifts two and three still say "As before: ... Before you
+    file ...".
+  - A fresh reviewer (one round, read only): 6 of 6, nothing blocking.
+  - Gates lo28\gates-91.txt as build 90 once the two references were
+    retaken; craft_prepush pass (0 pixels). html build 2452495, windows
+    2452498. Seen in Chrome on the itch page: both cards, three and two
+    lines. NOT SEEN: the manifest's question and the audit cache card.
+  - tests/fixtures/checkpoints/build91.json (identical to 90's), RELEASED
+    += 91, both Windows presets to 0.92.0.0.
