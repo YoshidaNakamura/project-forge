@@ -5306,3 +5306,34 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     lines. NOT SEEN: the manifest's question and the audit cache card.
   - tests/fixtures/checkpoints/build91.json (identical to 90's), RELEASED
     += 91, both Windows presets to 0.92.0.0.
+- 2026-11-22 (Asus, cont. 189, Game Lab on Fable 5.2): BATCH 55, THE HUD'S
+  TOP PLATES (381a3a5), NOT on itch: build 91 stays live. Strangers who
+  have finished the game: 0; nobody outside the studio has seen this change.
+  - Seen on the Epic exe 0.91 in Vietnamese at TEXT SIZE 150%, shift three
+    (22/11 night run, research\phat-hanh-forge\exe-epic-091-mat-2211):
+    under RED the status plate ran under the duty plate, and the duty plate
+    covered Holm's head. The owner's word on the fix: "Sửa luôn".
+  - Cursor grok-4.7-high, two rounds (the first run lost its connection and
+    changed nothing). tests/test_hud_plates_apart.gd was written first from
+    the brief (lo55	1\TASK.md): 9 languages x 3 chapters x 3 sizes x
+    alarm states x 3 duty stages keep 4 px between the plates, on screen,
+    the state line whole inside its plate; English at 100% unchanged.
+  - How: hud_canvas._plates() lays both plates out together; a state line
+    that would come within 4 px of the duty plate wraps and the status
+    plate grows down (state_line_rect). Main gives the HUD the bracket's
+    canvas rect (set_focus_rect, synced each frame); a plate the bracket
+    overlaps is drawn at 0.35 (duty_plate_alpha / status_plate_alpha).
+  - A fresh reviewer ran 729 layouts and probes: nothing blocking. Noted,
+    not fixed: zh_CN's line rect is up to 3 px shorter than the Label's own
+    box (ink stays in the plate); the duty-plate-drops branch is reached by
+    no real content; at 0.35 the duty words read at about 2.65:1 (done ones
+    1.54:1) until the player steps away.
+  - Gates lo28\gates-92.txt as build 91, VISUAL_CHECK 11 poses with no
+    reference retaken. The two exe runs counted a leak at exit; it is not
+    this batch: build 91's own exe leaks the same way 1 run in 4 (verbose:
+    AudioStreamOggVorbis cargo_music.ogg still playing at close). Open.
+  - Seen on the new Epic exe (0.92, Vietnamese, 150%): at Holm the duty
+    plate fades and he shows through; under RED the line wraps to two lines
+    with a gap before the duty plate (research\phat-hanh-forge    lo55-hud-150-2211). Also seen: the "[B] File the report" line arrives
+    faded when it is offered while the player still stands at Holm.
+    NOT SEEN: the web build, 125%, other languages by eye.
