@@ -5337,3 +5337,29 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     with a gap before the duty plate (research\phat-hanh-forge    lo55-hud-150-2211). Also seen: the "[B] File the report" line arrives
     faded when it is offered while the player still stands at Holm.
     NOT SEEN: the web build, 125%, other languages by eye.
+- 2026-11-22 (Asus, cont. 190, Game Lab on Fable 5.2): BUILD 92 LIVE ON ITCH
+  16:23 under 1b (System HP's order of 16:15), exports as gated at 381a3a5:
+  batch 55, the HUD's top plates. Strangers who have finished the game: 0;
+  nobody outside the studio has reported playing build 91 or seen build 92.
+  - Seen by eye on the web export before the push (localhost, 800x450
+    frame, script keys; a shift-three checkpoint the exe wrote at 5 of 7
+    actions put into the page's IndexedDB): Vietnamese 150% - at Holm the
+    duty plate fades and he shows through, under RED the line wraps to two
+    lines with a gap before the duty plate; Vietnamese 125%, English 125%
+    and 150% - RED on one line, plates apart; in English at 150% the duty
+    plate does not reach Holm, so it does not fade. 9 shots:
+    research\phat-hanh-forge\lo55-web-92-2211.
+  - NOT seen: the fade at 125% zoomed in (the camera was still wide in
+    both 125% frames); the other seven languages by eye; shifts one and
+    two at 125/150% on the web; a real keyboard.
+  - Seen and left: under RED at Vietnamese 150% the two-line status plate
+    reaches down to the heads of the two people standing at the top of the
+    room while the REPORT FILED card is up (no target is focused there, so
+    nothing fades).
+  - craft_prepush pass (0 pixels, research\ca-prepush-1122-162143). butler
+    16:23 html #2464704, windows #2464706, both 92. html_url said
+    "extracting" until 16:27:54; six files 200 by HEAD; the page says
+    Version 92; the frame 19193285-2464704 shows the title in Chrome.
+  - tests/fixtures/checkpoints/build92.json (identical to 91's), RELEASED
+    += 92, both Windows presets to 0.93.0.0.
+  - Still open: the exe's music stream leak at close (build 91 too).
