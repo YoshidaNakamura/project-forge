@@ -1098,6 +1098,9 @@ class DisplayKeys extends Node:
 			return
 		if main.has_method("clock_frame"):
 			main.clock_frame(Time.get_ticks_msec(), get_tree().paused)
+		# After the camera's own process: the bracket's canvas rect follows it.
+		if main.has_method("_sync_focus_rect"):
+			main.call_deferred("_sync_focus_rect")
 
 	func _input(event: InputEvent) -> void:
 		main._take_display_key(event)
@@ -1254,14 +1257,17 @@ func _unhandled_input(event: InputEvent) -> void:
 ## refusal: the question has the controls, and the request keeps it.
 func _on_interaction_requested(target_id: String) -> void:
 	if interaction.request_target(target_id, chapter.flags):
+		_sync_focus_rect()
 		return
 	if not interaction.pending_id.is_empty():
+		_sync_focus_rect()
 		return
 	if player != null and player.has_method("cancel_reach"):
 		player.cancel_reach()
 	if _target_marker != null and is_instance_valid(_target_marker) and _target_marker.has_method("refuse"):
 		_target_marker.refuse()
 	UiMotion.cue(self, "res://assets/audio/ui_refuse.wav", -8.0)
+	_sync_focus_rect()
 
 
 ## The first step, told once to a first walk that has spent nothing; see
@@ -2790,15 +2796,40 @@ func _refresh_target_prompt() -> void:
 	if hud != null and hud.has_method("show_target_hint"):
 		hud.show_target_hint(hint)
 	if _target_marker == null or not is_instance_valid(_target_marker):
+		_sync_focus_rect()
 		return
 	if mode < 0:
 		_target_marker.clear()
+		_sync_focus_rect()
 		return
 	var anchor := _anchor_position(_focused_target)
 	if anchor == Vector2.INF:
 		_target_marker.clear()
+		_sync_focus_rect()
 		return
 	_target_marker.show_at(anchor, mode, _anchor_frame(_focused_target))
+	_sync_focus_rect()
+
+
+## The bracket's box in canvas px, or Rect2() while it is hidden. The camera
+## moves under a still target, so a frame that draws it asks again.
+func _sync_focus_rect() -> void:
+	if hud == null or not hud.has_method("set_focus_rect"):
+		return
+	var rect := _marker_canvas_rect()
+	if hud.has_method("focus_rect") and (hud.focus_rect() as Rect2) == rect:
+		return
+	hud.set_focus_rect(rect)
+
+
+func _marker_canvas_rect() -> Rect2:
+	if _target_marker == null or not is_instance_valid(_target_marker):
+		return Rect2()
+	if not bool(_target_marker.visible):
+		return Rect2()
+	var box: Rect2 = _target_marker._box
+	var brought: Transform2D = _target_marker.get_global_transform_with_canvas()
+	return brought * box
 
 
 ## A glint over every interaction in the room that is still live - the close

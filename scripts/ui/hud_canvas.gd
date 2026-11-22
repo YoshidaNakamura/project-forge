@@ -28,6 +28,15 @@ const FREE_WORDS := UiPalette.FREE
 const STEEL_WORDS := UiPalette.HEAD
 ## How long a newly spent pip or a newly ticked duty stays lit.
 const FLASH_MS := 700.0
+## The two top plates stay this far apart, on x or on y.
+const PLATE_GAP := 4.0
+## A plate that covers the focused bracket steps back to this.
+const FOCUS_PLATE_ALPHA := 0.35
+const SCREEN_W := 640.0
+const SCREEN_H := 360.0
+## State words start this far into the status plate; the plate keeps 10 beyond them.
+const STATE_INSET := 18.0
+const STATE_PAD := 10.0
 
 var hud: Node
 
@@ -109,23 +118,209 @@ static func status_plate_height(size: int) -> float:
 
 
 ## The status plate, as _draw_status draws it: wide enough for the gauge's
-## row and for the state line at its own size, plus the lamp's 10.
+## row and for the state line at its own size, plus the lamp's 10. When that
+## one line would land within PLATE_GAP of the duty plate, the line wraps and
+## the plate grows down around the wrapped words, only as wide as the gauge
+## row or the widest wrapped line. A duty plate that still will not leave the
+## gap drops below the status plate.
 func status_plate_rect() -> Rect2:
+	return _plates()["status"]
+
+
+## The screen rect that holds every word of the state line, including every
+## wrapped line. Inside the status plate.
+func state_line_rect() -> Rect2:
+	return _plates()["state"]
+
+
+## 1 while the plate is clear of the focused bracket; FOCUS_PLATE_ALPHA while
+## the bracket (edges do not count) overlaps it.
+func status_plate_alpha() -> float:
+	return _plate_alpha(status_plate_rect())
+
+
+func duty_plate_alpha() -> float:
+	return _plate_alpha(duty_plate_rect())
+
+
+func _plate_alpha(plate: Rect2) -> float:
+	if not plate.has_area():
+		return 1.0
+	_resolve_hud()
+	if hud == null or not hud.has_method("focus_rect"):
+		return 1.0
+	var focus: Rect2 = hud.focus_rect()
+	if not focus.has_area() or not focus.intersects(plate):
+		return 1.0
+	return FOCUS_PLATE_ALPHA
+
+
+## Status plate, duty plate and the state line's rect, from the labels as
+## they stand now (no frame in between).
+func _plates() -> Dictionary:
+	var none := {"status": Rect2(), "duty": Rect2(), "state": Rect2()}
+	_resolve_hud()
+	if hud == null or not "action_budget" in hud:
+		return none
 	var font := get_theme_default_font()
 	var size := _state_size()
-	if hud == null or not "action_budget" in hud:
-		return Rect2()
+	var row1_w := _row1_width(font, size)
+	var text := ""
+	if hud.state_label != null:
+		text = String(hud.state_label.text)
+	var state_w := 0.0
+	if font != null and not text.is_empty():
+		state_w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var one_w := maxf(row1_w, state_w + STATE_PAD) + STATE_INSET
+	var one_status := Rect2(6, 6, one_w, status_plate_height(size))
+	var one_state := _one_state_rect(font, text, size, state_w, one_status)
+	var duty_top := _duty_plate_at(6.0)
+	if _clear_of(one_status, duty_top) and _on_screen(one_status) and _on_screen(duty_top) \
+			and _rect_inside(one_state, one_status):
+		return {"status": one_status, "duty": duty_top, "state": one_state}
+	var max_w := SCREEN_W - 6.0
+	if duty_top.has_area():
+		max_w = minf(max_w, duty_top.position.x - PLATE_GAP - 6.0)
+	var fit := _fit_wrap(font, text, size, row1_w, max_w)
+	if not fit.is_empty():
+		var wrapped := _status_from_fit(size, fit)
+		var wrapped_state := _state_from_fit(size, fit)
+		if _clear_of(wrapped, duty_top) and _on_screen(wrapped) and _on_screen(duty_top) \
+				and _rect_inside(wrapped_state, wrapped):
+			return {"status": wrapped, "duty": duty_top, "state": wrapped_state}
+	var status := one_status
+	var state := one_state
+	if not _on_screen(one_status):
+		var fit_screen := _fit_wrap(font, text, size, row1_w, SCREEN_W - 6.0)
+		if not fit_screen.is_empty():
+			var screened := _status_from_fit(size, fit_screen)
+			var screened_state := _state_from_fit(size, fit_screen)
+			if _rect_inside(screened_state, screened):
+				status = screened
+				state = screened_state
+	var duty := duty_top
+	if duty_top.has_area():
+		duty = _duty_plate_at(status.end.y + PLATE_GAP)
+	return {"status": status, "duty": duty, "state": state}
+
+
+func _row1_width(font: Font, size: int) -> float:
 	var budget: int = maxi(int(hud.action_budget), 1)
 	var spent: int = clampi(int(hud.action_count), 0, budget)
-	var state_w := 0.0
-	if hud.state_label != null:
-		state_w = font.get_string_size(hud.state_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var gauge_w := budget * (SEGMENT_W + SEGMENT_GAP) - SEGMENT_GAP
-	var label_w := font.get_string_size(tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var count_w := font.get_string_size("%d/%d" % [spent, budget], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var row1_w := label_w + 6.0 + gauge_w + 6.0 + count_w
-	var width := maxf(row1_w, state_w + 10.0) + 18.0
-	return Rect2(6, 6, width, status_plate_height(size))
+	var label_w := 0.0
+	var count_w := 0.0
+	if font != null:
+		label_w = font.get_string_size(tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		count_w = font.get_string_size("%d/%d" % [spent, budget], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return label_w + 6.0 + gauge_w + 6.0 + count_w
+
+
+func _widest_word(font: Font, text: String, size: int) -> float:
+	var widest := 0.0
+	if font == null or text.is_empty():
+		return 0.0
+	for line in text.split("\n", false):
+		for word in String(line).split(" ", false):
+			var trimmed := String(word).strip_edges()
+			if trimmed.is_empty():
+				continue
+			widest = maxf(widest, font.get_string_size(trimmed, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	return widest
+
+
+## Word-wrap the state line into a plate no wider than `max_plate_w`.
+## Empty when the widest word (or the gauge row) cannot.
+func _fit_wrap(font: Font, text: String, size: int, row1_w: float, max_plate_w: float) -> Dictionary:
+	if font == null or text.is_empty() or max_plate_w <= 0.0:
+		return {}
+	var word_w := _widest_word(font, text, size)
+	var limit := max_plate_w - STATE_INSET - STATE_PAD
+	if limit + 0.01 < word_w:
+		return {}
+	var wrap_w := limit
+	var block := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(wrap_w, 1.0), size)
+	for _pass in 3:
+		var used := maxf(block.x, word_w)
+		if used >= wrap_w - 0.5:
+			break
+		var shrunk := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(used, 1.0), size)
+		if shrunk.y > block.y + 1.0 or shrunk.x > used + 1.0:
+			break
+		wrap_w = used
+		block = shrunk
+	wrap_w = maxf(wrap_w, word_w)
+	block = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(wrap_w, 1.0), size)
+	# A shrink that overflows goes back to the full gap, which was measured to fit.
+	if block.x > wrap_w + 1.0 and wrap_w < limit - 0.5:
+		wrap_w = limit
+		block = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(wrap_w, 1.0), size)
+	if block.x > wrap_w and block.x <= limit + 0.01:
+		wrap_w = maxf(block.x, word_w)
+		block = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(wrap_w, 1.0), size)
+	var plate_w := maxf(row1_w, wrap_w + STATE_PAD) + STATE_INSET
+	if plate_w > max_plate_w + 0.05 or wrap_w + 0.01 < word_w:
+		return {}
+	return {"wrap_w": wrap_w, "block_h": block.y, "plate_w": plate_w}
+
+
+func _status_from_fit(size: int, fit: Dictionary) -> Rect2:
+	var block_h := float(fit["block_h"])
+	var height := float(state_line_offset(size)) + block_h + float(roundi(7.0 * _step(size)))
+	return Rect2(6, 6, float(fit["plate_w"]), height)
+
+
+func _state_from_fit(size: int, fit: Dictionary) -> Rect2:
+	var y := 6.0 + float(state_line_offset(size))
+	return Rect2(6.0 + STATE_INSET, y, float(fit["wrap_w"]), float(fit["block_h"]))
+
+
+func _one_state_rect(font: Font, text: String, size: int, state_w: float, plate: Rect2) -> Rect2:
+	var y := 6.0 + float(state_line_offset(size))
+	var room_h := plate.end.y - y
+	var room_w := plate.end.x - (6.0 + STATE_INSET)
+	if font == null or text.is_empty():
+		return Rect2(6.0 + STATE_INSET, y, 0.0, minf(float(size), maxf(room_h, 0.0)))
+	var width := maxf(state_w, _widest_word(font, text, size))
+	# One pixel of spare so the label's word wrap does not break an exact fit.
+	if room_w > width:
+		width = minf(room_w, width + 1.0)
+	elif room_w > 0.0:
+		width = minf(width, room_w)
+	var block := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, maxf(width, 1.0), size)
+	var height := block.y
+	if room_h > 0.0 and height > room_h:
+		height = room_h
+	return Rect2(6.0 + STATE_INSET, y, width, height)
+
+
+func _clear_of(a: Rect2, b: Rect2) -> bool:
+	if not a.has_area() or not b.has_area():
+		return true
+	return _axis_gap(a.position.x, a.end.x, b.position.x, b.end.x) >= PLATE_GAP \
+		or _axis_gap(a.position.y, a.end.y, b.position.y, b.end.y) >= PLATE_GAP
+
+
+func _axis_gap(a0: float, a1: float, b0: float, b1: float) -> float:
+	if a1 <= b0:
+		return b0 - a1
+	if b1 <= a0:
+		return a0 - b1
+	return -1.0
+
+
+func _on_screen(rect: Rect2) -> bool:
+	if not rect.has_area():
+		return true
+	return rect.position.x >= 0.0 and rect.position.y >= 0.0 \
+		and rect.end.x <= SCREEN_W and rect.end.y <= SCREEN_H
+
+
+func _rect_inside(inner: Rect2, outer: Rect2) -> bool:
+	if not inner.has_area():
+		return true
+	return inner.position.x >= outer.position.x and inner.position.y >= outer.position.y \
+		and inner.end.x <= outer.end.x and inner.end.y <= outer.end.y
 
 
 ## Top left: the shift's clock as a segmented gauge, and the status lamp.
@@ -138,11 +333,12 @@ func _draw_status(font: Font) -> void:
 	var label_w := font.get_string_size(tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var count_text := "%d/%d" % [spent, budget]
 	var plate := status_plate_rect()
-	_plate(plate, true)
+	var alpha := status_plate_alpha()
+	_plate(plate, true, alpha)
 
 	var x := plate.position.x + 9.0
 	var baseline := plate.position.y + roundf(12.0 * s)
-	draw_string(font, Vector2(x, baseline), tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size, DIM)
+	draw_string(font, Vector2(x, baseline), tr("ACTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size, _fade(DIM, alpha))
 	x += label_w + 6.0
 	var lamp: Color = hud.state_color() if hud.has_method("state_color") else ACCENT
 	# Spent time is the cost's amber - through the caution step too - and
@@ -154,21 +350,21 @@ func _draw_status(font: Font) -> void:
 		if i < spent:
 			if i == spent - 1 and pip_lit > 0.0:
 				# The pip just spent: white-hot, cooling to the gauge's colour.
-				draw_rect(seg.grow(1.0 * pip_lit), Color(fill, 0.35 * pip_lit))
-				draw_rect(seg, fill.lerp(Color(1.0, 0.97, 0.9), pip_lit))
+				draw_rect(seg.grow(1.0 * pip_lit), _fade(Color(fill, 0.35 * pip_lit), alpha))
+				draw_rect(seg, _fade(fill.lerp(Color(1.0, 0.97, 0.9), pip_lit), alpha))
 			else:
-				draw_rect(seg, fill)
+				draw_rect(seg, _fade(fill, alpha))
 		else:
-			draw_rect(seg, SEGMENT_OFF)
-			UiDraw.frame(self, seg, Color(DIM, 0.55))
+			draw_rect(seg, _fade(SEGMENT_OFF, alpha))
+			UiDraw.frame(self, seg, _fade(Color(DIM, 0.55), alpha))
 	x += gauge_w + 6.0
 	draw_string(font, Vector2(x, baseline), count_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
-		Color(0.82, 0.87, 0.91))
+		_fade(Color(0.82, 0.87, 0.91), alpha))
 	# The status lamp beside the state line: 4 px square at 12, growing with
 	# the words and keeping its foot level with their caps.
 	var lamp_px := floorf(4.0 * s)
 	draw_rect(Rect2(plate.position.x + 9.0, plate.position.y + roundf(20.0 * s) + 4.0 - lamp_px,
-		lamp_px, lamp_px), lamp)
+		lamp_px, lamp_px), _fade(lamp, alpha))
 
 
 ## Top right: the duties, as a checklist - drawn boxes, a tick in the green
@@ -197,7 +393,8 @@ func _draw_duties(font: Font) -> void:
 	# centre in it, so every line's words keep the one left edge.
 	var mark_w := KEYCAP_W if keyed else BOX
 	var plate := duty_plate_rect()
-	_plate(plate, false)
+	var alpha := duty_plate_alpha()
+	_plate(plate, false, alpha)
 	var column := plate.position.x + 7.0
 	var y := plate.position.y + 4.0
 	for entry in entries:
@@ -215,30 +412,37 @@ func _draw_duties(font: Font) -> void:
 			# Just ticked, the row lights in the done green and fades back;
 			# the filing line, just offered, in the free cyan of the board.
 			var glow := FREE_WORDS if not key.is_empty() else DONE
-			draw_rect(Rect2(plate.position.x + 3.0, y, plate.size.x - 6.0, line_h), Color(glow, 0.28 * lit))
+			draw_rect(Rect2(plate.position.x + 3.0, y, plate.size.x - 6.0, line_h), _fade(Color(glow, 0.28 * lit), alpha))
 			if key.is_empty():
-				UiDraw.frame(self, box.grow(1.0), Color(glow, 0.6 * lit))
+				UiDraw.frame(self, box.grow(1.0), _fade(Color(glow, 0.6 * lit), alpha))
 		if not key.is_empty():
-			UiDraw.draw_keycap(self, Rect2(column, y, KEYCAP_W, line_h), key, INK, false, font, size)
+			UiDraw.draw_keycap(self, Rect2(column, y, KEYCAP_W, line_h), key, INK, false, font, size, alpha)
 		elif done:
-			draw_rect(box, DONE)
+			draw_rect(box, _fade(DONE, alpha))
 			# The tick, on the box's own pixels.
 			for px in [Vector2(1, 3), Vector2(2, 4), Vector2(3, 3), Vector2(4, 2), Vector2(5, 1)]:
-				draw_rect(Rect2(box.position + px, Vector2.ONE), Color(0.03, 0.05, 0.07))
+				draw_rect(Rect2(box.position + px, Vector2.ONE), _fade(Color(0.03, 0.05, 0.07), alpha))
 		elif waiting:
 			# Not yet a duty to do: a faint box, the words stepped back.
-			UiDraw.frame(self, box, Color(DIM, 0.6))
+			UiDraw.frame(self, box, _fade(Color(DIM, 0.6), alpha))
 		else:
-			UiDraw.frame(self, box, Color(INK, 0.85))
+			UiDraw.frame(self, box, _fade(Color(INK, 0.85), alpha))
+		var ink := Color(DIM, 0.9) if done or waiting else INK
 		draw_string(font, Vector2(column + mark_w + 5.0, y + roundf(font.get_ascent(size))), words,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(DIM, 0.9) if done or waiting else INK)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, size, _fade(ink, alpha))
 		y += line_h
 
 
 ## The duty plate, as _draw_duties draws it: a row a line tall per duty at
 ## the duty label's own size, the widest duty beside its box. Empty when
-## there are no duties. The evidence card slides in under it.
+## there are no duties. Hung from the right at y = 6, unless it had to drop
+## below the status plate to keep PLATE_GAP. The evidence card slides in under it.
 func duty_plate_rect() -> Rect2:
+	return _plates()["duty"]
+
+
+## The duty plate's own size, its top at `y`. Right edge stays at 634.
+func _duty_plate_at(y: float) -> Rect2:
 	_resolve_hud()
 	var label: Label = hud.duty_label if hud != null and "duty_label" in hud else null
 	if label == null or label.text.is_empty():
@@ -254,10 +458,11 @@ func duty_plate_rect() -> Rect2:
 		var mark := line.substr(1, 1) if line.length() > 2 else " "
 		keyed = keyed or not (mark == " " or mark == "x")
 		var words := line.substr(4) if line.length() > 4 else line
-		widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+		if font != null:
+			widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 		rows += 1
 	var inner := (KEYCAP_W if keyed else BOX) + 5.0 + widest
-	return Rect2(634.0 - inner - 14.0, 6, inner + 14.0, rows * float(size) + 8.0)
+	return Rect2(634.0 - inner - 14.0, y, inner + 14.0, rows * float(size) + 8.0)
 
 
 ## Bottom: the key prompt chip - the key drawn as a keycap, the words in the
@@ -447,8 +652,14 @@ func _strip_cap_width(font: Font, key: String) -> float:
 	return maxf(12.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 
 
-func _plate(rect: Rect2, accent: bool) -> void:
-	draw_rect(rect, PLATE)
-	UiDraw.frame(self, rect, PLATE_EDGE)
+func _plate(rect: Rect2, accent: bool, alpha: float = 1.0) -> void:
+	draw_rect(rect, _fade(PLATE, alpha))
+	UiDraw.frame(self, rect, _fade(PLATE_EDGE, alpha))
 	if accent:
-		draw_rect(Rect2(rect.position.x, rect.position.y, 2.0, rect.size.y), ACCENT)
+		draw_rect(Rect2(rect.position.x, rect.position.y, 2.0, rect.size.y), _fade(ACCENT, alpha))
+
+
+func _fade(color: Color, alpha: float) -> Color:
+	if alpha >= 1.0:
+		return color
+	return Color(color.r, color.g, color.b, color.a * alpha)

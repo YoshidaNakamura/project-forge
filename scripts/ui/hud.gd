@@ -38,6 +38,8 @@ var _caption_tween: Tween
 var captions_enabled := true
 ## The TEXT SIZE step the labels wear (set_text_scale).
 var _text_scale := 1.0
+## The bracket round the target the player stands at, in canvas px. Empty: none.
+var _focus_rect := Rect2()
 var _current_state_color := UiPalette.OK
 ## When the newest pip was spent and when each duty was ticked (ticks, ms):
 ## the canvas lights them for a moment, so the change is seen, not just there.
@@ -585,9 +587,21 @@ func controls_alpha() -> float:
 
 
 func _redraw() -> void:
+	_apply_state_label()
 	var canvas := get_node_or_null("HudCanvas") as Control
 	if canvas != null:
 		canvas.queue_redraw()
+
+
+## The bracket round the focused target, in the plates' canvas px. Rect2() is
+## none. Setting it redraws.
+func set_focus_rect(rect: Rect2) -> void:
+	_focus_rect = rect
+	_redraw()
+
+
+func focus_rect() -> Rect2:
+	return _focus_rect
 
 
 func set_text_scale(scale: float) -> void:
@@ -605,12 +619,40 @@ func set_text_scale(scale: float) -> void:
 			label.add_theme_font_size_override("font_size", roundi(float(pair[1]) * scale))
 	# The state line keeps its place in the status plate as both grow
 	# (R3-09): the canvas draws the plate round it, at the line's own size.
-	if state_label != null:
-		var size := state_label.get_theme_font_size("font_size")
-		state_label.position.y = 6.0 + CanvasScript.state_line_offset(size)
-		state_label.size.y = float(size)
 	_place_caption()
 	_redraw()
+
+
+## The state line's label shows the words the canvas measured: wrapped into
+## state_line_rect, and stepped back with the status plate when the bracket
+## covers it. Text and font size are left as the caller set them.
+func _apply_state_label() -> void:
+	if state_label == null:
+		return
+	var canvas := get_node_or_null("HudCanvas")
+	if canvas == null or not canvas.has_method("state_line_rect"):
+		_place_state_label_fallback()
+		return
+	var line: Rect2 = canvas.state_line_rect()
+	if line.has_area():
+		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+		state_label.clip_text = false
+		state_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		state_label.add_theme_constant_override("line_spacing", 0)
+		state_label.position = line.position
+		state_label.size = line.size
+	else:
+		_place_state_label_fallback()
+	if canvas.has_method("status_plate_alpha"):
+		state_label.modulate.a = float(canvas.status_plate_alpha())
+
+
+func _place_state_label_fallback() -> void:
+	if state_label == null:
+		return
+	var size := state_label.get_theme_font_size("font_size")
+	state_label.position.y = 6.0 + CanvasScript.state_line_offset(size)
+	state_label.size.y = float(size)
 
 
 func _resolve_nodes() -> void:
