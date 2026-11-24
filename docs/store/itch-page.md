@@ -226,17 +226,24 @@ appears once, and moved "Play on a computer..." under the OPEN BETA line;
 both lines stay bold up to their first full stop. B2 changed no word of the
 block (the "10 quick questions" change above came after it). Checked logged
 out 05:09 and 09:0x.
+Six strings from `AI-Automation\plans\ca-truc\NHAP-TRANG-2511.md` (the
+estimate is "my estimate"; "one uni student with AI: Claude, DeepSeek, Cursor
+and Gemini"; "my own estimate", "tell me", "One uni student", the DeepSeek and
+Cursor clause in "How it was made"): applied 25/11/2026 00:39 AEST (14:39 UTC
+24/11) by Game Lab 2 under AGENTS.md 1b; 7-day reading just before: 124
+impressions, 2.42% CTR; checked logged out 00:39 (curl): six new strings once
+each, old ones gone, nothing else in the description changed.
 ```
 The ark's records say nothing happened tonight. The deck says otherwise.
 
-OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour.
+OPEN BETA - 7 to 30 November 2026. A free detective game in your browser: audit three night shifts and log only what you can prove. About 40 minutes to an hour (my estimate).
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When you reach the last card, the game shows a completion code (FRG-XXXX-XXXX).
 Note it down, then type it into the feedback form (opens in a new tab; 10 quick questions, then 13 more only if you like - all optional, but "Do you know the person who made this game?" helps me count new players; email optional). ("feedback form" links to https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAFCa5qUVxmbkSlrA_g/viewform with target="_blank")
 I'm looking for 50 honest players: did you file each conclusion because of the
 evidence, or did you guess? Bugs, confusion and blunt opinions all help.
-Made by one developer with an AI assistant (Claude) - details below.
+Made by one uni student with AI: Claude, DeepSeek, Cursor and Gemini - details below.
 ```
 
 **Follow line** (its own paragraph at the foot of the page body, straight above the copyright line; live 12/11/2026 00:40 AEST, Minh's "Thêm dòng follow" in the Game Lab session; wording reviewed in `AI-Automation\research\ca-ngay-2026-11-11\GIU-NGUOI-CHOI-NHAP.md`, section B; the game's last card carries its own follow line from build 74):
@@ -254,6 +261,11 @@ Want to hear about the next game? Follow GSMstudio here on itch.
 - Closing the game exactly while the REPORT FILED card or the ending is on screen
   can lose that card when you come back.
 - The shift log keeps the language it was written in if you switch languages mid-run.
+```
+Then its own paragraph, on the live page since before 18/11/2026 (it was
+missing from this file until 25/11):
+```
+Found a bug? Tell me in the feedback form or in the comments below.
 ```
 
 ---
@@ -329,7 +341,7 @@ No individual shift ever tells you whether your conclusion was right — that is
 the design, not an omission. The reckoning comes once, at the end of the night,
 as consequence rather than as a score. The sign-off says how many of your
 conclusions held and names the first shift that did not, and nothing more.
-A full run takes about forty minutes to an hour by our own estimate; seeing every ending
+A full run takes about forty minutes to an hour by my own estimate; seeing every ending
 takes more than one, and the replay keys make the second run shorter than the
 first.
 
@@ -340,10 +352,10 @@ cover-up. No graphic violence.
 Deutsch, Русский, 简体中文 and 日本語, chosen when the game first opens or from
 the pause menu.
 The translations are machine-made (AI), checked by the game's own tests and by
-AI readers, not yet by native speakers - tell us about any line that reads
+AI readers, not yet by native speakers - tell me about any line that reads
 wrong.
 
-**How it was made.** One developer working with AI. The story text and most of
+**How it was made.** One uni student working with AI. The story text and most of
 the code were written with an AI assistant (Claude); some features were coded
 with DeepSeek and Cursor; the room backdrops, the
 three portraits and the cover are AI images (Google Gemini), repainted from or
@@ -361,7 +373,8 @@ Made with Godot 4.
 
 **Text and code.** The story text (everything in `content/`) and the code
 (`scripts/`, `tools/`, the tests) were written with an AI assistant, Claude,
-working under the founder's direction; the git history carries its co-author
+working under the founder's direction (some features were coded with DeepSeek
+and Cursor, as the page says); the git history carries its co-author
 line on every such commit.
 
 **Images.** The three room backdrops and the three dialogue portraits are
