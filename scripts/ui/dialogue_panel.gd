@@ -620,6 +620,13 @@ func set_form_pair(text: String) -> void:
 		_ceremony_keys.queue_redraw()
 
 
+## Sets the ceremony key row and redraws it at once. The form segment stays.
+func set_ceremony_keys(keys: String) -> void:
+	ceremony_keys = keys
+	if _ceremony_keys != null:
+		_ceremony_keys.queue_redraw()
+
+
 ## The form pair as the row draws it: the last pair of ceremony_row_text(),
 ## full row height, in the same coordinates confirm_chip_rect() uses. Empty
 ## while there is no pair, the card is not up, or the row is still hidden.

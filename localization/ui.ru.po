@@ -718,6 +718,10 @@ msgid "R new game"
 msgstr "R новая игра"
 
 #: scripts/app/main.gd
+msgid "R again erases this run and its code"
+msgstr "R снова стирает игру и код"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "%s~ replay"
 msgstr "%s~ переиграть"

@@ -190,8 +190,12 @@ func _demo_end_card(a) -> void:
 	back_in.dialogue.dismiss()
 	back_in._on_dialogue_dismissed()
 	a.equals(String(back_in.content.get("id", "")), _chapter_ids[0], "demo, CONTINUE: dismissing stays in shift one")
-	# R on the card: a new game in shift one, the kept code gone with it.
+	# R on the card: the first press only warns (batch 57), the second starts
+	# a new game in shift one, the kept code gone with it.
 	_detach(back_in)
+	back_in._unhandled_input(_key(KEY_R))
+	a.equals(String(back_in.progress.call("shift_one_code")), code, "demo: the first R on the card keeps the code")
+	a.equals(back_in.progress.consume_replay_request(), {}, "demo: ...and asks for no new game")
 	back_in._unhandled_input(_key(KEY_R))
 	a.equals(String(back_in.saves.peek_chapter_id().get("chapter_id", "")), "", "demo: R on the card clears the save")
 	a.equals(String(back_in.progress.call("shift_one_code")), "", "demo: ...and the kept code")

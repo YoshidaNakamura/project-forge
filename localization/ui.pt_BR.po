@@ -717,6 +717,10 @@ msgid "R new game"
 msgstr "R novo jogo"
 
 #: scripts/app/main.gd
+msgid "R again erases this run and its code"
+msgstr "R de novo apaga jogo e código"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "%s~ replay"
 msgstr "%s~ rejogar"

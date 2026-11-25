@@ -81,6 +81,7 @@ const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
 const COMPLETION_CODE_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const FOLLOW_LINE := "Follow GSMstudio on itch.io to hear when the next game is out."  # i18n
 const NEW_GAME_KEYS := "R new game"  # i18n
+const NEW_GAME_CONFIRM_KEYS := "R again erases this run and its code"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
 ## title SELECT returns to lists a REPLAY entry per shift.
@@ -136,10 +137,12 @@ var _run_complete := false
 # replay digits act (R3-02): keyed to _run_complete, they wiped a run from the
 # decision, or from the card numbered 2.
 var _sign_off_up := false
-## The demo's shift-one end card is up: R and a pad's restart start a new
-## game, and a pad's B returns to the title. Digits do not, because this
-## build has no other shift to go back to.
+## The demo's shift-one end card is up. The first R or pad BACK only warns;
+## the second erases the run. A pad's B returns to the title. Digits do not,
+## because this build has no other shift to go back to.
 var _demo_end_up: bool = false
+## True once that warning is on the demo end card. The next present starts unwarned.
+var _demo_end_warned: bool = false
 ## A demo launch found a checkpoint past shift one. That file stays untouched
 ## until the player confirms NEW GAME, and the title may only offer that.
 var _demo_later_save: bool = false
@@ -1225,8 +1228,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Only on the sign-off card and the demo's end card. Everything before the
 	# sign-off - the closing card, the filed conclusions, the decision - is
-	# still the run. The demo stops on its card, so R starts a new game there.
+	# still the run. On the demo card the first R or pad BACK only warns; the
+	# second erases the run. The sign-off's R still starts a new game at once.
 	if (_sign_off_up or _demo_end_up) and (_is_restart_key(event) or _is_pad_restart(event)):
+		if _demo_end_up and not _sign_off_up and not _demo_end_warned:
+			_demo_end_warned = true
+			if dialogue != null and dialogue.has_method("set_ceremony_keys"):
+				dialogue.set_ceremony_keys(tr(NEW_GAME_CONFIRM_KEYS))
+			_mark_input_handled()
+			return
 		_restart_run()
 		_mark_input_handled()
 		return
@@ -1507,6 +1517,7 @@ func _present_demo_end() -> void:
 	body += "\n" + tr(COMPLETION_CODE_HINT)
 	_log_line(title, body)
 	_withdraw_camera()
+	_demo_end_warned = false
 	_demo_end_up = true
 	if dialogue != null and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(title, body, SHIFT_END_ACCENT, tr(NEW_GAME_KEYS), true)

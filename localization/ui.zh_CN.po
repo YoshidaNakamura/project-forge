@@ -718,6 +718,10 @@ msgid "R new game"
 msgstr "R 新游戏"
 
 #: scripts/app/main.gd
+msgid "R again erases this run and its code"
+msgstr "R 再按清除本局和完成码"
+
+#: scripts/app/main.gd
 #, c-format
 msgid "%s~ replay"
 msgstr "%s~ 重玩"
