@@ -19,6 +19,13 @@ extends RefCounted
 ## - B to the title still works while warned, and erases nothing
 ## - the warning is in ui.pot and translated in the eight .po files, starting
 ##   with the key "R", and the warned row fits the card's 600 px key row
+## Round 2 (Game Lab 2's review F1-F3):
+## - the first press sounds res://assets/audio/ui_arm.wav (UiMotion.cue) and the
+##   warned row is drawn in UiPalette.DANGER: dialogue.ceremony_warning is true and
+##   dialogue.ceremony_ink() is DANGER; unwarned, false and UiPalette.DIM
+## - R / BACK while the card's key row is still hidden (words typing out or the
+##   veil) does nothing: dialogue.ceremony_keys_shown() is false then
+## - de and ja say the warning in the files' own words for a run's record
 
 const Demo := preload("res://tests/test_demo_shift1.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
@@ -29,6 +36,9 @@ const InputGlyphs := preload("res://scripts/ui/input_glyphs.gd")
 const FS1 := Demo.FS1
 const LANGS := Demo.LANGS
 const CONFIRM_EN := "R again erases this run and its code"
+const UiPalette := preload("res://scripts/ui/ui_palette.gd")
+const ARM_CUE := "res://assets/audio/ui_arm.wav"
+const EXACT := {"de": "R erneut löscht Spielstand und Code", "ja": "R 再押しで今回の記録とコードを消去"}
 
 var _d = null
 
@@ -45,6 +55,8 @@ func run(a) -> void:
 	_echo_is_not_a_press(a)
 	_card_again_is_unwarned(a)
 	_title_while_warned(a)
+	_signal_of_the_warning(a)
+	_hidden_row_takes_no_r(a)
 	_text(a)
 	_row_fits(a)
 	InputGlyphs.pad = false
@@ -74,7 +86,14 @@ func _card(a, tag: String):
 	a.is_true(found != null, "[%s] the demo card shows its FS1 code" % tag)
 	a.is_true(main._demo_end_up, "[%s] the demo end card is up" % tag)
 	_d._detach(main)
+	_words_out(main)
 	return main
+
+
+## The card's words all out and no veil, as after a moment on screen.
+func _words_out(main) -> void:
+	main.dialogue._finish_reveal()
+	main.dialogue._veiling = false
 
 
 func _kept(main) -> bool:
@@ -159,6 +178,8 @@ func _card_again_is_unwarned(a) -> void:
 	main._on_dialogue_dismissed()
 	a.is_true(main._demo_end_up and main.dialogue.visible, "again: the card is up again")
 	a.equals(String(main.dialogue.ceremony_keys), main.tr(main.NEW_GAME_KEYS), "again: ...unwarned, the row says R new game")
+	a.equals(main.dialogue.ceremony_warning, false, "again: ...and not in the warning's colour")
+	_words_out(main)
 	main._unhandled_input(_d._key(KEY_R))
 	a.is_true(_kept(main), "again: one R on the card shown again erases nothing")
 	a.equals(main.progress.consume_replay_request(), {}, "again: ...and asks for no new game")
@@ -178,6 +199,55 @@ func _title_while_warned(a) -> void:
 	InputGlyphs.pad = false
 
 
+func _cues(main) -> int:
+	var n := 0
+	for p in main.find_children("*", "AudioStreamPlayer", true, false):
+		var player := p as AudioStreamPlayer
+		if player.stream != null and player.stream.resource_path == ARM_CUE:
+			n += 1
+	return n
+
+
+func _signal_of_the_warning(a) -> void:
+	var main = _card(a, "signal")
+	if main == null:
+		return
+	a.equals(main.dialogue.ceremony_warning, false, "signal: unwarned, the row is not a warning")
+	a.equals(main.dialogue.ceremony_ink(), UiPalette.DIM, "signal: ...and is drawn DIM")
+	var before := _cues(main)
+	main._unhandled_input(_d._key(KEY_R))
+	a.equals(main.dialogue.ceremony_warning, true, "signal: the first R makes the row a warning")
+	a.equals(main.dialogue.ceremony_ink(), UiPalette.DANGER, "signal: ...drawn in DANGER")
+	a.equals(_cues(main) - before, 1, "signal: ...and sounds ui_arm.wav once")
+	_d._cleanup(main)
+
+
+func _hidden_row_takes_no_r(a) -> void:
+	var main = _card(a, "hidden")
+	if main == null:
+		return
+	main.dialogue._revealing = true
+	a.equals(main.dialogue.ceremony_keys_shown(), false, "hidden: while the words type out the key row is not shown")
+	main._unhandled_input(_d._key(KEY_R))
+	main._unhandled_input(_d._key(KEY_R))
+	main._unhandled_input(_pad(JOY_BUTTON_BACK))
+	a.is_true(_kept(main), "hidden: R, R, BACK while the row is hidden erase nothing")
+	a.equals(main.progress.consume_replay_request(), {}, "hidden: ...and ask for no new game")
+	a.equals(main.dialogue.ceremony_warning, false, "hidden: ...and do not warn")
+	main.dialogue._revealing = false
+	main.dialogue._veiling = true
+	a.equals(main.dialogue.ceremony_keys_shown(), false, "hidden: under the veil the key row is not shown")
+	main._unhandled_input(_d._key(KEY_R))
+	a.equals(main.dialogue.ceremony_warning, false, "hidden: R under the veil does not warn")
+	main.dialogue._veiling = false
+	a.equals(main.dialogue.ceremony_keys_shown(), true, "hidden: words out, the key row is shown")
+	main._unhandled_input(_d._key(KEY_R))
+	a.equals(main.dialogue.ceremony_warning, true, "hidden: ...and R now warns")
+	a.is_true(_kept(main), "hidden: ...erasing nothing yet")
+	_d._cleanup(main)
+	InputGlyphs.pad = false
+
+
 func _text(a) -> void:
 	var pot := FileAccess.get_file_as_string("res://localization/ui.pot")
 	a.is_true(pot.contains("msgid \"%s\"" % CONFIRM_EN), "ui.pot lists the warning")
@@ -188,6 +258,8 @@ func _text(a) -> void:
 		a.is_true(t.begins_with("R "), "%s: the warning starts with the key R" % code)
 		var pairs := KeyHintRow.parse(t)
 		a.equals(pairs.size(), 1, "%s: the warning reads as one key pair" % code)
+		if EXACT.has(code):
+			a.equals(t, String(EXACT[code]), "%s: the warning in the file's own words" % code)
 		for digit in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "$", "%", "·"]:
 			a.is_true(not t.contains(digit), "%s: the warning carries no '%s'" % [code, digit])
 	TranslationServer.set_locale("en")
@@ -209,6 +281,7 @@ func _row_fits(a) -> void:
 		_d._file_shift_one(main, String(((main.content.get("reports", []) as Array)[1] as Dictionary).get("id", "")))
 		_d._pump_to_card(main)
 		_d._detach(main)
+		_words_out(main)
 		main._unhandled_input(_d._key(KEY_R))
 		var row := String(main.dialogue.ceremony_row_text())
 		a.is_true(row.contains(String(main.tr(CONFIRM_EN))), "[%s] the warned row shows the warning" % code)

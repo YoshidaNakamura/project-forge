@@ -1231,12 +1231,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	# still the run. On the demo card the first R or pad BACK only warns; the
 	# second erases the run. The sign-off's R still starts a new game at once.
 	if (_sign_off_up or _demo_end_up) and (_is_restart_key(event) or _is_pad_restart(event)):
-		if _demo_end_up and not _sign_off_up and not _demo_end_warned:
-			_demo_end_warned = true
-			if dialogue != null and dialogue.has_method("set_ceremony_keys"):
-				dialogue.set_ceremony_keys(tr(NEW_GAME_CONFIRM_KEYS))
-			_mark_input_handled()
-			return
+		if _demo_end_up and not _sign_off_up:
+			# The row is hidden while the card is still arriving. A press then
+			# must not warn and must not erase: the player has not seen it.
+			if dialogue == null or not dialogue.has_method("ceremony_keys_shown") \
+					or not dialogue.ceremony_keys_shown():
+				_mark_input_handled()
+				return
+			if not _demo_end_warned:
+				_demo_end_warned = true
+				if dialogue.has_method("set_ceremony_keys"):
+					dialogue.set_ceremony_keys(tr(NEW_GAME_CONFIRM_KEYS), true)
+				UiMotion.cue(self, "res://assets/audio/ui_arm.wav", -8.0)
+				_mark_input_handled()
+				return
 		_restart_run()
 		_mark_input_handled()
 		return

@@ -225,6 +225,8 @@ var _cost := {}
 ## card holds against ENTER and ESC once its words are out (`hold`) - the
 ## sign-off, whose ways out are its keys (R3-02).
 var ceremony_keys := CEREMONY_CONTINUE
+## True while the ceremony key row is the erase warning, drawn in danger ink.
+var ceremony_warning: bool = false
 ## The translated form segment at the end of the ceremony key row. Empty
 ## leaves that row as ceremony_keys alone.
 var form_pair: String = ""
@@ -621,10 +623,25 @@ func set_form_pair(text: String) -> void:
 
 
 ## Sets the ceremony key row and redraws it at once. The form segment stays.
-func set_ceremony_keys(keys: String) -> void:
+## `warning` draws that row in danger ink until the next present_ceremony.
+func set_ceremony_keys(keys: String, warning: bool = false) -> void:
 	ceremony_keys = keys
+	ceremony_warning = warning
 	if _ceremony_keys != null:
 		_ceremony_keys.queue_redraw()
+
+
+## Danger ink while the erase warning is up; the row's usual dim otherwise.
+func ceremony_ink() -> Color:
+	if ceremony_warning:
+		return UiPalette.DANGER
+	return UiPalette.DIM
+
+
+## True while the ceremony key row is on screen: the card is up and its words
+## are out. Hidden during the cover and the typing, so a press then is unseen.
+func ceremony_keys_shown() -> bool:
+	return _ceremony and visible and not _revealing and not _veiling
 
 
 ## The form pair as the row draws it: the last pair of ceremony_row_text(),
@@ -721,6 +738,7 @@ func present_ceremony(title: String, body: String, accent: Color, keys := CEREMO
 	_present(title, body, Arrival.COVER)
 	_ceremony = true
 	ceremony_keys = keys
+	ceremony_warning = false
 	_held = hold
 	_reveal_speed = 90.0
 	if speaker_label != null:
@@ -1453,7 +1471,7 @@ func _resolve_nodes() -> void:
 		add_child(_ceremony_keys)
 		_ceremony_keys.draw.connect(func() -> void:
 			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_row_text(),
-				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
+				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, ceremony_ink()))
 	if _continue_keys == null:
 		_continue_keys = Control.new()
 		_continue_keys.name = "ContinueKeys"

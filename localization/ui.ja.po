@@ -719,7 +719,7 @@ msgstr "R ニューゲーム"
 
 #: scripts/app/main.gd
 msgid "R again erases this run and its code"
-msgstr "R 再押しで今回とコードを消す"
+msgstr "R 再押しで今回の記録とコードを消去"
 
 #: scripts/app/main.gd
 #, c-format

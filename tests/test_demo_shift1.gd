@@ -193,6 +193,9 @@ func _demo_end_card(a) -> void:
 	# R on the card: the first press only warns (batch 57), the second starts
 	# a new game in shift one, the kept code gone with it.
 	_detach(back_in)
+	# The card's words all out, as after a moment on screen: R waits for them (batch 57 r2).
+	back_in.dialogue._finish_reveal()
+	back_in.dialogue._veiling = false
 	back_in._unhandled_input(_key(KEY_R))
 	a.equals(String(back_in.progress.call("shift_one_code")), code, "demo: the first R on the card keeps the code")
 	a.equals(back_in.progress.consume_replay_request(), {}, "demo: ...and asks for no new game")
