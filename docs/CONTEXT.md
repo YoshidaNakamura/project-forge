@@ -5363,3 +5363,21 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - tests/fixtures/checkpoints/build92.json (identical to 91's), RELEASED
     += 92, both Windows presets to 0.93.0.0.
   - Still open: the exe's music stream leak at close (build 91 too).
+- 2026-11-26 (Asus, cont. 191, Game Lab on Opus 5.5): BATCH 56, THE EXE NO
+  LONGER LEAVES THE MUSIC STREAM AT EXIT (9a8f24d on main; not on itch, it
+  rides with the 30/11 demo). Strangers who have finished the game: 0.
+  - Seen since build 86: the exported Windows exe, closed from its window,
+    sometimes left cargo_music.ogg alive (4 ObjectDB, 2 resources; 2 of 8
+    closes on build 92). Repro: AI-Automation plans\mau-cursor-foreman\lo28    leak92.sh <runs> <seconds> (own APPDATA per run, CloseMainWindow).
+  - Cursor grok-4.7-high, two rounds. Round 1 waited with a SceneTree timer,
+    which the suite forbids outside UiMotion.beat; round 2 waits 0.1 s in a
+    PROCESS_MODE_ALWAYS child (QuitWait), so a paused game still closes.
+    Window close and the title's QUIT both go through
+    Main.silence_for_quit() (every AudioStreamPlayer stopped, stream null).
+  - tests/test_silence_for_quit.gd written first from the brief (round 2 of
+    the test: Main is not in the tree in the suite, so it pins the seam and
+    the QUIT arm, not playback).
+  - Measured: 20 closes of the round-2 exe, 0 leaks; close to gone 390 ms.
+    A fresh reviewer: nothing blocking. Gates lo28\gates-93.txt as build 92
+    except EXE_RUN and EXE_RUN_EPIC now leaked=0.
+  - NOT SEEN: a close while the pause menu is open, by eye.
