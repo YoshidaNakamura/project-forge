@@ -5368,7 +5368,8 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   rides with the 30/11 demo). Strangers who have finished the game: 0.
   - Seen since build 86: the exported Windows exe, closed from its window,
     sometimes left cargo_music.ogg alive (4 ObjectDB, 2 resources; 2 of 8
-    closes on build 92). Repro: AI-Automation plans\mau-cursor-foreman\lo28    leak92.sh <runs> <seconds> (own APPDATA per run, CloseMainWindow).
+    closes on build 92). Repro: AI-Automation\plans\mau-cursor-foreman\lo28\
+    leak92.sh <runs> <seconds> (own APPDATA per run, CloseMainWindow).
   - Cursor grok-4.7-high, two rounds. Round 1 waited with a SceneTree timer,
     which the suite forbids outside UiMotion.beat; round 2 waits 0.1 s in a
     PROCESS_MODE_ALWAYS child (QuitWait), so a paused game still closes.
