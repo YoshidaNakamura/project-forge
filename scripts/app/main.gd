@@ -51,6 +51,8 @@ var board_ready_cue: AudioStreamPlayer
 ## once, not on every open of the report.
 var _report_ready_sounded := false
 var warning_cue: AudioStreamPlayer
+## A quit is already waiting on the audio thread. A second close must not arm another wait.
+var _quit_armed: bool = false
 
 var chapter = ChapterState.new()
 var evidence = EvidenceRegistry.new()
@@ -755,7 +757,7 @@ func _activate_title_choice() -> void:
 			_ask_to_erase()
 		"quit":
 			if is_inside_tree():
-				get_tree().quit()
+				_request_quit()
 		"replay":
 			_ask_to_replay(int(entry.get("index", 0)))
 		_:
@@ -3660,9 +3662,75 @@ var _focus_note_plate: Rect2 = Rect2()
 var _focus_note_gone: bool = false
 
 
+## How long to leave the audio thread mixing after stop(), before quit.
+## stop() only marks the playback to fade out. The mix thread drops it on its
+## next buffer, and AudioServer's main-thread update is what actually unrefs
+## the ogg playback. Quitting in the same breath leaves that ref alive.
+const QUIT_AUDIO_RELEASE_SEC: float = 0.1
+
+
+## Stop every player under Main and drop its stream. Safe when nothing has
+## played, and safe to call again: a stopped player with no stream stays that way.
+func silence_for_quit() -> void:
+	var found: Array = find_children("*", "AudioStreamPlayer", true, false)
+	var index: int = 0
+	while index < found.size():
+		var player: AudioStreamPlayer = found[index] as AudioStreamPlayer
+		index += 1
+		if player == null:
+			continue
+		player.stop()
+		player.stream = null
+
+
+## Main is pausable, so its own _process stops while the pause menu has the
+## tree paused. This child is PROCESS_MODE_ALWAYS, same as DisplayKeys, and
+## keeps counting frames until the playback ref can drop.
+class QuitWait extends Node:
+	signal finished
+	var limit_sec: float = 0.1
+	var _elapsed: float = 0.0
+
+	func _process(delta: float) -> void:
+		_elapsed += delta
+		if _elapsed < limit_sec:
+			return
+		set_process(false)
+		finished.emit()
+
+
+## Window close and the title's QUIT both come through here. The process
+## ends on the next beats of the main loop, after the playback ref is gone.
+func _request_quit() -> void:
+	silence_for_quit()
+	if _quit_armed or not is_inside_tree():
+		return
+	_quit_armed = true
+	get_tree().set_auto_accept_quit(false)
+	var wait: QuitWait = QuitWait.new()
+	wait.name = "QuitWait"
+	wait.limit_sec = QUIT_AUDIO_RELEASE_SEC
+	wait.process_mode = PROCESS_MODE_ALWAYS
+	wait.finished.connect(_finish_quit, CONNECT_ONE_SHOT)
+	add_child(wait)
+
+
+func _finish_quit() -> void:
+	if is_inside_tree():
+		get_tree().quit()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_focus_note_gone = true
+		return
+	# A browser tab is closed by the browser. Desktop close is ours, and it
+	# must silence before SceneTree accepts the request (that signal follows
+	# this notification).
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if not OS.has_feature("web") and is_inside_tree():
+			get_tree().set_auto_accept_quit(false)
+			_request_quit()
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_save_where_standing()
