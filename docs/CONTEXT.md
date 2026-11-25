@@ -5382,3 +5382,27 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     A fresh reviewer: nothing blocking. Gates lo28\gates-93.txt as build 92
     except EXE_RUN and EXE_RUN_EPIC now leaked=0.
   - NOT SEEN: a close while the pause menu is open, by eye.
+- 2026-11-26 (Asus, cont. 192, Game Lab on Opus 5.5): BATCH 57, THE DEMO'S
+  END CARD ASKS BEFORE R ERASES THE RUN (ae1a36b, 250799a on main; not on
+  itch, it rides with the 30/11 demo). Strangers who have finished: 0.
+  - Why: one R (or pad BACK) on the shift-one demo's end card erased the run
+    and its FS1 code, the only number that counts strangers who finish the
+    demo (System HP 26/11).
+  - Now: the first press turns the key row into "R again erases this run and
+    its code", drawn in UiPalette.DANGER, with the pause menu's ui_arm.wav;
+    the second press erases as before. The warning stays until the card is
+    shown again (no 3 s window, unlike the pause menu and the title). R and
+    BACK do nothing while the card's key row is still hidden. The full
+    game's sign-off card is unchanged (one R).
+  - The warning in nine languages (Cursor; de "Spielstand", ja "今回の記録"
+    after review). The warned row, form pair included, fits 600 px in all.
+  - Cursor grok-4.7-high, two rounds; tests/test_new_game_confirm.gd and the
+    two-press change in tests/test_demo_shift1.gd written first by Game Lab
+    (red, then green). Fresh reviewer (Game Lab 2), two rounds: F1 the first
+    press was silent and dim, F2 R counted while the row was hidden, F3 two
+    translations; all fixed. Left: DANGER also tints the "O open the form"
+    pair on the warned row.
+  - Gates lo28\gates-94.txt (round 1) and gates-95.txt (round 2) as
+    gates-93 but 242 interface strings. The demo candidate is now
+    build/web_demo from gates-95 (the gates-93 one is replaced);
+    craft_prepush pass, 0 pixels (research\ca-prepush-1126-093422).
