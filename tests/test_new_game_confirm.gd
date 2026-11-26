@@ -213,11 +213,11 @@ func _signal_of_the_warning(a) -> void:
 	if main == null:
 		return
 	a.equals(main.dialogue.ceremony_warning, false, "signal: unwarned, the row is not a warning")
-	a.equals(main.dialogue.ceremony_ink(), UiPalette.DIM, "signal: ...and is drawn DIM")
+	a.equals(main.dialogue.ceremony_ink(), UiPalette.DIM, "signal: ...and ceremony_ink() returns DIM (the drawn colour is pinned in test_warning_ink.gd)")
 	var before := _cues(main)
 	main._unhandled_input(_d._key(KEY_R))
 	a.equals(main.dialogue.ceremony_warning, true, "signal: the first R makes the row a warning")
-	a.equals(main.dialogue.ceremony_ink(), UiPalette.DANGER, "signal: ...drawn in DANGER")
+	a.equals(main.dialogue.ceremony_ink(), UiPalette.DANGER, "signal: ...and ceremony_ink() returns DANGER (the drawn colour is pinned in test_warning_ink.gd)")
 	a.equals(_cues(main) - before, 1, "signal: ...and sounds ui_arm.wav once")
 	_d._cleanup(main)
 

@@ -5406,3 +5406,24 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     gates-93 but 242 interface strings. The demo candidate is now
     build/web_demo from gates-95 (the gates-93 one is replaced);
     craft_prepush pass, 0 pixels (research\ca-prepush-1126-093422).
+- 2026-11-26 (Asus, cont. 193, Game Lab on Fable 5.2): BATCH 58, THE DEMO
+  CARD'S WARNING IS REALLY DRAWN IN DANGER (9498fa5 on main; not on itch).
+  Strangers who have finished: 0.
+  - Seen by eye on the batch 57 candidate (Chrome, Vietnamese): the first R
+    changed the words but the row stayed grey. KeyHintRow.pair_tint() keeps
+    only the alpha of the row's ink (R2-08), so batch 57's ceremony_ink()
+    never reached the screen; its test read the getter, not the drawing.
+  - Now the hint grammar has a fourth tag: a key written "R*" is danger, its
+    words in UiPalette.DANGER. dialogue_panel.ceremony_row_text() tags the
+    warning's key while ceremony_warning is up; the form pair stays DIM;
+    ceremony_keys and the .po files are untouched.
+  - Cursor grok-4.7-high, one round. tests/test_warning_ink.gd first (red
+    7, green): it checks parse() + pair_tint(), what the drawing uses.
+    Review by Game Lab 2 with the Copilot app: nothing blocking; N1 taken
+    as two renamed assertions (ceremony_ink() is now only a getter).
+  - Gates lo28\gates-96.txt as gates-95. The demo candidate is build/web_demo
+    from gates-96; craft_prepush pass, 0 pixels
+    (research\ca-prepush-1126-113422). Seen in Chrome: the warning in the
+    danger orange, "O" pair grey, no "*" drawn
+    (research\phat-hanh-forge\demo-lo57-canh-bao-r-2611, shot 04).
+  - NOT CHECKED: ui_arm.wav by ear; a real gamepad; the real itch frame.
