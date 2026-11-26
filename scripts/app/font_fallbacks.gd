@@ -10,6 +10,12 @@ extends RefCounted
 ##
 ## A face not yet cut (no file) is skipped: the game runs without it, and
 ## tests/test_cjk_coverage.gd says what is missing.
+##
+## Han and kana fill that fallback line, so the pitch is the glyph itself.
+## Each cut face is wrapped with air above and below the line, not between
+## glyphs and not a scale of them. Latin, Vietnamese and Cyrillic are drawn
+## by Forge Pixel, so their pitch stays the base face's height. The amounts
+## are absolute: applying again, or switching language, does not stack.
 
 const FORGE_PIXEL := "res://assets/fonts/forge_pixel.fnt"
 ## The headings' face - Forge Pixel spaced wide, a FontVariation. A
@@ -26,6 +32,13 @@ const FACES := {
 	"zh_CN": "res://assets/fonts/fusion_pixel_zh_hans.otf",
 	"ja": "res://assets/fonts/fusion_pixel_ja.otf",
 }
+## Air above and below a fallback line. The face's own height is 12 at 12,
+## 14 at 15 and 17 at 18, so a flat 5px left size 18 at 22. 3 + 3 is the
+## extra that lands inside every range at once: 18 at 12 (12+6), 21 at 15
+## and 23 at 18 (17+6). One pair for every size, applied as absolute
+## spacing, so a size first used after apply() matches and nothing stacks.
+const AIR_ABOVE := 3
+const AIR_BELOW := 3
 
 
 static func apply(locale: String) -> void:
@@ -39,7 +52,7 @@ static func apply(locale: String) -> void:
 	for code in order:
 		var face := face_for(code)
 		if face != null:
-			fallbacks.append(face)
+			fallbacks.append(_with_line_air(face))
 	base.fallbacks = fallbacks
 	_held.clear()
 	_held.append(base)
@@ -65,3 +78,14 @@ static func face_for(code: String) -> FontFile:
 	face.generate_mipmaps = false
 	face.multichannel_signed_distance_field = false
 	return face
+
+
+## The cut face plus line air. Spacing is on the variation, so it is added
+## when a size cache is created later, and the glyph bearings stay put:
+## a mixed line keeps one baseline with Forge Pixel.
+static func _with_line_air(face: FontFile) -> FontVariation:
+	var varied: FontVariation = FontVariation.new()
+	varied.base_font = face
+	varied.spacing_top = AIR_ABOVE
+	varied.spacing_bottom = AIR_BELOW
+	return varied
