@@ -211,6 +211,10 @@ var _toast_pending := ""
 ## (report_panel.filed_closed): after its FILED hold in a live tree, in the
 ## same call where the report goes at once (the harness, the tools).
 var _filed_card := {}
+## Chapter id whose REPORT FILED card is still on screen. The words are not
+## stored; CONTINUE rebuilds them from conclusion_copy. Empty once that card
+## has been dismissed and the closing card has been saved.
+var _payoff_owed_chapter_id: String = ""
 
 const CAPTIONS_PATH := "res://content/copy/accessibility_captions.json"
 const FALLBACK_CAPTIONS := {
@@ -364,6 +368,9 @@ func boot() -> void:
 		chapter_path = chapter_paths[replay_index]
 		pillars = inherited.duplicate(true)
 		saves.clear_saves()
+		# The previous filing's code and payoff died with its checkpoint.
+		_shift_one_code = ""
+		_payoff_owed_chapter_id = ""
 		_had_save_at_boot = false
 		_title_dismissed = true
 	else:
@@ -562,6 +569,12 @@ func _on_music_pack_ready() -> void:
 func _open_shift() -> void:
 	_shift_opened = true
 	if chapter.is_prototype_complete():
+		# The payoff was still up when the tab closed. It comes back before
+		# the closing card, and dismissing it takes the same path as a session
+		# that never left (_chapter_end_shown stays false until then).
+		if _payoff_owed_here():
+			_present_owed_payoff()
+			return
 		_chapter_end_shown = true
 		_present_chapter_end()
 		return
@@ -823,7 +836,11 @@ func _restart_run() -> void:
 	if saves != null and saves.has_method("clear_saves"):
 		saves.clear_saves()
 	# A new filing needs a new code. Before the request, so the write that
-	# carries the new game does not keep the old one.
+	# carries the new game does not keep the old one. The checkpoint is
+	# already gone; drop the in-memory copy too so this instance cannot
+	# write it into the fresh shift.
+	_shift_one_code = ""
+	_payoff_owed_chapter_id = ""
 	if _demo() and progress != null and progress.has_method("forget_shift_one_code"):
 		progress.forget_shift_one_code()
 	if progress != null and progress.has_method("request_replay"):
@@ -1463,7 +1480,10 @@ func _present_chapter_end() -> void:
 	if _demo():
 		if chapter_paths.find(chapter_path) == 0:
 			_present_demo_end()
+		else:
+			_clear_payoff_and_save(false)
 		return
+	var code_before: String = _shift_one_code
 	var closing: Dictionary = content.get("chapter_end", {})
 	var body := String(closing.get("body", tr("Your report is filed.")))
 	var code_lines: String = ""
@@ -1476,6 +1496,9 @@ func _present_chapter_end() -> void:
 		body += "\n\n" + InputGlyphs.line(String(
 			closing.get("continue_line", tr("Press ENTER to begin the next shift."))
 		))
+	# Payoff is over. Retire it on disk before the closing line is logged,
+	# and keep a shift-one code minted for this filing.
+	_clear_payoff_and_save(_shift_one_code != code_before)
 	_log_line(String(closing.get("title", tr("END OF SHIFT"))), body)
 	# A shift ends the way the run does, smaller: the frame draws back to the
 	# whole room and the closing card takes the screen in the shift's amber.
@@ -1503,6 +1526,8 @@ func _present_demo_end() -> void:
 	body += "\n\n" + tr(DEMO_END_LINE)
 	body += "\n\n" + tr(SHIFT_ONE_CODE_LINE) % code
 	body += "\n" + tr(COMPLETION_CODE_HINT)
+	# The demo's code stays in progress.json. This write only retires the payoff.
+	_clear_payoff_and_save(false)
 	_log_line(title, body)
 	_withdraw_camera()
 	_demo_end_up = true
@@ -3182,14 +3207,7 @@ func _on_report_requested(hypothesis_id: String) -> void:
 	# is set aside before the close: a report with no hold goes, and says so,
 	# inside the call.
 	var conclusion: Dictionary = result.get("conclusion_copy", {})
-	_filed_card = {
-		"speaker": String(conclusion.get("title", "")),
-		"body": "%s\n\n%s\n\n%s" % [
-			String(conclusion.get("body", "")),
-			String(conclusion.get("command_line", "")),
-			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
-		],
-	}
+	_filed_card = _payoff_card(conclusion)
 	if report_ui != null and report_ui.has_method("close_filed") and report_ui.has_signal("filed_closed"):
 		report_ui.close_filed()
 	else:
@@ -3206,9 +3224,60 @@ func _on_report_filed_closed() -> void:
 		return
 	var card: Dictionary = _filed_card
 	_filed_card = {}
+	# Both filing paths arrive here. The marker has to be on disk before the
+	# card is up: a closed tab makes no further call.
+	_payoff_owed_chapter_id = String(content.get("id", ""))
+	if not _payoff_owed_chapter_id.is_empty():
+		_save_checkpoint()
 	if dialogue != null and dialogue.has_method("present"):
 		dialogue.present(String(card.get("speaker", "")), String(card.get("body", "")))
 	_sync_player_controls()
+
+
+## Speaker and body of the REPORT FILED card, from a chapter's conclusion_copy.
+## Shared by the filing and by CONTINUE, so the two cards read the same.
+func _payoff_card(conclusion: Dictionary) -> Dictionary:
+	return {
+		"speaker": String(conclusion.get("title", "")),
+		"body": "%s\n\n%s\n\n%s" % [
+			String(conclusion.get("body", "")),
+			String(conclusion.get("command_line", "")),
+			String(conclusion.get("npc_line", conclusion.get("mara_line", ""))),
+		],
+	}
+
+
+func _payoff_owed_here() -> bool:
+	return not _payoff_owed_chapter_id.is_empty() \
+		and _payoff_owed_chapter_id == String(content.get("id", ""))
+
+
+## CONTINUE landed on a filing whose payoff was still up.
+func _present_owed_payoff() -> void:
+	_chapter_end_shown = false
+	var conclusion: Dictionary = content.get("conclusion_copy", {})
+	var card: Dictionary = _payoff_card(conclusion)
+	if dialogue != null and dialogue.has_method("present"):
+		dialogue.present(String(card.get("speaker", "")), String(card.get("body", "")))
+	_sync_player_controls()
+
+
+## The payoff is no longer owed. Write that, and a newly minted shift-one
+## code, before the closing card's line joins the transcript.
+func _clear_payoff_and_save(code_changed: bool) -> void:
+	var had_payoff: bool = not _payoff_owed_chapter_id.is_empty()
+	_payoff_owed_chapter_id = ""
+	if had_payoff or code_changed:
+		_save_checkpoint()
+
+
+func _save_checkpoint() -> void:
+	if saves == null or content.is_empty():
+		return
+	var saved: Dictionary = saves.save_stable(make_snapshot())
+	if not saved.get("ok", false):
+		push_error("checkpoint failed: %s" % str(saved.get("error", "unknown")))
+		_tell_save_failed(saved)
 
 
 ## The chain line of a readiness, with the next step's words in it.
@@ -3565,6 +3634,13 @@ func make_snapshot() -> Dictionary:
 	var stand := _player_stand()
 	if not stand.is_empty():
 		snapshot["player_at"] = stand
+	# Optional, like player_at: absent on a save from before these fields.
+	if not _payoff_owed_chapter_id.is_empty():
+		snapshot["payoff_owed"] = _payoff_owed_chapter_id
+	# The demo's FS1 stays in progress.json. The full game keeps only the
+	# string, and only on shift one, so it dies with that filing's checkpoint.
+	if not _demo() and not _shift_one_code.is_empty() and chapter_paths.find(chapter_path) == 0:
+		snapshot["shift_one_code"] = _shift_one_code
 	return snapshot
 
 
@@ -3801,6 +3877,14 @@ func _restore_snapshot(snapshot: Dictionary) -> bool:
 	var remembered: Array = snapshot.get("transcript", [])
 	_transcript = remembered.duplicate(true)
 	_refused_pins = int(snapshot.get("refused_pins", 0))
+	_payoff_owed_chapter_id = ""
+	var owed: Variant = snapshot.get("payoff_owed", "")
+	if typeof(owed) == TYPE_STRING:
+		_payoff_owed_chapter_id = owed
+	_shift_one_code = ""
+	var kept_code: Variant = snapshot.get("shift_one_code", "")
+	if typeof(kept_code) == TYPE_STRING:
+		_shift_one_code = kept_code
 	# The log is bounded on disk as it is live: an older or longer save keeps
 	# only its newest lines.
 	while _transcript.size() > TRANSCRIPT_LIMIT:
@@ -3816,6 +3900,8 @@ func _reset_chapter_state() -> void:
 	report.configure(content["reports"])
 	pillars = []
 	_transcript = []
+	_payoff_owed_chapter_id = ""
+	_shift_one_code = ""
 
 
 ## A save that validated but would not restore: back to the shift's start,
