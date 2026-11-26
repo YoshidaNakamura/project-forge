@@ -225,7 +225,8 @@ var _cost := {}
 ## card holds against ENTER and ESC once its words are out (`hold`) - the
 ## sign-off, whose ways out are its keys (R3-02).
 var ceremony_keys := CEREMONY_CONTINUE
-## True while the ceremony key row is the erase warning, drawn in danger ink.
+## True while the ceremony key row is the erase warning: its first key word
+## is tagged danger, and those words are drawn in the danger colour.
 var ceremony_warning: bool = false
 ## The translated form segment at the end of the ceremony key row. Empty
 ## leaves that row as ceremony_keys alone.
@@ -608,11 +609,33 @@ func _is_form_click(event: InputEvent) -> bool:
 
 
 ## The words the ceremony key row draws. The form segment is added; ceremony_keys
-## itself is left for the tests to read.
+## itself is left for the tests to read. While the erase warning is up, the
+## warning's first key word carries the danger tag; the form pair stays untagged.
 func ceremony_row_text() -> String:
+	var keys: String = tr(ceremony_keys)
+	if ceremony_warning:
+		keys = _tag_danger_key(keys)
 	if form_pair.is_empty():
-		return tr(ceremony_keys)
-	return tr(ceremony_keys) + " · " + form_pair
+		return keys
+	return keys + " · " + form_pair
+
+
+## The warning's first key word, suffixed so that pair parses as danger.
+## A row whose first word is not a key is left as written.
+func _tag_danger_key(text: String) -> String:
+	var words: PackedStringArray = text.split(" ", false)
+	if words.is_empty():
+		return text
+	var word: String = String(words[0])
+	var dot: int = word.find("·")
+	if dot >= 0:
+		word = word.substr(0, dot)
+	if word.is_empty() or not KeyHintRow._is_key_word(KeyHintRow._untagged(word)):
+		return text
+	var at: int = text.find(word)
+	if at < 0:
+		return text
+	return text.substr(0, at + word.length()) + KeyHintRow.DANGER_TAG + text.substr(at + word.length())
 
 
 ## Sets the form segment and redraws the key row. Empty clears it.
@@ -623,7 +646,7 @@ func set_form_pair(text: String) -> void:
 
 
 ## Sets the ceremony key row and redraws it at once. The form segment stays.
-## `warning` draws that row in danger ink until the next present_ceremony.
+## `warning` tags that row's first key as danger until the next present_ceremony.
 func set_ceremony_keys(keys: String, warning: bool = false) -> void:
 	ceremony_keys = keys
 	ceremony_warning = warning
@@ -1471,7 +1494,7 @@ func _resolve_nodes() -> void:
 		add_child(_ceremony_keys)
 		_ceremony_keys.draw.connect(func() -> void:
 			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_row_text(),
-				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, ceremony_ink()))
+				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
 	if _continue_keys == null:
 		_continue_keys = Control.new()
 		_continue_keys.name = "ContinueKeys"

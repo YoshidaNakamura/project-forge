@@ -284,7 +284,12 @@ func _row_fits(a) -> void:
 		_words_out(main)
 		main._unhandled_input(_d._key(KEY_R))
 		var row := String(main.dialogue.ceremony_row_text())
-		a.is_true(row.contains(String(main.tr(CONFIRM_EN))), "[%s] the warned row shows the warning" % code)
+		# Batch 58: the row's text carries a grammar tag on the warning's key, so
+		# compare what is drawn: the first pair's keys and words.
+		var shown := KeyHintRow.parse(row)
+		var meant := KeyHintRow.parse(String(main.tr(CONFIRM_EN)))
+		a.is_true(not shown.is_empty() and not meant.is_empty() and shown[0][0] == meant[0][0]
+			and String(shown[0][1]) == String(meant[0][1]), "[%s] the warned row shows the warning" % code)
 		var font: Font = main.dialogue.get_theme_default_font()
 		a.is_true(font != null, "[%s] the panel has a font" % code)
 		if font != null:
