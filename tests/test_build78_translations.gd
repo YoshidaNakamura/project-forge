@@ -7,10 +7,14 @@ extends RefCounted
 ## they were. Fit and glyph coverage are the suite's own tests.
 ## Round 2 (spec change, 15/11): the pt_BR and de chapter_end.body wordings were
 ## one line too tall at 150%; the shorter wordings below were measured to fit.
+## Round 3 (spec change, 27/11, lô 72 / B12): pt_BR press_rask's first sentence
+## read as if the player logs the cull ("enquanto você olha e registra"); it now
+## says Rask does ("diante de você e registra isso"). Lô 29's own fix in that line
+## ("o único tipo de sucesso a que este anel sobrevive") is unchanged.
 
 const OVERLAY := [  # [lang, chapter, key, wanted]
 	["es", "chapter_3", "interactions.read_cell_names.text", "Abajo en el marco, donde no llega la fregona: nombres. No números de entrada: nombres, de tres manos distintas, los más antiguos tachados y rehechos con la letra más nueva que usa la tripulación. Tras la persiana bajada, algo en la celda 7 desplaza su peso mientras los lees. No hace ningún ruido."],
-	["pt_BR", "chapter_2", "interactions.press_rask.text", "Rask elimina o terço mais forte do Banco B enquanto você olha e registra como mortandade. Quarto desbaste neste ciclo. Um sucesso mais lento, diz, é o único tipo de sucesso a que este anel sobrevive — e escreve a taxa de mortandade de amanhã antes de contar a desta noite. O programa lê as perdas como baixo desempenho e planta mais da linhagem. Rask não pede que você saia. Pede que você não arredonde os números para cima."],
+	["pt_BR", "chapter_2", "interactions.press_rask.text", "Rask elimina o terço mais forte do Banco B diante de você e registra isso como mortandade. Quarto desbaste neste ciclo. Um sucesso mais lento, diz, é o único tipo de sucesso a que este anel sobrevive — e escreve a taxa de mortandade de amanhã antes de contar a desta noite. O programa lê as perdas como baixo desempenho e planta mais da linhagem. Rask não pede que você saia. Pede que você não arredonde os números para cima."],
 	["pt_BR", "chapter_2", "clues.closure_tags.source.label", "Estante de etiquetas da baia de amostras"],
 	["pt_BR", "chapter_2", "chapter_end.body", "O Anel B está registrado e fechado para vistoria. Sobre ENSAIO REPROVADO, o cabeçalho do terminal não mudou o turno todo: ANEL B · SEGUNDO CRESCIMENTO · NO PRAZO."],
 	["pt_BR", "chapter_2", "clues.index_fail.source.label", "Terminal de índices de nutrientes"],
