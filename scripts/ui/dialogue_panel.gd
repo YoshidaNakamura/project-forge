@@ -504,10 +504,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		or (plain and event.is_action_pressed("interact", false, true))
 	# ESC, like ENTER, first shows the whole line: it used to dismiss a line
 	# - a closing card included - before its words were out (QA, 21/10).
-	# A held ceremony's pad B is Main's return to the title: not a dismiss,
-	# and not marked handled, so the closing card cannot swallow it and
-	# come back. While the words are still typing, B keeps showing the line.
-	if _held and _ceremony and _is_pad_b(event) and not _revealing:
+	# A held ceremony's pad B is Main's return to the title only once the
+	# cover is gone and the words are whole: not a dismiss, and not marked
+	# handled, so the closing card cannot swallow it and come back. While
+	# the cover is stepping in, B ends it like ENTER and ESC. While the
+	# words are still typing, B keeps showing the line.
+	if _held and _ceremony and _is_pad_b(event) and not _revealing and not _veiling:
 		return
 	if (advance or cancel) and _veiling:
 		# Pressed while the cover steps in: it is whole now, and the line
