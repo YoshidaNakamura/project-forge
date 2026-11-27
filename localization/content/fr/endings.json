@@ -14,7 +14,7 @@
   "choices.destroy_weapon.detail": "Couper la boucle de dosage et ouvrir l'anneau au vide. Ce qui pousse là-dedans cesse de pousser. Tout ce qui s'y trouve aussi.",
   "choices.destroy_weapon.consequence": "Plus rien n'y vit.",
   "choices.redirect.label": "Le mettre là où on ne peut pas l'effacer",
-  "choices.redirect.detail": "Les archives d'Ester Holm copient chaque écriture vers un dépôt où le Commandement ne peut pas puiser. Tout ce que vous avez est horodaté. Copié là-bas, ce n'est plus votre parole.",
+  "choices.redirect.detail": "Les archives d'Ester Holm copient chaque écriture vers un dépôt hors d'atteinte du Commandement. Tout ce que vous avez est horodaté. Copié là-bas, ce n'est plus votre parole.",
   "choices.redirect.consequence": "Soustrait au Commandement.",
   "endings.obedience.title": "FIN — OBÉISSANCE",
   "endings.obedience.cards.0": "Votre journal monte à 05:12 et reçoit un accusé de réception à 05:19. Rien dans l'accusé ne contredit quoi que ce soit de ce que vous avez écrit. C'est à cela que vous penserez plus tard : il n'en avait pas besoin.",

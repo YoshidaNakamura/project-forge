@@ -35,7 +35,7 @@
   "clues.return_tap.source.label": "Trạm pha dưỡng chất",
   "interactions.check_supply_loop.prompt": "Kiểm tra mạch cấp nước: ghi lại đường cấp nước cho cả hai luống?",
   "interactions.check_supply_loop.confirmation": "XÁC NHẬN — THỜI GIAN TRÔI",
-  "interactions.check_supply_loop.text": "Luống A: có pha dưỡng chất, có nhuộm màu, mười tám độ. Luống B: ống rẽ nhánh phía trước bộ bơm, nước tái chế thô, mười một độ. Sơn trên vòng kẹp ống còn nguyên. Không ai lắp thêm thứ này về sau.",
+  "interactions.check_supply_loop.text": "Luống A: có pha dưỡng chất, có nhuộm màu, mười tám độ. Luống B: ống rẽ nhánh phía thượng lưu bộ bơm, nước tái chế thô, mười một độ. Sơn trên vòng kẹp ống còn nguyên. Không ai lắp thêm thứ này về sau.",
   "interactions.trace_return_line.prompt": "Lần theo đường nước hồi lạnh tới van trích?",
   "interactions.trace_return_line.confirmation": "XÁC NHẬN — THỜI GIAN TRÔI",
   "interactions.trace_return_line.text": "Đường nước hồi chạy quá điểm nối tái chế ghi trên nhãn thêm mười một mét rồi rẽ vào một van trích có nắp bịt — có lắp đồng hồ, van khoá từ phía bên kia. Bộ Chỉ huy lấy nước ở phía hạ lưu khu cây trồng, sau khi vòng đã làm sạch nó. Người giữ đầu bên kia đang đo xem nước mang theo những gì.",
