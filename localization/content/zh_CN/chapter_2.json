@@ -47,7 +47,7 @@
   "interactions.question_rask.text": "Rask 头也不抬。次生植被是个林学用语，Rask 说。它不是一块田恢复时的样子。它是原先的东西没了之后，立在那里的东西。",
   "interactions.press_rask.prompt": "Rask 做今晚的剔除时留在一旁？",
   "interactions.press_rask.confirmation": "执行 - 时间推进",
-  "interactions.press_rask.text": "当着你的面，Rask 剔掉了 B 区最壮的三分之一，记作枯死。这个周期的第四次剔除。慢一点的成功，Rask 说，是这个环唯一能活下来的那种――并且在今晚的还没数完之前，就写下了明天的枯死率。计划把这些损失当作表现不佳，于是种下更多这个品系。Rask 没有让你走，只是请你别把那些数字往上凑整。",
+  "interactions.press_rask.text": "当着你的面，Rask 剔掉了 B 区最壮的三分之一，记作枯死。这个周期的第四次剔除。慢一点的成功，Rask 说，是这个环唯一能活下来的那种――并且 Rask 在今晚的还没数完之前，就写下了明天的枯死率。计划把这些损失当作表现不佳，于是种下更多这个品系。Rask 没有让你走，只是请你别把那些数字往上凑整。",
   "interactions.read_index_terminal.prompt": "读取营养指数：将 SG-2 检测结果接收进你的值班日志？",
   "interactions.read_index_terminal.confirmation": "执行 - 时间推进",
   "interactions.read_index_terminal.text": "可食部分 4.1%。蛋白质微量。终端建议终止。读数背后，营养管轨完好且有压力。在“试验失败”上方，屏幕的标题写着：B 环 · 次生植被 · 按计划进行。",

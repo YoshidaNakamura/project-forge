@@ -71,7 +71,7 @@
   "reports.ilyan_transfer.label": "Leiter Ilyan schickte BIO-6 um 23:12 selbst über Bahn 2, mit seiner eigenen Gegenzeichnung, bezahlt mit den drei Kojen auf dem Beleg in seinem Fach, und ließ den Bruch auf Maras Ausweis fallen.",
   "conclusion_copy.title": "BERICHT EINGEREICHT — ERSTE SCHICHT",
   "conclusion_copy.body": "Ihr Bericht geht in die Kommandokette. Laderaum C bleibt versiegelt; C-17 behält den Streifen, den jemand anders gelegt hat. BIO-6 wird um 04:40 auf der Kühllinie verbucht: Teillos 6-C, Klasse K-BLACK, Ziel Anbauring B.",
-  "conclusion_copy.command_line": "KOMMANDO: Laderaum C liegt innerhalb der Programmtoleranz. Vorfall SB-17 bleibt bis zur Prüfung gegen Ausweis MV-04 bestehen; Ihr Bericht ist ihm als Anlage beigefügt.",
+  "conclusion_copy.command_line": "KOMMANDO: Laderaum C liegt innerhalb der Programmtoleranz. Vorfall SB-17 bleibt bis zur Prüfung gegen Ausweis MV-04 bestehen; Ihr Bericht ist ihm als Beleg beigefügt.",
   "conclusion_copy.npc_line": "MARA: Was ich da rausgetragen habe, steht immer noch nirgends, und nur deshalb gibt es das noch. Suchen Sie nicht danach.",
   "chapter_end.title": "ENDE DER ERSTEN SCHICHT",
   "chapter_end.body": "Laderaum C ist versiegelt, Mara Vale weiter unter Vorfall SB-17 geführt. Die grüne Lampe am Siegel zeigte die ganze Schicht dasselbe: LADERAUM C · BAHN 2 · FREI.",

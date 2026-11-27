@@ -41,7 +41,7 @@
   "interactions.read_locker_row.text": "八个防护装备储物柜，每名 MV 系列饲养员一个：六个挂着 01 到 06 的号牌，两个号牌空白。到了隔板的围栏那一侧，编号并没有从头开始。第一块隔间铭牌写着 07。",
   "interactions.read_ration_notice.prompt": "查看伙房告示",
   "interactions.read_ration_notice.confirmation": "",
-  "interactions.read_ration_notice.text": "9 号配给线――添加含硫氨基酸――持续供给――未经授权不得停用。下面用同样的字体印着这条廊的喂食时间表。告示钉在船员伙房里。",
+  "interactions.read_ration_notice.text": "9 号配给线――添加含硫氨基酸――持续供给――不得停用。下面用同样的字体印着这条廊的喂食时间表。告示钉在船员伙房里。",
   "interactions.read_amended_file.prompt": "从上往下查看船员名录",
   "interactions.read_amended_file.confirmation": "",
   "interactions.read_amended_file.text": "OH-0031 / r3 ―― MV-04 ―― 已修订，SB-17 ―― R-4。Mara Vale 现在只是一个修订戳，而保留等级说明了她一旦停下，这份档案会怎样。",

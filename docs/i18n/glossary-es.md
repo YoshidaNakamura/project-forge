@@ -50,7 +50,7 @@ stay as keys.
 | accession | número de entrada | ORIG-ACC stays as the code |
 | intake class | clase de admisión | |
 | retention class | clase de retención | |
-| stock (a biological line) | cepa | "the crew were always stock" → "la tripulación siempre fue cepa" |
+| stock (a biological line) | cepa | SG-2 and the holding stock ("cepa en contención"); in endings.scapegoat.cards.2 "the crew were always stock" reads "la tripulación siempre fue material" (expendable supply; batch 37, review pass 2, es-ui-r2-1) |
 | second growth | segundo crecimiento | the forestry word, Rask's point |
 | badge | credencial | "badge MV-04" → "credencial MV-04"; "badge in" → "fichar" |
 | stop-order / hearing | orden de parada / audiencia | |

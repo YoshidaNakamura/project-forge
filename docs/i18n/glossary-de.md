@@ -12,8 +12,10 @@ times (23:12), numbers and units. Names stay: Mara Vale, Dr Sofi Rask, Ester
 Holm, I. Ilyan, Adeyemi, DV-4. Key names on screen (B, E, L, ENTER, ESC)
 stay as keys.
 
-Numbers keep the English point: "4.1 Prozent", "2.4 m" (the gate checks
-every number unchanged; on a ship's terminal it reads as a readout).
+Decimals in running text take the German comma: "4,1 Prozent", "2,4 m"
+(batch 37: tools/check_translations.py reads 4,1 as 4.1). The printed tag
+fields keep the point, as a readout: "AUSBREITUNG ≥ 2.0 m". Codes, times
+and whole numbers stay exactly as written.
 
 ## Terms
 

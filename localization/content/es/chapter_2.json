@@ -75,7 +75,7 @@
   "conclusion_copy.command_line": "MANDO: El Anillo de cultivo B sigue dentro de la tolerancia del programa. Tu informe de la Bahía C se ha adjuntado al incidente HC-9 como material de apoyo.",
   "conclusion_copy.npc_line": "RASK: Resembrarán el Banco A por la mañana. Vuelve dentro de nueve días y mira por dónde va la línea.",
   "chapter_end.title": "FIN DEL TURNO DOS",
-  "chapter_end.body": "El Anillo B queda registrado y cerrado para inspección. Sobre ENSAYO FALLIDO, la terminal dijo lo mismo todo el turno: ANILLO B · SEGUNDO CRECIMIENTO · EN PLAZO.",
+  "chapter_end.body": "El Anillo B queda registrado y cerrado para inspección. Sobre ENSAYO FALLIDO, la cabecera ha dicho lo mismo todo el turno: ANILLO B · SEGUNDO CRECIMIENTO · EN PLAZO.",
   "chapter_end.continue_line": "Nueva asignación emitida. Pulsa ENTER para empezar el turno.",
   "chapter_end.final_line": "Se cierra el expediente del turno."
 }
