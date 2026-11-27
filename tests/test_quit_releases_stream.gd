@@ -139,5 +139,6 @@ func _test_wait_ticks_while_paused(a) -> void:
 	if end < 0:
 		end = source.length()
 	var body := source.substr(at, end - at)
+	a.is_true(body.contains("silence_for_quit()"), "_request_quit() silences the players itself, so no quit can skip it")
 	a.is_true(body.contains("PROCESS_MODE_ALWAYS"), "the wait _request_quit() adds runs while the tree is paused")
 	a.is_true(body.contains("QUIT_AUDIO_RELEASE_SEC"), "the wait _request_quit() adds is given Main's own delay")
