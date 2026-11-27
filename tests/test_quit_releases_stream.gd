@@ -173,7 +173,7 @@ func _test_quit_path_hands_over_to_the_wait(a) -> void:
 	var wants := [
 		["\\bQuitWait\\.new\\(\\)", "_request_quit() makes a QuitWait"],
 		["\\.finished\\.connect\\(\\s*_finish_quit\\b", "_request_quit() quits when the QuitWait says finished"],
-		["(?m)^\\s*add_child\\(\\s*\\w+\\s*\\)\\s*$", "_request_quit() adds the QuitWait to the tree, so it ticks"],
+		["(?m)^\\s*(?:self\\.)?add_child\\(\\s*\\w+\\s*[,)]", "_request_quit() adds the QuitWait to the tree, so it ticks"],
 	]
 	for want in wants:
 		var regex := RegEx.new()
