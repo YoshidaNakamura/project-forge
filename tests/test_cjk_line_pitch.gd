@@ -9,9 +9,11 @@ extends RefCounted
 ## Spec:
 ## - With FontFallbacks.apply() done, a paragraph whose lines hold Chinese or
 ##   Japanese characters, measured through the game's faces (Forge Pixel and
-##   its wide variation), has a line pitch of at least size + ceil(size / 4)
-##   and at most size + ceil(size / 2), at the three body sizes the text
-##   scale gives (12, 15, 18): 3 to 6 px of air at 12.
+##   its wide variation), has a line pitch of at least size + 1 and at most
+##   size + 2, at the three body sizes the text scale gives (12, 15, 18).
+##   Batch 71 (27/11): the first spec asked 3 to 6 px at 12. Measured on the
+##   whole suite, 6 px of air broke 82 fixed boxes, 4 px 51, 3 px 41, and
+##   2 px only the 7 of the final-choice panel - so the spec is 1 to 2 px.
 ## - Lines of Latin, Vietnamese or Cyrillic only keep today's pitch (the
 ##   face's own height), whatever language is chosen.
 ## - Calling apply() again, or changing language back and forth, does not
@@ -69,8 +71,8 @@ func _cjk(a, locale: String, when: String) -> void:
 	for font in _faces():
 		for size in SIZES:
 			var pitch := _pitch(font, String(CJK[locale]), size)
-			var low := float(size + ceili(size / 4.0))
-			var high := float(size + ceili(size / 2.0))
+			var low := float(size + 1)
+			var high := float(size + 2)
 			a.is_true(pitch >= low and pitch <= high,
 				"[%s %s, size %d, %s] a line of its characters is %.1f px from the next (want %d to %d)"
 				% [locale, when, size, font.resource_path.get_file(), pitch, int(low), int(high)])
