@@ -7,6 +7,7 @@ const EvidenceRegistry := preload("res://scripts/evidence/evidence_registry.gd")
 const CaseBoardState := preload("res://scripts/board/case_board_state.gd")
 const ReportService := preload("res://scripts/report/report_service.gd")
 const CheckpointService := preload("res://scripts/save/checkpoint_service.gd")
+const SaveMirror := preload("res://scripts/save/save_mirror.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const EndingResolver := preload("res://scripts/core/ending_resolver.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
@@ -263,6 +264,8 @@ func _ready() -> void:
 	# scaling when it is near a multiple of the canvas.
 	if get_viewport() != null and not get_viewport().size_changed.is_connected(_on_window_resized):
 		get_viewport().size_changed.connect(_on_window_resized)
+	if OS.has_feature("web"):
+		saves.set_mirror(SaveMirror.new())
 	boot()
 
 
