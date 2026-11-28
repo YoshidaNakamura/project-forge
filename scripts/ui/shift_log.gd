@@ -100,8 +100,11 @@ func _entry(speaker: String, text: String, found: String) -> String:
 		if found.is_empty():
 			return "[color=#%s]▸[/color]\n%s" % [dim, body]
 		return "[color=#%s]▸  %s[/color]\n%s" % [dim, _tracked(found.to_upper()), body]
-	# A heading the game writes itself (HOW THE SHIFT RUNS) in the language.
-	return "[color=#%s]·  %s[/color]\n%s" % [dim, _tracked(tr(head)), body]
+	# A heading the game writes itself: speaker name translated as given, then
+	# capped; game headings whose catalogue key is capitals keep tr(head).
+	var as_given: String = tr(speaker)
+	var caps: String = tr(head) if as_given == speaker else as_given.to_upper()
+	return "[color=#%s]·  %s[/color]\n%s" % [dim, _tracked(caps), body]
 
 
 ## Tracked caps: the wide cut of the house face.
