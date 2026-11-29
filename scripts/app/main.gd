@@ -3598,6 +3598,9 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 		# "already submitted" with no checkpoint and no pillar behind it.
 		report.withdraw()
 		return {"ok": false, "error": String(event.get("error", "")), "player_feedback": ""}
+	# Owed from acceptance: the pillar checkpoint must carry payoff_owed so a
+	# tab closed after filing still returns to the REPORT FILED card.
+	_payoff_owed_chapter_id = String(content.get("id", ""))
 	# The pillar is recorded after the commit, so the checkpoint written inside
 	# commit_interaction does not yet contain it. Persist again or the
 	# conclusion is lost on reload.
