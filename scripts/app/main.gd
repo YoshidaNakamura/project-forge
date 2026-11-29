@@ -37,6 +37,7 @@ var title_screen
 var pause_menu
 var final_choice
 var shift_log
+var opening: Control = null
 var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var _music_pack: Node = null
@@ -595,8 +596,11 @@ func _present_briefing() -> void:
 		return
 	_sign_off_up = false
 	_demo_end_up = false
-	if not _show_chapter_card():
-		_flush_toast()
+	var recovering: bool = recovery_notice != null and recovery_notice.visible
+	var use_opening := _opening_trial_wanted(recovering)
+	if not use_opening:
+		if not _show_chapter_card():
+			_flush_toast()
 	_establish_room()
 	var briefing: Dictionary = content.get("briefing", {})
 	var rule := time_rule_text()
@@ -609,8 +613,11 @@ func _present_briefing() -> void:
 	# and its room, not the recorded briefing and the time rule again - the
 	# player has heard both, and both are in the shift log. Not after a
 	# damaged record: its banner is cleared by dismissing the briefing.
-	var recovering: bool = recovery_notice != null and recovery_notice.visible
 	if chapter != null and chapter.action_count > 0 and not recovering:
+		_sync_player_controls()
+		return
+	if use_opening:
+		_start_opening()
 		_sync_player_controls()
 		return
 	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
@@ -622,6 +629,77 @@ func _present_briefing() -> void:
 
 
 const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
+
+## TRIAL TEXT (batch 77), not approved, not in ui.pot yet.
+const OPENING_WHO := "You are the night-shift auditor."
+const OPENING_WHERE := "Night shift, Bay C."
+
+
+func opening_up() -> bool:
+	return opening != null and is_instance_valid(opening) \
+			and opening.has_method("is_over") and not opening.is_over()
+
+
+func skip_opening() -> void:
+	if opening == null or not is_instance_valid(opening):
+		return
+	if opening.has_method("skip"):
+		opening.skip()
+
+
+func _first_step_line_text() -> String:
+	var named := _anchor_name(_step_target_id)
+	if named.is_empty():
+		return ""
+	return InputGlyphs.line(tr(FIRST_STEP_HINT)) % named
+
+
+func opening_lines() -> Array[String]:
+	return [tr(OPENING_WHO), tr(OPENING_WHERE), _first_step_line_text()]
+
+
+func _opening_trial_wanted(recovering: bool) -> bool:
+	if not SettingsService.opening_trial():
+		return false
+	if chapter_paths.find(chapter_path) > 0:
+		return false
+	if recovering:
+		return false
+	if chapter != null and chapter.action_count > 0:
+		return false
+	if progress != null and progress.replay_unlocked():
+		return false
+	var lines := opening_lines()
+	if lines.size() < 3 or lines[2].is_empty():
+		return false
+	return true
+
+
+func _start_opening() -> void:
+	if opening != null and is_instance_valid(opening):
+		opening.queue_free()
+		opening = null
+	opening = load("res://scripts/ui/opening_scene.gd").new()
+	add_child(opening)
+	if settings != null:
+		opening.text_scale = settings.text_scale()
+	opening.line_shown.connect(_on_opening_line_shown)
+	opening.finished.connect(_on_opening_finished)
+	opening.present(opening_lines())
+
+
+func _on_opening_line_shown(index: int) -> void:
+	if index == 2:
+		_glance_at_first_step()
+
+
+func _on_opening_finished() -> void:
+	if opening != null and is_instance_valid(opening):
+		opening.queue_free()
+	opening = null
+	_flush_toast()
+	_offer_controls()
+	_sync_player_controls()
 
 
 ## The shift's time rule as its page shows it: the authored line with
@@ -1313,6 +1391,8 @@ func _on_interaction_requested(target_id: String) -> void:
 ## The first step, told once to a first walk that has spent nothing; see
 ## FIRST_STEP_HINT.
 func _maybe_first_step_hint() -> void:
+	if SettingsService.opening_trial():
+		return
 	if _first_step_hint_shown or chapter == null or content.is_empty():
 		return
 	if chapter_paths.find(chapter_path) > 0 or chapter.action_count > 0:
@@ -1323,13 +1403,13 @@ func _maybe_first_step_hint() -> void:
 		if is_inside_tree():
 			UiMotion.beat(self, FIRST_STEP_RETRY_S).timeout.connect(_maybe_first_step_hint)
 		return
-	var named := _anchor_name(_step_target_id)
-	if named.is_empty():
+	var step := _first_step_line_text()
+	if step.is_empty():
 		return
 	_first_step_hint_shown = true
 	# In the device's own keys - the template before the name goes in, so a
 	# fitting called C-17 keeps its C (review, build 69 round 1).
-	_first_step_hint_text = InputGlyphs.line(tr(FIRST_STEP_HINT)) % named
+	_first_step_hint_text = step
 	_first_step_hint_until = Time.get_ticks_msec() + FIRST_STEP_HINT_MS
 	_refresh_target_prompt()
 	if is_inside_tree():
@@ -2723,6 +2803,8 @@ func _is_log_key(event: InputEvent) -> bool:
 func _is_modal_ui_open() -> bool:
 	if language_picker_open():
 		return true
+	if opening_up():
+		return true
 	if _chapter_card_up:
 		return true
 	if pause_menu != null and pause_menu.visible:
@@ -2762,6 +2844,8 @@ func _apply_text_scale() -> void:
 		hud.set_text_scale(scale)
 	if _objective_pointer != null and is_instance_valid(_objective_pointer):
 		_objective_pointer.text_scale = scale
+	if opening != null and is_instance_valid(opening) and "text_scale" in opening:
+		opening.text_scale = scale
 	if dialogue != null and dialogue.has_method("set_text_scale"):
 		dialogue.set_text_scale(scale)
 	if board_ui != null and board_ui.has_method("set_text_scale"):
@@ -2839,6 +2923,15 @@ func _refresh_target_prompt() -> void:
 			and (hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0):
 		hint = tr(NOTHING_TO_USE) if _miss_touching else tr(NOTHING_IN_REACH)
 	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
+			and SettingsService.opening_trial() \
+			and chapter_paths.find(chapter_path) <= 0 \
+			and chapter != null and chapter.action_count == 0 \
+			and (progress == null or not progress.replay_unlocked()):
+		var trial_step := _first_step_line_text()
+		if not trial_step.is_empty():
+			hint = trial_step
+	if hint.is_empty() and _focused_target.is_empty() and not _is_modal_ui_open() \
+			and not SettingsService.opening_trial() \
 			and Time.get_ticks_msec() < _first_step_hint_until \
 			and chapter != null and chapter.action_count == 0:
 		hint = _first_step_hint_text
