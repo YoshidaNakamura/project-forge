@@ -344,7 +344,8 @@ Live: 30/11/2026 00:21 AEST (Save in the edit form; itch said "Saved" at 00:21:1
 
 ## Page body
 
-> Until 30/11/2026: from 30/11 the live description is the demo text in the section above.
+> NOT LIVE since 30/11/2026 00:21: the live description is the demo text in the section above.
+> Kept as the full game's text; its save sentence was brought in line with the live one on 30/11.
 > Paste from here down into the description field.
 > (Since B2, 18/11/2026, the story hook "The ark's records say nothing happened
 > tonight. The deck says otherwise." opens the description above the OPEN BETA
@@ -403,8 +404,8 @@ A gamepad works throughout (A interact, B back, Y case board, X shift log,
 Start pause), and the on-screen hints switch to its buttons as soon as you
 pick it up.
 
-Your shift is saved as you go, so you can close the tab and come back. `Esc`
-also opens the settings: a volume for each channel, a window or full screen
+The game saves after every COMMIT and when you pause with Esc, so you can
+close the tab and come back to the same shift. `Esc` also opens the settings: a volume for each channel, a window or full screen
 (stretched, or in crisp whole pixels), a steady camera for players whom motion
 makes unwell, captions on or off, and three text sizes.
 

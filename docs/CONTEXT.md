@@ -5459,3 +5459,22 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     not reach it); the O key's form tab; tab close right after the card;
     other browsers; ui_arm.wav by ear; a gamepad.
   - Not on itch: batches 60 (WIP), 63, 70-76 wait on their branches.
+- 2026-11-30 (Asus, cont. 195, Game Lab on Fable 5.2): SEVEN BATCHES MERGED
+  INTO MAIN, ONE AT A TIME (cfb5677; NOT on itch, which stays at build
+  2539537 from 9498fa5). Strangers who have finished the game: 0.
+  - Order and merge commits: 63 pad B on a closing card (eeaa354), 70
+    CONTINUE brings back REPORT FILED and keeps the shift-one code
+    (5e646dd), 71 two pixels of air for Chinese and Japanese (2a8be9f), 73
+    the audit cache names SB-17's key (af2ca77), 74 the quit test's
+    asserts (72b9f02), 75 the shift log names the briefing's speaker in
+    the language (b3ee89c), 76 a reload right after a save keeps it
+    (cfb5677). No conflict. The whole suite after each merge: TESTS PASSED
+    seven times (AI-Automation/plans/ca-truc/gop-3011/gop.txt).
+  - Batch 60's WIP commit 0efeece (suite red on its own) came in as the
+    parent of batch 71, which finishes it. Batch 72 is not merged.
+  - docs/store/itch-page.md: the old "Page body" is marked not live and its
+    save sentence now says what the live page says.
+  - NOT CHECKED on the merged tree: the five release gates, a web or exe
+    export, any look by eye; batch 76 inside the itch frame and with a real
+    keyboard; batch 75 on the exe; a maintainer's read of the whole merged
+    diff 7b58064..cfb5677 (each batch was reviewed on its own branch).
