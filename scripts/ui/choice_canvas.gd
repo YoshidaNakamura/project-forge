@@ -37,7 +37,8 @@ const EDGE := Color(0.22, 0.27, 0.35)
 
 const ROW_TOP := 100.0
 ## The row's lowest bottom edge: a card grows, all four together, to here.
-const ROW_BOTTOM_MAX := 230.0
+## Full cards (two label lines, three note lines, the footer) land on it.
+const ROW_BOTTOM_MAX := 242.0
 const GAP := 8.0
 const MARGIN := 16.0
 const PAD := 8.0
@@ -55,7 +56,11 @@ const EMBLEM_ORDER := ["envelope", "stamp", "switch", "drive"]
 const LABEL_BASE := 46.0
 const LABEL_LINES := 2
 const NOTE_LINES := 3
-const LINE := 12.0
+## One label or note line. Chinese and Japanese take 14 (the glyph plus the
+## fallback's pixel of air above and below), so two label lines are 28 and
+## three note lines are 42. Latin keeps the face's own pitch and still
+## rounds to the same line count.
+const LINE := 14.0
 const RULE_GAP := 6.0
 const FOOTER_GAP := 4.0
 const FOOTER_INSET := 6.0
