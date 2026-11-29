@@ -5427,3 +5427,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     danger orange, "O" pair grey, no "*" drawn
     (research\phat-hanh-forge\demo-lo57-canh-bao-r-2611, shot 04).
   - NOT CHECKED: ui_arm.wav by ear; a real gamepad; the real itch frame.
+- 2026-11-30 (Asus, cont. 194, Game Lab on Fable 5.2): THE SHIFT-ONE DEMO IS
+  LIVE ON ITCH (html build 2539537, version 93; source 9498fa5, the
+  gates-96 candidate). Strangers who have finished the game: 0. Nobody
+  real has played the demo yet.
+  - Pushed 00:02:53 Asus time by LENH-3011 (AI-Automation\plans\ca-truc):
+    six pre-push checks pass (no game file differs 9498fa5..49f9363;
+    index.pck 7027436 bytes, EXPORT_VERIFIED; craft_prepush pass, 0 pixels,
+    research\ca-prepush-1129-235924). Only the html channel was pushed; the
+    windows channel stays at build 92 and Game Lab 2 took the exe off the
+    page.
+  - itch said "extracting" until 00:13:09 (about ten minutes with no
+    playable frame on the page). Then five files 200 by HEAD, the page
+    points to 19193285-2539537 only, the bare frame shows the language
+    screen and BEGIN SHIFT ONE with no QUIT.
+  - Game Lab 2 saved the page text at 00:21 (18 minutes after the push; the
+    plan said under 15). Its 21 checks pass on a fresh curl at 00:25; the
+    page frame runs the game to the language screen. docs/store/itch-page.md
+    has the page as applied.
+  - Measured on the live bare frame (AI, script keys, English, 3 runs): a
+    reload 150 ms and 1000 ms after the key that opens the closing card, and
+    one right after the code was typed out, all kept shift_one_code in
+    progress.json; CONTINUE SHIFT ONE led back to the card with the same
+    code (plans\ca-truc\DO-FS1-SAU-TAI-LAI-3011.md).
+  - tests/fixtures/checkpoints/build93.json (written by this source with
+    lo4\gen_fixture.gd; differs from 92's only in the two shortened opening
+    transcript lines), RELEASED += 93, both Windows presets to 0.94.0.0,
+    docs/store/builds.md row.
+  - NOT CHECKED: a real keyboard and a real player on the live demo; a
+    play to the closing card inside the page's own frame (script keys do
+    not reach it); the O key's form tab; tab close right after the card;
+    other browsers; ui_arm.wav by ear; a gamepad.
+  - Not on itch: batches 60 (WIP), 63, 70-76 wait on their branches.

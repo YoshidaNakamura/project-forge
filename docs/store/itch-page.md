@@ -270,8 +270,81 @@ Found a bug? Tell me in the feedback form or in the comments below.
 
 ---
 
+## Free demo of shift one, from 30 November 2026 (drafted 26/11/2026 by Game Lab 2; NOT live before 30/11)
+
+On 30/11 the page becomes a free browser demo of shift one (Minh's Q2 of 18/11;
+option A chosen 23/11, with the shift-two and shift-three screenshots taken off).
+Game Lab pushes the demo build (export preset "Web Demo", feature `demo_shift1`);
+Game Lab 2 changes the page. Steps and checks:
+AI-Automation\plans\ca-truc\AP-TRANG-A-3011.md.
+
+**Description.** Made from the live description of 27/11/2026 03:06 AEST (after
+the six strings of 25/11 and the save sentence of 27/11) by eleven swaps, each
+old string found once; the swaps,
+the expected text and the old description for undo are in
+AI-Automation\research\phat-hanh-forge\demo-trang-AB-2311\ap-3011\.
+The code line (the O key, a gamepad, a blocked tab) was checked against the code
+(main.gd form_url, open_form_url, _present_demo_end; dialogue_panel.gd) and the
+public form, and passed one fresh-context review on 26/11. The text as it goes
+on the page, one paragraph or list item a line:
+```
+The ark's records say nothing happened tonight. The deck says otherwise.
+FREE DEMO - shift one of three. A detective game in your browser: audit one night shift and log only what you can prove.
+Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
+To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
+When shift one ends, the game shows a code (FS1-XXXX-XXXX). Press O to open the feedback form in a new tab with the code filled in. On a gamepad, or if no tab opens, note the code down and type it into the form. All questions optional, but "Do you know the person who made this game?" helps me count new players.
+Did you file shift one's conclusion because of the evidence, or did you guess? Bugs, confusion and blunt opinions all help.
+Made by one uni student with AI: Claude, DeepSeek, Cursor and Gemini - details below.
+You are the night-shift auditor: verify a seal, reconcile a manifest, confirm a lane — and log only what you can prove, because what you file becomes what happened.
+The full game has three shifts, three conclusions to file and one question at dawn — four endings, one of them good. This demo is shift one. No combat, no dexterity, no fail screen. There is no clock on the wall either — only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free. Committing to a finding is not, and each shift has two scenes nobody asked you to find and time for only one of them.
+What you actually do
+- Read what is physically there. The order two coats of paint were laid in. Ink sitting under a printed line instead of over it. A drag mark on the deck with no turn anywhere along it.
+- Arrange it on a case board. Who, in what order, and why the record was written the way it was. The board only ever offers you evidence you have actually collected — it will not hand you the answer.
+- File a conclusion you can defend. More than one conclusion fits what you have found, and no shift will tell you whether yours was right.
+- In the full game, decide what to do about it. At the end of the night the game asks its one question, and answers with one of four endings. The good one opens only for a record with every conclusion right — a door you can see from the start, and have to earn.
+- In the full game, go back for what you missed. After your first ending, replay any shift keeping what came before it. The endings you have found stay found.
+The three shifts (the demo is shift one)
+One — Cargo Bay C. A sealed lane, a container that went out through it, and a breach logged against the badge of the one person who can prove she went in afterwards.
+Two — Growth Ring B. A hydroponics deck where the supply loop, the boundary trays and the growth index do not agree about what is being grown, or for whom.
+Three — Holding Row, Block G. A block under hold, a transfer rack to release, and a set of handler clearances issued to names you have already read in another shift.
+Shifts two and three are not playable in this demo.
+Controls
+WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The title menu, the settings and the dialogue answer a click too (a right click in the settings goes back).
+A gamepad works throughout (A interact, B back, Y case board, X shift log, Start pause), and the on-screen hints switch to its buttons as soon as you pick it up.
+The game saves after every COMMIT and when you pause with Esc, so you can close the tab and come back to the same shift. Closing it while the REPORT FILED card is on screen can lose that card (see Known issues below). Esc also opens the settings: a volume for each channel, a window or full screen (stretched, or in crisp whole pixels), a steady camera for players whom motion makes unwell, captions on or off, and three text sizes.
+Honest notes
+No individual shift ever tells you whether your conclusion was right — that is the design, not an omission. The demo does not tell you whether your shift-one conclusion was right.
+Content notes: workplace coercion, people treated as stock, an institutional cover-up. No graphic violence.
+Known issues.
+- Closing the game exactly while the REPORT FILED card is on screen can lose that card when you come back.
+- The shift log keeps the language it was written in if you switch languages mid-run.
+- Played the open beta past shift one? The demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.
+Found a bug? Tell me in the feedback form or in the comments below.
+Languages. English, Tiếng Việt, Español, Português (Brasil), Français, Deutsch, Русский, 简体中文 and 日本語, chosen when the game first opens or from the pause menu. The translations are machine-made (AI), checked by the game's own tests and by AI readers, not yet by native speakers - tell me about any line that reads wrong.
+How it was made. One uni student working with AI. The story text and most of the code were written with an AI assistant (Claude); some features were coded with DeepSeek and Cursor; the room backdrops, the three portraits and the cover are AI images (Google Gemini), repainted from or cut down to the game's own pixel art; the music, sound, interface, sprites, tiles and the font for Latin, Vietnamese and Cyrillic are generated by the project's own scripts. Chinese and Japanese are set in Fusion Pixel Font by TakWolf (SIL Open Font License). Nothing else is traced or taken from an asset pack.
+Made with Godot 4.
+Want to hear about the next game? Follow GSMstudio here on itch.
+© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer.
+```
+
+**Outside the description.**
+- The Windows file (ProjectForge.exe) comes down (Minh, 23/11, through System HP:
+  take it down, keep the release date): hidden if itch offers that, deleted if
+  not. Platforms should then read HTML5 only.
+- Screenshots: the Growth Ring shot (image 32448024) and the Holding Row shot
+  (image 32448023) come off. The two GIFs (shift one only, checked frame by frame
+  on 26/11), Mara and Cargo Bay C stay.
+- Average session ("About an hour") does not fit a shift-one demo nobody has
+  timed: unset it if itch allows.
+- Status ("Released"): System HP decides.
+
+Live: 30/11/2026 00:21 AEST (Save in the edit form; itch said "Saved" at 00:21:13). Logged-out curl at 00:23: RESULT ALL PASS, 21 checks; the game frame points to build 2539537.
+
+---
+
 ## Page body
 
+> Until 30/11/2026: from 30/11 the live description is the demo text in the section above.
 > Paste from here down into the description field.
 > (Since B2, 18/11/2026, the story hook "The ark's records say nothing happened
 > tonight. The deck says otherwise." opens the description above the OPEN BETA
