@@ -11,6 +11,7 @@ const DEFAULT_THRESHOLDS := [
 ]
 
 var _root: String = DEFAULT_ROOT
+var _mirror: RefCounted = null
 # Chapter shape. Defaults reproduce Chapter 1 so an unconfigured service keeps
 # working; Main calls configure_chapter() with whatever chapter it just loaded.
 var _chapter_id: String = CHAPTER_ID
@@ -22,6 +23,10 @@ func _init(root: String = DEFAULT_ROOT) -> void:
 	_root = root.trim_suffix("/")
 	var absolute := ProjectSettings.globalize_path(_root)
 	DirAccess.make_dir_recursive_absolute(absolute)
+
+
+func set_mirror(mirror: RefCounted) -> void:
+	_mirror = mirror
 
 
 func configure_chapter(chapter_id: String, action_budget: int, thresholds: Array) -> void:
@@ -45,7 +50,11 @@ func save_chapter_start(snapshot: Dictionary) -> Dictionary:
 	var validation: Dictionary = validate(snapshot)
 	if not validation.get("ok", false):
 		return validation
-	return _write_atomic(_path_chapter_start(), snapshot)
+	var text: String = JSON.stringify(snapshot)
+	var written: Dictionary = _write_text_atomic(_path_chapter_start(), text)
+	if written.get("ok", false):
+		_mirror_write("chapter_start", text)
+	return written
 
 
 func save_stable(snapshot: Dictionary) -> Dictionary:
@@ -88,13 +97,24 @@ func save_stable(snapshot: Dictionary) -> Dictionary:
 		if not backup_write.get("ok", false):
 			return backup_write
 
-	return _write_text_atomic(current, new_text)
+	var written: Dictionary = _write_text_atomic(current, new_text)
+	if written.get("ok", false):
+		_mirror_write("checkpoint", new_text)
+	return written
 
 
 func peek_chapter_id() -> Dictionary:
 	# Reads only the chapter id from whichever save file is readable, without
 	# validating the rest - used before a chapter is configured, to decide which
 	# chapter to configure for.
+	if _mirror != null:
+		var mirror_text: String = String(_mirror.call("read", "checkpoint"))
+		if not mirror_text.is_empty():
+			var mirror_parsed: Variant = JSON.parse_string(mirror_text)
+			if typeof(mirror_parsed) == TYPE_DICTIONARY:
+				var mirror_id := String((mirror_parsed as Dictionary).get("chapter_id", ""))
+				if not mirror_id.is_empty():
+					return {"chapter_id": mirror_id}
 	for path in [_path_current(), _path_backup(), _path_backup2(), _path_chapter_start()]:
 		if not FileAccess.file_exists(path):
 			continue
@@ -111,6 +131,27 @@ func peek_chapter_id() -> Dictionary:
 
 
 func load_with_recovery() -> Dictionary:
+	if _mirror != null:
+		var mirror_text: String = String(_mirror.call("read", "checkpoint"))
+		if not mirror_text.is_empty():
+			var mirror_parsed: Variant = JSON.parse_string(mirror_text)
+			if typeof(mirror_parsed) == TYPE_DICTIONARY:
+				var mirror_snapshot: Dictionary = mirror_parsed
+				if validate(mirror_snapshot).get("ok", false):
+					var use_files := false
+					var current := _path_current()
+					if FileAccess.file_exists(current):
+						var current_read: Dictionary = _read_text(current)
+						if current_read.get("ok", false) and current_read["text"] == mirror_text:
+							use_files = true
+					if not use_files:
+						return {
+							"ok": true,
+							"source": "mirror",
+							"snapshot": mirror_snapshot,
+							"damaged": [],
+						}
+
 	var candidates: Array = [
 		["current", _path_current()],
 		["backup", _path_backup()],
@@ -145,6 +186,15 @@ func load_with_recovery() -> Dictionary:
 ## The chapter-start checkpoint alone: where a save that validates but will
 ## not restore falls back to (Main, R4-21).
 func load_chapter_start() -> Dictionary:
+	if _mirror != null:
+		var mirror_text: String = String(_mirror.call("read", "chapter_start"))
+		if not mirror_text.is_empty():
+			var mirror_parsed: Variant = JSON.parse_string(mirror_text)
+			if typeof(mirror_parsed) == TYPE_DICTIONARY:
+				var mirror_snapshot: Dictionary = mirror_parsed
+				if validate(mirror_snapshot).get("ok", false):
+					return {"ok": true, "snapshot": mirror_snapshot}
+
 	var path := _path_chapter_start()
 	if not FileAccess.file_exists(path):
 		return {"ok": false, "error": "no chapter_start checkpoint"}
@@ -251,6 +301,9 @@ func validate(snapshot: Dictionary) -> Dictionary:
 
 
 func clear_saves() -> void:
+	if _mirror != null:
+		_mirror.call("clear", "checkpoint")
+		_mirror.call("clear", "chapter_start")
 	for path in [
 		_path_current(),
 		_path_backup(),
@@ -263,6 +316,13 @@ func clear_saves() -> void:
 	]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _mirror_write(slot: String, text: String) -> void:
+	if _mirror == null:
+		return
+	if not bool(_mirror.call("write", slot, text)):
+		_mirror.call("clear", slot)
 
 
 func _expected_thresholds(action_count: int) -> Array:
