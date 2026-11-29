@@ -24,6 +24,7 @@ func run(a) -> void:
 	_test_silence_drops_every_stream(a)
 	_test_wait_ends_after_a_beat(a)
 	_test_wait_ticks_while_paused(a)
+	_test_quit_path_hands_over_to_the_wait(a)
 
 
 func _boot(tag: String):
@@ -142,3 +143,39 @@ func _test_wait_ticks_while_paused(a) -> void:
 	a.is_true(body.contains("silence_for_quit()"), "_request_quit() silences the players itself, so no quit can skip it")
 	a.is_true(body.contains("PROCESS_MODE_ALWAYS"), "the wait _request_quit() adds runs while the tree is paused")
 	a.is_true(body.contains("QUIT_AUDIO_RELEASE_SEC"), "the wait _request_quit() adds is given Main's own delay")
+
+
+## _request_quit() with its comments cut: a word that only sits in a comment
+## must not count as the code doing it.
+func _quit_body_without_comments() -> String:
+	var source := FileAccess.get_file_as_string(MAIN_SCRIPT)
+	var at := source.find("func _request_quit(")
+	if at < 0:
+		return ""
+	var end := source.find("\nfunc ", at + 1)
+	if end < 0:
+		end = source.length()
+	var lines := PackedStringArray()
+	for line in source.substr(at, end - at).split("\n"):
+		var cut := line.find("#")
+		lines.append(line if cut < 0 else line.substr(0, cut))
+	return "\n".join(lines)
+
+
+## The beat before quit only happens if _request_quit() makes the wait, puts
+## it in the tree so it ticks, and quits when the wait says finished. Without
+## any one of the three, the window either closes at once or never closes.
+func _test_quit_path_hands_over_to_the_wait(a) -> void:
+	var body := _quit_body_without_comments()
+	a.is_true(body != "", "main.gd has _request_quit() to read")
+	if body == "":
+		return
+	var wants := [
+		["\\bQuitWait\\.new\\(\\)", "_request_quit() makes a QuitWait"],
+		["\\.finished\\.connect\\(\\s*_finish_quit\\b", "_request_quit() quits when the QuitWait says finished"],
+		["(?m)^\\s*(?:self\\.)?add_child\\(\\s*\\w+\\s*[,)]", "_request_quit() adds the QuitWait to the tree, so it ticks"],
+	]
+	for want in wants:
+		var regex := RegEx.new()
+		regex.compile(want[0])
+		a.is_true(regex.search(body) != null, want[1])
