@@ -45,6 +45,7 @@ func run(a) -> void:
 	_test_the_line_stays_until_the_first_commit(a)
 	_test_not_for_a_finished_run_or_a_later_shift(a)
 	_test_the_record_keeps_the_briefing(a)
+	_test_the_keys_are_still_shown_with_the_line(a)
 	_pin(-1)
 
 
@@ -317,6 +318,47 @@ func _test_the_record_keeps_the_briefing(a) -> void:
 		var briefing: Dictionary = main.content.get("briefing", {})
 		a.equals(String((main._transcript[0] as Dictionary).get("body", "")), String(briefing.get("text", "")),
 			"The record's first line is the recorded briefing")
+	_cleanup(main)
+
+
+## Seen on the first build of the trial (30/11): the standing line took the
+## place of the first shift's key strip, so a new player was never shown
+## "W A S D move". With the switch on the line sits above the strip.
+func _test_the_keys_are_still_shown_with_the_line(a) -> void:
+	_pin(0)
+	var off = _fresh(a, "keys_off")
+	if off == null:
+		return
+	a.is_true("hint_above_controls" in off.hud, "The HUD can put the hint above the key strip")
+	if not "hint_above_controls" in off.hud:
+		_cleanup(off)
+		return
+	_read_every_line(off)
+	off._refresh_target_prompt()
+	a.is_true(not off.hud.hint_above_controls, "Switch off: the HUD is as today")
+	_cleanup(off)
+	_pin(1)
+	var main = _fresh(a, "keys_on")
+	if main == null:
+		return
+	main.skip_opening()
+	main.hud.show_controls(25.0)
+	main._refresh_target_prompt()
+	a.is_true(main.hud.hint_above_controls, "Switch on: the hint goes above the key strip")
+	var canvas = main.hud.get_node_or_null("HudCanvas")
+	a.is_true(canvas != null, "The HUD has its canvas")
+	if canvas != null:
+		a.is_true(canvas.has_method("lower_band_shows_both"), "The canvas can say whether it draws both")
+		if canvas.has_method("lower_band_shows_both"):
+			a.is_true(canvas.lower_band_shows_both(), "The line and the key strip are both drawn")
+		var chip: Rect2 = canvas.prompt_chip_rect()
+		var strip: Rect2 = canvas.controls_strip_rect()
+		a.is_true(chip.has_area() and strip.has_area(), "Both plates have a place (%s, %s)" % [chip, strip])
+		a.is_true(not chip.intersects(strip), "The line does not sit on the key strip (%s, %s)" % [chip, strip])
+		a.is_true(chip.end.y <= strip.position.y, "The line is above the strip")
+		a.is_true(chip.position.y >= 0.0 and strip.end.y <= 360.0, "Both are on the 640x360 screen")
+		main.hud.target_hint.text = ""
+		a.is_true(not canvas.lower_band_shows_both(), "With no line, only the strip")
 	_cleanup(main)
 
 

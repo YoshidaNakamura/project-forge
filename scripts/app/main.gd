@@ -2936,6 +2936,8 @@ func _refresh_target_prompt() -> void:
 			and chapter != null and chapter.action_count == 0:
 		hint = _first_step_hint_text
 	if hud != null and hud.has_method("show_target_hint"):
+		if "hint_above_controls" in hud:
+			hud.hint_above_controls = SettingsService.opening_trial()
 		hud.show_target_hint(hint)
 	if _target_marker == null or not is_instance_valid(_target_marker):
 		_sync_focus_rect()
