@@ -52,6 +52,9 @@ var _completion_code: String = ""
 ## The demo's FS1 code, "" until a demo filing has been kept. A reload has
 ## to show the same string; the full game never writes this.
 var _shift_one_code: String = ""
+## The last valid FS1 code record_shift_one_code() accepted, kept across a new
+## game so the pause menu and title SETTINGS still answer after forget.
+var _last_shift_one_code: String = ""
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -140,7 +143,13 @@ func record_shift_one_code(code: String) -> void:
 	if not _shift_one_code_ok(code):
 		return
 	_shift_one_code = code
+	_last_shift_one_code = code
 	save_progress()
+
+
+## The last valid FS1 code kept on this machine, "" until one has been recorded.
+func last_shift_one_code() -> String:
+	return _last_shift_one_code
 
 
 ## A new game in the demo mints a new code. Nothing to write when none was kept.
@@ -264,6 +273,12 @@ func load_progress() -> Dictionary:
 	var stored_shift: Variant = data.get("shift_one_code", "")
 	if typeof(stored_shift) == TYPE_STRING and _shift_one_code_ok(String(stored_shift)):
 		_shift_one_code = String(stored_shift)
+	_last_shift_one_code = ""
+	var stored_last_shift: Variant = data.get("last_shift_one_code", "")
+	if typeof(stored_last_shift) == TYPE_STRING and _shift_one_code_ok(String(stored_last_shift)):
+		_last_shift_one_code = String(stored_last_shift)
+	elif not _shift_one_code.is_empty():
+		_last_shift_one_code = _shift_one_code
 	return {"ok": true, "existed": true}
 
 
@@ -312,6 +327,8 @@ func save_progress() -> Dictionary:
 	# Omitted until a demo has kept one, so a file without it keeps its old shape.
 	if not _shift_one_code.is_empty():
 		payload["shift_one_code"] = _shift_one_code
+	if not _last_shift_one_code.is_empty():
+		payload["last_shift_one_code"] = _last_shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
 	var tmp := _path + ".tmp"
@@ -336,6 +353,7 @@ func clear() -> void:
 	_code_salt = -1
 	_completion_code = ""
 	_shift_one_code = ""
+	_last_shift_one_code = ""
 	for path in [_path, _path + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
