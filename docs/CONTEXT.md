@@ -5478,3 +5478,31 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     export, any look by eye; batch 76 inside the itch frame and with a real
     keyboard; batch 75 on the exe; a maintainer's read of the whole merged
     diff 7b58064..cfb5677 (each batch was reviewed on its own branch).
+- 2026-11-30 (Asus, cont. 196, Game Lab on Fable 5.2): BATCH 78 MERGED, THE
+  GATES RUN ON MAIN (a865e9c; NOT on itch, which stays at build 2539537
+  from 9498fa5). Strangers who have finished the game: 0.
+  - Batch 78 (231c12c, merge a865e9c): submit_report() sets
+    _payoff_owed_chapter_id as soon as the report is accepted, so the
+    pillar checkpoint already says the REPORT FILED card is owed. Before,
+    a tab closed or reloaded in the 0.45 s the stamped report stands made
+    CONTINUE open on END OF SHIFT and the conclusion's own card was never
+    shown (found by a Copilot read of the merged diff, reproduced with
+    gop-3011/probe_b90_hold_close.gd before any fix). Three lines, written
+    by Cursor; tests/test_lo78_payoff_owed_at_filing.gd written from the
+    spec first. One outside review: one low finding, the gap between the
+    two checkpoint writes inside one call, older than this batch, left.
+  - The same read of 7b58064..cfb5677 (scripts) found nothing else.
+  - Gates on a865e9c, every line as on 1b8b273
+    (AI-Automation/plans/mau-cursor-foreman/lo28/gates-98.txt): TESTS
+    PASSED, RUN_CERT 11 of 11, WALK_AUDIT 19, MOUSE_CERT, VISUAL_CHECK 11,
+    EXIT_GATE leaked=0, six exports rc=0 EXPORT_VERIFIED, both exes
+    leaked=0, 8 languages 0 hard misses, old saves 66-93 open.
+  - Batch 77 (an opening trial behind the feature opening_trial, branch
+    lo77/opening-trial, 00aa58e) is NOT merged; its three lines are
+    placeholders until the owner approves each.
+  - Owed before the next itch push: the pck size in
+    plans/ca-truc/LENH-3011-DAY-DEMO.md is stale (now 7033084);
+    craft_prepush.ps1 passes when the Study README has no width line at
+    all; icudt_godot.dat is packed in both index.pck and music.pck.
+  - NOT CHECKED: a reload inside 0.45 s in a real browser; batches 76 and
+    71 by eye on the merged web build; batch 75 on the exe.
