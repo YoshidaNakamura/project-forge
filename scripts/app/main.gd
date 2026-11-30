@@ -1687,7 +1687,12 @@ func stored_completion_code() -> String:
 		return ""
 	if progress == null or not progress.has_method("completion_code"):
 		return ""
-	return String(progress.completion_code())
+	var full := String(progress.completion_code())
+	if not full.is_empty():
+		return full
+	if _demo() and progress.has_method("last_shift_one_code"):
+		return String(progress.last_shift_one_code())
+	return ""
 
 
 func _record_milestone(value: int) -> void:
