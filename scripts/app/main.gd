@@ -270,6 +270,7 @@ func _ready() -> void:
 		get_viewport().size_changed.connect(_on_window_resized)
 	if OS.has_feature("web"):
 		saves.set_mirror(SaveMirror.new())
+		progress.set_mirror(SaveMirror.new())
 	boot()
 
 
