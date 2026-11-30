@@ -5563,3 +5563,38 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT CHECKED: batch 79 inside the itch page frame or on a real keyboard;
     whether a browser keeps the code between visits inside the itch frame;
     O opening the form tab on a real key; the exe.
+- 2026-12-01 (Asus, cont. 199, Game Lab on Fable 5.2): BATCH 80 MERGED,
+  progress.json HAS A MIRROR. Not pushed to itch (itch runs build 94).
+  - Batch 80 (a48d4cb, merge 320a8ef): progress.json was the only place
+    the demo's FS1 code lived; a file handed back cut off or missing loaded
+    as nothing and the next save wrote the code away (Copilot read B125,
+    reproduced with tests/test_lo80_progress_mirror.gd, red 50 before any
+    fix). ProgressService takes a mirror as the checkpoint does (slot
+    "progress", SaveMirror on the web): every save writes the same text
+    there; a missing or unparseable file with a good mirror is read from
+    it, answered as recovered and written again; a file that parses is read
+    as before; clear() empties the slot. 47 lines by Cursor, one round; 9
+    of 9 mutants caught. One outside review (Copilot B128, read only).
+  - KNOWN LIMIT, left on purpose: a file that parses but is OLDER than the
+    mirror wins, so a tab closed before IndexedDB took the write is not
+    helped. Three scripted reloads on 30/11 (150 ms and later) found the
+    code already in the file, and the end card mints a valid code again;
+    ordering the two copies needs a revision counter in the file.
+  - Gates on 320a8ef, every line as before
+    (AI-Automation/plans/mau-cursor-foreman/lo28/gates-100.txt). web_demo
+    index.pck is now 7034428, web 7034380; exes 0.95.0.0.
+  - Build 94 on itch, looked at with Claude in Chrome
+    (AI-Automation/research/phat-hanh-forge/v94-khung-itch-0112): inside
+    the itch page frame the keys reached the title straight after Run game
+    with no click in the frame, and the progress code was still there after
+    a page reload; the extension cannot hold a key, so the room was not
+    walked there. On the bare frame (walked with scripted keys) one O sent
+    by the extension opened the form tab with entry.262892784 carrying the
+    card's code and the first box filled; nothing was typed or sent. After
+    R twice the pause menu still drew the code.
+  - Owed, unchanged: the warning "R again erases this run and its code"
+    now overstates (eight languages); COMPLETION CODE over an FS1 code in
+    the pause menu; B108; B114; craft_prepush.ps1; the second ICU copy.
+  - NOT CHECKED: O on the end card inside the itch page frame; any of this
+    on a keyboard under a person's hands; Firefox, Safari; batch 80 in a
+    browser (harness only).
