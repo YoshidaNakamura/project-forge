@@ -34,7 +34,10 @@ const SHIFT2_FILED := 5
 const SHIFT3_FILED := 6
 const ENDING := 7
 
+const MIRROR_SLOT := "progress"
+
 var _path: String = DEFAULT_PATH
+var _mirror: RefCounted = null
 var _endings_seen: Array = []
 var _last_run_pillars: Array = []
 ## Highest milestone recorded. 0 until the first one.
@@ -59,6 +62,10 @@ var _last_shift_one_code: String = ""
 
 func _init(path: String = DEFAULT_PATH) -> void:
 	_path = path
+
+
+func set_mirror(mirror: RefCounted) -> void:
+	_mirror = mirror
 
 
 func replay_unlocked() -> bool:
@@ -217,17 +224,43 @@ func consume_replay_request() -> Dictionary:
 
 
 func load_progress() -> Dictionary:
-	if not FileAccess.file_exists(_path):
-		return {"ok": true, "existed": false}
-	var file := FileAccess.open(_path, FileAccess.READ)
-	if file == null:
-		return {"ok": false, "error": "could not open %s" % _path}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
+	if FileAccess.file_exists(_path):
+		var file := FileAccess.open(_path, FileAccess.READ)
+		if file == null:
+			var recovered: Dictionary = _recover_from_mirror()
+			if not recovered.is_empty():
+				return recovered
+			return {"ok": false, "error": "could not open %s" % _path}
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if typeof(parsed) == TYPE_DICTIONARY:
+			_load_fields_from_data(parsed)
+			return {"ok": true, "existed": true}
+		var from_mirror: Dictionary = _recover_from_mirror()
+		if not from_mirror.is_empty():
+			return from_mirror
 		return {"ok": false, "error": "progress file is not an object"}
-	var data: Dictionary = parsed
+	var from_mirror: Dictionary = _recover_from_mirror()
+	if not from_mirror.is_empty():
+		return from_mirror
+	return {"ok": true, "existed": false}
 
+
+func _recover_from_mirror() -> Dictionary:
+	if _mirror == null:
+		return {}
+	var mirror_text: String = String(_mirror.call("read", MIRROR_SLOT))
+	if mirror_text.is_empty():
+		return {}
+	var mirror_parsed: Variant = JSON.parse_string(mirror_text)
+	if typeof(mirror_parsed) != TYPE_DICTIONARY:
+		return {}
+	_load_fields_from_data(mirror_parsed)
+	save_progress()
+	return {"ok": true, "existed": true, "recovered": true}
+
+
+func _load_fields_from_data(data: Dictionary) -> void:
 	# Read defensively: this file lives in browser storage, where a killed tab
 	# can truncate it. Anything malformed degrades to "no progress", never to
 	# a crash or an invented unlock.
@@ -279,7 +312,6 @@ func load_progress() -> Dictionary:
 		_last_shift_one_code = String(stored_last_shift)
 	elif not _shift_one_code.is_empty():
 		_last_shift_one_code = _shift_one_code
-	return {"ok": true, "existed": true}
 
 
 ## An integer 0..7. JSON numbers arrive as floats; a fraction or anything
@@ -331,17 +363,19 @@ func save_progress() -> Dictionary:
 		payload["last_shift_one_code"] = _last_shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
+	var text: String = JSON.stringify(payload)
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		return {"ok": false, "error": "could not write %s" % tmp}
-	file.store_string(JSON.stringify(payload))
+	file.store_string(text)
 	file.close()
 	var error := DirAccess.rename_absolute(
 		ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(_path)
 	)
 	if error != OK:
 		return {"ok": false, "error": "could not replace progress: %d" % error}
+	_mirror_write(MIRROR_SLOT, text)
 	return {"ok": true}
 
 
@@ -354,6 +388,15 @@ func clear() -> void:
 	_completion_code = ""
 	_shift_one_code = ""
 	_last_shift_one_code = ""
+	if _mirror != null:
+		_mirror.call("clear", MIRROR_SLOT)
 	for path in [_path, _path + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _mirror_write(slot: String, text: String) -> void:
+	if _mirror == null:
+		return
+	if not bool(_mirror.call("write", slot, text)):
+		_mirror.call("clear", slot)
