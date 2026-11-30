@@ -5506,3 +5506,35 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     all; icudt_godot.dat is packed in both index.pck and music.pck.
   - NOT CHECKED: a reload inside 0.45 s in a real browser; batches 76 and
     71 by eye on the merged web build; batch 75 on the exe.
+- 2026-12-01 (Asus, cont. 197, Game Lab on Fable 5.2): BATCH 79 MERGED, THE
+  DEMO KEEPS THE LAST FS1 CODE THROUGH A NEW GAME. Not pushed to itch.
+  - Batch 79 (4dd4466, merge a59e3e7): in the demo a new game (R twice on
+    the end card, R twice in the pause menu, NEW GAME on the title) forgot
+    the FS1 code for good, and the demo's pause menu never showed it
+    (Copilot reads B99 and B111, reproduced with
+    tests/test_lo79_fs1_code_kept.gd, red 26 before any fix).
+    ProgressService keeps last_shift_one_code (progress.json key of the
+    same name; an earlier build's shift_one_code is read as the last
+    code); forget_shift_one_code() leaves it; in the demo
+    stored_completion_code() answers it when no FRG code is kept, so the
+    pause menu and SETTINGS on the title show it and O opens the form
+    with it. The run's own code is still forgotten, so the next filing
+    mints its own. 22 lines by Cursor, one round; the test written from
+    the spec first; 7 of 7 mutants caught. One outside review (Copilot,
+    read only): nothing that blocks.
+  - Gates on a59e3e7, every line as on a865e9c
+    (AI-Automation/plans/mau-cursor-foreman/lo28/gates-99.txt): TESTS
+    PASSED, RUN_CERT 11 of 11, WALK_AUDIT 19, MOUSE_CERT, VISUAL_CHECK 11,
+    EXIT_GATE leaked=0, six exports rc=0 EXPORT_VERIFIED, both exes
+    leaked=0, 8 languages 0 hard misses, old saves open. web_demo
+    index.pck is now 7033164, web index.pck 7033116.
+  - Owed: the end card's warning still reads "R again erases this run and
+    its code" though the code now stays in the pause menu (eight
+    languages to change); the pause menu draws the FS1 code under
+    COMPLETION CODE while the card says SHIFT ONE CODE; a pad-only player
+    has no way from the card to the form (B108); O does nothing while the
+    card's words are still arriving (B114, not timed). Still owed from
+    cont. 196: craft_prepush.ps1 and the second ICU copy.
+  - NOT CHECKED: batch 79 on the exe or in a browser (harness only);
+    whether a browser keeps user:// between visits inside the itch frame;
+    O opening the form tab from inside the itch frame on a real key.
