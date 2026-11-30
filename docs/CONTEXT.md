@@ -5538,3 +5538,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT CHECKED: batch 79 on the exe or in a browser (harness only);
     whether a browser keeps user:// between visits inside the itch frame;
     O opening the form tab from inside the itch frame on a real key.
+- 2026-12-01 (Asus, cont. 198, Game Lab on Fable 5.2): BUILD 94 IS LIVE ON
+  ITCH, the shift-one demo from a59e3e7 (batch 79: the last FS1 code is kept
+  through a new game). Web only; the windows channel stays at 92.
+  - Pushed 00:27 by System HP's word under AGENTS 1b: butler html channel,
+    userversion 94, itch build 2551065 (was 2539537, version 93). The page
+    frame pointed to the new build at 00:43; between 00:28 and 00:43 the
+    page showed no frame at all while itch extracted (15 minutes). The
+    five files answer 200 by HEAD; the public page answers 200 logged out;
+    the bare frame opens on the title (BEGIN SHIFT ONE, SETTINGS), no
+    console errors.
+  - Before the push: gates-99 on a59e3e7; the export carries only the
+    feature demo_shift1 (no opening_trial anywhere but this file); Craft
+    pre-push PASS, 0 pixels off the live first screen, four widths with no
+    sideways scroll; one scripted play of build/web_demo at 127.0.0.1 to
+    the end card (FS1-K00Q-YXP3, checker ok), R twice, the code still in
+    progress.json as last_shift_one_code and drawn in the pause menu and in
+    SETTINGS on the title
+    (AI-Automation/research/phat-hanh-forge/lo79-web-0112).
+  - Records: tests/fixtures/checkpoints/build94.json (identical to 93's),
+    RELEASED += 94, the two Windows presets to 0.95.0.0, a row in
+    docs/store/builds.md. Rollback zip of build 93:
+    AI-Automation/research/phat-hanh-forge/lui-3011.
+  - NOT CHECKED: batch 79 inside the itch page frame or on a real keyboard;
+    whether a browser keeps the code between visits inside the itch frame;
+    O opening the form tab on a real key; the exe.
