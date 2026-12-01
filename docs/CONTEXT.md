@@ -5646,3 +5646,28 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT CHECKED: build 95 inside the itch page frame; text sizes 125% and
     150% and the other eight languages in a browser (harness only); any
     of this under a person's hands; Firefox, Safari; the exe.
+- 2026-12-01 (Asus, cont. 201, Game Lab on Fable 5.2): BATCH 83 MERGED,
+  NOT PUSHED TO ITCH (itch stays at build 95). Real people: 0 FS1 codes
+  from outsiders, 0 strangers finished shift one.
+  - Batch 83 (2125079, merges 6e921e1 and 88afe47, finding B129hp): every
+    save_progress() writes a count, "saves"; at a load, when the file and
+    the mirror both parse, the higher count wins; equal or uncounted and
+    the file wins as in batch 80. A load never changes the count (a
+    recovery writes the file with the mirror's count). Only
+    scripts/app/progress_service.gd changed (Cursor composer-2.5, one
+    round). tests/test_lo83_newer_mirror_wins.gd: 35 FAIL on be71e27,
+    then 0; 11 of 11 mutants caught; gates-102 line for line as gates-101.
+  - Review b134 (Copilot through System Asus), ACCEPTED AS LIMITS, not
+    fixed: two tabs (the count is per tab: tab A takes NEW GAME, tab B
+    still holds the code and saves later and more often, B's mirror wins
+    and the old run's code is back; no FS1 code is lost); a count of 2^53
+    or more stops rising (damaged or hand-edited text only); a recovery
+    says ok when writing the file failed (older than this batch).
+  - Batch 82 is NOT in main: five repairs to the opening trial on branch
+    lo77/opening-trial (25117da, 6bc5041), waiting for the owner's view
+    of the trial exe and of the three sentences. When it is merged, the
+    edge arrow's name plate at 150% changes with the switch off too
+    (objective_pointer.gd is shared).
+  - NOT CHECKED: a real browser (tab closed or F5 right after the end
+    card), two tabs; that the browser's file is in fact older than the
+    mirror there is still a guess nobody has measured.
