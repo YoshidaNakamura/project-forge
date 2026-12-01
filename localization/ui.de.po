@@ -459,6 +459,11 @@ msgid "COMPLETION CODE: %s"
 msgstr "ABSCHLUSSCODE: %s"
 
 #: scripts/ui/pause_canvas.gd scripts/app/main.gd
+#, c-format
+msgid "SHIFT ONE CODE: %s"
+msgstr "CODE DER ERSTEN SCHICHT: %s"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
 msgid "Note it down, then type it into the feedback form on the game's page."
 msgstr "Notieren Sie ihn und tippen Sie ihn dann in das Feedback-Formular auf der Spielseite ein."
 
@@ -784,11 +789,6 @@ msgstr "Ihr Bericht ist eingereicht."
 #: scripts/app/main.gd
 msgid "Press ENTER to begin the next shift."
 msgstr "Drücken Sie ENTER, um die nächste Schicht zu beginnen."
-
-#: scripts/app/main.gd
-#, c-format
-msgid "SHIFT ONE CODE: %s"
-msgstr "CODE DER ERSTEN SCHICHT: %s"
 
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."

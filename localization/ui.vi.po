@@ -459,6 +459,11 @@ msgid "COMPLETION CODE: %s"
 msgstr "MÃ HOÀN THÀNH: %s"
 
 #: scripts/ui/pause_canvas.gd scripts/app/main.gd
+#, c-format
+msgid "SHIFT ONE CODE: %s"
+msgstr "MÃ CA MỘT: %s"
+
+#: scripts/ui/pause_canvas.gd scripts/app/main.gd
 msgid "Note it down, then type it into the feedback form on the game's page."
 msgstr "Hãy ghi lại mã này, rồi gõ vào form góp ý ở trang game."
 
@@ -784,11 +789,6 @@ msgstr "Báo cáo của bạn đã được nộp."
 #: scripts/app/main.gd
 msgid "Press ENTER to begin the next shift."
 msgstr "Nhấn ENTER để bắt đầu ca tiếp theo."
-
-#: scripts/app/main.gd
-#, c-format
-msgid "SHIFT ONE CODE: %s"
-msgstr "MÃ CA MỘT: %s"
 
 #: scripts/app/main.gd
 msgid "Shift two is next. Note this code down, then type it into the feedback form on the game's page."
