@@ -109,6 +109,7 @@ func _every_save_counts_one_up(a) -> void:
 	p.record_milestone(ProgressService.BEGAN)
 	var first := _count(_file(path))
 	a.is_true(first >= 1, "count: the first save carries a whole number \"saves\" of 1 or more (got %d from %s)" % [first, _file(path)])
+	a.equals(first, 1, "count: a new service's first save is 1")
 	a.equals(String(mirror.slots.get(SLOT, "")), _file(path), "count: the mirror has the same text, count and all")
 	p.call("record_shift_one_code", CODE_A)
 	a.equals(_count(_file(path)), first + 1, "count: the next save is one higher")
@@ -138,6 +139,7 @@ func _a_newer_mirror_wins(a) -> void:
 	var got: Dictionary = p.load_progress()
 	a.equals(got.get("ok"), true, "mirror newer: the load is ok")
 	a.equals(got.get("recovered", false), true, "mirror newer: ...and says it recovered")
+	a.equals(got.get("existed", false), true, "mirror newer: ...and that progress existed")
 	a.equals(String(p.last_shift_one_code()), CODE_B, "mirror newer: the mirror's last code")
 	a.equals(String(p.shift_one_code()), CODE_B, "mirror newer: ...and the run's code")
 	a.equals(int(p.furthest_milestone()), ProgressService.BEGAN + 2, "mirror newer: ...and its milestone")
@@ -170,6 +172,9 @@ func _a_newer_file_wins(a) -> void:
 	a.equals(String(p.last_shift_one_code()), CODE_A, "file newer: the file's code")
 	a.equals(int(p.furthest_milestone()), ProgressService.BEGAN, "file newer: the file's milestone")
 	a.equals(_file(path), file_text, "file newer: the load leaves the file as it was")
+	p.record_milestone(ProgressService.BEGAN + 1)
+	a.equals(_count(_file(path)), 6, "file newer: the next save counts on from the file's 5 (file %s)" % _file(path))
+	a.equals(String(mirror.slots.get(SLOT, "")), _file(path), "file newer: ...and the mirror follows")
 	p.clear()
 
 
