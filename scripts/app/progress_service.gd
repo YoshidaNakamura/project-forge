@@ -58,6 +58,8 @@ var _shift_one_code: String = ""
 ## The last valid FS1 code record_shift_one_code() accepted, kept across a new
 ## game so the pause menu and title SETTINGS still answer after forget.
 var _last_shift_one_code: String = ""
+## Monotonic save generation; 0 until the first save or load supplies one.
+var _saves_count: int = 0
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -224,7 +226,10 @@ func consume_replay_request() -> Dictionary:
 
 
 func load_progress() -> Dictionary:
-	if FileAccess.file_exists(_path):
+	var file_data: Dictionary = {}
+	var file_readable := false
+	var file_exists := FileAccess.file_exists(_path)
+	if file_exists:
 		var file := FileAccess.open(_path, FileAccess.READ)
 		if file == null:
 			var recovered: Dictionary = _recover_from_mirror()
@@ -234,12 +239,36 @@ func load_progress() -> Dictionary:
 		var parsed: Variant = JSON.parse_string(file.get_as_text())
 		file.close()
 		if typeof(parsed) == TYPE_DICTIONARY:
-			_load_fields_from_data(parsed)
-			return {"ok": true, "existed": true}
-		var from_mirror: Dictionary = _recover_from_mirror()
-		if not from_mirror.is_empty():
-			return from_mirror
-		return {"ok": false, "error": "progress file is not an object"}
+			file_data = parsed
+			file_readable = true
+		else:
+			var from_mirror: Dictionary = _recover_from_mirror()
+			if not from_mirror.is_empty():
+				return from_mirror
+			return {"ok": false, "error": "progress file is not an object"}
+
+	var mirror_data: Dictionary = {}
+	var mirror_readable := false
+	if _mirror != null:
+		var mirror_text: String = String(_mirror.call("read", MIRROR_SLOT))
+		if not mirror_text.is_empty():
+			var mirror_parsed: Variant = JSON.parse_string(mirror_text)
+			if typeof(mirror_parsed) == TYPE_DICTIONARY:
+				mirror_data = mirror_parsed
+				mirror_readable = true
+
+	if file_readable and mirror_readable:
+		var file_saves: int = _stored_saves(file_data.get("saves", null))
+		var mirror_saves: int = _stored_saves(mirror_data.get("saves", null))
+		if mirror_saves > file_saves:
+			return _finish_mirror_recovery(mirror_data)
+		_load_fields_from_data(file_data)
+		return {"ok": true, "existed": true}
+
+	if file_readable:
+		_load_fields_from_data(file_data)
+		return {"ok": true, "existed": true}
+
 	var from_mirror: Dictionary = _recover_from_mirror()
 	if not from_mirror.is_empty():
 		return from_mirror
@@ -255,8 +284,12 @@ func _recover_from_mirror() -> Dictionary:
 	var mirror_parsed: Variant = JSON.parse_string(mirror_text)
 	if typeof(mirror_parsed) != TYPE_DICTIONARY:
 		return {}
-	_load_fields_from_data(mirror_parsed)
-	save_progress()
+	return _finish_mirror_recovery(mirror_parsed)
+
+
+func _finish_mirror_recovery(data: Dictionary) -> Dictionary:
+	_load_fields_from_data(data)
+	_write_progress_file_only()
 	return {"ok": true, "existed": true, "recovered": true}
 
 
@@ -313,6 +346,18 @@ func _load_fields_from_data(data: Dictionary) -> void:
 	elif not _shift_one_code.is_empty():
 		_last_shift_one_code = _shift_one_code
 
+	_saves_count = _stored_saves(data.get("saves", null))
+
+
+## A whole number 0 or more. Missing or malformed counts as 0.
+func _stored_saves(value: Variant) -> int:
+	if not _whole_number(value):
+		return 0
+	var number := int(value)
+	if number < 0:
+		return 0
+	return number
+
 
 ## An integer 0..7. JSON numbers arrive as floats; a fraction or anything
 ## else is garbage and loads as none.
@@ -346,10 +391,21 @@ func _whole_number(value: Variant) -> bool:
 
 
 func save_progress() -> Dictionary:
+	_saves_count += 1
+	var text: String = JSON.stringify(_progress_payload())
+	var written: Dictionary = _write_progress_file(text)
+	if not written.get("ok", false):
+		return written
+	_mirror_write(MIRROR_SLOT, text)
+	return {"ok": true}
+
+
+func _progress_payload() -> Dictionary:
 	var payload := {
 		"endings_seen": _endings_seen,
 		"last_run_pillars": _last_run_pillars,
 		"furthest": _furthest,
+		"saves": _saves_count,
 	}
 	if _code_salt >= 0:
 		payload["code_salt"] = _code_salt
@@ -363,7 +419,14 @@ func save_progress() -> Dictionary:
 		payload["last_shift_one_code"] = _last_shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
-	var text: String = JSON.stringify(payload)
+	return payload
+
+
+func _write_progress_file_only() -> Dictionary:
+	return _write_progress_file(JSON.stringify(_progress_payload()))
+
+
+func _write_progress_file(text: String) -> Dictionary:
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
@@ -375,7 +438,6 @@ func save_progress() -> Dictionary:
 	)
 	if error != OK:
 		return {"ok": false, "error": "could not replace progress: %d" % error}
-	_mirror_write(MIRROR_SLOT, text)
 	return {"ok": true}
 
 
@@ -388,6 +450,7 @@ func clear() -> void:
 	_completion_code = ""
 	_shift_one_code = ""
 	_last_shift_one_code = ""
+	_saves_count = 0
 	if _mirror != null:
 		_mirror.call("clear", MIRROR_SLOT)
 	for path in [_path, _path + ".tmp"]:
