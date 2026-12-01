@@ -5598,3 +5598,51 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT CHECKED: O on the end card inside the itch page frame; any of this
     on a keyboard under a person's hands; Firefox, Safari; batch 80 in a
     browser (harness only).
+- 2026-12-01 (Asus, cont. 200, Game Lab on Fable 5.2): BATCH 81 MERGED AND
+  BUILD 95 IS LIVE ON ITCH, the shift-one demo from b4f2eea (batches 80 and
+  81 together). Web only; the windows channel stays at 92.
+  - Batch 81 (7cd9a33, merge 2d9b451, finding B126): the pause menu and
+    SETTINGS called the demo's FS1 code COMPLETION CODE while the end card
+    and the feedback form call it the shift-one code. pause_canvas.gd now
+    picks the pattern by the code it holds: FS1 takes the end card's msgid
+    "SHIFT ONE CODE: %s", any other code keeps COMPLETION CODE.
+    completion_line() on the canvas and the menu answers the line as
+    drawn. No new string; b4f2eea is tools/extract_ui_strings.py run
+    again, because the msgid now has two sources (reference lines only,
+    242 strings, no msgstr changed). 21 lines by Cursor in two rounds (the
+    second moved a comment); tests/test_lo81_one_name_for_the_fs1_code.gd
+    from the spec first, red 129; 7 of 7 mutants caught after a check of
+    the drawn width was added (the first version let a layout that still
+    drew the old name through). One outside review (Copilot B129, read
+    only): no blocker.
+  - Gates on b4f2eea, every line as gates-100
+    (AI-Automation/plans/mau-cursor-foreman/lo28/gates-101.txt). The first
+    run, on 2d9b451 (gates-101-lan1-2d9b451.txt), had two lines off:
+    UI_STRINGS stale (fixed by b4f2eea) and MOUSE_CERT 4 problems, which
+    passed 2 of 2 alone and in the second full run; that tool sends real
+    mouse events and another session was clicking in an app at the time
+    (cause not proven). web_demo index.pck 7035164.
+  - Before the push: the export carries only demo_shift1 (opening_trial is
+    in no preset); Craft pre-push PASS, 0 pixels off the live first
+    screen; one scripted play of build/web_demo at 127.0.0.1 to the end
+    card (FS1-K008-S2J9, checker ok), R twice, the pause menu and SETTINGS
+    on the title both draw SHIFT ONE CODE: FS1-K008-S2J9, the code is in
+    progress.json and in localStorage project_forge.save.v1.progress
+    (batch 80 seen in a browser for the first time)
+    (AI-Automation/research/phat-hanh-forge/lo81-web-0112).
+  - Pushed 11:37 under AGENTS 1b by System HP's word: butler html channel,
+    userversion 95, itch build 2557201 (was 2551065, version 94). The page
+    showed no frame from 11:38 to 11:56 while itch extracted (19 minutes;
+    15 the time before). After: five files 200 by HEAD, the public page
+    200 logged out, the frame points to 2557201 only.
+  - Records: tests/fixtures/checkpoints/build95.json, RELEASED += 95, the
+    two Windows presets to 0.96.0.0, a row in docs/store/builds.md.
+    Rollback zip of build 94: AI-Automation/research/phat-hanh-forge/lui-3011.
+  - Owed, unchanged: the warning "R again erases this run and its code"
+    overstates (eight languages); zh_CN renders SHIFT ONE CODE as
+    "第一班完成码" (shift-one completion code), which still carries the
+    word the form keeps for the FRG code; B108; B114; craft_prepush.ps1;
+    the second ICU copy; an older valid progress.json wins over the mirror.
+  - NOT CHECKED: build 95 inside the itch page frame; text sizes 125% and
+    150% and the other eight languages in a browser (harness only); any
+    of this under a person's hands; Firefox, Safari; the exe.
