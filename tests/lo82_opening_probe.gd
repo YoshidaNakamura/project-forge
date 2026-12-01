@@ -116,7 +116,7 @@ func _figure(main) -> Rect2:
 func _run() -> void:
 	await _frames(5)
 	await _events()
-	for scale in [1.0, 1.5]:
+	for scale in [1.0, 1.25, 1.5]:
 		await _box(scale)
 		await _after_a_skip(scale)
 		await _sweep(scale)
@@ -173,8 +173,35 @@ func _box(scale: float) -> void:
 	var main = await _boot("box", scale)
 	await _wait(1.0)
 	_box_now(main, "%s, 1 s in (the wide shot, zoom %s)" % [tag, main._room_camera().zoom.x])
-	await _wait(5.5)
-	_box_now(main, "%s, 6.5 s in (zoom %s)" % [tag, main._room_camera().zoom.x])
+	# Every frame of the camera's way in and of lines 2 and 3: the rules hold,
+	# and the box does not hop about (never back to a place it left, and it
+	# changes place without changing size at most once).
+	var seen: Array = []
+	var moves := 0
+	var broken := 0
+	var until := Time.get_ticks_msec() + 8500
+	while Time.get_ticks_msec() < until and main.opening_up():
+		await process_frame
+		if not main.opening_up():
+			break
+		var box: Rect2 = main.opening.box_rect()
+		var figure := _figure(main)
+		if not SCREEN.encloses(box) or box.intersects(figure):
+			broken += 1
+		if seen.is_empty() or not (seen[-1] as Rect2).is_equal_approx(box):
+			if not seen.is_empty() and (seen[-1] as Rect2).size.is_equal_approx(box.size):
+				moves += 1
+			seen.append(box)
+	var back := 0
+	for i in range(2, seen.size()):
+		for j in range(0, i - 1):
+			if (seen[j] as Rect2).is_equal_approx(seen[i]):
+				back += 1
+	_check(broken == 0, "%s: on no frame of 9.5 s is the box off the screen or on the figure (%d frames)" % [tag, broken])
+	_check(back == 0, "%s: the box never goes back to a place it left (%d times; places %s)" % [tag, back, str(seen)])
+	_check(moves <= 1, "%s: the box changes place without changing size at most once (%d; places %s)" % [tag, moves, str(seen)])
+	_check(seen.size() >= 3, "%s: the box grew with lines 2 and 3 (%d shapes)" % [tag, seen.size()])
+	_box_now(main, "%s, 9.5 s in (zoom %s)" % [tag, main._room_camera().zoom.x])
 	await _drop(main)
 
 
@@ -249,7 +276,7 @@ func _sweep(scale: float) -> void:
 			if box.get_center().y < SCREEN.size.y * 0.5:
 				went_up += 1
 	_check(moved > 0, "%s: the box moved for the player at least once (%d of 54)" % [tag, moved])
-	# At 100% the box is narrow enough to step aside along the bottom; at 150% it has to go up.
-	if scale > 1.0:
+	# At 100% and 125% the box is narrow enough to step aside along the bottom; at 150% it has to go up.
+	if scale >= 1.5:
 		_check(went_up > 0, "%s: the box went to the top half at least once (%d of 54)" % [tag, went_up])
 	await _drop(main)

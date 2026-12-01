@@ -41,6 +41,7 @@ func run(a) -> void:
 	_test_e_skips(a)
 	_test_the_mouse(a)
 	_test_no_line_is_rushed(a)
+	_test_one_long_step_shows_every_line(a)
 	_test_a_skip_still_looks_at_the_first_step(a)
 	_test_the_box_keeps_clear(a)
 	_test_the_box_gives_way_to_the_player(a)
@@ -109,6 +110,28 @@ func _words(line: String) -> int:
 		if not String(part).strip_edges().is_empty():
 			n += 1
 	return n
+
+
+## One long step (a frame that hung, a tab that slept) still shows every line
+## once, in order, and ends the scene once. The scene alone, off the tree.
+func _test_one_long_step_shows_every_line(a) -> void:
+	var lines: Array[String] = ["One two.", "Three.", "A B C D E F G H I"]
+	for long in [13.9, 60.0]:
+		var scene = load("res://scripts/ui/opening_scene.gd").new()
+		var got: Array = []
+		var ends: Array = []
+		scene.line_shown.connect(func(i: int) -> void: got.append(i))
+		scene.finished.connect(func() -> void: ends.append(1))
+		scene.present(lines)
+		a.equals(float(scene.total_seconds()), 14.0, "long step: 2, 1 and 9 words stand 4 + 4 + 6 = 14 s")
+		scene.step(float(long))
+		a.equals(str(got), str([0, 1, 2]), "one step of %s s: every line shown once, in order (got %s)" % [str(long), str(got)])
+		a.equals(ends.size(), 1 if float(long) >= 14.0 else 0, "one step of %s s: the scene ends %s" % [str(long), "once" if float(long) >= 14.0 else "not yet"])
+		scene.step(5.0)
+		scene.step(5.0)
+		a.equals(str(got), str([0, 1, 2]), "after more steps: no line is shown twice (got %s)" % str(got))
+		a.equals(ends.size(), 1, "after more steps: the scene has ended exactly once (got %d)" % ends.size())
+		scene.free()
 
 
 ## Line 3 held 9 words for 4 seconds. No line is the newest for less time than
@@ -420,6 +443,15 @@ func _test_the_arrow_keeps_its_name(a) -> void:
 			var plate: Rect2 = ObjectivePointer.label_box(arrow, size, SCREEN, occupied)
 			if not plate.has_area():
 				bare.append("e=%.3f arrow at %s" % [e, arrow.get("pos")])
+				continue
+			var where := "%s, e=%.3f, arrow at %s" % [at, e, arrow.get("pos")]
+			a.is_true(SCREEN.grow(-ObjectivePointer.MARGIN).encloses(plate), "%s: the name plate %s is inside the safe area" % [where, plate])
+			var arrow_rect: Rect2 = ObjectivePointer.arrow_box(arrow.get("pos"), float(arrow.get("angle", 0.0)))
+			a.is_true(not plate.intersects(arrow_rect), "%s: the name plate %s is off the arrow %s" % [where, plate, arrow_rect])
+			for taken in occupied:
+				a.is_true(not plate.intersects(taken as Rect2), "%s: the name plate %s is off the HUD's %s" % [where, plate, taken])
+			var gap: float = maxf(maxf(arrow_rect.position.x - plate.end.x, plate.position.x - arrow_rect.end.x), maxf(arrow_rect.position.y - plate.end.y, plate.position.y - arrow_rect.end.y))
+			a.is_true(gap <= 24.0, "%s: the name plate %s is within 24 px of the arrow %s (gap %.1f)" % [where, plate, arrow_rect, gap])
 		a.is_true(drawn > 0, "%s: the arrow is drawn somewhere on the camera's way in" % at)
 		a.is_true(bare.is_empty(), "%s: every drawn arrow has its name plate (%d of %d bare: %s)" % [at, bare.size(), drawn, str(bare.slice(0, 3))])
 		_cleanup(main)
