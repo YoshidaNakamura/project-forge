@@ -68,6 +68,7 @@ const LEGEND := Rect2(88, 268, 464, 54)
 const PROGRESS_CODE_LINE := "PROGRESS CODE: %s"  # i18n
 const PROGRESS_HINT := "Stopping here is fine: note it down, then type it into the feedback form on the game's page."  # i18n
 const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
+const SHIFT_ONE_CODE_LINE := "SHIFT ONE CODE: %s"  # i18n
 const COMPLETION_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const PROGRESS_BOX := Rect2(36, 20, 568, 42)
 const PROGRESS_CODE_RIGHT := 604.0
@@ -160,6 +161,15 @@ func completion_rects() -> Array:
 	return [laid["rect"]]
 
 
+## The completion line as drawn: the translated pattern with the code in it.
+## "" when no code is drawn.
+func completion_line() -> String:
+	var code_text := _completion_code_text()
+	if code_text.is_empty():
+		return ""
+	return _completion_code_pattern() % code_text
+
+
 ## The hint under the code, in the words drawn now. "" when that line is not drawn.
 func progress_hint() -> String:
 	var font := _ui_font()
@@ -241,6 +251,14 @@ func _progress_layout(font: Font) -> Dictionary:
 	}
 
 
+## The translated label pattern: shift-one name for FS1 codes, completion name otherwise.
+func _completion_code_pattern() -> String:
+	var code_text := _completion_code_text()
+	if code_text.begins_with("FS1-"):
+		return tr(SHIFT_ONE_CODE_LINE)
+	return tr(COMPLETION_CODE_LINE)
+
+
 ## On the title's row, left of the words the label actually draws. The
 ## progress code keeps the right; this one has to stay a pixel clear of the
 ## centred title and of that code, or the two strings read as one.
@@ -248,7 +266,7 @@ func _completion_layout(font: Font) -> Dictionary:
 	var code_text := _completion_code_text()
 	if code_text.is_empty():
 		return {}
-	var pattern := tr(COMPLETION_CODE_LINE)
+	var pattern := _completion_code_pattern()
 	var split := pattern.find("%s")
 	var label := pattern if split < 0 else pattern.substr(0, split)
 	var suffix := "" if split < 0 else pattern.substr(split + 2)

@@ -147,6 +147,14 @@ func completion_rects() -> Array:
 	return []
 
 
+## The completion line as drawn. "" when none is drawn.
+func completion_line() -> String:
+	var canvas := get_node_or_null("Root/PauseCanvas")
+	if canvas != null and canvas.has_method("completion_line"):
+		return String(canvas.completion_line())
+	return ""
+
+
 ## The hint under the code, as the canvas draws it now. "" when no progress
 ## code is set, so a menu with nothing to note does not invent a line.
 func progress_hint() -> String:
