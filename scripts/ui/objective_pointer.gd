@@ -175,7 +175,9 @@ static func label_box(arrow: Dictionary, size: Vector2, view: Rect2, occupied: A
 		if _nearest_edge_distance(candidate, box) > 24.0:
 			continue
 		return candidate
-	return Rect2()
+	# The four places beside the arrow are taken. Other places are allowed
+	# only while the plate's nearest edge stays within 24 px of the arrow box.
+	return _label_beside(size, safe, box, occupied)
 
 
 ## Finds the arrow-box extent along a direction for plate placement.
@@ -186,6 +188,55 @@ static func _half_extent(rect: Rect2, direction: Vector2) -> float:
 			rect.position + Vector2(0.0, rect.size.y), rect.end]:
 		greatest = maxf(greatest, absf((corner - centre).dot(direction)))
 	return greatest
+
+
+## More places beside the arrow box — right, left, above, below, slid along
+## it — but only while the nearest edge is at most 24 px away.
+static func _label_beside(size: Vector2, safe: Rect2, box: Rect2, occupied: Array) -> Rect2:
+	var best: Dictionary = {"rect": Rect2(), "gap": 25.0}
+	var x_right: float = floorf(box.end.x + LABEL_GAP) + 1.0
+	var x_left: float = ceilf(box.position.x - LABEL_GAP - size.x) - 1.0
+	var y_below: float = floorf(box.end.y + LABEL_GAP) + 1.0
+	var y_above: float = ceilf(box.position.y - LABEL_GAP - size.y) - 1.0
+	var y: float = box.position.y - size.y - 24.0
+	var y_end: float = box.end.y + 24.0
+	while y <= y_end:
+		_label_offer(best, Vector2(x_right, y), size, safe, box, occupied)
+		_label_offer(best, Vector2(x_left, y), size, safe, box, occupied)
+		y += 1.0
+	var x: float = box.position.x - size.x - 24.0
+	var x_end: float = box.end.x + 24.0
+	while x <= x_end:
+		_label_offer(best, Vector2(x, y_below), size, safe, box, occupied)
+		_label_offer(best, Vector2(x, y_above), size, safe, box, occupied)
+		x += 1.0
+	return best["rect"] as Rect2
+
+
+static func _label_offer(best: Dictionary, top_left: Vector2, size: Vector2, safe: Rect2, box: Rect2, occupied: Array) -> void:
+	var left: int = ceili(safe.position.x)
+	var right: int = floori(safe.end.x - size.x)
+	var top: int = ceili(safe.position.y)
+	var bottom: int = floori(safe.end.y - size.y)
+	if left > right or top > bottom:
+		return
+	var candidate: Rect2 = Rect2(Vector2(
+		float(clampi(roundi(top_left.x), left, right)),
+		float(clampi(roundi(top_left.y), top, bottom))), size)
+	if not safe.encloses(candidate):
+		return
+	if candidate.intersects(box.grow(LABEL_GAP)):
+		return
+	for rect in occupied:
+		var blocked: Rect2 = rect as Rect2
+		if blocked.has_area() and candidate.intersects(blocked.grow(CLEARANCE)):
+			return
+	var edge: float = _nearest_edge_distance(candidate, box)
+	if edge > 24.0:
+		return
+	if edge < float(best["gap"]):
+		best["rect"] = candidate
+		best["gap"] = edge
 
 
 ## Measures the nearest edge gap so a plate remains close to the arrow.

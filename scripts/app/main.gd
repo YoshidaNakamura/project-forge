@@ -677,15 +677,57 @@ func _opening_trial_wanted(recovering: bool) -> bool:
 
 func _start_opening() -> void:
 	if opening != null and is_instance_valid(opening):
+		var old_parent := opening.get_parent()
 		opening.queue_free()
+		if old_parent is CanvasLayer and old_parent.name == "OpeningLayer":
+			old_parent.queue_free()
 		opening = null
+	# Screen px, not the room camera: the box is placed against the player's
+	# figure and the HUD plates, which live in viewport space.
+	var layer := CanvasLayer.new()
+	layer.name = "OpeningLayer"
+	layer.layer = 2
+	add_child(layer)
 	opening = load("res://scripts/ui/opening_scene.gd").new()
-	add_child(opening)
+	layer.add_child(opening)
+	opening.clear_of = _opening_clear_of
 	if settings != null:
 		opening.text_scale = settings.text_scale()
 	opening.line_shown.connect(_on_opening_line_shown)
 	opening.finished.connect(_on_opening_finished)
 	opening.present(opening_lines())
+
+
+## Rects and the first-step point the opening box must keep clear of, in screen px.
+func _opening_clear_of() -> Dictionary:
+	var rects: Array[Rect2] = []
+	var focus := Vector2.INF
+	if player != null and is_instance_valid(player):
+		var sprite: Sprite2D = player.get_node_or_null("Sprite2D") as Sprite2D
+		if sprite != null:
+			var figure: Rect2 = sprite.get_global_transform_with_canvas() * sprite.get_rect()
+			if figure.has_area():
+				rects.append(figure)
+				focus = figure.get_center()
+	if hud != null and is_instance_valid(hud):
+		var canvas: Node = hud.get_node_or_null("HudCanvas")
+		if canvas != null:
+			if canvas.has_method("status_plate_rect"):
+				var status: Rect2 = canvas.status_plate_rect()
+				if status.has_area():
+					rects.append(status)
+			if canvas.has_method("duty_plate_rect"):
+				var duty: Rect2 = canvas.duty_plate_rect()
+				if duty.has_area():
+					rects.append(duty)
+	var point := Vector2.INF
+	if _objective_pointer != null and is_instance_valid(_objective_pointer) and is_inside_tree():
+		var world: Vector2 = _objective_pointer.target_world
+		if world.is_finite():
+			var viewport := get_viewport()
+			if viewport != null:
+				point = viewport.get_canvas_transform() * world
+	return {"rects": rects, "point": point, "focus": focus}
 
 
 func _on_opening_line_shown(index: int) -> void:
@@ -694,9 +736,21 @@ func _on_opening_line_shown(index: int) -> void:
 
 
 func _on_opening_finished() -> void:
+	var skip_glance := false
 	if opening != null and is_instance_valid(opening):
+		var skipped := opening.has_method("ended_by_skip") and bool(opening.ended_by_skip())
+		var reached := -1
+		if opening.has_method("highest_line"):
+			reached = int(opening.highest_line())
+		# A skip before line 3 never reached the glance that line used to start.
+		skip_glance = skipped and reached < 2
+		var parent := opening.get_parent()
 		opening.queue_free()
+		if parent is CanvasLayer and parent.name == "OpeningLayer":
+			parent.queue_free()
 	opening = null
+	if skip_glance:
+		_glance_at_first_step()
 	_flush_toast()
 	_offer_controls()
 	_sync_player_controls()
