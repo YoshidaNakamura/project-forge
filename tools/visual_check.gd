@@ -12,6 +12,8 @@ extends SceneTree
 ##   godot --path . --script res://tools/visual_check.gd -- --update
 ##   godot --path . --script res://tools/visual_check.gd -- --only=<pose>
 ##   godot --path . --script res://tools/visual_check.gd -- --update --only=<pose>
+##   add `--opening` to pin the opening trial on (batch 77): each pose ends the
+##   opening scene as a player's ENTER would, then stages as before.
 ##
 ## Opens a real window; it is not headless (the headless renderer draws nothing)
 ## and is NOT part of the headless suite `tests/run_tests.gd`. The window is
@@ -96,6 +98,7 @@ extends SceneTree
 ## are hidden. The HUD, panels and faces are never hidden.
 
 const CapturePose := preload("res://tools/capture_pose.gd")
+const TrialSwitch := preload("res://scripts/app/settings_service.gd")
 
 const SAVE_ROOT := "user://saves_visual_check"
 const CHAPTER := "res://content/chapter_1.json"
@@ -150,6 +153,8 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if String(arg) == "--update":
 			_update = true
+		elif String(arg) == "--opening":
+			TrialSwitch.opening_forced = 1
 		elif String(arg).begins_with("--only="):
 			_only = String(arg).trim_prefix("--only=")
 	if not _only.is_empty() and not POSES.has(_only):
@@ -1017,6 +1022,9 @@ func _add_relation(index: int) -> void:
 func _dismiss_title() -> void:
 	if main != null:
 		main.call("_dismiss_title")
+		# With the opening trial on, the scene is ended as ENTER ends it.
+		if main.has_method("opening_up") and main.opening_up():
+			main.skip_opening()
 
 
 func _drain_dialogue() -> void:
