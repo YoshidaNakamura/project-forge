@@ -5671,3 +5671,49 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
   - NOT CHECKED: a real browser (tab closed or F5 right after the end
     card), two tabs; that the browser's file is in fact older than the
     mirror there is still a guess nobody has measured.
+- 2026-12-04 (Asus, cont. 202, Game Lab on Fable 5.2): BUILD 96 ON ITCH,
+  THE DEMO OPENS WITH THE OPENING SCENE. Real people: 0 strangers finished
+  shift one, 0 FS1 codes from outsiders (itch 30 days, read by Game Lab 2
+  on 03/12 18:08: 140 views, 42 plays).
+  - Why: the owner on 03/12: a game that drops the player into play with
+    no intro does not say what to do or what the goal is. He approved the
+    three sentences word for word; in-game instruction text is Game Lab's
+    to decide through one reviewer (his rule of 03/12).
+  - Batches 77, 82 and 85 merged (21c213f; 97d38dd adds a .gdignore).
+    The scene shows four lines, ENTER, E or a click ends it:
+    "You are the night-shift auditor." / "Night shift, Bay C." /
+    "Do tonight's three tasks, then file the report." / the first-step
+    line. The goal line is Game Lab's (review b154, Copilot: "checks" was
+    easy to misread, so "tasks"). The four strings and "ENTER skip" are in
+    ui.pot (246 strings) and the eight .po files (Cursor composer-2.5, two
+    rounds; ja and zh_CN skip hints set by hand, the pixel font has no
+    glyph for the usual zh word, so zh_CN says "ENTER continue").
+  - Only the preset "Web Demo" carries opening_trial. With it on, the
+    recorded briefing and the time-rule page are not presented (they go
+    to the shift log). Every other preset is as before.
+  - Tools: playtest_run.gd and playtest_walk.gd exit 1 on FAILED; the walk
+    audit and visual_check.gd take --opening (second picture set,
+    tests/fixtures/visual_opening, pose opening_lines).
+  - gates-103 on 21c213f: every line passed, with and without --opening.
+    Review b155 (Copilot through System Asus): 4 findings, 1 blocker (the
+    pack lacked the passing --opening picture runs; gates-103 has them);
+    the click-skip guess did not reproduce (MOUSE_CERT_opening). No code
+    changed after review.
+  - Pushed 00:17 under AGENTS 1b: Craft pre-push PASS, 0 pixels off;
+    butler html channel, userversion 96, itch build 2582580 (was 2557201).
+    itch extracted until 00:26:55 (ten minutes with no frame on the
+    page). After: five files 200 by HEAD, the page points to 2582580
+    only, the bare frame shows the scene and ENTER ends it at the
+    first-step line; on the page, Run game loads that frame at 1024x576.
+  - Records: tests/fixtures/checkpoints/build96.json (identical to 95's),
+    RELEASED += 96, the two Windows presets to 0.97.0.0, a row in
+    docs/store/builds.md. Rollback zip of build 95:
+    build/store/project-forge-web-demo-95.zip.
+  - NOT CHECKED: the scene's pace in a foreground browser (the checking
+    Chrome ran at about 1 frame a second, so the 19.3 s of the harness
+    was not seen); the scene in the other eight languages on a screen;
+    ja, vi and zh_CN read by a speaker; text sizes 125% and 150%; a
+    picture of the game inside the page frame (screenshots timed out);
+    Firefox, Safari; the exe; anything under a person's hands.
+  - Owed: the exe and the full web build have no opening scene; the
+    itch page text is Game Lab 2's and may need a line about it.

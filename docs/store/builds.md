@@ -36,3 +36,4 @@ Every build pushed to a store, with the commit it was built from and the SHA-256
 | 2026-11-30 | 93 (shift-one demo, web only) | `9498fa5b1b0fbb1c8eace50ccd6260d32ba044f8` | `7dcab7651a976cea882359923c3af5b880c2ada88e8206c238c4b3931e438f8b` | not pushed: the windows channel stays at build 92 |
 | 2026-12-01 | 94 (shift-one demo, web only; itch build 2551065) | `a59e3e7` (gates-99; records at `40e5268`) | `f1c50d826c2c43956c6ab387328940551bfecfdb801f52d6024ec5b5c81d0f7c` | not pushed: the windows channel stays at build 92 |
 | 2026-12-01 | 95 (shift-one demo, web only; itch build 2557201) | `b4f2eea` (gates-101) | `59c42f01b62db9bb388e3fa969c426b078af65ce6246b2f51603f7209c554143` | not pushed: the windows channel stays at build 92 |
+| 2026-12-04 | 96 (shift-one demo with the opening scene, web only; itch build 2582580) | `21c213f` (gates-103) | `3177808979a8d49592219328c12ace1afa2fe41befc4c2b50e832e7388f963fb` | not pushed: the windows channel stays at build 92 |
