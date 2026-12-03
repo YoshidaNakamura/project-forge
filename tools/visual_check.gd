@@ -1023,7 +1023,8 @@ func _dismiss_title() -> void:
 	if main != null:
 		main.call("_dismiss_title")
 		# With the opening trial on, the scene is ended as ENTER ends it.
-		if main.has_method("opening_up") and main.opening_up():
+		# Only under `--opening`: without the flag a pose is left as it was.
+		if TrialSwitch.opening_forced == 1 and main.has_method("opening_up") and main.opening_up():
 			main.skip_opening()
 
 

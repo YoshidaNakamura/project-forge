@@ -63,6 +63,10 @@ var _reload: bool = false
 var _opening: bool = false
 var _saw_opening: bool = false
 var _opening_checked: bool = false
+## Read off the scene itself: it was on screen with a line showing, and its
+## own `finished` said a skip ended it (a scene that ran out says false).
+var _opening_drawn: bool = false
+var _opening_skipped: bool = false
 var _reloads: int = 0
 var _save_root: String = "user://saves_run_cert"
 var _reload_before: Dictionary = {}
@@ -144,6 +148,10 @@ func _process(_delta: float) -> bool:
 		1:
 			if _opening and main.opening_up():
 				# The key a player has: ENTER ends the opening scene.
+				if not _saw_opening:
+					var scene = main.opening
+					_opening_drawn = scene.visible and scene.highest_line() >= 0
+					scene.finished.connect(func() -> void: _opening_skipped = scene.ended_by_skip(), CONNECT_ONE_SHOT)
 				_saw_opening = true
 				_tap_code(KEY_ENTER)
 				_wait = SETTLE - 6
@@ -151,7 +159,8 @@ func _process(_delta: float) -> bool:
 			if _opening and not _opening_checked:
 				_opening_checked = true
 				_check(_saw_opening, "the opening scene plays before the first room")
-				_check(main.opening == null or not is_instance_valid(main.opening) or main.opening.ended_by_skip(), "ENTER ends the opening scene")
+				_check(_opening_drawn, "the opening scene is on screen with a line showing")
+				_check(_opening_skipped and not main.opening_up(), "ENTER ends the opening scene")
 			if main.dialogue != null and main.dialogue.visible:
 				_tap_code(KEY_ENTER)
 				_wait = SETTLE - 6

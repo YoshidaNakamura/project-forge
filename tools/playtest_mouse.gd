@@ -42,6 +42,8 @@ const CHIP_TICKS_MAX := 120
 var _opening := false
 var _opening_clicked := false
 var _opening_checked := false
+## The scene's own `finished` said a skip ended it (false if it ran out).
+var _opening_skipped := false
 
 
 func _initialize() -> void:
@@ -103,11 +105,14 @@ func _process(_delta: float) -> bool:
 					_check(main.opening_up(), "the opening scene is up before the first room")
 					_opening_clicked = true
 					if main.opening_up():
+						var scene = main.opening
+						_check(scene.visible and scene.highest_line() >= 0, "the opening scene is on screen with a line showing")
+						scene.finished.connect(func() -> void: _opening_skipped = scene.ended_by_skip(), CONNECT_ONE_SHOT)
 						_click_game(Vector2(320.0, 120.0))
 					_wait = SETTLE - 6
 					return false
 				_opening_checked = true
-				_check(not main.opening_up(), "a left click on the room ends the opening scene")
+				_check(_opening_skipped and not main.opening_up(), "a left click on the room ends the opening scene")
 				if main.opening_up():
 					main.skip_opening()
 				_wait = SETTLE - 6
