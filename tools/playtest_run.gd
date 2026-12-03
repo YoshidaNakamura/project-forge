@@ -348,6 +348,9 @@ func _process(_delta: float) -> bool:
 				for failure in _failures:
 					print("RUN_CERT FAIL " + failure)
 				print("RUN_CERT FAILED: %d problems" % _failures.size())
+				# A failed run leaves with exit code 1 (batch 85): the gate
+				# used to see 0 and had only the printed line to go by.
+				quit(1)
 			return true
 		16:
 			# Half a second into the next shift: the title card, its words in.

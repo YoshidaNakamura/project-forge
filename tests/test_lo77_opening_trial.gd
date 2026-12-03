@@ -90,24 +90,24 @@ func _test_three_lines_thirty_words(a) -> void:
 		_cleanup(main)
 		return
 	var lines: Array = main.opening_lines()
-	a.equals(lines.size(), 3, "The opening has three lines")
+	a.equals(lines.size(), 4, "The opening has four lines (batch 85: the goal line is third)")
 	var words := 0
 	for line in lines:
 		a.is_true(not String(line).strip_edges().is_empty(), "No opening line is empty ('%s')" % line)
 		words += String(line).split(" ", false).size()
-	a.is_true(words > 0 and words <= MAX_WORDS, "The three lines are at most %d words (%d)" % [MAX_WORDS, words])
-	if lines.size() == 3:
+	a.is_true(words > 0 and words <= MAX_WORDS, "The four lines are at most %d words (%d)" % [MAX_WORDS, words])
+	if lines.size() == 4:
 		a.equals(String(lines[0]), "You are the night-shift auditor.", "Line 1 says who the player is, in the trial words")
 		a.equals(String(lines[1]), "Night shift, Bay C.", "Line 2 says where, in the trial words")
 		var seal := String(main._anchor_name("seal_c17"))
-		a.is_true(not seal.is_empty() and String(lines[2]).contains(seal),
-			"Line 3 names the first step's fitting ('%s' in '%s')" % [seal, lines[2]])
-		a.is_true(String(lines[2]).contains("E"), "...and the key to press")
+		a.is_true(not seal.is_empty() and String(lines[3]).contains(seal),
+			"Line 4 names the first step's fitting ('%s' in '%s')" % [seal, lines[3]])
+		a.is_true(String(lines[3]).contains("E"), "...and the key to press")
 		var was: bool = InputGlyphs.pad
 		InputGlyphs.pad = true
-		var on_pad := String(main.opening_lines()[2])
+		var on_pad := String(main.opening_lines()[3])
 		InputGlyphs.pad = was
-		a.is_true(on_pad.ends_with(InputGlyphs.PAD_NAMES["E"]), "On a pad line 3 names the pad's button ('%s')" % on_pad)
+		a.is_true(on_pad.ends_with(InputGlyphs.PAD_NAMES["E"]), "On a pad line 4 names the pad's button ('%s')" % on_pad)
 	_cleanup(main)
 
 
@@ -153,7 +153,7 @@ func _test_it_runs_out_in_under_twenty_seconds(a) -> void:
 		a.is_true(main.player.controls_enabled, "The player can walk")
 	a.is_true(not main.dialogue.visible, "No briefing comes up after it")
 	var lines: Array = main.opening_lines()
-	a.equals(String(main.hud.target_hint.text), String(lines[2]), "The first-step line stands as soon as it ends")
+	a.equals(String(main.hud.target_hint.text), String(lines[3]), "The first-step line stands as soon as it ends")
 	_cleanup(main)
 
 
@@ -171,7 +171,7 @@ func _test_one_key_skips_it(a) -> void:
 		press.pressed = true
 		main.opening._unhandled_input(press)
 		a.is_true(not main.opening_up(), "One press of %s ends the scene" % action)
-		a.equals(String(main.hud.target_hint.text), String(main.opening_lines()[2]),
+		a.equals(String(main.hud.target_hint.text), String(main.opening_lines()[3]),
 			"After a skip the first-step line stands (%s)" % action)
 		_cleanup(main)
 	_pin(1)
@@ -259,7 +259,7 @@ func _test_the_line_stays_until_the_first_commit(a) -> void:
 		_cleanup(main)
 		return
 	main.skip_opening()
-	var line := String(main.opening_lines()[2])
+	var line := String(main.opening_lines()[3])
 	a.equals(String(main.hud.target_hint.text), line, "The first-step line is up after the opening")
 	# No timer: long after today's six seconds it is still there.
 	main._first_step_hint_until = Time.get_ticks_msec() - 60000

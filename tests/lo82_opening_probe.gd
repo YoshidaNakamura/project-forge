@@ -179,7 +179,7 @@ func _box(scale: float) -> void:
 	var seen: Array = []
 	var moves := 0
 	var broken := 0
-	var until := Time.get_ticks_msec() + 8500
+	var until := Time.get_ticks_msec() + 14500
 	while Time.get_ticks_msec() < until and main.opening_up():
 		await process_frame
 		if not main.opening_up():
@@ -197,11 +197,11 @@ func _box(scale: float) -> void:
 		for j in range(0, i - 1):
 			if (seen[j] as Rect2).is_equal_approx(seen[i]):
 				back += 1
-	_check(broken == 0, "%s: on no frame of 9.5 s is the box off the screen or on the figure (%d frames)" % [tag, broken])
+	_check(broken == 0, "%s: on no frame of 15.5 s is the box off the screen or on the figure (%d frames)" % [tag, broken])
 	_check(back == 0, "%s: the box never goes back to a place it left (%d times; places %s)" % [tag, back, str(seen)])
 	_check(moves <= 1, "%s: the box changes place without changing size at most once (%d; places %s)" % [tag, moves, str(seen)])
-	_check(seen.size() >= 3, "%s: the box grew with lines 2 and 3 (%d shapes)" % [tag, seen.size()])
-	_box_now(main, "%s, 9.5 s in (zoom %s)" % [tag, main._room_camera().zoom.x])
+	_check(seen.size() >= 4, "%s: the box grew with lines 2, 3 and 4 (%d shapes)" % [tag, seen.size()])
+	_box_now(main, "%s, 15.5 s in (zoom %s)" % [tag, main._room_camera().zoom.x])
 	await _drop(main)
 
 
@@ -254,10 +254,10 @@ func _sweep(scale: float) -> void:
 	var camera = main._room_camera()
 	camera.establish(600.0)
 	await _frames(3)
-	main.opening.step(8.5)
+	main.opening.step(14.0)
 	await _frames(2)
 	_check(is_equal_approx(camera.zoom.x, 1.0), "%s: the wide shot is held (zoom %s)" % [tag, camera.zoom.x])
-	_check((main.opening.line_rects() as Array).size() == 3, "%s: three lines are shown" % tag)
+	_check((main.opening.line_rects() as Array).size() == 4, "%s: four lines are shown" % tag)
 	var first: Rect2 = main.opening.box_rect()
 	var to_world: Transform2D = main.get_viewport().get_canvas_transform().affine_inverse()
 	var moved := 0

@@ -75,7 +75,7 @@ func _test_e_skips(a) -> void:
 	if _up(main):
 		main.opening._unhandled_input(press)
 	a.is_true(not _up(main), "E (interact) ends the scene")
-	a.equals(String(main.hud.target_hint.text), String(main.opening_lines()[2]), "E: the first-step line stands after it")
+	a.equals(String(main.hud.target_hint.text), String(main.opening_lines()[3]), "E: the first-step line stands after it")
 	_cleanup(main)
 
 
@@ -162,10 +162,10 @@ func _test_no_line_is_rushed(a) -> void:
 			break
 	a.is_true(ended > 0.0, "pace: the scene ends by itself")
 	a.is_true(ended <= MAX_SECONDS + 0.05, "pace: inside %d seconds (took %.1f)" % [int(MAX_SECONDS), ended])
-	a.equals(shown_at.size(), 3, "pace: three lines were shown")
-	if shown_at.size() == 3 and ended > 0.0:
-		var bounds := [float(shown_at[0]), float(shown_at[1]), float(shown_at[2]), ended]
-		for i in 3:
+	a.equals(shown_at.size(), 4, "pace: four lines were shown")
+	if shown_at.size() == 4 and ended > 0.0:
+		var bounds := [float(shown_at[0]), float(shown_at[1]), float(shown_at[2]), float(shown_at[3]), ended]
+		for i in 4:
 			var held: float = bounds[i + 1] - bounds[i]
 			var need := float(_words(String(lines[i]))) / WORDS_PER_SECOND
 			a.is_true(held + 0.15 >= need,
@@ -265,7 +265,7 @@ func _test_the_box_keeps_clear(a) -> void:
 		var font: Font = scene.get_theme_default_font()
 		var size := roundi(12.0 * float(scale))
 		var clock := 0.0
-		for shown in [1, 2, 3]:
+		for shown in [1, 2, 3, 4]:
 			# Step until `shown` lines are up (the pace is the scene's own).
 			for _i in 200:
 				if (scene.line_rects() as Array).size() >= shown or not _up(main):
@@ -327,8 +327,10 @@ func _test_the_box_gives_way_to_the_player(a) -> void:
 			_cleanup(main)
 			continue
 		var scene = main.opening
-		scene.step(8.5)
+		# Batch 85: four lines; the fourth arrives 13.3 s in and the scene ends at 19.3.
+		scene.step(14.0)
 		scene.step(0.0)
+		a.equals((scene.line_rects() as Array).size(), 4, "%s: all four lines are up" % at)
 		var first: Rect2 = scene.box_rect()
 		var spots: Array = [first.get_center() + Vector2(0, 12), Vector2(320, 330), Vector2(560, 320), Vector2(120, 330), Vector2(320, 200)]
 		for spot in spots:
@@ -362,7 +364,7 @@ func _test_the_device_line_and_back_at_150(a) -> void:
 	main.skip_opening()
 	main.hud.show_controls(25.0)
 	main._refresh_target_prompt()
-	var goal := String(main.opening_lines()[2])
+	var goal := String(main.opening_lines()[3])
 	a.equals(String(main.hud.target_hint.text), goal, "150%: the goal line stands")
 	var canvas = main.hud.get_node_or_null("HudCanvas")
 	main._on_player_focus_changed("seal_c17")
@@ -520,7 +522,7 @@ func _test_a_real_continue_has_none(a) -> void:
 	a.is_true(not _up(second), "continue: no opening scene")
 	_read_every_line(second)
 	second._refresh_target_prompt()
-	a.is_true(String(second.hud.target_hint.text) != String(second.opening_lines()[2]) or String(second.opening_lines()[2]).is_empty(),
+	a.is_true(String(second.hud.target_hint.text) != String(second.opening_lines()[3]) or String(second.opening_lines()[3]).is_empty(),
 		"continue: no standing goal line ('%s')" % String(second.hud.target_hint.text))
 	_cleanup(second)
 
