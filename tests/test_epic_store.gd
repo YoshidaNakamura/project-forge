@@ -18,9 +18,11 @@ const FRG := "FRG-[0-9A-Z]{4}-[0-9A-Z]{4}"
 const FS1 := "FS1-[0-9A-Z]{4}-[0-9A-Z]{4}"
 const FOLLOW_EN := "Follow GSMstudio on itch.io to hear when the next game is out."
 const FOLLOW_VI := "Theo dõi GSMstudio trên itch.io để biết khi nào có game mới."
+## (Batch 86, 04/12: Windows Prototype and Web carry opening_trial; the
+## spec changed, see tests/test_lo86_opening_presets.gd.)
 const OLD := [
-	["Windows Prototype", "Windows Desktop", "", "build/windows/ProjectForge.exe"],
-	["Web", "Web", "", "build/web/index.html"],
+	["Windows Prototype", "Windows Desktop", "opening_trial", "build/windows/ProjectForge.exe"],
+	["Web", "Web", "opening_trial", "build/web/index.html"],
 	["Web Music", "Web", "", "build/web/music.pck"],
 	["Web CrazyGames", "Web", "crazygames", "build/web_crazygames/index.html"],
 ]
