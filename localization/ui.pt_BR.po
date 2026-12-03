@@ -396,6 +396,10 @@ msgstr "No celular? Mande o link para você mesmo e abra no computador."
 msgid "SHIFT LOG"
 msgstr "DIÁRIO DO TURNO"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER pular"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "quadro"
@@ -777,6 +781,18 @@ msgstr "O último checkpoint estava danificado. Um checkpoint estável anterior 
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Não foi possível ler o seu turno salvo. Este turno recomeça."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Você é o auditor do turno da noite."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Turno da noite, Porão C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Faça as três tarefas desta noite e entregue o relatório."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

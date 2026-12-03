@@ -12,6 +12,8 @@ extends SceneTree
 ##   godot --path . --script res://tools/visual_check.gd -- --update
 ##   godot --path . --script res://tools/visual_check.gd -- --only=<pose>
 ##   godot --path . --script res://tools/visual_check.gd -- --update --only=<pose>
+##   add `--opening` to pin the opening trial on (batch 77): each pose ends the
+##   opening scene as a player's ENTER would, then stages as before.
 ##
 ## Opens a real window; it is not headless (the headless renderer draws nothing)
 ## and is NOT part of the headless suite `tests/run_tests.gd`. The window is
@@ -96,11 +98,17 @@ extends SceneTree
 ## are hidden. The HUD, panels and faces are never hidden.
 
 const CapturePose := preload("res://tools/capture_pose.gd")
+const TrialSwitch := preload("res://scripts/app/settings_service.gd")
 
 const SAVE_ROOT := "user://saves_visual_check"
 const CHAPTER := "res://content/chapter_1.json"
 const CHAPTER_3 := "res://content/chapter_3.json"
 const REF_DIR := "res://tests/fixtures/visual"
+## Under `--opening` the references are the opening-on set (batch 85): the
+## room after the scene carries the standing first-step line, so five poses
+## differ from the off set by design, and the scene has a pose of its own.
+const REF_DIR_OPENING := "res://tests/fixtures/visual_opening"
+const OPENING_POSES: Array[String] = ["opening_lines"]
 const ACTUAL_DIR := "res://build/visual"
 const CANVAS := Vector2i(640, 360)
 const PIXEL_COUNT := 230400
@@ -135,6 +143,7 @@ var _pinned_dust: Node2D = null
 var _stage_room: Node2D = null
 var _stage_camera: Camera2D = null
 var _stage_stand_pos := Vector2.INF
+var _ref_dir := REF_DIR
 
 
 func _initialize() -> void:
@@ -150,9 +159,13 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if String(arg) == "--update":
 			_update = true
+		elif String(arg) == "--opening":
+			TrialSwitch.opening_forced = 1
+			_ref_dir = REF_DIR_OPENING
 		elif String(arg).begins_with("--only="):
 			_only = String(arg).trim_prefix("--only=")
-	if not _only.is_empty() and not POSES.has(_only):
+	var known := POSES.has(_only) or (TrialSwitch.opening_forced == 1 and OPENING_POSES.has(_only))
+	if not _only.is_empty() and not known:
 		print("VISUAL_CHECK FAILED: unknown pose %s" % _only)
 		quit(1)
 		return
@@ -167,6 +180,12 @@ func _process(_delta: float) -> bool:
 
 func _go() -> void:
 	var names: Array[String] = POSES.duplicate()
+	if TrialSwitch.opening_forced == 1:
+		# With the opening on, a new shift one does not present the recorded
+		# briefing (it goes to the shift log), so that pose cannot be staged.
+		names.erase("recording")
+		print("VISUAL recording not run: the opening replaces the briefing page")
+		names.append_array(OPENING_POSES)
 	if not _only.is_empty():
 		names = [_only]
 	var failed: Array[String] = []
@@ -223,6 +242,8 @@ func _run_pose(pose: String) -> String:
 			why = await _stage_step_dust()
 		"hero_coarse":
 			why = await _stage_hero_coarse()
+		"opening_lines":
+			why = await _stage_opening_lines()
 		_:
 			why = "unknown pose"
 	if not why.is_empty():
@@ -244,7 +265,7 @@ func _run_pose(pose: String) -> String:
 		return "fail"
 	if _update:
 		var path := _ref_res(pose)
-		_make_dir(REF_DIR)
+		_make_dir(_ref_dir)
 		var error := image.save_png(ProjectSettings.globalize_path(path))
 		if error != OK:
 			print("VISUAL %s stage failed: could not write %s" % [pose, path])
@@ -409,7 +430,7 @@ func _save_actual(pose: String, image: Image) -> void:
 
 
 func _ref_res(pose: String) -> String:
-	return "%s/%s.png" % [REF_DIR, pose]
+	return "%s/%s.png" % [_ref_dir, pose]
 
 
 func _make_dir(res_path: String) -> void:
@@ -436,6 +457,34 @@ func _stage_log_line() -> String:
 		return "SHIFT LOG line did not finish typing"
 	await _wait_quiet()
 	return _check_log_line()
+
+
+## The opening scene itself, every line up, held still (batch 85; the b153
+## review's open finding: a check that reads visible and highest_line() cannot
+## see a line that is not drawn). The title is dismissed and the scene is NOT
+## skipped; its clock is stepped by hand to the last line and then stopped.
+func _stage_opening_lines() -> String:
+	if main == null:
+		return "no Main"
+	main.call("_dismiss_title")
+	if not main.has_method("opening_up") or not main.opening_up():
+		return "the opening scene is not up after the title"
+	var scene = main.opening
+	var lines: Array = main.opening_lines()
+	for _i in 600:
+		if int(scene.highest_line()) >= lines.size() - 1 or not main.opening_up():
+			break
+		scene.step(0.1)
+	if not main.opening_up():
+		return "the opening scene ended before its last line"
+	scene.set_process(false)
+	if int(scene.highest_line()) != lines.size() - 1:
+		return "the last opening line never came up"
+	# The newest line's pop and the camera's glance run out before the freeze.
+	await _wait_ms_until(1500, func() -> bool: return false)
+	if not main.opening_up():
+		return "the opening scene did not hold with its clock stopped"
+	return ""
 
 
 func _stage_hud_after_commit() -> String:
@@ -1017,6 +1066,10 @@ func _add_relation(index: int) -> void:
 func _dismiss_title() -> void:
 	if main != null:
 		main.call("_dismiss_title")
+		# With the opening trial on, the scene is ended as ENTER ends it.
+		# Only under `--opening`: without the flag a pose is left as it was.
+		if TrialSwitch.opening_forced == 1 and main.has_method("opening_up") and main.opening_up():
+			main.skip_opening()
 
 
 func _drain_dialogue() -> void:
@@ -1267,6 +1320,11 @@ func _freeze_for_capture(pose: String) -> void:
 				presence.set_process(false)
 		"step_dust":
 			_pin_step_dust()
+		"opening_lines":
+			# The box is placed against the figure and the plates: once more,
+			# now that the camera and the body are pinned.
+			if main.opening_up():
+				main.opening.step(0.0)
 
 
 func _freeze_faces(pose: String) -> void:

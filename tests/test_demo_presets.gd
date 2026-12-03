@@ -30,7 +30,8 @@ func _presets(a) -> void:
 		at += 1
 	a.equals(names, ["Windows Prototype", "Web", "Web Music", "Web CrazyGames", "Windows Epic", "Web Demo", "Web Demo Music"],
 		"seven presets: the five old ones, then Web Demo and Web Demo Music")
-	_copy_of(a, cfg, "preset.5", "preset.1", "Web Demo", "demo_shift1", "build/web_demo/index.html")
+	# Batch 85 (Minh, 03/12): the demo opens on the opening scene.
+	_copy_of(a, cfg, "preset.5", "preset.1", "Web Demo", "demo_shift1,opening_trial", "build/web_demo/index.html")
 	_copy_of(a, cfg, "preset.6", "preset.2", "Web Demo Music", "", "build/web_demo/music.pck")
 	a.equals(text.count("demo_shift1"), 1, "the feature string appears once")
 

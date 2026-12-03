@@ -10,9 +10,12 @@ extends SceneTree
 ## board); every assertion is a click.
 ##
 ## Run:  godot --path . --script res://tools/playtest_mouse.gd
+##       add `-- --opening` to pin the opening trial on (batch 77): the
+##       opening scene must show, and a left click on the room must end it.
 ## Out:  MOUSE_CERT lines; MOUSE_CERT PASSED at end.
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 const SETTLE := 24
 
@@ -35,6 +38,12 @@ var _chip_state := 0
 var _chip_actions_before := 0
 var _chip_ticks := 0
 const CHIP_TICKS_MAX := 120
+## `--opening`: the opening trial pinned on; checked once before the room.
+var _opening := false
+var _opening_clicked := false
+var _opening_checked := false
+## The scene's own `finished` said a skip ended it (false if it ran out).
+var _opening_skipped := false
 
 
 func _initialize() -> void:
@@ -47,6 +56,9 @@ func _initialize() -> void:
 	root.content_scale_size = Vector2i(640, 360)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	_opening = OS.get_cmdline_user_args().has("--opening")
+	if _opening:
+		SettingsService.opening_forced = 1
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	main = packed.instantiate()
 	main.configure_for_test("user://saves_mouse_cert")
@@ -88,6 +100,23 @@ func _process(_delta: float) -> bool:
 			if main.title_screen.visible:
 				main._dismiss_title()
 		1:
+			if _opening and not _opening_checked:
+				if not _opening_clicked:
+					_check(main.opening_up(), "the opening scene is up before the first room")
+					_opening_clicked = true
+					if main.opening_up():
+						var scene = main.opening
+						_check(scene.visible and scene.highest_line() >= 0, "the opening scene is on screen with a line showing")
+						scene.finished.connect(func() -> void: _opening_skipped = scene.ended_by_skip(), CONNECT_ONE_SHOT)
+						_click_game(Vector2(320.0, 120.0))
+					_wait = SETTLE - 6
+					return false
+				_opening_checked = true
+				_check(_opening_skipped and not main.opening_up(), "a left click on the room ends the opening scene")
+				if main.opening_up():
+					main.skip_opening()
+				_wait = SETTLE - 6
+				return false
 			if _chip_state == 1:
 				_click_the_commit_chip()
 				_wait = SETTLE - 6

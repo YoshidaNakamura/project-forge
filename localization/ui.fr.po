@@ -396,6 +396,10 @@ msgstr "Sur téléphone ? Envoyez-vous le lien pour l'ouvrir sur votre ordinateu
 msgid "SHIFT LOG"
 msgstr "JOURNAL DE QUART"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER passer"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "tableau d'enquête"
@@ -777,6 +781,18 @@ msgstr "Le dernier point de sauvegarde était endommagé. Un point stable antér
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Votre quart sauvegardé n'a pas pu être lu. Ce quart recommence."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Vous êtes l'auditeur du quart de nuit."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Quart de nuit, Soute C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Faites les trois tâches de cette nuit, puis déposez le rapport."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

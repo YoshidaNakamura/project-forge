@@ -33,6 +33,12 @@ const CAPTION_Y := 337.0
 const CAPTION_RIGHT := 622.0
 ## Until when (ticks, ms) the first-shift controls strip shows. 0 = never.
 var controls_until_msec := 0
+var hint_above_controls := false:
+	set(value):
+		if hint_above_controls == value:
+			return
+		hint_above_controls = value
+		_redraw()
 var _caption_tween: Tween
 ## Sound captions on or off - the pause menu's CAPTIONS row, through Main.
 var captions_enabled := true

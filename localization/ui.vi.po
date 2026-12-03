@@ -396,6 +396,10 @@ msgstr "Đang dùng điện thoại? Hãy gửi link cho chính mình để mở
 msgid "SHIFT LOG"
 msgstr "NHẬT KÝ CA"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER bỏ qua"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "bảng chứng cứ"
@@ -777,6 +781,18 @@ msgstr "Điểm lưu gần nhất bị hỏng. Đã khôi phục một điểm l
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Không đọc được ca đã lưu của bạn. Ca này bắt đầu lại."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Bạn là kiểm toán viên ca đêm."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Ca đêm, Khoang C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Làm xong ba nhiệm vụ tối nay, rồi nộp báo cáo."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

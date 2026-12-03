@@ -16,10 +16,13 @@ extends SceneTree
 ##       run presses is sent as the pad button that stands for it; add
 ##       `-- --lang=vi` (any offered code) to play it in that language.
 ##       add `-- --reload` to save and reload mid-shift, then play the rest on that save.
+##       add `-- --opening` to pin the opening trial on (batch 77): the run
+##       must see the opening scene before the first room and ends it on ENTER.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 const OUT := "res://build/run_cert"
 const SETTLE := 24
@@ -56,6 +59,14 @@ var _axis_peak := {}
 ## `--reload`: save mid-shift, boot a fresh game from that save, prove it
 ## came back, then file on the fresh game. `_reloads` is how many finished.
 var _reload: bool = false
+## `--opening`: the opening trial pinned on; seen once before the first room.
+var _opening: bool = false
+var _saw_opening: bool = false
+var _opening_checked: bool = false
+## Read off the scene itself: it was on screen with a line showing, and its
+## own `finished` said a skip ended it (a scene that ran out says false).
+var _opening_drawn: bool = false
+var _opening_skipped: bool = false
 var _reloads: int = 0
 var _save_root: String = "user://saves_run_cert"
 var _reload_before: Dictionary = {}
@@ -94,6 +105,9 @@ func _initialize() -> void:
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_pad = OS.get_cmdline_user_args().has("--pad")
 	_reload = OS.get_cmdline_user_args().has("--reload")
+	_opening = OS.get_cmdline_user_args().has("--opening")
+	if _opening:
+		SettingsService.opening_forced = 1
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			_lang = arg.trim_prefix("--lang=")
@@ -132,6 +146,21 @@ func _process(_delta: float) -> bool:
 			_shot("title")
 			main._dismiss_title()
 		1:
+			if _opening and main.opening_up():
+				# The key a player has: ENTER ends the opening scene.
+				if not _saw_opening:
+					var scene = main.opening
+					_opening_drawn = scene.visible and scene.highest_line() >= 0
+					scene.finished.connect(func() -> void: _opening_skipped = scene.ended_by_skip(), CONNECT_ONE_SHOT)
+				_saw_opening = true
+				_tap_code(KEY_ENTER)
+				_wait = SETTLE - 6
+				return false
+			if _opening and not _opening_checked:
+				_opening_checked = true
+				_check(_saw_opening, "the opening scene plays before the first room")
+				_check(_opening_drawn, "the opening scene is on screen with a line showing")
+				_check(_opening_skipped and not main.opening_up(), "ENTER ends the opening scene")
 			if main.dialogue != null and main.dialogue.visible:
 				_tap_code(KEY_ENTER)
 				_wait = SETTLE - 6
@@ -319,6 +348,9 @@ func _process(_delta: float) -> bool:
 				for failure in _failures:
 					print("RUN_CERT FAIL " + failure)
 				print("RUN_CERT FAILED: %d problems" % _failures.size())
+				# A failed run leaves with exit code 1 (batch 85): the gate
+				# used to see 0 and had only the printed line to go by.
+				quit(1)
 			return true
 		16:
 			# Half a second into the next shift: the title card, its words in.

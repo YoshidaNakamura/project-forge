@@ -465,6 +465,24 @@ func _duty_plate_at(y: float) -> Rect2:
 	return Rect2(634.0 - inner - 14.0, y, inner + 14.0, rows * float(size) + 8.0)
 
 
+const HINT_STRIP_GAP := 4.0
+
+
+## True when the target hint chip and the first-shift key strip are both drawn.
+func lower_band_shows_both() -> bool:
+	_resolve_hud()
+	if hud == null or not "lower_band_hidden" in hud or bool(hud.lower_band_hidden):
+		return false
+	if not ("hint_above_controls" in hud and bool(hud.hint_above_controls)):
+		return false
+	if not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0:
+		return false
+	var hint: Label = hud.target_hint if "target_hint" in hud else null
+	if hint == null or hint.text.is_empty():
+		return false
+	return true
+
+
 ## Bottom: the key prompt chip - the key drawn as a keycap, the words in the
 ## colour of what pressing it would do (amber spends time, cyan reads free,
 ## steel is "not now") - and the fading sound caption.
@@ -472,9 +490,20 @@ func _draw_lower_band(font: Font) -> void:
 	if bool(hud.lower_band_hidden):
 		return
 	var chip := _chip(font)
+	if lower_band_shows_both():
+		_draw_controls_strip(font, hud.controls_alpha())
+		if not chip.is_empty():
+			_draw_prompt_chip(font, chip)
+		return
 	if chip.is_empty():
 		if hud.has_method("controls_alpha") and hud.controls_alpha() > 0.0:
 			_draw_controls_strip(font, hud.controls_alpha())
+		return
+	_draw_prompt_chip(font, chip)
+
+
+func _draw_prompt_chip(font: Font, chip: Dictionary) -> void:
+	if chip.is_empty():
 		return
 	var plate: Rect2 = chip["plate"]
 	var size: int = chip["size"]
@@ -558,12 +587,19 @@ func _chip(font: Font) -> Dictionary:
 	var words_w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var width := cap_w + gap + named_w + dot_w + lead_w + lead_gap + words_w + 18.0
 	var height := roundf(17.0 * s)
+	var bottom := _chip_bottom_edge()
 	return {
-		"plate": Rect2(floorf(320.0 - width / 2.0), CHIP_BOTTOM - height, width, height),
+		"plate": Rect2(floorf(320.0 - width / 2.0), bottom - height, width, height),
 		"size": size, "key": key, "named": named, "words": words, "tint": tint,
 		"cap_w": cap_w, "gap": gap, "dot": dot, "named_w": named_w, "dot_w": dot_w,
 		"lead": lead, "lead_w": lead_w, "lead_gap": lead_gap,
 	}
+
+
+func _chip_bottom_edge() -> float:
+	if lower_band_shows_both():
+		return _controls_strip_plate(_strip_total_width(get_theme_default_font())).position.y - HINT_STRIP_GAP
+	return CHIP_BOTTOM
 
 
 ## The prompt chip's plate as drawn now; empty when none is up.
@@ -600,16 +636,7 @@ func controls_strip_pairs() -> Array:
 ## something to press E at).
 func _draw_controls_strip(font: Font, alpha: float) -> void:
 	var pairs := controls_strip_pairs()
-	var widths: Array = []
-	var total := 0.0
-	for pair in pairs:
-		var w := 0.0
-		for key in pair[0]:
-			w += _strip_cap_width(font, String(key)) + 2.0
-		w += 3.0 + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		widths.append(w)
-		total += w
-	total += 12.0 * (pairs.size() - 1)
+	var total := _strip_total_width(font)
 	var plate := _controls_strip_plate(total)
 	draw_rect(plate, Color(PLATE, PLATE.a * alpha))
 	UiDraw.frame(self, plate, Color(PLATE_EDGE, PLATE_EDGE.a * alpha))
@@ -637,7 +664,10 @@ func controls_strip_rect() -> Rect2:
 	_resolve_hud()
 	if hud == null or not hud.has_method("controls_alpha") or float(hud.controls_alpha()) <= 0.0:
 		return Rect2()
-	var font := get_theme_default_font()
+	return _controls_strip_plate(_strip_total_width(get_theme_default_font()))
+
+
+func _strip_total_width(font: Font) -> float:
 	var pairs := controls_strip_pairs()
 	var total := 0.0
 	for pair in pairs:
@@ -645,7 +675,7 @@ func controls_strip_rect() -> Rect2:
 			total += _strip_cap_width(font, String(key)) + 2.0
 		total += 3.0 + font.get_string_size(String(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	total += 12.0 * (pairs.size() - 1)
-	return _controls_strip_plate(total)
+	return total
 
 
 func _strip_cap_width(font: Font, key: String) -> float:

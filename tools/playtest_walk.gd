@@ -17,8 +17,10 @@ extends SceneTree
 ## (nearby_targets) and the HUD hint line says what E would do.
 ##
 ## Run:  godot --path . --script res://tools/playtest_walk.gd
+##       add `-- --opening` to pin the opening on and end it as ENTER does.
 ## Falsify: WALK_FALSIFY=1 zeroes the player's speed; every anchor must STUCK.
 
+const TrialSwitch := preload("res://scripts/app/settings_service.gd")
 const SAVE_ROOT := "user://saves_playtest_walk"
 const CHAPTERS := [
 	"res://content/chapter_1.json",
@@ -39,6 +41,9 @@ var _elapsed := 0.0
 var _held: Dictionary = {}
 var _failures: Array[String] = []
 var _reached := 0
+## `-- --opening`: the opening is pinned on (batch 85); how many boots showed it.
+var _opening := false
+var _opening_seen := 0
 var _booted := false
 var _settle := 0
 var _walkable: Array = []
@@ -58,6 +63,9 @@ func _initialize() -> void:
 	root.content_scale_size = Vector2i(640, 360)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	_opening = OS.get_cmdline_user_args().has("--opening")
+	if _opening:
+		TrialSwitch.opening_forced = 1
 
 
 func _process(_delta: float) -> bool:
@@ -318,6 +326,14 @@ func _boot_chapter(chapter_path: String) -> void:
 	if main.content.is_empty():
 		main.boot()
 	main._dismiss_title()
+	# `-- --opening` (batch 85): the opening is pinned on and ended as a
+	# player's ENTER ends it, so the audit walks the room a new player gets.
+	if _opening:
+		if main.has_method("opening_up") and main.opening_up():
+			_opening_seen += 1
+			main.skip_opening()
+		if main.has_method("opening_up") and main.opening_up():
+			_failures.append("%s: the opening scene did not end on skip" % chapter_path)
 	if OS.get_environment("WALK_FALSIFY") == "1":
 		main.player.speed = 0.0
 	_anchors = []
@@ -354,12 +370,16 @@ func _teardown() -> void:
 
 
 func _finish() -> bool:
+	if _opening and _opening_seen == 0:
+		_failures.append("--opening was given and no boot showed the opening scene")
 	if _failures.is_empty():
 		print("WALK_AUDIT PASSED: %d anchors reached on real keys" % _reached)
 	else:
 		for failure in _failures:
 			print("WALK_FAIL " + failure)
 		print("WALK_AUDIT FAILED: %d problems" % _failures.size())
+		# Exit code 1 on a failed audit (batch 85); it used to leave with 0.
+		quit(1)
 	return true
 
 ## Name whatever the capsule touches on and just above the pinned spot, so a
