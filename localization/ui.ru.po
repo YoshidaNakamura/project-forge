@@ -397,6 +397,10 @@ msgstr "С телефона? Отправьте себе ссылку и отк�
 msgid "SHIFT LOG"
 msgstr "ЖУРНАЛ СМЕНЫ"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER пропустить"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "доска улик"
@@ -773,6 +777,18 @@ msgstr "Последняя контрольная точка поврежден�
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Сохранённую смену не удалось прочесть. Смена начинается заново."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Вы — аудитор ночной смены."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Ночная смена, отсек C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Выполните три задания этой ночи, затем подайте рапорт."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

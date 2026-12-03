@@ -396,6 +396,10 @@ msgstr "¿En el móvil? Envíate el enlace para abrirlo en tu ordenador."
 msgid "SHIFT LOG"
 msgstr "BITÁCORA DEL TURNO"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER saltar"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "tablero"
@@ -772,6 +776,18 @@ msgstr "El último punto de control estaba dañado. Se restauró un punto de con
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "No se pudo leer tu turno guardado. Este turno empieza de nuevo."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Eres el auditor del turno de noche."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Turno de noche, Bahía C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Haz las tres tareas de esta noche y presenta el informe."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

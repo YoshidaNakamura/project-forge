@@ -393,6 +393,10 @@ msgstr ""
 msgid "SHIFT LOG"
 msgstr ""
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr ""
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr ""
@@ -765,6 +769,18 @@ msgstr ""
 
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr ""
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
 msgstr ""
 
 #: scripts/app/main.gd

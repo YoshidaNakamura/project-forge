@@ -397,6 +397,10 @@ msgstr "モバイルの方は、リンクを自分に送ってパソコンで開
 msgid "SHIFT LOG"
 msgstr "当直日誌"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER スキップ"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "証拠ボード"
@@ -773,6 +777,18 @@ msgstr "最新のチェックポイントが破損していた。それ以前の
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "保存された当直を読み込めなかった。この当直は最初からやり直しになる。"
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "あなたは夜間当直の監査係だ。"
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "夜間当直、区画C。"
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "今夜の三つの任務を終え、報告書を提出する。"
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

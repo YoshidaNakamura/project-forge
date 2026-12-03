@@ -630,9 +630,11 @@ func _present_briefing() -> void:
 
 const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
 
-## TRIAL TEXT (batch 77), not approved, not in ui.pot yet.
-const OPENING_WHO := "You are the night-shift auditor."
-const OPENING_WHERE := "Night shift, Bay C."
+## Opening lines approved 03/12; catalogue via # i18n below.
+const OPENING_WHO := "You are the night-shift auditor."  # i18n
+const OPENING_WHERE := "Night shift, Bay C."  # i18n
+const OPENING_GOAL := "Do tonight's three tasks, then file the report."  # i18n
+const OPENING_FIRST_STEP_LINE_INDEX := 3
 
 
 func opening_up() -> bool:
@@ -655,7 +657,12 @@ func _first_step_line_text() -> String:
 
 
 func opening_lines() -> Array[String]:
-	return [tr(OPENING_WHO), tr(OPENING_WHERE), _first_step_line_text()]
+	return [
+		tr(OPENING_WHO),
+		tr(OPENING_WHERE),
+		tr(OPENING_GOAL),
+		_first_step_line_text(),
+	]
 
 
 func _opening_trial_wanted(recovering: bool) -> bool:
@@ -670,7 +677,8 @@ func _opening_trial_wanted(recovering: bool) -> bool:
 	if progress != null and progress.replay_unlocked():
 		return false
 	var lines := opening_lines()
-	if lines.size() < 3 or lines[2].is_empty():
+	if lines.size() < OPENING_FIRST_STEP_LINE_INDEX + 1 \
+			or lines[OPENING_FIRST_STEP_LINE_INDEX].is_empty():
 		return false
 	return true
 
@@ -731,7 +739,7 @@ func _opening_clear_of() -> Dictionary:
 
 
 func _on_opening_line_shown(index: int) -> void:
-	if index == 2:
+	if index == OPENING_FIRST_STEP_LINE_INDEX:
 		_glance_at_first_step()
 
 
@@ -742,8 +750,8 @@ func _on_opening_finished() -> void:
 		var reached := -1
 		if opening.has_method("highest_line"):
 			reached = int(opening.highest_line())
-		# A skip before line 3 never reached the glance that line used to start.
-		skip_glance = skipped and reached < 2
+		# A skip before the first-step line never reached the glance that line starts.
+		skip_glance = skipped and reached < OPENING_FIRST_STEP_LINE_INDEX
 		var parent := opening.get_parent()
 		opening.queue_free()
 		if parent is CanvasLayer and parent.name == "OpeningLayer":

@@ -396,6 +396,10 @@ msgstr "Am Handy? Schicken Sie sich den Link und öffnen Sie ihn am Computer."
 msgid "SHIFT LOG"
 msgstr "SCHICHTPROTOKOLL"
 
+#: scripts/ui/opening_scene.gd
+msgid "ENTER skip"
+msgstr "ENTER überspringen"
+
 #: scripts/ui/pause_canvas.gd
 msgid "case board"
 msgstr "Falltafel"
@@ -772,6 +776,18 @@ msgstr "Der letzte Speicherpunkt war beschädigt. Ein früherer stabiler Speiche
 #: scripts/app/main.gd
 msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Ihre gespeicherte Schicht ließ sich nicht lesen. Diese Schicht beginnt neu."
+
+#: scripts/app/main.gd
+msgid "You are the night-shift auditor."
+msgstr "Sie sind der Auditor der Nachtschicht."
+
+#: scripts/app/main.gd
+msgid "Night shift, Bay C."
+msgstr "Nachtschicht, Laderaum C."
+
+#: scripts/app/main.gd
+msgid "Do tonight's three tasks, then file the report."
+msgstr "Erledigen Sie die drei Aufgaben dieser Nacht, dann reichen Sie den Bericht ein."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

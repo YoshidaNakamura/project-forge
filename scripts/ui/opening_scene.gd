@@ -17,6 +17,7 @@ const PAD_Y := 6.0
 const LINE_GAP := 4.0
 const SKIP_GAP := 4.0
 const SKIP_KEYS_SIZE := 12
+const SKIP_HINT := "ENTER skip"  # i18n
 ## How far the first-step point must stay outside the box.
 const POINT_PAD := 4.0
 
@@ -130,7 +131,7 @@ func highest_line() -> int:
 
 
 func skip_hint_text() -> String:
-	return InputGlyphs.line("ENTER skip")
+	return InputGlyphs.line(tr(SKIP_HINT))
 
 
 func skip_font_size() -> int:
