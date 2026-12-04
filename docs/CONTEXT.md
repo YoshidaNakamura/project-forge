@@ -5717,3 +5717,30 @@ BUG-01..02, UI-01) are logged in section 7 as they land.
     Firefox, Safari; the exe; anything under a person's hands.
   - Owed: the exe and the full web build have no opening scene; the
     itch page text is Game Lab 2's and may need a line about it.
+- 2026-12-04 (Asus, cont. 203, Game Lab on Fable 5.2): THE OPENING SCENE IS
+  ON IN THE WINDOWS BUILD AND THE FULL WEB BUILD; NOTHING PUSHED (batch 86,
+  System HP's note of 02:3x). Real people: 0 strangers have finished shift
+  one; nobody can download the exe today (the Windows file has been hidden
+  on the itch page since 30/11, the owner's word of 23/11).
+  - export_presets.cfg: "Windows Prototype" and "Web" carry opening_trial
+    (two lines, Cursor composer-2.5). "Web CrazyGames" and "Windows Epic"
+    do not: not asked, still owed if those builds are ever shipped.
+  - Tests from the brief (Claude): tests/test_lo86_opening_presets.gd; the
+    two rows of OLD in tests/test_epic_store.gd. Red before, green after.
+  - Gates on 3d61f23 (02:38 to 03:14, gates-104): suite, 22 full runs with
+    and without the scene, walk, mouse and picture checks, exit gate, six
+    exports, EXPORT_VERIFIED: all passed. The exported files carry the
+    feature (read in the packs: windows exe "opening_trial", web
+    "opening_trial", demo "demo_shift1,opening_trial", Epic unchanged).
+  - Seen: the full web export on localhost shows the four lines and ENTER
+    ends at the first-step line (the browser pane ran slowly again).
+  - Review b156 (Copilot through System Asus): OK TO SHIP, 5 findings, 0
+    blockers, no code change (dev/bao-2911/b156/TRIAGE.md).
+  - Not pushed, System HP agreed 03:2x: a push to the windows channel
+    reaches nobody and might unhide the file. The gated exports are kept:
+    build/store/project-forge-windows-97-opening-not-pushed.zip (sha256
+    ba53d6a8...) and project-forge-web-97-opening-not-pushed.zip
+    (ad6ddc7b...). No row in docs/store/builds.md, no build97 fixture.
+  - NOT CHECKED: the scene on a screen in the exe (no run opened the
+    exported exe and looked); whether butler push unhides a hidden file;
+    everything listed under cont. 202.
