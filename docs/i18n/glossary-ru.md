@@ -18,8 +18,10 @@ In Russian this means:
   front of it is translated: Lane 2 → коридор 2, Bank A → секция A, Bay C →
   отсек C, Ring B → кольцо B, Block G → блок G, Cell 7 → камера 7. The
   letters are Latin (A, B, C, G), never the Cyrillic look-alikes (А, В, С).
-- Decimals keep the English point: 4.1, 2.4 м, 2.0 м (the gate compares
-  numbers character by character; a decimal comma would break it).
+- Decimals in running text take the Russian comma: 4,1, 2,4 м (batch 37:
+  tools/check_translations.py reads 4,1 as 4.1). The printed tag fields
+  keep the point, as a readout: «РАССЕЛЕНИЕ ≥ 2.0 м». Codes, times and
+  whole numbers stay exactly as written.
 - Names stay in Latin script, exactly as in English, because they are
   printed on the art and on the signatures. They are indeclinable foreign
   names: "доктор Rask", "смотритель Holm", "пропуск Mara Vale", "начальник

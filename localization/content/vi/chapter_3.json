@@ -25,7 +25,7 @@
   "clues.concordance_hit.body": "CHỨNG NHẬN ĐÓNG M-3. Loạt VG đã đóng, phân bổ lại 331 trên 331, EV 214, OH 117, PHẦN DƯ 0 — phần dư là bất kỳ mã lưu trữ nào đi vào cả hai loạt. Truy vấn VG-0009: hai mã kế thừa còn hiệu lực, EV-0114 và OH-0092, cả hai đều ORIG-ACC VG-0009, cả hai đều trỏ về một thùng trên kệ C-Cold 4.",
   "clues.concordance_hit.source.label": "Chỉ mục kho lưu trữ lạnh",
   "clues.holm_taxonomy.title": "Một con số không khớp",
-  "clues.holm_taxonomy.body": "Holm sống bằng nghề phân loại sự vắng mặt. Lỗi phương tiện lưu trữ để lại dòng vẫn có mặt, đánh dấu là không đọc được. Một đợt xoá bỏ theo hạng lưu giữ để lại một bia mộ: giữ số, thay tiêu đề. Một lớp phân quyền không để lại dòng nào cả, chỉ để lại một tổng số ở dòng đầu không khớp. Dòng đầu loạt OH ghi 117. Danh sách hiển thị 116, và không có bia mộ nào trong đó.",
+  "clues.holm_taxonomy.body": "Holm sống bằng nghề phân loại sự vắng mặt. Lỗi ổ lưu trữ để lại dòng vẫn có mặt, bị đánh dấu là không đọc được. Một đợt xoá bỏ theo hạng lưu giữ để lại một bia mộ: giữ số, thay tiêu đề. Một lớp phân quyền không để lại dòng nào cả, chỉ để lại một tổng số ở dòng đầu không khớp. Dòng đầu loạt OH ghi 117. Danh sách hiển thị 116, và không có bia mộ nào trong đó.",
   "clues.holm_taxonomy.source.label": "Ester Holm",
   "clues.holm_trail.title": "Kho không ai sửa được",
   "clues.holm_trail.body": "Kho lưu trữ của dãy chép mọi lần ghi sang một kho niêm phong nằm ngoài tầm với của các cấp Bộ Chỉ huy. Không gì đã được nộp vào đó có thể bị chỉnh sửa, phân loại lại hay gạch bỏ; trên con tàu này không tồn tại quyền hạn để làm việc đó. Holm duy trì nó như những người tiền nhiệm của bà — lặng lẽ, và như một điều kiện để cả tầng này còn vận hành được.",

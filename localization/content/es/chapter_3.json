@@ -44,7 +44,7 @@
   "interactions.read_ration_notice.text": "LÍNEA DE RACIÓN 9 — SUPLEMENTADA CON CISTEÍNA — CONTINUA — RETIRADA NO AUTORIZADA. Debajo, con la misma impresión, el horario de alimentación del pasillo. El aviso está clavado en la cocina de la tripulación.",
   "interactions.read_amended_file.prompt": "Leer la lista de tripulación",
   "interactions.read_amended_file.confirmation": "",
-  "interactions.read_amended_file.text": "OH-0031 / r3 — MV-04 — MODIFICADO, SB-17 — R-4. Mara Vale es ahora un sello de revisión, y la clase de retención dice qué pasa con el expediente cuando ella se detenga.",
+  "interactions.read_amended_file.text": "OH-0031 / r3 — MV-04 — MODIFICADO, SB-17 — R-4. Mara Vale es ahora un sello de revisión, y la clase de retención dice qué pasa con el expediente cuando ella cese.",
   "interactions.log_transfer_rack.prompt": "Liberar el bastidor de traslado: ¿registrar sus tiras y enviar 6-E a la línea fría?",
   "interactions.log_transfer_rack.confirmation": "CONFIRMAR — EL TIEMPO AVANZA",
   "interactions.log_transfer_rack.text": "Bastidor BIO-6, sublote 6-E, liberado a la línea fría con clase de admisión K-BLACK, clave C0-ASH. El retorno de SG-2 de HC-9 viaja con él. El pie ORIG-ACC de cada tira indica el número de entrada con que se archivó por primera vez, con un prefijo que esta serie dejó de usar hace años. Su clase de retención dice cuánto tiempo se guarda el expediente y cómo se cierra.",

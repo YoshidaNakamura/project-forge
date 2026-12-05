@@ -825,7 +825,7 @@ msgstr "TRONG HỒ SƠ — %s"
 
 #: scripts/app/main.gd
 msgid "END OF RUN"
-msgstr "KẾT THÚC LƯỢT CHƠI"
+msgstr "KẾT THÚC VÁN CHƠI"
 
 #: scripts/app/main.gd
 msgid "The shift record closes."

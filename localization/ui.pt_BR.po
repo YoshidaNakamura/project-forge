@@ -581,7 +581,7 @@ msgstr "ENTREGUE"
 
 #: scripts/ui/report_canvas.gd
 msgid "FILE ONE CONCLUSION"
-msgstr "ENTREGUE UMA CONCLUSÃO"
+msgstr "ENTREGAR UMA CONCLUSÃO"
 
 #: scripts/ui/report_canvas.gd
 msgid "none chosen"
