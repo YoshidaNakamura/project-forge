@@ -5239,7 +5239,7 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
   - B108: the form pair is shown on a pad too, drawn as Y; pad Y opens the
     form. B, BACK, A, START keep their jobs.
   - tests/test_b114_b108_form_reach.gd written first (red 28), 8 of 8
-    mutants caught; full suite 178 suites TESTS PASSED (Godot 4.7.1 Linux).
+    mutants caught; full suite 177 suites TESTS PASSED (Godot 4.7.1 Linux).
     One fresh-context review: the Dvorak R finding, fixed and tested.
   - NOT CHECKED (real machine only): a real browser inside the itch frame
     (O on real layouts and a Vietnamese Telex IME; whether a browser lets a
@@ -5247,3 +5247,7 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
     "no tab opened" and O or a click is the way); Y on a real pad in the
     Windows exe; the look of the Y pair. Owed: the pause menu's O is still
     read by layout name only, and its form pair is still hidden on a pad.
+  - Same day, by System Asus's word: the pause menu reads O the same way
+    (one predicate, InputGlyphs.is_form_key), test first (red 5), 177
+    suites TESTS PASSED. Its form pair stays hidden on a pad: over the
+    pause Y goes to the title.
