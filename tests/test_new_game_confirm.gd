@@ -8,7 +8,10 @@ extends RefCounted
 ## demo, so one stray press must not lose it (System HP 26/11 08:42).
 ##
 ## Spec:
-## - main.NEW_GAME_CONFIRM_KEYS == "R again erases this run and its code" (# i18n)
+## - main.NEW_GAME_CONFIRM_KEYS == "R again erases this run; the code stays" (# i18n)
+##   (was "...and its code" until the FS1 code was kept through a new game,
+##   batch 79: the pause menu and SETTINGS still show it, so the old words
+##   overstated)
 ## - first R / BACK on the demo card: save, kept code and replay request are
 ##   untouched; dialogue.ceremony_keys becomes tr(NEW_GAME_CONFIRM_KEYS); the
 ##   O form pair is still on the row
@@ -35,10 +38,19 @@ const DialoguePanelScript := preload("res://scripts/ui/dialogue_panel.gd")
 const InputGlyphs := preload("res://scripts/ui/input_glyphs.gd")
 const FS1 := Demo.FS1
 const LANGS := Demo.LANGS
-const CONFIRM_EN := "R again erases this run and its code"
+const CONFIRM_EN := "R again erases this run; the code stays"
 const UiPalette := preload("res://scripts/ui/ui_palette.gd")
 const ARM_CUE := "res://assets/audio/ui_arm.wav"
-const EXACT := {"de": "R erneut löscht Spielstand und Code", "ja": "R 再押しで今回の記録とコードを消去"}
+const EXACT := {
+	"de": "R erneut löscht Spielstand, Code bleibt",
+	"es": "R otra vez borra partida, el código queda",
+	"fr": "R encore efface partie, le code reste",
+	"ja": "R 再押しで今回の記録を消去・コードは残る",
+	"pt_BR": "R de novo apaga jogo, o código fica",
+	"ru": "R снова стирает игру, код остаётся",
+	"vi": "R lần nữa xoá ván, mã vẫn còn",
+	"zh_CN": "R 再按清除本局，第一班码保留",
+}
 
 var _d = null
 
@@ -262,6 +274,12 @@ func _text(a) -> void:
 			a.equals(t, String(EXACT[code]), "%s: the warning in the file's own words" % code)
 		for digit in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "$", "%", "·"]:
 			a.is_true(not t.contains(digit), "%s: the warning carries no '%s'" % [code, digit])
+	# zh_CN keeps 完成码 for the FRG completion code; the FS1 code is 第一班码,
+	# on the card and in the warning alike.
+	TranslationServer.set_locale("zh_CN")
+	var fs1 := String(TranslationServer.translate("SHIFT ONE CODE: %s"))
+	a.equals(fs1, "第一班码：%s", "zh_CN: the FS1 code is 第一班码")
+	a.is_true(not String(TranslationServer.translate(CONFIRM_EN)).contains("完成码"), "zh_CN: the warning does not call it 完成码")
 	TranslationServer.set_locale("en")
 
 
