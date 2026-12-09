@@ -784,12 +784,12 @@ msgid "Your saved shift could not be read. This shift starts over."
 msgstr "保存された当直を読み込めなかった。この当直は最初からやり直しになる。"
 
 #: scripts/app/main.gd
-msgid "You are the night-shift auditor."
-msgstr "あなたは夜間当直の監査係だ。"
+msgid "You check the cargo at night."
+msgstr "あなたは夜、積み荷を点検する。"
 
 #: scripts/app/main.gd
-msgid "Night shift, Bay C."
-msgstr "夜間当直、区画C。"
+msgid "Walk with the arrow keys."
+msgstr "矢印キーで歩く。"
 
 #: scripts/app/main.gd
 msgid "Do tonight's three tasks, then file the report."
@@ -879,8 +879,8 @@ msgstr "E · ここには使えるものがない"
 
 #: scripts/app/main.gd
 #, c-format
-msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
-msgstr "最初の手順：%sまで行き、E を押す"
+msgid "FIRST STEP: WALK UP TO %s, PRESS E"
+msgstr "最初の手順：上へ進んで%sまで行き、E を押す"
 
 #: scripts/app/main.gd
 msgid "INSPECT"

@@ -97,8 +97,8 @@ func _test_three_lines_thirty_words(a) -> void:
 		words += String(line).split(" ", false).size()
 	a.is_true(words > 0 and words <= MAX_WORDS, "The four lines are at most %d words (%d)" % [MAX_WORDS, words])
 	if lines.size() == 4:
-		a.equals(String(lines[0]), "You are the night-shift auditor.", "Line 1 says who the player is, in the trial words")
-		a.equals(String(lines[1]), "Night shift, Bay C.", "Line 2 says where, in the trial words")
+		a.equals(String(lines[0]), "You check the cargo at night.", "Line 1 says who the player is, in the trial words (09/12)")
+		a.equals(String(lines[1]), "Walk with the arrow keys.", "Line 2 says which keys walk, in the trial words (09/12)")
 		var seal := String(main._anchor_name("seal_c17"))
 		a.is_true(not seal.is_empty() and String(lines[3]).contains(seal),
 			"Line 4 names the first step's fitting ('%s' in '%s')" % [seal, lines[3]])

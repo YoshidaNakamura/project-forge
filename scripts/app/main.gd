@@ -631,9 +631,12 @@ func _present_briefing() -> void:
 
 const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
 
-## Opening lines approved 03/12; catalogue via # i18n below.
-const OPENING_WHO := "You are the night-shift auditor."  # i18n
-const OPENING_WHERE := "Night shift, Bay C."  # i18n
+## Opening lines: approved 03/12, rewritten 09/12 after two new players got
+## stuck (option A of tests/fixtures/opening_options.json, not yet approved
+## by Minh). OPENING_WHERE says which keys walk, since a click in the room
+## does not. Catalogue via # i18n below.
+const OPENING_WHO := "You check the cargo at night."  # i18n
+const OPENING_WHERE := "Walk with the arrow keys."  # i18n
 const OPENING_GOAL := "Do tonight's three tasks, then file the report."  # i18n
 const OPENING_FIRST_STEP_LINE_INDEX := 3
 
@@ -3150,7 +3153,7 @@ var _miss_touching := false
 ## and is done when the player does the thing; 07, Shattered Pixel Dungeon:
 ## help comes when it is needed). Never after the first COMMIT; a panel or a
 ## fitting in reach defers it, and it is tried again a little later.
-const FIRST_STEP_HINT := "FIRST STEP: WALK TO %s, THEN PRESS E"  # i18n
+const FIRST_STEP_HINT := "FIRST STEP: WALK UP TO %s, PRESS E"  # i18n
 ## How long a fresh run's first shift shows the key strip once the briefing is read.
 const CONTROLS_STRIP_S := 25.0
 const FIRST_STEP_HINT_S := CONTROLS_STRIP_S + 1.0
