@@ -657,12 +657,9 @@ func _is_restart_key(event: InputEvent) -> bool:
 	return key != null and key.pressed and not key.echo and key.keycode == KEY_R
 
 
-## O opens the form. Ctrl, alt and meta belong to the browser and the desktop,
-## and a repeated key is not a new press.
+## O opens the form, read as the cards read it (InputGlyphs.is_form_key).
 func _is_form_key(event: InputEvent) -> bool:
-	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_O \
-		and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
+	return InputGlyphs.is_form_key(event)
 
 
 ## A pad's BACK (SELECT) resumes: it used to start a new game in one press.

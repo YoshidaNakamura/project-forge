@@ -606,21 +606,9 @@ func _is_click(event: InputEvent) -> bool:
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
 
 
-## O opens the form. Ctrl, alt and meta belong to the browser and the desktop,
-## and a repeated key is not a new press. The key is O by its layout name, by
-## its place or by its label (B114): a Cyrillic layout names it otherwise, and
-## a browser whose IME is composing (Vietnamese Telex, for one) names no key.
+## O opens the form, read as the pause menu reads it (InputGlyphs.is_form_key).
 func _is_form_key(event: InputEvent) -> bool:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo \
-			or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
-		return false
-	if key.keycode == KEY_O or key.key_label == KEY_O:
-		return true
-	# The place counts only when the layout gives the key no Latin letter: on
-	# Dvorak O's place is R, and R keeps its own job on the card.
-	var latin := key.keycode >= KEY_A and key.keycode <= KEY_Z
-	return key.physical_keycode == KEY_O and not latin
+	return InputGlyphs.is_form_key(event)
 
 
 ## Pad Y is the form's button on a card that carries the pair (B108). On the
