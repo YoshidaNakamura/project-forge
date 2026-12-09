@@ -615,7 +615,12 @@ func _is_form_key(event: InputEvent) -> bool:
 	if key == null or not key.pressed or key.echo \
 			or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
 		return false
-	return key.keycode == KEY_O or key.physical_keycode == KEY_O or key.key_label == KEY_O
+	if key.keycode == KEY_O or key.key_label == KEY_O:
+		return true
+	# The place counts only when the layout gives the key no Latin letter: on
+	# Dvorak O's place is R, and R keeps its own job on the card.
+	var latin := key.keycode >= KEY_A and key.keycode <= KEY_Z
+	return key.physical_keycode == KEY_O and not latin
 
 
 ## Pad Y is the form's button on a card that carries the pair (B108). On the

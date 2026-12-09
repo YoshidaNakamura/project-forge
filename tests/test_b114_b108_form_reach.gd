@@ -162,6 +162,15 @@ func _o_by_place(a) -> void:
 	place_only.ctrl_pressed = true
 	panel._unhandled_input(place_only)
 	a.equals(_opened.size(), 4, "B114: ...nor a ctrl press in O's place")
+	var dvorak := InputEventKey.new()
+	dvorak.keycode = KEY_R  # Dvorak: the key in O's place is R
+	dvorak.physical_keycode = KEY_O
+	dvorak.key_label = KEY_R
+	dvorak.pressed = true
+	panel._unhandled_input(dvorak)
+	a.equals(_opened.size(), 4, "B114: on Dvorak the R in O's place opens no form")
+	main._unhandled_input(dvorak)
+	a.equals(main._demo_end_warned, true, "B114: ...it is R, and warns as R does")
 	panel._unhandled_input(_key(KEY_P))
 	panel._unhandled_input(_key(KEY_0))
 	a.equals(_opened.size(), 4, "B114: P and 0 open nothing")
