@@ -13,7 +13,9 @@ extends RefCounted
 ## players read: A confirms and interacts, B backs out, Y opens the board
 ## (and, over the pause, goes to the title), X the shift log (and the credits
 ## on the title), START pauses, SELECT starts a new game from the sign-off,
-## the left stick and the D-pad move.
+## the left stick and the D-pad move. Y opens the form from a card that
+## carries the form pair (B108). Running text is not re-worded for O: an O in
+## a sentence is a letter, so line() leaves it.
 
 const GROUP := "input_glyphs"
 
@@ -28,6 +30,7 @@ const PAD_NAMES := {
 	"C": "X",
 	"Q": "Y",
 	"R": "SELECT",
+	"O": "Y",
 }
 
 ## A pad left plugged in drifts: a worn stick rests off-centre and wanders,
