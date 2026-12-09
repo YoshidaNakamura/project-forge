@@ -784,12 +784,12 @@ msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Сохранённую смену не удалось прочесть. Смена начинается заново."
 
 #: scripts/app/main.gd
-msgid "You are the night-shift auditor."
-msgstr "Вы — аудитор ночной смены."
+msgid "You check the cargo at night."
+msgstr "Ночью вы проверяете груз."
 
 #: scripts/app/main.gd
-msgid "Night shift, Bay C."
-msgstr "Ночная смена, отсек C."
+msgid "Walk with the arrow keys."
+msgstr "Ходите стрелками на клавиатуре."
 
 #: scripts/app/main.gd
 msgid "Do tonight's three tasks, then file the report."
@@ -879,8 +879,8 @@ msgstr "E · ЗДЕСЬ НЕЧЕГО ИСПОЛЬЗОВАТЬ"
 
 #: scripts/app/main.gd
 #, c-format
-msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
-msgstr "ПЕРВЫЙ ШАГ — %s: ПОДОЙТИ И НАЖАТЬ E"
+msgid "FIRST STEP: WALK UP TO %s, PRESS E"
+msgstr "ПЕРВЫЙ ШАГ — %s: ИДТИ ВВЕРХ И НАЖАТЬ E"
 
 #: scripts/app/main.gd
 msgid "INSPECT"

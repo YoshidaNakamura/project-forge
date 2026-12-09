@@ -783,12 +783,12 @@ msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Não foi possível ler o seu turno salvo. Este turno recomeça."
 
 #: scripts/app/main.gd
-msgid "You are the night-shift auditor."
-msgstr "Você é o auditor do turno da noite."
+msgid "You check the cargo at night."
+msgstr "Você confere a carga à noite."
 
 #: scripts/app/main.gd
-msgid "Night shift, Bay C."
-msgstr "Turno da noite, Porão C."
+msgid "Walk with the arrow keys."
+msgstr "Ande com as setas do teclado."
 
 #: scripts/app/main.gd
 msgid "Do tonight's three tasks, then file the report."
@@ -878,8 +878,8 @@ msgstr "E · NADA PARA USAR AQUI"
 
 #: scripts/app/main.gd
 #, c-format
-msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
-msgstr "PRIMEIRO PASSO: IR ATÉ %s; DEPOIS, APERTAR E"
+msgid "FIRST STEP: WALK UP TO %s, PRESS E"
+msgstr "PRIMEIRO PASSO: IR PARA CIMA ATÉ %s; DEPOIS, APERTAR E"
 
 #: scripts/app/main.gd
 msgid "INSPECT"

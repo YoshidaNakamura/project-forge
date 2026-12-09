@@ -6,8 +6,8 @@ extends RefCounted
 ## The three approved lines say who, where and the first step; none says what
 ## the shift is for. The goal line goes third, before the first step:
 ##
-##   1 You are the night-shift auditor.
-##   2 Night shift, Bay C.
+##   1 You check the cargo at night.   (09/12, was: You are the night-shift auditor.)
+##   2 Walk with the arrow keys.                    (09/12, was: Night shift, Bay C.)
 ##   3 Do tonight's three tasks, then file the report.
 ##   4 FIRST STEP: WALK TO <seal>, THEN PRESS <E>
 ##
@@ -18,8 +18,8 @@ extends RefCounted
 ## Written from the brief (lo85/TASK.md) before the code.
 
 const SCENE := "res://scripts/ui/opening_scene.gd"
-const WHO := "You are the night-shift auditor."
-const WHERE := "Night shift, Bay C."
+const WHO := "You check the cargo at night."
+const WHERE := "Walk with the arrow keys."
 const GOAL := "Do tonight's three tasks, then file the report."
 const SKIP := "ENTER skip"
 const LANGS := ["de", "es", "fr", "ja", "pt_BR", "ru", "vi", "zh_CN"]
@@ -138,7 +138,7 @@ func _test_the_catalogue_has_the_words(a) -> void:
 			a.is_true(not said.strip_edges().is_empty() and said != text,
 				"catalogue: %s translates '%s' (has '%s')" % [lang, text, said])
 		a.is_true(_msgstr(po, SKIP).contains("ENTER"), "catalogue: %s keeps the key name ENTER in the skip hint" % lang)
-		a.is_true(_msgstr(po, WHERE).contains("C"), "catalogue: %s keeps the bay's letter C" % lang)
+		# 09/12: line 2 names the keys that walk, not the bay; its letter C went with it.
 
 
 ## What is drawn goes through the catalogue: a made-up language is put in and

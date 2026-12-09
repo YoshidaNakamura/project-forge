@@ -16,7 +16,7 @@ func run(a) -> void:
 	# Untouched neighbours.
 	a.equals(float(consts.get("FIRST_STEP_RETRY_S", -1.0)), 10.0, "FIRST_STEP_RETRY_S unchanged")
 	a.equals(int(consts.get("FIRST_STEP_HINT_MS", -1)), 6000, "FIRST_STEP_HINT_MS unchanged")
-	a.equals(String(consts.get("FIRST_STEP_HINT", "")), "FIRST STEP: WALK TO %s, THEN PRESS E", "The hint's words unchanged")
+	a.equals(String(consts.get("FIRST_STEP_HINT", "")), "FIRST STEP: WALK UP TO %s, PRESS E", "The hint's words (09/12: UP says which way)")
 	# The strip is shown for that constant, not a second literal.
 	var source := script.source_code
 	var at := source.find("func _offer_controls")

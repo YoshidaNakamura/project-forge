@@ -783,12 +783,12 @@ msgid "Your saved shift could not be read. This shift starts over."
 msgstr "Không đọc được ca đã lưu của bạn. Ca này bắt đầu lại."
 
 #: scripts/app/main.gd
-msgid "You are the night-shift auditor."
-msgstr "Bạn là kiểm toán viên ca đêm."
+msgid "You check the cargo at night."
+msgstr "Bạn kiểm tra hàng hóa vào ban đêm."
 
 #: scripts/app/main.gd
-msgid "Night shift, Bay C."
-msgstr "Ca đêm, Khoang C."
+msgid "Walk with the arrow keys."
+msgstr "Đi lại bằng các phím mũi tên."
 
 #: scripts/app/main.gd
 msgid "Do tonight's three tasks, then file the report."
@@ -878,8 +878,8 @@ msgstr "E · KHÔNG CÓ GÌ ĐỂ DÙNG Ở ĐÂY"
 
 #: scripts/app/main.gd
 #, c-format
-msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
-msgstr "BƯỚC ĐẦU: ĐI TỚI %s RỒI BẤM E"
+msgid "FIRST STEP: WALK UP TO %s, PRESS E"
+msgstr "BƯỚC ĐẦU: ĐI LÊN TỚI %s RỒI BẤM E"
 
 #: scripts/app/main.gd
 msgid "INSPECT"

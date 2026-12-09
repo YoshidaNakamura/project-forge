@@ -777,11 +777,11 @@ msgid "Your saved shift could not be read. This shift starts over."
 msgstr ""
 
 #: scripts/app/main.gd
-msgid "You are the night-shift auditor."
+msgid "You check the cargo at night."
 msgstr ""
 
 #: scripts/app/main.gd
-msgid "Night shift, Bay C."
+msgid "Walk with the arrow keys."
 msgstr ""
 
 #: scripts/app/main.gd
@@ -872,7 +872,7 @@ msgstr ""
 
 #: scripts/app/main.gd
 #, c-format
-msgid "FIRST STEP: WALK TO %s, THEN PRESS E"
+msgid "FIRST STEP: WALK UP TO %s, PRESS E"
 msgstr ""
 
 #: scripts/app/main.gd
