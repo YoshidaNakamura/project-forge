@@ -635,6 +635,7 @@ const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
 ## stuck (option A of tests/fixtures/opening_options.json, not yet approved
 ## by Minh). OPENING_WHERE says which keys walk, since a click in the room
 ## does not. Catalogue via # i18n below.
+## To switch to B or C: set "chosen" in tests/fixtures/opening_options.json, copy that option's English into OPENING_WHO, OPENING_WHERE and FIRST_STEP_HINT here, its words into the msgstr of localization/*.po, re-cut CJK fonts (tools/subset_cjk_font.py), then run the suite.
 const OPENING_WHO := "You check the cargo at night."  # i18n
 const OPENING_WHERE := "Walk with the arrow keys."  # i18n
 const OPENING_GOAL := "Do tonight's three tasks, then file the report."  # i18n
