@@ -1677,7 +1677,7 @@ func _present_chapter_end() -> void:
 		dialogue.hold_dismissal(CODE_CARD_HOLD_MS)
 	if not code_lines.is_empty():
 		_card_form_code = _shift_one_code
-		if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+		if dialogue != null and dialogue.has_method("set_form_pair"):
 			dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
 
@@ -1705,7 +1705,7 @@ func _present_demo_end() -> void:
 	if dialogue != null and dialogue.has_method("hold_dismissal"):
 		dialogue.hold_dismissal(CODE_CARD_HOLD_MS)
 	_card_form_code = code
-	if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+	if dialogue != null and dialogue.has_method("set_form_pair"):
 		dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
 
@@ -2026,11 +2026,12 @@ func _present_ending_close() -> void:
 		dialogue.present_ceremony(SIGN_OFF_TITLE, body, _ending_accent(), keys, true)
 	elif dialogue != null and dialogue.has_method("present"):
 		dialogue.present(SIGN_OFF_TITLE, body)
-	# The body carries the code only outside a store build. A pad press would
-	# not count as the player's own action, so the tab would be blocked.
+	# The body carries the code only outside a store build. On a pad the pair
+	# reads Y (B108). A browser may not count a pad press as the player's own
+	# action and block the tab; the row then says so, and O or a click works.
 	if not SettingsService.store_build() and not _completion_code.is_empty():
 		_card_form_code = _completion_code
-		if not InputGlyphs.pad and dialogue != null and dialogue.has_method("set_form_pair"):
+		if dialogue != null and dialogue.has_method("set_form_pair"):
 			dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
 

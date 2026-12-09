@@ -5229,3 +5229,21 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
   - NOT CHECKED: the scene on a screen in the exe (no run opened the
     exported exe and looked); whether butler push unhides a hidden file;
     everything listed under cont. 202.
+- 2026-12-10 (cloud thread, Game Lab): B114 AND B108 FIXED ON BRANCH
+  claude/fs1-form-keys-pad, not merged, nothing pushed to itch.
+  - B114: O on a card with the form pair now opens the form also while the
+    card arrives (cover, typing): the card shows whole in the same press. O
+    is read by layout name, by label, or by place when the layout gives the
+    key no Latin letter (Cyrillic, an IME composing); on Dvorak the R in O's
+    place stays R. Ctrl/alt/meta/echo still open nothing.
+  - B108: the form pair is shown on a pad too, drawn as Y; pad Y opens the
+    form. B, BACK, A, START keep their jobs.
+  - tests/test_b114_b108_form_reach.gd written first (red 28), 8 of 8
+    mutants caught; full suite 178 suites TESTS PASSED (Godot 4.7.1 Linux).
+    One fresh-context review: the Dvorak R finding, fixed and tested.
+  - NOT CHECKED (real machine only): a real browser inside the itch frame
+    (O on real layouts and a Vietnamese Telex IME; whether a browser lets a
+    pad press open a tab, most are expected not to, so on web Y likely says
+    "no tab opened" and O or a click is the way); Y on a real pad in the
+    Windows exe; the look of the Y pair. Owed: the pause menu's O is still
+    read by layout name only, and its form pair is still hidden on a pad.

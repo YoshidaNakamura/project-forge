@@ -13,7 +13,9 @@ extends RefCounted
 ## players read: A confirms and interacts, B backs out, Y opens the board
 ## (and, over the pause, goes to the title), X the shift log (and the credits
 ## on the title), START pauses, SELECT starts a new game from the sign-off,
-## the left stick and the D-pad move.
+## the left stick and the D-pad move. Y opens the form from a card that
+## carries the form pair (B108). Running text is not re-worded for O: an O in
+## a sentence is a letter, so line() leaves it.
 
 const GROUP := "input_glyphs"
 
@@ -28,6 +30,7 @@ const PAD_NAMES := {
 	"C": "X",
 	"Q": "Y",
 	"R": "SELECT",
+	"O": "Y",
 }
 
 ## A pad left plugged in drifts: a worn stick rests off-centre and wanders,
@@ -108,6 +111,23 @@ static func _note_stick(motion: InputEventJoypadMotion, now: int) -> void:
 
 static func _now(now_msec: int) -> int:
 	return Time.get_ticks_msec() if now_msec < 0 else now_msec
+
+
+## The form key, for the cards and the pause menu alike. Ctrl, alt and meta
+## belong to the browser and the desktop, and a repeated key is not a new
+## press. O by its layout name, by its label, or by its place when the layout
+## gives the key no Latin letter (B114): a Cyrillic layout names it otherwise,
+## and a browser whose IME is composing (Vietnamese Telex) names no key. On
+## Dvorak O's place is R, and R keeps its own job.
+static func is_form_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo \
+			or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
+		return false
+	if key.keycode == KEY_O or key.key_label == KEY_O:
+		return true
+	var latin := key.keycode >= KEY_A and key.keycode <= KEY_Z
+	return key.physical_keycode == KEY_O and not latin
 
 
 static func key(name: String) -> String:

@@ -484,11 +484,14 @@ func set_text_scale(scale: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	# The form key is only live once the ceremony's words are out. Anything
-	# else, and every press while no form pair is shown, is handled below as
-	# it always was.
-	if not form_pair.is_empty() and _ceremony and not _revealing and not _veiling and not _holding \
-			and (_is_form_key(event) or _is_form_click(event)):
+	# O, or pad Y, opens the form whenever the card carries the pair: a press
+	# while the cover steps in or the words type shows the card whole and
+	# opens the form in the same press (B114; it used to do nothing). A click
+	# needs the pair on screen. Every other press, and every press while no
+	# form pair is shown, is handled below as it always was.
+	if not form_pair.is_empty() and _ceremony \
+			and (_is_form_key(event) or _is_pad_form(event) or _is_form_click(event)):
+		_arrive_whole()
 		form_requested.emit()
 		_mark_input_handled()
 		return
@@ -603,12 +606,27 @@ func _is_click(event: InputEvent) -> bool:
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
 
 
-## O opens the form. Ctrl, alt and meta belong to the browser and the desktop,
-## and a repeated key is not a new press.
+## O opens the form, read as the pause menu reads it (InputGlyphs.is_form_key).
 func _is_form_key(event: InputEvent) -> bool:
-	var key := event as InputEventKey
-	return key != null and key.pressed and not key.echo and key.keycode == KEY_O \
-		and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
+	return InputGlyphs.is_form_key(event)
+
+
+## Pad Y is the form's button on a card that carries the pair (B108). On the
+## card it has no other job: the board and the log wait behind any card.
+func _is_pad_form(event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_Y
+
+
+## The cover whole, the beat's hold over, the words out: what a press of the
+## form key leaves behind, so the player comes back to a card they can read.
+func _arrive_whole() -> void:
+	if _veiling:
+		_end_veil(true)
+	if _holding:
+		_end_hold(true)
+	if _revealing:
+		_finish_reveal()
 
 
 ## A left click on the form pair, in the coordinates the click arrives in.
