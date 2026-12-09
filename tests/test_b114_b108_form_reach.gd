@@ -42,6 +42,7 @@ func run(a) -> void:
 	_o_while_arriving(a)
 	_o_by_place(a)
 	_pad_reaches_the_form(a)
+	_pause_o_by_place(a)
 	InputGlyphs.pad = false
 	SettingsService.portal_forced = -1
 	SettingsService.demo_forced = -1
@@ -232,6 +233,63 @@ func _pad_cards_outside_the_demo(a) -> void:
 	var source := FileAccess.get_file_as_string("res://scripts/app/main.gd")
 	a.equals(source.count("not InputGlyphs.pad and dialogue != null and dialogue.has_method(\"set_form_pair\")"), 0,
 		"B108: no card hides the form pair from a pad")
+
+
+## The pause menu reads O the same way as the cards (B114 follow-up, 10/12):
+## by name, label, or place when the layout gives no Latin letter. On Dvorak
+## the R in O's place is R, and arms the erase as R does.
+func _pause_o_by_place(a) -> void:
+	var helper = DemoHelper.new()
+	var main = helper._boot(a, "user://saves_test_b114_pause_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	main.form_opener = _opener
+	main._dismiss_title()
+	main._dialogue_queue.clear()
+	main.dialogue.dismiss()
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	main._unhandled_input(esc)
+	var menu = main.pause_menu
+	a.is_true(menu.visible, "pause setup: ESC pauses")
+	a.equals(String(menu.form_pair_text()), KEY_EN, "pause setup: the footer names O")
+	_opened.clear()
+	_answer = true
+	var cyrillic := InputEventKey.new()
+	cyrillic.keycode = 0x0449 as Key
+	cyrillic.physical_keycode = KEY_O
+	cyrillic.pressed = true
+	menu._unhandled_input(cyrillic)
+	a.equals(_opened.size(), 1, "pause: the key in O's place opens the form on a Cyrillic layout")
+	var composing := InputEventKey.new()
+	composing.physical_keycode = KEY_O
+	composing.pressed = true
+	menu._unhandled_input(composing)
+	a.equals(_opened.size(), 2, "pause: ...and while an IME names no key")
+	var labelled := InputEventKey.new()
+	labelled.key_label = KEY_O
+	labelled.pressed = true
+	menu._unhandled_input(labelled)
+	a.equals(_opened.size(), 3, "pause: ...and by its label alone")
+	var ctrl := InputEventKey.new()
+	ctrl.physical_keycode = KEY_O
+	ctrl.ctrl_pressed = true
+	ctrl.pressed = true
+	menu._unhandled_input(ctrl)
+	a.equals(_opened.size(), 3, "pause: a ctrl press in O's place opens nothing")
+	a.is_true(menu.visible, "pause: ...and the pause stays")
+	var dvorak := InputEventKey.new()
+	dvorak.keycode = KEY_R
+	dvorak.physical_keycode = KEY_O
+	dvorak.key_label = KEY_R
+	dvorak.pressed = true
+	menu._unhandled_input(dvorak)
+	a.equals(_opened.size(), 3, "pause: on Dvorak the R in O's place opens no form")
+	a.equals(menu.erase_armed(), true, "pause: ...it arms the erase, as R does")
+	menu.close()
+	main._set_paused(false)
+	helper._cleanup(main)
 
 
 func _card(a, helper, root: String):
