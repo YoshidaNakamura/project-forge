@@ -83,7 +83,7 @@ const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
 const COMPLETION_CODE_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const FOLLOW_LINE := "Follow GSMstudio on itch.io to hear when the next game is out."  # i18n
 const NEW_GAME_KEYS := "R new game"  # i18n
-const NEW_GAME_CONFIRM_KEYS := "R again erases this run and its code"  # i18n
+const NEW_GAME_CONFIRM_KEYS := "R again erases this run; the code stays"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
 ## A pad has no digits: its card says in words where the replays are - the
 ## title SELECT returns to lists a REPLAY entry per shift.

@@ -726,8 +726,8 @@ msgid "R new game"
 msgstr "R ván mới"
 
 #: scripts/app/main.gd
-msgid "R again erases this run and its code"
-msgstr "R lần nữa xoá ván và mã"
+msgid "R again erases this run; the code stays"
+msgstr "R lần nữa xoá ván, mã vẫn còn"
 
 #: scripts/app/main.gd
 #, c-format

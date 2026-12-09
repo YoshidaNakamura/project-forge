@@ -726,8 +726,8 @@ msgid "R new game"
 msgstr "R novo jogo"
 
 #: scripts/app/main.gd
-msgid "R again erases this run and its code"
-msgstr "R de novo apaga jogo e código"
+msgid "R again erases this run; the code stays"
+msgstr "R de novo apaga jogo, o código fica"
 
 #: scripts/app/main.gd
 #, c-format
