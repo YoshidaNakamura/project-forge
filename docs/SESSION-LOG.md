@@ -5251,3 +5251,23 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
     (one predicate, InputGlyphs.is_form_key), test first (red 5), 177
     suites TESTS PASSED. Its form pair stays hidden on a pad: over the
     pause Y goes to the title.
+- 2026-12-10 (cloud thread, Game Lab): BUILD 98 CANDIDATE ON BRANCH
+  claude/b98-candidate, by System Asus's word. Not merged into main, not
+  exported, nothing pushed to itch.
+  - Merged in order, no conflicts: main bb9851b, PR #5's branch
+    claude/project-thread-2tcrku (d34b939), claude/fs1-form-keys-pad (B114,
+    B108, pause-menu O), claude/project-thread-bbu5fb (opening option A,
+    CJK fonts re-cut). Opening option A stays the default; a comment over
+    OPENING_WHO in main.gd says how to switch to B or C.
+  - Cloud gates (Godot 4.7.1 Linux; the windowed ones under Xvfb, opengl3
+    on a software GPU): suite 178 suites TESTS PASSED (after a fresh
+    --editor --quit import: a stale import cache first failed the ja glyph
+    test on the re-cut font); check_translations.py 0 hard misses in all 8
+    languages; tools/test_check_completion_code.py passed; RUN_CERT PASSED
+    (26 shots); WALK_AUDIT PASSED 19 anchors; MOUSE_CERT PASSED, also with
+    --opening. VISUAL_CHECK fails 11 poses here and fails the same 11 on
+    main bb9851b in the same container, so it is this renderer, not the
+    branch: it must be run on the HP.
+  - HP only: VISUAL_CHECK (with and without --opening), EXIT_GATE, the
+    exports, verify_export.py, Craft pre-push, butler. Commands and hand
+    checks: /channel_private/forge-status.md in the project memory.
