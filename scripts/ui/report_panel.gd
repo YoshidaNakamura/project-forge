@@ -351,8 +351,25 @@ func _refresh_warning() -> void:
 	else:
 		# The offer belongs to a bar that files. Before a pick the bar asks
 		# for one and ENTER is inert, so the note is the fact alone.
-		var note := tr("NOT YET READ: %s.") % ", ".join(_unread_names)
+		var note := tr("NOT YET READ: %s.") % unread_list(_unread_names, TranslationServer.get_locale())
 		warning.text = note + tr(" You can still submit.") if chosen() else note
+
+
+## How the unread note sets card names apart, by language: [name pattern,
+## joint]. Japanese and Chinese card names carry their own commas
+## ("架台2-4、23:14に空", "2-4 号托架，23:14 已空"), so an ASCII ", " between
+## them hid where one name ended (T15 N4). There each name stands in its
+## language's quotes, listed with 、 (a region, "ja_JP" or "zh_CN", falls back
+## to its language). Everyone else: "A, B".
+const UNREAD_FORMS := {"ja": ["「%s」", "、"], "zh": ["“%s”", "、"]}
+
+
+static func unread_list(names: Array, locale: String) -> String:
+	var form: Array = UNREAD_FORMS.get(locale, UNREAD_FORMS.get(locale.get_slice("_", 0), ["%s", ", "]))
+	var parts: Array[String] = []
+	for name in names:
+		parts.append(String(form[0]) % String(name))
+	return String(form[1]).join(parts)
 
 
 var central_question := ""
