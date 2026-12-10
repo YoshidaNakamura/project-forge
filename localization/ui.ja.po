@@ -390,8 +390,8 @@ msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smell
 msgstr "Ｃ区画の次は配置替えだ。育成リングＢ、それからＧ。私の上着には、まだリングＢの再生水の臭いが残ってる。Ｇに何が置いてあるのか、誰も教えてくれなかった。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
-msgstr "最後に報告書を出す。区画主任のIlyanが一行残らず読む。記録するのは証明できることだけ。レーン2の時計がまたずれてたら、どっちにずれたか書いといて。"
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgstr "最後に報告書を出す。区画主任のIlyanが一行残らず読む。記録するのは証明できることだけ。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"

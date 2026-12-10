@@ -389,8 +389,8 @@ msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smell
 msgstr "Xong Khoang C họ sẽ luân chuyển bạn: Vòng trồng trọt B, rồi đến G. Áo khoác tôi vẫn còn mùi nước tái chế ở Vòng B. Họ giữ gì ở G thì chẳng ai nói cho tôi."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
-msgstr "Cuối ca bạn nộp báo cáo, và Ilyan, trưởng khoang, đọc từng dòng. Chỉ ghi những gì bạn chứng minh được. Nếu đồng hồ ở Làn 2 lại lệch, ghi lại nó lệch về phía nào."
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgstr "Cuối ca bạn nộp báo cáo, và Ilyan, trưởng khoang, đọc từng dòng. Chỉ ghi những gì bạn chứng minh được."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"

@@ -386,7 +386,7 @@ msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smell
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
