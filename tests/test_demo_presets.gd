@@ -28,8 +28,9 @@ func _presets(a) -> void:
 	while cfg.has_section("preset.%d" % at):
 		names.append(String(cfg.get_value("preset.%d" % at, "name", "")))
 		at += 1
-	a.equals(names, ["Windows Prototype", "Web", "Web Music", "Web CrazyGames", "Windows Epic", "Web Demo", "Web Demo Music"],
-		"seven presets: the five old ones, then Web Demo and Web Demo Music")
+	# T22 (10/12): Windows Full follows the demo's two (tests/test_t22_windows_full.gd).
+	a.equals(names, ["Windows Prototype", "Web", "Web Music", "Web CrazyGames", "Windows Epic", "Web Demo", "Web Demo Music", "Windows Full"],
+		"eight presets: the five old ones, Web Demo and Web Demo Music, then Windows Full (T22)")
 	# Batch 85 (Minh, 03/12): the demo opens on the opening scene.
 	_copy_of(a, cfg, "preset.5", "preset.1", "Web Demo", "demo_shift1,opening_trial", "build/web_demo/index.html")
 	# T5 (10/12): the demo's pack carries shift one's music and no ICU copy

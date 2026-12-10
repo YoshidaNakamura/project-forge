@@ -21,6 +21,10 @@ extends SceneTree
 ##       add `-- --demo` to play the web demo (shift one only): the run stops
 ##       on the demo's end card, shot as is and again after a blocked tab
 ##       (its "note it down" line). Not a full-run certificate.
+##       add `-- --full` to play the "Windows Full" build that is sold (T22:
+##       sell_build and opening_trial pinned on): the same full run to the
+##       good ending, and no code, form key, form link or follow line may be
+##       on screen at any point of it.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
@@ -42,6 +46,16 @@ var _pad := false
 var _lang := ""
 ## `--demo`: the web demo pinned on; the run ends on its end card.
 var _demo := false
+## `--full`: the sold build pinned on. Frames watched for beta words, frames
+## that showed any, and what the first one showed.
+var _full := false
+var _sell_frames := 0
+var _sell_bad := 0
+var _sell_first_bad := ""
+var _sell_re: RegEx = null
+var _sell_words: Array[String] = []
+var _full_from := ""
+var _full_end_shot := false
 var _out := OUT
 ## Ticks spent waiting for the report's FILED stamp to go, frames the stamp
 ## has been seen standing (shot on its second, once drawn), and whether the
@@ -115,6 +129,12 @@ func _initialize() -> void:
 	if _demo:
 		SettingsService.demo_forced = 1
 		_out = OUT + "_demo"
+	_full = OS.get_cmdline_user_args().has("--full")
+	if _full:
+		# The preset's two features: the store rule and the opening scene.
+		SettingsService.sell_forced = 1
+		_opening = true
+		_out = OUT + "_full"
 	if _opening:
 		SettingsService.opening_forced = 1
 	for arg in OS.get_cmdline_user_args():
@@ -145,6 +165,7 @@ func _initialize() -> void:
 ## between milestones. Each stage settles, checks, shoots, moves on.
 func _process(_delta: float) -> bool:
 	_watch_glyphs()
+	_watch_sell()
 	_wait += 1
 	if _wait < SETTLE:
 		return false
@@ -272,6 +293,15 @@ func _process(_delta: float) -> bool:
 				_stage = 30
 				_walkout = 0
 				return false
+			if _full and not main.next_chapter_path().is_empty():
+				# `--full`: the shift's closing card is played the way a
+				# player meets it (stage 40), since it is the card that
+				# carried shift one's code and the form key.
+				_stage = 40
+				_walkout = 0
+				_full_from = String(main.chapter_path)
+				_full_end_shot = false
+				return false
 			if main.advance_to_next_chapter():
 				_chapter += 1
 				# The bookends (R3-08): the chapter card with its words in, then
@@ -350,10 +380,13 @@ func _process(_delta: float) -> bool:
 			if is_instance_valid(main) and main.progress != null and main.progress.has_method("clear"):
 				main.progress.clear()
 			_report_glyphs()
+			_report_sell()
 			if _failures.is_empty():
 				var passed_tail: String = " (on a gamepad)" if _pad else ""
 				if _reload:
 					passed_tail += " with %d reloads" % _reloads
+				if _full:
+					passed_tail += " (Windows Full: no code or form on %d frames)" % _sell_frames
 				if _demo:
 					print("RUN_CERT DEMO PASSED: shift one to the demo end card, %d shots%s" % [_shot_index, passed_tail])
 					return true
@@ -368,6 +401,29 @@ func _process(_delta: float) -> bool:
 				# used to see 0 and had only the printed line to go by.
 				quit(1)
 			return true
+		40:
+			# `--full`: payoff card, then the shift's closing card, by key,
+			# until the next shift has begun.
+			if String(main.chapter_path) != _full_from:
+				_check(_full_end_shot, "Windows Full: shift %d's closing card was on screen" % (_chapter + 1))
+				_chapter += 1
+				_stage = 16
+				_wait = SETTLE - 30
+				return false
+			_walkout += 1
+			if _walkout > 80:
+				_check(false, "Windows Full: shift %d's closing card leads to the next shift" % (_chapter + 1))
+				_stage = 15
+				return false
+			if main.dialogue != null and main.dialogue.visible:
+				if bool(main._chapter_end_shown) and not _full_end_shot:
+					_full_end_shot = true
+					_shot("ch%d_shift_end" % (_chapter + 1))
+				_tap_code(KEY_ENTER)
+			else:
+				main._on_dialogue_dismissed()
+			_wait = SETTLE - 6
+			return false
 		30:
 			# `--demo`: on to the demo's end card, its words all out. Stages
 			# 30-31 are the demo's own: 18-26 belong to `--reload`, and match
@@ -539,6 +595,66 @@ func _watch_glyphs() -> void:
 		_glyph_wrong += 1
 		if _glyph_first_wrong.is_empty():
 			_glyph_first_wrong = " - first at stage %d, chapter %d" % [_stage, _chapter + 1]
+
+
+## `--full`: every frame, the words on screen and the form/code state behind
+## the cards and the pause menu. Nothing may name a code, the form, the form
+## key or the follow line.
+func _watch_sell() -> void:
+	if not _full or not is_instance_valid(main):
+		return
+	if _sell_re == null:
+		_sell_re = RegEx.create_from_string("(FRG|FS1|FP1)-[0-9A-Z]{4}-[0-9A-Z]{4}")
+		var consts: Dictionary = main.get_script().get_script_constant_map()
+		for key in ["FORM_KEY", "FORM_BLOCKED", "FORM_SEND_LINE", "COMPLETION_CODE_HINT", "SHIFT_ONE_CODE_HINT", "FOLLOW_LINE", "DEMO_END_LINE"]:
+			var words := tr(String(consts.get(key, "")))
+			if not words.is_empty():
+				_sell_words.append(words)
+		_sell_words.append_array(["itch.io", "docs.google"])
+	_sell_frames += 1
+	var seen: Array[String] = []
+	_texts_on_screen(root, seen)
+	if main.dialogue != null:
+		seen.append("form_pair=" + String(main.dialogue.form_pair))
+	seen.append("card_form_code=" + String(main._card_form_code))
+	seen.append("progress_code=" + String(main.progress_code()))
+	seen.append("stored_code=" + String(main.stored_completion_code()))
+	if main.pause_menu != null:
+		seen.append("pause_form=" + String(main.pause_menu.form_pair_text()))
+	for text in seen:
+		var bad := _sell_re.search(text) != null
+		if not bad:
+			for words in _sell_words:
+				if text.contains(words):
+					bad = true
+					break
+		if not bad and text.begins_with("form_pair=") and text != "form_pair=":
+			bad = true
+		if bad:
+			_sell_bad += 1
+			if _sell_first_bad.is_empty():
+				_sell_first_bad = "stage %d, chapter %d: %s" % [_stage, _chapter + 1, text.left(160).replace("\n", " / ")]
+			return
+
+
+func _texts_on_screen(node: Node, out: Array[String]) -> void:
+	if node is CanvasItem and not (node as CanvasItem).is_visible_in_tree():
+		return
+	if node is Label:
+		out.append(String((node as Label).text))
+	elif node is RichTextLabel:
+		out.append((node as RichTextLabel).get_parsed_text())
+	elif node is Button:
+		out.append(String((node as Button).text))
+	for child in node.get_children():
+		_texts_on_screen(child, out)
+
+
+func _report_sell() -> void:
+	if not _full:
+		return
+	_check(_sell_frames > 0, "Windows Full: the run was watched for beta words (%d frames)" % _sell_frames)
+	_check(_sell_bad == 0, "Windows Full: no code, form or follow line on any frame (%d bad; first: %s)" % [_sell_bad, _sell_first_bad])
 
 
 func _report_glyphs() -> void:

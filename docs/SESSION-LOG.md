@@ -5310,3 +5310,28 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
   check_translations 0 hard misses x8. NOT CHECKED: native read; real GPU;
   in ja/zh the Latin letters (C, B, G, 2) draw smaller than the CJK at 18 px,
   as they already do elsewhere in the game.
+- 2026-12-10 (cloud thread T22, Game Lab): "WINDOWS FULL" PRESET, the full
+  game as a sold download, on branch claude/full-sell (from 8b3413b), by
+  System Asus's word. Not exported, nothing pushed to itch, no price.
+  - New export feature sell_build (SettingsService.sell_build(), pinned by
+    sell_forced); store_build() is now portal or Epic or sell, so the
+    existing rule hides the FS1 and FRG/FP1 codes, the form key and link,
+    and the follow line. preset.7 "Windows Full": sell_build,opening_trial,
+    build/windows-full/ProjectForge.exe, every other key and option equal
+    to Windows Prototype's. Keeps F11, the DISPLAY row and ESC; no
+    achievements (no epic_achievements).
+  - Tests first: tests/test_t22_windows_full.gd red 27, then green;
+    test_demo_presets and test_lo86_opening_presets now expect the eighth
+    preset. Suite TESTS PASSED (Godot 4.7.1 Linux headless).
+  - tools/playtest_run.gd -- --full: the whole run to the good ending with
+    the sold build pinned, the shift closing cards played by key, and every
+    frame checked (visible Label/RichTextLabel/Button text, the card's form
+    key, the card code, progress and kept codes, the pause menu's form pair)
+    for a code, form words, itch.io or the follow line. Under Xvfb:
+    --full PASSED 28 shots, 0 bad of 1445 frames; --demo and plain PASSED.
+    Mutants caught: store_build without sell_build (RUN_CERT and 24 test
+    failures); FS1 lines without the store check (RUN_CERT, 66 bad frames).
+  - Fresh-context review: 0 blocking. Not covered: text drawn with
+    draw_string and the hidden key-row labels are checked through their
+    data, not pixels; an FRG code is still minted into progress.json
+    (never shown). HP only: export "Windows Full", run the exe, VISUAL_CHECK.

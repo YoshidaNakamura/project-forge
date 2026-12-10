@@ -26,6 +26,13 @@ const EPIC_FEATURE := "epic_store"
 ## back to -1; a shipped build reads the export feature.
 static var epic_forced: int = -1
 
+## The full game sold as a download (the "Windows Full" preset, T22): a store
+## build in all but name, so it shows no code, no form and no follow line.
+const SELL_FEATURE := "sell_build"
+## The harness pins the sell build before boot (0 off, 1 on) and puts this
+## back to -1; a shipped build reads the export feature.
+static var sell_forced: int = -1
+
 const DEMO_FEATURE := "demo_shift1"
 ## The harness pins the demo before boot (0 off, 1 on) and puts this
 ## back to -1; a shipped build reads the export feature.
@@ -50,6 +57,12 @@ static func epic_build() -> bool:
 	return OS.has_feature(EPIC_FEATURE)
 
 
+static func sell_build() -> bool:
+	if sell_forced == 0 or sell_forced == 1:
+		return sell_forced == 1
+	return OS.has_feature(SELL_FEATURE)
+
+
 static func demo_build() -> bool:
 	if demo_forced == 0 or demo_forced == 1:
 		return demo_forced == 1
@@ -62,9 +75,10 @@ static func opening_trial() -> bool:
 	return OS.has_feature(OPENING_FEATURE)
 
 
-## A storefront build may not point off itself (portal or Epic).
+## A storefront build may not point off itself (portal, Epic, or the full
+## game sold as a download).
 static func store_build() -> bool:
-	return portal_build() or epic_build()
+	return portal_build() or epic_build() or sell_build()
 
 
 ## JavaScriptBridge.eval gives a JS boolean back as an int, not a bool.
