@@ -5,6 +5,8 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 signal ready_to_play
 
 const TRACKS: Array[String] = [
+	"res://assets/audio/title_music.ogg",
+	"res://assets/audio/intro_music.ogg",
 	"res://assets/audio/cargo_music.ogg",
 	"res://assets/audio/growth_music.ogg",
 	"res://assets/audio/holding_music.ogg",
@@ -14,7 +16,11 @@ const TRACKS: Array[String] = [
 ## The demo stops on shift one's card, so its pack (preset "Web Demo Music")
 ## carries shift one's music alone (T5, 10/12): wanting all four there would
 ## throw the pack away on every visit and leave the demo silent.
+## Music areas (10/12): the demo also plays the title's piece and the intro
+## tape, so those ride with shift one's.
 const DEMO_TRACKS: Array[String] = [
+	"res://assets/audio/title_music.ogg",
+	"res://assets/audio/intro_music.ogg",
 	"res://assets/audio/cargo_music.ogg",
 ]
 

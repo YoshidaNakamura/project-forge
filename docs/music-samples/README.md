@@ -17,3 +17,5 @@ Known limits:
 - Sample 1 fits English only. In the game each language runs 45-70 s, so the real cue would be built per frame (one segment per frame, cut on the frame change), not as one fixed file.
 - Sample 2's room tone is quiet on purpose; on laptop speakers it may be close to silent. Listen once on headphones and once on the laptop.
 - Sample 3 also changes the timbre (soft electric-piano and glass instead of pure sines, plus a room reverb), so it tests two things at once.
+
+**Superseded 10/12**: Minh's music-areas brief replaced these samples (System Asus: they were not sent to Minh). The real pieces are in `assets/audio/*_music.ogg` on branch `claude/music-areas`; see the table at the top of `docs/music-options.md`.

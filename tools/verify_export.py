@@ -69,7 +69,7 @@ func _initialize() -> void:
 def required_paths(demo: bool = False) -> list[str]:
     """Everything the shipped game reads at runtime, derived from the content
     itself so a new chapter is covered the moment it is registered. The demo
-    (build/web_demo) stops on shift one's card: it plays shift one's music
+    (build/web_demo) stops on shift one's card: it plays the title's, the intro's and shift one's music
     only, and never the finale (T5, 10/12)."""
     paths = [
         "res://content/chapters.json",
@@ -83,6 +83,9 @@ def required_paths(demo: bool = False) -> list[str]:
         "res://assets/fonts/fusion_pixel_ja.otf",
         "res://assets/fonts/licenses/fusion-pixel/OFL.txt",
     ]
+    # Music areas (10/12): the title's piece and the intro tape play in the
+    # demo too; the finale only in the full game.
+    paths[3:3] = ["res://assets/audio/title_music.ogg", "res://assets/audio/intro_music.ogg"]
     if not demo:
         paths.insert(3, "res://assets/audio/finale_music.ogg")
     listed = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))
@@ -155,7 +158,7 @@ def verify(pack: Path, paths: list[str], source_time: float, source_path) -> boo
     return True
 
 
-DEMO_MUSIC = "cargo_music.ogg"
+DEMO_MUSIC = ["title_music.ogg", "intro_music.ogg", "cargo_music.ogg"]
 ICU_DATA = "icudt_godot.dat"
 
 
@@ -177,9 +180,9 @@ def check_demo_music_pack(index_pck: Path) -> bool:
     files = list_pck(music)
     ok = True
     imported = sorted(n for n in files if n.startswith(".godot/imported/") and ".ogg-" in n)
-    wanted = [n for n in imported if n.split("/")[-1].startswith(DEMO_MUSIC + "-")]
-    if len(wanted) != 1 or len(imported) != 1:
-        print(f"  {music.name}: carries {len(imported)} tracks, wanted {DEMO_MUSIC} alone: {imported}")
+    have = sorted({n.split("/")[-1].split(".ogg-")[0] + ".ogg" for n in imported})
+    if have != sorted(DEMO_MUSIC) or len(imported) != len(DEMO_MUSIC):
+        print(f"  {music.name}: carries {imported}, wanted exactly {DEMO_MUSIC}")
         ok = False
     if ICU_DATA in files:
         print(f"  {music.name}: carries a copy of {ICU_DATA} ({files[ICU_DATA] / 1e6:.2f} MB)")
@@ -189,7 +192,7 @@ def check_demo_music_pack(index_pck: Path) -> bool:
         ok = False
     total = sum(files.values())
     if ok:
-        print(f"  {music.name}: {len(files)} files, {total / 1e6:.2f} MB, {DEMO_MUSIC} alone, no ICU copy")
+        print(f"  {music.name}: {len(files)} files, {total / 1e6:.2f} MB, {', '.join(DEMO_MUSIC)} only, no ICU copy")
         print("DEMO_MUSIC_PACK_OK")
     else:
         print("DEMO_MUSIC_PACK_FAILED")

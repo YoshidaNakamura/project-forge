@@ -44,6 +44,14 @@ var opening: Control = null
 var intro: Control = null
 var intro_cutscene := true
 var music_bed: AudioStreamPlayer
+## Music areas (Minh, 10/12): one piece per part of the game. A change of
+## piece is a cross-fade: the old piece goes on in MusicTail (made on first
+## use, same bus, plays under the pause) and fades out while the bed fades in.
+var music_tail: AudioStreamPlayer
+var _music_fader: MusicFader = null
+## Headless runs (the suite, the certs) set pieces without fading, so the
+## volume they read is the settled one; a test turns this on to see the fade.
+var music_fades_headless := false
 var tension_bed: AudioStreamPlayer
 var _music_pack: Node = null
 var _music_pack_test_off := false
@@ -408,7 +416,7 @@ func boot() -> void:
 		return
 
 	content = loaded["value"]
-	_apply_chapter_music()
+	_apply_area_music()
 	_spawn_room()
 	chapter.configure(content["thresholds"], int(content.get("action_budget", 0)))
 	evidence.configure(content["clues"])
@@ -505,6 +513,7 @@ func boot() -> void:
 		else:
 			title_screen.call("configure", _resume_label(), _progress_summary())
 			title_screen.show()
+			_apply_area_music()
 			_kick_music_pack()
 		_sync_player_controls()
 	else:
@@ -559,6 +568,7 @@ func _on_language_chosen(code: String) -> void:
 	if title_screen != null:
 		title_screen.call("configure", _resume_label(), _progress_summary())
 		title_screen.show()
+		_apply_area_music()
 		_kick_music_pack()
 	_sync_player_controls()
 
@@ -573,10 +583,7 @@ func _kick_music_pack() -> void:
 
 
 func _on_music_pack_ready() -> void:
-	if final_choice != null and final_choice.visible:
-		_play_music("res://assets/audio/finale_music.ogg")
-	else:
-		_apply_chapter_music()
+	_apply_area_music()
 
 
 ## Into the shift: its card and its briefing - unless the record was saved on
@@ -674,7 +681,10 @@ func _start_intro(from_title: bool) -> void:
 	intro = load("res://scripts/ui/intro_cutscene.gd").new()
 	layer.add_child(intro)
 	intro.finished.connect(_on_intro_finished.bind(from_title))
+	if intro.has_signal("frame_shown"):
+		intro.frame_shown.connect(_on_intro_frame)
 	intro.present()
+	_apply_area_music()
 
 
 func _drop_intro() -> void:
@@ -688,6 +698,7 @@ func _drop_intro() -> void:
 
 func _on_intro_finished(from_title: bool) -> void:
 	_drop_intro()
+	_apply_area_music()
 	if settings != null and settings.has_method("set_intro_seen") and not settings.intro_seen():
 		settings.set_intro_seen(true)
 		settings.save_settings()
@@ -1016,6 +1027,7 @@ func _dismiss_title() -> void:
 	if title_screen != null:
 		title_screen.hide()
 	_open_shift()
+	_apply_area_music()
 
 
 ## Q in the pause menu (studio review, R2-10): the shift is saved where it
@@ -1994,9 +2006,7 @@ func _offer_final_choice() -> void:
 		_stop_tension_fade()
 		tension_bed.stop()
 		tension_bed.stream = null
-	if music_bed != null:
-		music_bed.volume_db = 0.0
-	_play_music("res://assets/audio/finale_music.ogg")
+	_play_music(FINALE_MUSIC)
 	# Read again in the language read now: loaded once at boot, the question
 	# and the endings stayed in the language the run started in (QA, 21/10).
 	endings.load_content(EndingResolver.CONTENT_PATH, _story_locale())
@@ -2224,7 +2234,7 @@ func advance_to_next_chapter() -> bool:
 	chapter_path = next_path
 	content = loaded["value"]
 	_transcript = []
-	_apply_chapter_music()
+	_apply_area_music()
 	_spawn_room()
 	var budget := int(content.get("action_budget", 0))
 	chapter.configure(content["thresholds"], budget)
@@ -2605,7 +2615,7 @@ func _apply_room_alert() -> void:
 ## from every path that changes the tension state, so a score left ducked by
 ## an older build comes back up.
 func _sync_music_duck() -> void:
-	if music_bed == null:
+	if music_bed == null or music_fading():
 		return
 	music_bed.volume_db = 0.0
 
@@ -2686,9 +2696,41 @@ func _story_locale() -> String:
 
 ## The chapter's score: named by the content, tolerated when absent, never
 ## restarted when unchanged.
+const TITLE_MUSIC := "res://assets/audio/title_music.ogg"
+const INTRO_MUSIC := "res://assets/audio/intro_music.ogg"
+const FINALE_MUSIC := "res://assets/audio/finale_music.ogg"
+## The intro tape is six sections of this length, one per frame
+## (tools/generate_prototype_music.py INTRO_SECTION): longer than any
+## language's longest frame, so a frame never runs into the next section.
+const INTRO_SECTION := 16.0
+const MUSIC_FADE_IN := 2.5
+const MUSIC_FADE_OUT := 3.0
+## A jump between intro sections, at a frame's cut.
+const INTRO_FADE := 0.4
+const MUSIC_FLOOR_DB := -40.0
+
+
+## The piece that belongs to this moment: the decision, the intro tape, the
+## front door (title or language picker), else the shift's room.
+func music_area_path() -> String:
+	if final_choice != null and final_choice.visible:
+		return FINALE_MUSIC
+	if intro_up():
+		return INTRO_MUSIC
+	if not _title_dismissed and ((title_screen != null and title_screen.visible) or language_picker_open()):
+		return TITLE_MUSIC
+	return String(content.get("music_audio", ""))
+
+
+func _apply_area_music() -> void:
+	_play_music(music_area_path())
+	if music_bed != null and music_bed.stream != null \
+			and String(music_bed.stream.resource_path) == INTRO_MUSIC and intro_up():
+		_seek_intro_section(intro.frame_index(), false)
+
+
 func _apply_chapter_music() -> void:
-	var path := String(content.get("music_audio", ""))
-	_play_music(path)
+	_play_music(String(content.get("music_audio", "")))
 
 
 func _play_music(path: String) -> void:
@@ -2699,20 +2741,148 @@ func _play_music(path: String) -> void:
 	var stream: AudioStream = load(path)
 	if stream == null:
 		return
-	_enable_stream_loop(stream)
+	_enable_stream_loop(stream, path != INTRO_MUSIC)
 	if music_bed.stream != stream:
+		_hand_to_tail(MUSIC_FADE_OUT)
 		music_bed.stream = stream
 		if music_bed.is_inside_tree():
 			music_bed.play()
+		_fade_bed_in(MUSIC_FADE_IN)
 	elif music_bed.is_inside_tree() and not music_bed.playing:
 		music_bed.play()
 
 
-func _enable_stream_loop(stream: AudioStream) -> void:
+## Frame i of the intro shows: its own section of the tape.
+func _on_intro_frame(index: int) -> void:
+	_seek_intro_section(index, true)
+
+
+func _seek_intro_section(index: int, fade: bool) -> void:
+	if music_bed == null or music_bed.stream == null:
+		return
+	if String(music_bed.stream.resource_path) != INTRO_MUSIC:
+		return
+	var at := INTRO_SECTION * clampi(index, 0, 5)
+	if fade:
+		_hand_to_tail(INTRO_FADE)
+	_intro_section = clampi(index, 0, 5)
+	if music_bed.is_inside_tree():
+		music_bed.play(at)
+	if fade:
+		_fade_bed_in(INTRO_FADE)
+
+
+var _intro_section := 0
+
+
+## For the tests: which section of the intro tape was last asked for.
+func intro_music_section() -> int:
+	return _intro_section
+
+
+func music_fading() -> bool:
+	return _music_fader != null and _music_fader.bed_busy()
+
+
+## For the tests: run any fade in flight to its end.
+func finish_music_fade() -> void:
+	if _music_fader != null:
+		_music_fader.step(60.0)
+
+
+func _fades_on() -> bool:
+	return _live() or music_fades_headless
+
+
+func _fader() -> MusicFader:
+	if _music_fader == null:
+		_music_fader = MusicFader.new()
+		_music_fader.name = "MusicFader"
+		_music_fader.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_music_fader)
+	_music_fader.bed = music_bed
+	return _music_fader
+
+
+## The piece now on the bed carries on in MusicTail, fading out.
+func _hand_to_tail(seconds: float) -> void:
+	if music_bed.stream == null or not _fades_on():
+		return
+	if music_tail == null:
+		music_tail = AudioStreamPlayer.new()
+		music_tail.name = "MusicTail"
+		music_tail.bus = music_bed.bus
+		music_tail.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(music_tail)
+	music_tail.stream = music_bed.stream
+	music_tail.volume_db = music_bed.volume_db
+	if music_tail.is_inside_tree():
+		music_tail.play(music_bed.get_playback_position() if music_bed.playing else 0.0)
+	var fader := _fader()
+	fader.tail = music_tail
+	fader.fade_tail(seconds)
+
+
+func _fade_bed_in(seconds: float) -> void:
+	if not _fades_on():
+		if _music_fader != null:
+			_music_fader.stop_bed()
+		music_bed.volume_db = 0.0
+		return
+	_fader().fade_bed_in(seconds)
+
+
+## Fades by hand, not by Tween: it runs under the pause (the score does) and
+## a test can step it without a live tree. Volumes move in dB on a sine ease.
+class MusicFader extends Node:
+	var bed: AudioStreamPlayer
+	var tail: AudioStreamPlayer
+	var _bed_left := 0.0
+	var _bed_len := 0.0
+	var _tail_left := 0.0
+	var _tail_len := 0.0
+	var _tail_from := 0.0
+
+	func bed_busy() -> bool:
+		return _bed_left > 0.0
+
+	func fade_bed_in(seconds: float) -> void:
+		_bed_len = maxf(0.01, seconds)
+		_bed_left = _bed_len
+		if bed != null:
+			bed.volume_db = MUSIC_FLOOR_DB
+
+	func stop_bed() -> void:
+		_bed_left = 0.0
+
+	func fade_tail(seconds: float) -> void:
+		_tail_len = maxf(0.01, seconds)
+		_tail_left = _tail_len
+		_tail_from = tail.volume_db if tail != null else 0.0
+
+	func _process(delta: float) -> void:
+		step(delta)
+
+	func step(delta: float) -> void:
+		if _bed_left > 0.0:
+			_bed_left = maxf(0.0, _bed_left - delta)
+			if bed != null:
+				var k := sin((1.0 - _bed_left / _bed_len) * PI * 0.5)
+				bed.volume_db = lerpf(MUSIC_FLOOR_DB, 0.0, k)
+		if _tail_left > 0.0:
+			_tail_left = maxf(0.0, _tail_left - delta)
+			if tail != null:
+				tail.volume_db = lerpf(_tail_from, MUSIC_FLOOR_DB, 1.0 - _tail_left / _tail_len)
+				if _tail_left <= 0.0:
+					tail.stop()
+					tail.stream = null
+
+
+func _enable_stream_loop(stream: AudioStream, looped: bool = true) -> void:
 	if stream == null:
 		return
 	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
+		(stream as AudioStreamOggVorbis).loop = looped
 
 
 ## The harness drives _unhandled_input directly, where there is no viewport to
@@ -4000,6 +4170,9 @@ const QUIT_AUDIO_RELEASE_SEC: float = 0.1
 ## Stop every player under Main and drop its stream. Safe when nothing has
 ## played, and safe to call again: a stopped player with no stream stays that way.
 func silence_for_quit() -> void:
+	if _music_fader != null:
+		_music_fader.stop_bed()
+		_music_fader.fade_tail(0.0)
 	var found: Array = find_children("*", "AudioStreamPlayer", true, false)
 	var index: int = 0
 	while index < found.size():

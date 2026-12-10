@@ -8,6 +8,7 @@ extends RefCounted
 const RoundTrip := preload("res://tests/test_save_round_trip.gd")
 const ROOT := "user://test_music_pack"
 const TRACKS := [
+	"res://assets/audio/title_music.ogg", "res://assets/audio/intro_music.ogg",
 	"res://assets/audio/cargo_music.ogg", "res://assets/audio/growth_music.ogg",
 	"res://assets/audio/holding_music.ogg", "res://assets/audio/finale_music.ogg",
 ]
@@ -26,7 +27,7 @@ func run(a) -> void:
 	a.equals(pack.on_web, false, "configure_for_test keeps the pack off the web")
 	a.equals(pack.needed(), false, "off the web nothing is fetched")
 	pack.on_web = true
-	a.equals(pack.needed(), false, "with all four tracks present nothing is fetched even on the web")
+	a.equals(pack.needed(), false, "with all six tracks present nothing is fetched even on the web")
 	pack.on_web = false
 	for path in TRACKS:
 		a.is_true(ResourceLoader.exists(path), "%s is loadable" % path)

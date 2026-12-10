@@ -27,7 +27,14 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 const MusicPack := preload("res://scripts/app/music_pack.gd")
 
 const CARGO := "res://assets/audio/cargo_music.ogg"
+## Music areas (10/12): the demo plays the title, the intro tape and shift
+## one, so its pack carries those three pieces and nothing else.
+const DEMO := [
+	"res://assets/audio/title_music.ogg", "res://assets/audio/intro_music.ogg",
+	"res://assets/audio/cargo_music.ogg",
+]
 const ALL := [
+	"res://assets/audio/title_music.ogg", "res://assets/audio/intro_music.ogg",
 	"res://assets/audio/cargo_music.ogg", "res://assets/audio/growth_music.ogg",
 	"res://assets/audio/holding_music.ogg", "res://assets/audio/finale_music.ogg",
 ]
@@ -49,16 +56,27 @@ func _presets(a) -> void:
 	a.is_true(not demo_music.is_empty() and not web_music.is_empty() and not demo.is_empty(), "the three web presets are there")
 	if demo_music.is_empty() or web_music.is_empty() or demo.is_empty():
 		return
-	a.equals(Array(cfg.get_value(demo_music, "export_files", PackedStringArray())), [CARGO],
-		"Web Demo Music packs shift one's music alone")
+	a.equals(Array(cfg.get_value(demo_music, "export_files", PackedStringArray())), DEMO,
+		"Web Demo Music packs the title's, the intro's and shift one's music, nothing else")
 	a.equals(String(cfg.get_value(demo_music, "custom_features", "")), "demo_music",
 		"Web Demo Music carries the feature demo_music (no ICU copy)")
 	a.equals(String(cfg.get_value(demo_music, "export_filter", "")), "resources", "...and still packs only the files it lists")
 	a.equals(Array(cfg.get_value(web_music, "export_files", PackedStringArray())), ALL,
-		"the full game's Web Music still packs all four tracks")
+		"the full game's Web Music packs all six pieces")
 	a.equals(String(cfg.get_value(web_music, "custom_features", "x")), "", "...with no feature: the full game's pack is not touched")
 	var text := FileAccess.get_file_as_string("res://export_presets.cfg")
 	a.equals(text.count("demo_music"), 1, "no other preset carries demo_music (the game keeps its ICU data)")
+	# A web preset that leaves the music to music.pck leaves all of it there:
+	# a piece forgotten here would ride in index.pck, before the first frame.
+	for section in cfg.get_sections():
+		if not section.begins_with("preset.") or section.ends_with(".options"):
+			continue
+		var excluded := String(cfg.get_value(section, "exclude_filter", ""))
+		if not excluded.contains("cargo_music.ogg"):
+			continue
+		for path in ALL:
+			a.is_true(excluded.contains(String(path).trim_prefix("res://")),
+				"%s keeps %s out of its main pack" % [cfg.get_value(section, "name", section), String(path).get_file()])
 
 
 ## Under demo_music the translation list is empty, so Godot packs no ICU data;
@@ -88,9 +106,9 @@ func _chapter_one_music(a) -> void:
 func _music_pack_wants(a) -> void:
 	SettingsService.demo_forced = 1
 	var pack = MusicPack.new()
-	a.equals(pack.tracks(), [CARGO], "in the demo MusicPack wants shift one's music alone")
+	a.equals(pack.tracks(), DEMO, "in the demo MusicPack wants the title's, the intro's and shift one's music")
 	SettingsService.demo_forced = 0
-	a.equals(pack.tracks(), ALL, "in the full game it wants all four")
+	a.equals(pack.tracks(), ALL, "in the full game it wants all six")
 	SettingsService.demo_forced = -1
 	pack.free()
 

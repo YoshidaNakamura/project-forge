@@ -4,6 +4,28 @@ Written 10/12/2026 on branch `claude/music-options` (from `claude/b99-candidate`
 Research and proposal only: **no audio file, script or preset was changed.**
 Minh listens to samples before anything is replaced.
 
+## DECISION 10/12: music areas (replaces directions A and B below)
+
+Minh (10/12, via System Asus): "mỗi 1 phần chơi trong game nên có 1 nhạc tương ứng, có nơi yên bình (phòng nhiều cây cối yên bình), có nơi bí ẩn (phòng tối), càng về cuối càng có chút rùng rợn của không gian vũ trụ". Built on branch `claude/music-areas`. Still the game's own generator (`tools/generate_prototype_music.py`): no outside, AI or copyrighted music.
+
+| Part of the game | Track | Mood | Instruments | Shape | Size |
+|---|---|---|---|---|---|
+| Title screen, language picker | `title_music.ogg` | cosmic, calm (the ship from outside) | wide pad, far glass "stars", the motif on soft piano | 96 s loop | 0.47 MB |
+| Intro cutscene (handover tape) | `intro_music.ogg` | the tape: warm, then cold, then two clocks that disagree, the heartbeat, the next decks, home | soft piano motif E-C-D-A, glass, clock ticks, 52 bpm heartbeat, tape hiss and wobble | 6 sections x 16 s; each frame jumps to its own section, so it fits every language (longest frame 14.3 s, de) | 0.79 MB |
+| Shift 1, Cargo Bay C | `cargo_music.ogg` | MYSTERY (cold, badly lit) | low reed carries the motif, muted mallets, glass, heartbeat in section B | 240 s loop: A 0:00-1:10, rest, B 1:38-2:48, rest, C 3:10-4:08; rests = bay hum, air, chiller relays | 1.95 MB |
+| Shift 2, Growth Ring B (plants) | `growth_music.ogg` | PEACEFUL; a shadow only in the last section | kalimba (plucked), breathy flute with the motif in major, warm lydian pads, water drops | 240 s loop, 3 sections + rests (fans, trickle, drops) | 1.95 MB |
+| Shift 3, Holding Row (Block G, dark) | `holding_music.ogg` | MYSTERY turning to COSMIC DREAD | bowed glass swelling in, low drone that beats, cluster chords, slow pulse, a Shepard tone falling forever in section C | 240 s loop, 3 sections + rests (deep hum, rumble, far groans of metal) | 1.52 MB |
+| Final decision (and the endings after it) | `finale_music.ogg` | COSMIC DREAD, peak | endless falling Shepard tone, 40 bpm heartbeat, chords a tritone apart, the motif in high glass | 150 s loop, no rests (the one all-music moment) | 0.67 MB |
+
+How it plays:
+- A shift's loop is 4 minutes, so a 12-15 minute shift hears each section 3-4 times, apart, instead of one 72 s loop 10-12 times. The rests (room sound only) last at most 45 s by construction (the generator refuses longer: `MAX_REST`), and the loop always comes back to music.
+- Every change of piece is a cross-fade (old piece out over 3 s in `MusicTail`, new piece in over 2.5 s); an intro frame change is a 0.4 s cross-fade into that frame's section. The fades run under the pause, like the score.
+- The motif E-C-D-A is heard first on the tape, then returns in every piece in that place's instrument (reed in the bay, flute in major among the plants, glass in Holding Row and the finale), so the score holds together.
+- Web: the demo's `music.pck` carries title + intro + cargo, about 3.2 MB (was 8.66 MB with the ICU copy; 1.05 MB with cargo alone after T5). The full web pack carries all six, about 7.3 MB. Encoded at 32 kHz, Vorbis q1: nothing above ~8 kHz is written, and quiet beds hold up at that rate (Minh's ears decide).
+- Tests: `tests/test_music_areas.gd` (right piece per part, loop lengths, fade and tail, intro sections, quit silences the tail); `tests/test_demo_music_pack_trim.gd` (pack lists, every web preset keeps all six out of index.pck); the generator's own checks (peak, level, spectrum, mono, seam, rests).
+
+---
+
 ## Tóm tắt (Vietnamese)
 
 - Cả 4 bản nhạc đang dùng là nhạc do code của game tự tạo (`tools/generate_prototype_music.py`), giấy phép sạch 100%.

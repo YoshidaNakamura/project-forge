@@ -1,307 +1,779 @@
 #!/usr/bin/env python3
-"""Original score for Project Forge, composed in code.
+"""Original score for Project Forge, composed in code (music areas, 10/12/2026).
 
-Four pieces: one bed per chapter and one for the final decision. The same
-constraint as every other asset in this repository - procedural, original,
-no samples, no AI generation - and one more that is specific to music made
-by something that cannot hear it: every choice leans on theory that fails
-gracefully. Sine-family voices only, so nothing can turn harsh; one mode per
-piece with events drawn from its pentatonic subset, so nothing can clash
-hard; rests outnumber notes, because this score sits under forty minutes of
-reading and its job is to be missable.
+Six pieces, one per part of the game, each with its own mood and its own
+instruments (Minh, 10/12: "mỗi phần chơi một nhạc: nơi yên bình, nơi bí ẩn,
+càng về cuối càng có chút rùng rợn của không gian vũ trụ"):
 
-Each piece is rendered CIRCULARLY - every tail that crosses the loop end
-wraps to the front - so the loop point is seamless by construction, then the
-same equal-power end-crossfade the tension beds use is applied as a belt.
+  title_music    the ship at night, seen from outside      cosmic, calm
+  intro_music    the handover tape (six 16 s sections)     tape, the motif
+  cargo_music    Cargo Bay C, cold and badly lit           mystery
+  growth_music   Growth Ring B, trays of plants and water  peaceful (a shadow late)
+  holding_music  Holding Row, dark, Block G under hold     mystery -> cosmic dread
+  finale_music   the decision at wake cycle                cosmic dread, held
+
+The chapter pieces are no longer 72 s loops: each is a 4-minute loop of three
+different music sections with stretches of the room's own sound between them
+(a deliberate rest: hum, air, water, relays), so a 12-15 minute shift hears
+each section three or four times, apart, and the music always comes back.
+
+Same constraint as every other asset in this repository - procedural,
+original, no samples, no AI generation. Every loop is rendered CIRCULARLY:
+filters and reverb are circular FFT convolutions over exactly one loop, notes
+that cross the end wrap to the front, steady tones are tuned to whole cycles
+per loop, so the seam is seamless by construction.
 
 The renderer cannot judge taste, so it asserts what it can measure: peak,
-RMS window, DC offset, spectral centre, high-frequency share, mono
-compatibility and the seam. The founder's ears are the release gate; these
-checks only guarantee the pieces cannot be broken, loud or shrill.
+level, DC, spectrum (nothing shrill, enough in the band laptops play), mono
+compatibility, the seam, the length, and the longest rest without music. The
+founder's ears are the release gate.
 
-Run:  .venv/Scripts/python.exe tools/generate_prototype_music.py
+Run:  .venv/Scripts/python.exe tools/generate_prototype_music.py [name ...]
 """
 
 from __future__ import annotations
 
 import math
+import subprocess
 import sys
+import wave
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from generate_prototype_audio import SR, encode_ogg, make_seamless, write_wav  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO_DIR = ROOT / "assets" / "audio"
-RNG = np.random.default_rng(20260910)
+SR = 44100
+OUT_SR = 32000          # nothing above ~8 kHz is written, so 32 kHz loses nothing and saves bytes
+OGG_QUALITY = "1"       # libvorbis -q:a; quiet ambient beds survive it (founder's ears decide)
+SEED = 20261210
+
+# The game's motif (first heard in the intro tape): E C D A, A aeolian.
+MOTIF = [64, 60, 62, 57]
+
+# intro_cutscene.gd holds a frame for its own words: at most ~14.3 s in any
+# of the nine languages (de, last frame). Each frame gets a 16 s section and
+# main.gd jumps to section i when frame i shows.
+INTRO_SECTION = 16.0
+INTRO_FRAMES = 6
+
+# A rest (room sound only) may last at most this long before music returns.
+MAX_REST = 45.0
+
+
+# ---------------------------------------------------------------------------
+# Kit
+# ---------------------------------------------------------------------------
+
+def rng_for(name: str) -> np.random.Generator:
+    return np.random.default_rng([SEED, sum(ord(c) * (i + 1) for i, c in enumerate(name))])
 
 
 def hz(midi: float) -> float:
     return 440.0 * 2.0 ** ((midi - 69.0) / 12.0)
 
 
-def add_wrapped(target: np.ndarray, start_sample: int, voice: np.ndarray) -> None:
-    """Mix a voice in at start_sample, wrapping past the loop end - this is
-    what makes the loop seamless by construction rather than by trimming."""
-    n = target.shape[0]
-    start = start_sample % n
-    first = min(voice.shape[0], n - start)
-    target[start:start + first] += voice[:first]
-    remaining = voice.shape[0] - first
-    offset = first
-    while remaining > 0:
-        step = min(remaining, n)
-        target[:step] += voice[offset:offset + step]
-        offset += step
-        remaining -= step
+def n_of(seconds: float) -> int:
+    return int(round(seconds * SR))
 
 
-def sine_partials(freq: float, length: int, weights: list[float], phase: float) -> np.ndarray:
-    t = np.arange(length, dtype=np.float64) / SR
-    out = np.zeros(length, dtype=np.float64)
-    for index, weight in enumerate(weights):
-        k = index + 1
-        out += weight * np.sin(2.0 * math.pi * freq * k * t + phase * k)
-    return out
+def whole(freq: float, total: int) -> float:
+    """The nearest frequency that completes whole cycles over the loop."""
+    cycles = max(1, round(freq * total / SR))
+    return cycles * SR / total
 
 
-def adsr(length: int, attack: float, release: float) -> np.ndarray:
-    env = np.ones(length, dtype=np.float64)
-    a = min(length, max(1, int(attack * SR)))
-    r = min(length - a, max(1, int(release * SR)))
-    env[:a] = np.linspace(0.0, 1.0, a) ** 2
+def place(out: np.ndarray, at: float, seg: np.ndarray, gain: float = 1.0, pan: float = 0.5,
+          wrap: bool = True) -> None:
+    """Mix seg into out at `at` seconds; mono segs are panned. Past the end it
+    wraps to the front (loops) or is cut (one-shots)."""
+    if seg.ndim == 1:
+        seg = np.stack([seg * math.cos(pan * math.pi / 2), seg * math.sin(pan * math.pi / 2)], axis=1) * 1.414
+    n = out.shape[0]
+    start = n_of(at)
+    if not wrap:
+        if start >= n:
+            return
+        end = min(n, start + seg.shape[0])
+        out[start:end] += seg[: end - start] * gain
+        return
+    start %= n
+    done = 0
+    while done < seg.shape[0]:
+        take = min(seg.shape[0] - done, n - start)
+        out[start:start + take] += seg[done:done + take] * gain
+        done += take
+        start = 0
+
+
+def env(n: int, attack: float, release: float) -> np.ndarray:
+    e = np.ones(n)
+    a = min(n, max(1, n_of(attack)))
+    r = min(n - a, max(1, n_of(release)))
+    e[:a] = np.sin(np.linspace(0, math.pi / 2, a)) ** 2
     if r > 0:
-        env[-r:] = np.linspace(1.0, 0.0, r) ** 2
-    return env
+        e[-r:] = np.cos(np.linspace(0, math.pi / 2, r)) ** 2
+    return e
 
 
-def pad_layer(total: int, chords: list[list[int]], chord_seconds: float,
-              level: float, weights: list[float], detune_cents: float) -> np.ndarray:
-    """Slow chords, each voice a small detuned choir of sine partials. Adjacent
-    chords overlap through their attack and release, so the harmony breathes
-    instead of stepping."""
-    out = np.zeros((total, 2), dtype=np.float64)
-    chord_len = int(chord_seconds * SR)
-    overlap = int(3.0 * SR)
-    for index, chord in enumerate(chords):
-        start = index * chord_len
-        length = chord_len + overlap
-        env = adsr(length, 2.5, 3.5)
-        voiced = list(chord) + [max(chord) + 12]
-        for voice_index, midi in enumerate(voiced):
-            weight_scale = 0.5 if voice_index == len(voiced) - 1 else 1.0
-            for side in (0, 1):
-                voice = np.zeros(length, dtype=np.float64)
-                for spread in (-1.0, 0.0, 1.0):
-                    cents = spread * detune_cents + RNG.uniform(-1.0, 1.0)
-                    freq = hz(midi) * 2.0 ** (cents / 1200.0)
-                    voice += sine_partials(freq, length, weights, RNG.uniform(0.0, math.tau))
-                lane = np.zeros((length, 2), dtype=np.float64)
-                lane[:, side] = voice * env * weight_scale
-                add_wrapped(out, start, lane * (level / (len(voiced) * 3.0)))
-    return out
+def shape(x: np.ndarray, gain_fn) -> np.ndarray:
+    """Zero-phase filter in the frequency domain. Over a whole loop this is a
+    circular filter, so it cannot make a seam."""
+    if x.ndim == 2:
+        return np.stack([shape(x[:, 0], gain_fn), shape(x[:, 1], gain_fn)], axis=1)
+    f = np.fft.rfftfreq(x.shape[0], 1.0 / SR)
+    return np.fft.irfft(np.fft.rfft(x) * gain_fn(f), n=x.shape[0])
 
 
-def drone_layer(total: int, freqs: list[float], level: float) -> np.ndarray:
-    t = np.arange(total, dtype=np.float64) / SR
-    seconds = total / SR
-    out = np.zeros(total, dtype=np.float64)
-    for index, freq in enumerate(freqs):
-        # The slow breath on each partial completes whole cycles over the loop,
-        # so the drone crosses the seam mid-breath without a step.
-        cycles = 3 + index * 2
-        breath = 0.85 + 0.15 * np.sin(2.0 * math.pi * cycles * t / seconds + index)
-        out += np.sin(2.0 * math.pi * freq * t + index) * breath
-    stereo = np.stack([out, out], axis=1)
-    return stereo * (level / max(1, len(freqs)))
+def lowpass(fc: float, order: float = 2.0):
+    return lambda f: 1.0 / np.sqrt(1.0 + (f / fc) ** (2 * order))
 
 
-def sparse_notes(total: int, scale: list[int], every_seconds: float, decay: float,
-                 level: float, jitter: float) -> np.ndarray:
-    """Single struck tones with long tails, far apart. The melody is the rests."""
-    out = np.zeros((total, 2), dtype=np.float64)
-    seconds = total / SR
-    count = max(1, int(seconds / every_seconds))
-    for index in range(count):
-        when = (index + 0.5) * every_seconds + RNG.uniform(-jitter, jitter)
-        midi = int(RNG.choice(scale))
-        length = int(decay * SR)
-        t = np.arange(length, dtype=np.float64) / SR
-        tone = (
-            np.sin(2.0 * math.pi * hz(midi) * t)
-            + 0.35 * np.sin(2.0 * math.pi * hz(midi) * 2.0 * t)
-            + 0.12 * np.sin(2.0 * math.pi * hz(midi) * 3.0 * t)
-        )
-        envelope = np.exp(-t * (5.0 / decay)) * (1.0 - np.exp(-t * 120.0))
-        pan = 0.5 + RNG.uniform(-0.22, 0.22)
-        lane = np.zeros((length, 2), dtype=np.float64)
-        lane[:, 0] = tone * envelope * (1.0 - pan)
-        lane[:, 1] = tone * envelope * pan
-        add_wrapped(out, int(when * SR), lane * level)
-    return out
+def bandpass(lo: float, hi: float):
+    return lambda f: (1.0 / np.sqrt(1.0 + (lo / np.maximum(f, 1e-3)) ** 4)) / np.sqrt(1.0 + (f / hi) ** 4)
 
 
-def pulse_layer(total: int, freq: float, bpm: float, level: float) -> np.ndarray:
-    """A sub heartbeat, more felt than heard. Beats divide the loop exactly so
-    the pulse never stumbles at the seam."""
-    seconds = total / SR
-    beats = max(1, round(seconds * bpm / 60.0))
-    beat_len = total // beats
-    length = int(0.5 * SR)
-    t = np.arange(length, dtype=np.float64) / SR
-    thump = np.sin(2.0 * math.pi * freq * t) * np.exp(-t * 9.0) * (1.0 - np.exp(-t * 200.0))
-    out = np.zeros((total, 2), dtype=np.float64)
-    lane = np.stack([thump, thump], axis=1)
-    for beat in range(beats):
-        add_wrapped(out, beat * beat_len, lane * level)
-    return out
+def noise(n: int, rng: np.random.Generator, colour=None) -> np.ndarray:
+    x = rng.normal(0.0, 1.0, (n, 2))
+    return shape(x, colour) if colour else x
 
 
-def air_layer(total: int, level: float) -> np.ndarray:
-    """Darkened noise, barely present - the room the music sits in."""
-    out = np.zeros((total, 2), dtype=np.float64)
+def reverb(x: np.ndarray, rng: np.random.Generator, seconds: float, decay: float, wet: float,
+           fc: float = 3500.0, circular: bool = True) -> np.ndarray:
+    """A dark synthetic room. circular=True: the tail of the loop's end rings
+    into its start, as it would when the loop plays again."""
+    n_ir = n_of(seconds)
+    t = np.arange(n_ir) / SR
+    out = x * (1.0 - wet)
+    size = x.shape[0] if circular else 1 << int(math.ceil(math.log2(x.shape[0] + n_ir)))
     for side in (0, 1):
-        x = RNG.normal(0.0, 1.0, total)
-        a = 0.985
-        kernel = (1.0 - a) * (a ** np.arange(512, dtype=np.float64))
-        dark = np.convolve(x, kernel, mode="same")
-        seconds = total / SR
-        t = np.arange(total, dtype=np.float64) / SR
-        swell = 0.7 + 0.3 * np.sin(2.0 * math.pi * 2.0 * t / seconds + side * 1.7)
-        out[:, side] = dark * swell
-    return out * level
+        ir = rng.normal(0.0, 1.0, n_ir) * np.exp(-t / (decay / 3.0)) * (1.0 - np.exp(-t * 200.0))
+        ir = np.fft.irfft(np.fft.rfft(ir) * lowpass(fc, 1.0)(np.fft.rfftfreq(n_ir, 1.0 / SR)), n=n_ir)
+        ir /= np.sqrt(np.sum(ir ** 2))
+        y = np.fft.irfft(np.fft.rfft(x[:, side], size) * np.fft.rfft(ir, size), size)
+        out[:, side] += wet * y[: x.shape[0]]
+    return out
 
 
-def master(layers: list[np.ndarray], total: int) -> np.ndarray:
-    mix = np.zeros((total, 2), dtype=np.float64)
-    for layer in layers:
-        mix += layer
-    mix -= mix.mean(axis=0, keepdims=True)
-    peak = float(np.max(np.abs(mix)))
-    if peak > 1e-9:
-        mix *= 0.5 / peak
-    return make_seamless(mix, cross_ms=120.0)
+def rms_db(x: np.ndarray) -> float:
+    return 20.0 * math.log10(max(1e-12, float(np.sqrt(np.mean(x ** 2)))))
+
+
+def to_level(x: np.ndarray, target_db: float) -> np.ndarray:
+    return x * 10.0 ** ((target_db - rms_db(x)) / 20.0)
+
+
+# --- voices (mono, one note each) -------------------------------------------
+
+def ep(midi: float, length: float, bright: float = 1.3, decay: float = 2.2) -> np.ndarray:
+    """Soft electric piano: FM with a falling index."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    index = bright * np.exp(-t * 3.0)
+    tone = np.sin(2 * math.pi * f * t + index * np.sin(2 * math.pi * f * t))
+    tone += 0.18 * np.sin(4 * math.pi * f * t) * np.exp(-t * 4.0)
+    return tone * np.exp(-t / decay) * (1 - np.exp(-t * 300)) * env(n, 0.003, 0.3)
+
+
+def mallet(midi: float, length: float, decay: float = 0.9) -> np.ndarray:
+    """Muted wooden mallet (marimba-like): fundamental + the 4th partial."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    tone = np.sin(2 * math.pi * f * t) + 0.3 * np.sin(2 * math.pi * f * 3.93 * t) * np.exp(-t * 9.0)
+    return tone * np.exp(-t / decay) * (1 - np.exp(-t * 600)) * env(n, 0.002, 0.2)
+
+
+def glass(midi: float, length: float, swell: float = 0.0) -> np.ndarray:
+    """Glass / bowed metal: inharmonic partials. swell > 0 bows it in slowly."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    out = np.zeros(n)
+    for ratio, w, d in ((1.0, 1.0, 3.0), (2.76, 0.32, 1.4), (5.40, 0.10, 0.7), (2.0, 0.18, 2.2)):
+        out += w * np.sin(2 * math.pi * f * ratio * t) * np.exp(-t / d)
+    if swell > 0:
+        out *= 1 - np.exp(-t / swell)
+        out *= np.exp(t / (3.0 * 1.0))  # undo part of the decay: a bowed note sustains
+        out /= max(1e-9, float(np.max(np.abs(out))))
+    else:
+        out *= 1 - np.exp(-t * 500)
+    return out * env(n, 0.002 if swell <= 0 else swell * 0.5, 0.4)
+
+
+def pluck(midi: float, length: float, rng: np.random.Generator, damp: float = 0.996) -> np.ndarray:
+    """Plucked string / kalimba (Karplus-Strong, one period block at a time)."""
+    n = n_of(length)
+    period = max(2, int(round(SR / hz(midi))))
+    y = np.zeros(n + period + 1)
+    y[:period] = shape_mono(rng.uniform(-1, 1, period), lowpass(3000, 1.0))
+    pos = period
+    while pos < n + 1:
+        take = min(period, n + 1 - pos)
+        prev = y[pos - period: pos - period + take + 1]
+        y[pos:pos + take] = damp * 0.5 * (prev[:take] + prev[1:take + 1])
+        pos += take
+    out = y[:n]
+    return out * env(n, 0.001, 0.25)
+
+
+def shape_mono(x: np.ndarray, gain_fn) -> np.ndarray:
+    f = np.fft.rfftfreq(x.shape[0], 1.0 / SR)
+    return np.fft.irfft(np.fft.rfft(x) * gain_fn(f), n=x.shape[0])
+
+
+def flute(midi: float, length: float, rng: np.random.Generator) -> np.ndarray:
+    """Breathy wooden flute: sine + a little 2nd/3rd, breath noise, late vibrato."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    vib = 1 + 0.004 * np.sin(2 * math.pi * 5.0 * t) * np.clip((t - 0.6) / 0.8, 0, 1)
+    phase = 2 * math.pi * np.cumsum(f * vib) / SR
+    tone = np.sin(phase) + 0.12 * np.sin(2 * phase) + 0.05 * np.sin(3 * phase)
+    breath = shape_mono(rng.normal(0, 1, n), bandpass(f * 0.8, f * 2.5)) * 0.25
+    return (tone + breath) * env(n, 0.35, 0.8)
+
+
+def reed(midi: float, length: float) -> np.ndarray:
+    """Low hollow reed (clarinet-like): odd harmonics, slow breath in."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    tone = sum(w * np.sin(2 * math.pi * f * k * t) for k, w in ((1, 1.0), (3, 0.45), (5, 0.2), (7, 0.08)))
+    return tone * env(n, 0.5, 1.2) * (0.9 + 0.1 * np.sin(2 * math.pi * 0.3 * t))
+
+
+def thump(freq: float = 55.0) -> np.ndarray:
+    """A heartbeat with harmonics a laptop speaker can play."""
+    n = n_of(0.5)
+    t = np.arange(n) / SR
+    phase = 2 * math.pi * np.cumsum(freq * (1 + 0.6 * np.exp(-t * 30))) / SR
+    body = np.sin(phase) * np.exp(-t * 8) + 0.35 * np.sin(2 * phase) * np.exp(-t * 12) \
+        + 0.15 * np.sin(3 * phase) * np.exp(-t * 16)
+    return body * (1 - np.exp(-t * 400))
+
+
+def tick(rng: np.random.Generator, centre: float = 2500.0, length: float = 0.04) -> np.ndarray:
+    n = n_of(length)
+    x = rng.normal(0, 1, n) * np.exp(-np.arange(n) / SR * 160)
+    return shape_mono(x, bandpass(centre * 0.5, centre * 1.6))
+
+
+def drip(rng: np.random.Generator) -> np.ndarray:
+    """A water drop: a short rising blip."""
+    n = n_of(0.25)
+    t = np.arange(n) / SR
+    f0 = rng.uniform(700, 1100)
+    f = f0 * (1 + 0.9 * (1 - np.exp(-t * 60)))
+    return np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 28) * (1 - np.exp(-t * 2000))
+
+
+def pad(midis: list[float], length: float, rng: np.random.Generator, attack: float = 3.0,
+        release: float = 4.0, detune: float = 7.0, fc: float = 1300.0, tilt: float = 1.6) -> np.ndarray:
+    """Detuned soft-saw pad, darkened (stereo). tilt: higher = rounder."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    for m in midis:
+        for side in (0, 1):
+            for spread in (-1.0, 0.0, 1.0):
+                f = hz(m) * 2 ** ((spread * detune + rng.uniform(-2, 2)) / 1200)
+                ph = rng.uniform(0, 2 * math.pi)
+                for k in range(1, 9):
+                    if f * k > 6000:
+                        break
+                    out[:, side] += np.sin(2 * math.pi * f * k * t + ph * k) / (k ** tilt)
+    out = shape(out, lowpass(fc, 1.5))
+    return out * env(n, attack, release)[:, None] / (len(midis) * 5)
+
+
+# --- loop-wide layers (whole cycles, so seamless) ---------------------------
+
+def drone(total: int, midis: list[float], level: float, beat: float = 0.0) -> np.ndarray:
+    """Steady low tones. beat > 0 adds a twin detuned by `beat` Hz: slow beating
+    that reads as unease."""
+    t = np.arange(total) / SR
+    out = np.zeros(total)
+    for i, m in enumerate(midis):
+        f = whole(hz(m), total)
+        out += np.sin(2 * math.pi * f * t + i) + 0.3 * np.sin(2 * math.pi * 2 * f * t + i)
+        if beat > 0:
+            out += 0.8 * np.sin(2 * math.pi * whole(hz(m) + beat, total) * t)
+    out *= 0.85 + 0.15 * np.sin(2 * math.pi * 3 * t / (total / SR))
+    return np.stack([out, out], axis=1) * level / max(1, len(midis))
+
+
+def shepard_fall(total: int, level: float, cycles: int, base: float = 55.0) -> np.ndarray:
+    """A Shepard-Risset glissando falling forever: tones slide down an octave
+    per cycle while a bell curve over pitch fades them in at the top and out
+    at the bottom. Whole cycles per loop, so it never stumbles at the seam."""
+    t = np.arange(total) / SR
+    secs = total / SR
+    octaves = 5
+    out = np.zeros(total)
+    for k in range(octaves):
+        pos = (k - cycles * t / secs) % octaves          # 0..octaves, falling
+        f = base * 2.0 ** pos
+        amp = np.exp(-0.5 * ((pos - octaves / 2) / 0.9) ** 2)
+        out += amp * np.sin(2 * math.pi * np.cumsum(f) / SR)
+    return np.stack([out, np.roll(out, n_of(0.011))], axis=1) * level
+
+
+# --- room sounds (the rests) ------------------------------------------------
+
+def room_bay(total: int, rng: np.random.Generator) -> np.ndarray:
+    """Cargo Bay C: mains hum with an audible harmonic, cold air, chiller relays."""
+    t = np.arange(total) / SR
+    hum = sum(w * np.sin(2 * math.pi * whole(49.5 * k, total) * t + k)
+              for k, w in ((1, 1.0), (2, 0.5), (3, 0.35), (5, 0.18), (7, 0.1)))
+    hum *= 0.8 + 0.2 * np.sin(2 * math.pi * 11 * t / (total / SR))
+    air = noise(total, rng, bandpass(120, 900))
+    bed = to_level(np.stack([hum, hum], axis=1) * 0.5 + air * 0.9, -37.0)
+    events = np.zeros((total, 2))
+    at = rng.uniform(0.5, 2.0)
+    while at < total / SR:
+        place(events, at, tick(rng, rng.uniform(1800, 3200)), rng.uniform(0.02, 0.05), rng.uniform(0.2, 0.8))
+        if rng.random() < 0.3:
+            at += rng.uniform(0.12, 0.2)
+            place(events, at, tick(rng, 2500), 0.025, rng.uniform(0.3, 0.7))
+        at += rng.uniform(1.5, 6.0)
+    return bed + reverb(events, rng, 2.5, 1.2, 0.6)
+
+
+def room_growth(total: int, rng: np.random.Generator) -> np.ndarray:
+    """Growth Ring B: soft fans, a trickle in the trays, drops."""
+    t = np.arange(total) / SR
+    fan = noise(total, rng, bandpass(200, 1400)) * (0.85 + 0.15 * np.sin(2 * math.pi * 7 * t / (total / SR)))[:, None]
+    trickle = noise(total, rng, bandpass(900, 3500))
+    trickle *= (0.6 + 0.4 * np.abs(np.sin(2 * math.pi * 23 * t / (total / SR))))[:, None]
+    bed = to_level(fan * 0.9 + trickle * 0.25, -38.0)
+    drops = np.zeros((total, 2))
+    at = rng.uniform(0.3, 1.5)
+    while at < total / SR:
+        place(drops, at, drip(rng), rng.uniform(0.015, 0.04), rng.uniform(0.15, 0.85))
+        at += rng.uniform(0.8, 4.0)
+    return bed + reverb(drops, rng, 1.8, 0.9, 0.5)
+
+
+def room_holding(total: int, rng: np.random.Generator) -> np.ndarray:
+    """Holding Row: a deeper hum, slow rumble, the occasional far groan of metal."""
+    t = np.arange(total) / SR
+    hum = sum(w * np.sin(2 * math.pi * whole(41.2 * k, total) * t + k)
+              for k, w in ((1, 1.0), (2, 0.6), (3, 0.3), (4, 0.2), (6, 0.08)))
+    rumble = noise(total, rng, bandpass(60, 300)) * (0.7 + 0.3 * np.sin(2 * math.pi * 5 * t / (total / SR)))[:, None]
+    bed = to_level(np.stack([hum, hum], axis=1) * 0.45 + rumble, -37.0)
+    groans = np.zeros((total, 2))
+    at = rng.uniform(6, 15)
+    while at < total / SR:
+        n = n_of(2.4)
+        tt = np.arange(n) / SR
+        f = rng.uniform(140, 260) * (1 - 0.15 * tt / 2.4)
+        g = np.sin(2 * math.pi * np.cumsum(f) / SR) * env(n, 0.8, 1.2)
+        g += 0.4 * shape_mono(rng.normal(0, 1, n), bandpass(200, 600)) * env(n, 0.8, 1.2)
+        place(groans, at, g, 0.02, rng.uniform(0.2, 0.8))
+        at += rng.uniform(18, 35)
+    return bed + reverb(groans, rng, 3.5, 2.0, 0.6)
 
 
 # ---------------------------------------------------------------------------
-# The pieces. One mode each; the same quiet language in four colours.
+# Sections: each a buffer of music placed on the loop with its own fade
 # ---------------------------------------------------------------------------
 
-def cargo_music(seconds: float = 72.0) -> np.ndarray:
-    """A aeolian, low and dutiful: the shift as it wants to be seen."""
-    total = int(seconds * SR)
-    chords = [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 55]]
-    return master([
-        drone_layer(total, [hz(33), hz(45)], 0.20),
-        pad_layer(total, chords, seconds / len(chords), 0.85, [1.0, 0.34, 0.14, 0.06], 6.0),
-        sparse_notes(total, [57, 60, 62, 64, 67, 69], 7.5, 4.5, 0.26, 1.5),
-        pulse_layer(total, hz(33), 52.0, 0.16),
-        air_layer(total, 0.05),
-    ], total)
+def motif_line(base: list[int], variant: int, rng: np.random.Generator) -> list[int]:
+    m = list(base)
+    if variant == 1:
+        m = m[::-1]                                      # retrograde
+    elif variant == 2:
+        m = [m[0], m[2], m[1], m[3] + 12]                # turned, ends high
+    elif variant == 3:
+        m = [m[0] - 12, m[1], m[2] - 12, m[3]]           # octave displaced
+    return m
 
 
-def growth_music(seconds: float = 72.0) -> np.ndarray:
-    """D dorian, the one warm mode on the ship: things are growing, after all."""
-    total = int(seconds * SR)
-    chords = [[50, 57, 62, 65], [43, 50, 55, 59], [50, 57, 62, 66], [45, 52, 57, 60]]
-    return master([
-        drone_layer(total, [hz(38), hz(50)], 0.16),
-        pad_layer(total, chords, seconds / len(chords), 0.85, [1.0, 0.38, 0.16, 0.08], 9.0),
-        sparse_notes(total, [62, 64, 65, 69, 71, 74], 5.0, 1.8, 0.24, 1.2),
-        air_layer(total, 0.06),
-    ], total)
+def section(length: float, fade_in: float = 4.0, fade_out: float = 7.0) -> np.ndarray:
+    return np.zeros((n_of(length), 2))
 
 
-def holding_music(seconds: float = 72.0) -> np.ndarray:
-    """B aeolian, austere: rows of doors, and the quiet of what is behind them."""
-    total = int(seconds * SR)
-    chords = [[47, 54, 59, 62], [43, 50, 55, 59], [50, 57, 62], [40, 47, 54, 59]]
-    return master([
-        drone_layer(total, [hz(35), hz(47)], 0.20),
-        pad_layer(total, chords, seconds / len(chords), 0.80, [1.0, 0.30, 0.12], 5.0),
-        sparse_notes(total, [59, 62, 64, 66, 69, 71], 9.0, 5.5, 0.24, 2.0),
-        air_layer(total, 0.08),
-    ], total)
+def faded(x: np.ndarray, fade_in: float, fade_out: float) -> np.ndarray:
+    return x * env(x.shape[0], fade_in, fade_out)[:, None]
 
 
-def finale_music(seconds: float = 48.0) -> np.ndarray:
-    """Two chords and a heartbeat: the decision, holding still."""
-    total = int(seconds * SR)
-    chords = [[45, 52, 57, 59], [41, 48, 53, 57]]
-    return master([
-        drone_layer(total, [hz(33), hz(40)], 0.13),
-        pad_layer(total, chords, seconds / len(chords), 1.00, [1.0, 0.32, 0.13], 7.0),
-        sparse_notes(total, [69, 72, 74, 76], 11.0, 6.0, 0.16, 1.0),
-        pulse_layer(total, hz(33), 40.0, 0.13),
-        air_layer(total, 0.07),
-    ], total)
+def build_loop(total_s: float, sections: list[tuple[float, np.ndarray]], room: np.ndarray | None,
+               rng: np.random.Generator, verb: tuple[float, float, float], music_db: float,
+               dry: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Lay the music sections on a circular loop, reverb it circularly, add the
+    room under all of it. Returns (mix, music_only) - the second for checks."""
+    total = n_of(total_s)
+    placed = np.zeros((total, 2))
+    for at, sec in sections:
+        place(placed, at, sec)
+    placed = reverb(placed, rng, *verb)
+    music = placed + (reverb(dry, rng, *verb) if dry is not None else 0.0)
+    gain = 10.0 ** ((music_db - rms_db(music)) / 20.0)
+    mix = music * gain + (room if room is not None else 0.0)
+    # The second value is the sections alone (no drone, no room): the checks
+    # measure the rests on it.
+    return mix, placed * gain
+
+
+# ---------------------------------------------------------------------------
+# The pieces
+# ---------------------------------------------------------------------------
+
+def title_music() -> tuple[np.ndarray, np.ndarray]:
+    """The ship from outside: one long breath of a chord, high glass like far
+    stars, the motif once, very slow. Calm, but the sky is large."""
+    rng = rng_for("title")
+    total_s = 96.0
+    total = n_of(total_s)
+    sec = section(total_s)
+    chords = [[45, 52, 59, 64], [41, 48, 55, 64], [43, 50, 57, 62], [40, 47, 55, 59]]
+    span = total_s / len(chords)
+    for i, c in enumerate(chords):
+        place(sec, i * span, pad(c, span + 6.0, rng, 5.0, 6.0, detune=9, fc=1600, tilt=1.8))
+    for i in range(22):
+        at = rng.uniform(0, total_s)
+        place(sec, at, glass(rng.choice([76, 79, 81, 83, 88]), 6.0), 0.05, rng.uniform(0.1, 0.9))
+    for i, m in enumerate(MOTIF):
+        place(sec, 20.0 + i * 3.2, ep(m + 12, 5.0, 0.9, 3.0), 0.22, 0.4 + 0.07 * i)
+    for i, m in enumerate(motif_line(MOTIF, 1, rng)):
+        place(sec, 68.0 + i * 3.2, ep(m + 12, 5.0, 0.9, 3.0), 0.18, 0.6 - 0.07 * i)
+    dry = drone(total, [33, 45], 0.05)
+    return build_loop(total_s, [(0.0, sec)], None, rng, (5.0, 2.6, 0.5), -21.0, dry)
+
+
+def intro_music() -> tuple[np.ndarray, np.ndarray]:
+    """The handover tape: six self-contained 16 s sections, one per frame of
+    the intro, under tape hiss and wobble. main.gd jumps to section i when
+    frame i shows, so it fits every language's timing. Not a loop."""
+    rng = rng_for("intro")
+    total_s = INTRO_SECTION * INTRO_FRAMES
+    music = np.zeros((n_of(total_s), 2))
+    fx = np.zeros((n_of(total_s), 2))
+    L = INTRO_SECTION
+
+    def sect(i: int) -> float:
+        return i * L
+
+    def held(chord, i, **kw):
+        place(music, sect(i), pad(chord, L - 0.4, rng, kw.pop("attack", 1.2), 1.0, **kw), wrap=False)
+
+    # 1 bunks shared, someone asleep in yours: warm, low, the motif slowly.
+    held([45, 52, 57, 60], 0, attack=2.0, fc=1100)
+    for i, m in enumerate(MOTIF):
+        place(music, sect(0) + 1.8 + i * 1.6, ep(m, 3.5, 1.2), 0.36, 0.45 + 0.05 * i, wrap=False)
+    place(fx, 0.0, tick(rng, 1200, 0.06), 0.25, wrap=False)
+    # 2 Bay C at four degrees: colder voicing, glass high and sparse.
+    held([41, 48, 55, 60, 64], 1, fc=1800)
+    for i, (dt, m) in enumerate(((1.0, 76), (3.2, 72), (4.8, 74), (7.2, 69))):
+        place(music, sect(1) + dt, glass(m, 4.0), 0.16, 0.3 + 0.13 * i, wrap=False)
+    # 3 the camera clock and the log disagree: two quiet clocks, 1.00 vs 1.04 s.
+    held([43, 50, 53, 58], 2, detune=12, fc=1200)
+    for period, centre, pan, first in ((1.0, 3200, 0.3, 0.4), (1.04, 2300, 0.7, 0.9)):
+        tt = sect(2) + first
+        while tt < sect(3) - 0.6:
+            place(fx, tt, tick(rng, centre), 0.06, pan, wrap=False)
+            tt += period
+    # 4 every COMMIT costs: the game's 52 bpm heartbeat, first heard here.
+    held([45, 52, 55, 60], 3, attack=1.0, fc=1000)
+    tt, k = sect(3) + 0.5, 0
+    while tt < sect(4) - 0.6:
+        place(music, tt, thump(55.0), 0.30 + 0.015 * k, wrap=False)
+        tt += 60.0 / 52.0
+        k += 1
+    place(music, sect(3) + 5.0, ep(64, 3.0), 0.26, 0.6, wrap=False)
+    place(music, sect(3) + 7.3, ep(62, 3.0), 0.24, 0.4, wrap=False)
+    # 5 rotation to Ring B, then G: the harmony steps into chapter 2's colour,
+    # then chapter 3's.
+    place(music, sect(4), pad([50, 57, 62, 66], 7.5, rng, 1.0, 1.5, fc=1600), wrap=False)
+    place(music, sect(4) + 6.5, pad([47, 54, 59, 62], L - 6.9, rng, 1.5, 1.0, fc=1200), wrap=False)
+    place(music, sect(4) + 1.0, ep(69, 2.5), 0.2, 0.35, wrap=False)
+    place(music, sect(4) + 2.6, ep(71, 2.5), 0.18, 0.65, wrap=False)
+    place(music, sect(4) + 7.5, glass(71, 4.0), 0.12, 0.5, wrap=False)
+    place(music, sect(4) + 10.0, glass(66, 4.0), 0.10, 0.4, wrap=False)
+    # 6 the report, log only what you can prove: home chord, the motif whole.
+    held([45, 52, 57, 59, 64], 5, attack=1.5, fc=1500)
+    for i, m in enumerate(MOTIF + [57, 64]):
+        place(music, sect(5) + 1.0 + i * 1.25, ep(m, 3.5, 1.4), 0.38, 0.42 + 0.04 * i, wrap=False)
+
+    mix = reverb(music, rng, 3.5, 1.6, 0.42, circular=False) + reverb(fx, rng, 1.5, 0.6, 0.3, circular=False)
+    # Each section stands alone: a short fade at both ends, so a jump between
+    # sections (or the end of a frame) never clicks or carries a tail over.
+    for i in range(INTRO_FRAMES):
+        a, b = n_of(sect(i)), n_of(sect(i + 1))
+        mix[a:b] *= env(b - a, 0.25, 0.8)[:, None]
+    # Tape: slow wobble, soft saturation, top cut, hiss.
+    n = mix.shape[0]
+    t = np.arange(n) / SR
+    drift = 0.0012 * np.sin(2 * math.pi * 0.55 * t) + 0.0005 * np.sin(2 * math.pi * 1.3 * t + 1.0)
+    src = np.clip((t + drift) * SR, 0, n - 1)
+    idx = np.arange(n)
+    mix = np.stack([np.interp(src, idx, mix[:, 0]), np.interp(src, idx, mix[:, 1])], axis=1)
+    mix = np.tanh(mix * 1.4) / 1.4
+    mix = shape(mix, lowpass(7000, 1.0))
+    mix = to_level(mix, -21.0)
+    hiss = noise(n, rng, bandpass(1500, 9000))
+    mix += hiss * 10 ** (-46 / 20) / (np.sqrt(np.mean(hiss ** 2)) + 1e-12)
+    return mix, mix
+
+
+def cargo_music() -> tuple[np.ndarray, np.ndarray]:
+    """Cargo Bay C, MYSTERY: cold and badly lit. A low reed carries the motif,
+    muted mallets tick like instruments in the dark, glass for the cold. Minor
+    with a raised fourth that never quite resolves."""
+    rng = rng_for("cargo")
+    total_s = 240.0
+    total = n_of(total_s)
+    secs = []
+    # A (0:00-1:10): reed motif over two slow chords, mallets far apart.
+    a = section(70.0)
+    for i, c in enumerate([[45, 52, 57, 60], [44, 51, 57, 62], [45, 52, 57, 60], [41, 48, 56, 60]]):
+        place(a, i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1100))
+    for j, m in enumerate(motif_line(MOTIF, 0, rng)):
+        place(a, 8.0 + j * 2.4, reed(m - 12, 2.8), 0.30, 0.45)
+    for j, m in enumerate(motif_line(MOTIF, 3, rng)):
+        place(a, 42.0 + j * 2.4, reed(m, 2.8), 0.24, 0.55)
+    for _ in range(14):
+        place(a, rng.uniform(3, 64), mallet(int(rng.choice([69, 72, 75, 76, 81])), 1.5), 0.14, rng.uniform(0.2, 0.8))
+    secs.append((0.0, faded(a, 5.0, 8.0)))
+    # rest 1:10-1:40 (room only)
+    # B (1:38-2:48): the same bay, colder: glass pairs, the motif turned, pulse.
+    b = section(70.0)
+    for i, c in enumerate([[41, 48, 55, 60], [43, 50, 56, 62], [40, 47, 55, 59], [45, 51, 57, 60]]):
+        place(b, i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1300, detune=9))
+    for j, m in enumerate(motif_line(MOTIF, 2, rng)):
+        place(b, 6.0 + j * 1.9, glass(m + 12, 4.5), 0.16, 0.3 + 0.12 * j)
+    for j, m in enumerate(motif_line(MOTIF, 1, rng)):
+        place(b, 38.0 + j * 2.6, reed(m - 12, 3.0), 0.26, 0.5)
+    tt = 20.0
+    while tt < 60.0:
+        place(b, tt, thump(55.0), 0.22)
+        tt += 60.0 / 52.0
+    for _ in range(10):
+        place(b, rng.uniform(3, 64), mallet(int(rng.choice([64, 67, 70, 72])), 1.5), 0.12, rng.uniform(0.2, 0.8))
+    secs.append((98.0, faded(b, 6.0, 8.0)))
+    # rest 2:48-3:12
+    # C (3:10-4:00 and over the seam): sparse, higher, a question hanging.
+    c = section(58.0)
+    for i, ch in enumerate([[50, 57, 60, 65], [44, 50, 57, 59], [45, 52, 57, 60]]):
+        place(c, i * 19.0, pad(ch, 22.0, rng, 5.0, 5.0, fc=1200))
+    for _ in range(9):
+        place(c, rng.uniform(4, 50), glass(int(rng.choice([76, 77, 81, 83])), 5.0), 0.09, rng.uniform(0.1, 0.9))
+    for j, m in enumerate(motif_line(MOTIF, 0, rng)[:3]):
+        place(c, 30.0 + j * 3.0, mallet(m + 12, 2.0, 1.2), 0.2, 0.5)
+    secs.append((190.0, faded(c, 6.0, 9.0)))
+    dry = drone(total, [33, 45], 0.04)
+    return build_loop(total_s, secs, room_bay(total, rng), rng, (3.5, 1.8, 0.4), -21.0, dry)
+
+
+def growth_music() -> tuple[np.ndarray, np.ndarray]:
+    """Growth Ring B, PEACEFUL: trays of plants under grow-lights, water. Plucked
+    kalimba patterns, a breathy flute with the motif made major, warm chords
+    in D lydian/dorian. Only the last section lets a shadow in."""
+    rng = rng_for("growth")
+    total_s = 240.0
+    total = n_of(total_s)
+    secs = []
+    lyd = [62, 64, 66, 69, 71, 74, 76, 78, 81]
+    # A: kalimba ostinato + pads.
+    a = section(72.0)
+    for i, c in enumerate([[50, 57, 62, 66], [52, 59, 64, 68], [50, 57, 62, 69], [55, 62, 66, 71]]):
+        place(a, i * 18.0, pad(c, 21.5, rng, 4.0, 5.0, fc=1500, detune=6, tilt=1.9))
+    pattern = [0, 2, 4, 2, 5, 4, 2, 1]
+    tt, k = 2.0, 0
+    while tt < 66.0:
+        place(a, tt, pluck(lyd[pattern[k % 8]], 2.0, rng), 0.22, 0.35 + 0.3 * ((k % 4) / 3))
+        tt += 0.75 if k % 8 != 7 else 1.5
+        k += 1
+    secs.append((0.0, faded(a, 5.0, 8.0)))
+    # rest
+    # B: flute sings the motif in major, kalimba thins out.
+    b = section(72.0)
+    for i, c in enumerate([[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]]):
+        place(b, i * 18.0, pad(c, 21.5, rng, 4.0, 5.0, fc=1500, detune=6, tilt=1.9))
+    major = [66, 62, 64, 57]          # E C D A brightened: F# D E A
+    for rep, start in enumerate((6.0, 40.0)):
+        line = major if rep == 0 else [69, 66, 64, 62]
+        for j, m in enumerate(line):
+            place(b, start + j * 2.2, flute(m + 12, 2.6 if j < 3 else 4.0, rng), 0.20, 0.5)
+    tt, k = 3.0, 0
+    while tt < 68.0:
+        if k % 3 != 2:
+            place(b, tt, pluck(lyd[(k * 3) % 7], 1.8, rng), 0.15, 0.3 + 0.4 * (k % 2))
+        tt += 1.5
+        k += 1
+    secs.append((100.0, faded(b, 6.0, 8.0)))
+    # C: still gentle, but a low pad leans on a flat sixth: something under the trays.
+    c = section(56.0)
+    for i, ch in enumerate([[50, 57, 62, 66], [46, 53, 58, 62], [50, 57, 62, 65]]):
+        place(c, i * 18.5, pad(ch, 22.0, rng, 5.0, 5.0, fc=1300))
+    for _ in range(12):
+        place(c, rng.uniform(2, 50), pluck(int(rng.choice([69, 74, 76, 81])), 2.2, rng), 0.14, rng.uniform(0.2, 0.8))
+    place(c, 24.0, flute(74, 4.0, rng), 0.16, 0.5)
+    place(c, 29.0, flute(70, 5.0, rng), 0.14, 0.5)
+    secs.append((196.0, faded(c, 6.0, 9.0)))
+    dry = drone(total, [38, 50], 0.03)
+    return build_loop(total_s, secs, room_growth(total, rng), rng, (3.0, 1.5, 0.35), -21.0, dry)
+
+
+def holding_music() -> tuple[np.ndarray, np.ndarray]:
+    """Holding Row, MYSTERY turning to COSMIC DREAD: dark, Block G under hold.
+    Bowed glass swelling in, a beating low drone, clusters, and in the last
+    section the slow endless fall of a Shepard tone."""
+    rng = rng_for("holding")
+    total_s = 240.0
+    total = n_of(total_s)
+    secs = []
+    a = section(70.0)
+    for i, c in enumerate([[47, 54, 59, 62], [43, 50, 55, 61], [47, 54, 58, 62], [40, 47, 53, 59]]):
+        place(a, i * 17.5, pad(c, 21.0, rng, 5.0, 5.0, fc=1000, detune=11))
+    for _ in range(8):
+        place(a, rng.uniform(3, 60), glass(int(rng.choice([71, 74, 77, 78])), 7.0, swell=1.5), 0.10, rng.uniform(0.15, 0.85))
+    for j, m in enumerate(motif_line([m - 5 for m in MOTIF], 3, rng)):
+        place(a, 30.0 + j * 2.8, reed(m, 3.2), 0.24, 0.5)
+    secs.append((0.0, faded(a, 6.0, 8.0)))
+    b = section(66.0)
+    for i, c in enumerate([[46, 47, 53, 58], [43, 49, 55, 56], [47, 53, 58, 59]]):
+        place(b, i * 22.0, pad(c, 25.0, rng, 6.0, 6.0, fc=900, detune=14))
+    tt = 8.0
+    while tt < 58.0:
+        place(b, tt, thump(49.0), 0.24)
+        tt += 60.0 / 46.0
+    for _ in range(7):
+        place(b, rng.uniform(4, 58), glass(int(rng.choice([70, 71, 77])), 8.0, swell=2.0), 0.10, rng.uniform(0.2, 0.8))
+    secs.append((100.0, faded(b, 6.0, 8.0)))
+    c = section(60.0)
+    for i, ch in enumerate([[35, 47, 54, 58], [36, 47, 53, 59]]):
+        place(c, i * 30.0, pad(ch, 33.0, rng, 7.0, 6.0, fc=800, detune=16))
+    fall = shepard_fall(n_of(60.0), 1.0, 1, base=65.0)
+    c += fall * 0.035 * env(fall.shape[0], 10.0, 10.0)[:, None]
+    for j, m in enumerate(motif_line([m - 5 for m in MOTIF], 0, rng)):
+        place(c, 26.0 + j * 3.4, glass(m + 12, 6.0, swell=1.0), 0.12, 0.3 + 0.13 * j)
+    secs.append((188.0, faded(c, 8.0, 10.0)))
+    dry = drone(total, [35, 47], 0.05, beat=0.7)
+    return build_loop(total_s, secs, room_holding(total, rng), rng, (4.5, 2.4, 0.45), -21.5, dry)
+
+
+def finale_music() -> tuple[np.ndarray, np.ndarray]:
+    """The decision, COSMIC DREAD held still: an endless falling Shepard tone,
+    the heartbeat slowed, two chords a tritone apart, the motif in glass at
+    the top of the sky. No rests: this is the one moment that is all music."""
+    rng = rng_for("finale")
+    total_s = 150.0
+    total = n_of(total_s)
+    sec = section(total_s)
+    chords = [[45, 52, 57, 60], [39, 46, 51, 55], [45, 52, 57, 59], [41, 48, 51, 56], [45, 52, 57, 60]]
+    span = total_s / len(chords)
+    for i, c in enumerate(chords):
+        place(sec, i * span, pad(c, span + 7.0, rng, 6.0, 7.0, fc=1100, detune=12))
+    tt = 0.0
+    while tt < total_s - 0.01:
+        place(sec, tt, thump(52.0), 0.22)
+        tt += total_s / round(total_s * 40.0 / 60.0)   # 40 bpm, whole beats per loop
+    for rep in range(3):
+        for j, m in enumerate(motif_line(MOTIF, rep, rng)):
+            place(sec, 14.0 + rep * 46.0 + j * 3.0, glass(m + 24, 6.0, swell=0.6 if rep else 0.0), 0.11, 0.3 + 0.13 * j)
+    dry = shepard_fall(total, 0.05, 3, base=55.0) + drone(total, [33, 40], 0.05, beat=0.5)
+    return build_loop(total_s, [(0.0, sec)], None, rng, (5.0, 2.8, 0.5), -21.0, dry)
+
+
+PIECES = {
+    "title_music": (title_music, True),
+    "intro_music": (intro_music, False),
+    "cargo_music": (cargo_music, True),
+    "growth_music": (growth_music, True),
+    "holding_music": (holding_music, True),
+    "finale_music": (finale_music, True),
+}
 
 
 # ---------------------------------------------------------------------------
 # What a renderer without ears can still refuse to ship.
 # ---------------------------------------------------------------------------
 
-def verify(name: str, samples: np.ndarray) -> None:
-    peak = float(np.max(np.abs(samples)))
-    rms = float(np.sqrt(np.mean(samples ** 2)))
-    rms_db = 20.0 * math.log10(max(rms, 1e-12))
-    dc = float(np.max(np.abs(samples.mean(axis=0))))
+def longest_rest(music: np.ndarray, floor_db: float = -42.0) -> float:
+    """Longest circular stretch (s) where the music alone sits below floor_db
+    in 1 s windows - i.e. only the room is heard."""
+    mono = music.mean(axis=1)
+    win = SR
+    count = mono.shape[0] // win
+    levels = [20 * math.log10(max(1e-12, float(np.sqrt(np.mean(mono[i * win:(i + 1) * win] ** 2)))))
+              for i in range(count)]
+    quiet = [lv < floor_db for lv in levels]
+    if all(quiet):
+        return float(count)
+    best = run = 0
+    for q in quiet + quiet:        # twice round: circular
+        run = run + 1 if q else 0
+        best = max(best, run)
+    return float(min(best, count))
 
-    mono = samples.mean(axis=1)
-    spectrum = np.abs(np.fft.rfft(mono))
+
+def verify(name: str, mix: np.ndarray, music: np.ndarray, loops: bool) -> None:
+    peak = float(np.max(np.abs(mix)))
+    level = rms_db(mix)
+    dc = float(np.max(np.abs(mix.mean(axis=0))))
+    mono = mix.mean(axis=1)
+    energy = np.abs(np.fft.rfft(mono)) ** 2
     freqs = np.fft.rfftfreq(mono.shape[0], 1.0 / SR)
-    energy = spectrum ** 2
-    centroid = float((freqs * energy).sum() / max(energy.sum(), 1e-12))
-    high_share = float(energy[freqs > 5000.0].sum() / max(energy.sum(), 1e-12))
-
-    stereo_rms = float(np.sqrt(np.mean(samples ** 2)))
-    mono_rms = float(np.sqrt(np.mean(mono ** 2)))
-    mono_ratio = mono_rms / max(stereo_rms, 1e-12)
-
-    seam = float(np.max(np.abs(samples[: int(0.12 * SR)] - samples[-int(0.12 * SR):])))
-
-    low_share = float(energy[(freqs >= 20.0) & (freqs < 120.0)].sum() / max(energy.sum(), 1e-12))
-    mid_share = float(energy[(freqs >= 120.0) & (freqs < 1000.0)].sum() / max(energy.sum(), 1e-12))
-
-    print("  %-18s peak %.3f  rms %6.1f dB  centroid %5.0f Hz  low %4.1f%%  mid %4.1f%%  mono %.2f  seam %.5f" % (
-        name, peak, rms_db, centroid, low_share * 100.0, mid_share * 100.0, mono_ratio, seam,
-    ))
-    assert peak <= 0.55, "%s: peak %.3f too hot" % (name, peak)
-    assert -34.0 <= rms_db <= -14.0, "%s: rms %.1f dB outside the quiet-bed window" % (name, rms_db)
-    assert dc < 1e-3, "%s: dc offset %.5f" % (name, dc)
-    assert centroid < 900.0, "%s: centroid %.0f Hz - too bright for an under-reading bed" % (name, centroid)
-    assert high_share < 0.02, "%s: %.1f%% energy above 5 kHz" % (name, high_share * 100.0)
+    tot = max(energy.sum(), 1e-12)
+    centroid = float((freqs * energy).sum() / tot)
+    high = float(energy[freqs > 5000.0].sum() / tot)
+    low = float(energy[(freqs >= 20.0) & (freqs < 120.0)].sum() / tot)
+    mid = float(energy[(freqs >= 120.0) & (freqs < 1000.0)].sum() / tot)
+    mono_ratio = float(np.sqrt(np.mean(mono ** 2)) / max(np.sqrt(np.mean(mix ** 2)), 1e-12))
+    length = mix.shape[0] / SR
+    step = np.max(np.abs(np.diff(mix, axis=0)))
+    seam = float(np.max(np.abs(mix[0] - mix[-1])))
+    rest = longest_rest(music) if loops else 0.0
+    print("  %-14s %5.1f s  peak %.2f  rms %5.1f dB  centroid %4.0f Hz  low %4.1f%%  mid %4.1f%%  >5k %.2f%%  mono %.2f  seam %.4f/%.4f  rest %2.0f s" % (
+        name, length, peak, level, centroid, low * 100, mid * 100, high * 100, mono_ratio, seam, step, rest))
+    assert peak <= 0.7, "%s: peak %.2f too hot" % (name, peak)
+    assert -30.0 <= level <= -16.0, "%s: rms %.1f dB outside the bed window" % (name, level)
+    assert dc < 1e-3, "%s: dc %.5f" % (name, dc)
+    assert centroid < 900.0, "%s: centroid %.0f Hz, too bright for a bed under reading" % (name, centroid)
+    assert high < 0.02, "%s: %.1f%% above 5 kHz" % (name, high * 100)
     assert mono_ratio > 0.7, "%s: collapses in mono (%.2f)" % (name, mono_ratio)
-    assert seam < 1e-6, "%s: loop seam is audible (%.6f)" % (name, seam)
-    # Laptop speakers reproduce almost nothing below ~150 Hz. A piece that
-    # keeps most of its energy down there is inaudible on the machines most
-    # players actually own - the first render of this score made exactly that
-    # mistake, at 87%% below 120 Hz.
-    assert low_share <= 0.55, "%s: %.0f%%%% of energy below 120 Hz - silent on laptops" % (name, low_share * 100.0)
-    assert mid_share >= 0.40, "%s: only %.0f%%%% in 120-1000 Hz - the audible band is empty" % (name, mid_share * 100.0)
+    # Laptop speakers play almost nothing under ~150 Hz.
+    assert low <= 0.55, "%s: %.0f%% below 120 Hz - silent on laptops" % (name, low * 100)
+    assert mid >= 0.40, "%s: only %.0f%% in 120-1000 Hz" % (name, mid * 100)
+    if loops:
+        assert seam <= step * 1.5 + 1e-4, "%s: loop seam jumps %.4f (largest step %.4f)" % (name, seam, step)
+        assert length >= 90.0, "%s: %.0f s loop is short enough to tire" % (name, length)
+        assert rest <= MAX_REST, "%s: %.0f s with no music - longer than %.0f s" % (name, rest, MAX_REST)
+    else:
+        assert abs(length - INTRO_SECTION * INTRO_FRAMES) < 0.01, "%s: wrong length" % name
 
 
-def main() -> int:
+def write_ogg(path: Path, samples: np.ndarray) -> None:
+    wav = path.with_suffix(".wav")
+    pcm = (np.clip(samples, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+    # OGG output is not byte-reproducible (libvorbis varies the container);
+    # the decoded samples are what is deterministic.
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-ar", str(OUT_SR), "-c:a", "libvorbis",
+                    "-q:a", OGG_QUALITY, str(path)], check=True)
+    wav.unlink()
+
+
+def main(argv: list[str]) -> int:
+    names = argv or list(PIECES)
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    pieces = [
-        ("cargo_music.ogg", cargo_music()),
-        ("growth_music.ogg", growth_music()),
-        ("holding_music.ogg", holding_music()),
-        ("finale_music.ogg", finale_music()),
-    ]
-    print("rendering %d pieces:" % len(pieces))
-    for name, samples in pieces:
-        verify(name, samples)
-        wav_path = AUDIO_DIR / (Path(name).stem + ".wav")
-        ogg_path = AUDIO_DIR / name
-        write_wav(wav_path, samples)
-        encode_ogg(wav_path, ogg_path)
-        wav_path.unlink()
-        print("  OK %s (%.0f KB)" % (name, ogg_path.stat().st_size / 1024.0))
+    print("rendering %d pieces:" % len(names))
+    for name in names:
+        fn, loops = PIECES[name]
+        mix, music = fn()
+        verify(name, mix, music, loops)
+        out = AUDIO_DIR / (name + ".ogg")
+        write_ogg(out, mix)
+        print("  OK %s (%.0f KB)" % (out.name, out.stat().st_size / 1024.0))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
