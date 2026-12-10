@@ -5297,3 +5297,16 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
     look on a real GPU; the "Web CrazyGames"/"Windows Epic" presets get no
     intro (no opening trial there). Merge with T2's pause-menu commit on
     claude/b98-candidate still owed.
+- 2026-12-10 (cloud thread T1, cont.): INTRO WORDS REWRITTEN after Minh's
+  review ("too short, sounds like AI, not deep enough"). Same six pictures.
+  Branch claude/intro-cutscene merged with claude/b98-candidate 1367714 (no
+  conflicts). Two English scripts (docs/intro-script-options.md), a fresh
+  reviewer read them cold and scored them; A (the previous night auditor's
+  handover tape) shipped with the reviewer's edits. Words type in (45 chars/s)
+  under a "HANDOVER TAPE, NIGHT AUDIT" line, 18 px, up to 4 lines; each frame
+  holds for its own words at 15 chars/s in the player's language (CJK counts
+  double), 45-70 s in all in every language (en 65 s). 8 languages
+  rewritten for sense, not word for word; CJK re-cut. Suite TESTS PASSED,
+  check_translations 0 hard misses x8. NOT CHECKED: native read; real GPU;
+  in ja/zh the Latin letters (C, B, G, 2) draw smaller than the CJK at 18 px,
+  as they already do elsewhere in the game.

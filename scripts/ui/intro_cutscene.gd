@@ -19,21 +19,38 @@ extends Control
 signal finished
 signal frame_shown(index: int)
 
-## The storyboard (forge-status.md, 10/12). "answers": which of Minh's three
-## questions the frame is there for. Captions are at most eight words.
+## The script (docs/intro-script-options.md, script A, 10/12 rewrite after
+## Minh found the first words too short and too AI-sounding): the night
+## auditor before you, moved to days, left a tape on the hand unit. Each
+## frame answers one of Minh's three questions ("answers"); none tells the
+## twist or the ending. Frames hold for their own words (seconds_for).
 const FRAMES := [
-	{"id": "ark", "seconds": 3.5, "answers": "goal", "text": "A crowded ship. You work the night shift."},  # i18n: text
-	{"id": "bay", "seconds": 3.5, "answers": "experience", "text": "Walk the bay. Check every seal."},  # i18n: text
-	{"id": "camera", "seconds": 4.0, "answers": "journey", "text": "The camera and the log disagree."},  # i18n: text
-	{"id": "time", "seconds": 3.5, "answers": "experience", "text": "No fights. Every action costs time."},  # i18n: text
-	{"id": "decks", "seconds": 4.0, "answers": "journey", "text": "Three decks. Each one hides something."},  # i18n: text
-	{"id": "report", "seconds": 3.5, "answers": "goal", "text": "Find the truth. File your report."},  # i18n: text
+	{"id": "ark", "answers": "journey", "text": "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."},  # i18n: text
+	{"id": "bay", "answers": "experience", "text": "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."},  # i18n: text
+	{"id": "camera", "answers": "journey", "text": "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."},  # i18n: text
+	{"id": "time", "answers": "experience", "text": "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."},  # i18n: text
+	{"id": "decks", "answers": "journey", "text": "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."},  # i18n: text
+	{"id": "report", "answers": "goal", "text": "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."},  # i18n: text
 ]
 const SKIP_HINT := "Press any key to skip"  # i18n
+## Whose words these are, over the text: a person on the ship, not a narrator.
+const SOURCE := "HANDOVER TAPE, NIGHT AUDIT"  # i18n
+
+## Reading pace (Minh, 10/12): about 15 characters a second, so a frame holds
+## for its own words in the player's language. A Chinese or Japanese
+## character carries about two Latin letters' worth of reading.
+const READ_CPS := 15.0
+## The words type in quicker than they are read, then hold.
+const TYPE_CPS := 45.0
+const HOLD_AFTER := 1.0
+const MIN_SECONDS := 5.0
 
 const SCREEN := Vector2(640, 360)
-const CAPTION_SIZE := 24
-const CAPTION_Y := 288.0
+const CAPTION_SIZE := 18
+const CAPTION_LINES := 4
+const SOURCE_SIZE := 12
+## The text box: the source line, then up to four lines of words.
+const BOX := Rect2(16, 238, 608, 106)
 const HINT_SIZE := 12
 ## A press this soon after the intro starts is the one that started it.
 const SKIP_GUARD := 0.4
@@ -54,7 +71,7 @@ const WORDMARK := preload("res://assets/ui/wordmark.png")
 ## Crops of the rooms' painted backdrops (1280x720, two art px per screen px
 ## would blur; these are drawn one to one). The holding crop keeps below the
 ## cell with the animal in it.
-const BAY_CROP := Rect2(300, 172, 640, 360)
+const BAY_CROP := Rect2(300, 212, 640, 360)
 const BAY_PAN := 24.0
 const GROWTH_CROP := Rect2(80, 150, 640, 360)
 const HOLDING_CROP := Rect2(640, 360, 640, 360)
@@ -71,6 +88,10 @@ var _finished_sent := false
 var _shown := -1
 var _caption: Label
 var _hint: Label
+var _source: Label
+## Each frame's seconds and words in the language of the moment it was presented.
+var _seconds: Array[float] = []
+var _texts: Array[String] = []
 
 
 func _ready() -> void:
@@ -87,6 +108,7 @@ func present() -> void:
 	_skipped = false
 	_finished_sent = false
 	_shown = -1
+	_measure()
 	_build_labels()
 	visible = true
 	set_process(true)
@@ -94,10 +116,43 @@ func present() -> void:
 
 
 func total_seconds() -> float:
+	if _seconds.is_empty():
+		_measure()
 	var total := 0.0
-	for frame in FRAMES:
-		total += float(frame["seconds"])
+	for seconds in _seconds:
+		total += seconds
 	return total
+
+
+## How long a frame holds for a text: the flicker on, the reading, a breath,
+## the cut out.
+static func seconds_for(text: String) -> float:
+	var reading := reading_weight(text) / READ_CPS
+	return maxf(MIN_SECONDS, ON_SECONDS + reading + HOLD_AFTER + OFF_SECONDS)
+
+
+static func reading_weight(text: String) -> float:
+	var weight := 0.0
+	for i in text.length():
+		var cp := text.unicode_at(i)
+		var wide := (cp >= 0x3000 and cp <= 0x9FFF) or (cp >= 0xFF00 and cp <= 0xFFEF)
+		weight += 2.0 if wide else 1.0
+	return weight
+
+
+func frame_seconds(index: int) -> float:
+	if _seconds.is_empty():
+		_measure()
+	return _seconds[clampi(index, 0, _seconds.size() - 1)]
+
+
+func _measure() -> void:
+	_seconds.clear()
+	_texts.clear()
+	for frame in FRAMES:
+		var text := tr(String(frame["text"]))
+		_texts.append(text)
+		_seconds.append(seconds_for(text))
 
 
 func step(delta: float) -> void:
@@ -118,7 +173,11 @@ func seek(seconds: float) -> void:
 
 func seek_frame(index: int) -> void:
 	var i := clampi(index, 0, FRAMES.size() - 1)
-	seek(_frame_start(i) + minf(1.2, float(FRAMES[i]["seconds"]) * 0.5))
+	# The moment every word has typed in, before the cut.
+	if _texts.is_empty():
+		_measure()
+	var typed := ON_SECONDS + float(_texts[i].length()) / TYPE_CPS + 0.3
+	seek(_frame_start(i) + minf(typed, frame_seconds(i) - OFF_SECONDS - 0.05))
 
 
 func skip() -> void:
@@ -147,16 +206,34 @@ func caption_visible() -> bool:
 		return false
 	var i := _index_at(_clock)
 	var local := _clock - _frame_start(i)
-	var length := float(FRAMES[i]["seconds"])
+	var length := frame_seconds(i)
 	if UiMotion.steady:
 		return local < length - STEADY_OFF
 	return local >= ON_SECONDS and local < length - OFF_SECONDS
 
 
+## The words on screen now: as far as they have typed in.
 func caption_text() -> String:
 	if not caption_visible() or _caption == null:
 		return ""
-	return _caption.text
+	var shown := _typed_count()
+	if shown < 0:
+		return _caption.text
+	return _caption.text.substr(0, shown)
+
+
+func source_text() -> String:
+	return tr(SOURCE)
+
+
+## How many characters have typed in; -1 for all of them.
+func _typed_count() -> int:
+	if UiMotion.steady or _texts.is_empty():
+		return -1
+	var i := _index_at(_clock)
+	var local := _clock - _frame_start(i) - ON_SECONDS
+	var count := int(floorf(maxf(local, 0.0) * TYPE_CPS))
+	return -1 if count >= _texts[i].length() else count
 
 
 func skip_hint_text() -> String:
@@ -168,7 +245,7 @@ func light() -> float:
 	if _over:
 		return 0.0
 	var i := _index_at(_clock)
-	return _light_at(_clock - _frame_start(i), float(FRAMES[i]["seconds"]))
+	return _light_at(_clock - _frame_start(i), frame_seconds(i))
 
 
 ## A hidden tab, an alt-tab or a load hitch hands over one long frame; capped,
@@ -217,14 +294,14 @@ func _finish() -> void:
 func _frame_start(index: int) -> float:
 	var start := 0.0
 	for i in index:
-		start += float(FRAMES[i]["seconds"])
+		start += frame_seconds(i)
 	return start
 
 
 func _index_at(t: float) -> int:
 	var start := 0.0
 	for i in FRAMES.size():
-		start += float(FRAMES[i]["seconds"])
+		start += frame_seconds(i)
 		if t < start:
 			return i
 	return FRAMES.size() - 1
@@ -262,8 +339,12 @@ func _update() -> void:
 			_shown += 1
 			frame_shown.emit(_shown)
 	if _caption != null:
-		_caption.text = tr(String(FRAMES[i]["text"]))
+		_caption.text = _texts[i] if i < _texts.size() else tr(String(FRAMES[i]["text"]))
+		_caption.visible_characters = _typed_count()
 		_caption.modulate.a = light() if caption_visible() else 0.0
+	if _source != null:
+		_source.text = source_text()
+		_source.modulate.a = light() if caption_visible() else 0.0
 	if _hint != null:
 		_hint.text = skip_hint_text()
 		_hint.visible = _clock >= SKIP_GUARD
@@ -276,9 +357,11 @@ func _build_labels() -> void:
 	_caption = Label.new()
 	_caption.name = "Caption"
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption.position = Vector2(20, CAPTION_Y)
-	_caption.size = Vector2(600, CAPTION_SIZE + 8)
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.position = BOX.position + Vector2(10, 21)
+	_caption.size = Vector2(BOX.size.x - 20, BOX.size.y - 23)
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_caption.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_caption.clip_text = true
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.add_theme_font_size_override("font_size", CAPTION_SIZE)
 	_caption.add_theme_color_override("font_color", UiPalette.INK)
@@ -286,10 +369,20 @@ func _build_labels() -> void:
 	_caption.add_theme_constant_override("shadow_offset_x", 1)
 	_caption.add_theme_constant_override("shadow_offset_y", 1)
 	add_child(_caption)
+	_source = Label.new()
+	_source.name = "Source"
+	_source.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_source.position = BOX.position + Vector2(10, 5)
+	_source.size = Vector2(BOX.size.x - 20, SOURCE_SIZE + 4)
+	_source.add_theme_font_size_override("font_size", SOURCE_SIZE)
+	_source.add_theme_color_override("font_color", UiPalette.HEAD)
+	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
+		_source.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
+	add_child(_source)
 	_hint = Label.new()
 	_hint.name = "SkipHint"
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.position = Vector2(320, 340)
+	_hint.position = Vector2(320, BOX.end.y + 2)
 	_hint.size = Vector2(310, HINT_SIZE + 4)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.add_theme_font_size_override("font_size", HINT_SIZE)
@@ -324,7 +417,11 @@ func _draw() -> void:
 		"report":
 			_draw_report(local, tint)
 	# The caption's band, then the screen's own grain over everything.
-	draw_rect(Rect2(0, CAPTION_Y - 6, SCREEN.x, CAPTION_SIZE + 18), Color(0, 0, 0, 0.55 * lit))
+	# The tape's transcript box: dark, a steel edge on top, a red REC dot.
+	draw_rect(BOX, Color(0.0, 0.0, 0.0, 0.72))
+	draw_rect(Rect2(BOX.position, Vector2(BOX.size.x, 1)), Color(UiPalette.EDGE, lit))
+	if UiMotion.steady or int(_clock * 2.0) % 2 == 0:
+		draw_rect(Rect2(BOX.end.x - 14, BOX.position.y + 8, 4, 4), Color(UiPalette.ALERT, lit))
 	var heavy := String(FRAMES[i]["id"]) == "camera"
 	_draw_noise(i, heavy)
 	_draw_scanlines()
@@ -337,11 +434,11 @@ func _drift(local: float, distance: float, length: float) -> float:
 
 
 func _draw_ark(local: float, tint: Color) -> void:
-	var x := -_drift(local, 8.0, 3.5)
+	var x := -_drift(local, 8.0, frame_seconds(0))
 	draw_texture_rect(STARS, Rect2(x, 0, SCREEN.x + 8, SCREEN.y), false, tint)
 	# A low glow behind the queue, so the figures read as figures.
 	for band in 12:
-		var y := 150.0 + float(band) * 10.0
+		var y := 104.0 + float(band) * 10.0
 		draw_rect(Rect2(0, y, SCREEN.x, 10), Color(UiPalette.EDGE, (0.04 + 0.035 * float(band)) * tint.r))
 	# A queue of people as silhouettes, rim-lit from above.
 	var cols := int(CROWD.get_width() / CROWD_CELL.x)
@@ -352,18 +449,18 @@ func _draw_ark(local: float, tint: Color) -> void:
 	for n in count:
 		var pick := (n * 7 + 3) % (cols * rows)
 		var src := Rect2(Vector2(pick % cols, floori(float(pick) / float(cols))) * CROWD_CELL, CROWD_CELL)
-		var at := Vector2(-10.0 + float(n) * (cell.x - 18.0), 196.0 + float((n * 5) % 3) * 4.0)
+		var at := Vector2(-10.0 + float(n) * (cell.x - 18.0), 150.0 + float((n * 5) % 3) * 4.0)
 		draw_texture_rect_region(CROWD, Rect2(at + Vector2(0, -1), cell), src, Color(UiPalette.HEAD, 0.9 * tint.r))
 		draw_texture_rect_region(CROWD, Rect2(at, cell), src, Color(0, 0, 0, 1))
-	draw_rect(Rect2(0, 272, SCREEN.x, SCREEN.y - 272), Color(0, 0, 0, 1))
+	draw_rect(Rect2(0, 226, SCREEN.x, SCREEN.y - 226), Color(0, 0, 0, 1))
 
 
 func _draw_bay(local: float, tint: Color) -> void:
 	var crop := BAY_CROP
-	crop.position.x += _drift(local, BAY_PAN, 3.5)
+	crop.position.x += _drift(local, BAY_PAN, frame_seconds(1))
 	draw_texture_rect_region(CARGO, Rect2(Vector2.ZERO, SCREEN), crop, tint)
 	var src := Rect2(Vector2.ZERO, WORKER_CELL)
-	draw_texture_rect_region(WORKER, Rect2(Vector2(276, 214), WORKER_CELL), src, tint)
+	draw_texture_rect_region(WORKER, Rect2(Vector2(276, 174), WORKER_CELL), src, tint)
 
 
 func _draw_camera(local: float, tint: Color) -> void:

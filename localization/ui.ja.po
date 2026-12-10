@@ -370,32 +370,36 @@ msgid "pause"
 msgstr "一時停止"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "A crowded ship. You work the night shift."
-msgstr "人であふれる船。あなたは夜勤だ。"
+msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
+msgstr "これを聞いてるなら、私の夜勤はもうあなたのものだ。この船の寝台はみんな共用で、あなたの寝台にはもう誰かが寝てる。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk the bay. Check every seal."
-msgstr "区画を歩き、封印をひとつずつ確かめる。"
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
+msgstr "C区画は四度しかなくて、息がかかると封印が曇る。見るのは帯のほうだ。先週はラベルの間違いを二枚見つけた。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "The camera and the log disagree."
-msgstr "カメラと記録が食い違っている。"
+msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
+msgstr "レーン2のカメラは、一晩中誰もいない通路を撮り続けてる。たまに、その時計と記録が一分ずれる夜がある。どっちが狂ってたのか、結局わからなかった。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "No fights. Every action costs time."
-msgstr "戦いはない。行動するたび時間が減る。"
+msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
+msgstr "歩くのも読むのもタダだ。でも確定は一回ごとに、あなたの名前で記録に残る。一晩に七回まで。私は最初の週に二回むだにした。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Three decks. Each one hides something."
-msgstr "三つの区画。どれも何かを隠している。"
+msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
+msgstr "C区画の次は配置替えだ。育成リングB、それからG。私の上着には、まだリングBの再生水の臭いが残ってる。Gに何が置いてあるのか、誰も教えてくれなかった。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Find the truth. File your report."
-msgstr "真実を見つけ、報告書を出せ。"
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
+msgstr "最後に報告書を出す。区画主任のIlyanが一行残らず読む。記録するのは証明できることだけ。レーン2の時計がまたずれてたら、どっちにずれたか書いといて。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"
 msgstr "いずれかのキーでスキップ"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "HANDOVER TAPE, NIGHT AUDIT"
+msgstr "引き継ぎテープ・夜間監査"
 
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"

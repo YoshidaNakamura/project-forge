@@ -15,8 +15,16 @@ const SCENE := "res://scripts/ui/intro_cutscene.gd"
 const AUDIO_PLAYERS := [
 	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
 ]
-const MAX_SECONDS := 25.0
-const MAX_WORDS := 8
+## Minh, 10/12 rewrite: 45-70 s in all, 2-4 sentences a frame, typed in,
+## each frame held long enough to read at about 15 characters a second.
+const MIN_TOTAL := 45.0
+const MAX_SECONDS := 70.0
+const READ_CPS := 15.0
+## The first version's AI-sounding maxims, and the habits Minh named.
+const AI_TELLS := [
+	"Walk the bay.", "Check every seal.", "Each one hides something", "Find the truth",
+	"File your report.", "—", "Not just", "not only",
+]
 const QUESTIONS := ["goal", "experience", "journey"]
 ## Words that would tell the twist, the ending or who did it.
 const SPOILERS := [
@@ -80,24 +88,44 @@ func _frames() -> Array:
 func _test_storyboard(a) -> void:
 	var frames := _frames()
 	a.is_true(frames.size() >= 4 and frames.size() <= 7, "intro: 4-7 frames (%d)" % frames.size())
-	var total := 0.0
 	var answered := {}
+	var scene = load(SCENE).new()
 	for frame in frames:
 		var text := String(frame.get("text", ""))
-		var words := text.split(" ", false).size()
-		a.is_true(words > 0 and words <= MAX_WORDS, "intro: '%s' is 1-%d words (%d)" % [text, MAX_WORDS, words])
-		var seconds := float(frame.get("seconds", 0.0))
-		a.is_true(seconds >= 2.0, "intro: '%s' stays at least 2 s to be read (%.1f)" % [text, seconds])
-		total += seconds
+		var sentences := _sentences(text)
+		a.is_true(sentences >= 2 and sentences <= 4, "intro: '%s' is 2-4 sentences (%d)" % [text, sentences])
+		for tell in AI_TELLS:
+			a.is_true(not text.contains(tell), "intro: no '%s' in '%s'" % [tell, text])
 		var answers := String(frame.get("answers", ""))
 		a.is_true(QUESTIONS.has(answers), "intro: '%s' answers one of Minh's three questions ('%s')" % [text, answers])
 		answered[answers] = true
 	for question in QUESTIONS:
 		a.is_true(answered.has(question), "intro: some frame answers '%s'" % question)
-	a.is_true(total > 0.0 and total <= MAX_SECONDS, "intro: at most %d s in all (%.1f)" % [int(MAX_SECONDS), total])
-	var scene = load(SCENE).new()
-	a.is_true(absf(float(scene.total_seconds()) - total) < 0.001, "intro: total_seconds() is the frames' sum")
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		var total := 0.0
+		for frame in frames:
+			var shown := String(TranslationServer.translate(String(frame["text"])))
+			var seconds := float(scene.seconds_for(shown))
+			var reading := float(scene.reading_weight(shown)) / READ_CPS
+			a.is_true(seconds >= reading + 1.0, "intro: %s '%s' holds to be read (%.1f s for %.1f s of reading)" % [lang, shown, seconds, reading])
+			total += seconds
+		a.is_true(total >= MIN_TOTAL and total <= MAX_SECONDS, "intro: %s runs %d-%d s in all (%.1f)" % [lang, int(MIN_TOTAL), int(MAX_SECONDS), total])
+	TranslationServer.set_locale("en")
+	var sum := 0.0
+	for i in frames.size():
+		sum += float(scene.frame_seconds(i))
+	a.is_true(absf(float(scene.total_seconds()) - sum) < 0.001, "intro: total_seconds() is the frames' sum")
 	scene.free()
+
+
+func _sentences(text: String) -> int:
+	var count := 0
+	for i in text.length():
+		var ch := text[i]
+		if (ch == "." or ch == "?" or ch == "!") and (i == text.length() - 1 or text[i + 1] == " "):
+			count += 1
+	return count
 
 
 func _test_no_spoilers(a) -> void:
@@ -203,8 +231,10 @@ func _test_scene_alone(a) -> void:
 		if not scene.is_over():
 			var index := int(scene.frame_index())
 			if index >= 0 and index < frames.size():
-				a.equals(String(scene.caption_text()), "" if not scene.caption_visible() else tr(String(frames[index]["text"])),
-					"scene: the caption is the frame's own words")
+				var full := tr(String(frames[index]["text"]))
+				var now := String(scene.caption_text())
+				a.is_true(full.begins_with(now) and (now.is_empty() or scene.caption_visible()),
+					"scene: the caption is the frame's own words, typed so far ('%s')" % now)
 	a.is_true(scene.is_over(), "scene: over on its own after %.1f s" % total)
 	a.is_true(not scene.ended_by_skip(), "scene: ...not by a skip")
 	a.equals(ended[0], 1, "scene: finished is sent once")
@@ -220,6 +250,16 @@ func _test_scene_alone(a) -> void:
 		a.is_true(still.caption_visible(), "scene: frame %d's words are up when seeked" % i)
 		a.is_true(not still.is_over(), "scene: seeking does not end it")
 	_drop(still)
+	# The words type in, then stand whole until the cut.
+	var typing = _scene()
+	var first := tr(String(frames[0]["text"]))
+	typing.seek(0.6)
+	var early := String(typing.caption_text())
+	a.is_true(early.length() > 0 and early.length() < first.length(), "scene: early in a frame only part of the words is up (%d of %d)" % [early.length(), first.length()])
+	typing.seek(float(typing.frame_seconds(0)) - 0.5)
+	a.equals(String(typing.caption_text()), first, "scene: before the cut every word is up")
+	a.is_true(not String(typing.source_text()).is_empty(), "scene: a source line says whose words these are")
+	_drop(typing)
 
 
 func _press_key(code: Key, echo := false) -> InputEventKey:
@@ -298,7 +338,7 @@ func _test_steady_has_no_flicker(a) -> void:
 	UiMotion.steady = true
 	var scene = _scene()
 	var frames := _frames()
-	var first := float(frames[0]["seconds"])
+	var first := float(scene.frame_seconds(0))
 	var dark := 0
 	var t := 0.0
 	while t < first - 0.35:
@@ -534,31 +574,41 @@ func _entry_index(main, action: String) -> int:
 func _test_translated_and_fits(a) -> void:
 	var consts: Dictionary = (load(SCENE) as Script).get_script_constant_map()
 	var size := int(consts.get("CAPTION_SIZE", 0))
-	a.is_true(size >= 12, "intro: captions are at least 12 px (%d)" % size)
+	var max_lines := int(consts.get("CAPTION_LINES", 0))
+	var box: Rect2 = consts.get("BOX", Rect2())
+	a.is_true(size >= 12, "intro: the words are at least 12 px (%d)" % size)
+	var width := box.size.x - 20.0
 	var strings: Array[String] = []
 	for frame in _frames():
 		strings.append(String(frame["text"]))
-	strings.append(String(consts.get("SKIP_HINT", "")))
+	var short: Array[String] = [String(consts.get("SKIP_HINT", "")), String(consts.get("SOURCE", ""))]
 	var title_consts: Dictionary = (load("res://scripts/ui/title_screen.gd") as Script).get_script_constant_map()
-	strings.append(String(title_consts.get("WATCH_INTRO", "")))
-	for english in strings:
+	short.append(String(title_consts.get("WATCH_INTRO", "")))
+	for english in strings + short:
 		a.is_true(not english.is_empty(), "intro: a string to translate")
 	for lang in ["en"] + LANGS:
 		TranslationServer.set_locale(lang)
 		FontFallbacks.apply("" if lang == "en" else lang)
 		var font := _font()
-		for i in strings.size():
-			var english := strings[i]
+		for english in strings + short:
 			var shown := String(TranslationServer.translate(english))
 			if lang != "en":
 				a.is_true(shown != english, "intro: %s has '%s' translated" % [lang, english])
-			var px := size if i < _frames().size() else 12
-			if font != null:
-				var width := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-				a.is_true(width <= ROW_PX, "intro: %s '%s' fits %d px (%.0f)" % [lang, shown, int(ROW_PX), width])
-	# Glyphs: test_cjk_coverage checks every ja / zh_CN msgstr against the cut faces.
+		if font == null:
+			continue
+		var line_h := font.get_height(size)
+		for english in strings:
+			var shown := String(TranslationServer.translate(english))
+			var height := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
+			var lines := int(roundf(height / line_h))
+			a.is_true(lines <= max_lines, "intro: %s words fit %d lines of %d px (%d): '%s'" % [lang, max_lines, int(width), lines, shown])
+		for english in short:
+			var shown := String(TranslationServer.translate(english))
+			var px := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			a.is_true(px <= ROW_PX * 0.5, "intro: %s '%s' fits its corner (%.0f px)" % [lang, shown, px])
 	TranslationServer.set_locale("en")
 	FontFallbacks.apply("")
+	# Glyphs: test_cjk_coverage checks every ja / zh_CN msgstr against the cut faces.
 
 
 func _font() -> Font:

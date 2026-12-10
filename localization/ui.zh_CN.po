@@ -370,32 +370,36 @@ msgid "pause"
 msgstr "暂停"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "A crowded ship. You work the night shift."
-msgstr "一艘拥挤的船。你值夜班。"
+msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
+msgstr "你能听到这段录音，说明我的夜班归你了。船上的铺位都是轮着睡的，你那张床上这会儿已经躺着别人了。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk the bay. Check every seal."
-msgstr "走遍货舱，检查每一道封条。"
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
+msgstr "C 舱只有四度，对着封条哈口气就起雾。看封条上的条纹就行。上周我就逮到两张贴错的标签。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "The camera and the log disagree."
-msgstr "监控和记录对不上。"
+msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
+msgstr "2 号通道的摄像头整夜拍着一条空过道。有些晚上，它的时钟和记录差了一分钟。到底是哪边错了，我一直没弄明白。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "No fights. Every action costs time."
-msgstr "没有战斗。每个行动都要花时间。"
+msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
+msgstr "走动、翻看随便你，不花什么。可每次执行都会以你的名字记进日志，一晚只有七次。我头一周就白白浪费了两次。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Three decks. Each one hides something."
-msgstr "三层甲板，各藏着秘密。"
+msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
+msgstr "C 舱之后会把你轮调出去：先 B 号培育环，再去 G。我的外套到现在还有 B 环回收水的味道。G 那边到底放着什么，从来没人跟我说过。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Find the truth. File your report."
-msgstr "找出真相，提交你的报告。"
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
+msgstr "最后你要交一份报告，货舱主管 Ilyan 会一行一行地看。只记录你能证明的。要是 2 号通道的钟又不准了，记下它往哪边偏。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"
 msgstr "按任意键跳过"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "HANDOVER TAPE, NIGHT AUDIT"
+msgstr "交接录音·夜间审计"
 
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
