@@ -365,6 +365,30 @@ game; FLAG = misleading or not true as written; NOTE = true, with a caveat.
 - If it goes live: change only the short description field; the
   description's own first line ("The ark's records...") is separate.
 
+#### (2b) Three alternatives (T29, OpenCode OC-TL1, order as Asus proposes)
+
+Lengths recounted by script (Python `len`), all match Asus's counts and
+are under itch's 120. Checked against `content/chapter_1.json` the same
+way as above. "worker": same NOTE as above (chapter_1 says crew/operator,
+the game uses "worker" elsewhere), not repeated per line.
+
+| | Tagline | Chars | Verdict |
+|---|---|---|---|
+| a | "A broken seal on the night shift. The log blames one worker. File only what you can prove." | 90 | OK. Closest to the game's own rule: briefing "Log only what you can prove."; "file" matches the card "REPORT FILED - SHIFT ONE" and the opening "Then file the report." (`OPENING_GOAL`, claude/b101-stranger main.gd:661) "One worker": records point to one person ("why do the records point to Mara Vale?"). |
+| b | "A seal broke on the night shift. The log blames one worker. Only what you can prove goes on the board." | 102 | FLAG (soft). In the game the case board is free and you pin evidence on it ("Walking, reading and the case board cost nothing"); nothing stops an unproven pin. The prove-rule is about the log/report, not the board. Fix if wanted: "...goes in the report." |
+| c | "A seal broke on the night shift and the log blames one worker. File what you can prove." | 87 | NOTE. True, but without "only" it loses the game's rule (the restraint is the point: more than one conclusion fits). Reads as "prove it and file it", which promises a provable answer the demo does not confirm. |
+
+All three: NOTE on "seal broke / broken seal". The chapter is titled "Seal
+Breach" and the central question names "the seal breach", but the
+evidence later shows the recorded 23:19 breach came after the seal was
+recertified ("a cover"). The tagline states the premise the player is
+given, not the answer, so it is fair; it just should not be made stronger
+(e.g. "someone broke the seal").
+
+Recommendation: **a** (true word for word, the game's own rule, 90 chars).
+The 101-character fix of the original line above is still an option. Minh
+picks one.
+
 ### (3) No "Point & Click" tag
 
 OK. Walking is keys or a gamepad only; a click in the room does not walk
