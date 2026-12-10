@@ -277,6 +277,48 @@ Made by one uni student with AI tools - the full list is in "How it was made" be
 - Not re-reviewed after the edits (one review round, as the rules allow).
 - Native read: English only; the page has no translations.
 
+## 5b. Round 2: Option B v2 (10/12, after a second review)
+
+The round-1 text ("Option B, revised" above) stays as it is so Minh can
+compare. Round 2 comes from a second, cross-vendor reviewer (OpenCode, model
+Big Pickle, text only, run by System Asus). It agreed with the first
+reviewer on two points ("seven actions to commit" is unclear and sounds
+like it contradicts "walking and reading are free"; "nobody tells you if you
+were right" reads like the game lacks feedback) and added three: a stranger
+does not know "the ark" is a ship; "Press Run game above" is wrong on a
+phone or after scrolling; `[TIME]` must be filled before posting.
+
+```
+The ark's records say nothing happened tonight. The deck says otherwise.
+
+**Free detective demo · shift one of three · about 10-20 minutes (my estimate) · keyboard or gamepad**
+
+You work the night shift on a ship. A seal broke, and the log blames one worker. Pin evidence to a case board - a hazard stripe painted over, a camera that disagrees with the log - and file only what you can prove. Walking and reading are free; logging the seal or questioning someone uses one of your seven actions. No combat, no fail screen.
+
+Press Run game, then click the game once.
+On a phone? Send yourself the link for your computer.
+Made by one uni student with AI tools (details below).
+```
+
+109 words under the tagline (counted by script, "10-20" as one word).
+
+What changed and what each line stands on:
+
+| Ask | Change | Checked against |
+|---|---|---|
+| (1) say it is a ship | "You work the night shift on a ship." | `content/chapter_1.json` has neither "ark" nor "ship" (it says Bay C, deck, "Night shift, Bay C" in the briefing). The game's own word is **ship**: chapters 2-3 ("On this ship", "The ship makes the crossing"), and the build-99 intro ("Every bunk on this ship is shared"). "Generation ship" and "ark" appear nowhere in the game's text, so neither is used. "Crowded" left out: only the b99 intro backs it, and b99 is not live. |
+| (2) a concrete example instead of "seven actions to commit" | "Walking and reading are free; logging the seal or questioning someone uses one of your seven actions." | briefing `time_rule`: "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's 7 actions"; `log_seal` and `question_mara` have `advances_time: true`; `action_budget` 7. The word COMMIT is gone from the top. |
+| (3) "nobody tells you..." down to Honest notes | Removed from the top. | Honest notes on the live page already say it twice ("No individual shift ever tells you whether your conclusion was right - that is the design" and "The demo does not tell you whether your shift-one conclusion was right"), so nothing is added there and nothing is lost. |
+| (4) no "above" | "Press Run game, then click the game once." | itch's button reads "Run game" (live page). |
+| `[TIME]` filled | "about 10-20 minutes (my estimate)" | Section 1: the computed floor is 6-8 min of reading; nobody has been timed. Replace with "about N minutes" once a real play is timed; until then "(my estimate)" must stay. |
+
+Also shorter than round 1: "in your browser" (the Run game button and the
+phone line already say it), "Cargo Bay C" (named in "The three shifts"
+below), "no timer" (sat badly next to the seven actions). The tagline with
+"ark" is unchanged, as asked; the next sentence now says ship.
+
+Not reviewed again (two review rounds is the cap); Minh reads it.
+
 ## 6. To go live (only after Minh approves the words)
 
 1. Fill `[TIME]`: the timed play from section 1, or the labelled estimate.
