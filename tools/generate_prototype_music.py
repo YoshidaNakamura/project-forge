@@ -345,19 +345,13 @@ def room_bay(total: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def room_growth(total: int, rng: np.random.Generator) -> np.ndarray:
-    """Growth Ring B: soft warm air through the trays, slow breathing, drops.
-    No hiss (Minh 10/12: the earlier fan + trickle noise was "tiếng rè ...
-    chói tai"): the air is noise darkened below ~500 Hz, steeply."""
+    """Growth Ring B: soft warm air through the trays, nothing else. No hiss
+    (Minh 10/12: the fan + trickle noise was "tiếng rè ... chói tai") and no
+    drops (a second rhythm under the kalimba): noise darkened below ~500 Hz."""
     t = np.arange(total) / SR
     air = noise(total, rng, lambda f: bandpass(90, 500)(f) / np.sqrt(1.0 + (f / 700.0) ** 6))
-    air *= (0.75 + 0.25 * np.sin(2 * math.pi * 9 * t / (total / SR)))[:, None]
-    bed = to_level(air, -40.0)
-    drops = np.zeros((total, 2))
-    at = rng.uniform(0.3, 1.5)
-    while at < total / SR:
-        place(drops, at, drip(rng), rng.uniform(0.015, 0.04), rng.uniform(0.15, 0.85))
-        at += rng.uniform(0.8, 4.0)
-    return bed + reverb(drops, rng, 1.8, 0.9, 0.5)
+    air *= (0.8 + 0.2 * np.sin(2 * math.pi * 6 * t / (total / SR)))[:, None]
+    return to_level(air, -41.0)
 
 
 def room_holding(total: int, rng: np.random.Generator) -> np.ndarray:
@@ -523,166 +517,233 @@ def intro_music() -> tuple[np.ndarray, np.ndarray]:
     return mix, mix
 
 
+class Score:
+    """Music sections of one loop, with a record of every melodic note: which
+    voice, when it starts, how long it is heard. Minh 10/12 ("lồng 2 lớp
+    nhạc ... chập chập nhau"): two tunes or two rhythms on top of each other
+    is the fault, so every piece here may have at most ONE melodic voice
+    sounding at a time; pads, drones and the room are not tunes."""
+
+    def __init__(self) -> None:
+        self.sections: list[tuple[float, np.ndarray]] = []
+        self.notes: list[tuple[float, float, str]] = []
+
+    def section(self, at: float, length: float) -> "Section":
+        return Section(self, at, length)
+
+
+class Section:
+    def __init__(self, score: Score, at: float, length: float) -> None:
+        self.score = score
+        self.at = at
+        self.buf = np.zeros((n_of(length), 2))
+
+    def bed(self, at: float, seg: np.ndarray, gain: float = 1.0) -> None:
+        place(self.buf, at, seg, gain)
+
+    def note(self, voice: str, at: float, seg: np.ndarray, heard: float, gain: float, pan: float = 0.5) -> None:
+        place(self.buf, at, seg, gain, pan)
+        self.score.notes.append((self.at + at, self.at + at + heard, voice))
+
+    def done(self, fade_in: float, fade_out: float) -> None:
+        self.score.sections.append((self.at, faded(self.buf, fade_in, fade_out)))
+
+
+def voices_at_once(notes: list[tuple[float, float, str]], total_s: float) -> int:
+    """Most distinct melodic voices heard at the same moment (circular)."""
+    events = []
+    for start, end, voice in notes:
+        dur = end - start
+        start %= total_s
+        end = start + dur
+        for s, e in ((start, end), (start - total_s, end - total_s)):
+            events.append((s, e, voice))
+    worst = 0
+    for s, _e, _v in events:
+        heard = {v for (s2, e2, v) in events if s2 <= s + 1e-6 < e2}
+        worst = max(worst, len(heard))
+    return worst
+
+
+ONE_VOICE = {"cargo_music", "growth_music", "holding_music", "finale_music"}
+LEAD_NOTES: dict[str, list[tuple[float, float, str]]] = {}
+
+
+def tine(midi: float, length: float) -> np.ndarray:
+    """Kalimba tine, soft: a round fundamental, a faint high partial that dies
+    at once, a gentle 6 ms touch. No noise in it."""
+    n = n_of(length)
+    t = np.arange(n) / SR
+    f = hz(midi)
+    tone = np.sin(2 * math.pi * f * t) * np.exp(-t / 1.6)
+    if f * 5.9 < 4000.0:
+        tone += 0.12 * np.sin(2 * math.pi * f * 5.9 * t) * np.exp(-t * 14.0)
+    tone += 0.10 * np.sin(4 * math.pi * f * t) * np.exp(-t * 3.0)
+    return tone * (1 - np.exp(-t / 0.006)) * env(n, 0.001, 0.4)
+
+
 def cargo_music() -> tuple[np.ndarray, np.ndarray]:
-    """Cargo Bay C, MYSTERY: cold and badly lit. A low reed carries the motif,
-    muted mallets tick like instruments in the dark, glass for the cold. Minor
-    with a raised fourth that never quite resolves."""
+    """Cargo Bay C, MYSTERY, one voice at a time: A the low reed says the motif
+    and its turns; B the cold glass answers, every note on the 52 bpm pulse
+    (one rhythm, not two); C a muted mallet, sparse, a question left open.
+    Minor with a raised fourth that never quite resolves."""
     rng = rng_for("cargo")
     total_s = 240.0
     total = n_of(total_s)
-    secs = []
-    # A (0:00-1:10): reed motif over two slow chords, mallets far apart.
-    a = section(70.0)
+    sc = Score()
+    a = sc.section(0.0, 70.0)
     for i, c in enumerate([[45, 52, 57, 60], [44, 51, 57, 62], [45, 52, 57, 60], [41, 48, 56, 60]]):
-        place(a, i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1100))
-    for j, m in enumerate(motif_line(MOTIF, 0, rng)):
-        place(a, 8.0 + j * 2.4, reed(m - 12, 2.8), 0.30, 0.45)
-    for j, m in enumerate(motif_line(MOTIF, 3, rng)):
-        place(a, 42.0 + j * 2.4, reed(m, 2.8), 0.24, 0.55)
-    for _ in range(14):
-        place(a, rng.uniform(3, 64), mallet(int(rng.choice([69, 72, 75, 76, 81])), 1.5), 0.14, rng.uniform(0.2, 0.8))
-    secs.append((0.0, faded(a, 5.0, 8.0)))
-    # rest 1:10-1:40 (room only)
-    # B (1:38-2:48): the same bay, colder: glass pairs, the motif turned, pulse.
-    b = section(70.0)
+        a.bed(i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1100))
+    t = 7.0
+    for phrase in (motif_line(MOTIF, 0, rng), motif_line(MOTIF, 3, rng), motif_line(MOTIF, 1, rng)):
+        for j, m in enumerate(phrase):
+            low = m - 12 if m >= 57 else m
+            a.note("reed", t, reed(low, 2.8), 2.8, 0.30, 0.45)
+            t += 2.6
+        t += 8.0
+    a.done(5.0, 8.0)
+    b = sc.section(98.0, 70.0)
     for i, c in enumerate([[41, 48, 55, 60], [43, 50, 56, 62], [40, 47, 55, 59], [45, 51, 57, 60]]):
-        place(b, i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1300, detune=9))
-    for j, m in enumerate(motif_line(MOTIF, 2, rng)):
-        place(b, 6.0 + j * 1.9, glass(m + 12, 4.5), 0.16, 0.3 + 0.12 * j)
-    for j, m in enumerate(motif_line(MOTIF, 1, rng)):
-        place(b, 38.0 + j * 2.6, reed(m - 12, 3.0), 0.26, 0.5)
-    tt = 20.0
-    while tt < 60.0:
-        place(b, tt, thump(55.0), 0.22)
-        tt += 60.0 / 52.0
-    for _ in range(10):
-        place(b, rng.uniform(3, 64), mallet(int(rng.choice([64, 67, 70, 72])), 1.5), 0.12, rng.uniform(0.2, 0.8))
-    secs.append((98.0, faded(b, 6.0, 8.0)))
-    # rest 2:48-3:12
-    # C (3:10-4:00 and over the seam): sparse, higher, a question hanging.
-    c = section(58.0)
+        b.bed(i * 17.5, pad(c, 21.0, rng, 4.0, 5.0, fc=1300, detune=9))
+    beat = 60.0 / 52.0
+    k = 0
+    tt = 16.0
+    while tt < 62.0:
+        b.bed(tt, thump(55.0), 0.22)
+        tt += beat
+    line = motif_line(MOTIF, 2, rng) + [None, None] + motif_line(MOTIF, 0, rng) + [None, None] + motif_line(MOTIF, 1, rng)
+    tt = 6.0
+    for m in line:
+        if m is not None:
+            b.note("glass", tt, glass(m + 12, 4.5), 4.0, 0.16, 0.3 + 0.1 * (k % 5))
+            k += 1
+        tt += 3 * beat
+    b.done(6.0, 8.0)
+    c = sc.section(190.0, 58.0)
     for i, ch in enumerate([[50, 57, 60, 65], [44, 50, 57, 59], [45, 52, 57, 60]]):
-        place(c, i * 19.0, pad(ch, 22.0, rng, 5.0, 5.0, fc=1200))
-    for _ in range(9):
-        place(c, rng.uniform(4, 50), glass(int(rng.choice([76, 77, 81, 83])), 5.0), 0.09, rng.uniform(0.1, 0.9))
-    for j, m in enumerate(motif_line(MOTIF, 0, rng)[:3]):
-        place(c, 30.0 + j * 3.0, mallet(m + 12, 2.0, 1.2), 0.2, 0.5)
-    secs.append((190.0, faded(c, 6.0, 9.0)))
+        c.bed(i * 19.0, pad(ch, 22.0, rng, 5.0, 5.0, fc=1200))
+    for j, (dt, m) in enumerate(((8.0, 76), (11.0, 72), (14.5, 74), (27.0, 69), (30.0, 72), (34.0, 71))):
+        c.note("mallet", dt, mallet(m, 2.0, 1.2), 2.0, 0.2, 0.4 + 0.05 * j)
+    c.done(6.0, 9.0)
+    LEAD_NOTES["cargo_music"] = sc.notes
     dry = drone(total, [33, 45], 0.04)
-    return build_loop(total_s, secs, room_bay(total, rng), rng, (3.5, 1.8, 0.4), -21.0, dry)
+    return build_loop(total_s, sc.sections, room_bay(total, rng), rng, (3.5, 1.8, 0.4), -21.0, dry)
 
 
 def growth_music() -> tuple[np.ndarray, np.ndarray]:
-    """Growth Ring B, PEACEFUL: trays of plants under grow-lights, water. Plucked
-    kalimba patterns, a breathy flute with the motif made major, warm chords
-    in D lydian/dorian. Only the last section lets a shadow in."""
+    """Growth Ring B, PEACEFUL and simple (Minh 10/12, second pass): one
+    kalimba over one warm pad, D major only (no clusters, no tritones, no
+    flat sixth), slow, with room to breathe between phrases, every note at the
+    same touch. No second tune, no beat, no layer coming in half-way; the
+    room is soft air only."""
     rng = rng_for("growth")
     total_s = 240.0
     total = n_of(total_s)
-    secs = []
-    lyd = [62, 64, 66, 69, 71, 74, 76, 78, 81]
-    # A: kalimba ostinato + pads.
-    a = section(72.0)
-    for i, c in enumerate([[50, 57, 62, 66], [52, 59, 64, 68], [50, 57, 62, 69], [55, 62, 66, 71]]):
-        place(a, i * 18.0, pad(c, 21.5, rng, 4.0, 5.0, fc=1500, detune=6, tilt=1.9))
-    pattern = [0, 2, 4, 2, 5, 4, 2, 1]
-    tt, k = 2.0, 0
-    while tt < 66.0:
-        place(a, tt, pluck(lyd[pattern[k % 8]], 2.0, rng), 0.22, 0.35 + 0.3 * ((k % 4) / 3))
-        tt += 0.75 if k % 8 != 7 else 1.5
-        k += 1
-    secs.append((0.0, faded(a, 5.0, 8.0)))
-    # rest
-    # B: flute sings the motif in major, kalimba thins out.
-    b = section(72.0)
-    for i, c in enumerate([[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]]):
-        place(b, i * 18.0, pad(c, 21.5, rng, 4.0, 5.0, fc=1500, detune=6, tilt=1.9))
-    major = [66, 62, 64, 57]          # E C D A brightened: F# D E A
-    for rep, start in enumerate((6.0, 40.0)):
-        line = major if rep == 0 else [69, 66, 64, 62]
-        for j, m in enumerate(line):
-            place(b, start + j * 2.2, flute(m + 12, 2.6 if j < 3 else 4.0, rng), 0.20, 0.5)
-    tt, k = 3.0, 0
-    while tt < 68.0:
-        if k % 3 != 2:
-            place(b, tt, pluck(lyd[(k * 3) % 7], 1.8, rng), 0.15, 0.3 + 0.4 * (k % 2))
-        tt += 1.5
-        k += 1
-    secs.append((100.0, faded(b, 6.0, 8.0)))
-    # C: still gentle, but a low pad leans on a flat sixth: something under the trays.
-    c = section(56.0)
-    for i, ch in enumerate([[50, 57, 62, 66], [46, 53, 58, 62], [50, 57, 62, 65]]):
-        place(c, i * 18.5, pad(ch, 22.0, rng, 5.0, 5.0, fc=1300))
-    for _ in range(12):
-        place(c, rng.uniform(2, 50), pluck(int(rng.choice([69, 74, 76, 81])), 2.2, rng), 0.14, rng.uniform(0.2, 0.8))
-    place(c, 24.0, flute(74, 4.0, rng), 0.16, 0.5)
-    place(c, 29.0, flute(70, 5.0, rng), 0.14, 0.5)
-    secs.append((196.0, faded(c, 6.0, 9.0)))
-    dry = drone(total, [38, 50], 0.03)
-    return build_loop(total_s, secs, room_growth(total, rng), rng, (3.0, 1.5, 0.35), -21.0, dry)
+    sc = Score()
+    # Chords 16 s each, all triads of D major, gentle voicings.
+    prog = {
+        "D": [50, 57, 62, 66], "G": [43, 55, 59, 62], "A": [45, 57, 61, 64],
+        "Bm": [47, 54, 59, 62], "Em": [40, 55, 59, 64],
+    }
+    # The motif brightened (F# D E A), then plain stepwise phrases in D major.
+    phrases = [
+        [66, 62, 64, 57], [62, 64, 66, 69, 66], [69, 67, 66, 64], [66, 64, 62],
+        [62, 66, 69, 71, 69], [71, 69, 66, 64, 62], [64, 66, 62], [57, 62, 64, 66, 62],
+        [66, 69, 74, 71], [69, 66, 64, 66, 62], [62, 64, 66], [66, 62, 64, 57],
+    ]
+    plan = [(0.0, 64.0, ["D", "G", "Bm", "A"], phrases[0:4]),
+            (96.0, 64.0, ["G", "D", "Em", "A"], phrases[4:8]),
+            (184.0, 64.0, ["D", "Bm", "G", "D"], phrases[8:12])]
+    for start, length, chords, lines in plan:
+        s = sc.section(start, length)
+        for i, name in enumerate(chords):
+            s.bed(i * 16.0, pad(prog[name], 19.0, rng, 4.5, 5.0, detune=5, fc=1200, tilt=2.0), 0.9)
+        t = 4.0
+        for line in lines:
+            for j, m in enumerate(line):
+                last = j == len(line) - 1
+                s.note("kalimba", t, tine(m, 3.5), 1.9 if not last else 3.0, 0.26, 0.42 + 0.04 * (j % 4))
+                t += 1.9 if not last else 3.0
+            t += 4.5            # a breath between phrases
+        s.done(6.0, 8.0)
+    LEAD_NOTES["growth_music"] = sc.notes
+    dry = drone(total, [38], 0.025)
+    return build_loop(total_s, sc.sections, room_growth(total, rng), rng, (3.0, 1.6, 0.35), -21.0, dry)
 
 
 def holding_music() -> tuple[np.ndarray, np.ndarray]:
-    """Holding Row, MYSTERY turning to COSMIC DREAD: dark, Block G under hold.
-    Bowed glass swelling in, a beating low drone, clusters, and in the last
-    section the slow endless fall of a Shepard tone."""
+    """Holding Row, MYSTERY turning to COSMIC DREAD, one voice at a time: A the
+    reed, low, the motif bent down a fourth; B bowed glass on the slow 46 bpm
+    pulse; C the glass alone over a Shepard tone falling forever. Clusters and
+    a beating drone underneath carry the dread, not a second tune."""
     rng = rng_for("holding")
     total_s = 240.0
     total = n_of(total_s)
-    secs = []
-    a = section(70.0)
+    sc = Score()
+    low_motif = [m - 5 for m in MOTIF]
+    a = sc.section(0.0, 70.0)
     for i, c in enumerate([[47, 54, 59, 62], [43, 50, 55, 61], [47, 54, 58, 62], [40, 47, 53, 59]]):
-        place(a, i * 17.5, pad(c, 21.0, rng, 5.0, 5.0, fc=1000, detune=11))
-    for _ in range(8):
-        place(a, rng.uniform(3, 60), glass(int(rng.choice([71, 74, 77, 78])), 7.0, swell=1.5), 0.10, rng.uniform(0.15, 0.85))
-    for j, m in enumerate(motif_line([m - 5 for m in MOTIF], 3, rng)):
-        place(a, 30.0 + j * 2.8, reed(m, 3.2), 0.24, 0.5)
-    secs.append((0.0, faded(a, 6.0, 8.0)))
-    b = section(66.0)
+        a.bed(i * 17.5, pad(c, 21.0, rng, 5.0, 5.0, fc=1000, detune=11))
+    t = 9.0
+    for phrase in (motif_line(low_motif, 3, rng), motif_line(low_motif, 0, rng)):
+        for m in phrase:
+            a.note("reed", t, reed(m, 3.2), 3.2, 0.26, 0.5)
+            t += 3.0
+        t += 12.0
+    a.done(6.0, 8.0)
+    b = sc.section(100.0, 66.0)
     for i, c in enumerate([[46, 47, 53, 58], [43, 49, 55, 56], [47, 53, 58, 59]]):
-        place(b, i * 22.0, pad(c, 25.0, rng, 6.0, 6.0, fc=900, detune=14))
+        b.bed(i * 22.0, pad(c, 25.0, rng, 6.0, 6.0, fc=900, detune=14))
+    beat = 60.0 / 46.0
     tt = 8.0
     while tt < 58.0:
-        place(b, tt, thump(49.0), 0.24)
-        tt += 60.0 / 46.0
-    for _ in range(7):
-        place(b, rng.uniform(4, 58), glass(int(rng.choice([70, 71, 77])), 8.0, swell=2.0), 0.10, rng.uniform(0.2, 0.8))
-    secs.append((100.0, faded(b, 6.0, 8.0)))
-    c = section(60.0)
+        b.bed(tt, thump(49.0), 0.24)
+        tt += beat
+    tt = 8.0 + 2 * beat
+    for j, m in enumerate([71, 70, 77, 71, 66, 70]):
+        b.note("glass", tt, glass(m, 8.0, swell=2.0), 6.0, 0.11, 0.25 + 0.1 * j)
+        tt += 6 * beat
+    b.done(6.0, 8.0)
+    c = sc.section(188.0, 60.0)
     for i, ch in enumerate([[35, 47, 54, 58], [36, 47, 53, 59]]):
-        place(c, i * 30.0, pad(ch, 33.0, rng, 7.0, 6.0, fc=800, detune=16))
+        c.bed(i * 30.0, pad(ch, 33.0, rng, 7.0, 6.0, fc=800, detune=16))
     fall = shepard_fall(n_of(60.0), 1.0, 1, base=65.0)
-    c += fall * 0.035 * env(fall.shape[0], 10.0, 10.0)[:, None]
-    for j, m in enumerate(motif_line([m - 5 for m in MOTIF], 0, rng)):
-        place(c, 26.0 + j * 3.4, glass(m + 12, 6.0, swell=1.0), 0.12, 0.3 + 0.13 * j)
-    secs.append((188.0, faded(c, 8.0, 10.0)))
+    c.bed(0.0, fall * 0.035 * env(fall.shape[0], 10.0, 10.0)[:, None])
+    for j, m in enumerate(motif_line(low_motif, 0, rng)):
+        c.note("glass", 22.0 + j * 4.0, glass(m + 12, 6.0, swell=1.0), 4.0, 0.12, 0.3 + 0.13 * j)
+    c.done(8.0, 10.0)
+    LEAD_NOTES["holding_music"] = sc.notes
     dry = drone(total, [35, 47], 0.05, beat=0.7)
-    return build_loop(total_s, secs, room_holding(total, rng), rng, (4.5, 2.4, 0.45), -21.5, dry)
+    return build_loop(total_s, sc.sections, room_holding(total, rng), rng, (4.5, 2.4, 0.45), -21.5, dry)
 
 
 def finale_music() -> tuple[np.ndarray, np.ndarray]:
-    """The decision, COSMIC DREAD held still: an endless falling Shepard tone,
-    the heartbeat slowed, two chords a tritone apart, the motif in glass at
-    the top of the sky. No rests: this is the one moment that is all music."""
+    """The decision, COSMIC DREAD held still: one voice (the motif in glass)
+    over an endless falling Shepard tone, a slow 40 bpm heartbeat, two chords
+    a tritone apart. No rests: the one moment that is all music."""
     rng = rng_for("finale")
     total_s = 150.0
     total = n_of(total_s)
-    sec = section(total_s)
+    sc = Score()
+    s = sc.section(0.0, total_s)
     chords = [[45, 52, 57, 60], [39, 46, 51, 55], [45, 52, 57, 59], [41, 48, 51, 56], [45, 52, 57, 60]]
     span = total_s / len(chords)
     for i, c in enumerate(chords):
-        place(sec, i * span, pad(c, span + 7.0, rng, 6.0, 7.0, fc=1100, detune=12))
+        s.bed(i * span, pad(c, span + 7.0, rng, 6.0, 7.0, fc=1100, detune=12))
     tt = 0.0
     while tt < total_s - 0.01:
-        place(sec, tt, thump(52.0), 0.22)
+        s.bed(tt, thump(52.0), 0.22)
         tt += total_s / round(total_s * 40.0 / 60.0)   # 40 bpm, whole beats per loop
     for rep in range(3):
         for j, m in enumerate(motif_line(MOTIF, rep, rng)):
             # An octave lower than first written: at +24 its upper partial sat
             # near 3.6 kHz and read as a whistle (Minh 10/12, ">5 kHz" -54 dB).
-            place(sec, 14.0 + rep * 46.0 + j * 3.0, glass(m + 12, 6.0, swell=0.6 if rep else 0.0), 0.12, 0.3 + 0.13 * j)
+            s.note("glass", 14.0 + rep * 46.0 + j * 3.0, glass(m + 12, 6.0, swell=0.6 if rep else 0.0), 3.0,
+                   0.12, 0.3 + 0.13 * j)
+    sc.sections.append((0.0, s.buf))     # the whole loop: no section fades
+    LEAD_NOTES["finale_music"] = sc.notes
     dry = shepard_fall(total, 0.05, 3, base=55.0) + drone(total, [33, 40], 0.05, beat=0.5)
-    return build_loop(total_s, [(0.0, sec)], None, rng, (5.0, 2.8, 0.5), -21.0, dry)
+    return build_loop(total_s, sc.sections, None, rng, (5.0, 2.8, 0.5), -21.0, dry)
 
 
 PIECES = {
@@ -778,6 +839,11 @@ def verify(name: str, mix: np.ndarray, music: np.ndarray, loops: bool) -> None:
     # Laptop speakers play almost nothing under ~150 Hz.
     assert low <= 0.55, "%s: %.0f%% below 120 Hz - silent on laptops" % (name, low * 100)
     assert mid >= 0.40, "%s: only %.0f%% in 120-1000 Hz" % (name, mid * 100)
+    if name in ONE_VOICE:
+        most = voices_at_once(LEAD_NOTES.get(name, []), length)
+        print("    melodic voices at once: %d" % most)
+        assert LEAD_NOTES.get(name), "%s: no melodic notes recorded" % name
+        assert most <= 1, "%s: %d melodic voices sound at once - two tunes fighting" % (name, most)
     if loops:
         assert seam <= step * 1.5 + 1e-4, "%s: loop seam jumps %.4f (largest step %.4f)" % (name, seam, step)
         assert length >= 90.0, "%s: %.0f s loop is short enough to tire" % (name, length)
