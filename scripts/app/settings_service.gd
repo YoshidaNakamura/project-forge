@@ -43,6 +43,20 @@ const OPENING_FEATURE := "opening_trial"
 ## back to -1; a shipped build reads the export feature.
 static var opening_forced: int = -1
 
+## T30 prototype, off in every preset: the board as play (T28 proposals 2
+## and 1). Slots show only what is pinned, a refused filing gives a count,
+## and the player draws links of their own, checked in threes.
+const BOARD_V2_FEATURE := "board_play_v2"
+## The harness pins it before boot (0 off, 1 on) and puts this back to -1;
+## a build reads the export feature, which no preset carries.
+static var board_v2_forced: int = -1
+
+
+## The T30 board prototype is on (board_v2_forced, else the export feature).
+static func board_play_v2() -> bool:
+	if board_v2_forced == 0 or board_v2_forced == 1:
+		return board_v2_forced == 1
+	return OS.has_feature(BOARD_V2_FEATURE)
 
 ## True on the CrazyGames export (and when the harness pins portal_forced).
 static func portal_build() -> bool:
