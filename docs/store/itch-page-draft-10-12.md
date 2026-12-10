@@ -319,6 +319,98 @@ below), "no timer" (sat badly next to the seven actions). The tagline with
 
 Not reviewed again (two review rounds is the cap); Minh reads it.
 
+## 5c. Choices for Minh, to approve together with B v2 (T19, 10/12 22:2x)
+
+Brief from System Asus. Nothing here is on itch. Every sentence below was
+checked against `claude/b100-candidate` @ 544ceea (game files as cfa2424);
+mismatches are flagged, not silently rewritten. Verdicts: OK = true in the
+game; FLAG = misleading or not true as written; NOTE = true, with a caveat.
+
+### (1) 10th tag: `obra-dinn`
+
+- Source: Grok G-IT1 compared 6 detective pages, 3/6 use this tag; Asus
+  checked one (nicocid.itch.io/shadows-in-sanluca: 105 ratings, 4.8 stars,
+  has the tag). The cloud cannot open itch (proxy), so I did not re-check.
+- The page has 9 tags; itch allows 10 (`docs/store/itch-page.md`), so
+  this uses the last free slot.
+- NOTE: the tag names another studio's game, so it claims "plays like
+  that". Fair as far as the loop goes (read physical evidence, deduce, file
+  conclusions; no combat). The game does not copy its look or its
+  fill-in-the-names mechanic, and nothing on our page should say it is
+  "like Obra Dinn" in words.
+
+### (2) New tagline
+
+"A seal broke on the night shift. The log blames a worker. Pin the evidence and prove what really happened."
+
+- Length: **106 characters** (counted by script), not 102 as the brief
+  says. Under itch's 120.
+- Against chapter_1.json (b100):
+  - "A seal broke on the night shift": OK (title "Cargo Bay C - Seal Breach",
+    briefing "Night shift, Bay C", duty "Verify seal C-17").
+  - "The log blames a worker": OK in substance (central question: "why do the
+    records point to Mara Vale"). NOTE: chapter_1 never uses the word
+    "worker" (it says crew, operator); the game uses "worker" elsewhere
+    (chapter 3, the player sprite `worker.png`). Same word as B v2.
+  - "Pin the evidence": OK (case board: "ENTER pin or unpin", "PINNED").
+  - "prove what really happened": FLAG (soft). The game asks you to log
+    only what you can prove, says more than one conclusion fits, and never
+    tells you whether you were right. "Prove what really happened" promises
+    an answer the demo does not give. A version that keeps the game's own
+    rule, if Minh wants it (not substituted): "...Pin the evidence and file
+    only what you can prove." (101 characters).
+- History for the decision: the 73-character line live since 18/11 had
+  215 browse impressions and 0 clicks in its first clean week
+  (`docs/store/itch-page.md`). Grok's own confidence: 60%.
+- If it goes live: change only the short description field; the
+  description's own first line ("The ark's records...") is separate.
+
+### (3) No "Point & Click" tag
+
+OK. Walking is keys or a gamepad only; a click in the room does not walk
+(menus, settings, dialogue and the board answer clicks). The tag would
+promise a way to play that does not exist.
+
+### (4) Devlog draft for build 100 (OpenCode OC-DV1), verbatim, 138 words
+
+```
+Title: Project Forge demo: new intro, saved code, Windows build
+
+If you played before: it now opens with a short recorded tape, and Esc skips it. The end card shows your completion code big, and O opens the feedback form already filled in. The code saves when you file the report, so closing the tab does not lose it. The Windows download is the same build, with Japanese and Chinese text fixes.
+
+New to it: a night shift, a broken seal, a log that blames a worker. Pin evidence to a case board, file only what you can prove. Seven actions per shift, no combat, no fail screen. Shift one of three, about 10 to 20 minutes, the developer's estimate, not measured.
+
+One university student made it with AI tools for code and art. Play shift one and send me your code, or tell me where you stopped.
+```
+
+Sentence by sentence:
+
+| Sentence | Verdict | Evidence |
+|---|---|---|
+| Title "... new intro, saved code, Windows build" | FLAG | "Windows build": see the Windows row. "new intro": the tape intro shipped in build 99 (itch 2659520, builds.md); new since the last devlog (30/11), not new in 100. |
+| "it now opens with a short recorded tape" | NOTE | True since build 99 on the web build. "Short" = 45-70 s by language. |
+| "and Esc skips it" | OK | b100 `intro_cutscene.gd`: ESC (pad B or START) skips; any other key, click or pad button goes to the next frame (intro-fixes 1299d4f). |
+| "The end card shows your completion code big" | NOTE | True on the **web demo** only (T7 af46e76: 24 px code line, `_present_demo_end`). The game calls it the shift one code (FS1-...), not "completion code" (FRG = full run). |
+| "O opens the feedback form already filled in" | OK (web) | Since build 98; on a pad Y. If the browser blocks the tab, the card says "no tab opened". |
+| "The code saves when you file the report, so closing the tab does not lose it" | OK (web demo) | T7: the demo's FS1 code is written to progress.json at REPORT FILED (main.gd, b100). Demo only. |
+| "The Windows download is the same build, with Japanese and Chinese text fixes" | **FLAG** | (a) Not the same build: preset "Windows Prototype" is the full 3-shift game (`custom_features="opening_trial"`, no `demo_shift1`). Its end of shift one shows the OLD small FS1 line from `_present_chapter_end` (body text + "Press ENTER to begin the next shift"), not the new 24 px card, and the save-at-REPORT-FILED change is demo-only. (b) The Windows file has been hidden on itch since 30/11 by Minh's word and the channel is still at build 92 (builds.md: "the windows channel stays at build 92"); pushing 100 there and showing it again is Minh's decision, not made yet. The ja/zh fixes part is true (cjk-key-glyph + CJK re-cut in b100). |
+| "a night shift, a broken seal, a log that blames a worker" | OK | as tagline above. |
+| "Pin evidence to a case board, file only what you can prove." | OK | case board pins; briefing "Log only what you can prove". |
+| "Seven actions per shift" | OK | action_budget 7 in chapters 1, 2 and 3. Walking/reading free is not said, so it may sound like a limit on everything (the B v2 reviewers' point). |
+| "no combat, no fail screen" | OK | live page. |
+| "Shift one of three, about 10 to 20 minutes, the developer's estimate, not measured." | OK | section 1 (nobody timed yet). Update if a timed play comes in first. |
+| "One university student made it with AI tools for code and art." | **FLAG** | Incomplete AI disclosure: the story text was written with Claude too (page: "The story text and most of the code were written with an AI assistant (Claude)"), and the translations are AI. A devlog that names code and art only reads as hiding the writing. Minimum: "for the story text, code and art". |
+| "Play shift one and send me your code, or tell me where you stopped." | OK | form + FS1 code; a player who stopped has a progress code (FP1) in the pause menu (Esc), which the form takes too. |
+
+What the devlog needs before posting (Minh's call; not rewritten here):
+1. Windows: either drop the Windows sentence and "Windows build" from the
+   title (if the file stays hidden), or, if Minh unhides it, say what it
+   is: the full game's first build since 92, all three shifts, without the
+   new end card.
+2. The AI sentence must name the story text.
+3. Post only after build 100 is live on itch (as the brief says), and
+   re-read "completion code" vs "shift one code".
+
 ## 6. To go live (only after Minh approves the words)
 
 1. Fill `[TIME]`: the timed play from section 1, or the labelled estimate.
