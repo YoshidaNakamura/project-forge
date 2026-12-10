@@ -522,11 +522,13 @@ static func footer(armed: bool, from_title: bool, form: String = "") -> Array:
 	var left: Array = TITLE_FOOT if from_title else (ARMED_LEFT if armed else FOOT_LEFT)
 	for item in left:
 		pairs.append([InputGlyphs.keys(item[0]), String(TranslationServer.translate(item[1])), "left"])
-	if not form.is_empty() and not armed and not InputGlyphs.pad:
+	if not form.is_empty() and not armed:
 		var parsed: Array = KeyHintRow.parse(form)
 		if not parsed.is_empty():
 			var segment: Array = parsed[0]
-			pairs.append([InputGlyphs.keys(segment[0]), String(segment[1]), "form"])
+			# A pad's form button over the pause is X: Y here is the title.
+			var keys: Array = [InputGlyphs.PAUSE_FORM_GLYPH] if InputGlyphs.pad else InputGlyphs.keys(segment[0])
+			pairs.append([keys, String(segment[1]), "form"])
 	if from_title or InputGlyphs.pad:
 		return pairs
 	var right: Array = ARMED_RIGHT if armed else FOOT_RIGHT

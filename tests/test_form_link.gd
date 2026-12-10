@@ -173,8 +173,9 @@ func _fits(a) -> void:
 			a.equals(PauseCanvas.footer(true, false, form).map(func(p: Array) -> String: return String(p[2])).has("form"), false,
 				"[%s] no form pair while R is armed" % code)
 	InputGlyphs.pad = true
-	a.equals(PauseCanvas.footer(false, false, TranslationServer.translate(KEY_EN)).map(func(p: Array) -> String: return String(p[2])).has("form"), false,
-		"No form pair with the pad's glyphs")
+	# T2 (10/12): the pad has a form button over the pause, X (test_pause_pad_form).
+	a.equals(PauseCanvas.footer(false, false, TranslationServer.translate(KEY_EN)).map(func(p: Array) -> String: return String(p[2])).has("form"), true,
+		"With the pad's glyphs the form pair is drawn (as X)")
 	InputGlyphs.pad = false
 	a.equals(PauseCanvas.footer(false, false).size(), PauseCanvas.footer(false, false, "").size(), "The two-argument footer is today's")
 	canvas.free()
@@ -328,7 +329,7 @@ func _pause_from_title(a) -> void:
 	main._open_settings_from_title()
 	a.equals(String(menu.form_pair_text()), KEY_EN, "Opened again, the footer offers the form afresh")
 	InputGlyphs.pad = true
-	a.equals(String(menu.form_pair_text()), "", "With the pad's glyphs: no pair")
+	a.equals(String(menu.form_pair_text()), KEY_EN, "With the pad's glyphs: the pair too (drawn as X)")
 	InputGlyphs.pad = false
 	menu.close()
 	main._set_paused(false)

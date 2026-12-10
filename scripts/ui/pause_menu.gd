@@ -425,10 +425,10 @@ func form_at(point: Vector2) -> bool:
 
 
 ## The form segment for the footer. Empty on the portal build (no progress
-## code), on a pad, and while a new game is armed — a pad press would not
-## open a tab, and an armed R is asking a different question.
+## code) and while a new game is armed — an armed R is asking a different
+## question. On a pad the footer draws it as X, the pad's form button here.
 func form_pair_text() -> String:
-	if progress_code.is_empty() or InputGlyphs.pad or erase_armed():
+	if progress_code.is_empty() or erase_armed():
 		return ""
 	if form_blocked:
 		return tr(PauseCanvas.FORM_BLOCKED)
@@ -550,7 +550,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart_requested.emit()
 		_mark_handled()
 		return
-	if _is_form_key(event) and not form_pair_text().is_empty():
+	if (_is_form_key(event) or InputGlyphs.is_pause_pad_form(event)) \
+			and not form_pair_text().is_empty():
 		form_requested.emit()
 		_mark_handled()
 		return
