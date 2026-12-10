@@ -20,8 +20,8 @@ và script .ps1 chỉ chạy trên Windows (đường dẫn, taskkill, cygpath).
 | `playtest_run.gd -- --demo` (không có trong .ps1) | RUN_CERT DEMO PASSED, 9 ảnh |
 | Walk, WalkOpening | WALK_AUDIT PASSED, 19 điểm |
 | Mouse, MouseOpening | MOUSE_CERT PASSED |
-| ExitGate (bản Linux: XDG_DATA_HOME thay APPDATA) | PASS: leaked 0, rs_null 0, script_errors 0, booted 1 |
-| Visual, VisualOpening | KHÔNG TÍNH: trượt 11 tư thế ở cloud, main `979ab98` trượt y hệt (renderer phần mềm). Chỉ máy thật. |
+| ExitGate (bản Linux: XDG_DATA_HOME thay APPDATA) | PASS: rc 0, leaked 0, rs_null 0, script_errors 0, booted 1 (đếm, không chặn: 4 ObjectDB leaked, 2 resources in use) |
+| Visual, VisualOpening | KHÔNG TÍNH: Visual trượt 11 tư thế ở cloud; main `979ab98` trượt đúng 11 tư thế đó (số điểm ảnh lệch hơi khác) = renderer phần mềm. VisualOpening không chạy trên main để so. Chỉ máy thật. |
 
 Lượt chạy thử trên `c8987f0` (trước T13) bắt được lỗi chặn: RunCertReload trượt ("the demo end card comes up after
 the filing") vì nhánh `--demo` dùng lại bước 20/21 của `--reload`. Main qua. `0fd41b6` sửa (bước demo thành 30/31).
