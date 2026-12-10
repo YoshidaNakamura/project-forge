@@ -25,6 +25,7 @@ const AUDIO_PLAYERS := [
 func run(a) -> void:
 	_state_rules(a)
 	SettingsService.board_v2_forced = 1
+	_reload_keeps_stamp(a)
 	_on(a)
 	SettingsService.board_v2_forced = 0
 	_off(a)
@@ -70,6 +71,16 @@ func _state_rules(a) -> void:
 	a.equals(again.restore(saved), true, "On: a board with wrong links and locks restores")
 	a.equals(again.snapshot(), saved, "as it was saved")
 	a.equals(again.remove_relation("mara", "was_at", "bay_c"), false, "and its locks hold")
+	# A restore replaces the locks with the save's (fresh review T30b: it kept
+	# the board's own and recounted).
+	var empty_board := CaseBoardState.new()
+	empty_board.configure(schema)
+	empty_board.add_relation("mara", "was_at", "bay_c")
+	empty_board.add_relation("command_access", "authorized", "bay_c")
+	a.equals(empty_board.locked_keys().size(), 2, "A board with two locks")
+	a.equals(empty_board.restore({"placements": {}, "relations": []}), true, "takes an empty save")
+	a.equals(empty_board.locked_keys(), [], "and keeps no lock of its own")
+	a.equals(empty_board.drafts_count(), 0, "nor a negative count")
 	var forged := saved.duplicate(true)
 	forged["locked"] = ["mara|authorized|bay_c"]
 	var forged_board := CaseBoardState.new()
@@ -263,6 +274,48 @@ func _on(a) -> void:
 		a.equals(canvas.link_stamp_text(), tr(canvas.STAMP_WORDS[3]), "%s: and stamp THREE LINKS HOLD" % id)
 		a.equals(main.board.locked_keys().size(), 3, "%s: and lock" % id)
 		board_ui.hide()
+	_cleanup(main)
+
+
+## Copilot CP-T30 (major): a stamp earned, a true link taken off, a reload -
+## and the stamp used to be recounted from what was left and vanish, telling
+## which link was true. Through Main's own save and restore, JSON on the way.
+func _reload_keeps_stamp(a) -> void:
+	var main = _boot(a, "user://saves_test_t30_reload_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	main._dismiss_title()
+	_drain(main)
+	_work_the_shift(main)
+	_drain(main)
+	var board_ui = main.board_ui
+	var canvas = board_ui.get_node("BoardCanvas")
+	if canvas.panel == null:
+		canvas.panel = board_ui
+	board_ui.show()
+	board_ui.focus_tab("relations")
+	_draw(a, board_ui, "mara", "authorized", "bay_c")
+	_draw(a, board_ui, "mara", "was_at", "bay_c")
+	_draw(a, board_ui, "command_access", "authorized", "bay_c")
+	_draw(a, board_ui, "seal_marks", "moved_accessed", "bay_c")
+	var stamp: String = canvas.link_stamp_text()
+	a.is_true(not stamp.is_empty(), "Reload: a stamp is earned first")
+	_pick(board_ui, "link", "mara|was_at|bay_c")
+	board_ui._accept_current()
+	var saved: Variant = JSON.parse_string(JSON.stringify(main.make_snapshot()))
+	a.equals(main._restore_snapshot(saved), true, "Reload: the saved run restores")
+	a.equals(canvas.link_stamp_text(), stamp, "Reload: the stamp is still there after the reload")
+	var still := false
+	for relation in main.board.snapshot()["relations"]:
+		if "%s|%s|%s" % [relation["from"], relation["relation"], relation["to"]] == "mara|was_at|bay_c":
+			still = true
+	a.is_true(still, "Reload: the true link is still on the board")
+	_pick(board_ui, "link", "mara|was_at|bay_c")
+	board_ui._accept_current()
+	saved = JSON.parse_string(JSON.stringify(main.make_snapshot()))
+	main._restore_snapshot(saved)
+	a.equals(canvas.link_stamp_text(), stamp, "Reload: taken off again and reloaded, still stamped")
+	board_ui.hide()
 	_cleanup(main)
 
 
