@@ -54,7 +54,9 @@ swap: 271 browse impressions in 7 days, 0.74% click-through.)
 | `project-forge-windows.zip` (46 MB) | platform: Windows |
 
 **Embed options** for the web upload:
-- Viewport dimensions: **1280 × 720**
+- Viewport dimensions: **1024 × 576** (since 09/11/2026 11:43, HP's request, Minh approved; was 1280 × 720,
+  whose bottom 80 / 150 px were hidden on 1366×640 and 1280×585 laptop windows; docs/SESSION-LOG.md 09/11).
+  At 100% display scaling the game then draws at a fractional 1.6x; see docs/reviews/T17-n6-embed-scale.md.
 - Fullscreen button: **on**
 - Mobile friendly: **off** (it needs a keyboard)
 - SharedArrayBuffer support: **off** — the build uses Godot's single-threaded
