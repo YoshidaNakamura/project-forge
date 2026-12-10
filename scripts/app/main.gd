@@ -191,10 +191,11 @@ var _shift_one_clock_on := false
 ## False between a focus-out and the next focus-in: alt-tab, or a click on the
 ## itch page around the frame (keys stop reaching the game). Not play.
 var _window_focused := true
-## A focus-out since the last clock frame (T25b): the frame after it is not
-## play even when focus came back before it (alt-tab out and back inside one
-## frame gap), because part of that gap was away.
-var _focus_left_since_frame := false
+## Focus changed (out or in) since the last clock frame (T25b, T25c): the
+## frame after it is not play, because part of that gap was away: alt-tab out
+## and back inside one frame gap, or a frame ran unfocused and focus came
+## back before the next one.
+var _focus_changed_since_frame := false
 # The target the player is standing at, and the bracket that marks it. The
 # marker is a child of the current room so it can never outlive the door it
 # points at.
@@ -1360,9 +1361,9 @@ func clock_frame(now_msec: int, paused: bool) -> void:
 					hud._redraw()
 		if _first_step_hint_until > prev:
 			_first_step_hint_until += elapsed
-	elif _counts_shift_one_play() and not _focus_left_since_frame:
+	elif _counts_shift_one_play() and not _focus_changed_since_frame:
 		progress.add_shift_one_play(elapsed)
-	_focus_left_since_frame = false
+	_focus_changed_since_frame = false
 	_clock_prev_msec = now_msec
 
 
@@ -4188,12 +4189,13 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_window_focused = false
-		_focus_left_since_frame = true
+		_focus_changed_since_frame = true
 		_save_where_standing()
 		if focus_note_on_web:
 			_show_focus_note()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_window_focused = true
+		_focus_changed_since_frame = true
 		_hide_focus_note()
 
 
