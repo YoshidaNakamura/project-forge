@@ -38,3 +38,13 @@ Proposal 1 (links the player draws, checked in threes):
 - Kept: "Not yet collected" names a missing clue (scope was slots). Kept: the report-ready chime when the report opens with a filable case (it is the filing moment).
 - Not done: real-player check (T28 says this must come before any ship); real GPU look; pad play of the picker; mouse beyond the shared list click; VISUAL_CHECK, EXIT_GATE, exports.
 - Balance: shift one offers 6 pieces x 6 verbs x 5 pieces = 180 links, 6 true; a stamp needs 3.
+
+## T30b (11/12, Asus after a real-GPU look + Grok G-BD1 + Copilot CP-T30)
+
+- (1) Locks: when the unchecked true links reach the shift's check size, the first that make it up LOCK: shown as HOLDS (list tag, readout), cannot be taken off (refused with a line). The stamp counts locked sets (`stamps_earned` = locked / size), and the locks are saved (`board.locked`, only with the switch on), so stamp - take off - reload no longer tells anything (Copilot CP-T30, major: red on f4d8831 x3, green now). The T30 "sticky stamp" is gone.
+- (2) At most 4 unchecked links (`CaseBoardState.MAX_DRAFTS`). With 4, a fifth is refused at its first piece, a true one too: accepting a link only when it would lock would itself tell.
+- (3) Check size is data: `board.link_check` in content/chapter_1.json = 2, chapter_2/3 = 3 (default 3). Stamp words: TWO / THREE LINKS HOLD (`STAMP_WORDS`, "%d LINKS HOLD" otherwise).
+- (4) CONNECTIONS has its own key row: "UP/DOWN choose · ENTER pick or take off · ESC close", mid-link "ENTER pick · ESC back" (+ CLICK forms). Off: b102's row.
+- (5) progress.json `board_log` (switch on only): {t unix s, ch, op draw/remove/lock, link from|verb|to, true}, last 400 kept, written at once without counting a save. Not in any code, form or link (form_url takes explicit arguments).
+- Fresh review: 0 blocking. Fixed: restore kept the board's own locks instead of the save's (red x2 -> green). Left for Minh: the log's plain "true" field lets a player who opens progress.json read whether a link is true (it was asked for; alternative: log only the link and work truth out later from the content). Turning the switch off drops the log on the next save.
+- Evidence: suite TESTS PASSED; RUN_CERT plain PASSED (26); --board-v2 PASSED en + vi (1 wrong + check-size true links by key per shift, locks, log, good ending); 0 hard miss x8 (10 new strings, my translations); CJK re-cut. Shots: /mnt/project-files/forge/board-play-proto/{en,vi}-01..06.

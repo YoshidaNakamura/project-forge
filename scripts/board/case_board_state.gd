@@ -355,6 +355,9 @@ func restore(data: Dictionary) -> bool:
 
 	_placements = next_placements
 	_relations = next_relations
+	# The save's locks, then any set its unchecked true links make (a T30
+	# save has no locks: its true links lock here, and stay locked).
+	_locked = next_locked
 	_lock_if_due()
 	return true
 

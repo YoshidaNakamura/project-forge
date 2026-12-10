@@ -3,7 +3,8 @@ extends SceneTree
 ## T30: the board prototype (board_play_v2) in five pictures, for a person to
 ## judge by eye. Shift one, its work done, part of the case pinned - one card
 ## where it counts, one where it does not - and then: the slot tabs as pins;
-## the link picker at its verb; four links, one wrong, and the stamp; FILE;
+## the link picker at its verb; the stamp with the true links locked (HOLDS)
+## beside unchecked ones; a fifth unchecked link refused; FILE;
 ## the report refusing the true conclusion with a count.
 ##
 ## Run:  godot --path . --script res://tools/capture_board_v2.gd [-- --lang=vi]
@@ -91,8 +92,18 @@ func _process(_delta: float) -> bool:
 			board_ui.option_index = 0
 			board_ui._refresh()
 		4:
-			_shot("three_links_hold")
+			_shot("links_hold_locked")
+			# Four unchecked links, then a fifth tried: refused, with its line.
+			main.board.add_relation("seal_marks", "contradicts", "mara")
+			main.board.add_relation("bay_c", "supports", "mara")
+			board_ui.option_index = 0
+			board_ui._accept_current()
+			board_ui._refresh()
+			_stage = 12
+		13:
+			_shot("four_unchecked_at_most")
 			board_ui.focus_tab("report")
+			_stage = 4
 		5:
 			_shot("file_pane")
 			board_ui.hide()
