@@ -382,15 +382,15 @@ msgstr "A câmera da via 2 fotografa um corredor vazio a noite inteira. Às veze
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
-msgstr "Andar e ler não custa nada. Cada CONFIRMAR vai para o registro com o seu nome, e são sete por noite. Desperdicei dois na primeira semana."
+msgstr "Andar e ler não custa nada. Cada vez que você aperta CONFIRMAR, isso vai para o registro com o seu nome, e são sete por noite. Desperdicei duas na primeira semana."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
 msgstr "Depois do porão C, eles fazem rodízio: Anel de Cultivo B, depois G. Minha jaqueta ainda cheira à água de reúso do anel B. Ninguém nunca me disse o que guardam no G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
-msgstr "No fim você entrega um relatório, e o Ilyan, chefe do porão, lê cada linha. Registre só o que puder provar. Se o relógio da via 2 errar de novo, anote para que lado."
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgstr "No fim você entrega um relatório, e o Ilyan, chefe do porão, lê cada linha. Registre só o que puder provar."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"

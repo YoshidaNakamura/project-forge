@@ -59,6 +59,7 @@ func run(a) -> void:
 		return
 	_test_storyboard(a)
 	_test_no_spoilers(a)
+	_test_review_fixes(a)
 	_test_only_repo_art(a)
 	_test_web_safe(a)
 	_test_settings_flag(a)
@@ -137,6 +138,81 @@ func _test_no_spoilers(a) -> void:
 				if token == word or (word.length() > 5 and token.begins_with(word)):
 					hit = true
 			a.is_true(not hit, "intro: no spoiler '%s' in '%s'" % [word, text])
+
+
+## Stranger review 10/12 (REVIEW-intro-stranger.md), decided by System Asus
+## and Game Lab: (b) the camera picture must not show the still's time - it
+## is shift one's answer (23:14 is before the 23:19 breach) - and no line may
+## tell the player which clock to doubt; (3) the time frame shows as many
+## pips as the night has actions; (4) fr/de/es/pt_BR say "a press on the
+## button", never the button word as a bare noun ("Chaque VALIDER").
+const BARE_BUTTON := {"fr": ["Chaque "], "de": ["Jedes ", "Jeder "], "es": ["Cada "], "pt_BR": ["Cada "]}
+
+
+func _test_review_fixes(a) -> void:
+	var script := load(SCENE) as Script
+	var consts: Dictionary = script.get_script_constant_map()
+	var source := String(script.source_code)
+	# (b) the still's clock is covered.
+	var mask: Rect2 = consts.get("CAMERA_CLOCK_MASK", Rect2())
+	var image: Image = (load("res://assets/art/surveillance.png") as Texture2D).get_image()
+	var digits := 0
+	var outside := 0
+	for y in range(30, 36):
+		for x in range(30, image.get_width()):
+			var c := image.get_pixel(x, y)
+			if c.r + c.g + c.b > 1.75:
+				digits += 1
+				if not mask.has_point(Vector2(x, y) + Vector2(0.5, 0.5)):
+					outside += 1
+	a.is_true(digits > 20, "intro: the monitor sprite still has its time digits to hide (%d px)" % digits)
+	a.is_true(mask.has_area() and outside == 0, "intro: CAMERA_CLOCK_MASK covers every pixel of the still's time (%d left)" % outside)
+	a.is_true(_body(source, "_draw_camera").contains("CAMERA_CLOCK_MASK"), "intro: the camera frame draws the clock mask")
+	var time := RegEx.new()
+	time.compile("\\d{1,2}\\s*([:：h時点]|heures?)\\s*\\d\\d")
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		for frame in _frames():
+			var shown := String(TranslationServer.translate(String(frame["text"])))
+			a.is_true(time.search(shown) == null, "intro: %s names no time of day: '%s'" % [lang, shown])
+	TranslationServer.set_locale("en")
+	for frame in _frames():
+		if String(frame["id"]) == "report":
+			var text := String(frame["text"]).to_lower()
+			a.is_true(not text.contains("clock") and not text.contains("lane 2"), "intro: the report frame does not point at a clock: '%s'" % text)
+	# (3) as many pips as actions.
+	var chapter: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/chapter_1.json"))
+	var budget := int(chapter.get("action_budget", -1))
+	a.is_true(int(consts.get("ACTION_PIPS", 0)) == budget, "intro: ACTION_PIPS is shift one's action budget (%s vs %d)" % [str(consts.get("ACTION_PIPS")), budget])
+	var draw_time := _body(source, "_draw_time")
+	a.is_true(draw_time.contains("in ACTION_PIPS"), "intro: the time frame draws ACTION_PIPS pips")
+	# One colour, as the HUD's gauge: per-pip steps would teach thresholds
+	# the shift does not have (chapter_1: amber at 3, red at 6).
+	a.is_true(draw_time.contains("UiPalette.COST"), "intro: pips are the HUD's spent-time amber")
+	for step in ["UiPalette.OK", "UiPalette.CAUTION", "UiPalette.ALERT"]:
+		a.is_true(not draw_time.contains(step), "intro: no per-pip colour step (%s)" % step)
+	var camera := _body(source, "_draw_camera")
+	a.is_true(camera.find("CAMERA_CLOCK_MASK") > camera.find("draw_texture_rect(CAMERA"), "intro: the clock mask is drawn over the monitor, not under it")
+	# (4) the button is pressed, not used as a noun.
+	for lang in BARE_BUTTON:
+		TranslationServer.set_locale(lang)
+		var button := String(TranslationServer.translate("COMMIT"))
+		for frame in _frames():
+			if String(frame["id"]) != "time":
+				continue
+			var shown := String(TranslationServer.translate(String(frame["text"])))
+			a.is_true(shown.contains(button), "intro: %s time frame names the button %s: '%s'" % [lang, button, shown])
+			for lead in BARE_BUTTON[lang]:
+				a.is_true(not shown.contains(lead + button), "intro: %s does not use %s as a bare noun ('%s%s')" % [lang, button, lead, button])
+	TranslationServer.set_locale("en")
+
+
+func _body(source: String, name: String) -> String:
+	var start := source.find("func %s(" % name)
+	if start < 0:
+		return ""
+	var end := source.find("\nfunc ", start + 1)
+	return source.substr(start, (end if end > 0 else source.length()) - start)
 
 
 func _test_only_repo_art(a) -> void:

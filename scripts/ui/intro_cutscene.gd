@@ -30,7 +30,7 @@ const FRAMES := [
 	{"id": "camera", "answers": "journey", "text": "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."},  # i18n: text
 	{"id": "time", "answers": "experience", "text": "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."},  # i18n: text
 	{"id": "decks", "answers": "journey", "text": "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."},  # i18n: text
-	{"id": "report", "answers": "goal", "text": "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."},  # i18n: text
+	{"id": "report", "answers": "goal", "text": "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."},  # i18n: text
 ]
 const SKIP_HINT := "Press any key to skip"  # i18n
 ## Whose words these are, over the text: a person on the ship, not a narrator.
@@ -67,6 +67,18 @@ const CAMERA := preload("res://assets/art/surveillance.png")
 const GROWTH := preload("res://assets/art/backdrops/growth_backdrop.png")
 const HOLDING := preload("res://assets/art/backdrops/holding_backdrop.png")
 const WORDMARK := preload("res://assets/ui/wordmark.png")
+## The monitor sprite's STILL time (23:14:02), in sprite pixels. It is shift
+## one's answer - the still is from before the 23:19 breach - so the intro
+## covers it and draws a lost clock instead (stranger review 10/12, item 2).
+const CAMERA_CLOCK_MASK := Rect2(31, 31, 29, 5)
+## Left edges of the six digit cells and the two colons under the mask.
+const CLOCK_DIGITS := [32, 36, 42, 46, 52, 56]
+const CLOCK_COLONS := [40, 50]
+## The time frame shows one pip per action of the night: shift one's
+## action_budget, the "seven" the tape speaks of (review item 3), all in
+## the HUD's spent-time amber: no colour steps the shift's own thresholds
+## do not have.
+const ACTION_PIPS := 7
 
 ## Crops of the rooms' painted backdrops (1280x720, two art px per screen px
 ## would blur; these are drawn one to one). The holding crop keeps below the
@@ -472,23 +484,33 @@ func _draw_camera(local: float, tint: Color) -> void:
 		roll = float((beat * 37) % 7 - 3) if beat % 5 == 2 else 0.0
 	var at := ((SCREEN - art) * 0.5).floor() + Vector2(0, -30 + roll)
 	draw_texture_rect(CAMERA, Rect2(at, art), false, tint)
+	_draw_lost_clock(at, scale, tint, CAMERA_CLOCK_MASK)
 	# A bright band rolling down the monitor, as on an old tube.
 	if not UiMotion.steady:
 		var band_y := at.y + fmod(local * 90.0, art.y)
 		draw_rect(Rect2(at.x, band_y, art.x, 6), Color(1, 1, 1, 0.08 * tint.r))
 
 
+func _draw_lost_clock(at: Vector2, scale: float, tint: Color, mask: Rect2) -> void:
+	draw_rect(Rect2(at + mask.position * scale, mask.size * scale), Color(Color8(16, 22, 32), tint.r))
+	var lit := Color(Color8(200, 208, 216), tint.r)
+	for x in CLOCK_DIGITS:
+		draw_rect(Rect2(at + Vector2(x, 33) * scale, Vector2(3, 1) * scale), lit)
+	for x in CLOCK_COLONS:
+		draw_rect(Rect2(at + Vector2(x, 32) * scale, Vector2(scale, scale)), lit)
+		draw_rect(Rect2(at + Vector2(x, 34) * scale, Vector2(scale, scale)), lit)
+
+
 func _draw_time(local: float, tint: Color) -> void:
-	var colors := [UiPalette.OK, UiPalette.CAUTION, UiPalette.ALERT]
 	var size := 20.0
-	var gap := 14.0
-	var width := size * 3.0 + gap * 2.0
+	var gap := 12.0
+	var width := size * ACTION_PIPS + gap * (ACTION_PIPS - 1)
 	var left := floorf((SCREEN.x - width) * 0.5)
-	for n in 3:
+	for n in ACTION_PIPS:
 		var at := Vector2(left + float(n) * (size + gap), 150)
-		var on := UiMotion.steady or local >= 0.7 + float(n) * 0.7
+		var on := UiMotion.steady or local >= 0.7 + float(n) * 0.45
 		if on:
-			draw_rect(Rect2(at, Vector2(size, size)), Color(colors[n], tint.r))
+			draw_rect(Rect2(at, Vector2(size, size)), Color(UiPalette.COST, tint.r))
 		else:
 			draw_rect(Rect2(at, Vector2(size, size)), Color(UiPalette.FAINT, tint.r), false, 1.0)
 	draw_rect(Rect2(left, 180, width, 1), Color(UiPalette.EDGE, tint.r))

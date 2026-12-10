@@ -390,8 +390,8 @@ msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smell
 msgstr "Ｃ舱之后会把你轮调出去：先Ｂ号培育环，再去Ｇ。我的外套到现在还有Ｂ环回收水的味道。Ｇ那边到底放着什么，从来没人跟我说过。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
-msgstr "最后你要交一份报告，货舱主管 Ilyan 会一行一行地看。只记录你能证明的。要是 2 号通道的钟又不准了，记下它往哪边偏。"
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgstr "最后你要交一份报告，货舱主管 Ilyan 会一行一行地看。只记录你能证明的。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"

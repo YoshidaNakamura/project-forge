@@ -390,8 +390,8 @@ msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smell
 msgstr "После отсека C вас переведут: кольцо выращивания B, потом G. Моя куртка до сих пор пахнет оборотной водой с кольца B. Что держат на G, мне так никто и не сказал."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
-msgstr "В конце вы подаёте рапорт, и Ilyan, начальник отсека, читает каждую строчку. Записывайте только то, что можете доказать. Если часы в коридоре 2 опять собьются, отметьте, в какую сторону."
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgstr "В конце вы подаёте рапорт, и Ilyan, начальник отсека, читает каждую строчку. Записывайте только то, что можете доказать."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Press any key to skip"
