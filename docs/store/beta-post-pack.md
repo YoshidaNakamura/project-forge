@@ -148,6 +148,53 @@ cắm cờ, chưa sửa vào bản nháp. Minh quyết.
 trên máy Asus/HP). Không dùng video dựng bằng code: cảnh vẽ bằng script, ghép ảnh chụp hay intro dựng riêng đều
 không phải gameplay thật, và luật của sub yêu cầu gameplay.
 
+#### r/DestroyMyGame: bài đăng kèm clip (T33, 11/12/2026). Minh tự đăng.
+
+**Clip:** `claude/gameplay-clip` be5262a (`tools/capture_gameplay_clip.gd`), dài 53,9 s, không tiếng, 1280x720. Asus quay
+trên GPU thật bằng Movie Maker của Godot và đã gửi cho Minh. Mã trên thẻ kết là mã mẫu FS1-CLIP-DEMO: bộ giải mã
+của game và bộ kiểm form đều từ chối mã này.
+
+Bản nháp do OpenCode viết, Asus sửa 1 lỗi sự thật (ghim thẻ không tốn lượt). Dán nguyên văn, chưa sửa chữ nào:
+
+```
+Titles (chọn 1):
+"54 seconds of my pixel-art detective game, first shift, no sound"
+"Browser detective game: night shift, evidence board, one filed report"
+"First shift of my detective game, 54 seconds of real gameplay"
+
+Top-level comment:
+"Demo: https://gsmstudio.itch.io/project-forge. Premise: night shift in a ship's cargo bay, a broken seal, and a log that blames a worker named Mara Vale. Each inspection costs one of seven actions; pinning cards to the case board is free; the filed report cannot be revised. Keyboard or gamepad, browser or Windows, no phone. Code and art made with AI help. Two questions: in 54 seconds, is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE? And where would you stop watching?"
+```
+
+**Kiểm với `content/chapter_1.json` và b102 (`claude/b102-candidate` 4d7409e), cùng script quay clip.** Chỗ lệch chỉ
+được cắm cờ, chưa sửa vào bản nháp. Minh quyết.
+
+| Câu | Kết luận | Căn cứ |
+|---|---|---|
+| "54 seconds" (tiêu đề 1, 3 và comment) | ĐÚNG | Clip dài 53,9 s. |
+| "no sound" | ĐÚNG | Quay với `--audio-driver Dummy`, nên clip không có tiếng. |
+| "pixel-art detective game" | ĐÚNG | |
+| "first shift" | ĐÚNG | Ca một của bản web demo, kết ở thẻ kết demo. |
+| "Browser detective game" | ĐÚNG | Bản demo chạy trên trình duyệt (itch html). |
+| "evidence board, one filed report" | ĐÚNG | Clip mở board, ghim 2 thẻ, mở tab FILE, chọn kết luận và có dấu REPORT FILED. |
+| "54 seconds of real gameplay" (tiêu đề 3) | **CỜ (nhẹ)** | Khung hình là game thật, không vẽ gì đè lên. Nhưng phím bấm do script điều khiển, và phần thu thập bằng chứng còn lại của ca một được chạy ngoài khung hình bằng chính code của game (comment trong script: "the clip would otherwise run minutes"). Nên 54 s không phải một lượt chơi liền mạch. Sửa (đề xuất): bỏ "real" hoặc thêm vào comment một câu `Evidence gathering is cut; the real shift takes longer.` Tiêu đề 1 và 2 không có vấn đề này. |
+| "night shift in a ship's cargo bay" | ĐÚNG | "Night shift, Bay C" (briefing); Cargo Bay C; trong game gọi là ship. |
+| "a broken seal" | ĐÚNG (ghi chú) | Tiêu đề chương là "Seal Breach". Về sau bằng chứng cho thấy vụ vỡ được ghi lúc 23:19 là che đậy; đây là tiền đề người chơi được giao, không phải đáp án. |
+| "a log that blames a worker named Mara Vale" | ĐÚNG (ghi chú) | "why do the records point to Mara Vale?"; chapter_end: "Mara Vale is still logged as the subject of incident SB-17". Chữ "worker" giữ theo ghi chú ở mục 5c(2) bên itch-page-draft (chapter_1 dùng crew/operator). Nêu tên Mara không lộ đáp án vì đó là câu hỏi chính của chương. |
+| "Each inspection costs one of seven actions" | **CỜ** | `action_budget` 7 thì đúng. Nhưng không phải lần xem xét nào cũng tốn lượt. "Read the green lamp by the seal" là xem xét nhưng miễn phí (`advances_time: false`); đi lại, đọc và case board cũng miễn phí. Còn hỏi Mara (`question_mara`, `linger_mara`) không phải xem xét mà vẫn tốn lượt. Có 8 việc tốn lượt (gồm nộp báo cáo) mà chỉ có 7 lượt. Sửa (đề xuất): `Each logged step (marked COMMIT) costs one of seven actions; walking, reading and pinning are free.` |
+| "pinning cards to the case board is free" | ĐÚNG | time_rule: "Walking, reading and the case board cost nothing". |
+| "the filed report cannot be revised" | ĐÚNG | Hộp xác nhận nộp: "SUBMIT — TIME ADVANCES — CANNOT REVISE"; "Lock this report and end the shift?". |
+| "Keyboard or gamepad" | ĐÚNG (ghi chú) | Chuột cũng chơi được (MOUSE_CERT). |
+| "browser or Windows" | **CỜ, SAI** | File Windows trên itch đang ẩn từ 30/11, và kênh windows vẫn là build 92. Người xem chỉ chơi được bản trên trình duyệt. Bản Windows Prototype là cả game, hiện mã FS1 cũ cỡ nhỏ, không phải thẻ kết của clip. Sửa: `browser only, no phone`. |
+| "no phone" | ĐÚNG | Trang itch: "Computer only - phones and tablets aren't supported." |
+| "Code and art made with AI help" | **CỜ, THIẾU** | Credits trong game: "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover." Bản dịch do máy làm (AI). Câu nháp bỏ mất phần story. Sửa (đề xuất): `Story and code written with Claude, images with Gemini; translations are machine-made.` |
+| "is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE?" | ĐÚNG | Đúng tên 3 ô của chapter_1 (`board_canvas.gd` SLOT_NAMES; slots actor, sequence, motive). Clip chỉ ghim 2 thẻ, nên câu hỏi là về chuyện đọc ra được, không phải về một bảng đã đủ. |
+| "where would you stop watching?" | ĐÚNG | Câu hỏi, không hứa gì. |
+
+Lưu ý thêm: luật của sub yêu cầu gameplay. Clip này là khung hình thật của game, không có cảnh dựng, nên hợp với dòng
+"chỉ dùng video quay từ game thật" ở trên. Phần bị cắt (thu thập bằng chứng chạy ngoài khung hình) thì nói thẳng
+trong comment như dòng CỜ ở trên, để không ai nghĩ cả ca chỉ dài 54 s.
+
 ## 6. Detection Club và Adventure Game Hotspot
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
 ```
