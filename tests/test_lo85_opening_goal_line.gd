@@ -7,8 +7,9 @@ extends RefCounted
 ## the shift is for. The goal line goes third, before the first step:
 ##
 ##   1 You check the cargo at night.   (09/12, was: You are the night-shift auditor.)
-##   2 Walk with the arrow keys.                    (09/12, was: Night shift, Bay C.)
-##   3 Do tonight's three tasks, then file the report.
+##   2 Walk with arrow keys or WASD.   (T16 10/12; 09/12 "Walk with the arrow keys."; was: Night shift, Bay C.)
+##   3 Three tasks, top right. Then file the report.
+##     (T16 10/12, was: Do tonight's three tasks, then file the report.)
 ##   4 FIRST STEP: WALK TO <seal>, THEN PRESS <E>
 ##
 ## The camera's glance at the first step belongs to line 4 now, not line 3.
@@ -19,8 +20,8 @@ extends RefCounted
 
 const SCENE := "res://scripts/ui/opening_scene.gd"
 const WHO := "You check the cargo at night."
-const WHERE := "Walk with the arrow keys."
-const GOAL := "Do tonight's three tasks, then file the report."
+const WHERE := "Walk with arrow keys or WASD."
+const GOAL := "Three tasks, top right. Then file the report."
 const SKIP := "ENTER skip"
 const LANGS := ["de", "es", "fr", "ja", "pt_BR", "ru", "vi", "zh_CN"]
 const LINE_SECONDS := 4.0

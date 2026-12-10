@@ -388,7 +388,7 @@ func _draw_duties(font: Font) -> void:
 		var words := line.substr(4) if line.length() > 4 else line
 		var waiting: bool = "FILE_WAIT_LINE" in hud and line == tr(String(hud.FILE_WAIT_LINE))
 		entries.append([done, words, key, waiting])
-	var line_h := float(size)
+	var line_h := duty_row_height(font, size)
 	# The mark column is a keycap wide when a line carries one; the boxes
 	# centre in it, so every line's words keep the one left edge.
 	var mark_w := KEYCAP_W if keyed else BOX
@@ -462,7 +462,16 @@ func _duty_plate_at(y: float) -> Rect2:
 			widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 		rows += 1
 	var inner := (KEYCAP_W if keyed else BOX) + 5.0 + widest
-	return Rect2(634.0 - inner - 14.0, y, inner + 14.0, rows * float(size) + 8.0)
+	return Rect2(634.0 - inner - 14.0, y, inner + 14.0, rows * duty_row_height(font, size) + 8.0)
+
+
+## A duty row is the face's own line tall, never less than the words' size:
+## 12 px for Forge Pixel, 14 px where Fusion Pixel leads (Japanese, Chinese),
+## whose kanji touched the next row at 12 (T16 N5).
+static func duty_row_height(font: Font, size: int) -> float:
+	if font == null:
+		return float(size)
+	return maxf(float(size), ceilf(font.get_height(size)))
 
 
 const HINT_STRIP_GAP := 4.0
@@ -625,10 +634,23 @@ func controls_strip_pairs() -> Array:
 		# ESC leaves the portal's full screen, so the strip names P.
 		pause_key = "P"
 	return [
-		[InputGlyphs.keys(["W", "A", "S", "D"]), tr("move")],
+		[move_keys(), tr("move")],
 		[InputGlyphs.keys(["E"]), tr("interact")],
 		[[pause_key], tr("pause")],
 	]
+
+
+## The keys the strip names for moving: WASD, then the four arrows, as the
+## opening's key line says (T16 N1: the line said arrows, the strip WASD).
+## STRIP_OR stands between the two sets as a word, not a cap. One stick on
+## a pad.
+const STRIP_OR := "/"
+
+
+static func move_keys() -> Array:
+	if InputGlyphs.pad:
+		return InputGlyphs.keys(["W", "A", "S", "D"])
+	return ["W", "A", "S", "D", STRIP_OR, "UP", "LEFT", "DOWN", "RIGHT"]
 
 
 ## The first shift's reminder of the keys: keycaps beside what they do, on a
@@ -644,6 +666,11 @@ func _draw_controls_strip(font: Font, alpha: float) -> void:
 	for index in pairs.size():
 		var pair: Array = pairs[index]
 		for key in pair[0]:
+			if String(key) == STRIP_OR:
+				draw_string(font, Vector2(x + 1.0, plate.position.y + 13.0), STRIP_OR,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(STEEL_WORDS, alpha))
+				x += _strip_cap_width(font, STRIP_OR) + 2.0
+				continue
 			var cap := Rect2(x, plate.position.y + 2.0, _strip_cap_width(font, String(key)), 12.0)
 			UiDraw.draw_keycap(self, cap, String(key), INK, false, font, 12, alpha)
 			x = cap.end.x + 2.0
@@ -679,6 +706,11 @@ func _strip_total_width(font: Font) -> float:
 
 
 func _strip_cap_width(font: Font, key: String) -> float:
+	if key == STRIP_OR:
+		return font.get_string_size(STRIP_OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 2.0
+	if UiDraw.ARROWS.has(key):
+		# An arrow is drawn, not spelt: the cap is the square one a letter gets.
+		return 12.0
 	return maxf(12.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 
 

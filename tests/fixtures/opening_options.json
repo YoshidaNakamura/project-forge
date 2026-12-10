@@ -17,15 +17,15 @@
         "zh_CN": "你在夜里检查货物。"
       },
       "where": {
-        "en": "Walk with the arrow keys.",
-        "de": "Gehen Sie mit den Pfeiltasten.",
-        "es": "Camina con las flechas del teclado.",
-        "fr": "Marchez avec les flèches du clavier.",
-        "ja": "矢印キーで歩く。",
-        "pt_BR": "Ande com as setas do teclado.",
-        "ru": "Ходите стрелками на клавиатуре.",
-        "vi": "Đi lại bằng các phím mũi tên.",
-        "zh_CN": "用方向键走动。"
+        "en": "Walk with arrow keys or WASD.",
+        "de": "Gehen Sie mit den Pfeiltasten oder WASD.",
+        "es": "Camina con las flechas del teclado o WASD.",
+        "fr": "Marchez avec les flèches du clavier ou WASD.",
+        "ja": "矢印キーかWASDで歩く。",
+        "pt_BR": "Ande com as setas do teclado ou WASD.",
+        "ru": "Ходите стрелками или клавишами WASD.",
+        "vi": "Đi lại bằng các phím mũi tên hoặc WASD.",
+        "zh_CN": "用方向键或 WASD 走动。"
       },
       "step": {
         "en": "FIRST STEP: WALK UP TO %s, PRESS E",

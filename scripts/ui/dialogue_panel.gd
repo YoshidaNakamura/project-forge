@@ -263,6 +263,8 @@ var _speaker := ""
 
 
 func _process(delta: float) -> void:
+	if _lead_cap != null and not lead_key_line.is_empty():
+		_lead_cap.queue_redraw()
 	if _recording != null and _recording.visible:
 		_recording.speaking = _revealing and visible
 	if _log_face != null and _log_face.visible and body_label != null:
@@ -1083,13 +1085,15 @@ func code_line() -> String:
 	return code_drawn(String(body_label.text.split("\n")[at]))
 
 
-## The plain words again, with the code line large and spaced. `text` keeps
-## the body as given (what the box is fitted by and the tests read).
+## The plain words again, with the code line large and spaced, and the
+## send line's key left as room for its cap (T16 N3). `text` keeps the body
+## as given (what the box is fitted by and the tests read).
 func _draw_code_line(body: String) -> void:
 	var at := code_line_index(body)
-	if at < 0:
-		return
 	var lines := body.split("\n")
+	var lead_at := _lead_line_index(lines)
+	if at < 0 and lead_at < 0:
+		return
 	body_label.clear()
 	body_label.push_color(INK)
 	for i in lines.size():
@@ -1099,9 +1103,105 @@ func _draw_code_line(body: String) -> void:
 			body_label.push_font_size(CODE_SIZE)
 			body_label.add_text(code_drawn(String(lines[i])))
 			body_label.pop()
+		elif i == lead_at:
+			var key := lead_key_of(String(lines[i]))
+			body_label.add_text(_lead_room(key) + String(lines[i]).substr(key.length()))
 		else:
 			body_label.add_text(String(lines[i]))
 	body_label.pop()
+
+
+## T16 N3 (T15 stranger review): the demo end card's send line, "O send it -
+## opens the form..." (pad "Y send it"), started with a bare letter while
+## the key row under it drew O as a cap; in Vietnamese the O can read as a
+## word. The line named here (main sets it to the card's send line) has its
+## leading key drawn as a keycap. Only a whole line of the body that is
+## exactly this, and starts with one key then a space, gets the cap.
+var lead_key_line := ""
+var _lead_cap: Control
+
+
+## The key a line starts with ("O", "Y"), "" when it does not start with a
+## key token and a space.
+static func lead_key_of(line: String) -> String:
+	var space := line.find(" ")
+	if space <= 0 or space > 5:
+		return ""
+	var key := line.substr(0, space)
+	if RegEx.create_from_string("^[A-Z]+$").search(key) == null:
+		return ""
+	return key
+
+
+func _lead_line_index(lines: PackedStringArray) -> int:
+	if lead_key_line.is_empty() or lead_key_of(lead_key_line).is_empty():
+		return -1
+	return lines.find(lead_key_line)
+
+
+func _lead_font() -> Array:
+	return [body_label.get_theme_font("normal_font"), body_label.get_theme_font_size("normal_font_size")]
+
+
+## The cap's width at the body's size: a letter's cap, as the key rows draw it.
+func _lead_cap_width(key: String) -> float:
+	var f: Array = _lead_font()
+	var font: Font = f[0]
+	var size: int = f[1]
+	if font == null:
+		return float(size)
+	return maxf(float(size), font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 6.0)
+
+
+## Blank room for the cap: spaces that, with the line's own space after the
+## key, leave the cap and 3 px before the words.
+func _lead_room(key: String) -> String:
+	var f: Array = _lead_font()
+	var font: Font = f[0]
+	var size: int = f[1]
+	var space := 3.0
+	if font != null:
+		space = maxf(1.0, font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var count := maxi(1, ceili((_lead_cap_width(key) + 3.0) / space) - 1)
+	return " ".repeat(count)
+
+
+## Where the send key's cap is drawn, in the body label's own space:
+## {key, rect, shown}; {} when the body has no such line (another card, or
+## the tab was refused and "note it down" took the line's place).
+func lead_key_cap() -> Dictionary:
+	if body_label == null:
+		return {}
+	var lines := body_label.text.split("\n")
+	var at := _lead_line_index(lines)
+	if at < 0:
+		return {}
+	var key := lead_key_of(lead_key_line)
+	var parsed := body_label.get_parsed_text().split("\n")
+	if at >= parsed.size():
+		return {}
+	var start := 0
+	for i in at:
+		start += String(parsed[i]).length() + 1
+	var f: Array = _lead_font()
+	var font: Font = f[0]
+	var size: int = f[1]
+	var style := body_label.get_theme_stylebox("normal")
+	var left := style.get_margin(SIDE_LEFT) if style != null else 0.0
+	var top := style.get_margin(SIDE_TOP) if style != null else 0.0
+	var line_top := body_label.get_line_offset(body_label.get_character_line(start))
+	var line_h := font.get_height(size) if font != null else float(size)
+	var cap_y := floorf(top + line_top + maxf(0.0, (line_h - float(size)) / 2.0))
+	var shown := body_label.visible_characters < 0 or body_label.visible_characters > start
+	return {"key": key, "rect": Rect2(floorf(left), cap_y, _lead_cap_width(key), float(size)), "shown": shown}
+
+
+func _draw_lead_cap() -> void:
+	var cap := lead_key_cap()
+	if cap.is_empty() or not bool(cap["shown"]):
+		return
+	var f: Array = _lead_font()
+	UiDraw.draw_keycap(_lead_cap, cap["rect"], String(cap["key"]), INK, false, f[0], int(f[1]))
 
 
 ## Height the code line adds over a plain line at `font_size`; 0 with none.
@@ -1616,6 +1716,13 @@ func _resolve_nodes() -> void:
 		_ceremony_keys.draw.connect(func() -> void:
 			KeyHintRow.draw_line_of_keys(_ceremony_keys, get_theme_default_font(), ceremony_row_text(),
 				Rect2(Vector2.ZERO, _ceremony_keys.size), 12, UiPalette.DIM))
+	if _lead_cap == null and body_label != null:
+		_lead_cap = Control.new()
+		_lead_cap.name = "LeadKeyCap"
+		_lead_cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_lead_cap.set_anchors_preset(Control.PRESET_FULL_RECT)
+		body_label.add_child(_lead_cap)
+		_lead_cap.draw.connect(_draw_lead_cap)
 	if _continue_keys == null:
 		_continue_keys = Control.new()
 		_continue_keys.name = "ContinueKeys"

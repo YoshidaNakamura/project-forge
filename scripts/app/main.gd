@@ -652,10 +652,13 @@ const TIME_RULE_TITLE := "HOW THE SHIFT RUNS"  # i18n
 ## stuck (option A of tests/fixtures/opening_options.json, not yet approved
 ## by Minh). OPENING_WHERE says which keys walk, since a click in the room
 ## does not. Catalogue via # i18n below.
+## T16 (10/12): the key line names both key sets, as the room's key strip
+## does (N1), and the goal line says where the three tasks are, so they are
+## not read as the 7-action counter top left (N2).
 ## To switch to B or C: set "chosen" in tests/fixtures/opening_options.json, copy that option's English into OPENING_WHO, OPENING_WHERE and FIRST_STEP_HINT here, its words into the msgstr of localization/*.po, re-cut CJK fonts (tools/subset_cjk_font.py), then run the suite.
 const OPENING_WHO := "You check the cargo at night."  # i18n
-const OPENING_WHERE := "Walk with the arrow keys."  # i18n
-const OPENING_GOAL := "Do tonight's three tasks, then file the report."  # i18n
+const OPENING_WHERE := "Walk with arrow keys or WASD."  # i18n
+const OPENING_GOAL := "Three tasks, top right. Then file the report."  # i18n
 const OPENING_FIRST_STEP_LINE_INDEX := 3
 
 
@@ -1777,6 +1780,9 @@ func _present_demo_end() -> void:
 	_withdraw_camera()
 	_demo_end_warned = false
 	_demo_end_up = true
+	# The send line's key is drawn as a keycap, like the key row's (T16 N3).
+	if dialogue != null and "lead_key_line" in dialogue:
+		dialogue.lead_key_line = _demo_send_line
 	if dialogue != null and dialogue.has_method("present_ceremony"):
 		dialogue.present_ceremony(title, body, SHIFT_END_ACCENT, tr(NEW_GAME_KEYS), true)
 	elif dialogue != null and dialogue.has_method("present"):
@@ -1799,6 +1805,8 @@ func refresh_glyphs() -> void:
 	if now == _demo_send_line:
 		return
 	if String(dialogue.body_label.text).split("\n").has(_demo_send_line):
+		if "lead_key_line" in dialogue:
+			dialogue.lead_key_line = now
 		dialogue.swap_body_line(_demo_send_line, now)
 		_demo_send_line = now
 

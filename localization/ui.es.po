@@ -831,12 +831,12 @@ msgid "You check the cargo at night."
 msgstr "Revisas la carga por la noche."
 
 #: scripts/app/main.gd
-msgid "Walk with the arrow keys."
-msgstr "Camina con las flechas del teclado."
+msgid "Walk with arrow keys or WASD."
+msgstr "Camina con las flechas del teclado o WASD."
 
 #: scripts/app/main.gd
-msgid "Do tonight's three tasks, then file the report."
-msgstr "Haz las tres tareas de esta noche y presenta el informe."
+msgid "Three tasks, top right. Then file the report."
+msgstr "Tres tareas, arriba a la derecha. Luego presenta el informe."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

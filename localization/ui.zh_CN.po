@@ -832,12 +832,12 @@ msgid "You check the cargo at night."
 msgstr "你在夜里检查货物。"
 
 #: scripts/app/main.gd
-msgid "Walk with the arrow keys."
-msgstr "用方向键走动。"
+msgid "Walk with arrow keys or WASD."
+msgstr "用方向键或 WASD 走动。"
 
 #: scripts/app/main.gd
-msgid "Do tonight's three tasks, then file the report."
-msgstr "做完今晚三项任务，然后提交报告。"
+msgid "Three tasks, top right. Then file the report."
+msgstr "右上角有三项任务。做完后提交报告。"
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"

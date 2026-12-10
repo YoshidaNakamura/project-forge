@@ -825,11 +825,11 @@ msgid "You check the cargo at night."
 msgstr ""
 
 #: scripts/app/main.gd
-msgid "Walk with the arrow keys."
+msgid "Walk with arrow keys or WASD."
 msgstr ""
 
 #: scripts/app/main.gd
-msgid "Do tonight's three tasks, then file the report."
+msgid "Three tasks, top right. Then file the report."
 msgstr ""
 
 #: scripts/app/main.gd

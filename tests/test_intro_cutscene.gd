@@ -693,7 +693,7 @@ func _test_first_run_plays_then_opening(a) -> void:
 	a.is_true(not main.intro_up(), "game: the intro ends on its own")
 	a.is_true(main.opening_up(), "game: then the opening's lines (option A) start")
 	var lines: Array = main.opening_lines()
-	a.equals(String(lines[1]), "Walk with the arrow keys.", "game: ...with option A's key line")
+	a.equals(String(lines[1]), "Walk with arrow keys or WASD.", "game: ...with option A's key line (T16: both key sets)")
 	a.is_true(_seen_on_disk(root), "game: the intro is marked seen in settings.json")
 	main.opening.step(float(main.opening.total_seconds()) + 0.1)
 	a.is_true(not main._is_modal_ui_open(), "game: after both, nothing holds the player")

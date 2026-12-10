@@ -831,12 +831,12 @@ msgid "You check the cargo at night."
 msgstr "Bạn kiểm tra hàng hóa vào ban đêm."
 
 #: scripts/app/main.gd
-msgid "Walk with the arrow keys."
-msgstr "Đi lại bằng các phím mũi tên."
+msgid "Walk with arrow keys or WASD."
+msgstr "Đi lại bằng các phím mũi tên hoặc WASD."
 
 #: scripts/app/main.gd
-msgid "Do tonight's three tasks, then file the report."
-msgstr "Làm xong ba nhiệm vụ tối nay, rồi nộp báo cáo."
+msgid "Three tasks, top right. Then file the report."
+msgstr "Ba việc ở góc trên bên phải. Xong thì nộp báo cáo."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"
