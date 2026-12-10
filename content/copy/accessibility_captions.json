@@ -1,8 +1,0 @@
-{
-  "time_advance": "[Shift marker: meaningful action recorded]",
-  "clue_acquired": "[Evidence added]",
-  "board_ready": "[Case board ready to submit]",
-  "warning": "[Warning tone]",
-  "alarm_state": "[Amber klaxon: seal review escalated]",
-  "lockdown_state": "[Bulkhead lock: Bay C sealed]"
-}
