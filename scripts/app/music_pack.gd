@@ -22,6 +22,12 @@ var on_web: bool = OS.has_feature("web")
 var cache_path := "user://music.pck"
 var url := ""
 
+## The harness names the tracks to want instead (the real ones always exist
+## off the web). Empty in the game.
+var track_override: Array[String] = []
+## The last MUSIC_PACK line printed to the console (and the browser's).
+var last_status := ""
+
 var _http: HTTPRequest = null
 var _busy := false
 var _ready_emitted := false
@@ -30,6 +36,8 @@ var _ready_emitted := false
 ## The tracks this build's pack carries: shift one's in the demo, all four
 ## in the full game.
 func tracks() -> Array[String]:
+	if not track_override.is_empty():
+		return track_override
 	return DEMO_TRACKS if SettingsService.demo_build() else TRACKS
 
 
@@ -44,10 +52,13 @@ func needed() -> bool:
 
 ## A browser has already unpacked the gzip response body before Godot receives
 ## it, so accepting gzip again would unpack the PCK twice and fail the download.
+## No download_file: in Chromium the web HTTPRequest answered 200 and wrote
+## no file (HP, 10/12: build 98 had no music). The body comes back in memory
+## and _on_download_completed writes it to the cache itself.
 func _new_request() -> HTTPRequest:
 	var request := HTTPRequest.new()
 	request.timeout = 60.0
-	request.download_file = cache_path
+	request.download_file = ""
 	request.accept_gzip = false
 	return request
 
@@ -59,11 +70,13 @@ func start() -> void:
 		call_deferred("_emit_ready_if_possible")
 		return
 	if FileAccess.file_exists(cache_path) and load_from(cache_path):
+		_say("MUSIC_PACK loaded %d tracks" % tracks().size())
 		call_deferred("_emit_ready_if_possible")
 		return
 	var fetch_url := _resolve_url()
 	if fetch_url.is_empty():
 		_delete_cache()
+		_say("MUSIC_PACK failed: no url")
 		return
 	_busy = true
 	_http = _new_request()
@@ -71,7 +84,7 @@ func start() -> void:
 	add_child(_http)
 	var error := _http.request(fetch_url)
 	if error != OK:
-		_finish_download(false)
+		_finish_download(false, "request error %d" % error)
 
 
 func load_from(path: String) -> bool:
@@ -99,24 +112,50 @@ func _resolve_url() -> String:
 	return str(js_result)
 
 
+## A success is a pack that loads with its tracks, and nothing less: a 200
+## with no body and no file used to count as one, silently, and the web build
+## played no music. The body the server sent now is written over any cache
+## left from an earlier visit (that one did not load, or start() would not
+## have fetched).
 func _on_download_completed(
-	result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray
+	result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray
 ) -> void:
-	var ok := result == HTTPRequest.RESULT_SUCCESS and response_code == 200
-	if ok and FileAccess.file_exists(cache_path):
-		ok = load_from(cache_path)
-	_finish_download(ok)
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+		_finish_download(false, "result %d, code %d" % [result, response_code])
+		return
+	if body.size() > 0:
+		var file := FileAccess.open(cache_path, FileAccess.WRITE)
+		if file == null:
+			_finish_download(false, "cannot write %s (%d)" % [cache_path, FileAccess.get_open_error()])
+			return
+		file.store_buffer(body)
+		file.close()
+	if not FileAccess.file_exists(cache_path):
+		_finish_download(false, "empty body, no file")
+		return
+	if not load_from(cache_path):
+		_finish_download(false, "pack has not the tracks (%d bytes)" % body.size())
+		return
+	_finish_download(true)
 
 
-func _finish_download(ok: bool) -> void:
+func _finish_download(ok: bool, why := "") -> void:
 	_busy = false
 	if _http != null and is_instance_valid(_http):
 		_http.queue_free()
 	_http = null
 	if ok:
+		_say("MUSIC_PACK loaded %d tracks" % tracks().size())
 		call_deferred("_emit_ready_if_possible")
 	else:
+		_say("MUSIC_PACK failed: " + why)
 		_delete_cache()
+
+
+## One fixed line, so a real browser's console shows whether the music came.
+func _say(line: String) -> void:
+	last_status = line
+	print(line)
 
 
 func _emit_ready_if_possible() -> void:
