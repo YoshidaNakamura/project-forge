@@ -18,8 +18,22 @@ const DEMO_TRACKS: Array[String] = [
 	"res://assets/audio/cargo_music.ogg",
 ]
 
+## The cache file is named by the music it holds (review of 09c508c, 10/12):
+## a fixed name kept a returning player on an older build's pack forever
+## once new music shipped at the same paths. Each key is the first 12 hex of
+## the md5 of the tracks' own md5s, one per line, in tracks() order; a test
+## (test_music_pack_cache_key) fails, naming the new key, when the music
+## changes and this does not.
+const PACK_KEYS := {
+	"demo": "5c787c15cd59",
+	"full": "63a9f8d9239c",
+}
+const CACHE_PREFIX := "music"
+
 var on_web: bool = OS.has_feature("web")
-var cache_path := "user://music.pck"
+## The harness names its own cache file; the game leaves it empty and uses
+## cache_file(), named by the music's key.
+var cache_path := ""
 var url := ""
 
 ## The harness names the tracks to want instead (the real ones always exist
@@ -39,6 +53,16 @@ func tracks() -> Array[String]:
 	if not track_override.is_empty():
 		return track_override
 	return DEMO_TRACKS if SettingsService.demo_build() else TRACKS
+
+
+func pack_key() -> String:
+	return String(PACK_KEYS["demo" if SettingsService.demo_build() else "full"])
+
+
+func cache_file() -> String:
+	if not cache_path.is_empty():
+		return cache_path
+	return "user://%s-%s.pck" % [CACHE_PREFIX, pack_key()]
 
 
 func needed() -> bool:
@@ -69,7 +93,8 @@ func start() -> void:
 	if not needed():
 		call_deferred("_emit_ready_if_possible")
 		return
-	if FileAccess.file_exists(cache_path) and load_from(cache_path):
+	_drop_other_caches()
+	if FileAccess.file_exists(cache_file()) and load_from(cache_file()):
 		_say("MUSIC_PACK loaded %d tracks" % tracks().size())
 		call_deferred("_emit_ready_if_possible")
 		return
@@ -77,6 +102,9 @@ func start() -> void:
 	if fetch_url.is_empty():
 		_delete_cache()
 		_say("MUSIC_PACK failed: no url")
+		return
+	if not is_inside_tree():
+		_finish_download(false, "request not sent: not in the tree")
 		return
 	_busy = true
 	_http = _new_request()
@@ -124,16 +152,20 @@ func _on_download_completed(
 		_finish_download(false, "result %d, code %d" % [result, response_code])
 		return
 	if body.size() > 0:
-		var file := FileAccess.open(cache_path, FileAccess.WRITE)
+		var broken := _body_problem(body, _headers)
+		if not broken.is_empty():
+			_finish_download(false, broken)
+			return
+		var file := FileAccess.open(cache_file(), FileAccess.WRITE)
 		if file == null:
-			_finish_download(false, "cannot write %s (%d)" % [cache_path, FileAccess.get_open_error()])
+			_finish_download(false, "cannot write %s (%d)" % [cache_file(), FileAccess.get_open_error()])
 			return
 		file.store_buffer(body)
 		file.close()
-	if not FileAccess.file_exists(cache_path):
+	if not FileAccess.file_exists(cache_file()):
 		_finish_download(false, "empty body, no file")
 		return
-	if not load_from(cache_path):
+	if not load_from(cache_file()):
 		_finish_download(false, "pack has not the tracks (%d bytes)" % body.size())
 		return
 	_finish_download(true)
@@ -152,6 +184,71 @@ func _finish_download(ok: bool, why := "") -> void:
 		_delete_cache()
 
 
+## Why a body is not a whole pack, or "" when it is (review of 09c508c): a
+## body cut short with result SUCCESS was cached, and Godot can hang loading
+## a pack whose directory lies past its end. A whole pack starts GDPC, its
+## directory and every file lie inside the body, and an unencoded body is as
+## long as its Content-Length. A gzip body arrives unpacked by the browser,
+## so its Content-Length (the packed size) is not compared.
+func _body_problem(body: PackedByteArray, headers: PackedStringArray) -> String:
+	var encoded := false
+	var length := -1
+	for header in headers:
+		var parts := String(header).split(":", true, 1)
+		if parts.size() < 2:
+			continue
+		var name := parts[0].strip_edges().to_lower()
+		if name == "content-encoding" and parts[1].strip_edges().to_lower() != "identity":
+			encoded = true
+		elif name == "content-length" and parts[1].strip_edges().is_valid_int():
+			length = parts[1].strip_edges().to_int()
+	if not encoded and length >= 0 and length != body.size():
+		return "body %d bytes, Content-Length %d" % [body.size(), length]
+	if body.size() < 40 or body.slice(0, 4).get_string_from_ascii() != "GDPC":
+		return "body is not a pack (%d bytes)" % body.size()
+	var version := body.decode_u32(4)
+	if version < 2 or version > 4:
+		return "pack format %d" % version
+	var flags := body.decode_u32(20)
+	if flags & 1:
+		return "pack directory encrypted"
+	var file_base := body.decode_u64(24)
+	var at := 32 + 16 * 4
+	if version >= 3:
+		at = body.decode_u64(32)
+	if at < 0 or at + 4 > body.size():
+		return "pack directory past the end (%d of %d bytes)" % [at, body.size()]
+	var count := body.decode_u32(at)
+	at += 4
+	var base := file_base if flags & 2 else 0
+	for _i in count:
+		if at + 4 > body.size():
+			return "pack directory cut short"
+		var name_length := body.decode_u32(at)
+		at += 4 + name_length
+		if at + 16 + 16 + 4 > body.size():
+			return "pack directory cut short"
+		var offset := body.decode_u64(at)
+		var size := body.decode_u64(at + 8)
+		at += 16 + 16 + 4
+		if offset < 0 or size < 0 or base + offset + size > body.size():
+			return "pack file past the end"
+	return ""
+
+
+## Every cache file but this build's own is from an older build's music.
+func _drop_other_caches() -> void:
+	if not cache_path.is_empty():
+		return
+	var dir := DirAccess.open("user://")
+	if dir == null:
+		return
+	var own := cache_file().get_file()
+	for name in dir.get_files():
+		if name.begins_with(CACHE_PREFIX) and name.ends_with(".pck") and name != own:
+			dir.remove(name)
+
+
 ## One fixed line, so a real browser's console shows whether the music came.
 func _say(line: String) -> void:
 	last_status = line
@@ -168,6 +265,6 @@ func _emit_ready_if_possible() -> void:
 
 
 func _delete_cache() -> void:
-	if not FileAccess.file_exists(cache_path):
+	if not FileAccess.file_exists(cache_file()):
 		return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(cache_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cache_file()))
