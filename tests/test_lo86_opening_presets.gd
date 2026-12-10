@@ -16,7 +16,7 @@ const WANT := [
 	["Web CrazyGames", "crazygames"],
 	["Windows Epic", "epic_store,epic_achievements"],
 	["Web Demo", "demo_shift1,opening_trial"],
-	["Web Demo Music", ""],
+	["Web Demo Music", "demo_music"],  # T5: no ICU copy in the demo's music pack
 ]
 
 

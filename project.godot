@@ -117,3 +117,4 @@ theme/custom="res://assets/ui/forge_theme.tres"
 [internationalization]
 
 locale/translations=PackedStringArray("res://localization/ui.de.po", "res://localization/ui.es.po", "res://localization/ui.fr.po", "res://localization/ui.ja.po", "res://localization/ui.pt_BR.po", "res://localization/ui.ru.po", "res://localization/ui.vi.po", "res://localization/ui.zh_CN.po")
+locale/translations.demo_music=PackedStringArray()

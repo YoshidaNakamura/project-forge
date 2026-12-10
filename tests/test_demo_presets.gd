@@ -32,11 +32,13 @@ func _presets(a) -> void:
 		"seven presets: the five old ones, then Web Demo and Web Demo Music")
 	# Batch 85 (Minh, 03/12): the demo opens on the opening scene.
 	_copy_of(a, cfg, "preset.5", "preset.1", "Web Demo", "demo_shift1,opening_trial", "build/web_demo/index.html")
-	_copy_of(a, cfg, "preset.6", "preset.2", "Web Demo Music", "", "build/web_demo/music.pck")
+	# T5 (10/12): the demo's pack carries shift one's music and no ICU copy
+	# (tests/test_demo_music_pack_trim.gd); otherwise it is Web Music.
+	_copy_of(a, cfg, "preset.6", "preset.2", "Web Demo Music", "demo_music", "build/web_demo/music.pck", ["export_files"])
 	a.equals(text.count("demo_shift1"), 1, "the feature string appears once")
 
 
-func _copy_of(a, cfg: ConfigFile, s: String, from: String, name: String, features: String, path: String) -> void:
+func _copy_of(a, cfg: ConfigFile, s: String, from: String, name: String, features: String, path: String, own: Array = []) -> void:
 	if not cfg.has_section(s) or not cfg.has_section(s + ".options"):
 		a.is_true(false, "%s and its options exist" % s)
 		return
@@ -45,7 +47,7 @@ func _copy_of(a, cfg: ConfigFile, s: String, from: String, name: String, feature
 	a.equals(String(cfg.get_value(s, "export_path", "")), path, "%s exports to %s" % [name, path])
 	a.equals(cfg.get_section_keys(s), cfg.get_section_keys(from), "%s has the same keys as %s" % [name, from])
 	for key in cfg.get_section_keys(from):
-		if key in ["name", "custom_features", "export_path"]:
+		if key in ["name", "custom_features", "export_path"] or key in own:
 			continue
 		a.equals(cfg.get_value(s, key, null), cfg.get_value(from, key, null), "%s: %s equals %s's" % [name, key, from])
 	a.equals(cfg.get_section_keys(s + ".options"), cfg.get_section_keys(from + ".options"), "%s: same option keys" % name)

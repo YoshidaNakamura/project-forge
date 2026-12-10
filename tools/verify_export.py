@@ -18,17 +18,18 @@ Run:  .venv/Scripts/python.exe tools/verify_export.py build/web/index.pck
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GODOT = Path(
+GODOT = Path(os.environ.get("FORGE_GODOT") or (
     r"C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages"
     r"\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe"
     r"\Godot_v4.7.1-stable_win64_console.exe"
-)
+))
 
 DEFAULT_PACKS = [
     ROOT / "build" / "web" / "index.pck",
@@ -65,24 +66,27 @@ func _initialize() -> void:
 """
 
 
-def required_paths() -> list[str]:
+def required_paths(demo: bool = False) -> list[str]:
     """Everything the shipped game reads at runtime, derived from the content
-    itself so a new chapter is covered the moment it is registered."""
+    itself so a new chapter is covered the moment it is registered. The demo
+    (build/web_demo) stops on shift one's card: it plays shift one's music
+    only, and never the finale (T5, 10/12)."""
     paths = [
         "res://content/chapters.json",
         "res://content/copy/accessibility_captions.json",
         # Without this the run reaches its last keypress and has no ending to
         # give, which is the one failure the player cannot work around.
         "res://content/endings.json",
-        "res://assets/audio/finale_music.ogg",
         "res://scenes/main.tscn",
         # Chinese and Japanese, and the licence that has to travel with them.
         "res://assets/fonts/fusion_pixel_zh_hans.otf",
         "res://assets/fonts/fusion_pixel_ja.otf",
         "res://assets/fonts/licenses/fusion-pixel/OFL.txt",
     ]
+    if not demo:
+        paths.insert(3, "res://assets/audio/finale_music.ogg")
     listed = json.loads((ROOT / "content" / "chapters.json").read_text(encoding="utf-8"))
-    for chapter_path in listed["chapters"]:
+    for index, chapter_path in enumerate(listed["chapters"]):
         paths.append(chapter_path)
         source = ROOT / chapter_path.replace("res://", "")
         if not source.exists():
@@ -90,6 +94,8 @@ def required_paths() -> list[str]:
             continue
         chapter = json.loads(source.read_text(encoding="utf-8"))
         for key in ("room_scene", "music_audio"):
+            if key == "music_audio" and demo and index > 0:
+                continue
             if chapter.get(key):
                 paths.append(chapter[key])
     return list(dict.fromkeys(paths))
@@ -149,6 +155,47 @@ def verify(pack: Path, paths: list[str], source_time: float, source_path) -> boo
     return True
 
 
+DEMO_MUSIC = "cargo_music.ogg"
+ICU_DATA = "icudt_godot.dat"
+
+
+def is_demo(pack: Path) -> bool:
+    return pack.parent.name == "web_demo"
+
+
+def check_demo_music_pack(index_pck: Path) -> bool:
+    """The demo's second download (T5, 10/12): music.pck beside index.pck
+    carries shift one's music and nothing heavy besides - no ICU data (the
+    first pack has its own, read at boot) and none of the later shifts' or
+    the finale's music. index.pck must still carry the ICU data."""
+    from pck_list import list_pck
+
+    music = index_pck.parent / "music.pck"
+    if not music.exists():
+        print(f"  {music.name}: NOT BUILT")
+        return False
+    files = list_pck(music)
+    ok = True
+    imported = sorted(n for n in files if n.startswith(".godot/imported/") and ".ogg-" in n)
+    wanted = [n for n in imported if n.split("/")[-1].startswith(DEMO_MUSIC + "-")]
+    if len(wanted) != 1 or len(imported) != 1:
+        print(f"  {music.name}: carries {len(imported)} tracks, wanted {DEMO_MUSIC} alone: {imported}")
+        ok = False
+    if ICU_DATA in files:
+        print(f"  {music.name}: carries a copy of {ICU_DATA} ({files[ICU_DATA] / 1e6:.2f} MB)")
+        ok = False
+    if ICU_DATA not in list_pck(index_pck):
+        print(f"  {index_pck.name}: has NO {ICU_DATA} - Japanese and Chinese line breaking needs it")
+        ok = False
+    total = sum(files.values())
+    if ok:
+        print(f"  {music.name}: {len(files)} files, {total / 1e6:.2f} MB, {DEMO_MUSIC} alone, no ICU copy")
+        print("DEMO_MUSIC_PACK_OK")
+    else:
+        print("DEMO_MUSIC_PACK_FAILED")
+    return ok
+
+
 # Resampling that smears pixel art. Any in-game art builder using one fails.
 BANNED_FILTERS = ("GaussianBlur", "LANCZOS")
 # Builders exempt from the lint, and why.
@@ -176,12 +223,14 @@ def lint_art_builders() -> bool:
 def main() -> int:
     packs = [Path(a).resolve() for a in sys.argv[1:]] or DEFAULT_PACKS
     lint_ok = lint_art_builders()
-    paths = required_paths()
     source_time, source_path = newest_source()
-    print(f"Verifying {len(paths)} required paths against {len(packs)} build(s):")
+    print(f"Verifying required paths against {len(packs)} build(s):")
     ok = True
     for pack in packs:
-        ok = verify(pack, paths, source_time, source_path) and ok
+        demo = is_demo(pack)
+        ok = verify(pack, required_paths(demo), source_time, source_path) and ok
+        if demo and pack.suffix == ".pck":
+            ok = check_demo_music_pack(pack) and ok
     print("EXPORT_VERIFIED" if ok else "EXPORT_INCOMPLETE")
     return 0 if ok and lint_ok else 1
 

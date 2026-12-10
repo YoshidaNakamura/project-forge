@@ -1,5 +1,7 @@
 extends Node
 
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+
 signal ready_to_play
 
 const TRACKS: Array[String] = [
@@ -7,6 +9,13 @@ const TRACKS: Array[String] = [
 	"res://assets/audio/growth_music.ogg",
 	"res://assets/audio/holding_music.ogg",
 	"res://assets/audio/finale_music.ogg",
+]
+
+## The demo stops on shift one's card, so its pack (preset "Web Demo Music")
+## carries shift one's music alone (T5, 10/12): wanting all four there would
+## throw the pack away on every visit and leave the demo silent.
+const DEMO_TRACKS: Array[String] = [
+	"res://assets/audio/cargo_music.ogg",
 ]
 
 var on_web: bool = OS.has_feature("web")
@@ -18,10 +27,16 @@ var _busy := false
 var _ready_emitted := false
 
 
+## The tracks this build's pack carries: shift one's in the demo, all four
+## in the full game.
+func tracks() -> Array[String]:
+	return DEMO_TRACKS if SettingsService.demo_build() else TRACKS
+
+
 func needed() -> bool:
 	if not on_web:
 		return false
-	for path in TRACKS:
+	for path in tracks():
 		if not ResourceLoader.exists(path):
 			return true
 	return false
@@ -65,7 +80,7 @@ func load_from(path: String) -> bool:
 
 
 func _tracks_exist() -> bool:
-	for path in TRACKS:
+	for path in tracks():
 		if not ResourceLoader.exists(path):
 			return false
 	return true
