@@ -369,12 +369,12 @@ msgid "pause"
 msgstr "Pause"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
-msgstr "Wenn Sie das hören, haben Sie jetzt meine Nächte. Hier teilt man sich jede Koje, in Ihrer schläft schon jemand."
+msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
+msgstr "Meine Nächte gehören jetzt also Ihnen. Hier teilt man sich jede Koje, in Ihrer schläft schon jemand."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
-msgstr "In Laderaum C sind es vier Grad, die Siegel beschlagen beim Anhauchen. Lesen Sie den Streifen. Letzte Woche hatte ich zwei falsche Anhänger."
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
+msgstr "In Laderaum C sind es vier Grad, die Siegel beschlagen beim Anhauchen. Prüfen Sie das Siegel, nicht den Anhänger. Letzte Woche hatte ich zwei falsche Anhänger."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
@@ -393,8 +393,12 @@ msgid "At the end you file a report, and Ilyan, the bay super, reads every line.
 msgstr "Am Ende reichen Sie einen Bericht ein, und Ilyan, der Laderaumchef, liest jede Zeile. Nur protokollieren, was sich beweisen lässt."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Press any key to skip"
-msgstr "Beliebige Taste: überspringen"
+msgid "ENTER next · ESC skip"
+msgstr "ENTER weiter · ESC überspringen"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "CLICK next · ESC skip"
+msgstr "CLICK weiter · ESC überspringen"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "HANDOVER TAPE, NIGHT AUDIT"
