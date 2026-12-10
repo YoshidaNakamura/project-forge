@@ -190,7 +190,7 @@ func shift_one_minutes() -> int:
 ## a whole minute is crossed, so a reload loses less than a minute and the
 ## browser's storage is not written every frame.
 func add_shift_one_play(ms: int) -> void:
-	if ms <= 0:
+	if ms <= 0 or not _codes_kept():
 		return
 	var before := _shift_one_play_ms
 	_shift_one_play_ms = mini(before + ms, PLAY_MS_MAX)
@@ -426,6 +426,11 @@ func _load_fields_from_data(data: Dictionary) -> void:
 	var stored_minutes: Variant = data.get("shift_one_minutes", null)
 	if _whole_number(stored_minutes) and int(stored_minutes) >= 1 and int(stored_minutes) <= floori(PLAY_MS_MAX / 60000.0):
 		_shift_one_minutes = int(stored_minutes)
+	# The minutes ride beside the FS1 code (T25): a store build drops them
+	# with the codes (T27).
+	if not _codes_kept():
+		_shift_one_play_ms = 0
+		_shift_one_minutes = -1
 
 
 ## A whole number 0 or more. Missing or malformed counts as 0.
@@ -461,7 +466,8 @@ func _stored_salt(value: Variant) -> int:
 
 
 ## False on a store build (portal, Epic, Windows Full): it has no form, so it
-## loads, records and writes no FRG or FS1 code (T26b). Every code-shaped
+## loads, records and writes no FRG or FS1 code (T26b), nor the shift-one
+## play minutes that go beside the FS1 code (T27). Every code-shaped
 ## field of progress.json goes through this one check.
 func _codes_kept() -> bool:
 	return not SettingsService.store_build()
@@ -509,9 +515,9 @@ func _progress_payload() -> Dictionary:
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
 	# Omitted until shift one has been played (T25), so older shapes stay put.
-	if _shift_one_play_ms > 0:
+	if _codes_kept() and _shift_one_play_ms > 0:
 		payload["shift_one_play_ms"] = _shift_one_play_ms
-	if _shift_one_minutes >= 1:
+	if _codes_kept() and _shift_one_minutes >= 1:
 		payload["shift_one_minutes"] = _shift_one_minutes
 	return payload
 

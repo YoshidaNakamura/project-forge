@@ -293,7 +293,11 @@ func _beta_file(root: String) -> Dictionary:
 	var ProgressScript = load("res://scripts/app/progress_service.gd")
 	var ps = ProgressScript.new(root + "_progress.json")
 	ps.record_completion_code(frg)
+	# T27: shift one's play minutes (T25) ride beside the FS1 code: 2 min 5 s
+	# before it (3 whole minutes), then 70 s more on a new run.
+	ps.add_shift_one_play(125000)
 	ps.record_shift_one_code(fs1)
+	ps.add_shift_one_play(70000)
 	return {"frg": frg, "fs1": fs1, "raw": FileAccess.get_file_as_string(root + "_progress.json")}
 
 
@@ -312,6 +316,10 @@ func _beta_profile(a) -> void:
 	a.equals(String(main.progress.completion_code()), "", "full on a beta profile: the FRG code is not loaded")
 	a.equals(String(main.progress.shift_one_code()), "", "...nor the FS1 code")
 	a.equals(String(main.progress.last_shift_one_code()), "", "...nor the last FS1 code")
+	# T27: the minutes the beta build counted are code-shaped data too.
+	a.is_true(raw0.contains("shift_one_minutes") and raw0.contains("shift_one_play_ms"), "beta: the beta build writes the play minutes")
+	a.equals(int(main.progress.shift_one_minutes()), -1, "full on a beta profile: the shift-one minutes are not loaded")
+	a.equals(int(main.progress.shift_one_play_ms()), 0, "...nor the shift-one play time")
 	main._dismiss_title()
 	main._dialogue_queue.clear()
 	if main.dialogue != null:
@@ -328,9 +336,12 @@ func _beta_profile(a) -> void:
 	# A direct write is refused too.
 	main.progress.record_completion_code(String(made["frg"]))
 	main.progress.record_shift_one_code(String(made["fs1"]))
+	main.progress.add_shift_one_play(180000)
 	main.progress.save_progress()
 	raw = FileAccess.get_file_as_string(root + "_progress.json")
 	a.is_true(RegEx.create_from_string(CODE).search(raw) == null, "full: recording a code by hand writes none either")
+	a.is_true(not raw.contains("shift_one_minutes") and not raw.contains("shift_one_play_ms"), "full: no play-minutes field is written (got %s)" % raw.left(200))
+	a.equals(int(main.progress.shift_one_play_ms()), 0, "full: shift-one play time is not counted")
 	helper._cleanup(main)
 	# The beta build is unchanged: it loads its codes and writes them back.
 	var root2 := "user://saves_test_t22_beta2_%d" % Time.get_ticks_usec()
@@ -339,9 +350,12 @@ func _beta_profile(a) -> void:
 	if beta != null:
 		a.equals(String(beta.progress.completion_code()), String(made2["frg"]), "beta: its own FRG code still loads")
 		a.equals(String(beta.progress.shift_one_code()), String(made2["fs1"]), "beta: its own FS1 code still loads")
+		a.equals(int(beta.progress.shift_one_minutes()), 3, "beta: its shift-one minutes still load")
+		a.equals(int(beta.progress.shift_one_play_ms()), 70000, "beta: its shift-one play time still loads")
 		beta.progress.record_milestone(1)
 		beta.progress.save_progress()
 		var raw2 := FileAccess.get_file_as_string(root2 + "_progress.json")
 		a.is_true(raw2.contains(String(made2["frg"])) and raw2.contains(String(made2["fs1"])), "beta: both codes are written back")
+		a.is_true(raw2.contains("\"shift_one_minutes\":3") and raw2.contains("\"shift_one_play_ms\":70000"), "beta: the play minutes are written back (got %s)" % raw2.right(120))
 		helper._cleanup(beta)
 	_pin(1)
