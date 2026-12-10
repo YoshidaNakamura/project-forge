@@ -411,6 +411,36 @@ What the devlog needs before posting (Minh's call; not rewritten here):
 3. Post only after build 100 is live on itch (as the brief says), and
    re-read "completion code" vs "shift one code".
 
+### (5) Full-screen hint under Run game (T21, option D of T17b)
+
+```
+Tip: for the sharpest text, play in full screen (the button at the bottom right of the game).
+```
+Vietnamese, for Minh to read (the page itself stays English):
+"Mẹo: muốn chữ nét nhất, hãy chơi toàn màn hình (nút ở góc dưới bên phải khung game)."
+
+- Where: its own line straight after "Press Run game, then click the game
+  once." in B v2. 18 words; B v2 becomes 109 + 18 = 127 words, over
+  the 110 cap Asus set for round 2. Two ways, Minh's pick: let the cap go to
+  ~127 words, or put the hint in the **Controls** section instead (the top
+  stays 109). Not cut to fit: the AI pointer "(details below)" is part of
+  the disclosure.
+- Why it is true (docs/reviews/T17-n6-embed-scale.md on claude/b101-stranger):
+  the live embed is 1024 x 576; on a 100% laptop the game draws at 1.6x
+  (readable, x-height 8 px, but uneven stroke weight); full screen on a
+  1366 x 768 or larger screen gives an integer scale (2x or more), every
+  stroke even. "Sharpest" is therefore a fair word; "blurry" would not be
+  (T17: no blur at 1.6x).
+- Unchecked: (a) the itch embed's full-screen button is still on (it was
+  set "on" in `docs/store/itch-page.md`; the cloud cannot open itch) and
+  where it sits on today's page; check logged out before pasting.
+  (b) The game's own F11 / Alt+Enter (`scripts/app/main.gd` ~1328-1359 on
+  b100) is not mentioned on purpose: inside the itch iframe a browser may
+  refuse full screen from a key press (not tested), while itch's own button
+  is a normal click.
+- Does not promise anything the game lacks: it points at itch's button, not
+  a game feature.
+
 ## 6. To go live (only after Minh approves the words)
 
 1. Fill `[TIME]`: the timed play from section 1, or the labelled estimate.
