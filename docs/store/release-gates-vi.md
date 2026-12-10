@@ -6,16 +6,22 @@ Viết 10/12/2026 cho build 98 (nhánh `claude/b98-candidate`), dùng lại đư
 **Script KHÔNG BAO GIỜ chạy butler và không đẩy gì lên itch.** Nó dừng sau khi
 xuất bản build và kiểm gói, rồi in sẵn dòng lệnh butler để chạy tay sau khi Minh nói "đẩy".
 
-## Chạy thế nào (máy HP, trong thư mục repo `C:\Users\minhn\dev\project-forge`)
+**Trang này là nơi DUY NHẤT ghi cách phát hành** (gộp vào main 10/12/2026, Minh duyệt "Làm đi").
+Bài học: công cụ nằm ngoài repo thì mất khi reset máy (`craft_prepush.ps1` và app Craft Anything
+mất ở lần reset Asus 05/12; lệnh đẩy chỉ ghi trong bộ nhớ project trên cloud). Thứ gì cần để phát hành
+thì đặt trong repo này, không đặt ở OneDrive hay bộ nhớ phiên.
+
+## Chạy thế nào (HP hoặc Asus, trong thư mục repo `C:\Users\minhn\dev\project-forge`)
 
 ```powershell
-git fetch origin claude/release-gates-script; git show origin/claude/release-gates-script:tools/release_gates.ps1 | Out-File -Encoding ascii $env:TEMP\release_gates.ps1
-powershell -ExecutionPolicy Bypass -File $env:TEMP\release_gates.ps1 -Ref claude/b98-candidate -WebTemplateSource "<đường dẫn bản OneDrive của forge-web-4.7.1-2d-nothreads-release.zip>"
+git fetch origin; git show origin/main:tools/release_gates.ps1 | Out-File -Encoding ascii $env:TEMP\release_gates.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\release_gates.ps1 -Ref <nhánh ứng viên> -ExpectCommit <mã commit>
 ```
 
-Dòng đầu lấy script từ nhánh mà không đổi gì ở bản checkout chính (script nằm trên
-nhánh `claude/release-gates-script` cho tới khi được gộp; khi đó thay tên nhánh ở dòng đầu).
-`-Ref` là nhánh cần kiểm (build 98: `claude/b98-candidate`), khác nhánh chứa script.
+Dòng đầu lấy script từ main mà không đổi gì ở bản checkout chính.
+`-Ref` là nhánh cần kiểm (ví dụ `claude/b99-candidate`). Thiếu template web ở
+`C:\Users\minhn\dev\godot-templates\` thì thêm `-WebTemplateSource` trỏ tới bản OneDrive
+`AI-Automation\tools-dev\forge\godot-templates\forge-web-4.7.1-2d-nothreads-release.zip`.
 
 Không dùng máy trong lúc chạy (khoảng 30–45 phút): các gate có cửa sổ tự gửi phím và chuột.
 Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu thấy chúng đang mở.
@@ -58,10 +64,28 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
 
 ## Sau khi PASSED (chỉ khi Minh nói "đẩy")
 
-1. Craft pre-push như build 96 (script đó nằm ngoài repo, không có trong lệnh này).
-2. `butler push "<worktree>\build\web_demo" gsmstudio/project-forge:html --userversion <N>`. Kênh Windows: không đẩy.
-3. Ghi sổ: dòng mới trong `docs/store/builds.md` (SHA-256 lấy từ summary.txt), `tests/fixtures/checkpoints/build<N>.json`,
-   RELEASED += N, preset Windows lên 0.<N+1>.0.0. Quay lui = build 96 (itch 2582580).
+1. **Chơi thật bản xuất** (thay Craft pre-push, công cụ đó đã mất khi reset máy). Phục vụ
+   `<worktree>\build\web_demo` ở localhost (`python -m http.server 8098 --bind 127.0.0.1`), mở bằng trình duyệt,
+   rồi đi: chọn ngôn ngữ → BEGIN SHIFT ONE → cảnh mở đầu chạy hết hoặc ENTER → vào Bay C có dòng FIRST STEP
+   → ESC → menu pause có dòng mở form → phím O gọi tới link Google Form giống main. Chụp ảnh từng bước.
+   Build 98 qua bước này ngày 10/12.
+2. **butler:** chỉ chạy ở máy đã `butler login`. Ngày 10/12 chỉ HP còn đăng nhập. Trên Asus, butler nằm ở
+   `C:\Users\minhn\tools\butler\butler.exe` (không để trong AppData\Local, vì terminal thật không thấy
+   thư mục app tạo ra ở đó). `butler status gsmstudio/project-forge` trước, rồi
+   `butler push "<worktree>\build\web_demo" gsmstudio/project-forge:html --userversion <N>`. Kênh Windows: không đẩy.
+3. **Sau khi đẩy** (luật từ build 73, 11/11): chỉ hỏi `<trang>/html_url/<upload>?sig=...` cho tới khi nó trỏ build mới;
+   kiểm file game bằng HEAD, không bao giờ GET trước khi itch xử lý xong (GET sớm bị Cloudflare cache 404);
+   rồi mở frame trong trình duyệt.
+4. Ghi sổ: dòng mới trong `docs/store/builds.md` (SHA-256 lấy từ summary.txt), `tests/fixtures/checkpoints/build<N>.json`,
+   RELEASED += N, preset Windows lên 0.<N+1>.0.0. Test không được ghim cứng số phiên bản (test_lo86 từng chặn sổ 98).
+   Quay lui = build trước đó trong builds.md.
+
+## Bẫy đã gặp
+
+- `visual_check.gd -- --opening --update --only=opening_lines` chỉ chụp cảnh mở đầu với 1 dòng chữ, không khớp lượt
+  chạy đủ (lệch 15.675 điểm ảnh, 10/12). Muốn dựng ảnh mẫu thì lấy `build/visual/<pose>.actual.png` của lượt chạy đủ
+  `--opening`, rồi chạy lại hai lần cho chắc.
+- `index.pck` không tất định: HP và Asus xuất cùng commit ra pck khác hash. So hash wasm và music.pck, không so pck.
 
 ## Đã kiểm
 
@@ -72,4 +96,5 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
 - Script thử trên cloud bằng PowerShell 7.4 với Godot/Python giả: chạy đủ, gate trượt thì không xuất,
   sai commit dừng mã 2, worktree bẩn dừng, thiếu template báo rõ, `-Only` tách dấu phẩy đúng.
 - Soát bằng một phiên Claude ngữ cảnh mới: 2 lỗi thật đã sửa (gói nhạc phải dùng `--export-pack`; `-WorktreeDir` trỏ vào trong repo chính có thể detach bản checkout chính, nay bị chặn) + 2 lỗi nhỏ đã sửa (timeout giết cả cây tiến trình; kiểm Python thật bằng `--version`).
-- CHƯA KIỂM: chạy thật trên Windows PowerShell 5.1 ở HP (lần chạy đầu là lần thử thật).
+- 10/12 chạy thật trên Windows PowerShell 5.1: Asus (11:58–12:04) và HP, cả hai trên `claude/b98-candidate` @ 1367714:
+  RELEASE_GATES PASSED, 0 cảnh báo. HP đẩy build 98 (itch html 2657240) từ bản xuất của HP.
