@@ -185,13 +185,15 @@ def mallet(midi: float, length: float, decay: float = 0.9) -> np.ndarray:
     return tone * np.exp(-t / decay) * (1 - np.exp(-t * 600)) * env(n, 0.002, 0.2)
 
 
-def glass(midi: float, length: float, swell: float = 0.0) -> np.ndarray:
+def glass(midi: float, length: float, swell: float = 0.0, top: float = 4500.0) -> np.ndarray:
     """Glass / bowed metal: inharmonic partials. swell > 0 bows it in slowly."""
     n = n_of(length)
     t = np.arange(n) / SR
     f = hz(midi)
     out = np.zeros(n)
     for ratio, w, d in ((1.0, 1.0, 3.0), (2.76, 0.32, 1.4), (5.40, 0.10, 0.7), (2.0, 0.18, 2.2)):
+        if f * ratio > top:
+            continue        # a partial up there is heard as a whistle, not glass (Minh 10/12)
         out += w * np.sin(2 * math.pi * f * ratio * t) * np.exp(-t / d)
     if swell > 0:
         out *= 1 - np.exp(-t / swell)
@@ -207,7 +209,7 @@ def pluck(midi: float, length: float, rng: np.random.Generator, damp: float = 0.
     n = n_of(length)
     period = max(2, int(round(SR / hz(midi))))
     y = np.zeros(n + period + 1)
-    y[:period] = shape_mono(rng.uniform(-1, 1, period), lowpass(3000, 1.0))
+    y[:period] = shape_mono(rng.uniform(-1, 1, period), lowpass(1400, 2.0))
     pos = period
     while pos < n + 1:
         take = min(period, n + 1 - pos)
@@ -266,11 +268,12 @@ def drip(rng: np.random.Generator) -> np.ndarray:
     t = np.arange(n) / SR
     f0 = rng.uniform(700, 1100)
     f = f0 * (1 + 0.9 * (1 - np.exp(-t * 60)))
-    return np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 28) * (1 - np.exp(-t * 2000))
+    return np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 28) * (1 - np.exp(-t * 250))
 
 
 def pad(midis: list[float], length: float, rng: np.random.Generator, attack: float = 3.0,
-        release: float = 4.0, detune: float = 7.0, fc: float = 1300.0, tilt: float = 1.6) -> np.ndarray:
+        release: float = 4.0, detune: float = 7.0, fc: float = 1300.0, tilt: float = 1.6,
+        top: float = 4000.0) -> np.ndarray:
     """Detuned soft-saw pad, darkened (stereo). tilt: higher = rounder."""
     n = n_of(length)
     t = np.arange(n) / SR
@@ -281,7 +284,7 @@ def pad(midis: list[float], length: float, rng: np.random.Generator, attack: flo
                 f = hz(m) * 2 ** ((spread * detune + rng.uniform(-2, 2)) / 1200)
                 ph = rng.uniform(0, 2 * math.pi)
                 for k in range(1, 9):
-                    if f * k > 6000:
+                    if f * k > top:
                         break
                     out[:, side] += np.sin(2 * math.pi * f * k * t + ph * k) / (k ** tilt)
     out = shape(out, lowpass(fc, 1.5))
@@ -342,12 +345,13 @@ def room_bay(total: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def room_growth(total: int, rng: np.random.Generator) -> np.ndarray:
-    """Growth Ring B: soft fans, a trickle in the trays, drops."""
+    """Growth Ring B: soft warm air through the trays, slow breathing, drops.
+    No hiss (Minh 10/12: the earlier fan + trickle noise was "tiếng rè ...
+    chói tai"): the air is noise darkened below ~500 Hz, steeply."""
     t = np.arange(total) / SR
-    fan = noise(total, rng, bandpass(200, 1400)) * (0.85 + 0.15 * np.sin(2 * math.pi * 7 * t / (total / SR)))[:, None]
-    trickle = noise(total, rng, bandpass(900, 3500))
-    trickle *= (0.6 + 0.4 * np.abs(np.sin(2 * math.pi * 23 * t / (total / SR))))[:, None]
-    bed = to_level(fan * 0.9 + trickle * 0.25, -38.0)
+    air = noise(total, rng, lambda f: bandpass(90, 500)(f) / np.sqrt(1.0 + (f / 700.0) ** 6))
+    air *= (0.75 + 0.25 * np.sin(2 * math.pi * 9 * t / (total / SR)))[:, None]
+    bed = to_level(air, -40.0)
     drops = np.zeros((total, 2))
     at = rng.uniform(0.3, 1.5)
     while at < total / SR:
@@ -444,7 +448,8 @@ def title_music() -> tuple[np.ndarray, np.ndarray]:
 
 
 def intro_music() -> tuple[np.ndarray, np.ndarray]:
-    """The handover tape: six self-contained 16 s sections, one per frame of
+    """The handover tape (approved by Minh 10/12: rendered with the first
+    voicing - pads to 6 kHz, full glass - so it stays exactly as approved): six self-contained 16 s sections, one per frame of
     the intro, under tape hiss and wobble. main.gd jumps to section i when
     frame i shows, so it fits every language's timing. Not a loop."""
     rng = rng_for("intro")
@@ -457,7 +462,7 @@ def intro_music() -> tuple[np.ndarray, np.ndarray]:
         return i * L
 
     def held(chord, i, **kw):
-        place(music, sect(i), pad(chord, L - 0.4, rng, kw.pop("attack", 1.2), 1.0, **kw), wrap=False)
+        place(music, sect(i), pad(chord, L - 0.4, rng, kw.pop("attack", 1.2), 1.0, top=6000.0, **kw), wrap=False)
 
     # 1 bunks shared, someone asleep in yours: warm, low, the motif slowly.
     held([45, 52, 57, 60], 0, attack=2.0, fc=1100)
@@ -467,7 +472,7 @@ def intro_music() -> tuple[np.ndarray, np.ndarray]:
     # 2 Bay C at four degrees: colder voicing, glass high and sparse.
     held([41, 48, 55, 60, 64], 1, fc=1800)
     for i, (dt, m) in enumerate(((1.0, 76), (3.2, 72), (4.8, 74), (7.2, 69))):
-        place(music, sect(1) + dt, glass(m, 4.0), 0.16, 0.3 + 0.13 * i, wrap=False)
+        place(music, sect(1) + dt, glass(m, 4.0, top=1e9), 0.16, 0.3 + 0.13 * i, wrap=False)
     # 3 the camera clock and the log disagree: two quiet clocks, 1.00 vs 1.04 s.
     held([43, 50, 53, 58], 2, detune=12, fc=1200)
     for period, centre, pan, first in ((1.0, 3200, 0.3, 0.4), (1.04, 2300, 0.7, 0.9)):
@@ -486,12 +491,12 @@ def intro_music() -> tuple[np.ndarray, np.ndarray]:
     place(music, sect(3) + 7.3, ep(62, 3.0), 0.24, 0.4, wrap=False)
     # 5 rotation to Ring B, then G: the harmony steps into chapter 2's colour,
     # then chapter 3's.
-    place(music, sect(4), pad([50, 57, 62, 66], 7.5, rng, 1.0, 1.5, fc=1600), wrap=False)
-    place(music, sect(4) + 6.5, pad([47, 54, 59, 62], L - 6.9, rng, 1.5, 1.0, fc=1200), wrap=False)
+    place(music, sect(4), pad([50, 57, 62, 66], 7.5, rng, 1.0, 1.5, fc=1600, top=6000.0), wrap=False)
+    place(music, sect(4) + 6.5, pad([47, 54, 59, 62], L - 6.9, rng, 1.5, 1.0, fc=1200, top=6000.0), wrap=False)
     place(music, sect(4) + 1.0, ep(69, 2.5), 0.2, 0.35, wrap=False)
     place(music, sect(4) + 2.6, ep(71, 2.5), 0.18, 0.65, wrap=False)
-    place(music, sect(4) + 7.5, glass(71, 4.0), 0.12, 0.5, wrap=False)
-    place(music, sect(4) + 10.0, glass(66, 4.0), 0.10, 0.4, wrap=False)
+    place(music, sect(4) + 7.5, glass(71, 4.0, top=1e9), 0.12, 0.5, wrap=False)
+    place(music, sect(4) + 10.0, glass(66, 4.0, top=1e9), 0.10, 0.4, wrap=False)
     # 6 the report, log only what you can prove: home chord, the motif whole.
     held([45, 52, 57, 59, 64], 5, attack=1.5, fc=1500)
     for i, m in enumerate(MOTIF + [57, 64]):
@@ -673,7 +678,9 @@ def finale_music() -> tuple[np.ndarray, np.ndarray]:
         tt += total_s / round(total_s * 40.0 / 60.0)   # 40 bpm, whole beats per loop
     for rep in range(3):
         for j, m in enumerate(motif_line(MOTIF, rep, rng)):
-            place(sec, 14.0 + rep * 46.0 + j * 3.0, glass(m + 24, 6.0, swell=0.6 if rep else 0.0), 0.11, 0.3 + 0.13 * j)
+            # An octave lower than first written: at +24 its upper partial sat
+            # near 3.6 kHz and read as a whistle (Minh 10/12, ">5 kHz" -54 dB).
+            place(sec, 14.0 + rep * 46.0 + j * 3.0, glass(m + 12, 6.0, swell=0.6 if rep else 0.0), 0.12, 0.3 + 0.13 * j)
     dry = shepard_fall(total, 0.05, 3, base=55.0) + drone(total, [33, 40], 0.05, beat=0.5)
     return build_loop(total_s, [(0.0, sec)], None, rng, (5.0, 2.8, 0.5), -21.0, dry)
 
@@ -710,6 +717,34 @@ def longest_rest(music: np.ndarray, floor_db: float = -42.0) -> float:
     return float(min(best, count))
 
 
+# Level of everything above 5 kHz, measured the way System Asus measures it
+# (ffmpeg highpass=f=5000 then volumedetect mean). Minh 10/12 heard growth at
+# -50 dB as harsh hiss; cargo and title at -60 were fine. The intro's tape
+# hiss is deliberate and approved.
+AIR_LIMIT_DB = -60.0
+AIR_EXEMPT = {"intro_music"}
+
+
+def air_db(x: np.ndarray, sr: int = SR) -> float:
+    if x.ndim == 1:
+        x = x[:, None]
+    f = np.fft.rfftfreq(x.shape[0], 1.0 / sr)
+    gain = 1.0 / np.sqrt(1.0 + (5000.0 / np.maximum(f, 1e-3)) ** 4)
+    hp = np.stack([np.fft.irfft(np.fft.rfft(x[:, c]) * gain, n=x.shape[0]) for c in range(x.shape[1])], axis=1)
+    return rms_db(hp)
+
+
+def encoded_air_db(path: Path) -> float:
+    """The binding check, on the encoded file and with System Asus's exact
+    command: ffmpeg highpass=f=5000 then volumedetect, mean volume in dB."""
+    out = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "highpass=f=5000,volumedetect",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr
+    for line in out.splitlines():
+        if "mean_volume:" in line:
+            return float(line.split("mean_volume:")[1].split()[0])
+    raise RuntimeError("volumedetect gave no mean_volume for %s" % path)
+
+
 def verify(name: str, mix: np.ndarray, music: np.ndarray, loops: bool) -> None:
     peak = float(np.max(np.abs(mix)))
     level = rms_db(mix)
@@ -727,8 +762,13 @@ def verify(name: str, mix: np.ndarray, music: np.ndarray, loops: bool) -> None:
     step = np.max(np.abs(np.diff(mix, axis=0)))
     seam = float(np.max(np.abs(mix[0] - mix[-1])))
     rest = longest_rest(music) if loops else 0.0
-    print("  %-14s %5.1f s  peak %.2f  rms %5.1f dB  centroid %4.0f Hz  low %4.1f%%  mid %4.1f%%  >5k %.2f%%  mono %.2f  seam %.4f/%.4f  rest %2.0f s" % (
-        name, length, peak, level, centroid, low * 100, mid * 100, high * 100, mono_ratio, seam, step, rest))
+    air = air_db(mix)
+    print("  %-14s %5.1f s  peak %.2f  rms %5.1f dB  centroid %4.0f Hz  low %4.1f%%  mid %4.1f%%  >5k %.2f%%  mono %.2f  seam %.4f/%.4f  rest %2.0f s  >5k %.1f dB" % (
+        name, length, peak, level, centroid, low * 100, mid * 100, high * 100, mono_ratio, seam, step, rest, air))
+    if name not in AIR_EXEMPT:
+        # Before encoding a little more passes than after (the 32 kHz encode
+        # trims the top); the binding check is on the encoded file, in main().
+        assert air <= AIR_LIMIT_DB + 3.0, "%s: %.1f dB above 5 kHz - heard as hiss" % (name, air)
     assert peak <= 0.7, "%s: peak %.2f too hot" % (name, peak)
     assert -30.0 <= level <= -16.0, "%s: rms %.1f dB outside the bed window" % (name, level)
     assert dc < 1e-3, "%s: dc %.5f" % (name, dc)
@@ -771,7 +811,10 @@ def main(argv: list[str]) -> int:
         verify(name, mix, music, loops)
         out = AUDIO_DIR / (name + ".ogg")
         write_ogg(out, mix)
-        print("  OK %s (%.0f KB)" % (out.name, out.stat().st_size / 1024.0))
+        air = encoded_air_db(out)
+        print("  OK %s (%.0f KB, >5k %.1f dB encoded)" % (out.name, out.stat().st_size / 1024.0, air))
+        if name not in AIR_EXEMPT:
+            assert air <= AIR_LIMIT_DB, "%s: %.1f dB above 5 kHz after encoding (limit %.0f)" % (name, air, AIR_LIMIT_DB)
     return 0
 
 

@@ -1,8 +1,8 @@
-9b23ae7900da6461d9863b7550b78db2 *assets/audio/title_music.ogg
+e8853cfd80b3cd10e8066a0595581cc9 *assets/audio/title_music.ogg
 6669f49baefc70cc9f7d55df93ea2ee0 *assets/audio/intro_music.ogg
-55fae1aa738a5dab4770a782fb61b8f2 *assets/audio/cargo_music.ogg
-94d4667014d7b70295be801d736dd46d *assets/audio/growth_music.ogg
-7c4571b050c80037f25dbffc74ec7fe4 *assets/audio/holding_music.ogg
-b64d907178301ab751d874f2e60aa3be *assets/audio/finale_music.ogg
+e53bf72b95925e59db1ac5e8265d4093 *assets/audio/cargo_music.ogg
+54d962631904a841c786513a865c4875 *assets/audio/growth_music.ogg
+87a026df5f9eb5275769748ec55cdd18 *assets/audio/holding_music.ogg
+ce7878880661ce6c206b03d6e3927be9 *assets/audio/finale_music.ogg
 a37b04f6430c5734d2520446c3255d69 *assets/audio/tension_high.ogg
 feaa2f5d53555ad833c9fb3f6560f706 *assets/audio/tension_low.ogg
