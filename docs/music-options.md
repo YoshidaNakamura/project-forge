@@ -22,6 +22,7 @@ How it plays:
 - Every change of piece is a cross-fade (old piece out over 3 s in `MusicTail`, new piece in over 2.5 s); an intro frame change is a 0.4 s cross-fade into that frame's section. The fades run under the pause, like the score.
 - The motif E-C-D-A is heard first on the tape, then returns in every piece in that place's instrument (reed in the bay, flute in major among the plants, glass in Holding Row and the finale), so the score holds together.
 - Web: the demo's `music.pck` carries title + intro + cargo, about 3.2 MB (was 8.66 MB with the ICU copy; 1.05 MB with cargo alone after T5). The full web pack carries all six, about 7.3 MB. Encoded at 32 kHz, Vorbis q1: nothing above ~8 kHz is written, and quiet beds hold up at that rate (Minh's ears decide).
+- Known limit: Q to title and a language change reload the whole scene, so the room's piece stops and the title piece fades in (a cut out, a fade in). Not changed: fading before the reload would delay the reload itself.
 - Tests: `tests/test_music_areas.gd` (right piece per part, loop lengths, fade and tail, intro sections, quit silences the tail); `tests/test_demo_music_pack_trim.gd` (pack lists, every web preset keeps all six out of index.pck); the generator's own checks (peak, level, spectrum, mono, seam, rests).
 
 ---

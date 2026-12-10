@@ -117,6 +117,18 @@ func _test_fade(a) -> void:
 	a.is_true(not main.music_fading(), "and stops")
 	if tail != null:
 		a.is_true(tail.stream == null and not tail.playing, "the tail is let go when it has faded")
+	# A second change inside a fade (skip the intro at once): the piece still
+	# fading out keeps fading in its own tail, it is not cut.
+	main._play_music(CARGO)
+	main.finish_music_fade()
+	main._play_music(HOLDING)
+	main.step_music_fade(1.0)
+	main._play_music(GROWTH)
+	var fading: Array = main.music_tail_paths()
+	a.is_true(CARGO in fading and HOLDING in fading,
+		"both older pieces fade out on their own tails (%s)" % [fading])
+	main.finish_music_fade()
+	a.equals(main.music_tail_paths(), [], "all tails let go once faded")
 	# The same piece again is not a change: no restart, no fade.
 	main._play_music(GROWTH)
 	a.is_true(not main.music_fading(), "asking for the piece already playing changes nothing")

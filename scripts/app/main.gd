@@ -2736,7 +2736,15 @@ func _apply_chapter_music() -> void:
 func _play_music(path: String) -> void:
 	if music_bed == null:
 		return
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if path.is_empty():
+		# A place with no piece of its own: the last one fades away rather
+		# than playing on under the wrong room.
+		if music_bed.stream != null:
+			_hand_to_tail(MUSIC_FADE_OUT)
+			music_bed.stop()
+			music_bed.stream = null
+		return
+	if not ResourceLoader.exists(path):
 		return
 	var stream: AudioStream = load(path)
 	if stream == null:
@@ -2784,10 +2792,24 @@ func music_fading() -> bool:
 	return _music_fader != null and _music_fader.bed_busy()
 
 
-## For the tests: run any fade in flight to its end.
+## For the tests: run any fade in flight to its end, or a step of it.
 func finish_music_fade() -> void:
+	step_music_fade(60.0)
+
+
+func step_music_fade(seconds: float) -> void:
 	if _music_fader != null:
-		_music_fader.step(60.0)
+		_music_fader.step(seconds)
+
+
+## For the tests: the pieces fading out on tails right now.
+func music_tail_paths() -> Array:
+	var found: Array = []
+	if _music_fader != null:
+		for tail in _music_fader.busy_tails():
+			if tail.stream != null:
+				found.append(String(tail.stream.resource_path))
+	return found
 
 
 func _fades_on() -> bool:
@@ -2804,23 +2826,32 @@ func _fader() -> MusicFader:
 	return _music_fader
 
 
-## The piece now on the bed carries on in MusicTail, fading out.
+## The piece now on the bed carries on in a tail player, fading out. A tail
+## still fading keeps its own player: a second change inside a fade (skip
+## the intro at once) adds a tail rather than cutting the first. Nothing is
+## handed over when the bed is silent (not playing): a tail would replay the
+## piece from its top.
 func _hand_to_tail(seconds: float) -> void:
 	if music_bed.stream == null or not _fades_on():
 		return
-	if music_tail == null:
-		music_tail = AudioStreamPlayer.new()
-		music_tail.name = "MusicTail"
-		music_tail.bus = music_bed.bus
-		music_tail.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(music_tail)
-	music_tail.stream = music_bed.stream
-	music_tail.volume_db = music_bed.volume_db
-	if music_tail.is_inside_tree():
-		music_tail.play(music_bed.get_playback_position() if music_bed.playing else 0.0)
+	if music_bed.is_inside_tree() and not music_bed.playing:
+		return
 	var fader := _fader()
-	fader.tail = music_tail
-	fader.fade_tail(seconds)
+	var tail := fader.free_tail()
+	if tail == null:
+		tail = AudioStreamPlayer.new()
+		tail.name = "MusicTail" if music_tail == null else "MusicTail%d" % (fader.tails.size() + 1)
+		tail.bus = music_bed.bus
+		tail.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(tail)
+		fader.tails.append(tail)
+		if music_tail == null:
+			music_tail = tail
+	tail.stream = music_bed.stream
+	tail.volume_db = music_bed.volume_db
+	if tail.is_inside_tree():
+		tail.play(music_bed.get_playback_position())
+	fader.fade_tail(tail, seconds)
 
 
 func _fade_bed_in(seconds: float) -> void:
@@ -2833,15 +2864,15 @@ func _fade_bed_in(seconds: float) -> void:
 
 
 ## Fades by hand, not by Tween: it runs under the pause (the score does) and
-## a test can step it without a live tree. Volumes move in dB on a sine ease.
+## a test can step it without a live tree. Volumes move in dB; the bed on a
+## sine ease in, tails linearly out.
 class MusicFader extends Node:
 	var bed: AudioStreamPlayer
-	var tail: AudioStreamPlayer
+	var tails: Array[AudioStreamPlayer] = []
 	var _bed_left := 0.0
 	var _bed_len := 0.0
-	var _tail_left := 0.0
-	var _tail_len := 0.0
-	var _tail_from := 0.0
+	## tail -> [left, length, from_db]
+	var _tail_state := {}
 
 	func bed_busy() -> bool:
 		return _bed_left > 0.0
@@ -2855,10 +2886,25 @@ class MusicFader extends Node:
 	func stop_bed() -> void:
 		_bed_left = 0.0
 
-	func fade_tail(seconds: float) -> void:
-		_tail_len = maxf(0.01, seconds)
-		_tail_left = _tail_len
-		_tail_from = tail.volume_db if tail != null else 0.0
+	func free_tail() -> AudioStreamPlayer:
+		for tail in tails:
+			if is_instance_valid(tail) and not _tail_state.has(tail):
+				return tail
+		return null
+
+	func busy_tails() -> Array:
+		return _tail_state.keys()
+
+	func fade_tail(tail: AudioStreamPlayer, seconds: float) -> void:
+		var length := maxf(0.01, seconds)
+		_tail_state[tail] = [length, length, tail.volume_db]
+
+	func drop_tails() -> void:
+		for tail in _tail_state.keys():
+			if is_instance_valid(tail):
+				tail.stop()
+				tail.stream = null
+		_tail_state.clear()
 
 	func _process(delta: float) -> void:
 		step(delta)
@@ -2869,13 +2915,17 @@ class MusicFader extends Node:
 			if bed != null:
 				var k := sin((1.0 - _bed_left / _bed_len) * PI * 0.5)
 				bed.volume_db = lerpf(MUSIC_FLOOR_DB, 0.0, k)
-		if _tail_left > 0.0:
-			_tail_left = maxf(0.0, _tail_left - delta)
-			if tail != null:
-				tail.volume_db = lerpf(_tail_from, MUSIC_FLOOR_DB, 1.0 - _tail_left / _tail_len)
-				if _tail_left <= 0.0:
-					tail.stop()
-					tail.stream = null
+		for tail in _tail_state.keys():
+			var state: Array = _tail_state[tail]
+			state[0] = maxf(0.0, float(state[0]) - delta)
+			if not is_instance_valid(tail):
+				_tail_state.erase(tail)
+				continue
+			tail.volume_db = lerpf(float(state[2]), MUSIC_FLOOR_DB, 1.0 - float(state[0]) / float(state[1]))
+			if float(state[0]) <= 0.0:
+				tail.stop()
+				tail.stream = null
+				_tail_state.erase(tail)
 
 
 func _enable_stream_loop(stream: AudioStream, looped: bool = true) -> void:
@@ -4172,7 +4222,7 @@ const QUIT_AUDIO_RELEASE_SEC: float = 0.1
 func silence_for_quit() -> void:
 	if _music_fader != null:
 		_music_fader.stop_bed()
-		_music_fader.fade_tail(0.0)
+		_music_fader.drop_tails()
 	var found: Array = find_children("*", "AudioStreamPlayer", true, false)
 	var index: int = 0
 	while index < found.size():
