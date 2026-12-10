@@ -56,6 +56,8 @@ var _sell_re: RegEx = null
 var _sell_words: Array[String] = []
 var _full_from := ""
 var _full_end_shot := false
+## When the run began (ms ticks), so the demo's play minutes can be bounded.
+var _started_msec := 0
 var _out := OUT
 ## Ticks spent waiting for the report's FILED stamp to go, frames the stamp
 ## has been seen standing (shot on its second, once drawn), and whether the
@@ -126,6 +128,7 @@ func _initialize() -> void:
 	_reload = OS.get_cmdline_user_args().has("--reload")
 	_opening = OS.get_cmdline_user_args().has("--opening")
 	_demo = OS.get_cmdline_user_args().has("--demo")
+	_started_msec = Time.get_ticks_msec()
 	if _demo:
 		SettingsService.demo_forced = 1
 		_out = OUT + "_demo"
@@ -444,6 +447,13 @@ func _process(_delta: float) -> bool:
 				return false
 			_check(true, "the demo end card comes up after the filing")
 			_check(not String(main.progress.shift_one_code()).is_empty(), "the demo's code is kept")
+			# T25b: real frames, through DisplayKeys._process and the tick
+			# clock, timed shift one; frozen at the code as whole minutes,
+			# never more than the wall time this run has taken.
+			var wall_minutes: int = int(ceil(float(Time.get_ticks_msec() - _started_msec) / 60000.0))
+			var minutes: int = int(main.progress.shift_one_minutes()) if main.progress.has_method("shift_one_minutes") else -1
+			_check(minutes >= 1 and minutes <= wall_minutes,
+				"the real play clock timed shift one (%d min, run %d min)" % [minutes, wall_minutes])
 			_shot("demo_end_card")
 			# A tab the browser refuses: the stand-in opener says no.
 			main.form_opener = func(_url: String) -> bool: return false

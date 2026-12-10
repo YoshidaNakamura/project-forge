@@ -52,6 +52,7 @@ func run(a) -> void:
 	_restart_starts_again(a)
 	_card_and_pause_send_minutes(a)
 	_review_fixes(a)
+	_focus_blink(a)
 	_d._pin(0)
 	_full_game_does_not_count(a)
 	_d._pin(-1)
@@ -332,3 +333,42 @@ func _review_fixes(a) -> void:
 	_tick(main, t, 10, 100)
 	a.equals(int(main.progress.shift_one_play_ms()) - start, 6000, "review: the web demo counts again")
 	_d._cleanup(main)
+
+
+## T25b (Copilot CP-T25, finding 1): focus lost and back again between two
+## clock frames (alt-tab and back inside 250 ms of frames) is away time; the
+## frame after it must not count the gap, though the window is focused again.
+func _focus_blink(a) -> void:
+	var root := "user://saves_test_play_minutes_blink_%d" % Time.get_ticks_usec()
+	var main = _boot_in_play(a, root)
+	if main == null:
+		return
+	if not _has(main.progress, "shift_one_play_ms", a):
+		_d._cleanup(main)
+		return
+	var start: int = int(main.progress.shift_one_play_ms())
+	var t := Time.get_ticks_msec() + 1000
+	main.clock_frame(t, false)
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	t += 200
+	main.clock_frame(t, false)
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 0,
+		"blink: a focus-out and focus-in between two frames: that 200 ms is not play")
+	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	t += 100
+	main.clock_frame(t, false)
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 0, "blink: ...the window's focus too")
+	t += 100
+	main.clock_frame(t, false)
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 100, "blink: the next whole frame in focus counts again")
+	_d._cleanup(main)
+
+
+
+## T25b finding 2 (the real DisplayKeys._process loop) cannot run here: the
+## suite runs inside SceneTree._initialize, where no node is inside the tree,
+## so DisplayKeys._process returns before it calls the clock. It is checked
+## by the real run instead: tools/playtest_run.gd -- --demo, stage 30, asserts
+## that real frames through DisplayKeys counted shift one (RUN_CERT DEMO).
