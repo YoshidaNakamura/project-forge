@@ -31,6 +31,13 @@ title's SETTINGS. Version 3, tag FORGE-P-1:, prefix FP1. Layout, 40 bits:
   version 2 (= 3) | milestone 4 | shift 2 | reserved 1 | language 4 |
   pad 1 | salt 14 | check 12
 
+Sample codes that never count (SAMPLE_CODES below): codes shown in our own
+videos and screenshots, so a viewer who types one in is not counted as a
+stranger who finished. Each is refused by name (why: "sample") before any
+decoding, and is never "repaired" into a real code:
+  FS1-CLIP-DEMO  the gameplay clip's end card (tools/capture_gameplay_clip.gd, T32b)
+The game's decoder refuses it too (its check digits fail; tests/test_clip_sample_code.gd).
+
 Run:  python tools/check_completion_code.py FRG-XXXX-XXXX FS1-XXXX-XXXX [...]
       python tools/check_completion_code.py --csv responses.csv --column 2
       SUMMARY progress= counts FP1 stops; repaired= counts ok codes fixed by one look-alike.
@@ -299,11 +306,31 @@ def decode_progress(code: str) -> dict:
     }
 
 
+## Bodies (after the prefix, look-alikes read as the decoders read them) of
+## codes we show in our own media. See the module docstring.
+SAMPLE_CODES = ["FS1-CLIP-DEMO"]
+
+
+def _sample_body(compact: str) -> str:
+    body = compact[3:] if len(compact) == 11 else compact
+    return body.translate(str.maketrans({"O": "0", "I": "1", "L": "1"}))
+
+
+SAMPLE_BODIES = {_sample_body(_compact(code)) for code in SAMPLE_CODES}
+
+
+def is_sample(code: str) -> bool:
+    compact = _compact(code)
+    return len(compact) in (8, 11) and _sample_body(compact) in SAMPLE_BODIES
+
+
 def classify(code: str) -> dict:
     """A pasted code read as a full run (FRG), a shift-one stop (FS1), or a
     progress stop (FP1). An 11-character code is read by its prefix; a bare
     8-character body is tried as each kind, and the version field lets at most
-    one pass."""
+    one pass. A sample code (SAMPLE_CODES) is refused first."""
+    if is_sample(code):
+        return {"ok": False, "why": "sample"}
     compact = _compact(code)
     if len(compact) == 11 and S1_PREFIXES.match(compact):
         return decode_shift_one(code)
@@ -326,7 +353,7 @@ def classify(code: str) -> dict:
 
 def repair(code: str) -> dict:
     result = classify(code)
-    if result.get("ok"):
+    if result.get("ok") or result.get("why") == "sample":
         return result
     compact = _compact(code)
     if len(compact) == 11:

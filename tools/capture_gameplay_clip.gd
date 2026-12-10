@@ -8,15 +8,15 @@ extends SceneTree
 ##
 ## Run (repo folder; Asus/HP use the Godot exe, Windows paths work the same).
 ## Make the folder first: Godot opens the .avi before this script runs, and a
-## missing folder records nothing (PowerShell:
-## New-Item -ItemType Directory -Force build\gameplay_clip).
-##   mkdir -p build/gameplay_clip
-##   godot --path . --resolution 1280x720 --audio-driver Dummy --fixed-fps 30 \
-##     --write-movie build/gameplay_clip/clip.avi \
-##     --script res://tools/capture_gameplay_clip.gd
-##   ffmpeg -y -i build/gameplay_clip/clip.avi -c:v libx264 -pix_fmt yuv420p \
-##     -crf 18 -movflags +faststart build/gameplay_clip/clip.mp4
-## Add `-- --frames` to also save every 15th frame as PNG in
+## missing folder records nothing (the script then fails: no .avi). Hands off
+## the mouse and keys while it records: a real pointer over the window feeds
+## hover into the board and the report.
+## Windows PowerShell 5.1 ($Godot = the Godot 4.7.1 exe, as in release_gates.ps1):
+##   New-Item -ItemType Directory -Force build\gameplay_clip | Out-Null
+##   & $Godot --path . --resolution 1280x720 --audio-driver Dummy --fixed-fps 30 --write-movie build/gameplay_clip/clip.avi --script res://tools/capture_gameplay_clip.gd
+##   ffmpeg -y -i build/gameplay_clip/clip.avi -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart build/gameplay_clip/clip.mp4
+## Linux: the same, with mkdir -p build/gameplay_clip and the Linux Godot.
+## Add ` -- --frames` at the end to also save every 15th frame as PNG in
 ## build/gameplay_clip/frames/ (pacing check). With game audio: drop
 ## --audio-driver Dummy (Movie Maker writes the mix into the .avi).
 ##
@@ -30,8 +30,12 @@ extends SceneTree
 ## does: the rest of shift one's evidence is gathered off camera between the
 ## first find and the board (the clip would otherwise run minutes), and the
 ## two pinned cards are picked through the board's own focus + accept.
-## The FS1 code is the test suite's sample (tests/test_demo_shift1.gd), kept
-## before the filing, so the clip never shows a code a real player could own.
+## The end card shows FS1-CLIP-DEMO (T32b): shaped like a code and drawn on
+## the card's large code line, but the game's decoder refuses it, so no
+## viewer can send it as a finish, and the form checker refuses it by name
+## (tools/check_completion_code.py SAMPLE_CODES; tests/test_clip_sample_code.gd).
+## progress.json would never keep it, so it is set straight into the clip's
+## own throwaway progress record just before the filing.
 
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
@@ -39,7 +43,7 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 const FPS := 30
 const SAVE_ROOT := "user://saves_gameplay_clip"
 const OUT_DIR := "res://build/gameplay_clip"
-const SAMPLE_CODE := "FS1-KGSG-743A"
+const SAMPLE_CODE := "FS1-CLIP-DEMO"
 const TARGET := "seal_c17"
 ## Hard stop: a beat that never comes ends the clip as a failure.
 const MAX_FRAMES := 75 * FPS
@@ -56,6 +60,7 @@ var _pins := 0
 var _pin_plan: Array = []
 var _report_down_at := -1
 var _last_frame_usec := 0
+var _code_kept := false
 
 
 func _initialize() -> void:
@@ -192,15 +197,14 @@ func _run_step() -> bool:
 				_tap_code(KEY_ENTER)
 				_hold = int(2.0 * FPS)
 				return false
-			if not main._dialogue_queue.is_empty() and _step_frame < 6 * FPS:
+			if not main._dialogue_queue.is_empty():
+				if _step_frame > 6 * FPS:
+					return _fail("the find's lines never drained")
 				main._on_dialogue_dismissed()
 				return false
 			_next(0.8)
 		9:
-			# Off camera: the rest of shift one's evidence (see the header).
-			_work_the_shift()
-			_drain_dialogue()
-			_next(0.5)
+			_step = 10
 		10:
 			_tap_physical(KEY_B)
 			_next(0.3)
@@ -209,6 +213,15 @@ func _run_step() -> bool:
 				if _step_frame > 2 * FPS:
 					return _fail("B opened no case board")
 				return false
+			# Off camera, under the board: the rest of shift one's evidence (see
+			# the header). The toasts and log lines it makes are dropped, so the
+			# room never flashes another find.
+			_work_the_shift()
+			_drain_dialogue()
+			main._toast_pending = ""
+			_clear_toasts()
+			if main.board_ui.has_method("_refresh"):
+				main.board_ui._refresh()
 			_beat("board")
 			_pin_plan = _plan_pins(2)
 			if _pin_plan.size() < 2:
@@ -270,8 +283,12 @@ func _run_step() -> bool:
 			_next(2.0)
 		19:
 			# The sample code is kept now, so the end card shows it.
-			if main.progress != null and main.progress.has_method("record_shift_one_code"):
-				main.progress.record_shift_one_code(SAMPLE_CODE)
+			if not _code_kept and main.progress != null:
+				# record_shift_one_code() refuses a code that does not decode,
+				# which is the point of this one: set it directly.
+				main.progress.set("_shift_one_code", SAMPLE_CODE)
+				main.progress.set("_last_shift_one_code", SAMPLE_CODE)
+				_code_kept = true
 			if not _report_ready():
 				return false
 			_tap_code(KEY_ENTER)
@@ -327,6 +344,11 @@ func _run_step() -> bool:
 func _finish() -> bool:
 	_release_movement()
 	var seconds := float(_frame) / FPS
+	var movie := _movie_path()
+	if movie.is_empty():
+		_failures.append("no --write-movie on the command line")
+	elif not FileAccess.file_exists(movie) or FileAccess.get_file_as_bytes(movie).size() < 1024:
+		_failures.append("no movie written at %s (does its folder exist?)" % movie)
 	if seconds < 40.0 or seconds > 60.0:
 		_failures.append("clip is %.1f s, wanted 40-60 s" % seconds)
 	var path := "%s/beats.json" % OUT_DIR
@@ -343,6 +365,23 @@ func _finish() -> bool:
 	print("CLIP_DONE %d %.1f" % [_frame, seconds])
 	quit(1 if not _failures.is_empty() else 0)
 	return true
+
+
+## The --write-movie path Godot is recording to (relative = project folder).
+func _movie_path() -> String:
+	var path := Engine.get_write_movie_path()
+	if path.is_empty():
+		return ""
+	return path if path.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join(path)
+
+
+## The HUD's toasts already on screen go at once.
+func _clear_toasts() -> void:
+	if main.hud == null:
+		return
+	for child in main.hud.get_children():
+		if child is Label and String((child as Label).text) != "" and child.name.begins_with("@Label"):
+			child.queue_free()
 
 
 func _has_beat(name: String) -> bool:

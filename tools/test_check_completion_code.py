@@ -113,6 +113,17 @@ if hasattr(c, "repair") and hasattr(c, "LOOKALIKES"):
     check(s.get("valid") == 1 and s.get("duplicate") == 2 and s.get("repaired") == 0, "a mistyped copy of a seen code is a duplicate (%r)" % last)
     check(len(lines) == 3 and "DUPLICATE" in lines[1] and "REPAIRED" in lines[1], "the duplicate line carries both markers (%r)" % (lines[1] if len(lines) > 1 else ""))
 
+# 6. T32b: the gameplay clip's sample code never counts, in any spelling,
+# and is never repaired into a real code.
+for sample in ["FS1-CLIP-DEMO", "fs1-clip-demo", "FS1CLIPDEMO", "FS1 CLIP DEMO", "CLIPDEMO", "FS1-CL1P-DEM0"]:
+    got = c.repair(sample)
+    check(not got.get("ok") and got.get("why") == "sample", "%s is refused as a sample (%r)" % (sample, got))
+rc, lines, last = run(["FS1-CLIP-DEMO"])
+s = summary(last) if "repaired=" in last else {}
+check(s.get("invalid") == 1 and s.get("shift_one") == 0 and s.get("valid") == 0 and s.get("repaired") == 0, "the clip's code counts as invalid only (%r)" % last)
+check(rc != 0 or s.get("shift_one") == 0, "and not as a shift-one stop")
+check(not c.classify(FS1_GOOD).get("why") == "sample", "a real FS1 code is not a sample")
+
 if FAILS:
     for fail in FAILS:
         print("FAIL:", fail)
