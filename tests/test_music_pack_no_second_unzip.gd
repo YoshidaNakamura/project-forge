@@ -24,7 +24,10 @@ func run(a) -> void:
 	a.is_true(request is HTTPRequest, "_new_request gives an HTTPRequest")
 	if request is HTTPRequest:
 		a.equals(request.accept_gzip, false, "The request leaves the body as the browser hands it over (accept_gzip off)")
-		a.equals(request.download_file, "user://test_no_second_unzip.pck", "...and still downloads to the cache file")
+		# 10/12: the spec changed. Chromium answered 200 and wrote no download_file,
+		# so the request keeps the body and the pack writes the cache file
+		# (tests/test_music_pack_body_to_cache.gd).
+		a.equals(request.download_file, "", "...and keeps the body in memory (the pack writes the cache file)")
 		a.is_true(absf(float(request.timeout) - 60.0) < 0.001, "...with the 60 s timeout")
 		if request.get_parent() != null:
 			request.get_parent().remove_child(request)
