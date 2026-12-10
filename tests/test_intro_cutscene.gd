@@ -577,6 +577,12 @@ func _test_translated_and_fits(a) -> void:
 	var max_lines := int(consts.get("CAPTION_LINES", 0))
 	var box: Rect2 = consts.get("BOX", Rect2())
 	a.is_true(size >= 12, "intro: the words are at least 12 px (%d)" % size)
+	# Forge Pixel is a 12 px bitmap face: at 15 or 18 px its pixels are
+	# doubled unevenly and Vietnamese reads wrong ("và" drew like "wà" at 18,
+	# Asus capture 10/12). Whole multiples of 12 only.
+	for key in ["CAPTION_SIZE", "SOURCE_SIZE", "HINT_SIZE"]:
+		var px := int(consts.get(key, 0))
+		a.is_true(px > 0 and px % 12 == 0, "intro: %s is a whole multiple of the 12 px pixel face (%d)" % [key, px])
 	var width := box.size.x - 20.0
 	var strings: Array[String] = []
 	for frame in _frames():
