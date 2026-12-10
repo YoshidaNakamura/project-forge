@@ -369,6 +369,34 @@ msgstr "действие"
 msgid "pause"
 msgstr "пауза"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "Переполненный корабль. У вас ночная смена."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "Обходите отсек. Проверяйте каждую пломбу."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "Камера и журнал не сходятся."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "Никаких драк. Каждое действие стоит времени."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "Три палубы. Каждая что-то скрывает."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "Найдите правду. Подайте рапорт."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "Нажмите любую клавишу, чтобы пропустить"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "ЯЗЫК"
@@ -661,6 +689,10 @@ msgstr "СМЕНА %d — ещё раз: стереть игру"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — НАЧАТЬ ПЕРВУЮ СМЕНУ"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "СМОТРЕТЬ ВСТУПЛЕНИЕ"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"

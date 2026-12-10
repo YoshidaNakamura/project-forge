@@ -118,6 +118,9 @@ var _captions := true
 ## The interface and story language, an ISO code from LANGUAGES. Empty until
 ## the player has chosen one: a first launch opens the LANGUAGE picker.
 var _language := ""
+## The intro cutscene plays by itself once, before shift one's first opening
+## (T1, 10/12): this remembers that it was seen or skipped.
+var _intro_seen := false
 ## Where the story-text overlays live, one folder per language. A language is
 ## offered only once its folder holds an overlay, so an unfinished one never
 ## shows. Tests point this at a fixture.
@@ -170,6 +173,14 @@ func nudge_text_scale(direction: int) -> void:
 
 
 ## The chosen language's code, or "" before the player has chosen one.
+func intro_seen() -> bool:
+	return _intro_seen
+
+
+func set_intro_seen(value: bool) -> void:
+	_intro_seen = value
+
+
 func language() -> String:
 	return _language
 
@@ -474,6 +485,8 @@ func load_settings() -> Dictionary:
 	var chosen: Variant = (parsed as Dictionary).get("language", "")
 	if typeof(chosen) == TYPE_STRING and is_known_language(chosen):
 		_language = chosen
+	var seen: Variant = (parsed as Dictionary).get("intro_seen", false)
+	_intro_seen = typeof(seen) == TYPE_BOOL and bool(seen)
 	return {"ok": true, "existed": true}
 
 
@@ -481,7 +494,7 @@ func save_settings() -> Dictionary:
 	var payload := {
 		"volumes": _volumes, "text_scale": _text_scale,
 		"display": _display, "fullscreen": fullscreen(), "steady_camera": _steady_camera,
-		"captions": _captions, "language": _language,
+		"captions": _captions, "language": _language, "intro_seen": _intro_seen,
 	}
 	var tmp := _path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)

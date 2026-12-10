@@ -368,6 +368,34 @@ msgstr "interactuar"
 msgid "pause"
 msgstr "pausa"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "Una nave abarrotada. Te toca el turno de noche."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "Recorre la bahía. Revisa cada precinto."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "La cámara y el registro no coinciden."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "Sin peleas. Cada acción cuesta tiempo."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "Tres cubiertas. Cada una esconde algo."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "Descubre la verdad. Presenta tu informe."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "Pulsa cualquier tecla para saltar"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "IDIOMA"
@@ -660,6 +688,10 @@ msgstr "REPETIR TURNO %d — otra vez para borrar"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — EMPEZAR EL TURNO UNO"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "VER INTRO"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"

@@ -369,6 +369,34 @@ msgstr "互动"
 msgid "pause"
 msgstr "暂停"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "一艘拥挤的船。你值夜班。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "走遍货舱，检查每一道封条。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "监控和记录对不上。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "没有战斗。每个行动都要花时间。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "三层甲板，各藏着秘密。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "找出真相，提交你的报告。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "按任意键跳过"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "语言"
@@ -661,6 +689,10 @@ msgstr "重玩第 %d 班――再按一次清除当前进度"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER ―― 开始第一班"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "观看开场"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"

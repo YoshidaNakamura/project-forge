@@ -368,6 +368,34 @@ msgstr "tương tác"
 msgid "pause"
 msgstr "tạm dừng"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "Một con tàu chật kín người. Bạn làm ca đêm."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "Đi khắp khoang hàng. Kiểm tra từng niêm phong."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "Camera và nhật ký không khớp nhau."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "Không đánh nhau. Mỗi hành động tốn thời gian."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "Ba khoang tàu. Mỗi nơi đều giấu điều gì đó."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "Tìm ra sự thật. Nộp báo cáo của bạn."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "Nhấn phím bất kỳ để bỏ qua"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "NGÔN NGỮ"
@@ -660,6 +688,10 @@ msgstr "CHƠI LẠI CA %d — bấm lại để xoá ván"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — BẮT ĐẦU CA MỘT"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "XEM PHẦN MỞ ĐẦU"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"

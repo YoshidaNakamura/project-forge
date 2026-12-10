@@ -369,6 +369,34 @@ msgstr "調べる"
 msgid "pause"
 msgstr "一時停止"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "人であふれる船。あなたは夜勤だ。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "区画を歩き、封印をひとつずつ確かめる。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "カメラと記録が食い違っている。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "戦いはない。行動するたび時間が減る。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "三つの区画。どれも何かを隠している。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "真実を見つけ、報告書を出せ。"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "いずれかのキーでスキップ"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "言語"
@@ -661,6 +689,10 @@ msgstr "第%d当直をやり直す――もう一度で消去"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER ―― 第一当直を始める"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "イントロを見る"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"

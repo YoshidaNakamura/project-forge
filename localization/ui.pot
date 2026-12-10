@@ -365,6 +365,34 @@ msgstr ""
 msgid "pause"
 msgstr ""
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr ""
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr ""
@@ -653,6 +681,10 @@ msgstr ""
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
+msgstr ""
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
 msgstr ""
 
 #: scripts/ui/title_screen.gd

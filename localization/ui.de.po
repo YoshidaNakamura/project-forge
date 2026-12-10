@@ -368,6 +368,34 @@ msgstr "benutzen"
 msgid "pause"
 msgstr "Pause"
 
+#: scripts/ui/intro_cutscene.gd
+msgid "A crowded ship. You work the night shift."
+msgstr "Ein überfülltes Schiff. Sie haben Nachtschicht."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk the bay. Check every seal."
+msgstr "Durch den Laderaum. Jedes Siegel prüfen."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "The camera and the log disagree."
+msgstr "Kamera und Protokoll widersprechen sich."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "No fights. Every action costs time."
+msgstr "Keine Kämpfe. Jede Handlung kostet Zeit."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Three decks. Each one hides something."
+msgstr "Drei Decks. Jedes verbirgt etwas."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Find the truth. File your report."
+msgstr "Finden Sie die Wahrheit. Reichen Sie den Bericht ein."
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr "Beliebige Taste: überspringen"
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr "SPRACHE"
@@ -660,6 +688,10 @@ msgstr "SCHICHT %d — nochmals: Spielstand löschen"
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
 msgstr "ENTER — ERSTE SCHICHT BEGINNEN"
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
+msgstr "INTRO ANSEHEN"
 
 #: scripts/ui/title_screen.gd
 msgid "A DETECTIVE GAME"
