@@ -5347,3 +5347,16 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
     green. Also checks the raw file after shift one holds no FS1 (already
     true: the FS1 guard comes before minting). Suite TESTS PASSED; RUN_CERT
     --full PASSED (28 shots, 0 bad of 1464 frames).
+- 2026-12-10 (cloud thread T26b, Game Lab): STORE BUILDS DROP A BETA
+  PROFILE'S CODES, on claude/full-sell, from Copilot CP-T26 (System Asus).
+  A store build opened on a progress.json the beta build wrote loaded its
+  FRG/FS1 codes and wrote them back. ProgressService._codes_kept() (false on
+  store_build()) now gates loading (fields cleared), the payload (no code
+  field written) and record_completion_code / record_shift_one_code
+  (refused). The beta build loads and writes its codes as before.
+  - Test first in tests/test_t22_windows_full.gd _beta_profile: a beta file
+    with real FRG + FS1, opened as Windows Full, ending recorded, file read
+    raw; a hand record writes none; beta round trip still keeps both: red 5
+    -> green. Suite TESTS PASSED.
+  - For the b102 merge: claude/play-minutes adds a shift-one minutes field
+    next to the FS1 code; gate it with _codes_kept() the same way.

@@ -41,6 +41,7 @@ func run(a) -> void:
 	_progress_and_links(a)
 	_desktop_rules(a)
 	_saved_file(a)
+	_beta_profile(a)
 	_pin(-1)
 	TranslationServer.set_locale("en")
 
@@ -276,5 +277,71 @@ func _saved_file(a) -> void:
 	if beta != null:
 		a.equals(String(beta.progress.completion_code()), "", "same profile in Windows Prototype: no FRG code was kept")
 		a.equals(String(beta.stored_completion_code()), "", "...so its pause menu and SETTINGS show none")
+		helper._cleanup(beta)
+	_pin(1)
+
+
+## T26b (Copilot CP-T26): a store build opened on a profile the beta build
+## wrote loaded its FRG/FS1 codes and wrote them back on its next save. A
+## store build drops the code fields when it loads and never writes them;
+## the beta build keeps them as before.
+func _beta_file(root: String) -> Dictionary:
+	_pin(0)
+	var CompletionCode = load("res://scripts/app/completion_code.gd")
+	var frg: String = CompletionCode.encode("redirect", 3, 0, "en", false, 1234)
+	var fs1: String = CompletionCode.encode_shift_one(0, true, 0, "en", false, 4321)
+	var ProgressScript = load("res://scripts/app/progress_service.gd")
+	var ps = ProgressScript.new(root + "_progress.json")
+	ps.record_completion_code(frg)
+	ps.record_shift_one_code(fs1)
+	return {"frg": frg, "fs1": fs1, "raw": FileAccess.get_file_as_string(root + "_progress.json")}
+
+
+func _beta_profile(a) -> void:
+	var root := "user://saves_test_t22_beta_%d" % Time.get_ticks_usec()
+	var made := _beta_file(root)
+	var raw0 := String(made["raw"])
+	a.is_true(raw0.contains(String(made["frg"])) and raw0.contains(String(made["fs1"])), "beta: the beta build writes both codes")
+	# The sold build opens that profile.
+	_pin(1)
+	var helper = CompletionHelper.new()
+	var main = helper._boot(root)
+	if main == null:
+		a.is_true(false, "Main boots")
+		return
+	a.equals(String(main.progress.completion_code()), "", "full on a beta profile: the FRG code is not loaded")
+	a.equals(String(main.progress.shift_one_code()), "", "...nor the FS1 code")
+	a.equals(String(main.progress.last_shift_one_code()), "", "...nor the last FS1 code")
+	main._dismiss_title()
+	main._dialogue_queue.clear()
+	if main.dialogue != null:
+		main.dialogue.dismiss()
+	main.pillars = [
+		{"chapter_id": "a", "hypothesis": "x", "is_canonical": true},
+		{"chapter_id": "b", "hypothesis": "y", "is_canonical": true},
+		{"chapter_id": "c", "hypothesis": "z", "is_canonical": true},
+	]
+	main._on_final_choice("redirect")
+	var raw := FileAccess.get_file_as_string(root + "_progress.json")
+	a.is_true(raw.contains("redirect"), "full on a beta profile: the ending is recorded")
+	a.is_true(RegEx.create_from_string(CODE).search(raw) == null, "full on a beta profile: the saved file holds no code (got %s)" % raw.left(200))
+	# A direct write is refused too.
+	main.progress.record_completion_code(String(made["frg"]))
+	main.progress.record_shift_one_code(String(made["fs1"]))
+	main.progress.save_progress()
+	raw = FileAccess.get_file_as_string(root + "_progress.json")
+	a.is_true(RegEx.create_from_string(CODE).search(raw) == null, "full: recording a code by hand writes none either")
+	helper._cleanup(main)
+	# The beta build is unchanged: it loads its codes and writes them back.
+	var root2 := "user://saves_test_t22_beta2_%d" % Time.get_ticks_usec()
+	var made2 := _beta_file(root2)
+	var beta = helper._boot(root2)
+	if beta != null:
+		a.equals(String(beta.progress.completion_code()), String(made2["frg"]), "beta: its own FRG code still loads")
+		a.equals(String(beta.progress.shift_one_code()), String(made2["fs1"]), "beta: its own FS1 code still loads")
+		beta.progress.record_milestone(1)
+		beta.progress.save_progress()
+		var raw2 := FileAccess.get_file_as_string(root2 + "_progress.json")
+		a.is_true(raw2.contains(String(made2["frg"])) and raw2.contains(String(made2["fs1"])), "beta: both codes are written back")
 		helper._cleanup(beta)
 	_pin(1)
