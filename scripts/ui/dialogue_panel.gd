@@ -340,6 +340,9 @@ func _present(speaker: String, body: String, arrival: int, hold := 0.0) -> void:
 	# cannot keep the previous card's key.
 	form_pair = ""
 	_dismiss_hold_ms = 0
+	# A card without the send line lets it go (main sets it for the end card).
+	if not lead_key_line.is_empty() and not body.split("\n").has(lead_key_line):
+		lead_key_line = ""
 	_resolve_nodes()
 	if speaker_label == null or body_label == null:
 		return
@@ -1193,7 +1196,7 @@ func lead_key_cap() -> Dictionary:
 	var line_h := font.get_height(size) if font != null else float(size)
 	var cap_y := floorf(top + line_top + maxf(0.0, (line_h - float(size)) / 2.0))
 	var shown := body_label.visible_characters < 0 or body_label.visible_characters > start
-	return {"key": key, "rect": Rect2(floorf(left), cap_y, _lead_cap_width(key), float(size)), "shown": shown}
+	return {"key": key, "rect": Rect2(floorf(left), cap_y, _lead_cap_width(key), float(size)), "shown": shown, "start": start}
 
 
 func _draw_lead_cap() -> void:

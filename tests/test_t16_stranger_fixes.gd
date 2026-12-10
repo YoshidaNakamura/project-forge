@@ -149,10 +149,13 @@ func _n3_send_key_cap(a) -> void:
 			a.is_true(rect.size.x >= 12.0 and rect.size.y >= 12.0, "[%s] N3: the cap is at least 12 px square (%s)" % [tag, str(rect)])
 			a.is_true(rect.position.x >= 0.0 and rect.end.x + 2.0 <= words_x,
 				"[%s] N3: the words after the cap leave it room (cap ends %.0f, words at %.0f)" % [tag, rect.end.x, words_x])
-			# The cap sits on the send line, below the code.
-			var line_at: int = panel.body_label.get_character_line(maxi(0, String(panel.body_label.get_parsed_text()).find(drawn)))
-			var line_top: float = panel.body_label.get_line_offset(line_at)
-			a.is_true(absf(rect.position.y - line_top) <= 3.0, "[%s] N3: the cap stands on the send line (%.0f vs %.0f)" % [tag, rect.position.y, line_top])
+			# The cap is placed by the send line's first character. The suite
+			# draws no frames, so the label has no line layout here and its y
+			# cannot be read; the character it is hung from can. Its y on a
+			# real frame is checked in the before/after shots (T16 review).
+			var start := int(cap.get("start", -1))
+			a.is_true(start > 0 and String(panel.body_label.get_parsed_text()).substr(start).begins_with(drawn),
+				"[%s] N3: the cap hangs from the send line's first character (at %d)" % [tag, start])
 			# While the words type in, the cap waits for its line.
 			panel.body_label.visible_characters = 3
 			a.is_true(not bool(_cap(panel).get("shown", true)), "[%s] N3: no cap before the typing reaches it" % tag)
@@ -173,6 +176,9 @@ func _n3_send_key_cap(a) -> void:
 		InputGlyphs.pad = false
 		main.refresh_glyphs()
 		a.equals(String(_cap(main.dialogue).get("key", "")), "O", "N3: ...and O again")
+		# The next card lets the line go: nothing is redrawn for a card that has none.
+		main.dialogue.present("SHIFT LOG", "Nothing here.")
+		a.equals(String(main.dialogue.lead_key_line), "", "N3: a card without the send line clears it")
 		_d._cleanup(main)
 	# Any other card has no cap.
 	var other = _d._boot(a, "user://saves_test_t16_plain_%d" % Time.get_ticks_usec())
@@ -211,6 +217,11 @@ func _n5_duty_rows(a) -> void:
 		a.is_true(row >= font.get_height(size), "[%s] N5: a row is at least the face's own height" % lang)
 		var plate: Rect2 = canvas.duty_plate_rect()
 		a.equals(plate.size.y, rows * row + 8.0, "[%s] N5: the plate holds %d rows of %.0f px" % [lang, rows, row])
+		# The rows as drawn, not only the plate: each one row height below the last.
+		var tops: Array = canvas.duty_row_tops() if canvas.has_method("duty_row_tops") else []
+		a.equals(tops.size(), rows, "[%s] N5: the canvas says where it draws each row" % lang)
+		for i in range(1, tops.size()):
+			a.equals(float(tops[i]) - float(tops[i - 1]), row, "[%s] N5: row %d starts one row height below row %d" % [lang, i + 1, i])
 		a.is_true(plate.end.y <= 360.0, "[%s] N5: the plate stays on screen" % lang)
 		_d._cleanup(main)
 	FontFallbacks.apply("")

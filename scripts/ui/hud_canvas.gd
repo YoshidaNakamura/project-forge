@@ -396,8 +396,10 @@ func _draw_duties(font: Font) -> void:
 	var alpha := duty_plate_alpha()
 	_plate(plate, false, alpha)
 	var column := plate.position.x + 7.0
-	var y := plate.position.y + 4.0
-	for entry in entries:
+	var tops := duty_row_tops()
+	for index in entries.size():
+		var entry: Array = entries[index]
+		var y: float = tops[index] if index < tops.size() else plate.position.y + 4.0 + index * line_h
 		var done: bool = entry[0]
 		var words := String(entry[1])
 		var key := String(entry[2])
@@ -430,7 +432,6 @@ func _draw_duties(font: Font) -> void:
 		var ink := Color(DIM, 0.9) if done or waiting else INK
 		draw_string(font, Vector2(column + mark_w + 5.0, y + roundf(font.get_ascent(size))), words,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, size, _fade(ink, alpha))
-		y += line_h
 
 
 ## The duty plate, as _draw_duties draws it: a row a line tall per duty at
@@ -463,6 +464,20 @@ func _duty_plate_at(y: float) -> Rect2:
 		rows += 1
 	var inner := (KEYCAP_W if keyed else BOX) + 5.0 + widest
 	return Rect2(634.0 - inner - 14.0, y, inner + 14.0, rows * duty_row_height(font, size) + 8.0)
+
+
+## The top of each duty row as _draw_duties draws it: 4 px under the plate's
+## top, then one duty_row_height apart. Empty with no duties.
+func duty_row_tops() -> Array:
+	var plate := duty_plate_rect()
+	var label: Label = hud.duty_label if hud != null and "duty_label" in hud else null
+	if plate.size.y <= 0.0 or label == null:
+		return []
+	var row := duty_row_height(get_theme_default_font(), label.get_theme_font_size("font_size"))
+	var out: Array = []
+	for i in label.text.split("\n").size():
+		out.append(plate.position.y + 4.0 + i * row)
+	return out
 
 
 ## A duty row is the face's own line tall, never less than the words' size:

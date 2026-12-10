@@ -836,7 +836,7 @@ msgstr "Gehen Sie mit den Pfeiltasten oder WASD."
 
 #: scripts/app/main.gd
 msgid "Three tasks, top right. Then file the report."
-msgstr "Drei Aufgaben, oben rechts. Dann den Bericht einreichen."
+msgstr "Drei Aufgaben, oben rechts. Dann reichen Sie den Bericht ein."
 
 #: scripts/app/main.gd
 msgid "YOUR SHIFT"
