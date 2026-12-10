@@ -21,7 +21,7 @@ Minh listens to samples before anything is replaced.
 | tension_low.ogg / tension_high.ogg | 45 s each | ~115 kbps | 0.61 / 0.62 MB | feaa2f5d… / a37b04f6… | **Not played since 21/10** (founder: background noise). Excluded from exports. |
 
 - Source and licence (`assets/provenance.csv`): all original, made by `tools/generate_prototype_music.py` (numpy sine voices, fixed seed 20260910, ffmpeg/libvorbis). "Original work owned by project". The credits line says music is "made by this game's own scripts". The provenance rows still say **"founder listening review pending"**: Minh's word on 10/12 is the first real listening verdict.
-- Web: the 4 tracks ship in `music.pck`, fetched after the title (`scripts/app/music_pack.gd`, preset "Web Demo Music"). The 4 oggs are only **3.6 MB**; SESSION-LOG (cont. ~150, 11/11) says the pack is bigger because Godot's exporter adds the ICU text data again (6.5 MB gzip then). I believe the ~8.6 MB today is the same cause: **about 5 MB of music.pck is not music.** Not re-measured here (needs an export on the HP/Asus).
+- Web: the 4 tracks ship in `music.pck`, fetched after the title (`scripts/app/music_pack.gd`, preset "Web Demo Music"). The 4 oggs are only **3.6 MB**; SESSION-LOG (cont. ~150, 11/11) says the pack is bigger because Godot's exporter adds the ICU text data again (6.5 MB gzip then). **Measured on build 98 (System Asus, 10/12): music.pck 8.66 MB = ICU 4.80 MB + growth 1.07 + holding 1.05 + cargo 1.03 + finale 0.69.** So 55 % of the pack is not music; another thread is trimming it.
 - Windows: music is inside the exe's pack.
 
 ## 2. Why it tires on repeat (from the generator code)
@@ -74,12 +74,11 @@ None of these is a 2D no-combat night-shift mystery exactly; they are the closes
 - **Web size:** same as A/B per minute; a composer can deliver short stems to keep it small.
 - My view: C changes the project's own "procedural, no AI" asset rule and the credits line, so it is Minh's call, not a default.
 
-## 5. Recommended next step (step 2, after Minh's yes)
+## 5. Next step: listening samples (step 2, approved 10/12, done: see docs/music-samples/README.md)
 
 Render 3 short listening samples in the cloud, without touching the game files: (1) intro cue over the 65 s intro timing, (2) 4 min of the shift as A would play it (music, room-tone gap, music back), (3) one B variant set. Minh listens on headphones and laptop speakers, picks, and only then files are replaced and the music tests updated.
 
 ## Not checked
 
-- music.pck true size and how much of it is ICU (needs an export on the HP/Asus).
 - Real playtime of shift one (estimate 12-15 min from CONTEXT.md, not timed).
 - Whether ElevenLabs/Suno terms change again; re-read on the day of any purchase.
