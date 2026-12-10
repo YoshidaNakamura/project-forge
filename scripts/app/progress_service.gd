@@ -14,6 +14,7 @@ extends RefCounted
 ## undone by starting it again.
 
 const CompletionCode := preload("res://scripts/app/completion_code.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 const DEFAULT_PATH := "user://progress.json"
 ## Full-run codes only. A progress or shift code shares the shape of a
 ## dashed body and must not take this key: the form counts a run by this
@@ -135,7 +136,7 @@ func completion_code() -> String:
 ## code is left unread: an empty value, a progress code, a shift code or a
 ## bad check must not replace it, and must not touch the file.
 func record_completion_code(code: String) -> void:
-	if not _full_run_code(code):
+	if not _codes_kept() or not _full_run_code(code):
 		return
 	_completion_code = code
 	save_progress()
@@ -161,6 +162,8 @@ func shift_one_code() -> String:
 ## Answers the write: a refused write leaves the code in memory only, and
 ## unsaved() true until a later write works (T13, 10/12).
 func record_shift_one_code(code: String) -> Dictionary:
+	if not _codes_kept():
+		return {"ok": false, "error": "a store build keeps no codes"}
 	if not _shift_one_code_ok(code):
 		return {"ok": false, "error": "not a shift-one code"}
 	# The end card's retry records the same code again: it keeps its minutes.
@@ -405,6 +408,14 @@ func _load_fields_from_data(data: Dictionary) -> void:
 	elif not _shift_one_code.is_empty():
 		_last_shift_one_code = _shift_one_code
 
+	# A store build (portal, Epic, Windows Full) has no form: a code the beta
+	# build left in a shared profile is dropped here, so it is neither shown
+	# nor written back (T26b). The beta build keeps its codes.
+	if not _codes_kept():
+		_completion_code = ""
+		_shift_one_code = ""
+		_last_shift_one_code = ""
+
 	_saves_count = _stored_saves(data.get("saves", null))
 	# Absent on every file before T25. Garbage is "nothing counted".
 	_shift_one_play_ms = 0
@@ -449,6 +460,13 @@ func _stored_salt(value: Variant) -> int:
 	return number
 
 
+## False on a store build (portal, Epic, Windows Full): it has no form, so it
+## loads, records and writes no FRG or FS1 code (T26b). Every code-shaped
+## field of progress.json goes through this one check.
+func _codes_kept() -> bool:
+	return not SettingsService.store_build()
+
+
 func _whole_number(value: Variant) -> bool:
 	var kind := typeof(value)
 	if kind == TYPE_INT:
@@ -480,12 +498,13 @@ func _progress_payload() -> Dictionary:
 	if _code_salt >= 0:
 		payload["code_salt"] = _code_salt
 	# Omitted until a run has ended, so an older file's shape stays put.
-	if not _completion_code.is_empty():
+	# A store build writes no code field at all (T26b).
+	if _codes_kept() and not _completion_code.is_empty():
 		payload["completion_code"] = _completion_code
 	# Omitted until a demo has kept one, so a file without it keeps its old shape.
-	if not _shift_one_code.is_empty():
+	if _codes_kept() and not _shift_one_code.is_empty():
 		payload["shift_one_code"] = _shift_one_code
-	if not _last_shift_one_code.is_empty():
+	if _codes_kept() and not _last_shift_one_code.is_empty():
 		payload["last_shift_one_code"] = _last_shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request

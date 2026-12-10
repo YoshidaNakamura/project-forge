@@ -32,8 +32,11 @@ func run(a) -> void:
 		a.equals(String(cfg.get_value(s, "name", "")), row[0], "%s is %s" % [s, row[0]])
 		a.equals(String(cfg.get_value(s, "custom_features", "x")), row[1],
 			"%s carries exactly the features '%s'" % [row[0], row[1]])
-	a.is_true(not cfg.has_section("preset.%d" % WANT.size()), "no preset was added")
-	a.equals(text.count("opening_trial"), 3, "the feature is named three times: Windows Prototype, Web, Web Demo")
+	# T22 (10/12): one preset after these, Windows Full, which ships the
+	# opening like Windows Prototype (tests/test_t22_windows_full.gd).
+	a.equals(String(cfg.get_value("preset.%d" % WANT.size(), "name", "")), "Windows Full", "the one preset added since is Windows Full (T22)")
+	a.is_true(not cfg.has_section("preset.%d" % (WANT.size() + 1)), "no other preset was added")
+	a.equals(text.count("opening_trial"), 4, "the feature is named four times: Windows Prototype, Web, Web Demo, Windows Full")
 	a.equals(text.count("demo_shift1"), 1, "the demo feature stays on Web Demo alone")
 	# The full builds must not turn into the demo, and the demo stays a copy of Web.
 	for key in cfg.get_section_keys("preset.1"):
