@@ -888,7 +888,8 @@ func _ceremony_body_rect() -> Rect2:
 		text = body_label.text
 	# The code line stands taller than the rest (CODE_SIZE).
 	var extra := _code_line_extra(font, font_size)
-	if lines_height(font, text, font_size, CEREMONY_BODY.size.x) + extra <= CEREMONY_BODY.size.y:
+	# + 2: the label's 1 px top margin, as the wide branch pads below.
+	if lines_height(font, text, font_size, CEREMONY_BODY.size.x) + extra + 2.0 <= CEREMONY_BODY.size.y:
 		return CEREMONY_BODY
 	var wide := lines_height(font, text, font_size, CEREMONY_BODY_WIDE) + extra
 	# The body label's theme has a 1 px top margin, so a box exactly as tall

@@ -111,6 +111,8 @@ const FORM_BLOCKED := "O no tab opened"  # i18n
 ## down the fallback. The "note it down" line takes this line's place only
 ## once the tab has failed to open. Starts with the O key in every language.
 const FORM_SEND_LINE := "O send it - opens the form with the code filled in"  # i18n
+## The send line exactly as the demo end card wrote it, for the swap.
+var _demo_send_line := ""
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
 const TRANSCRIPT_LIMIT := 200
@@ -1242,8 +1244,10 @@ func _on_card_form_requested() -> void:
 	dialogue.set_form_pair(tr(FORM_KEY) if ok else tr(FORM_BLOCKED))
 	# The demo card's send line gives way to the "note it down" line, the
 	# one way left when no tab opens.
+	# The line as the card wrote it: the device may have changed since (a pad
+	# Y on a keyboard card flips the glyphs before this runs).
 	if not ok and _demo_end_up and dialogue.has_method("swap_body_line"):
-		dialogue.swap_body_line(_form_send_line(), tr(COMPLETION_CODE_HINT))
+		dialogue.swap_body_line(_demo_send_line, tr(COMPLETION_CODE_HINT))
 
 
 ## The menu stays open. The footer says when the tab did not.
@@ -1763,7 +1767,8 @@ func _present_demo_end() -> void:
 	# panel draws that line large (DialoguePanel.CODE_SIZE).
 	body += "\n\n" + (tr(SHIFT_ONE_CODE_LINE) % "").strip_edges()
 	body += "\n" + code
-	body += "\n\n" + _form_send_line()
+	_demo_send_line = _form_send_line()
+	body += "\n\n" + _demo_send_line
 	# The demo's code stays in progress.json. This write only retires the payoff.
 	_clear_payoff_and_save(false)
 	_log_line(title, body)

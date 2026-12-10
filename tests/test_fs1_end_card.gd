@@ -256,6 +256,33 @@ func _blocked_tab(a) -> void:
 			var twice := String(main.dialogue.body_label.text)
 			a.equals(twice.count(note), 1, "tab blocked twice: one note line")
 		_d._cleanup(main)
+	# The device changes on the press itself (pad Y on a keyboard card): the
+	# line the card wrote still gives way to "note it down".
+	for start_pad in [false, true]:
+		InputGlyphs.pad = start_pad
+		var main = _end_card(a, "switch_%s" % str(start_pad))
+		if main == null:
+			continue
+		InputGlyphs.pad = not start_pad
+		main.form_opener = func(_url: String) -> bool: return false
+		main._on_card_form_requested()
+		var after := String(main.dialogue.body_label.text)
+		a.is_true(_lines(after).has(main.tr(main.COMPLETION_CODE_HINT)),
+			"device switched at the press (pad %s -> %s): 'note it down' still replaces the send line" % [str(start_pad), str(not start_pad)])
+		a.equals(after.count(" - opens the form"), 0, "device switched: no send line left")
+		_d._cleanup(main)
+	InputGlyphs.pad = false
+	# The tall code line keeps the label's 1 px top margin inside the box.
+	var fit = _end_card(a, "margin")
+	if fit != null:
+		var panel = fit.dialogue
+		var rect: Rect2 = panel._ceremony_body_rect()
+		var font: Font = panel.body_label.get_theme_font("normal_font")
+		var size: int = panel.body_label.get_theme_font_size("normal_font_size")
+		var content: float = DialoguePanelScript.lines_height(font, String(panel.body_label.get_parsed_text()), size, rect.size.x) \
+			+ DialoguePanelScript.line_height(font, 24) - DialoguePanelScript.line_height(font, size)
+		a.is_true(rect.size.y >= content + 2.0, "the body box keeps 2 px over its words (%.0f >= %.0f)" % [rect.size.y, content + 2.0])
+		_d._cleanup(fit)
 
 
 func _pad_line(a) -> void:
