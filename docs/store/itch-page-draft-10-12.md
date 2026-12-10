@@ -441,6 +441,69 @@ Vietnamese, for Minh to read (the page itself stays English):
 - Does not promise anything the game lacks: it points at itch's button, not
   a game feature.
 
+### (6) Labelling the 8 machine translations (T23, G7 of T20). Proposals only.
+
+**What is true today** (checked on claude/b101-stranger 8b3413b):
+- All 8 non-English languages (vi, es, pt_BR, fr, de, ru, zh_CN, ja) are
+  machine-made (AI). Every "review" in the repo is by AI readers or the
+  game's tests (`tools/check_translations.py`, blind solves by models;
+  `docs/i18n-plan.md:58-69`). **No native speaker has read any of them**:
+  the session log keeps writing "Owed: native review in play"
+  (`docs/SESSION-LOG.md:2376, 2396, 2412, 4774, 5289`). Vietnamese was
+  planned to be read by the founder in play (`docs/i18n-plan.md:69`); no
+  record says it happened.
+- In the game the label exists only in the **credits**: "This translation
+  is machine-made (AI)." (`scripts/ui/credits_panel.gd:28, 54-56`),
+  translated in all 8 (vi: "Bản dịch tiếng Việt do máy (trí tuệ nhân tạo)
+  thực hiện."). The **language picker** shows each language in its own
+  name and says nothing about translation (`scripts/ui/language_picker.gd`).
+- On itch: the "Languages." paragraph already says "machine-made (AI),
+  checked by the game's own tests and by AI readers, not yet by native
+  speakers"; the Steam draft says the same (`docs/store/steam-page.md:12`).
+  So itch is honest already; the gap is the picker, the first screen.
+
+**Option 1 (recommended): one note under the picker, reusing the credits line.**
+While the cursor is on a non-English language, the line under the list
+shows that language's own credits sentence; on English it shows nothing
+(the same `tr(MACHINE_MADE) != MACHINE_MADE` test the credits use).
+- Player sees (vi row): "Bản dịch tiếng Việt do máy (trí tuệ nhân tạo) thực hiện."
+  (de row: "Diese deutsche Übersetzung ist maschinell erstellt (KI).")
+- Cost S: no new string, no new translation, no font re-cut. Risk: the
+  picker's note line already carries "Keys do nothing? Click inside the
+  game once." on the web; two lines must fit 640 px in all 9 (test).
+- itch: no change (the Languages paragraph already says it).
+- Vietnamese for Minh: hiện câu "bản dịch do máy (AI)" ngay dưới danh sách
+  ngôn ngữ, đúng câu đã có trong phần credits, nên không phải dịch thêm.
+
+**Option 2: an "AI" mark beside each name + one legend line.**
+- Picker rows: "Tiếng Việt · AI", "Deutsch · AI", "日本語 · AI"...; English
+  plain; legend under the list: "AI = machine translation, not yet checked
+  by a native speaker." (new string x9).
+- itch, Languages paragraph opens with: "English (original). Machine
+  translations (AI), not yet checked by native speakers: Tiếng Việt,
+  Español, ..."
+- Cost S-M: 1 new string x 9 languages, CJK re-cut, picker row width test.
+  Clearest at a glance; a stranger may read "AI" as lower quality and pick
+  English (that is honest, and may be the point).
+- Vietnamese for Minh: thêm chữ "AI" sau tên từng ngôn ngữ và một dòng giải
+  thích dưới danh sách.
+
+**Option 3: say it once, after the choice, and ask for help.**
+- After a non-English language is confirmed (first launch only), a one-line
+  toast on the title: "This translation is machine-made (AI). Spot a line
+  that reads wrong? Tell me in the feedback form." (new string x9).
+- itch: add to the Languages paragraph "Native speakers: one corrected
+  line helps."
+- Cost M: new string x9, a one-time flag in settings.json, toast timing
+  test. Turns the label into a request, which may bring the native reads
+  G7 also needs; but the player has already chosen before seeing it.
+- Vietnamese for Minh: báo một lần sau khi chọn ngôn ngữ, kèm lời nhờ người
+  chơi báo câu dịch sai qua form.
+
+Option 1 and 3 can stack. If Minh reads the Vietnamese in play, the vi
+line could become "reviewed by the developer" (`docs/i18n-plan.md:75`); until
+then every label must say machine-made for vi too.
+
 ## 6. To go live (only after Minh approves the words)
 
 1. Fill `[TIME]`: the timed play from section 1, or the labelled estimate.
