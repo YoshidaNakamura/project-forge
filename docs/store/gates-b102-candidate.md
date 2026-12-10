@@ -57,3 +57,17 @@ chỉ có trên máy Minh.
 Lệnh: `powershell -ExecutionPolicy Bypass -File tools\release_gates.ps1 -Ref claude/b102-candidate -ExpectCommit <sha đầu nhánh>`.
 Script này chưa xuất "Windows Full". Nếu cần bản Full thì chạy riêng:
 `& $Godot --headless --path . --export-release "Windows Full" build/windows-full/ProjectForge.exe`, sau đó verify_export.
+
+## T25c (11/12/2026): lỗi focus còn sót, gate lại trên `ae1b6ab`
+
+- Copilot CP-T25b: một khung hình chạy lúc không focus đã xóa cờ focus-out, nên khi focus quay lại, khung kế tiếp
+  tính luôn khoảng bị che. Sửa trên `claude/play-minutes` `4f4d8f6`: mọi lần đổi focus (ra hoặc vào) đều đánh dấu
+  khoảng đó, khung kế tiếp không tính (`_focus_changed_since_frame`). Test viết trước: `_focus_blink` (đỏ 4, sau đó
+  xanh). `_review_fixes` nay chờ khung đầu sau khi focus lại bị bỏ (4900/5900 thay vì 5000/6000).
+- `ae1b6ab` = `a11c7fa` + gộp `4f4d8f6`, không xung đột. So với `a11c7fa` chỉ đổi `scripts/app/main.gd` và
+  `tests/test_play_minutes.gd`.
+- Cloud (Linux, Xvfb + opengl3), trên cây của `ae1b6ab`: Import x2, Suite TESTS PASSED, dịch x8 0 hard miss,
+  CodeChecker, RunCert/Pad/Vi/Opening/Reload/Demo/Full PASSED (Demo: "1 min, run 1 min"), Walk x2, Mouse x2,
+  ExitGate bản Linux PASS (worktree sạch: rc 0, booted 1, leaked 0, rs_null 0, script_errors 0; giống hệt `a11c7fa`).
+- Không chạy lại trên cloud: xuất exe và verify_export (cloud không có template; diff không đụng preset hay xuất bản),
+  VISUAL (chỉ máy thật).
