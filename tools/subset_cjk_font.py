@@ -6,8 +6,13 @@ Forge Pixel's fallback by scripts/app/font_fallbacks.gd. The full faces hold
 tens of thousands of glyphs; the game prints a few hundred. This keeps, for
 each face, every character in that language's story overlay and interface
 file, the language names the LANGUAGE picker shows, and the CJK punctuation
-a translation reaches for - and nothing Forge Pixel already draws, so a
-Latin letter or a digit never changes face mid-line.
+a translation reaches for, plus every printable ASCII character and every
+character Forge Pixel draws that Fusion Pixel has (it lacks only the soft
+hyphen, ‹ › € ≤ ≥, which stay Forge Pixel's). In Chinese and Japanese the face leads and
+draws Latin and digits too (scripts/app/font_fallbacks.gd, T12): its own
+Latin is drawn to sit beside its Han and kana, Forge Pixel's capitals
+stood half their height. Keeping all of Forge Pixel's characters means a
+licence, a code or a language name never changes face mid-word.
 
 Run after a zh_CN or ja translation changes (tests/test_cjk_coverage.gd
 fails until it is):
@@ -81,6 +86,9 @@ def common(code: str) -> set[str]:
     return {c for c in chars if len(c) == 1}
 
 
+ASCII = {chr(cp) for cp in range(0x21, 0x7F)}
+
+
 def forge_pixel_chars() -> set[str]:
     text = (FONTS / "forge_pixel.fnt").read_text(encoding="utf-8")
     return {chr(int(m)) for m in re.findall(r"^char id=(\d+)", text, re.M)}
@@ -145,7 +153,9 @@ def main(argv: list[str]) -> int:
     for code, source in (("zh_CN", args.zh), ("ja", args.ja)):
         if source is None:
             continue
-        chars = (wanted(code) | (common(code) if args.common else set())) - drawn
+        # The ASCII space stays Forge Pixel's 3 px: Fusion Pixel's is 6 px, half
+        # an em, and opened every gap in a CJK line ("O  送信", "2  号").
+        chars = (wanted(code) | ASCII | drawn | (common(code) if args.common else set())) - {" "}
         count, size = cut(source, chars, OUT[code])
         print("%s: %d characters -> %s (%d KB)" % (code, count, OUT[code].relative_to(ROOT), size // 1024))
     return 0
