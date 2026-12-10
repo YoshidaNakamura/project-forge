@@ -46,11 +46,11 @@ const HOLD_AFTER := 1.0
 const MIN_SECONDS := 5.0
 
 const SCREEN := Vector2(640, 360)
-const CAPTION_SIZE := 18
+const CAPTION_SIZE := 12
 const CAPTION_LINES := 4
 const SOURCE_SIZE := 12
 ## The text box: the source line, then up to four lines of words.
-const BOX := Rect2(16, 238, 608, 106)
+const BOX := Rect2(16, 262, 608, 82)
 const HINT_SIZE := 12
 ## A press this soon after the intro starts is the one that started it.
 const SKIP_GUARD := 0.4
