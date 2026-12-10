@@ -35,7 +35,11 @@ func run(a) -> void:
 				if cp <= 0x20 or forge.has_char(cp) or face.has_char(cp):
 					continue
 				missing[String.chr(cp)] = true
-		a.is_true(missing.is_empty(), "Every character of the %s translation is drawn (missing: %s)" % [code, "".join(missing.keys())])
+		# T30c: on Asus this failed on 詞 although the committed cut had it -
+		# the editor's import of the .otf was older than the file. Say so.
+		a.is_true(missing.is_empty(), ("Every character of the %s translation is drawn (missing: %s). If the "
+			+ "committed .otf has them, the import is stale: run --editor --quit, then the suite again; "
+			+ "else re-cut with tools/subset_cjk_font.py") % [code, "".join(missing.keys())])
 	# Every face the interface sets text in reaches the CJK faces: the wide
 	# headings' variation too (the shift log's headings drew boxes without).
 	FontFallbacks.apply("zh_CN")
