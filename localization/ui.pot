@@ -366,11 +366,11 @@ msgid "pause"
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
+msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
@@ -390,7 +390,11 @@ msgid "At the end you file a report, and Ilyan, the bay super, reads every line.
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Press any key to skip"
+msgid "ENTER next · ESC skip"
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "CLICK next · ESC skip"
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd

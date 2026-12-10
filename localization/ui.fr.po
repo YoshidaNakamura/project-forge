@@ -369,12 +369,12 @@ msgid "pause"
 msgstr "pause"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
-msgstr "Si vous entendez ça, mes nuits sont à vous. Ici, chaque couchette est partagée : quelqu'un dort déjà dans la vôtre."
+msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
+msgstr "Alors, mes nuits sont à vous. Ici, chaque couchette est partagée : quelqu'un dort déjà dans la vôtre."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
-msgstr "La soute C est à quatre degrés, les scellés s'embuent au moindre souffle. Lisez la bande. J'ai trouvé deux étiquettes fausses la semaine dernière."
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
+msgstr "La soute C est à quatre degrés, les scellés s'embuent au moindre souffle. Regardez le scellé, pas l'étiquette. J'ai trouvé deux étiquettes fausses la semaine dernière."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
@@ -393,8 +393,12 @@ msgid "At the end you file a report, and Ilyan, the bay super, reads every line.
 msgstr "À la fin, vous déposez un rapport et Ilyan, le chef de soute, lit chaque ligne. Ne consignez que ce que vous pouvez prouver."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Press any key to skip"
-msgstr "Appuyez sur une touche pour passer"
+msgid "ENTER next · ESC skip"
+msgstr "ENTER suite · ESC passer"
+
+#: scripts/ui/intro_cutscene.gd
+msgid "CLICK next · ESC skip"
+msgstr "CLICK suite · ESC passer"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "HANDOVER TAPE, NIGHT AUDIT"

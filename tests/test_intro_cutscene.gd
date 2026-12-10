@@ -24,6 +24,9 @@ const READ_CPS := 15.0
 const AI_TELLS := [
 	"Walk the bay.", "Check every seal.", "Each one hides something", "Find the truth",
 	"File your report.", "—", "Not just", "not only",
+	# Stranger review 10/12, item 5: the stock tape opener, and a line only
+	# someone who has played already understands.
+	"If you're hearing this", "Read the stripe",
 ]
 const QUESTIONS := ["goal", "experience", "journey"]
 ## Words that would tell the twist, the ending or who did it.
@@ -60,6 +63,7 @@ func run(a) -> void:
 	_test_storyboard(a)
 	_test_no_spoilers(a)
 	_test_review_fixes(a)
+	_test_stranger_round2(a)
 	_test_only_repo_art(a)
 	_test_web_safe(a)
 	_test_settings_flag(a)
@@ -207,6 +211,95 @@ func _test_review_fixes(a) -> void:
 	TranslationServer.set_locale("en")
 
 
+## Stranger review 10/12, items 5-7 and 9 (items 2-4 are _test_review_fixes;
+## item 1 and 9's wheel are in _test_skip_inputs; item 8, Latin letters and
+## digits drawn small beside CJK, is the game-wide font fix of another branch).
+const SPACED := ["en", "de", "es", "fr", "pt_BR", "ru", "vi"]
+## A comfortable line, not a 110-letter one (item 6).
+const MAX_LINE_CHARS := 90
+## Japanese: a line may end only after these (item 7: "見つ / けた。").
+const JA_LINE_ENDS := "、。！？」』"
+
+
+func _test_stranger_round2(a) -> void:
+	var script := load(SCENE) as Script
+	var consts: Dictionary = script.get_script_constant_map()
+	var size := int(consts.get("CAPTION_SIZE", 12))
+	var width := float(consts.get("CAPTION_WIDTH", 0.0))
+	a.is_true(width > 0.0, "intro: CAPTION_WIDTH is set")
+	# (5) the Vietnamese "read the stripe" went with the English.
+	TranslationServer.set_locale("vi")
+	for frame in _frames():
+		var shown := String(TranslationServer.translate(String(frame["text"])))
+		a.is_true(not shown.contains("vạch sơn mà đọc") and not shown.begins_with("Bạn nghe được đoạn này"), "intro: vi has no stock opener or stripe line: '%s'" % shown)
+	TranslationServer.set_locale("en")
+	# (6) the header is the words' own face and size, not a wider one.
+	var scene = _scene()
+	var caption: Label = scene.get_node_or_null("Caption")
+	var source: Label = scene.get_node_or_null("Source")
+	if caption != null and source != null:
+		a.is_true(source.get_theme_font("font") == caption.get_theme_font("font"), "intro: the header uses the words' face")
+		a.equals(source.get_theme_font_size("font_size"), caption.get_theme_font_size("font_size"), "intro: the header is the words' size")
+		a.is_true(caption.size.x <= width + 0.5, "intro: the caption label is CAPTION_WIDTH wide (%d)" % int(caption.size.x))
+	else:
+		a.is_true(false, "intro: Caption and Source labels exist")
+	_drop(scene)
+	# (6) no word left alone on the last line; no 110-letter lines.
+	# (7) Japanese breaks after punctuation only.
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		FontFallbacks.apply("" if lang == "en" else lang)
+		var font := _font()
+		if font == null:
+			continue
+		for frame in _frames():
+			var shown := String(TranslationServer.translate(String(frame["text"])))
+			var lines := _wrap(script.breakable(shown, lang), font, size, width)
+			if lines.is_empty():
+				a.is_true(false, "intro: %s '%s' wraps" % [lang, shown])
+				continue
+			var last := String(lines[-1]).strip_edges()
+			if SPACED.has(lang):
+				a.is_true(lines.size() == 1 or last.split(" ", false).size() >= 2, "intro: %s no lone word on the last line ('%s' in '%s')" % [lang, last, shown])
+				for line in lines:
+					a.is_true(String(line).strip_edges().length() <= MAX_LINE_CHARS, "intro: %s line of at most %d letters (%d): '%s'" % [lang, MAX_LINE_CHARS, String(line).strip_edges().length(), line])
+			else:
+				a.is_true(lines.size() == 1 or last.length() >= 4, "intro: %s no stub last line ('%s')" % [lang, last])
+			if lang == "ja":
+				for i in lines.size():
+					var line := String(lines[i]).strip_edges()
+					a.is_true(not "、。".contains(line.left(1)), "intro: ja line does not start on a stop: '%s'" % line)
+					if i < lines.size() - 1:
+						a.is_true(JA_LINE_ENDS.contains(line.right(1)), "intro: ja line breaks after punctuation, not inside a word: '%s'" % line)
+	TranslationServer.set_locale("en")
+	FontFallbacks.apply("")
+	# The scene shows the breakable text and reports the plain one.
+	TranslationServer.set_locale("ja")
+	var ja = _scene()
+	ja.seek_frame(1)
+	var label: Label = ja.get_node_or_null("Caption")
+	var plain := String(TranslationServer.translate(String(_frames()[1]["text"])))
+	if label != null:
+		a.equals(label.text, String(script.breakable(plain, "ja")), "intro: ja caption carries the break marks")
+	a.equals(String(ja.caption_text()), plain, "intro: caption_text() is the words without marks")
+	_drop(ja)
+	TranslationServer.set_locale("en")
+	a.equals(String(script.breakable("Walk and read.", "en")), "Walk and read.", "intro: other languages' text is left as it is")
+
+
+## The lines a Label of `width` breaks `text` into (the caption's own flags).
+func _wrap(text: String, font: Font, size: int, width: float) -> Array:
+	var paragraph := TextParagraph.new()
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.add_string(text, font, size)
+	paragraph.width = width
+	var out := []
+	for i in paragraph.get_line_count():
+		var r := paragraph.get_line_range(i)
+		out.append(text.substr(r.x, r.y - r.x).replace(char(0x2060), ""))
+	return out
+
+
 func _body(source: String, name: String) -> String:
 	var start := source.find("func %s(" % name)
 	if start < 0:
@@ -348,6 +441,22 @@ func _press_key(code: Key, echo := false) -> InputEventKey:
 
 
 func _test_skip_inputs(a) -> void:
+	# Stranger review 10/12, item 1: one press used to throw the whole
+	# 45-70 s intro away. Now ESC (pad B, pad START) skips it all; any other
+	# press finishes the words typing in, then goes on to the next frame.
+	var pad_b := InputEventJoypadButton.new()
+	pad_b.button_index = JOY_BUTTON_B
+	pad_b.pressed = true
+	var pad_start := InputEventJoypadButton.new()
+	pad_start.button_index = JOY_BUTTON_START
+	pad_start.pressed = true
+	var skips := {"ESC": _press_key(KEY_ESCAPE), "pad B": pad_b, "pad START": pad_start}
+	for label in skips:
+		var scene = _scene()
+		scene.step(0.6)
+		scene._input(skips[label])
+		a.is_true(scene.is_over() and scene.ended_by_skip(), "skip: %s ends the intro" % label)
+		_drop(scene)
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -357,27 +466,49 @@ func _test_skip_inputs(a) -> void:
 	var pad := InputEventJoypadButton.new()
 	pad.button_index = JOY_BUTTON_A
 	pad.pressed = true
-	var pad_start := InputEventJoypadButton.new()
-	pad_start.button_index = JOY_BUTTON_START
-	pad_start.pressed = true
-	var cases := {
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	var steps := {
 		"a letter key (X)": _press_key(KEY_X),
 		"ENTER": _press_key(KEY_ENTER),
-		"ESC": _press_key(KEY_ESCAPE),
 		"SPACE": _press_key(KEY_SPACE),
 		"an arrow key": _press_key(KEY_UP),
 		"a left click": click,
 		"a right click": right,
 		"pad A": pad,
-		"pad START": pad_start,
+		"a tap": touch,
 	}
-	for label in cases:
+	for label in steps:
 		var scene = _scene()
 		scene.step(0.6)
-		scene._input(cases[label])
-		a.is_true(scene.is_over() and scene.ended_by_skip(), "skip: %s ends the intro" % label)
+		var whole := String(tr(String(_frames()[0]["text"])))
+		a.is_true(String(scene.caption_text()).length() < whole.length(), "step: %s - frame 1 is still typing at 0.6 s" % label)
+		scene._input(steps[label])
+		a.is_true(not scene.is_over(), "step: %s does not end the intro" % label)
+		a.equals(int(scene.frame_index()), 0, "step: %s first finishes the words, on frame 1" % label)
+		a.equals(String(scene.caption_text()), whole, "step: %s puts every word of frame 1 up" % label)
+		scene.step(0.05)
+		scene._input(steps[label])
+		a.equals(int(scene.frame_index()), 1, "step: %s again goes on to frame 2" % label)
+		a.is_true(not scene.is_over(), "step: ...and the intro is still up")
 		_drop(scene)
-	# Not skipped: a held key's repeat, a release, the stick drifting, the mouse moving.
+	# Pressing through every frame ends it as if it ran out: not a skip.
+	var through = _scene()
+	var ended := [0]
+	through.finished.connect(func() -> void: ended[0] += 1)
+	through.step(0.6)
+	var presses := 0
+	while not through.is_over() and presses < 40:
+		through._input(_press_key(KEY_ENTER))
+		through.step(0.05)
+		presses += 1
+	a.is_true(through.is_over(), "step: pressing on through the last frame ends the intro (%d presses)" % presses)
+	a.is_true(presses <= _frames().size() * 2, "step: at most two presses a frame (%d)" % presses)
+	a.is_true(not through.ended_by_skip(), "step: read to the end is not a skip")
+	a.equals(ended[0], 1, "step: finished is sent once")
+	_drop(through)
+	# Not taken: a held key's repeat, a release, the stick drifting, the mouse
+	# moving, and the mouse wheel (item 9: a wheel turn is a "pressed" button).
 	var release := _press_key(KEY_X)
 	release.pressed = false
 	var stick := InputEventJoypadMotion.new()
@@ -386,13 +517,21 @@ func _test_skip_inputs(a) -> void:
 	var move := InputEventMouseMotion.new()
 	move.relative = Vector2(3, 1)
 	var quiet := {"a key repeat": _press_key(KEY_ENTER, true), "a key release": release, "the stick": stick, "the mouse moving": move}
+	for wheel in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		var turn := InputEventMouseButton.new()
+		turn.button_index = wheel
+		turn.pressed = true
+		quiet["the wheel (%d)" % wheel] = turn
 	for label in quiet:
 		var scene = _scene()
 		scene.step(0.6)
+		var before := String(scene.caption_text())
 		scene._input(quiet[label])
-		a.is_true(not scene.is_over(), "skip: %s does not end it" % label)
+		a.is_true(not scene.is_over(), "quiet: %s does not end it" % label)
+		a.equals(int(scene.frame_index()), 0, "quiet: %s does not move a frame" % label)
+		a.equals(String(scene.caption_text()), before, "quiet: %s does not hurry the words" % label)
 		_drop(scene)
-	# The key that began the shift is not taken as a skip: a short guard.
+	# The key that began the shift is not taken: a short guard.
 	# One long frame (a hidden tab, a hitch) does not run it out unseen.
 	var hitch = _scene()
 	hitch._process(30.0)
@@ -401,11 +540,44 @@ func _test_skip_inputs(a) -> void:
 	var early = _scene()
 	early.step(0.05)
 	early._input(_press_key(KEY_ENTER))
+	early._input(_press_key(KEY_ESCAPE))
 	a.is_true(not early.is_over(), "skip: a press in the first instant (the title's ENTER) does not skip it")
+	a.equals(int(early.frame_index()), 0, "skip: ...nor move it on")
 	_drop(early)
+	# The hint names both keys, in the words of the device in hand.
+	var was_pad: bool = InputGlyphs.pad
+	var was_mouse: bool = InputGlyphs.mouse
 	var hinted = _scene()
 	hinted.step(0.6)
-	a.is_true(not String(hinted.skip_hint_text()).is_empty(), "skip: a line says any key skips")
+	InputGlyphs.pad = false
+	InputGlyphs.mouse = false
+	var keys := String(hinted.skip_hint_text())
+	a.is_true(keys.contains("ENTER") and keys.contains("ESC"), "hint: keyboard says ENTER next, ESC skip ('%s')" % keys)
+	a.is_true(not keys.to_lower().contains("any key"), "hint: no 'any key' ('%s')" % keys)
+	InputGlyphs.mouse = true
+	var mouse := String(hinted.skip_hint_text())
+	a.is_true(mouse.contains("CLICK") and mouse.contains("ESC"), "hint: after a click, CLICK next, ESC skip ('%s')" % mouse)
+	InputGlyphs.mouse = false
+	InputGlyphs.pad = true
+	var pad_hint := String(hinted.skip_hint_text())
+	a.is_true(pad_hint.contains("A") and pad_hint.contains("B") and not pad_hint.contains("ESC") and not pad_hint.contains("ENTER"),
+		"hint: on a pad, A next, B skip ('%s')" % pad_hint)
+	# The intro swallows every press, so it must note the device itself:
+	# a click makes the hint say CLICK, a pad button A/B (review, 10/12).
+	InputGlyphs.pad = false
+	InputGlyphs.mouse = false
+	var clicked := InputEventMouseButton.new()
+	clicked.button_index = MOUSE_BUTTON_LEFT
+	clicked.pressed = true
+	hinted._input(clicked)
+	a.is_true(InputGlyphs.mouse and String(hinted.skip_hint_text()).contains("CLICK"), "hint: a click in the intro turns the hint to CLICK ('%s')" % hinted.skip_hint_text())
+	var pad_press := InputEventJoypadButton.new()
+	pad_press.button_index = JOY_BUTTON_A
+	pad_press.pressed = true
+	hinted._input(pad_press)
+	a.is_true(InputGlyphs.pad and not String(hinted.skip_hint_text()).contains("ESC"), "hint: a pad button in the intro turns the hint to A/B ('%s')" % hinted.skip_hint_text())
+	InputGlyphs.pad = was_pad
+	InputGlyphs.mouse = was_mouse
 	_drop(hinted)
 
 
@@ -543,7 +715,9 @@ func _test_skip_in_game_then_opening(a) -> void:
 		return
 	main.intro.step(0.6)
 	main.intro._input(_press_key(KEY_X))
-	a.is_true(not main.intro_up(), "game: one key skips the intro")
+	a.is_true(main.intro_up(), "game: a letter key does not throw the intro away")
+	main.intro._input(_press_key(KEY_ESCAPE))
+	a.is_true(not main.intro_up(), "game: ESC skips the intro")
 	a.is_true(main.opening_up(), "game: the opening lines follow a skip too")
 	a.is_true(_seen_on_disk(root), "game: a skipped intro counts as seen")
 	_cleanup(main)
@@ -624,8 +798,8 @@ func _test_replay_from_title(a) -> void:
 		a.is_true(main.intro_up(), "title: WATCH INTRO plays the intro")
 		a.is_true(main.title_screen.visible, "title: ...over the title, which stays")
 		main.intro.step(0.6)
-		main.intro._input(_press_key(KEY_ENTER))
-		a.is_true(not main.intro_up(), "title: a key ends the replay")
+		main.intro._input(_press_key(KEY_ESCAPE))
+		a.is_true(not main.intro_up(), "title: ESC ends the replay")
 		a.is_true(main.title_screen.visible, "title: back on the title")
 		a.is_true(not main.opening_up(), "title: no shift or opening was started by it")
 		a.is_true(not main._title_dismissed, "title: the title was not dismissed")
@@ -659,11 +833,12 @@ func _test_translated_and_fits(a) -> void:
 	for key in ["CAPTION_SIZE", "SOURCE_SIZE", "HINT_SIZE"]:
 		var px := int(consts.get(key, 0))
 		a.is_true(px > 0 and px % 12 == 0, "intro: %s is a whole multiple of the 12 px pixel face (%d)" % [key, px])
-	var width := box.size.x - 20.0
+	var width := float(consts.get("CAPTION_WIDTH", box.size.x - 20.0))
+	a.is_true(width <= box.size.x - 20.0, "intro: the words fit inside the box (%d of %d px)" % [int(width), int(box.size.x)])
 	var strings: Array[String] = []
 	for frame in _frames():
 		strings.append(String(frame["text"]))
-	var short: Array[String] = [String(consts.get("SKIP_HINT", "")), String(consts.get("SOURCE", ""))]
+	var short: Array[String] = [String(consts.get("SKIP_HINT", "")), String(consts.get("SKIP_HINT_CLICK", "")), String(consts.get("SOURCE", ""))]
 	var title_consts: Dictionary = (load("res://scripts/ui/title_screen.gd") as Script).get_script_constant_map()
 	short.append(String(title_consts.get("WATCH_INTRO", "")))
 	for english in strings + short:
@@ -681,8 +856,7 @@ func _test_translated_and_fits(a) -> void:
 		var line_h := font.get_height(size)
 		for english in strings:
 			var shown := String(TranslationServer.translate(english))
-			var height := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
-			var lines := int(roundf(height / line_h))
+			var lines := _wrap(load(SCENE).breakable(shown, lang), font, size, width).size()
 			a.is_true(lines <= max_lines, "intro: %s words fit %d lines of %d px (%d): '%s'" % [lang, max_lines, int(width), lines, shown])
 		for english in short:
 			var shown := String(TranslationServer.translate(english))

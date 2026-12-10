@@ -10,8 +10,11 @@ extends Control
 ## Pictures are the game's own: the title's starfield, the crowd, the rooms'
 ## painted backdrops cut close, the worker, the camera still, the wordmark -
 ## with black, a caption and CRT noise. No new image was made for it.
-## Any key, click or pad button skips it (after a short guard, so the ENTER
-## that began the shift is not taken as a skip). With the steady-motion
+## ESC (pad B or START) skips it; any other key, click, tap or pad button
+## first puts the frame's words up whole, then goes on to the next frame
+## (stranger review 10/12, item 1: one stray press used to throw the whole
+## 45-70 s away). A short guard keeps the ENTER that began the shift from
+## counting; the mouse wheel counts for nothing. With the steady-motion
 ## setting on, frames cut in and out without flicker, pan or noise.
 ## Single-threaded and timer-free: the clock is step(), driven by _process,
 ## so the web build (nothreads) and the tests run the same code.
@@ -25,14 +28,16 @@ signal frame_shown(index: int)
 ## frame answers one of Minh's three questions ("answers"); none tells the
 ## twist or the ending. Frames hold for their own words (seconds_for).
 const FRAMES := [
-	{"id": "ark", "answers": "journey", "text": "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."},  # i18n: text
-	{"id": "bay", "answers": "experience", "text": "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."},  # i18n: text
+	{"id": "ark", "answers": "journey", "text": "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."},  # i18n: text
+	{"id": "bay", "answers": "experience", "text": "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."},  # i18n: text
 	{"id": "camera", "answers": "journey", "text": "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."},  # i18n: text
 	{"id": "time", "answers": "experience", "text": "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."},  # i18n: text
 	{"id": "decks", "answers": "journey", "text": "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."},  # i18n: text
 	{"id": "report", "answers": "goal", "text": "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."},  # i18n: text
 ]
-const SKIP_HINT := "Press any key to skip"  # i18n
+## The hint, in keyboard words; InputGlyphs.line() makes them A and B on a pad.
+const SKIP_HINT := "ENTER next · ESC skip"  # i18n
+const SKIP_HINT_CLICK := "CLICK next · ESC skip"  # i18n
 ## Whose words these are, over the text: a person on the ship, not a narrator.
 const SOURCE := "HANDOVER TAPE, NIGHT AUDIT"  # i18n
 
@@ -49,11 +54,17 @@ const SCREEN := Vector2(640, 360)
 const CAPTION_SIZE := 12
 const CAPTION_LINES := 4
 const SOURCE_SIZE := 12
-## The text box: the source line, then up to four lines of words.
-const BOX := Rect2(16, 262, 608, 82)
+## The text box: the source line, then up to four lines of words. Narrower
+## than the screen so a line reads at about 85 letters, not 110 (item 6).
+const BOX := Rect2(120, 262, 400, 82)
+const CAPTION_WIDTH := 380.0
 const HINT_SIZE := 12
 ## A press this soon after the intro starts is the one that started it.
 const SKIP_GUARD := 0.4
+## Japanese wraps only after these (item 7: lines broke inside words, "見つ /
+## けた。"); every other pair of characters is held together by a word joiner.
+const JA_BREAK_AFTER := "、。！？」』"
+const WORD_JOINER := 0x2060
 ## How long a frame takes to flicker on, and to cut out at its end.
 const ON_SECONDS := 0.36
 const OFF_SECONDS := 0.3
@@ -101,9 +112,11 @@ var _shown := -1
 var _caption: Label
 var _hint: Label
 var _source: Label
-## Each frame's seconds and words in the language of the moment it was presented.
+## Each frame's seconds and words in the language of the moment it was presented,
+## and the words as drawn (with break marks, in Japanese).
 var _seconds: Array[float] = []
 var _texts: Array[String] = []
+var _drawn: Array[String] = []
 
 
 func _ready() -> void:
@@ -161,10 +174,30 @@ func frame_seconds(index: int) -> float:
 func _measure() -> void:
 	_seconds.clear()
 	_texts.clear()
+	_drawn.clear()
+	var lang := TranslationServer.get_locale()
 	for frame in FRAMES:
 		var text := tr(String(frame["text"]))
 		_texts.append(text)
+		_drawn.append(breakable(text, lang))
 		_seconds.append(seconds_for(text))
+
+
+## The text as the caption draws it: in Japanese a word joiner between every
+## two characters except after a stop or a comma, so a line breaks only
+## there. Other languages wrap at their spaces (or anywhere, in Chinese,
+## where that is the custom) and are left as they are.
+static func breakable(text: String, lang: String) -> String:
+	if not lang.begins_with("ja") or text.is_empty():
+		return text
+	var joiner := char(WORD_JOINER)
+	var out := ""
+	for i in text.length():
+		var ch := text[i]
+		out += ch
+		if i < text.length() - 1 and not JA_BREAK_AFTER.contains(ch) and ch != " " and text[i + 1] != " ":
+			out += joiner
+	return out
 
 
 func step(delta: float) -> void:
@@ -199,6 +232,29 @@ func skip() -> void:
 	_finish()
 
 
+## A press that is not a skip: the words still typing in go up whole; words
+## already up give way to the next frame; past the last frame it ends, as if
+## it had run out (not a skip).
+func advance() -> void:
+	if _over:
+		return
+	if _texts.is_empty():
+		_measure()
+	var i := _index_at(_clock)
+	var start := _frame_start(i)
+	var typed_at := start + ON_SECONDS + float(_texts[i].length()) / TYPE_CPS + 0.01
+	var cut_at := start + frame_seconds(i) - OFF_SECONDS - 0.01
+	if not UiMotion.steady and _clock < typed_at and typed_at < cut_at:
+		_clock = typed_at
+		_update()
+		return
+	if i >= FRAMES.size() - 1:
+		_finish()
+		return
+	_clock = _frame_start(i + 1)
+	_update()
+
+
 func is_over() -> bool:
 	return _over
 
@@ -228,10 +284,12 @@ func caption_visible() -> bool:
 func caption_text() -> String:
 	if not caption_visible() or _caption == null:
 		return ""
+	var i := _index_at(_clock)
+	var whole := _texts[i] if i < _texts.size() else _caption.text
 	var shown := _typed_count()
 	if shown < 0:
-		return _caption.text
-	return _caption.text.substr(0, shown)
+		return whole
+	return whole.substr(0, shown)
 
 
 func source_text() -> String:
@@ -249,7 +307,8 @@ func _typed_count() -> int:
 
 
 func skip_hint_text() -> String:
-	return tr(SKIP_HINT)
+	var words := SKIP_HINT_CLICK if InputGlyphs.mouse and not InputGlyphs.pad else SKIP_HINT
+	return InputGlyphs.line(tr(words))
 
 
 ## How much of the frame's picture is lit now, 0 (black) to 1: the flicker.
@@ -259,6 +318,8 @@ func light() -> float:
 	var i := _index_at(_clock)
 	return _light_at(_clock - _frame_start(i), frame_seconds(i))
 
+
+const WHEEL := [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
 
 ## A hidden tab, an alt-tab or a load hitch hands over one long frame; capped,
 ## so it cannot run the intro out unseen and mark it seen.
@@ -273,23 +334,38 @@ func _input(event: InputEvent) -> void:
 	if _over or not visible:
 		return
 	var press := false
+	var skips := false
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		press = key.pressed and not key.echo
+		skips = key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE
 	elif event is InputEventMouseButton:
-		press = (event as InputEventMouseButton).pressed
+		var button := event as InputEventMouseButton
+		# A wheel turn arrives as a pressed button (item 9): not a press.
+		press = button.pressed and not WHEEL.has(button.button_index)
 	elif event is InputEventJoypadButton:
-		press = (event as InputEventJoypadButton).pressed
+		var pad := event as InputEventJoypadButton
+		press = pad.pressed
+		skips = pad.button_index == JOY_BUTTON_B or pad.button_index == JOY_BUTTON_START
 	elif event is InputEventScreenTouch:
 		press = (event as InputEventScreenTouch).pressed
+	# The intro takes every press, so the device watch under it never hears
+	# them: it notes the device itself, so its own hint (and every hint after
+	# it) speaks of the keyboard, the mouse or the pad in hand.
+	if InputGlyphs.note(event) and is_inside_tree():
+		get_tree().call_group(InputGlyphs.GROUP, "refresh_glyphs")
 	if not press:
 		return
 	# Every press is the intro's while it stands: nothing under it acts on one.
 	var viewport := get_viewport()
 	if viewport != null:
 		viewport.set_input_as_handled()
-	if _clock >= SKIP_GUARD:
+	if _clock < SKIP_GUARD:
+		return
+	if skips:
 		skip()
+	else:
+		advance()
 
 
 func _finish() -> void:
@@ -351,8 +427,8 @@ func _update() -> void:
 			_shown += 1
 			frame_shown.emit(_shown)
 	if _caption != null:
-		_caption.text = _texts[i] if i < _texts.size() else tr(String(FRAMES[i]["text"]))
-		_caption.visible_characters = _typed_count()
+		_caption.text = _drawn[i] if i < _drawn.size() else tr(String(FRAMES[i]["text"]))
+		_caption.visible_characters = _drawn_count(i, _typed_count())
 		_caption.modulate.a = light() if caption_visible() else 0.0
 	if _source != null:
 		_source.text = source_text()
@@ -363,6 +439,21 @@ func _update() -> void:
 	queue_redraw()
 
 
+## The typed count in the drawn text, where word joiners sit between letters.
+func _drawn_count(index: int, typed: int) -> int:
+	if typed < 0 or index >= _drawn.size():
+		return typed
+	var drawn := _drawn[index]
+	var letters := 0
+	for j in drawn.length():
+		if drawn.unicode_at(j) == WORD_JOINER:
+			continue
+		if letters == typed:
+			return j
+		letters += 1
+	return -1
+
+
 func _build_labels() -> void:
 	if _caption != null:
 		return
@@ -370,7 +461,7 @@ func _build_labels() -> void:
 	_caption.name = "Caption"
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caption.position = BOX.position + Vector2(10, 21)
-	_caption.size = Vector2(BOX.size.x - 20, BOX.size.y - 23)
+	_caption.size = Vector2(CAPTION_WIDTH, BOX.size.y - 23)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_caption.clip_text = true
@@ -387,14 +478,14 @@ func _build_labels() -> void:
 	_source.position = BOX.position + Vector2(10, 5)
 	_source.size = Vector2(BOX.size.x - 20, SOURCE_SIZE + 4)
 	_source.add_theme_font_size_override("font_size", SOURCE_SIZE)
+	# The words' own face and size: the wide face at 12 px looked bigger than
+	# the words under it (item 6). Colour alone sets it apart.
 	_source.add_theme_color_override("font_color", UiPalette.HEAD)
-	if ResourceLoader.exists("res://assets/fonts/forge_pixel_wide.tres"):
-		_source.add_theme_font_override("font", load("res://assets/fonts/forge_pixel_wide.tres"))
 	add_child(_source)
 	_hint = Label.new()
 	_hint.name = "SkipHint"
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.position = Vector2(320, BOX.end.y + 2)
+	_hint.position = Vector2(BOX.end.x - 310, BOX.end.y + 2)
 	_hint.size = Vector2(310, HINT_SIZE + 4)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.add_theme_font_size_override("font_size", HINT_SIZE)
