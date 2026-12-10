@@ -316,22 +316,24 @@ func _review_fixes(a) -> void:
 	t = _tick(main, t, 50, 100)
 	a.equals(int(main.progress.shift_one_play_ms()) - start, 0, "review: out of focus, nothing counts")
 	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	# T25c: the first gap after focus returns began while away, so it is not
+	# play: 50 frames of 100 ms count 49 of them.
 	t = _tick(main, t, 50, 100)
-	a.equals(int(main.progress.shift_one_play_ms()) - start, 5000, "review: back in focus, play counts again")
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 4900, "review: back in focus, play counts again")
 	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	t = _tick(main, t, 50, 100)
-	a.equals(int(main.progress.shift_one_play_ms()) - start, 5000, "review: window focus out counts nothing either")
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 4900, "review: window focus out counts nothing either")
 	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
 	main.title_screen.show()
 	t = _tick(main, t, 50, 100)
-	a.equals(int(main.progress.shift_one_play_ms()) - start, 5000, "review: with the title over the shift nothing counts")
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 4900, "review: with the title over the shift nothing counts")
 	main.title_screen.hide()
 	SettingsService.portal_forced = 1
 	t = _tick(main, t, 50, 100)
-	a.equals(int(main.progress.shift_one_play_ms()) - start, 5000, "review: a store demo (no form) counts nothing")
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 4900, "review: a store demo (no form) counts nothing")
 	SettingsService.portal_forced = -1
 	_tick(main, t, 10, 100)
-	a.equals(int(main.progress.shift_one_play_ms()) - start, 6000, "review: the web demo counts again")
+	a.equals(int(main.progress.shift_one_play_ms()) - start, 5900, "review: the web demo counts again")
 	_d._cleanup(main)
 
 
@@ -363,6 +365,23 @@ func _focus_blink(a) -> void:
 	t += 100
 	main.clock_frame(t, false)
 	a.equals(int(main.progress.shift_one_play_ms()) - start, 100, "blink: the next whole frame in focus counts again")
+	# T25c (Copilot CP-T25b): a frame runs while unfocused, then focus comes
+	# back, then the next frame. The gap since the unfocused frame was hidden.
+	for pair in [[Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_FOCUS_IN],
+			[Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_IN]]:
+		var had: int = int(main.progress.shift_one_play_ms())
+		main._notification(pair[0])
+		t += 100
+		main.clock_frame(t, false)
+		main._notification(pair[1])
+		t += 200
+		main.clock_frame(t, false)
+		a.equals(int(main.progress.shift_one_play_ms()) - had, 0,
+			"blink: unfocused frame, focus back, next frame: the hidden 200 ms is not play (%d)" % pair[0])
+		t += 100
+		main.clock_frame(t, false)
+		a.equals(int(main.progress.shift_one_play_ms()) - had, 100,
+			"blink: ...and the frame after that counts again (%d)" % pair[0])
 	_d._cleanup(main)
 
 
