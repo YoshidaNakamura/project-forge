@@ -166,6 +166,19 @@ func _on(a) -> void:
 	board_ui._accept_current()
 	a.equals((main.board.snapshot()["relations"] as Array).size(), 5, "On: a drawn link comes off from the list")
 	a.equals(canvas.link_stamp_text(), tr(canvas.LINK_STAMP), "On: the true ones still hold")
+	# A stamp earned stays: taking a true link off must not show which it was
+	# (fresh review T30: remove-and-watch was a free oracle).
+	_pick(board_ui, "link", "mara|was_at|bay_c")
+	board_ui._accept_current()
+	a.equals(main.board.true_link_count(), 2, "On: a true link taken off")
+	a.equals(canvas.link_stamp_text(), tr(canvas.LINK_STAMP), "On: and the stamp stays, telling nothing")
+	# A click on the hint row's ESC pair mid-link steps back, as ESC does.
+	_pick(board_ui, "node", "mara")
+	board_ui._accept_current()
+	a.equals(board_ui.link_step, 1, "On: a first piece picked again")
+	board_ui._take_click(board_ui._close_pair_rect().get_center())
+	a.equals(board_ui.link_step, 0, "On: a click on ESC steps back")
+	a.equals(board_ui.visible, true, "On: and does not close the board")
 	a.equals(bool(main.report_readiness(canonical).get("ok", false)), true, "On: links do not gate filing")
 	board_ui.hide()
 

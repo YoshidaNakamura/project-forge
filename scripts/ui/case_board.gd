@@ -559,6 +559,13 @@ func _unhandled_input(event: InputEvent) -> void:
 ## a tab not focused goes to it as LEFT/RIGHT do; an entry not picked is
 ## picked; the picked entry is ENTER, through _accept_current (QA, 21/10).
 func _take_click(point: Vector2) -> void:
+	if close_at(point) and link_step > 0:
+		# T30: mid-link, the ESC pair steps back as ESC does.
+		link_step -= 1
+		option_index = 0
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+		_refresh()
+		return
 	if close_at(point):
 		UiMotion.closed(self)
 		hide()

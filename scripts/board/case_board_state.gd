@@ -9,6 +9,10 @@ var _nodes: Dictionary = {}
 var _slots: Dictionary = {}
 var _placements: Dictionary = {}
 var _relations: Array = []
+## T30: the most sets of three true links this board has held since it was
+## configured or restored. A stamp once earned stays, so taking a link back
+## off never shows whether it was true (fresh review: remove-and-watch).
+var _stamps_earned := 0
 
 
 func configure(authored_schema: Dictionary) -> void:
@@ -29,6 +33,7 @@ func configure(authored_schema: Dictionary) -> void:
 			_slots[slot_id] = slot
 	_placements = {}
 	_relations = []
+	_stamps_earned = 0
 
 
 func node_count() -> int:
@@ -90,6 +95,7 @@ func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 		if existing == candidate:
 			return true
 	_relations.append(candidate.duplicate(true))
+	_stamps_earned = maxi(_stamps_earned, floori(float(true_link_count()) / 3.0))
 	return true
 
 
@@ -110,6 +116,12 @@ func true_link_count() -> int:
 		if _is_allowed_relation(relation):
 			count += 1
 	return count
+
+
+## The stamps earned (sets of three true links, at their most): what the
+## board shows, never the live count.
+func stamps_earned() -> int:
+	return _stamps_earned
 
 
 ## The verbs the chapter's links use, each once, in authored order: what the
@@ -251,6 +263,7 @@ func restore(data: Dictionary) -> bool:
 
 	_placements = next_placements
 	_relations = next_relations
+	_stamps_earned = floori(float(true_link_count()) / 3.0)
 	return true
 
 

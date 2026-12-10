@@ -836,9 +836,9 @@ func file_frame_color() -> Color:
 ## board, LINK_STAMP (x2 at six), naming none; else "".
 func link_stamp_text() -> String:
 	var screen := _screen()
-	if not v2() or screen == null or screen.board == null or not screen.board.has_method("true_link_count"):
+	if not v2() or screen == null or screen.board == null or not screen.board.has_method("stamps_earned"):
 		return ""
-	var sets := floori(float(screen.board.true_link_count()) / 3.0)
+	var sets := int(screen.board.stamps_earned())
 	if sets <= 0:
 		return ""
 	return tr(LINK_STAMP) if sets == 1 else "%s ×%d" % [tr(LINK_STAMP), sets]

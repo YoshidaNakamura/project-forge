@@ -26,6 +26,13 @@ Proposal 1 (links the player draws, checked in threes):
 - RUN_CERT plain PASSED (26 shots). RUN_CERT `--board-v2` PASSED en and `--lang=vi` (29 shots): each shift draws one wrong + three true links by key, sees the stamp, no slot green, files the true conclusion, good ending.
 - Pictures (1280x720, cloud software renderer): /mnt/project-files/forge/board-play-proto/ ({en,vi}-01..05). Tool: tools/capture_board_v2.gd `-- --lang=vi`.
 
+## Fresh-context review (read-only, real tests run): 0 blocking
+
+- Fixed: removing a link and watching the stamp told which links were true. A stamp once earned now stays (`stamps_earned()`, the most sets of three held); it is recounted only on load, so remove + save + reload still leaks (costly; Obra Dinn-style locking would close it). Test added red first.
+- Fixed: a mouse click on the hint row's ESC pair closed the board mid-link; it now steps back like ESC. The hint row still reads "ESC close" (left as is).
+- Stated choice: a save made with the switch on that holds a wrong link does not load in a build with it off (the board's restore refuses it and the snapshot resets). No preset carries the switch, so only testers can meet it.
+- Not changed: the report panel shows ready / "N of M short" per conclusion as you pick, and BoardReadyCue sounds when the report opens with a case that files: that is the filing moment.
+
 ## Decisions and what was left out
 
 - Kept: "Not yet collected" names a missing clue (scope was slots). Kept: the report-ready chime when the report opens with a filable case (it is the filing moment).
