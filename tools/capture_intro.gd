@@ -25,9 +25,12 @@ const OUT_DIR := "res://build/intro"
 const SAVE_ROOT := "user://saves_capture_intro"
 
 var main: Node = null
+var _steady := false
 
 
 func _initialize() -> void:
+	# A stray key or click in this window would skip the intro mid-capture.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(CANVAS)
 	root.content_scale_size = CANVAS
@@ -47,7 +50,7 @@ func _initialize() -> void:
 				return
 			langs = [code]
 		elif text == "--steady":
-			UiMotion.steady = true
+			_steady = true
 	_run(langs)
 
 
@@ -78,6 +81,8 @@ func _capture_language(lang: String) -> String:
 	if settings != null:
 		settings.call("set_language", lang)
 		settings.call("set_intro_seen", false)
+		# Main reads the motion setting when the room opens; set it there.
+		settings.call("set_steady_camera", _steady)
 		settings.call("save_settings")
 	var saves: Variant = main.get("saves")
 	if saves != null:
@@ -91,6 +96,7 @@ func _capture_language(lang: String) -> String:
 		return "FAIL:the intro is not up after the title (%s)" % lang
 	var intro: Control = main.get("intro")
 	intro.set_process(false)
+	intro.set_process_input(false)
 	var dir := "%s/%s" % [OUT_DIR, lang]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var count := 0

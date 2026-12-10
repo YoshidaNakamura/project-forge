@@ -277,6 +277,11 @@ func _test_skip_inputs(a) -> void:
 		a.is_true(not scene.is_over(), "skip: %s does not end it" % label)
 		_drop(scene)
 	# The key that began the shift is not taken as a skip: a short guard.
+	# One long frame (a hidden tab, a hitch) does not run it out unseen.
+	var hitch = _scene()
+	hitch._process(30.0)
+	a.is_true(not hitch.is_over(), "skip: one 30 s frame does not end the intro")
+	_drop(hitch)
 	var early = _scene()
 	early.step(0.05)
 	early._input(_press_key(KEY_ENTER))

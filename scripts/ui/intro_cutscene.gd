@@ -171,8 +171,13 @@ func light() -> float:
 	return _light_at(_clock - _frame_start(i), float(FRAMES[i]["seconds"]))
 
 
+## A hidden tab, an alt-tab or a load hitch hands over one long frame; capped,
+## so it cannot run the intro out unseen and mark it seen.
+const MAX_FRAME_STEP := 0.1
+
+
 func _process(delta: float) -> void:
-	step(delta)
+	step(minf(delta, MAX_FRAME_STEP))
 
 
 func _input(event: InputEvent) -> void:
