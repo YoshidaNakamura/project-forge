@@ -124,6 +124,8 @@ function Invoke-Gate {
       -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
     $null = $p.Handle  # PowerShell 5.1: without this ExitCode can come back empty
     if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
+      # The whole tree: bash or the console wrapper may have started a Godot window.
+      & taskkill.exe /T /F /PID $p.Id 2>&1 | Out-Null
       Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
       $why = 'timeout after ' + $TimeoutMinutes + ' min'
     } else {
@@ -183,7 +185,9 @@ if ($Python -eq '') {
   $venvPy = Join-Path $RepoDir '.venv\Scripts\python.exe'
   if (Test-Path -LiteralPath $venvPy) { $Python = $venvPy } else { $Python = 'python' }
 }
-if (-not (Get-Command $Python -ErrorAction SilentlyContinue)) { Die ('Python not found: ' + $Python) }
+# The Windows Store alias "python" exists even with no Python: ask it for a version.
+$pv = Invoke-Capture $Python @('--version') ''
+if ($pv.Code -ne 0 -or $pv.Text -notmatch 'Python 3') { Die ('Python 3 not found: ' + $Python + ' (' + $pv.Text.Trim() + ')') }
 
 $busy = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like 'Godot*' -or $_.ProcessName -like 'ProjectForge*' }
 if ($busy -and -not $DryRun) {
@@ -262,8 +266,20 @@ if (-not (Test-Path -LiteralPath $WorktreeDir)) {
   $w = Invoke-Capture 'git' @('-C', $RepoDir, 'worktree', 'add', '--detach', $WorktreeDir, $sha) ''
   if ($w.Code -ne 0) { Die ('git worktree add failed: ' + $w.Text) }
 } else {
+  # Only a linked worktree of RepoDir whose top is exactly WorktreeDir: a folder
+  # inside the main clone (or the clone itself) must never be detached.
+  $wtFull = (Resolve-Path -LiteralPath $WorktreeDir).Path.TrimEnd('\', '/')
+  $repoFull = (Resolve-Path -LiteralPath $RepoDir).Path.TrimEnd('\', '/')
   $top = Invoke-Capture 'git' @('-C', $WorktreeDir, 'rev-parse', '--show-toplevel') ''
-  if ($top.Code -ne 0) { Die ($WorktreeDir + ' exists and is not a git worktree; pick another -WorktreeDir') }
+  $topFull = ''
+  if ($top.Code -eq 0) { $topFull = (Resolve-Path -LiteralPath $top.Text.Trim()).Path.TrimEnd('\', '/') }
+  $listed = (Invoke-Capture 'git' @('-C', $RepoDir, 'worktree', 'list', '--porcelain') '').Text -split "`n" |
+    Where-Object { $_ -like 'worktree *' } |
+    ForEach-Object { (Resolve-Path -LiteralPath $_.Substring(9).Trim() -ErrorAction SilentlyContinue).Path } |
+    Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\', '/') }
+  if ($topFull -ne $wtFull -or $wtFull -eq $repoFull -or -not ($listed -contains $wtFull)) {
+    Die ($WorktreeDir + ' exists but is not a separate git worktree of ' + $RepoDir + '; pick another -WorktreeDir')
+  }
   $st = Invoke-Capture 'git' @('-C', $WorktreeDir, 'status', '--porcelain', '--untracked-files=no') ''
   if ($st.Text.Trim() -ne '') { Die ($WorktreeDir + ' has uncommitted changes; not touching it:' + "`n" + $st.Text) }
   $co = Invoke-Capture 'git' @('-C', $WorktreeDir, 'checkout', '--detach', $sha) ''
@@ -342,7 +358,9 @@ if ($NoExport) {
   if ($tplOk) {
     $exports = @(
       @{ N = 'ExportWebDemo';  P = 'Web Demo';          O = 'build\web_demo\index.html'; Check = 'build\web_demo\index.pck' },
-      @{ N = 'ExportWebMusic'; P = 'Web Demo Music';    O = 'build\web_demo\music.pck';  Check = 'build\web_demo\music.pck' },
+      # The music preset is a resources-only pack: --export-pack, never --export-release
+      # (a release export would write a whole web page named music.pck; SESSION-LOG c863a18).
+      @{ N = 'ExportWebMusic'; P = 'Web Demo Music';    O = 'build\web_demo\music.pck';  Check = 'build\web_demo\music.pck'; Pack = $true },
       @{ N = 'ExportWindows';  P = 'Windows Prototype'; O = 'build\windows\ProjectForge.exe'; Check = 'build\windows\ProjectForge.exe' }
     )
     $exportOk = $true
@@ -350,7 +368,9 @@ if ($NoExport) {
       $outDir = Split-Path -Parent (Join-Path $script:WT $e.O)
       New-Item -ItemType Directory -Force -Path $outDir | Out-Null
       $before = Get-Date
-      $ok = Invoke-Gate -Name $e.N -Exe $Godot -ArgList @('--headless', '--path', '.', '--export-release', $e.P, ($e.O -replace '\\', '/')) -Marker ''
+      $mode = '--export-release'
+      if ($e.Pack) { $mode = '--export-pack' }
+      $ok = Invoke-Gate -Name $e.N -Exe $Godot -ArgList @('--headless', '--path', '.', $mode, $e.P, ($e.O -replace '\\', '/')) -Marker ''
       # A wrong preset name exits quietly: the file must exist and be new.
       $file = Join-Path $script:WT $e.Check
       $fresh = (Test-Path -LiteralPath $file) -and ((Get-Item -LiteralPath $file).LastWriteTime -ge $before.AddSeconds(-2))

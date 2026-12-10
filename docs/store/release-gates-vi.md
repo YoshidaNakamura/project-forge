@@ -29,7 +29,7 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
 3. Chạy các gate, mỗi gate một file log trong `build\gates\<nhãn>\` của worktree.
    Gate chỉ qua khi mã thoát 0 VÀ có dòng "PASSED" của nó.
 4. Chỉ khi mọi gate chặn đều qua: kiểm template web (thiếu thì chép từ `-WebTemplateSource`),
-   xuất "Web Demo", "Web Demo Music", "Windows Prototype", kiểm từng file ra là file mới
+   xuất "Web Demo" và "Windows Prototype" (`--export-release`), "Web Demo Music" (`--export-pack`, vì đây là gói nhạc chứ không phải trang web), kiểm từng file ra là file mới
    (tên preset sai thì Godot im lặng không xuất), chạy `tools\verify_export.py` (EXPORT_VERIFIED), in SHA-256.
 5. Ghi `summary.txt`; dòng cuối `RELEASE_GATES PASSED` hoặc `RELEASE_GATES FAILED: <tên gate>`.
    Mã thoát 0 = qua, 1 = có gate trượt, 2 = không khởi động được.
@@ -71,4 +71,5 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
   VISUAL_CHECK (renderer phần mềm lệch ảnh), xuất bản web (template tự build chỉ có trên máy Minh).
 - Script thử trên cloud bằng PowerShell 7.4 với Godot/Python giả: chạy đủ, gate trượt thì không xuất,
   sai commit dừng mã 2, worktree bẩn dừng, thiếu template báo rõ, `-Only` tách dấu phẩy đúng.
+- Soát bằng một phiên Claude ngữ cảnh mới: 2 lỗi thật đã sửa (gói nhạc phải dùng `--export-pack`; `-WorktreeDir` trỏ vào trong repo chính có thể detach bản checkout chính, nay bị chặn) + 2 lỗi nhỏ đã sửa (timeout giết cả cây tiến trình; kiểm Python thật bằng `--version`).
 - CHƯA KIỂM: chạy thật trên Windows PowerShell 5.1 ở HP (lần chạy đầu là lần thử thật).
