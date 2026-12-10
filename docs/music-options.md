@@ -82,3 +82,7 @@ Render 3 short listening samples in the cloud, without touching the game files: 
 
 - Real playtime of shift one (estimate 12-15 min from CONTEXT.md, not timed).
 - Whether ElevenLabs/Suno terms change again; re-read on the day of any purchase.
+
+## When samples become real files (note 10/12)
+
+The pck-trim branch (`claude/web-demo-pck-trim` @ f1be01f) makes the Web Demo music list accept **only cargo**. Any new track (intro cue, room tone, stems) must be added to that demo list as well, or the music pack is dropped.
