@@ -47,6 +47,8 @@ var url := ""
 var track_override: Array[String] = []
 ## The last MUSIC_PACK line printed to the console (and the browser's).
 var last_status := ""
+## The last "body and Content-Length differ" note, "" when they agreed.
+var length_note := ""
 
 var _http: HTTPRequest = null
 var _busy := false
@@ -194,8 +196,8 @@ func _finish_download(ok: bool, why := "") -> void:
 ## body cut short with result SUCCESS was cached, and Godot can hang loading
 ## a pack whose directory lies past its end. A whole pack starts GDPC, its
 ## directory and every file lie inside the body, and an unencoded body is as
-## long as its Content-Length. A gzip body arrives unpacked by the browser,
-## so its Content-Length (the packed size) is not compared.
+## Content-Length is only compared to note a difference: a gzip body arrives
+## unpacked by the browser, and the browser may hide that it was gzip.
 func _body_problem(body: PackedByteArray, headers: PackedStringArray) -> String:
 	var encoded := false
 	var length := -1
@@ -208,8 +210,14 @@ func _body_problem(body: PackedByteArray, headers: PackedStringArray) -> String:
 			encoded = true
 		elif name == "content-length" and parts[1].strip_edges().is_valid_int():
 			length = parts[1].strip_edges().to_int()
+	# A length that differs is only noted (second review of 83a2d64, and HP
+	# on itch 10/12: content-length 6761035 for an 8656292-byte unpacked body,
+	# with content-encoding gzip that the web HTTPRequest may not show us).
+	# Refusing on it would leave the web build silent again; the pack's own
+	# structure below decides.
+	length_note = ""
 	if not encoded and length >= 0 and length != body.size():
-		return "body %d bytes, Content-Length %d" % [body.size(), length]
+		length_note = "MUSIC_PACK note: body %d bytes, Content-Length %d (kept: the pack is whole)" % [body.size(), length]
 	if body.size() < 40 or body.slice(0, 4).get_string_from_ascii() != "GDPC":
 		return "body is not a pack (%d bytes)" % body.size()
 	var version := body.decode_u32(4)
@@ -239,6 +247,8 @@ func _body_problem(body: PackedByteArray, headers: PackedStringArray) -> String:
 		at += 16 + 16 + 4
 		if offset < 0 or size < 0 or base + offset + size > body.size():
 			return "pack file past the end"
+	if not length_note.is_empty():
+		print(length_note)
 	return ""
 
 

@@ -86,6 +86,14 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
   chạy đủ (lệch 15.675 điểm ảnh, 10/12). Muốn dựng ảnh mẫu thì lấy `build/visual/<pose>.actual.png` của lượt chạy đủ
   `--opening`, rồi chạy lại hai lần cho chắc.
 - `index.pck` không tất định: HP và Asus xuất cùng commit ra pck khác hash. So hash wasm và music.pck, không so pck.
+- Trên itch, `music.pck` đến với `content-encoding: gzip`, `content-length` 6761035 nhưng body đã giải nén 8656292 byte
+  (HP đo 10/12). Game không được từ chối gói vì lệch Content-Length: chỉ in `MUSIC_PACK note: ...`, cấu trúc pck quyết định.
+
+## Nợ kỹ thuật
+
+- Nhạc web (music_pack.gd, 10/12): gói `music.pck` đúng cấu trúc (header, danh mục, mọi file nằm trong body) nhưng byte
+  âm thanh bên trong hỏng vẫn được nhận và cache; khi đó bài nhạc có thể im hoặc rè tới khi nhạc đổi khóa cache.
+  Chưa sửa (soát khác hãng lần 2, không chặn). Cách sửa nếu cần: so md5 từng file trong danh mục pck với md5 ghi lúc xuất.
 
 ## Đã kiểm
 
