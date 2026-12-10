@@ -5271,3 +5271,42 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
   - HP only: VISUAL_CHECK (with and without --opening), EXIT_GATE, the
     exports, verify_export.py, Craft pre-push, butler. Commands and hand
     checks: /channel_private/forge-status.md in the project memory.
+- 2026-12-10 (cloud thread T1, Game Lab): INTRO CUTSCENE on branch
+  claude/intro-cutscene (from claude/b98-candidate 62bf006), by Minh's word
+  relayed by System Asus. No PR, not merged, nothing pushed to itch.
+  - scripts/ui/intro_cutscene.gd: six frames, 22 s, each answering one of
+    Minh's three questions (goal / experience / journey; storyboard in the
+    project memory forge-status.md). Repo art only (title starfield, crowd,
+    the three rooms' backdrops cut close, worker, camera still, wordmark),
+    black, captions, CRT noise and flicker; steady motion drops flicker,
+    pan and noise. No twist or ending in it.
+  - Any key, click, pad button or touch skips (after 0.4 s, so the title's
+    ENTER is not taken as a skip). Plays once, before shift one's opening
+    lines (option A), only where the opening trial is on; settings.json
+    intro_seen remembers it (seen or skipped). The title then offers WATCH
+    INTRO. configure_for_test turns it off, so the suite and the cert tools
+    run as before unless they set main.intro_cutscene = true.
+  - 8 strings in 8 languages (ui.*.po, my translations, no native read);
+    CJK faces re-cut (Fusion Pixel 2026.10.16).
+  - Tests first: tests/test_intro_cutscene.gd (65 red before the code), then
+    179 suites TESTS PASSED; check_translations 0 hard misses x8.
+  - tools/capture_intro.gd writes build/intro/<lang>/intro_<n>_<id>.png
+    (needs a window: run on the Asus/HP, not headless). Ran here under Xvfb
+    on a software renderer for en, vi, ja: frames draw as planned.
+  - NOT CHECKED: a real web export (nothreads) and play in a browser; the
+    look on a real GPU; the "Web CrazyGames"/"Windows Epic" presets get no
+    intro (no opening trial there). Merge with T2's pause-menu commit on
+    claude/b98-candidate still owed.
+- 2026-12-10 (cloud thread T1, cont.): INTRO WORDS REWRITTEN after Minh's
+  review ("too short, sounds like AI, not deep enough"). Same six pictures.
+  Branch claude/intro-cutscene merged with claude/b98-candidate 1367714 (no
+  conflicts). Two English scripts (docs/intro-script-options.md), a fresh
+  reviewer read them cold and scored them; A (the previous night auditor's
+  handover tape) shipped with the reviewer's edits. Words type in (45 chars/s)
+  under a "HANDOVER TAPE, NIGHT AUDIT" line, 18 px, up to 4 lines; each frame
+  holds for its own words at 15 chars/s in the player's language (CJK counts
+  double), 45-70 s in all in every language (en 65 s). 8 languages
+  rewritten for sense, not word for word; CJK re-cut. Suite TESTS PASSED,
+  check_translations 0 hard misses x8. NOT CHECKED: native read; real GPU;
+  in ja/zh the Latin letters (C, B, G, 2) draw smaller than the CJK at 18 px,
+  as they already do elsewhere in the game.

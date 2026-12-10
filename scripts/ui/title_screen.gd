@@ -18,6 +18,8 @@ const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const PROMPT_PATH := "Root/PromptLabel"
 const MENU_PATH := "Root/TitleMenu"
 const NEW_RUN_PROMPT := "ENTER — BEGIN SHIFT ONE"  # i18n
+## Offered once the intro cutscene has been seen (T1, 10/12).
+const WATCH_INTRO := "WATCH INTRO"  # i18n
 
 ## What the front door offers, in the order it offers it. One source of
 ## truth: the drawn menu reads this, the prompt label mirrors it in text,
@@ -310,6 +312,8 @@ func configure(resume_label: String, summary: Dictionary = {}) -> void:
 				"label": tr("REPLAY SHIFT %d") % (index + 1),
 				"note": tr("keeps what came before"),
 			})
+	if bool(summary.get("intro_seen", false)):
+		entries.append({"action": "intro", "label": tr(WATCH_INTRO), "note": ""})
 	# The settings, reachable before a shift starts: a player should not have
 	# to begin a run to turn the music down or take the full screen.
 	entries.append({"action": "settings", "label": tr("SETTINGS"), "note": ""})

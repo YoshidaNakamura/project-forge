@@ -1,0 +1,618 @@
+extends RefCounted
+
+## T1, 10/12/2026: an intro cutscene before shift one's opening lines.
+## Minh's brief (relayed by System Asus): a few frames that come on and cut
+## out with a flicker, enough for a newcomer to know three things -
+##   goal:       what this game is for,
+##   experience: what playing it will feel like,
+##   journey:    whether the road ahead is worth being curious about.
+## At most 25 seconds; any key, click or pad button skips; it plays by itself
+## only the first time (a flag in settings.json); afterwards the opening's
+## option A lines run as before. No twist or ending is told. Art from the
+## repo only. Written before the code (storyboard in forge-status.md).
+
+const SCENE := "res://scripts/ui/intro_cutscene.gd"
+const AUDIO_PLAYERS := [
+	"TensionBed", "TimeAdvanceCue", "ClueCue", "BoardReadyCue", "WarningCue",
+]
+## Minh, 10/12 rewrite: 45-70 s in all, 2-4 sentences a frame, typed in,
+## each frame held long enough to read at about 15 characters a second.
+const MIN_TOTAL := 45.0
+const MAX_SECONDS := 70.0
+const READ_CPS := 15.0
+## The first version's AI-sounding maxims, and the habits Minh named.
+const AI_TELLS := [
+	"Walk the bay.", "Check every seal.", "Each one hides something", "Find the truth",
+	"File your report.", "—", "Not just", "not only",
+]
+const QUESTIONS := ["goal", "experience", "journey"]
+## Words that would tell the twist, the ending or who did it.
+const SPOILERS := [
+	"weapon", "command", "frame", "framed", "mara", "bio-6", "k-black", "ending",
+	"ecolog", "lie", "lied", "cover-up", "conspiracy", "kill",
+]
+const LANGS := ["de", "es", "fr", "ja", "pt_BR", "ru", "vi", "zh_CN"]
+const ROW_PX := 600.0
+const FontFallbacks := preload("res://scripts/app/font_fallbacks.gd")
+## Art the scene may draw: the repo's own, no new image.
+const ALLOWED_ART := [
+	"res://assets/art/title_backdrop.png",
+	"res://assets/art/crowd_hd.png",
+	"res://assets/art/backdrops/cargo_backdrop.png",
+	"res://assets/art/worker.png",
+	"res://assets/art/surveillance.png",
+	"res://assets/art/backdrops/growth_backdrop.png",
+	"res://assets/art/backdrops/holding_backdrop.png",
+	"res://assets/ui/wordmark.png",
+]
+
+var _S = load("res://scripts/app/settings_service.gd")
+
+
+func run(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		a.is_true(false, "SceneTree required")
+		return
+	a.is_true(ResourceLoader.exists(SCENE), "intro: %s exists" % SCENE)
+	if not ResourceLoader.exists(SCENE):
+		return
+	_test_storyboard(a)
+	_test_no_spoilers(a)
+	_test_only_repo_art(a)
+	_test_web_safe(a)
+	_test_settings_flag(a)
+	_test_scene_alone(a)
+	_test_skip_inputs(a)
+	_test_steady_has_no_flicker(a)
+	_test_first_run_plays_then_opening(a)
+	_test_skip_in_game_then_opening(a)
+	_test_second_run_goes_straight_to_opening(a)
+	_test_not_without_the_opening_or_for_tests(a)
+	_test_replay_from_title(a)
+	_test_translated_and_fits(a)
+	_pin(-1)
+	TranslationServer.set_locale("en")
+	FontFallbacks.apply("")
+
+
+func _pin(value: int) -> void:
+	_S.set("opening_forced", value)
+
+
+func _frames() -> Array:
+	var consts: Dictionary = (load(SCENE) as Script).get_script_constant_map()
+	return consts.get("FRAMES", [])
+
+
+func _test_storyboard(a) -> void:
+	var frames := _frames()
+	a.is_true(frames.size() >= 4 and frames.size() <= 7, "intro: 4-7 frames (%d)" % frames.size())
+	var answered := {}
+	var scene = load(SCENE).new()
+	for frame in frames:
+		var text := String(frame.get("text", ""))
+		var sentences := _sentences(text)
+		a.is_true(sentences >= 2 and sentences <= 4, "intro: '%s' is 2-4 sentences (%d)" % [text, sentences])
+		for tell in AI_TELLS:
+			a.is_true(not text.contains(tell), "intro: no '%s' in '%s'" % [tell, text])
+		var answers := String(frame.get("answers", ""))
+		a.is_true(QUESTIONS.has(answers), "intro: '%s' answers one of Minh's three questions ('%s')" % [text, answers])
+		answered[answers] = true
+	for question in QUESTIONS:
+		a.is_true(answered.has(question), "intro: some frame answers '%s'" % question)
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		var total := 0.0
+		for frame in frames:
+			var shown := String(TranslationServer.translate(String(frame["text"])))
+			var seconds := float(scene.seconds_for(shown))
+			var reading := float(scene.reading_weight(shown)) / READ_CPS
+			a.is_true(seconds >= reading + 1.0, "intro: %s '%s' holds to be read (%.1f s for %.1f s of reading)" % [lang, shown, seconds, reading])
+			total += seconds
+		a.is_true(total >= MIN_TOTAL and total <= MAX_SECONDS, "intro: %s runs %d-%d s in all (%.1f)" % [lang, int(MIN_TOTAL), int(MAX_SECONDS), total])
+	TranslationServer.set_locale("en")
+	var sum := 0.0
+	for i in frames.size():
+		sum += float(scene.frame_seconds(i))
+	a.is_true(absf(float(scene.total_seconds()) - sum) < 0.001, "intro: total_seconds() is the frames' sum")
+	scene.free()
+
+
+func _sentences(text: String) -> int:
+	var count := 0
+	for i in text.length():
+		var ch := text[i]
+		if (ch == "." or ch == "?" or ch == "!") and (i == text.length() - 1 or text[i + 1] == " "):
+			count += 1
+	return count
+
+
+func _test_no_spoilers(a) -> void:
+	for frame in _frames():
+		var text := String(frame.get("text", "")).to_lower()
+		for word in SPOILERS:
+			var hit := false
+			for token in text.replace(".", " ").replace(",", " ").split(" ", false):
+				if token == word or (word.length() > 5 and token.begins_with(word)):
+					hit = true
+			a.is_true(not hit, "intro: no spoiler '%s' in '%s'" % [word, text])
+
+
+func _test_only_repo_art(a) -> void:
+	var source := String((load(SCENE) as Script).source_code)
+	var regex := RegEx.new()
+	regex.compile("res://[A-Za-z0-9_/.-]+\\.(png|jpg|jpeg|webp|svg)")
+	var used := 0
+	for found in regex.search_all(source):
+		var path := found.get_string()
+		used += 1
+		a.is_true(ALLOWED_ART.has(path), "intro: draws only the repo's own art (%s)" % path)
+		a.is_true(ResourceLoader.exists(path), "intro: %s is in the repo" % path)
+	a.is_true(used >= 4, "intro: frames are cut from the game's own art (%d images)" % used)
+
+
+## The web builds are single-threaded (nothreads template): nothing here may
+## start a thread or block the main loop.
+func _test_web_safe(a) -> void:
+	var source := String((load(SCENE) as Script).source_code)
+	for banned in ["Thread.new", "WorkerThreadPool", "Semaphore", "Mutex", "OS.delay", "await ", "JavaScriptBridge", "OS.execute"]:
+		a.is_true(not source.contains(banned), "intro: web-safe, no '%s'" % banned)
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	a.is_true(not presets.is_empty(), "intro: export_presets.cfg reads")
+	for block in presets.split("[preset."):
+		if not block.contains("opening_trial"):
+			continue
+		var name_at := block.find("name=\"")
+		var name := block.substr(name_at + 6, block.find("\"", name_at + 6) - name_at - 6) if name_at >= 0 else "?"
+		a.is_true(block.contains("export_filter=\"all_resources\""),
+			"intro: preset %s packs every resource, so the scene and its art ship" % name)
+		for path in ALLOWED_ART + [SCENE]:
+			var rel := String(path).trim_prefix("res://")
+			var excluded := false
+			for line in block.split("\n"):
+				if line.begins_with("exclude_filter="):
+					excluded = line.contains(rel)
+			a.is_true(not excluded, "intro: preset %s does not exclude %s" % [name, rel])
+
+
+func _test_settings_flag(a) -> void:
+	var path := "user://intro_flag_test_%d.json" % Time.get_ticks_usec()
+	var settings = _S.new(path)
+	a.is_true(settings.has_method("intro_seen") and settings.has_method("set_intro_seen"),
+		"settings: intro_seen() / set_intro_seen()")
+	if not settings.has_method("intro_seen"):
+		return
+	a.is_true(not settings.intro_seen(), "settings: a new player has not seen the intro")
+	settings.set_intro_seen(true)
+	settings.save_settings()
+	var again = _S.new(path)
+	again.load_settings()
+	a.is_true(again.intro_seen(), "settings: the flag survives a restart")
+	var broken := FileAccess.open(path, FileAccess.WRITE)
+	broken.store_string("{\"intro_seen\": \"yes\"}")
+	broken.close()
+	var odd = _S.new(path)
+	odd.load_settings()
+	a.is_true(not odd.intro_seen(), "settings: a non-bool flag reads as not seen")
+	settings.clear()
+
+
+func _scene(on_frame: Callable = Callable()):
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene = load(SCENE).new()
+	tree.root.add_child(scene)
+	if on_frame.is_valid():
+		scene.frame_shown.connect(on_frame)
+	scene.present()
+	return scene
+
+
+func _drop(scene) -> void:
+	if scene != null and is_instance_valid(scene):
+		if scene.get_parent() != null:
+			scene.get_parent().remove_child(scene)
+		scene.free()
+
+
+func _test_scene_alone(a) -> void:
+	var shown: Array[int] = []
+	var scene = _scene(func(index: int) -> void: shown.append(index))
+	var ended := [0]
+	scene.finished.connect(func() -> void: ended[0] += 1)
+	var frames := _frames()
+	a.is_true(not scene.is_over(), "scene: up once presented")
+	a.equals(scene.frame_index(), 0, "scene: opens on the first frame")
+	var total := float(scene.total_seconds())
+	var t := 0.0
+	while t < total + 0.5:
+		scene.step(0.1)
+		t += 0.1
+		if not scene.is_over():
+			var index := int(scene.frame_index())
+			if index >= 0 and index < frames.size():
+				var full := tr(String(frames[index]["text"]))
+				var now := String(scene.caption_text())
+				a.is_true(full.begins_with(now) and (now.is_empty() or scene.caption_visible()),
+					"scene: the caption is the frame's own words, typed so far ('%s')" % now)
+	a.is_true(scene.is_over(), "scene: over on its own after %.1f s" % total)
+	a.is_true(not scene.ended_by_skip(), "scene: ...not by a skip")
+	a.equals(ended[0], 1, "scene: finished is sent once")
+	a.equals(shown.size(), frames.size(), "scene: every frame was shown (%s)" % str(shown))
+	scene.skip()
+	a.equals(ended[0], 1, "scene: a skip after the end sends nothing more")
+	_drop(scene)
+	# seek() for the capture tool: a moment of any frame, still and reproducible.
+	var still = _scene()
+	for i in frames.size():
+		still.seek_frame(i)
+		a.equals(int(still.frame_index()), i, "scene: seek_frame(%d) lands on it" % i)
+		a.is_true(still.caption_visible(), "scene: frame %d's words are up when seeked" % i)
+		a.is_true(not still.is_over(), "scene: seeking does not end it")
+	_drop(still)
+	# The words type in, then stand whole until the cut.
+	var typing = _scene()
+	var first := tr(String(frames[0]["text"]))
+	typing.seek(0.6)
+	var early := String(typing.caption_text())
+	a.is_true(early.length() > 0 and early.length() < first.length(), "scene: early in a frame only part of the words is up (%d of %d)" % [early.length(), first.length()])
+	typing.seek(float(typing.frame_seconds(0)) - 0.5)
+	a.equals(String(typing.caption_text()), first, "scene: before the cut every word is up")
+	a.is_true(not String(typing.source_text()).is_empty(), "scene: a source line says whose words these are")
+	_drop(typing)
+
+
+func _press_key(code: Key, echo := false) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.pressed = true
+	key.echo = echo
+	return key
+
+
+func _test_skip_inputs(a) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	var pad_start := InputEventJoypadButton.new()
+	pad_start.button_index = JOY_BUTTON_START
+	pad_start.pressed = true
+	var cases := {
+		"a letter key (X)": _press_key(KEY_X),
+		"ENTER": _press_key(KEY_ENTER),
+		"ESC": _press_key(KEY_ESCAPE),
+		"SPACE": _press_key(KEY_SPACE),
+		"an arrow key": _press_key(KEY_UP),
+		"a left click": click,
+		"a right click": right,
+		"pad A": pad,
+		"pad START": pad_start,
+	}
+	for label in cases:
+		var scene = _scene()
+		scene.step(0.6)
+		scene._input(cases[label])
+		a.is_true(scene.is_over() and scene.ended_by_skip(), "skip: %s ends the intro" % label)
+		_drop(scene)
+	# Not skipped: a held key's repeat, a release, the stick drifting, the mouse moving.
+	var release := _press_key(KEY_X)
+	release.pressed = false
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = 0.4
+	var move := InputEventMouseMotion.new()
+	move.relative = Vector2(3, 1)
+	var quiet := {"a key repeat": _press_key(KEY_ENTER, true), "a key release": release, "the stick": stick, "the mouse moving": move}
+	for label in quiet:
+		var scene = _scene()
+		scene.step(0.6)
+		scene._input(quiet[label])
+		a.is_true(not scene.is_over(), "skip: %s does not end it" % label)
+		_drop(scene)
+	# The key that began the shift is not taken as a skip: a short guard.
+	# One long frame (a hidden tab, a hitch) does not run it out unseen.
+	var hitch = _scene()
+	hitch._process(30.0)
+	a.is_true(not hitch.is_over(), "skip: one 30 s frame does not end the intro")
+	_drop(hitch)
+	var early = _scene()
+	early.step(0.05)
+	early._input(_press_key(KEY_ENTER))
+	a.is_true(not early.is_over(), "skip: a press in the first instant (the title's ENTER) does not skip it")
+	_drop(early)
+	var hinted = _scene()
+	hinted.step(0.6)
+	a.is_true(not String(hinted.skip_hint_text()).is_empty(), "skip: a line says any key skips")
+	_drop(hinted)
+
+
+func _test_steady_has_no_flicker(a) -> void:
+	var was: bool = UiMotion.steady
+	UiMotion.steady = true
+	var scene = _scene()
+	var frames := _frames()
+	var first := float(scene.frame_seconds(0))
+	var dark := 0
+	var t := 0.0
+	while t < first - 0.35:
+		scene.seek(t)
+		if float(scene.light()) < 0.99:
+			dark += 1
+		t += 0.02
+	a.equals(dark, 0, "steady motion: no flicker inside a frame")
+	_drop(scene)
+	UiMotion.steady = false
+	var flicker = _scene()
+	var seen_dark := false
+	t = 0.0
+	while t < 0.5:
+		flicker.seek(t)
+		if float(flicker.light()) < 0.5:
+			seen_dark = true
+		t += 0.02
+	a.is_true(seen_dark, "default motion: the frame flickers on")
+	_drop(flicker)
+	UiMotion.steady = was
+
+
+# --- In the game --------------------------------------------------------------
+
+
+func _boot(a, tag: String, save_root: String = ""):
+	if save_root.is_empty():
+		save_root = "user://saves_test_intro_%s_%d" % [tag, Time.get_ticks_usec()]
+	var tree := Engine.get_main_loop() as SceneTree
+	var packed: PackedScene = load("res://scenes/main.tscn")
+	if packed == null:
+		a.is_true(false, "scenes/main.tscn should load")
+		return null
+	var main = packed.instantiate()
+	for player_name in AUDIO_PLAYERS:
+		var audio := main.get_node_or_null(player_name)
+		if audio != null:
+			main.remove_child(audio)
+			audio.free()
+	main.configure_for_test(save_root)
+	if "intro_cutscene" in main:
+		main.intro_cutscene = true
+	if main.progress != null and main.progress.has_method("clear"):
+		main.progress.clear()
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	return main
+
+
+func _fresh(a, tag: String, save_root: String = ""):
+	var main = _boot(a, tag, save_root)
+	if main == null:
+		return null
+	main._dismiss_title()
+	return main
+
+
+func _cleanup(main, keep_settings := false) -> void:
+	if main.saves != null and main.saves.has_method("clear_saves"):
+		main.saves.clear_saves()
+	if not keep_settings and main.settings != null and main.settings.has_method("clear"):
+		main.settings.clear()
+	if main.progress != null and main.progress.has_method("clear"):
+		main.progress.clear()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and main.get_parent() == tree.root:
+		tree.root.remove_child(main)
+	main.free()
+
+
+func _has(a, main, method: String) -> bool:
+	var ok: bool = main.has_method(method)
+	a.is_true(ok, "Main has %s()" % method)
+	return ok
+
+
+func _seen_on_disk(save_root: String) -> bool:
+	var settings = _S.new(save_root + "_settings.json")
+	settings.load_settings()
+	return settings.has_method("intro_seen") and bool(settings.intro_seen())
+
+
+func _test_first_run_plays_then_opening(a) -> void:
+	_pin(1)
+	var root := "user://saves_test_intro_first_%d" % Time.get_ticks_usec()
+	var main = _fresh(a, "first", root)
+	if main == null:
+		return
+	if not _has(a, main, "intro_up"):
+		_cleanup(main)
+		return
+	a.is_true(main.intro_up(), "game: a first shift one opens on the intro")
+	a.is_true(not main.opening_up(), "game: the opening lines wait for it")
+	a.is_true(main._is_modal_ui_open(), "game: the intro holds the player still")
+	if main.player != null and "controls_enabled" in main.player:
+		main._sync_player_controls()
+		a.is_true(not main.player.controls_enabled, "game: the player cannot walk under it")
+	a.is_true(not main.dialogue.visible, "game: no briefing over it")
+	a.is_true(not _seen_on_disk(root), "game: not marked seen while it plays")
+	var scene = main.intro
+	scene.step(float(scene.total_seconds()) + 0.1)
+	a.is_true(not main.intro_up(), "game: the intro ends on its own")
+	a.is_true(main.opening_up(), "game: then the opening's lines (option A) start")
+	var lines: Array = main.opening_lines()
+	a.equals(String(lines[1]), "Walk with the arrow keys.", "game: ...with option A's key line")
+	a.is_true(_seen_on_disk(root), "game: the intro is marked seen in settings.json")
+	main.opening.step(float(main.opening.total_seconds()) + 0.1)
+	a.is_true(not main._is_modal_ui_open(), "game: after both, nothing holds the player")
+	if main.player != null and "controls_enabled" in main.player:
+		a.is_true(main.player.controls_enabled, "game: the player can walk")
+	_cleanup(main)
+	_pin(-1)
+
+
+func _test_skip_in_game_then_opening(a) -> void:
+	_pin(1)
+	var root := "user://saves_test_intro_skip_%d" % Time.get_ticks_usec()
+	var main = _fresh(a, "skip", root)
+	if main == null or not main.has_method("intro_up") or not main.intro_up():
+		a.is_true(false, "game: the intro is up to skip")
+		if main != null:
+			_cleanup(main)
+		_pin(-1)
+		return
+	main.intro.step(0.6)
+	main.intro._input(_press_key(KEY_X))
+	a.is_true(not main.intro_up(), "game: one key skips the intro")
+	a.is_true(main.opening_up(), "game: the opening lines follow a skip too")
+	a.is_true(_seen_on_disk(root), "game: a skipped intro counts as seen")
+	_cleanup(main)
+	_pin(-1)
+
+
+func _test_second_run_goes_straight_to_opening(a) -> void:
+	_pin(1)
+	var root := "user://saves_test_intro_twice_%d" % Time.get_ticks_usec()
+	var first = _fresh(a, "twice1", root)
+	if first == null or not first.has_method("intro_up"):
+		if first != null:
+			_cleanup(first)
+		_pin(-1)
+		return
+	if first.intro_up():
+		first.intro.step(float(first.intro.total_seconds()) + 0.1)
+	_cleanup(first, true)
+	var second = _fresh(a, "twice2", root)
+	if second == null:
+		_pin(-1)
+		return
+	a.is_true(not second.intro_up(), "game: the second launch does not play the intro again")
+	a.is_true(second.opening_up(), "game: it opens on the opening lines straight away")
+	_cleanup(second)
+	_pin(-1)
+
+
+func _test_not_without_the_opening_or_for_tests(a) -> void:
+	_pin(0)
+	var off = _fresh(a, "no_opening")
+	if off != null:
+		a.is_true(off.has_method("intro_up") and not off.intro_up(), "game: no intro where the opening is switched off")
+		_cleanup(off)
+	_pin(1)
+	var root := "user://saves_test_intro_harness_%d" % Time.get_ticks_usec()
+	var tree := Engine.get_main_loop() as SceneTree
+	var main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	for player_name in AUDIO_PLAYERS:
+		var audio := main.get_node_or_null(player_name)
+		if audio != null:
+			main.remove_child(audio)
+			audio.free()
+	main.configure_for_test(root)
+	tree.root.add_child(main)
+	if main.content.is_empty():
+		main.boot()
+	main._dismiss_title()
+	a.is_true(main.has_method("intro_up") and not main.intro_up(),
+		"game: the test harness (and the cert tools) see no intro unless they ask")
+	a.is_true(main.opening_up(), "game: ...the opening is up as before")
+	_cleanup(main)
+	_pin(-1)
+
+
+func _test_replay_from_title(a) -> void:
+	_pin(1)
+	var root := "user://saves_test_intro_title_%d" % Time.get_ticks_usec()
+	var unseen = _boot(a, "title0", root)
+	if unseen == null:
+		_pin(-1)
+		return
+	a.is_true(not _has_entry(unseen, "intro"), "title: no WATCH INTRO before the intro was seen")
+	_cleanup(unseen)
+	var seen_settings = _S.new(root + "_settings.json")
+	if seen_settings.has_method("set_intro_seen"):
+		seen_settings.set_intro_seen(true)
+		seen_settings.save_settings()
+	var main = _boot(a, "title1", root)
+	if main == null:
+		_pin(-1)
+		return
+	a.is_true(_has_entry(main, "intro"), "title: WATCH INTRO is offered once it was seen")
+	var index := _entry_index(main, "intro")
+	if index >= 0 and main.has_method("intro_up"):
+		main.title_screen.selected = index
+		main._activate_title_choice()
+		a.is_true(main.intro_up(), "title: WATCH INTRO plays the intro")
+		a.is_true(main.title_screen.visible, "title: ...over the title, which stays")
+		main.intro.step(0.6)
+		main.intro._input(_press_key(KEY_ENTER))
+		a.is_true(not main.intro_up(), "title: a key ends the replay")
+		a.is_true(main.title_screen.visible, "title: back on the title")
+		a.is_true(not main.opening_up(), "title: no shift or opening was started by it")
+		a.is_true(not main._title_dismissed, "title: the title was not dismissed")
+	_cleanup(main)
+	_pin(-1)
+
+
+func _has_entry(main, action: String) -> bool:
+	return _entry_index(main, action) >= 0
+
+
+func _entry_index(main, action: String) -> int:
+	if main.title_screen == null or not "entries" in main.title_screen:
+		return -1
+	var entries: Array = main.title_screen.entries
+	for i in entries.size():
+		if String(entries[i].get("action", "")) == action:
+			return i
+	return -1
+
+
+func _test_translated_and_fits(a) -> void:
+	var consts: Dictionary = (load(SCENE) as Script).get_script_constant_map()
+	var size := int(consts.get("CAPTION_SIZE", 0))
+	var max_lines := int(consts.get("CAPTION_LINES", 0))
+	var box: Rect2 = consts.get("BOX", Rect2())
+	a.is_true(size >= 12, "intro: the words are at least 12 px (%d)" % size)
+	var width := box.size.x - 20.0
+	var strings: Array[String] = []
+	for frame in _frames():
+		strings.append(String(frame["text"]))
+	var short: Array[String] = [String(consts.get("SKIP_HINT", "")), String(consts.get("SOURCE", ""))]
+	var title_consts: Dictionary = (load("res://scripts/ui/title_screen.gd") as Script).get_script_constant_map()
+	short.append(String(title_consts.get("WATCH_INTRO", "")))
+	for english in strings + short:
+		a.is_true(not english.is_empty(), "intro: a string to translate")
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		FontFallbacks.apply("" if lang == "en" else lang)
+		var font := _font()
+		for english in strings + short:
+			var shown := String(TranslationServer.translate(english))
+			if lang != "en":
+				a.is_true(shown != english, "intro: %s has '%s' translated" % [lang, english])
+		if font == null:
+			continue
+		var line_h := font.get_height(size)
+		for english in strings:
+			var shown := String(TranslationServer.translate(english))
+			var height := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
+			var lines := int(roundf(height / line_h))
+			a.is_true(lines <= max_lines, "intro: %s words fit %d lines of %d px (%d): '%s'" % [lang, max_lines, int(width), lines, shown])
+		for english in short:
+			var shown := String(TranslationServer.translate(english))
+			var px := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			a.is_true(px <= ROW_PX * 0.5, "intro: %s '%s' fits its corner (%.0f px)" % [lang, shown, px])
+	TranslationServer.set_locale("en")
+	FontFallbacks.apply("")
+	# Glyphs: test_cjk_coverage checks every ja / zh_CN msgstr against the cut faces.
+
+
+func _font() -> Font:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.default_font != null:
+		return theme.default_font
+	return ThemeDB.fallback_font

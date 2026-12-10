@@ -365,6 +365,38 @@ msgstr ""
 msgid "pause"
 msgstr ""
 
+#: scripts/ui/intro_cutscene.gd
+msgid "If you're hearing this, they gave you my nights. Every bunk on this ship is shared, so someone's asleep in yours already."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Read the stripe. I caught two wrong tags last week."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove. If the Lane 2 clock's off again, note which way."
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "Press any key to skip"
+msgstr ""
+
+#: scripts/ui/intro_cutscene.gd
+msgid "HANDOVER TAPE, NIGHT AUDIT"
+msgstr ""
+
 #: scripts/ui/language_picker.gd scripts/ui/pause_menu.gd
 msgid "LANGUAGE"
 msgstr ""
@@ -653,6 +685,10 @@ msgstr ""
 
 #: scripts/ui/title_screen.gd
 msgid "ENTER — BEGIN SHIFT ONE"
+msgstr ""
+
+#: scripts/ui/title_screen.gd
+msgid "WATCH INTRO"
 msgstr ""
 
 #: scripts/ui/title_screen.gd

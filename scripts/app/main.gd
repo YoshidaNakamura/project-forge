@@ -38,6 +38,11 @@ var pause_menu
 var final_choice
 var shift_log
 var opening: Control = null
+## The intro cutscene (scripts/ui/intro_cutscene.gd): up before shift one's
+## opening lines, the first time only. Tests and the cert tools leave it off
+## (configure_for_test) unless they turn it on.
+var intro: Control = null
+var intro_cutscene := true
 var music_bed: AudioStreamPlayer
 var tension_bed: AudioStreamPlayer
 var _music_pack: Node = null
@@ -247,6 +252,7 @@ var focus_note_on_web: bool = OS.has_feature("web")
 
 func configure_for_test(save_root: String) -> void:
 	language_picker = false
+	intro_cutscene = false
 	_music_pack_test_off = true
 	if _music_pack != null:
 		_music_pack.on_web = false
@@ -618,7 +624,10 @@ func _present_briefing() -> void:
 		_sync_player_controls()
 		return
 	if use_opening:
-		_start_opening()
+		if _intro_wanted():
+			_start_intro(false)
+		else:
+			_start_opening()
 		_sync_player_controls()
 		return
 	dialogue.present(String(briefing.get("speaker", "")), String(briefing.get("text", "")))
@@ -640,6 +649,51 @@ const OPENING_WHO := "You check the cargo at night."  # i18n
 const OPENING_WHERE := "Walk with the arrow keys."  # i18n
 const OPENING_GOAL := "Do tonight's three tasks, then file the report."  # i18n
 const OPENING_FIRST_STEP_LINE_INDEX := 3
+
+
+func intro_up() -> bool:
+	return intro != null and is_instance_valid(intro) \
+			and intro.has_method("is_over") and not intro.is_over()
+
+
+## Once, before the first opening: a player who has seen or skipped it is not
+## shown it again (settings.json intro_seen); the title offers it after that.
+func _intro_wanted() -> bool:
+	return intro_cutscene and settings != null and settings.has_method("intro_seen") \
+			and not settings.intro_seen()
+
+
+## from_title: WATCH INTRO on the title plays it over the title and goes back
+## there; otherwise the opening's lines follow it.
+func _start_intro(from_title: bool) -> void:
+	_drop_intro()
+	var layer := CanvasLayer.new()
+	layer.name = "IntroLayer"
+	layer.layer = 35
+	add_child(layer)
+	intro = load("res://scripts/ui/intro_cutscene.gd").new()
+	layer.add_child(intro)
+	intro.finished.connect(_on_intro_finished.bind(from_title))
+	intro.present()
+
+
+func _drop_intro() -> void:
+	if intro != null and is_instance_valid(intro):
+		var parent := intro.get_parent()
+		intro.queue_free()
+		if parent is CanvasLayer and parent.name == "IntroLayer":
+			parent.queue_free()
+	intro = null
+
+
+func _on_intro_finished(from_title: bool) -> void:
+	_drop_intro()
+	if settings != null and settings.has_method("set_intro_seen") and not settings.intro_seen():
+		settings.set_intro_seen(true)
+		settings.save_settings()
+	if not from_title:
+		_start_opening()
+	_sync_player_controls()
 
 
 func opening_up() -> bool:
@@ -900,6 +954,7 @@ func _progress_summary() -> Dictionary:
 		"chapter_count": chapter_paths.size(),
 		"endings_found": progress.endings_seen().size(),
 		"endings_total": (endings.content.get("endings", {}) as Dictionary).size(),
+		"intro_seen": settings != null and settings.has_method("intro_seen") and settings.intro_seen(),
 	}
 	if _demo_later_save:
 		summary["new_game_only"] = true
@@ -924,6 +979,8 @@ func _activate_title_choice() -> void:
 				_request_quit()
 		"replay":
 			_ask_to_replay(int(entry.get("index", 0)))
+		"intro":
+			_start_intro(true)
 		_:
 			_dismiss_title()
 
@@ -2875,6 +2932,8 @@ func _is_log_key(event: InputEvent) -> bool:
 
 func _is_modal_ui_open() -> bool:
 	if language_picker_open():
+		return true
+	if intro_up():
 		return true
 	if opening_up():
 		return true
