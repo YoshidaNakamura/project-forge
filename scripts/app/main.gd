@@ -2095,6 +2095,11 @@ func _on_final_choice(choice_id: String) -> void:
 ## last card already showed. The salt is random, so a second pass must not
 ## encode again.
 func _make_completion_code() -> void:
+	# A store build (portal, Epic, the sold Windows Full) has no form to send a
+	# code to: none is minted and none reaches progress.json, where a beta
+	# build opened on the same profile would show it (T26).
+	if SettingsService.store_build():
+		return
 	if _completion_code.is_empty() and not _ending.is_empty():
 		var true_count := 0
 		for pillar in pillars:

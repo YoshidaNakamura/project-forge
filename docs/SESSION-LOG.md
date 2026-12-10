@@ -5335,3 +5335,15 @@ first; append new entries at the end. Read docs/CONTEXT.md sections 1-6 first.
     draw_string and the hidden key-row labels are checked through their
     data, not pixels; an FRG code is still minted into progress.json
     (never shown). HP only: export "Windows Full", run the exe, VISUAL_CHECK.
+- 2026-12-10 (cloud thread T26, Game Lab): STORE BUILDS MINT NO FRG CODE,
+  on claude/full-sell, from Copilot CP-FULL's finding on 00aed2e (System
+  Asus). _make_completion_code() ran before the store_build() guard, so
+  Windows Full (and Epic/portal) wrote an FRG code to progress.json that a
+  beta build on the same profile then showed with the form. Now it returns
+  at once on a store build: nothing minted, nothing written.
+  - Test first in tests/test_t22_windows_full.gd: play to the ending through
+    _on_final_choice, read progress.json raw (no FRG, ending recorded), then
+    open the same profile as Windows Prototype (no kept code): red 5 ->
+    green. Also checks the raw file after shift one holds no FS1 (already
+    true: the FS1 guard comes before minting). Suite TESTS PASSED; RUN_CERT
+    --full PASSED (28 shots, 0 bad of 1464 frames).

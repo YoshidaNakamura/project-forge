@@ -40,6 +40,7 @@ func run(a) -> void:
 	_shift_one(a)
 	_progress_and_links(a)
 	_desktop_rules(a)
+	_saved_file(a)
 	_pin(-1)
 	TranslationServer.set_locale("en")
 
@@ -156,7 +157,8 @@ func _sign_off(a, lang: String) -> void:
 
 func _shift_one(a) -> void:
 	var helper = ShiftOneHelper.new()
-	var main = helper._boot(a, "user://saves_test_t22_s1_%d" % Time.get_ticks_usec())
+	var root := "user://saves_test_t22_s1_%d" % Time.get_ticks_usec()
+	var main = helper._boot(a, root)
 	if main == null:
 		return
 	main._dismiss_title()
@@ -173,6 +175,12 @@ func _shift_one(a) -> void:
 	a.equals(String(main._card_form_code), "", "full: no form key is armed after shift one")
 	a.equals(String(main.dialogue.form_pair), "", "full: the card's key row has no form key")
 	a.is_true(not bool(main._demo_end_up), "full: shift one does not end the game (it is not the demo)")
+	# T26: nothing is minted for the form either, so nothing reaches the save.
+	main.progress.save_progress()
+	var raw := FileAccess.get_file_as_string(root + "_progress.json")
+	a.is_true(not raw.is_empty(), "full: progress.json is written after shift one")
+	a.is_true(RegEx.create_from_string(CODE).search(raw) == null, "full: progress.json holds no FS1 code after shift one")
+	a.equals(String(main._shift_one_code), "", "full: no FS1 code is minted in memory")
 	main.dialogue.dismiss()
 	a.is_true(main.advance_to_next_chapter(), "full: shift two follows shift one")
 	helper._cleanup(main)
@@ -230,3 +238,43 @@ func _desktop_rules(a) -> void:
 	tree.root.remove_child(menu)
 	menu.free()
 	settings.clear()
+
+
+## T26 (Copilot CP-FULL on 00aed2e): the sign-off hid the code, but the run
+## still minted an FRG code and wrote it to progress.json, where the same
+## profile's Windows Prototype then showed it with the form. The sold build
+## must not mint it and must not write it. Read the file itself, not the
+## guarded getter.
+func _saved_file(a) -> void:
+	_pin(1)
+	var helper = CompletionHelper.new()
+	var root := "user://saves_test_t22_save_%d" % Time.get_ticks_usec()
+	var main = helper._boot(root)
+	if main == null:
+		a.is_true(false, "Main boots")
+		return
+	main._dismiss_title()
+	main._dialogue_queue.clear()
+	if main.dialogue != null:
+		main.dialogue.dismiss()
+	main.pillars = [
+		{"chapter_id": "a", "hypothesis": "x", "is_canonical": true},
+		{"chapter_id": "b", "hypothesis": "y", "is_canonical": true},
+		{"chapter_id": "c", "hypothesis": "z", "is_canonical": true},
+	]
+	main._on_final_choice("redirect")
+	a.is_true(not main._ending.is_empty(), "full: the run resolves an ending")
+	a.equals(String(main._completion_code), "", "full: no completion code is minted")
+	a.equals(String(main.progress.completion_code()), "", "full: progress keeps no completion code")
+	var raw := FileAccess.get_file_as_string(root + "_progress.json")
+	a.is_true(raw.contains("redirect"), "full: progress.json records the ending")
+	a.is_true(RegEx.create_from_string(CODE).search(raw) == null, "full: progress.json holds no FRG code")
+	helper._free(main)
+	# The same profile opened by the beta build (Windows Prototype).
+	_pin(0)
+	var beta = helper._boot(root)
+	if beta != null:
+		a.equals(String(beta.progress.completion_code()), "", "same profile in Windows Prototype: no FRG code was kept")
+		a.equals(String(beta.stored_completion_code()), "", "...so its pause menu and SETTINGS show none")
+		helper._cleanup(beta)
+	_pin(1)
