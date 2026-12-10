@@ -14,7 +14,8 @@ extends RefCounted
 ## (and, over the pause, goes to the title), X the shift log (and the credits
 ## on the title), START pauses, SELECT starts a new game from the sign-off,
 ## the left stick and the D-pad move. Y opens the form from a card that
-## carries the form pair (B108). Running text is not re-worded for O: an O in
+## carries the form pair (B108); over the pause, where Y is the title, X
+## opens it and the pause footer draws it as X (PAUSE_FORM_GLYPH). Running text is not re-worded for O: an O in
 ## a sentence is a letter, so line() leaves it.
 
 const GROUP := "input_glyphs"
@@ -128,6 +129,19 @@ static func is_form_key(event: InputEvent) -> bool:
 		return true
 	var latin := key.keycode >= KEY_A and key.keycode <= KEY_Z
 	return key.physical_keycode == KEY_O and not latin
+
+
+## The pause menu's form button on a pad. Y opens the form from a card, but
+## over the pause Y goes to the title; X answers nothing else there (it is
+## the shift log's in play and the credits' on the title, both shut while the
+## pause is up).
+const PAUSE_FORM_BUTTON := JOY_BUTTON_X
+const PAUSE_FORM_GLYPH := "X"
+
+
+static func is_pause_pad_form(event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == PAUSE_FORM_BUTTON
 
 
 static func key(name: String) -> String:
