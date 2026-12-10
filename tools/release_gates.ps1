@@ -220,8 +220,8 @@ $plan = @(
   @{ N = 'Translations';   K = 'translations' },
   @{ N = 'CodeChecker';    K = 'python'; S = 'tools\test_check_completion_code.py'; M = 'CHECKER TESTS PASSED' },
   @{ N = 'Visual';         K = 'godot'; S = 'res://tools/visual_check.gd'; M = 'VISUAL_CHECK PASSED' },
-  @{ N = 'VisualOpening';  K = 'godot'; S = 'res://tools/visual_check.gd'; U = @('--opening'); M = 'VISUAL_CHECK PASSED'; Soft = $true;
-     Note = 'known: opening_lines picture is the old text until rebuilt with --update on this machine' },
+  # Blocking since 1367714 (10/12): the opening_lines picture now shows opening A.
+  @{ N = 'VisualOpening';  K = 'godot'; S = 'res://tools/visual_check.gd'; U = @('--opening'); M = 'VISUAL_CHECK PASSED' },
   @{ N = 'RunCert';        K = 'godot'; S = 'res://tools/playtest_run.gd'; M = 'RUN_CERT PASSED' },
   @{ N = 'RunCertPad';     K = 'godot'; S = 'res://tools/playtest_run.gd'; U = @('--pad'); M = 'RUN_CERT PASSED'; R = $true },
   @{ N = 'RunCertVi';      K = 'godot'; S = 'res://tools/playtest_run.gd'; U = @('--lang=vi'); M = 'RUN_CERT PASSED'; R = $true },

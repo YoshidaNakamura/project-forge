@@ -43,7 +43,7 @@ Tắt Godot và ProjectForge trước, script sẽ từ chối chạy nếu th�
 | Tr-vi … Tr-ru | `check_translations.py` x8 ngôn ngữ, 0 hard miss | có | |
 | CodeChecker | `test_check_completion_code.py` | có | |
 | Visual | `visual_check.gd` | có | |
-| VisualOpening | `visual_check.gd -- --opening` (chỉ CẢNH BÁO, không chặn: ảnh mẫu opening_lines còn chữ cũ) | có | |
+| VisualOpening | `visual_check.gd -- --opening` (chặn như các gate khác từ 1367714, khi ảnh mẫu opening_lines đã là câu A) | có | |
 | RunCert, RunCertReload | `playtest_run.gd`, `-- --reload` | có | |
 | RunCertPad, RunCertVi, RunCertOpening | `-- --pad`, `-- --lang=vi`, `-- --opening` | có | có |
 | Walk, WalkOpening | `playtest_walk.gd` (+ `--opening`) | có | |
