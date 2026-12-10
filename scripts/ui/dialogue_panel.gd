@@ -1124,8 +1124,12 @@ func swap_body_line(old_line: String, new_line: String) -> void:
 		return
 	lines[at] = new_line
 	var keep_typing := _revealing
+	var shown := body_label.visible_characters
 	_set_body(_speaker, "\n".join(lines))
-	if not keep_typing:
+	if _veiling:
+		# The cover is still stepping in: the words wait for it, then type.
+		body_label.visible_characters = shown
+	elif not keep_typing:
 		body_label.visible_characters = -1
 	_layout()
 

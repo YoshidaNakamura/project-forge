@@ -269,7 +269,7 @@ func _process(_delta: float) -> bool:
 				"chapter %d payoff card is titled with its conclusion title (got '%s')" % [_chapter + 1, title])
 			_shot("ch%d_filed" % (_chapter + 1))
 			if _demo:
-				_stage = 20
+				_stage = 30
 				_walkout = 0
 				return false
 			if main.advance_to_next_chapter():
@@ -368,8 +368,10 @@ func _process(_delta: float) -> bool:
 				# used to see 0 and had only the printed line to go by.
 				quit(1)
 			return true
-		20:
-			# `--demo`: on to the demo's end card, its words all out.
+		30:
+			# `--demo`: on to the demo's end card, its words all out. Stages
+			# 30-31 are the demo's own: 18-26 belong to `--reload`, and match
+			# runs the first arm that fits.
 			var up: bool = bool(main._demo_end_up) and main.dialogue != null and main.dialogue.visible \
 				and main.dialogue.ceremony_keys_shown()
 			if not up:
@@ -390,9 +392,9 @@ func _process(_delta: float) -> bool:
 			# A tab the browser refuses: the stand-in opener says no.
 			main.form_opener = func(_url: String) -> bool: return false
 			_tap_code(KEY_O)
-			_stage = 21
+			_stage = 31
 			return false
-		21:
+		31:
 			var body := "" if main.dialogue == null else String(main.dialogue.body_label.text)
 			_check(body.contains(tr(main.COMPLETION_CODE_HINT)), "a blocked tab puts the 'note it down' line on the card")
 			_shot("demo_end_card_blocked")

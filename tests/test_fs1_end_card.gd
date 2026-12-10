@@ -62,6 +62,7 @@ func run(a) -> void:
 	_fits(a)
 	_device_follows(a)
 	_main_joins_group(a)
+	_device_change_under_veil(a)
 	_write_failed(a)
 	_d._pin(0)
 	_full_game_unchanged(a)
@@ -380,6 +381,24 @@ func _refresh(main) -> void:
 	if main.has_method("refresh_glyphs"):
 		main.call("refresh_glyphs")
 	main.dialogue.refresh_glyphs()
+
+
+## A device change while the cover steps in does not show the words early:
+## they wait for the cover and then type as always (review of f9ed237).
+func _device_change_under_veil(a) -> void:
+	var main = _end_card(a, "veil")
+	if main == null:
+		return
+	main.dialogue._veiling = true
+	main.dialogue.body_label.visible_characters = 0
+	InputGlyphs.pad = true
+	_refresh(main)
+	a.equals(main.dialogue.body_label.visible_characters, 0, "device change under the cover: the words stay hidden")
+	a.is_true(_lines(String(main.dialogue.body_label.text)).has(InputGlyphs.key("O") + String(main.tr(_send(main))).substr(1)),
+		"device change under the cover: ...and the line is already the pad's")
+	InputGlyphs.pad = false
+	main.dialogue._veiling = false
+	_d._cleanup(main)
 
 
 ## main joins the glyph group in _ready, so the watch's call reaches it.
