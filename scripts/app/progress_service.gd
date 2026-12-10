@@ -62,6 +62,14 @@ var _last_shift_one_code: String = ""
 var _unsaved := false
 ## Monotonic save generation; 0 until the first save or load supplies one.
 var _saves_count: int = 0
+## Shift one's play so far in this run, in ms (T25, 10/12): the demo's clock
+## adds to it, it is written at each whole minute, and the FS1 code freezes it.
+var _shift_one_play_ms: int = 0
+## Whole minutes of play behind _last_shift_one_code, rounded up; -1 unknown.
+## It rides the feedback form's link in a box of its own, never in the code.
+var _shift_one_minutes: int = -1
+## A running count larger than this is garbage on disk (about 11.5 days).
+const PLAY_MS_MAX := 1000000000
 
 
 func _init(path: String = DEFAULT_PATH) -> void:
@@ -155,9 +163,50 @@ func shift_one_code() -> String:
 func record_shift_one_code(code: String) -> Dictionary:
 	if not _shift_one_code_ok(code):
 		return {"ok": false, "error": "not a shift-one code"}
+	# The end card's retry records the same code again: it keeps its minutes.
+	if code != _last_shift_one_code or _shift_one_minutes < 0:
+		_shift_one_minutes = _minutes_of(_shift_one_play_ms)
+		_shift_one_play_ms = 0
 	_shift_one_code = code
 	_last_shift_one_code = code
 	return save_progress()
+
+
+## Shift one's play in this run so far, in ms; 0 after its code froze it.
+func shift_one_play_ms() -> int:
+	return _shift_one_play_ms
+
+
+## Whole minutes (rounded up) of play behind last_shift_one_code(); -1 when
+## none was counted. Not part of any code.
+func shift_one_minutes() -> int:
+	return _shift_one_minutes
+
+
+## Main's play clock adds time really played on shift one. Written only when
+## a whole minute is crossed, so a reload loses less than a minute and the
+## browser's storage is not written every frame.
+func add_shift_one_play(ms: int) -> void:
+	if ms <= 0:
+		return
+	var before := _shift_one_play_ms
+	_shift_one_play_ms = mini(before + ms, PLAY_MS_MAX)
+	if floori(_shift_one_play_ms / 60000.0) != floori(before / 60000.0):
+		save_progress()
+
+
+## A new game: shift one's count starts again. The last code keeps its minutes.
+func reset_shift_one_play() -> void:
+	if _shift_one_play_ms == 0:
+		return
+	_shift_one_play_ms = 0
+	save_progress()
+
+
+static func _minutes_of(ms: int) -> int:
+	if ms <= 0:
+		return -1
+	return int(ceil(float(ms) / 60000.0))
 
 
 ## True while a kept code (or anything else) is newer than progress.json:
@@ -357,6 +406,15 @@ func _load_fields_from_data(data: Dictionary) -> void:
 		_last_shift_one_code = _shift_one_code
 
 	_saves_count = _stored_saves(data.get("saves", null))
+	# Absent on every file before T25. Garbage is "nothing counted".
+	_shift_one_play_ms = 0
+	var stored_ms: Variant = data.get("shift_one_play_ms", null)
+	if _whole_number(stored_ms) and int(stored_ms) > 0 and int(stored_ms) <= PLAY_MS_MAX:
+		_shift_one_play_ms = int(stored_ms)
+	_shift_one_minutes = -1
+	var stored_minutes: Variant = data.get("shift_one_minutes", null)
+	if _whole_number(stored_minutes) and int(stored_minutes) >= 1 and int(stored_minutes) <= floori(PLAY_MS_MAX / 60000.0):
+		_shift_one_minutes = int(stored_minutes)
 
 
 ## A whole number 0 or more. Missing or malformed counts as 0.
@@ -431,6 +489,11 @@ func _progress_payload() -> Dictionary:
 		payload["last_shift_one_code"] = _last_shift_one_code
 	if not _replay_request.is_empty():
 		payload["replay_request"] = _replay_request
+	# Omitted until shift one has been played (T25), so older shapes stay put.
+	if _shift_one_play_ms > 0:
+		payload["shift_one_play_ms"] = _shift_one_play_ms
+	if _shift_one_minutes >= 1:
+		payload["shift_one_minutes"] = _shift_one_minutes
 	return payload
 
 
@@ -462,6 +525,8 @@ func clear() -> void:
 	_completion_code = ""
 	_shift_one_code = ""
 	_last_shift_one_code = ""
+	_shift_one_play_ms = 0
+	_shift_one_minutes = -1
 	_saves_count = 0
 	if _mirror != null:
 		_mirror.call("clear", MIRROR_SLOT)

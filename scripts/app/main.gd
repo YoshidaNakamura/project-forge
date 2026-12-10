@@ -102,6 +102,10 @@ const FORM_URL := "https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW
 const FORM_RUN_ENTRY := "entry.262892784"
 ## The form's box for a progress code (FP1-).
 const FORM_PROGRESS_ENTRY := "entry.1607015164"
+## The form's box for the minutes shift one was really played (T25, 10/12):
+## "" until Minh adds the question to the form and gives its entry id. While
+## it is empty the address is exactly what it was before.
+const FORM_MINUTES_ENTRY := ""
 ## An extra way onto the form. The "note it down" lines stay for a player
 ## whose browser will not open the tab.
 const FORM_KEY := "O open the form"  # i18n
@@ -179,6 +183,14 @@ var _completion_code := ""
 var _card_form_code: String = ""
 ## Tests set it so nothing really opens.
 var form_opener: Callable = Callable()
+## The minutes box the game fills: FORM_MINUTES_ENTRY (tests set their own).
+var form_minutes_entry: String = FORM_MINUTES_ENTRY
+## Shift one's play clock runs (demo only) from the moment its controls first
+## come on in this session until its FS1 code is kept at REPORT FILED (T25).
+var _shift_one_clock_on := false
+## False between a focus-out and the next focus-in: alt-tab, or a click on the
+## itch page around the frame (keys stop reaching the game). Not play.
+var _window_focused := true
 # The target the player is standing at, and the bracket that marks it. The
 # marker is a child of the current room so it can never outlive the door it
 # points at.
@@ -1064,6 +1076,10 @@ func _restart_run() -> void:
 	_payoff_owed_chapter_id = ""
 	if _demo() and progress != null and progress.has_method("forget_shift_one_code"):
 		progress.forget_shift_one_code()
+	# A new game's shift one is timed from 0 (T25).
+	_shift_one_clock_on = false
+	if progress != null and progress.has_method("reset_shift_one_play"):
+		progress.reset_shift_one_play()
 	if progress != null and progress.has_method("request_replay"):
 		progress.request_replay(0, [])
 	if is_inside_tree():
@@ -1189,7 +1205,10 @@ func _wire_pause_menu() -> void:
 ## The only place a form URL is made. Empty on a store build, and when
 ## neither code is one the form's boxes can hold. Nothing about the player
 ## is ever added.
-static func form_url(run_code: String, progress_code: String) -> String:
+## `minutes` (T25) go in their own box, only beside an FS1 code, only when
+## `minutes_entry` is set and at least one whole minute was counted.
+static func form_url(run_code: String, progress_code: String, minutes: int = -1,
+		minutes_entry: String = FORM_MINUTES_ENTRY) -> String:
 	if SettingsService.store_build():
 		return ""
 	var run := run_code if _is_form_code(run_code, "^(FRG|FS1)-[0-9A-Z]{4}-[0-9A-Z]{4}$") else ""
@@ -1201,7 +1220,18 @@ static func form_url(run_code: String, progress_code: String) -> String:
 		url += "&" + FORM_RUN_ENTRY + "=" + run.uri_encode()
 	if not progress.is_empty():
 		url += "&" + FORM_PROGRESS_ENTRY + "=" + progress.uri_encode()
+	if not minutes_entry.is_empty() and minutes >= 1 and run.begins_with("FS1-"):
+		url += "&" + minutes_entry + "=" + str(minutes)
 	return url
+
+
+## The minutes behind `code` when it is the last kept FS1 code; -1 otherwise.
+func _form_minutes(code: String) -> int:
+	if progress == null or not progress.has_method("shift_one_minutes"):
+		return -1
+	if code.is_empty() or code != String(progress.last_shift_one_code()):
+		return -1
+	return int(progress.shift_one_minutes())
 
 
 ## A code is put on the form only when the whole string is one the box accepts.
@@ -1245,7 +1275,7 @@ func _open_form(url: String) -> bool:
 func _on_card_form_requested() -> void:
 	if _card_form_code.is_empty():
 		return
-	var ok := _open_form(form_url(_card_form_code, ""))
+	var ok := _open_form(form_url(_card_form_code, "", _form_minutes(_card_form_code), form_minutes_entry))
 	dialogue.set_form_pair(tr(FORM_KEY) if ok else tr(FORM_BLOCKED))
 	# The demo card's send line gives way to the "note it down" line, the
 	# one way left when no tab opens.
@@ -1257,7 +1287,8 @@ func _on_card_form_requested() -> void:
 
 ## The menu stays open. The footer says when the tab did not.
 func _on_pause_form_requested() -> void:
-	var ok := _open_form(form_url(pause_menu.completion_code, pause_menu.progress_code))
+	var ok := _open_form(form_url(pause_menu.completion_code, pause_menu.progress_code,
+			_form_minutes(pause_menu.completion_code), form_minutes_entry))
 	pause_menu.form_blocked = not ok
 
 
@@ -1325,7 +1356,28 @@ func clock_frame(now_msec: int, paused: bool) -> void:
 					hud._redraw()
 		if _first_step_hint_until > prev:
 			_first_step_hint_until += elapsed
+	elif _counts_shift_one_play():
+		progress.add_shift_one_play(elapsed)
 	_clock_prev_msec = now_msec
+
+
+## Shift one is being played (T25): the demo, shift one, begun in this
+## session, its code not yet kept, no title or language picker over it.
+func _counts_shift_one_play() -> bool:
+	if not _shift_one_clock_on or not _demo() or not _window_focused:
+		return false
+	# A store build has no form to send the minutes to.
+	if SettingsService.store_build():
+		return false
+	if progress == null or not progress.has_method("add_shift_one_play"):
+		return false
+	if not String(progress.shift_one_code()).is_empty():
+		return false
+	if chapter_paths.find(chapter_path) != 0:
+		return false
+	if title_screen != null and title_screen.visible:
+		return false
+	return not language_picker_open()
 
 
 ## F11 and ALT+ENTER, the full-screen keys, are taken in _input, before any
@@ -1983,6 +2035,8 @@ func _maybe_record_began() -> void:
 	if dialogue != null and dialogue.visible:
 		return
 	_record_milestone(ProgressService.BEGAN)
+	if _demo():
+		_shift_one_clock_on = true
 
 
 func _record_filed_shift(shift_index: int) -> void:
@@ -4123,10 +4177,12 @@ func _notification(what: int) -> void:
 			_request_quit()
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_window_focused = false
 		_save_where_standing()
 		if focus_note_on_web:
 			_show_focus_note()
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_window_focused = true
 		_hide_focus_note()
 
 
