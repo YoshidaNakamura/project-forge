@@ -7,6 +7,8 @@ extends RefCounted
 ## The two storefront presets (CrazyGames, Epic) are not part of this batch
 ## and keep their features; the music packs carry none.
 
+const ExeVersionInfo := preload("res://tests/test_exe_version_info.gd")
+
 const WANT := [
 	["Windows Prototype", "opening_trial"],
 	["Web", "opening_trial"],
@@ -41,5 +43,9 @@ func run(a) -> void:
 			"Web Demo: %s still equals Web's" % key)
 	a.equals(String(cfg.get_value("preset.0", "export_path", "")), "build/windows/ProjectForge.exe", "Windows Prototype keeps its export path")
 	a.equals(String(cfg.get_value("preset.1", "export_path", "")), "build/web/index.html", "Web keeps its export path")
-	a.equals(String(cfg.get_value("preset.0.options", "application/file_version", "")), "0.97.0.0", "Windows Prototype keeps file version 0.97.0.0")
-	a.equals(String(cfg.get_value("preset.4.options", "application/file_version", "")), "0.97.0.0", "Windows Epic keeps file version 0.97.0.0")
+	# The batch left the exe's version alone. Which number that is moves with
+	# each release (test_exe_version_info: one past the last RELEASED build),
+	# so it is read from there, not pinned: both Windows presets carry it.
+	var version := "0.%d.0.0" % (ExeVersionInfo.new()._last_released() + 1)
+	a.equals(String(cfg.get_value("preset.0.options", "application/file_version", "")), version, "Windows Prototype keeps the build's file version %s" % version)
+	a.equals(String(cfg.get_value("preset.4.options", "application/file_version", "")), version, "Windows Epic keeps the build's file version %s" % version)
