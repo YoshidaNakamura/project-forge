@@ -271,6 +271,8 @@ func configure_for_test(save_root: String) -> void:
 
 
 func _ready() -> void:
+	# The demo end card's send line names the device's key (refresh_glyphs).
+	add_to_group(InputGlyphs.GROUP)
 	var watch := preload("res://scripts/ui/input_device_watch.gd").new()
 	watch.name = "InputDeviceWatch"
 	add_child(watch)
@@ -1787,6 +1789,20 @@ func _present_demo_end() -> void:
 	_sync_player_controls()
 
 
+## The device changed (input_device_watch calls the group): the demo end
+## card's send line follows it. Once a blocked tab has put "note it down"
+## in its place there is nothing to swap, and that line stays (T13).
+func refresh_glyphs() -> void:
+	if not _demo_end_up or dialogue == null or not dialogue.has_method("swap_body_line"):
+		return
+	var now := _form_send_line()
+	if now == _demo_send_line:
+		return
+	if String(dialogue.body_label.text).split("\n").has(_demo_send_line):
+		dialogue.swap_body_line(_demo_send_line, now)
+		_demo_send_line = now
+
+
 ## The send line in the device's words: its leading O is pad Y. Only that
 ## first key is swapped; InputGlyphs.line() leaves O alone on purpose.
 ## Every language keeps the ASCII O (check_translations guards key letters).
@@ -1854,11 +1870,18 @@ func _demo_shift_one_code() -> String:
 		var kept := String(progress.shift_one_code())
 		if not kept.is_empty():
 			_shift_one_code = kept
+			# Kept, but its write was refused (at filing): try again now, and
+			# tell the player if the store still says no (T13).
+			if progress.has_method("unsaved") and bool(progress.unsaved()):
+				_tell_save_failed(progress.save_progress())
 			return kept
 	var code := _mint_shift_one_code()
 	_shift_one_code = code
 	if progress != null and progress.has_method("record_shift_one_code"):
-		progress.record_shift_one_code(code)
+		var written: Variant = progress.record_shift_one_code(code)
+		if typeof(written) == TYPE_DICTIONARY and not bool((written as Dictionary).get("ok", false)):
+			push_warning("shift-one code not written: %s" % str((written as Dictionary).get("error", "unknown")))
+			_tell_save_failed(written)
 	return code
 
 

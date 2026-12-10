@@ -30,6 +30,9 @@ const FairPlay := preload("res://tests/test_story_fair_play.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const CompletionCode := preload("res://scripts/app/completion_code.gd")
 const InputGlyphs := preload("res://scripts/ui/input_glyphs.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+const FontFallbacks := preload("res://scripts/app/font_fallbacks.gd")
+const ProgressService := preload("res://scripts/app/progress_service.gd")
 const DialoguePanelScript := preload("res://scripts/ui/dialogue_panel.gd")
 ## Called through a plain variable, so the suite still parses (and fails
 ## by assertion) against a panel that lacks the new helpers.
@@ -57,6 +60,9 @@ func run(a) -> void:
 	_blocked_tab(a)
 	_pad_line(a)
 	_fits(a)
+	_device_follows(a)
+	_main_joins_group(a)
+	_write_failed(a)
 	_d._pin(0)
 	_full_game_unchanged(a)
 	_d._pin(-1)
@@ -104,8 +110,15 @@ func _ready_to_file(main) -> String:
 
 
 ## Boot the demo, file shift one with report 1, stop on the end card.
-func _end_card(a, tag: String):
+func _end_card(a, tag: String, lang := ""):
 	var root := "user://saves_test_fs1_card_%s_%d" % [tag, Time.get_ticks_usec()]
+	# The game reads its language from settings at boot (main.gd applies it
+	# and resets the locale), so a locale set before boot is not enough
+	# (T13, Copilot finding 1: the fit loop measured English nine times).
+	if not lang.is_empty():
+		var s = SettingsService.new(root + "_settings.json")
+		s.set_language(lang)
+		s.save_settings()
 	var main = _d._boot(a, root)
 	if main == null:
 		return null
@@ -302,11 +315,14 @@ func _pad_line(a) -> void:
 func _fits(a) -> void:
 	for code in LANGS:
 		for scale in [1.0, 1.25, 1.5]:
-			var settings_root := "user://saves_test_fs1_fit_%s_%d" % [code, Time.get_ticks_usec()]
-			TranslationServer.set_locale(code)
-			var main = _end_card(a, "fit_%s_%s" % [code, str(scale)])
+			var main = _end_card(a, "fit_%s_%s" % [code, str(scale)], code)
 			if main == null:
 				continue
+			FontFallbacks.apply("" if code == "en" else code)
+			a.equals(TranslationServer.get_locale(), code, "[%s x%s] the card is built in that language" % [code, str(scale)])
+			a.is_true(String(main.dialogue.body_label.text).contains(String(main.tr(_send(main)))) \
+				and (code == "en" or not String(main.dialogue.body_label.text).contains(SEND_EN)),
+				"[%s x%s] the card's send line is the translated one" % [code, str(scale)])
 			var panel = main.dialogue
 			panel.set_text_scale(scale)
 			var rect: Rect2 = panel._ceremony_body_rect()
@@ -322,7 +338,110 @@ func _fits(a) -> void:
 			a.is_true(rect.position.y >= DialoguePanelScript.CEREMONY_BODY_CEILING,
 				"[%s x%s] the body stays under the ceiling" % [code, str(scale)])
 			_d._cleanup(main)
+	FontFallbacks.apply("")
 	TranslationServer.set_locale("en")
+
+
+# ------------------------------------------------------ T13 (2): device change
+
+## The device changes while the card is up: the send line follows it (the
+## input watch calls refresh_glyphs on the group), and a blocked tab still
+## swaps that line for "note it down".
+func _device_follows(a) -> void:
+	for start_pad in [false, true]:
+		InputGlyphs.pad = start_pad
+		var main = _end_card(a, "follow_%s" % str(start_pad))
+		if main == null:
+			continue
+		var tag := "pad %s -> %s" % [str(start_pad), str(not start_pad)]
+		InputGlyphs.pad = not start_pad
+		# What input_device_watch's call_group reaches. The suite's mains are
+		# not inside a running tree, so the group call is checked by source
+		# below and made here by hand.
+		_refresh(main)
+		var want: String = InputGlyphs.key("O") + String(main.tr(_send(main))).substr(1)
+		var lines := _lines(String(main.dialogue.body_label.text))
+		a.is_true(lines.has(want), "[%s] the send line follows the device (%s)" % [tag, want])
+		main.form_opener = func(_url: String) -> bool: return false
+		main._on_card_form_requested()
+		var after := _lines(String(main.dialogue.body_label.text))
+		a.is_true(after.has(main.tr(main.COMPLETION_CODE_HINT)), "[%s] a blocked tab after the change still shows 'note it down'" % tag)
+		a.is_true(not after.has(want), "[%s] ...in place of the send line" % tag)
+		# Changing back after the swap leaves "note it down" alone.
+		InputGlyphs.pad = start_pad
+		_refresh(main)
+		a.is_true(_lines(String(main.dialogue.body_label.text)).has(main.tr(main.COMPLETION_CODE_HINT)),
+			"[%s] changing back keeps 'note it down'" % tag)
+		_d._cleanup(main)
+	InputGlyphs.pad = false
+
+
+func _refresh(main) -> void:
+	if main.has_method("refresh_glyphs"):
+		main.call("refresh_glyphs")
+	main.dialogue.refresh_glyphs()
+
+
+## main joins the glyph group in _ready, so the watch's call reaches it.
+func _main_joins_group(a) -> void:
+	var source := FileAccess.get_file_as_string("res://scripts/app/main.gd")
+	var at := source.find("func _ready() -> void:")
+	var body := source.substr(at, 400) if at >= 0 else ""
+	a.is_true(body.contains("add_to_group(InputGlyphs.GROUP)"), "main joins the input-glyph group in _ready")
+
+
+# ------------------------------------------------------ T13 (3): a failed write
+
+## A progress store that refuses every write.
+class RefusingProgress extends ProgressService:
+	var refuse := true
+	func _write_progress_file(text: String) -> Dictionary:
+		if refuse:
+			return {"ok": false, "error": "refused on purpose by test_fs1_end_card"}
+		return super(text)
+
+
+## The code minted at filing could not be written: the player is told (the
+## banner a failed checkpoint uses), and the next chance to write it (the
+## end card) writes it.
+func _write_failed(a) -> void:
+	var root := "user://saves_test_fs1_refuse_%d" % Time.get_ticks_usec()
+	var main = _d._boot(a, root)
+	if main == null:
+		return
+	var path: String = main.progress._path
+	var refusing := RefusingProgress.new(path)
+	main.progress = refusing
+	main._web_override = 1
+	var hyp := _ready_to_file(main)
+	var filed: Dictionary = main.submit_report(hyp)
+	a.is_true(bool(filed.get("ok", false)), "refused: precondition - the report is accepted")
+	var code := String(refusing.shift_one_code())
+	a.is_true(not code.is_empty(), "refused: the code is still kept in memory")
+	a.is_true(main.recovery_notice != null and main.recovery_notice.visible,
+		"refused: the player is told the save was not kept")
+	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	a.is_true(typeof(on_disk) != TYPE_DICTIONARY or String((on_disk as Dictionary).get("shift_one_code", "")) != code,
+		"refused: precondition - the code is not on disk")
+	# Storage works again: the end card writes the kept code.
+	refusing.refuse = false
+	_d._pump_to_card(main)
+	a.is_true(main._demo_end_up, "refused: the end card comes up")
+	a.equals(_code_on(String(main.dialogue.body_label.text)), code, "refused: the card shows the code kept at filing")
+	var later: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	a.is_true(typeof(later) == TYPE_DICTIONARY and String((later as Dictionary).get("shift_one_code", "")) == code,
+		"refused then working: the end card writes the code to progress.json")
+	_d._cleanup(main)
+	# The service says when a write failed.
+	var direct := RefusingProgress.new("user://test_fs1_refuse_direct_%d.json" % Time.get_ticks_usec())
+	var said: Variant = direct.call("record_shift_one_code", "FS1-KGSG-743A")
+	a.is_true(typeof(said) == TYPE_DICTIONARY and not bool((said as Dictionary).get("ok", true)),
+		"record_shift_one_code answers the failed write")
+	a.is_true(direct.has_method("unsaved") and bool(direct.call("unsaved")), "the service knows the code is not on disk")
+	direct.refuse = false
+	direct.record_shift_one_code("FS1-KGSG-743A")
+	a.is_true(direct.has_method("unsaved") and not bool(direct.call("unsaved")), "...until a write works")
+	direct.clear()
 
 
 # ------------------------------------------------------ the full game

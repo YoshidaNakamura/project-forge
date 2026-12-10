@@ -58,6 +58,8 @@ var _shift_one_code: String = ""
 ## The last valid FS1 code record_shift_one_code() accepted, kept across a new
 ## game so the pause menu and title SETTINGS still answer after forget.
 var _last_shift_one_code: String = ""
+## The last save_progress() was refused: memory is ahead of the file.
+var _unsaved := false
 ## Monotonic save generation; 0 until the first save or load supplies one.
 var _saves_count: int = 0
 
@@ -148,12 +150,20 @@ func shift_one_code() -> String:
 ## Written at once so a reload during the demo's end card still has the
 ## string. Anything that is not that shift-one code is left unread: it must
 ## not replace a kept code, and must not touch the file.
-func record_shift_one_code(code: String) -> void:
+## Answers the write: a refused write leaves the code in memory only, and
+## unsaved() true until a later write works (T13, 10/12).
+func record_shift_one_code(code: String) -> Dictionary:
 	if not _shift_one_code_ok(code):
-		return
+		return {"ok": false, "error": "not a shift-one code"}
 	_shift_one_code = code
 	_last_shift_one_code = code
-	save_progress()
+	return save_progress()
+
+
+## True while a kept code (or anything else) is newer than progress.json:
+## the last write was refused.
+func unsaved() -> bool:
+	return _unsaved
 
 
 ## The last valid FS1 code kept on this machine, "" until one has been recorded.
@@ -395,7 +405,9 @@ func save_progress() -> Dictionary:
 	var text: String = JSON.stringify(_progress_payload())
 	var written: Dictionary = _write_progress_file(text)
 	if not written.get("ok", false):
+		_unsaved = true
 		return written
+	_unsaved = false
 	_mirror_write(MIRROR_SLOT, text)
 	return {"ok": true}
 
