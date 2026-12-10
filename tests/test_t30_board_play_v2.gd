@@ -46,16 +46,46 @@ func _state_rules(a) -> void:
 	a.equals(state.true_link_count(), 0, "A wrong link is not a true one")
 	a.equals(state.add_relation("mara", "was_at", "bay_c"), true, "A true link draws")
 	a.equals(state.true_link_count(), 1, "and counts as true")
+	a.equals(state.locked_keys(), [], "one true link of two locks nothing")
 	a.equals(state.add_relation("mara", "was_at", "bay_c"), true, "Drawn twice")
 	a.equals((state.snapshot()["relations"] as Array).size(), 2, "it stands once")
-	var saved: Dictionary = state.snapshot()
-	var again := CaseBoardState.new()
-	again.configure(schema)
-	a.equals(again.restore(saved), true, "On: a board with a wrong link restores")
-	a.equals(again.snapshot(), saved, "as it was saved")
 	a.equals(state.remove_relation("mara", "authorized", "bay_c"), true, "A drawn link comes back off")
 	a.equals(state.remove_relation("mara", "authorized", "bay_c"), false, "once")
-	a.equals(state.true_link_count(), 1, "the true one stays")
+	a.equals(state.add_relation("mara", "authorized", "bay_c"), true, "and draws again")
+	a.equals(state.add_relation("command_access", "authorized", "bay_c"), true, "A second true link draws")
+	a.equals(state.locked_keys(), ["mara|was_at|bay_c", "command_access|authorized|bay_c"], "and the two lock")
+	a.equals(state.stamps_earned(), 1, "one stamp")
+	a.equals(state.remove_relation("mara", "was_at", "bay_c"), false, "A locked link stays")
+	a.equals(state.drafts_count(), 1, "One unchecked link left")
+	for link in [["seal_marks", "contradicts", "mara"], ["time_2314", "supports", "seal_marks"], ["bay_c", "supports", "mara"]]:
+		a.equals(state.add_relation(link[0], link[1], link[2]), true, "unchecked %s" % [link])
+	a.equals(state.drafts_count(), 4, "Four unchecked links")
+	a.equals(state.drafts_full(), true, "is the most")
+	a.equals(state.add_relation("mara", "supports", "bay_c"), false, "A fifth unchecked link is refused")
+	a.equals(state.add_relation("seal_marks", "moved_accessed", "bay_c"), false, "a true one too")
+	var saved: Dictionary = state.snapshot()
+	a.equals(saved.get("locked", []), ["mara|was_at|bay_c", "command_access|authorized|bay_c"], "The locks are saved")
+	var again := CaseBoardState.new()
+	again.configure(schema)
+	a.equals(again.restore(saved), true, "On: a board with wrong links and locks restores")
+	a.equals(again.snapshot(), saved, "as it was saved")
+	a.equals(again.remove_relation("mara", "was_at", "bay_c"), false, "and its locks hold")
+	var forged := saved.duplicate(true)
+	forged["locked"] = ["mara|authorized|bay_c"]
+	var forged_board := CaseBoardState.new()
+	forged_board.configure(schema)
+	a.equals(forged_board.restore(forged), false, "A save locking a wrong link is not this board's")
+	forged["locked"] = []
+	a.equals(forged_board.restore(forged), true, "while the same save without that lock is")
+	var bare := {}
+	bare["board"] = schema.duplicate(true)
+	(bare["board"] as Dictionary).erase("link_check")
+	var plain := CaseBoardState.new()
+	plain.configure(bare["board"])
+	a.equals(plain.link_threshold(), 3, "A board with no link_check checks in threes")
+	a.equals(state.link_threshold(), 2, "Shift one's board checks in twos")
+	a.equals(_chapter_board("res://content/chapter_2.json").get("link_check"), 3.0, "Shift two's data says three")
+	a.equals(_chapter_board("res://content/chapter_3.json").get("link_check"), 3.0, "Shift three's data says three")
 	SettingsService.board_v2_forced = 0
 	var strict := CaseBoardState.new()
 	strict.configure(schema)
@@ -140,51 +170,80 @@ func _on(a) -> void:
 		a.is_true(verbs.has(String((relation as Dictionary).get("relation", ""))),
 			"On: the verbs include %s" % (relation as Dictionary).get("relation", ""))
 	a.equals(verbs.size(), _unique_verbs(main).size(), "On: each verb offered once")
+	# T30b: shift one checks in twos (its board's link_check), the rest in threes.
+	a.equals(main.board.link_threshold(), 2, "On: shift one checks links in twos (content data)")
 	_draw(a, board_ui, "mara", "authorized", "bay_c")
-	_draw(a, board_ui, "seal_marks", "contradicts", "mara")
-	_draw(a, board_ui, "time_2314", "supports", "seal_marks")
-	a.equals((main.board.snapshot()["relations"] as Array).size(), 3, "On: three wrong links stand")
-	a.equals(canvas.link_stamp_text(), "", "On: three wrong links stamp nothing")
+	a.equals(canvas.link_stamp_text(), "", "On: a wrong link stamps nothing")
 	_draw(a, board_ui, "mara", "was_at", "bay_c")
-	_draw(a, board_ui, "command_access", "authorized", "bay_c")
-	a.equals(canvas.link_stamp_text(), "", "On: two true links stamp nothing")
+	a.equals(canvas.link_stamp_text(), "", "On: one true link stamps nothing")
 	# ESC mid-link steps back, not out of the board.
 	_pick(board_ui, "node", "seal_marks")
 	board_ui._accept_current()
 	a.equals(board_ui.link_step, 1, "On: a first card picked, the verb is next")
+	a.equals(_hint(board_ui), tr(board_ui.HINT_LINK_BACK), "On: mid-link the key row says pick and ESC back")
 	board_ui._unhandled_input(_press("ui_cancel"))
 	a.equals(board_ui.link_step, 0, "On: ESC goes back to the first card")
 	a.equals(board_ui.visible, true, "On: and leaves the board up")
-	_draw(a, board_ui, "seal_marks", "moved_accessed", "bay_c")
-	var stamp: String = canvas.link_stamp_text()
-	a.equals(stamp, tr(canvas.LINK_STAMP), "On: the third true link stamps THREE LINKS HOLD")
-	for node_id in board_ui.node_ids:
-		a.is_true(not stamp.contains(board_ui._node_label(node_id)), "On: the stamp names no card")
-	a.equals(main.board.true_link_count(), 3, "On: three of six links on the board are true")
-	# Taking a link back off: from the first step's list.
-	_pick(board_ui, "link", "mara|authorized|bay_c")
-	board_ui._accept_current()
-	a.equals((main.board.snapshot()["relations"] as Array).size(), 5, "On: a drawn link comes off from the list")
-	a.equals(canvas.link_stamp_text(), tr(canvas.LINK_STAMP), "On: the true ones still hold")
-	# A stamp earned stays: taking a true link off must not show which it was
-	# (fresh review T30: remove-and-watch was a free oracle).
-	_pick(board_ui, "link", "mara|was_at|bay_c")
-	board_ui._accept_current()
-	a.equals(main.board.true_link_count(), 2, "On: a true link taken off")
-	a.equals(canvas.link_stamp_text(), tr(canvas.LINK_STAMP), "On: and the stamp stays, telling nothing")
+	a.equals(_hint(board_ui), tr(board_ui.HINT_LINK), "On: on CONNECTIONS the key row names choosing links, not pinning")
+	a.is_true(not _hint(board_ui).contains("pin") and not _hint(board_ui).contains("evidence"),
+		"On: no 'pin' or 'evidence' in CONNECTIONS' key row (got '%s')" % _hint(board_ui))
 	# A click on the hint row's ESC pair mid-link steps back, as ESC does.
 	_pick(board_ui, "node", "mara")
 	board_ui._accept_current()
-	a.equals(board_ui.link_step, 1, "On: a first piece picked again")
 	board_ui._take_click(board_ui._close_pair_rect().get_center())
 	a.equals(board_ui.link_step, 0, "On: a click on ESC steps back")
 	a.equals(board_ui.visible, true, "On: and does not close the board")
+	# The second true link: the stamp, and the two true links lock and show.
+	_draw(a, board_ui, "command_access", "authorized", "bay_c")
+	var stamp: String = canvas.link_stamp_text()
+	a.equals(stamp, tr(canvas.STAMP_WORDS[2]), "On: the second true link stamps TWO LINKS HOLD")
+	for node_id in board_ui.node_ids:
+		a.is_true(not stamp.contains(board_ui._node_label(node_id)), "On: the stamp names no card")
+	a.equals(main.board.locked_keys(), ["mara|was_at|bay_c", "command_access|authorized|bay_c"],
+		"On: the two true links lock")
+	a.equals(main.board.is_locked("mara", "authorized", "bay_c"), false, "On: the wrong one does not")
+	var locked_choice := _choice(board_ui, "link", "mara|was_at|bay_c")
+	a.equals(bool(locked_choice.get("locked", false)), true, "On: the list shows a locked link as locked")
+	a.is_true(_placed_text(board_ui).contains(tr(board_ui.HOLDS)), "On: the readout marks the links that hold")
+	_pick(board_ui, "link", "mara|was_at|bay_c")
+	board_ui._accept_current()
+	a.equals(main.board.true_link_count(), 2, "On: a locked link cannot be taken off")
+	a.is_true(not board_ui._refused_line.is_empty(), "On: and the readout says so")
+	# Four unchecked links at most.
+	a.equals(main.board.drafts_count(), 1, "On: one unchecked link stands")
+	_draw(a, board_ui, "seal_marks", "contradicts", "mara")
+	_draw(a, board_ui, "time_2314", "supports", "seal_marks")
+	_draw(a, board_ui, "bay_c", "supports", "mara")
+	a.equals(main.board.drafts_count(), 4, "On: four unchecked links")
+	_pick(board_ui, "node", "seal_marks")
+	board_ui._accept_current()
+	a.equals(board_ui.link_step, 0, "On: a fifth is refused at its first piece")
+	a.is_true(not board_ui._refused_line.is_empty(), "On: with a line why")
+	a.equals(main.board.add_relation("seal_marks", "moved_accessed", "bay_c"), false, "On: the board takes no fifth, true or not")
+	_pick(board_ui, "link", "bay_c|supports|mara")
+	board_ui._accept_current()
+	a.equals(main.board.drafts_count(), 3, "On: an unchecked link comes off from the list")
+	# The log: every draw, take-off and lock, kept in progress, not sent.
+	var log: Array = main.progress.board_log()
+	var ops: Array = []
+	for entry in log:
+		ops.append("%s %s %s" % [entry["op"], entry["link"], entry["true"]])
+	a.is_true(ops.has("draw mara|authorized|bay_c false"), "On: a wrong draw is logged as wrong (got %s)" % [ops])
+	a.is_true(ops.has("draw command_access|authorized|bay_c true"), "On: a true draw as true")
+	a.is_true(ops.has("lock mara|was_at|bay_c true"), "On: a lock is logged")
+	a.is_true(ops.has("remove bay_c|supports|mara false"), "On: a take-off is logged")
+	for entry in log:
+		a.equals(String(entry["ch"]), "cargo_seal_breach", "On: each entry names its shift")
+		a.is_true(int(entry["t"]) > 1700000000, "On: and its time")
+	var raw := FileAccess.get_file_as_string(main.progress._path)
+	a.is_true(raw.contains("board_log"), "On: the log is in progress.json")
 	a.equals(bool(main.report_readiness(canonical).get("ok", false)), true, "On: links do not gate filing")
 	board_ui.hide()
 
-	# Every shift: three true links drawn through the picker stamp.
-	while true:
+	# Shifts two and three: three true links drawn through the picker stamp.
+	while main.advance_to_next_chapter():
 		var id := String(main.content.get("id", ""))
+		a.equals(main.board.link_threshold(), 3, "%s: checks links in threes" % id)
 		_work_the_shift(main)
 		_drain(main)
 		board_ui.show()
@@ -196,13 +255,14 @@ func _on(a) -> void:
 			var r: Dictionary = relation
 			if not (board_ui._is_available(String(r["from"])) and board_ui._is_available(String(r["to"]))):
 				continue
+			if drawn == 2:
+				a.equals(canvas.link_stamp_text(), "", "%s: two true links stamp nothing" % id)
 			_draw(a, board_ui, String(r["from"]), String(r["relation"]), String(r["to"]))
 			drawn += 1
 		a.equals(drawn, 3, "%s: three true links can be drawn" % id)
-		a.equals(canvas.link_stamp_text(), tr(canvas.LINK_STAMP), "%s: and stamp" % id)
+		a.equals(canvas.link_stamp_text(), tr(canvas.STAMP_WORDS[3]), "%s: and stamp THREE LINKS HOLD" % id)
+		a.equals(main.board.locked_keys().size(), 3, "%s: and lock" % id)
 		board_ui.hide()
-		if not main.advance_to_next_chapter():
-			break
 	_cleanup(main)
 
 
@@ -227,6 +287,16 @@ func _off(a) -> void:
 	a.equals(canvas._price_color("actor"), UiPalette.OK, "Off: a full slot is OK-green")
 	a.equals(main.board.add_relation("mara", "authorized", "bay_c"), false, "Off: a wrong link is refused")
 	a.equals(canvas.link_stamp_text(), "", "Off: no stamp")
+	main.board_ui.show()
+	main.board_ui.focus_tab("relations")
+	a.equals(_hint(main.board_ui), tr(main.board_ui.HINT), "Off: CONNECTIONS keeps b102's key row")
+	main.board_ui.option_index = 0
+	main.board_ui._accept_current()
+	a.equals((main.board.snapshot()["relations"] as Array).size(), 1, "Off: a link made from the list")
+	a.equals(main.board.snapshot().keys(), ["placements", "relations"], "Off: the board saves b102's shape")
+	a.equals(main.progress.board_log(), [], "Off: nothing logged")
+	a.is_true(not FileAccess.get_file_as_string(main.progress._path).contains("board_log"), "Off: no log in progress.json")
+	main.board_ui.hide()
 	_cleanup(main)
 
 
@@ -257,6 +327,21 @@ func _pick(board_ui, kind: String, id: String) -> bool:
 			board_ui.option_index = index
 			return true
 	return false
+
+
+func _hint(board_ui) -> String:
+	return (board_ui.get_node("HintLabel") as Label).text
+
+
+func _choice(board_ui, kind: String, id: String) -> Dictionary:
+	for choice in board_ui.link_choices():
+		if String(choice["kind"]) == kind and String(choice["id"]) == id:
+			return choice
+	return {}
+
+
+func _placed_text(board_ui) -> String:
+	return board_ui._placed_relations_text()
 
 
 func _colors(entry: Dictionary) -> Array:
@@ -372,4 +457,6 @@ func _cleanup(main) -> void:
 		main.saves.clear_saves()
 	if main.settings != null and main.settings.has_method("clear"):
 		main.settings.clear()
+	if main.progress != null and main.progress.has_method("clear"):
+		main.progress.clear()
 	main.queue_free()
