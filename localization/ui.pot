@@ -781,6 +781,10 @@ msgid "SHIFT THREE"
 msgstr ""
 
 #: scripts/app/main.gd
+msgid "O send it - opens the form with the code filled in"
+msgstr ""
+
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr ""
 

@@ -130,7 +130,10 @@ func _demo_end_card(a) -> void:
 	a.equals(String(card.get("title", "")), String(closing.get("title", "")), "demo: the card after filing is shift one's closing card")
 	a.is_true(body.contains(String(closing.get("body", "##"))), "demo: ...with the shift's own closing words")
 	a.is_true(body.contains(DEMO_END_EN), "demo: ...and the line that this demo covers only shift one")
-	a.is_true(body.contains(main.tr(main.COMPLETION_CODE_HINT)), "demo: ...and the line about the form")
+	# T7 (10/12): the form line is the send line; "note it down" waits for a
+	# tab that did not open (tests/test_fs1_end_card.gd).
+	a.is_true(body.contains(main.tr(main.FORM_SEND_LINE)), "demo: ...and the line about the form")
+	a.is_true(not body.contains(main.tr(main.COMPLETION_CODE_HINT)), "demo: ...not 'note it down' before a tab fails")
 	a.is_true(not body.contains(main.tr(main.SHIFT_ONE_CODE_HINT)), "demo: no 'Shift two is next' line")
 	a.is_true(not body.contains(String(closing.get("continue_line", "##"))), "demo: no line inviting the next shift")
 	a.is_true(not body.contains(main.tr(main.FOLLOW_LINE)), "demo: no follow line")
@@ -144,7 +147,8 @@ func _demo_end_card(a) -> void:
 		_cleanup(main)
 		return
 	var code := found.get_string()
-	a.is_true(body.contains(main.tr(main.SHIFT_ONE_CODE_LINE) % code), "demo: ...on the SHIFT ONE CODE line")
+	a.is_true(body.contains((main.tr(main.SHIFT_ONE_CODE_LINE) % "").strip_edges() + "\n" + code),
+		"demo: ...on its own line, under the SHIFT ONE CODE name")
 	var back: Dictionary = CompletionCode.decode_shift_one(code)
 	a.is_true(bool(back.get("ok", false)), "demo: the code checks")
 	a.equals(int(back.get("report", -1)), 1, "demo: ...naming the report filed")

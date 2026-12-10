@@ -107,6 +107,10 @@ const FORM_PROGRESS_ENTRY := "entry.1607015164"
 const FORM_KEY := "O open the form"  # i18n
 ## The same key row when the tab was refused, so those lines are still the way.
 const FORM_BLOCKED := "O no tab opened"  # i18n
+## The demo end card's main line (T7, 10/12): sending is the way, noting it
+## down the fallback. The "note it down" line takes this line's place only
+## once the tab has failed to open. Starts with the O key in every language.
+const FORM_SEND_LINE := "O send it - opens the form with the code filled in"  # i18n
 # Enough for the longest authored shift several times over; a save must not
 # be able to grow without limit.
 const TRANSCRIPT_LIMIT := 200
@@ -1236,6 +1240,10 @@ func _on_card_form_requested() -> void:
 		return
 	var ok := _open_form(form_url(_card_form_code, ""))
 	dialogue.set_form_pair(tr(FORM_KEY) if ok else tr(FORM_BLOCKED))
+	# The demo card's send line gives way to the "note it down" line, the
+	# one way left when no tab opens.
+	if not ok and _demo_end_up and dialogue.has_method("swap_body_line"):
+		dialogue.swap_body_line(_form_send_line(), tr(COMPLETION_CODE_HINT))
 
 
 ## The menu stays open. The footer says when the tab did not.
@@ -1751,8 +1759,11 @@ func _present_demo_end() -> void:
 	var body := String(closing.get("body", tr("Your report is filed.")))
 	var code := _demo_shift_one_code()
 	body += "\n\n" + tr(DEMO_END_LINE)
-	body += "\n\n" + tr(SHIFT_ONE_CODE_LINE) % code
-	body += "\n" + tr(COMPLETION_CODE_HINT)
+	# The code on a line of its own, under the end card's own name for it: the
+	# panel draws that line large (DialoguePanel.CODE_SIZE).
+	body += "\n\n" + (tr(SHIFT_ONE_CODE_LINE) % "").strip_edges()
+	body += "\n" + code
+	body += "\n\n" + _form_send_line()
 	# The demo's code stays in progress.json. This write only retires the payoff.
 	_clear_payoff_and_save(false)
 	_log_line(title, body)
@@ -1769,6 +1780,16 @@ func _present_demo_end() -> void:
 	if dialogue != null and dialogue.has_method("set_form_pair"):
 		dialogue.set_form_pair(tr(FORM_KEY))
 	_sync_player_controls()
+
+
+## The send line in the device's words: its leading O is pad Y. Only that
+## first key is swapped; InputGlyphs.line() leaves O alone on purpose.
+## Every language keeps the ASCII O (check_translations guards key letters).
+func _form_send_line() -> String:
+	var line := tr(FORM_SEND_LINE)
+	if InputGlyphs.pad and line.begins_with("O "):
+		return InputGlyphs.key("O") + line.substr(1)
+	return line
 
 
 ## Shift one's closing card carries the code the studio counts players by,
@@ -3832,6 +3853,11 @@ func submit_report(hypothesis_id: String) -> Dictionary:
 	# commit_interaction does not yet contain it. Persist again or the
 	# conclusion is lost on reload.
 	_record_pillar(hypothesis_id)
+	# The demo's FS1 code is kept now, at REPORT FILED, not when the end card
+	# shows: a tab closed on the REPORT FILED card keeps it (T7, 10/12). The
+	# end card shows this same code. Minted after the pillar, which it names.
+	if _demo() and chapter_paths.find(chapter_path) == 0:
+		_demo_shift_one_code()
 	var pillar_save: Dictionary = saves.save_stable(make_snapshot())
 	if not pillar_save.get("ok", false):
 		push_error("pillar checkpoint failed: %s" % str(pillar_save.get("error", "unknown")))

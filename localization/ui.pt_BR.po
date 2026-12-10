@@ -787,6 +787,10 @@ msgid "SHIFT THREE"
 msgstr "TURNO TRÊS"
 
 #: scripts/app/main.gd
+msgid "O send it - opens the form with the code filled in"
+msgstr "O enviar - abre o formulário com o código já preenchido"
+
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr "[Marcador de turno: ação significativa registrada]"
 

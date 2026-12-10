@@ -788,6 +788,10 @@ msgid "SHIFT THREE"
 msgstr "СМЕНА ТРЕТЬЯ"
 
 #: scripts/app/main.gd
+msgid "O send it - opens the form with the code filled in"
+msgstr "O отправить - откроется форма, код уже вписан"
+
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr "[Отметка смены: значимое действие записано]"
 

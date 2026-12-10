@@ -18,6 +18,9 @@ extends SceneTree
 ##       add `-- --reload` to save and reload mid-shift, then play the rest on that save.
 ##       add `-- --opening` to pin the opening trial on (batch 77): the run
 ##       must see the opening scene before the first room and ends it on ENTER.
+##       add `-- --demo` to play the web demo (shift one only): the run stops
+##       on the demo's end card, shot as is and again after a blocked tab
+##       (its "note it down" line). Not a full-run certificate.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
@@ -37,6 +40,8 @@ var _walkout := 0
 var _pad := false
 ## The language the run is played in ("" = English) and where its shots go.
 var _lang := ""
+## `--demo`: the web demo pinned on; the run ends on its end card.
+var _demo := false
 var _out := OUT
 ## Ticks spent waiting for the report's FILED stamp to go, frames the stamp
 ## has been seen standing (shot on its second, once drawn), and whether the
@@ -106,13 +111,17 @@ func _initialize() -> void:
 	_pad = OS.get_cmdline_user_args().has("--pad")
 	_reload = OS.get_cmdline_user_args().has("--reload")
 	_opening = OS.get_cmdline_user_args().has("--opening")
+	_demo = OS.get_cmdline_user_args().has("--demo")
+	if _demo:
+		SettingsService.demo_forced = 1
+		_out = OUT + "_demo"
 	if _opening:
 		SettingsService.opening_forced = 1
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			_lang = arg.trim_prefix("--lang=")
 	if not _lang.is_empty():
-		_out = "%s/%s" % [OUT, _lang]
+		_out = "%s/%s" % [_out, _lang]
 		_save_root = "user://saves_run_cert_%s" % _lang
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
 	var packed: PackedScene = load("res://scenes/main.tscn")
@@ -259,6 +268,10 @@ func _process(_delta: float) -> bool:
 			_check(not title.is_empty() and title == filed_title and (not _lang.is_empty() or title.begins_with("REPORT FILED")),
 				"chapter %d payoff card is titled with its conclusion title (got '%s')" % [_chapter + 1, title])
 			_shot("ch%d_filed" % (_chapter + 1))
+			if _demo:
+				_stage = 20
+				_walkout = 0
+				return false
 			if main.advance_to_next_chapter():
 				_chapter += 1
 				# The bookends (R3-08): the chapter card with its words in, then
@@ -341,6 +354,9 @@ func _process(_delta: float) -> bool:
 				var passed_tail: String = " (on a gamepad)" if _pad else ""
 				if _reload:
 					passed_tail += " with %d reloads" % _reloads
+				if _demo:
+					print("RUN_CERT DEMO PASSED: shift one to the demo end card, %d shots%s" % [_shot_index, passed_tail])
+					return true
 				print("RUN_CERT PASSED: full run to the good ending, %d shots%s" % [
 					_shot_index, passed_tail,
 				])
@@ -352,6 +368,36 @@ func _process(_delta: float) -> bool:
 				# used to see 0 and had only the printed line to go by.
 				quit(1)
 			return true
+		20:
+			# `--demo`: on to the demo's end card, its words all out.
+			var up: bool = bool(main._demo_end_up) and main.dialogue != null and main.dialogue.visible \
+				and main.dialogue.ceremony_keys_shown()
+			if not up:
+				_walkout += 1
+				if _walkout > 60:
+					_check(false, "the demo end card comes up after the filing")
+					_stage = 15
+					return false
+				if main.dialogue != null and main.dialogue.visible and not bool(main._demo_end_up):
+					_tap_code(KEY_ENTER)
+				elif main.dialogue == null or not main.dialogue.visible:
+					main._on_dialogue_dismissed()
+				_wait = SETTLE - 6
+				return false
+			_check(true, "the demo end card comes up after the filing")
+			_check(not String(main.progress.shift_one_code()).is_empty(), "the demo's code is kept")
+			_shot("demo_end_card")
+			# A tab the browser refuses: the stand-in opener says no.
+			main.form_opener = func(_url: String) -> bool: return false
+			_tap_code(KEY_O)
+			_stage = 21
+			return false
+		21:
+			var body := "" if main.dialogue == null else String(main.dialogue.body_label.text)
+			_check(body.contains(tr(main.COMPLETION_CODE_HINT)), "a blocked tab puts the 'note it down' line on the card")
+			_shot("demo_end_card_blocked")
+			_stage = 15
+			return false
 		16:
 			# Half a second into the next shift: the title card, its words in.
 			_check(_chapter_card() != null, "chapter %d opens on its title card" % (_chapter + 1))

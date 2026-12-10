@@ -788,6 +788,10 @@ msgid "SHIFT THREE"
 msgstr "第三当直"
 
 #: scripts/app/main.gd
+msgid "O send it - opens the form with the code filled in"
+msgstr "O 送信 - コード入力済みのアンケートを開く"
+
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr "[当直マーカー：重要な行動を記録]"
 

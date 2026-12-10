@@ -311,12 +311,11 @@ Shifts two and three are not playable in this demo.
 Controls
 WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The title menu, the settings and the dialogue answer a click too (a right click in the settings goes back).
 A gamepad works throughout (A interact, B back, Y case board, X shift log, Start pause), and the on-screen hints switch to its buttons as soon as you pick it up.
-The game saves after every COMMIT and when you pause with Esc, so you can close the tab and come back to the same shift. Closing it while the REPORT FILED card is on screen can lose that card (see Known issues below). Esc also opens the settings: a volume for each channel, a window or full screen (stretched, or in crisp whole pixels), a steady camera for players whom motion makes unwell, captions on or off, and three text sizes.
+The game saves after every COMMIT and when you pause with Esc, so you can close the tab and come back to the same shift. Esc also opens the settings: a volume for each channel, a window or full screen (stretched, or in crisp whole pixels), a steady camera for players whom motion makes unwell, captions on or off, and three text sizes.
 Honest notes
 No individual shift ever tells you whether your conclusion was right — that is the design, not an omission. The demo does not tell you whether your shift-one conclusion was right.
 Content notes: workplace coercion, people treated as stock, an institutional cover-up. No graphic violence.
 Known issues.
-- Closing the game exactly while the REPORT FILED card is on screen can lose that card when you come back.
 - The shift log keeps the language it was written in if you switch languages mid-run.
 - Played the open beta past shift one? The demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.
 Found a bug? Tell me in the feedback form or in the comments below.

@@ -123,6 +123,12 @@ const CEREMONY_RULE := Rect2(280, 162, 80, 1)
 const CEREMONY_BODY_WIDE := 480.0
 ## Above this the title would leave the screen.
 const CEREMONY_BODY_CEILING := 64.0
+## A line that is only an FS1 code (the demo end card's) is drawn at this
+## size, its groups apart (T7, 10/12). 24 = twice the 12 px Forge Pixel face:
+## 15 or 18 px double its pixels unevenly. It stays 24 at every text size.
+const CODE_SIZE := 24
+const CODE_LINE := "^FS1-[0-9A-Z]{4}-[0-9A-Z]{4}$"
+const CODE_GAP := " - "
 const VEIL_COLOUR := UiPalette.PANEL
 ## dither_fade's progress for each step before the last: 25, 50, 75% cover.
 const VEIL_STEPS := [0.75, 0.5, 0.25]
@@ -880,9 +886,11 @@ func _ceremony_body_rect() -> Rect2:
 	var text := body_label.get_parsed_text()
 	if text.is_empty():
 		text = body_label.text
-	if lines_height(font, text, font_size, CEREMONY_BODY.size.x) <= CEREMONY_BODY.size.y:
+	# The code line stands taller than the rest (CODE_SIZE).
+	var extra := _code_line_extra(font, font_size)
+	if lines_height(font, text, font_size, CEREMONY_BODY.size.x) + extra <= CEREMONY_BODY.size.y:
 		return CEREMONY_BODY
-	var wide := lines_height(font, text, font_size, CEREMONY_BODY_WIDE)
+	var wide := lines_height(font, text, font_size, CEREMONY_BODY_WIDE) + extra
 	# The body label's theme has a 1 px top margin, so a box exactly as tall
 	# as the lines clips the last line's bottom row.
 	var padded := wide + 2.0
@@ -1022,6 +1030,7 @@ func _set_body(speaker: String, body: String) -> void:
 	# fitted by (and what the tests read), and clear() below leaves it alone.
 	body_label.text = body
 	if not _instruction_card:
+		_draw_code_line(body)
 		return
 	var card := instruction_card(body, InputGlyphs.pad)
 	body_label.clear()
@@ -1044,6 +1053,85 @@ func _set_body(speaker: String, body: String) -> void:
 	if cursor < body.length():
 		body_label.add_text(body.substr(cursor))
 	body_label.pop()
+
+
+## The code as drawn: "FS1-KGSG-743A" -> "FS1 - KGSG - 743A". The form and
+## the checker still get the hyphenated code; only the eye gets the gaps.
+static func code_drawn(code: String) -> String:
+	return code.replace("-", CODE_GAP)
+
+
+## Index of the body's code line, -1 when it has none. Only a line that is
+## nothing but the code counts; a code inside a sentence stays as written.
+static func code_line_index(body: String) -> int:
+	var regex := RegEx.create_from_string(CODE_LINE)
+	var lines := body.split("\n")
+	for i in lines.size():
+		if regex.search(String(lines[i])) != null:
+			return i
+	return -1
+
+
+## The code line as it is drawn large now, "" when the body has none.
+func code_line() -> String:
+	if body_label == null:
+		return ""
+	var at := code_line_index(body_label.text)
+	if at < 0:
+		return ""
+	return code_drawn(String(body_label.text.split("\n")[at]))
+
+
+## The plain words again, with the code line large and spaced. `text` keeps
+## the body as given (what the box is fitted by and the tests read).
+func _draw_code_line(body: String) -> void:
+	var at := code_line_index(body)
+	if at < 0:
+		return
+	var lines := body.split("\n")
+	body_label.clear()
+	body_label.push_color(INK)
+	for i in lines.size():
+		if i > 0:
+			body_label.add_text("\n")
+		if i == at:
+			body_label.push_font_size(CODE_SIZE)
+			body_label.add_text(code_drawn(String(lines[i])))
+			body_label.pop()
+		else:
+			body_label.add_text(String(lines[i]))
+	body_label.pop()
+
+
+## Height the code line adds over a plain line at `font_size`; 0 with none.
+func _code_line_extra(font: Font, font_size: int) -> float:
+	if body_label == null or code_line_index(body_label.text) < 0:
+		return 0.0
+	return maxf(0.0, line_height(font, CODE_SIZE) - line_height(font, font_size))
+
+
+## One line of the card's words swapped for another, the card kept as it is:
+## no cover, no typing again, the key row and its form pair untouched. Used
+## when the tab fails to open (the send line gives way to "note it down").
+## Nothing happens when `old_line` is not a whole line of the body.
+func swap_body_line(old_line: String, new_line: String) -> void:
+	if body_label == null:
+		return
+	var lines := body_label.text.split("\n")
+	var at := lines.find(old_line)
+	if at < 0:
+		return
+	lines[at] = new_line
+	var keep_typing := _revealing
+	_set_body(_speaker, "\n".join(lines))
+	if not keep_typing:
+		body_label.visible_characters = -1
+	_layout()
+
+
+## True while every character of the body is shown.
+func visible_characters_all() -> bool:
+	return body_label != null and body_label.visible_characters == -1
 
 
 ## The instruction card's data is deliberately small and testable: the raw

@@ -158,7 +158,10 @@ func _the_demo(a) -> void:
 	a.is_true(found != null, "demo: the end card shows an FS1 code")
 	var code := found.get_string() if found != null else ""
 	var on_card := String(main.tr(SHIFT_LINE)) % code
-	a.is_true(String(card.get("body", "")).contains(on_card), "demo: the card says '%s'" % on_card)
+	# T7 (10/12): the card puts the code on a line of its own, under the same
+	# name; the pause menu keeps name and code on one line.
+	var named := (String(main.tr(SHIFT_LINE)) % "").strip_edges() + "\n" + code
+	a.is_true(String(card.get("body", "")).contains(named), "demo: the card names the code '%s'" % named.replace("\n", " / "))
 	main.pause_menu.progress_code = main.progress_code()
 	main.pause_menu.completion_code = main.stored_completion_code()
 	main.pause_menu.open()

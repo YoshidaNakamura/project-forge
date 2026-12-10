@@ -788,6 +788,10 @@ msgid "SHIFT THREE"
 msgstr "第三班"
 
 #: scripts/app/main.gd
+msgid "O send it - opens the form with the code filled in"
+msgstr "O 发送 - 打开意见表，码已填好"
+
+#: scripts/app/main.gd
 msgid "[Shift marker: meaningful action recorded]"
 msgstr "[班次标记：已记录关键行动]"
 
