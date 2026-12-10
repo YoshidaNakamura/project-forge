@@ -98,8 +98,13 @@ const UNCOUNTED := "DOES NOT ANSWER THIS"  # i18n
 const PINNED_COUNT := "%d pinned"  # i18n
 ## T30: the stamp three true links earn, naming none of them (T28, proposal 1).
 const LINK_STAMP := "THREE LINKS HOLD"  # i18n
+## T30b: the stamp by the shift's check size (its board's link_check).
+const STAMP_WORDS := {2: "TWO LINKS HOLD", 3: LINK_STAMP}  # i18n
+const STAMP_ANY := "%d LINKS HOLD"  # i18n
+## T30b: the tag of a link the check has locked - shown, it holds.
+const HOLDS := "HOLDS"  # i18n
 ## T30: the picker's line under the tabs, step by step.
-const LINK_PROMPT_FROM := "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."  # i18n
+const LINK_PROMPT_FROM := "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."  # i18n
 const LINK_PROMPT_VERB := "%s ... how do they connect? ESC goes back."  # i18n
 const LINK_PROMPT_TO := "%s ... to what? ESC goes back."  # i18n
 ## The board's slots by name. The ids are the content's; the names the board
@@ -458,7 +463,9 @@ func prompt_text(focus: String) -> String:
 			return tr(LINK_PROMPT_VERB) % String(screen.link_so_far())
 		if step == 2:
 			return tr(LINK_PROMPT_TO) % String(screen.link_so_far())
-		return tr(LINK_PROMPT_FROM)
+		var drafts := int(screen.board.drafts_count()) if screen != null and screen.board != null \
+			and screen.board.has_method("drafts_count") else 0
+		return tr(LINK_PROMPT_FROM) % [drafts, CaseBoardState.MAX_DRAFTS]
 	if focus == "relations":
 		return tr(RELATIONS_PROMPT)
 	if focus == "report":
@@ -675,7 +682,9 @@ func link_choice_entry(font: Font, choice: Dictionary, chosen: bool, f: Dictiona
 			return {"rows": 1, "lines": [{"row": 0, "text": _verb(String(choice.get("id", ""))), "x": OFFER_X,
 				"right": false, "width": RIGHT_PANE.size.x - OFFER_X - 8.0, "color": INK if chosen else INK_DIM}]}
 		"link":
-			return relation_entry(font, choice.get("link", {}), chosen, true, f)
+			var locked := bool(choice.get("locked", false))
+			return relation_entry(font, choice.get("link", {}), chosen, true, f, tr(HOLDS) if locked else "",
+				GREEN if locked else INK)
 	return evidence_entry(font, String(choice.get("id", "")), chosen, false, f)
 
 
@@ -703,12 +712,17 @@ func _draw_stamp(font: Font, pane: Rect2, f: Dictionary) -> void:
 ## right once the link is on the board), the verb and the second piece on
 ## the next - wrapped onto more rows when a larger text size needs them, as
 ## MADE takes a row of its own when it no longer fits beside the first.
-func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: bool, f: Dictionary) -> Dictionary:
+func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: bool, f: Dictionary,
+		tag := "", tag_color := GREEN) -> Dictionary:
 	var size: int = f["size"]
+	# T30b: a locked link wears HOLDS; every other made link MADE.
+	var made_word := tag if not tag.is_empty() else tr(MADE)
+	if tag.is_empty() and v2():
+		tag_color = INK
 	var head := _title_of(String(relation.get("from", "")))
 	var tail := "%s  %s" % [_verb(String(relation.get("relation", ""))), _title_of(String(relation.get("to", "")))]
 	var room := RIGHT_PANE.size.x - OFFER_X - 8.0
-	var made_w := ceilf(font.get_string_size(tr(MADE), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_made else 0.0
+	var made_w := ceilf(font.get_string_size(made_word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_made else 0.0
 	var head_w := ceilf(font.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 	var beside := not is_made or head_w + 6.0 + made_w <= room
 	var lines: Array = [{"row": 0, "text": head, "x": OFFER_X, "right": false,
@@ -722,8 +736,8 @@ func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: boo
 			"width": tail_room, "color": INK if chosen else INK_FAINT})
 	var rows := 1 + tail_lines.size()
 	if is_made:
-		lines.append({"row": 0 if beside else rows, "text": tr(MADE), "x": 0.0, "right": true,
-			"width": RIGHT_PANE.size.x - 8.0, "color": INK if v2() else GREEN})
+		lines.append({"row": 0 if beside else rows, "text": made_word, "x": 0.0, "right": true,
+			"width": RIGHT_PANE.size.x - 8.0, "color": tag_color})
 		if not beside:
 			rows += 1
 	return {"rows": rows, "lines": lines}
@@ -841,7 +855,9 @@ func link_stamp_text() -> String:
 	var sets := int(screen.board.stamps_earned())
 	if sets <= 0:
 		return ""
-	return tr(LINK_STAMP) if sets == 1 else "%s ×%d" % [tr(LINK_STAMP), sets]
+	var size := int(screen.board.link_threshold())
+	var words := tr(String(STAMP_WORDS[size])) if STAMP_WORDS.has(size) else tr(STAMP_ANY) % size
+	return words if sets == 1 else "%s ×%d" % [words, sets]
 
 
 ## A slot's line in the FILE pane: the gate's count against the minimum.

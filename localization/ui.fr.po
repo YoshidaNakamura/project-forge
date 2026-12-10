@@ -57,8 +57,22 @@ msgid "THREE LINKS HOLD"
 msgstr "TROIS LIENS TIENNENT"
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
-msgstr "Tracez un lien : une pièce, un verbe, une pièce. ENTER sur un lien fait le retire."
+msgid "TWO LINKS HOLD"
+msgstr "DEUX LIENS TIENNENT"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr "%d LIENS TIENNENT"
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr "TIENT"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
+msgstr "Tracez un lien : une pièce, un verbe, une pièce. Non vérifiés : %d sur %d."
 
 #: scripts/ui/board_canvas.gd
 #, c-format
@@ -196,6 +210,31 @@ msgstr "LEFT/RIGHT onglet · UP/DOWN pièces · ENTER épingler/retirer · ESC f
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
 msgstr "LEFT/RIGHT onglet · UP/DOWN pièces · CLICK épingler/retirer · ESC fermer · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT onglet · UP/DOWN choisir · ENTER choisir/retirer · ESC fermer · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT onglet · UP/DOWN choisir · CLICK choisir/retirer · ESC fermer · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT onglet · UP/DOWN choisir · ENTER choisir · ESC retour · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT onglet · UP/DOWN choisir · CLICK choisir · ESC retour · ~le temps s'arrête ici"
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr "Ce lien tient. Il reste sur le tableau."
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
+msgstr "%d liens non vérifiés au plus. Retirez-en un d'abord."
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"

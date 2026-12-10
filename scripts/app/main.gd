@@ -1137,6 +1137,8 @@ func _wire_signals() -> void:
 			board_ui.board_changed.connect(_save_progress_now.bind("board"))
 		if board_ui.has_signal("pin_refused"):
 			board_ui.pin_refused.connect(_on_pin_refused)
+		if board_ui.has_signal("link_logged"):
+			board_ui.link_logged.connect(_on_link_logged)
 		# One readiness source for the FILE pane and the report (R3-01).
 		if "readiness" in board_ui:
 			board_ui.readiness = filing_readiness
@@ -3901,6 +3903,13 @@ func board_open_focus() -> String:
 ## The slot the evidence card points at: the first of the clue's slots that
 ## takes the clue's own board node, "" when none does. The 23:14 still, a
 ## Time node, was sent to ACTOR, which refuses it (R3-01).
+## T30b: a link drawn, taken off or locked goes to the local board log
+## (ProgressService.log_board_link, which keeps nothing off the switch).
+func _on_link_logged(op: String, link: String, is_true: bool) -> void:
+	if progress != null and progress.has_method("log_board_link"):
+		progress.log_board_link(String(content.get("id", "")), op, link, is_true)
+
+
 func evidence_card_slot(clue: Dictionary) -> String:
 	# T30, switch on: the card naming the slot a clue counts in is the same
 	# tell as the green price; the board says "B case board" and no more.

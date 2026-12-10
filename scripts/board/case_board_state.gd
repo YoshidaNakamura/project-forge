@@ -9,10 +9,14 @@ var _nodes: Dictionary = {}
 var _slots: Dictionary = {}
 var _placements: Dictionary = {}
 var _relations: Array = []
-## T30: the most sets of three true links this board has held since it was
-## configured or restored. A stamp once earned stays, so taking a link back
-## off never shows whether it was true (fresh review: remove-and-watch).
-var _stamps_earned := 0
+## T30b (board_play_v2): links the check has confirmed, as from|verb|to, in
+## the order they locked. A locked link is shown as holding and cannot come
+## off, so no one finds the answer by taking links off and watching the stamp.
+var _locked: Array[String] = []
+## The most unchecked links the board holds at once (T30b): fishing costs.
+const MAX_DRAFTS := 4
+## The check's size where a chapter's board names none (its `link_check`).
+const DEFAULT_LINK_CHECK := 3
 
 
 func configure(authored_schema: Dictionary) -> void:
@@ -33,7 +37,7 @@ func configure(authored_schema: Dictionary) -> void:
 			_slots[slot_id] = slot
 	_placements = {}
 	_relations = []
-	_stamps_earned = 0
+	_locked = []
 
 
 func node_count() -> int:
@@ -91,16 +95,21 @@ func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 	var candidate := {"from": from_id, "relation": relation, "to": to_id}
 	if not _is_drawable(candidate):
 		return false
+	_last_locked = []
+	if drafts_full() and not _relations.has(candidate):
+		return false
 	for existing in _relations:
 		if existing == candidate:
 			return true
 	_relations.append(candidate.duplicate(true))
-	_stamps_earned = maxi(_stamps_earned, floori(float(true_link_count()) / 3.0))
+	_lock_if_due()
 	return true
 
 
 ## Take a drawn link back off (T30: wrong links stay until the player does).
 func remove_relation(from_id: String, relation: String, to_id: String) -> bool:
+	if is_locked(from_id, relation, to_id):
+		return false
 	var index := _relations.find({"from": from_id, "relation": relation, "to": to_id})
 	if index < 0:
 		return false
@@ -121,7 +130,72 @@ func true_link_count() -> int:
 ## The stamps earned (sets of three true links, at their most): what the
 ## board shows, never the live count.
 func stamps_earned() -> int:
-	return _stamps_earned
+	return floori(float(_locked.size()) / float(link_threshold()))
+
+
+## How many true links the check takes at once: the chapter board's
+## `link_check` (shift one 2, the rest 3; T30b), else DEFAULT_LINK_CHECK.
+func link_threshold() -> int:
+	var value: Variant = _schema.get("link_check", DEFAULT_LINK_CHECK)
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return DEFAULT_LINK_CHECK
+	return maxi(1, int(value))
+
+
+## Whether the chapter's answer key holds this link.
+func is_true_link(from_id: String, relation: String, to_id: String) -> bool:
+	return _is_allowed_relation({"from": from_id, "relation": relation, "to": to_id})
+
+
+func locked_keys() -> Array[String]:
+	return _locked.duplicate()
+
+
+func is_locked(from_id: String, relation: String, to_id: String) -> bool:
+	return _locked.has(link_key(from_id, relation, to_id))
+
+
+static func link_key(from_id: String, relation: String, to_id: String) -> String:
+	return "%s|%s|%s" % [from_id, relation, to_id]
+
+
+## The links on the board the check has not confirmed.
+func drafts_count() -> int:
+	return _relations.size() - _locked.size()
+
+
+func drafts_full() -> bool:
+	return SettingsService.board_play_v2() and drafts_count() >= MAX_DRAFTS
+
+
+## When the unchecked true links reach the check's size, the first of them
+## that make it up lock, as many sets as there are. Returns the keys that
+## locked now, in order (Main logs them).
+func _lock_if_due() -> Array[String]:
+	var locked_now: Array[String] = []
+	if not SettingsService.board_play_v2():
+		return locked_now
+	var size := link_threshold()
+	var waiting: Array[String] = []
+	for relation in _relations:
+		var key := link_key(String(relation["from"]), String(relation["relation"]), String(relation["to"]))
+		if _is_allowed_relation(relation) and not _locked.has(key):
+			waiting.append(key)
+	while waiting.size() >= size:
+		for index in size:
+			_locked.append(waiting[index])
+			locked_now.append(waiting[index])
+		waiting = waiting.slice(size)
+	_last_locked = locked_now
+	return locked_now
+
+
+## The keys the last draw locked ([] for none): what Main logs as "lock".
+var _last_locked: Array[String] = []
+
+
+func last_locked() -> Array[String]:
+	return _last_locked.duplicate()
 
 
 ## The verbs the chapter's links use, each once, in authored order: what the
@@ -198,10 +272,14 @@ func required_slots_filled(required: Array, evidence: RefCounted) -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {
+	var shot := {
 		"placements": _placements.duplicate(true),
 		"relations": _relations.duplicate(true),
 	}
+	# Only the T30b board has locks; off the switch the save keeps b102's shape.
+	if SettingsService.board_play_v2():
+		shot["locked"] = _locked.duplicate()
+	return shot
 
 
 ## Whether the saved board was taken: false, and nothing changed, for a pin
@@ -261,9 +339,23 @@ func restore(data: Dictionary) -> bool:
 		seen_relations[key] = true
 		next_relations.append(normalized)
 
+	# T30b: the locks, each a true link on this board, once; off the switch
+	# a save's locks are not read (its links already passed the key).
+	var next_locked: Array[String] = []
+	if SettingsService.board_play_v2() and data.has("locked"):
+		if typeof(data["locked"]) != TYPE_ARRAY:
+			return false
+		for value in data["locked"]:
+			if typeof(value) != TYPE_STRING or not seen_relations.has(value) or next_locked.has(value):
+				return false
+			var parts := String(value).split("|")
+			if parts.size() != 3 or not _is_allowed_relation({"from": parts[0], "relation": parts[1], "to": parts[2]}):
+				return false
+			next_locked.append(String(value))
+
 	_placements = next_placements
 	_relations = next_relations
-	_stamps_earned = floori(float(true_link_count()) / 3.0)
+	_lock_if_due()
 	return true
 
 

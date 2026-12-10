@@ -58,8 +58,22 @@ msgid "THREE LINKS HOLD"
 msgstr "三本のつながりが成立"
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
-msgstr "つながりを引く：断片、動詞、断片。作成済のつながりで ENTER を押すと外れる。"
+msgid "TWO LINKS HOLD"
+msgstr "二本のつながりが成立"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr "%d 本のつながりが成立"
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr "成立"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
+msgstr "つながりを引く：断片、動詞、断片。未確認：%d／%d。"
 
 #: scripts/ui/board_canvas.gd
 #, c-format
@@ -197,6 +211,31 @@ msgstr "LEFT/RIGHT タブ · UP/DOWN 証拠 · ENTER ピン留め/解除 · ESC 
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
 msgstr "LEFT/RIGHT タブ · UP/DOWN 証拠 · CLICK ピン留め/解除 · ESC 閉じる · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT タブ · UP/DOWN 選ぶ · ENTER 選択/外す · ESC 閉じる · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT タブ · UP/DOWN 選ぶ · CLICK 選択/外す · ESC 閉じる · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT タブ · UP/DOWN 選ぶ · ENTER 選択 · ESC 戻る · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT タブ · UP/DOWN 選ぶ · CLICK 選択 · ESC 戻る · ~ここでは時間が止まる"
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr "このつながりは成立している。ボードに残る。"
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
+msgstr "未確認のつながりは %d 本まで。先に一本外すこと。"
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"

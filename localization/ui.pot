@@ -56,7 +56,21 @@ msgid "THREE LINKS HOLD"
 msgstr ""
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgid "TWO LINKS HOLD"
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
 msgstr ""
 
 #: scripts/ui/board_canvas.gd
@@ -194,6 +208,31 @@ msgstr ""
 
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr ""
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr ""
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
 msgstr ""
 
 #: scripts/ui/case_board.gd

@@ -57,8 +57,22 @@ msgid "THREE LINKS HOLD"
 msgstr "BA LIÊN KẾT ĐỨNG VỮNG"
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
-msgstr "Vẽ một liên kết: một mảnh, một động từ, một mảnh. ENTER trên liên kết đã nối để gỡ nó."
+msgid "TWO LINKS HOLD"
+msgstr "HAI LIÊN KẾT ĐỨNG VỮNG"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr "%d LIÊN KẾT ĐỨNG VỮNG"
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr "ĐỨNG VỮNG"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
+msgstr "Vẽ một liên kết: một mảnh, một động từ, một mảnh. Chưa kiểm: %d trên %d."
 
 #: scripts/ui/board_canvas.gd
 #, c-format
@@ -196,6 +210,31 @@ msgstr "LEFT/RIGHT thẻ · UP/DOWN chứng cứ · ENTER ghim/bỏ ghim · ESC 
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
 msgstr "LEFT/RIGHT thẻ · UP/DOWN chứng cứ · CLICK ghim/bỏ ghim · ESC đóng · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chọn · ENTER chọn/gỡ · ESC đóng · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chọn · CLICK chọn/gỡ · ESC đóng · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chọn · ENTER chọn · ESC quay lại · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT thẻ · UP/DOWN chọn · CLICK chọn · ESC quay lại · ~thời gian dừng ở đây"
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr "Liên kết này đứng vững. Nó ở lại trên bảng."
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
+msgstr "Tối đa %d liên kết chưa kiểm. Hãy gỡ bớt một cái trước."
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"

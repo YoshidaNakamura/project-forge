@@ -66,6 +66,12 @@ var _saves_count: int = 0
 ## Shift one's play so far in this run, in ms (T25, 10/12): the demo's clock
 ## adds to it, it is written at each whole minute, and the FS1 code freezes it.
 var _shift_one_play_ms: int = 0
+## T30b (board_play_v2 only): each link drawn, taken off or locked, to measure
+## blind fishing with real players later. Kept in progress.json on this
+## machine and sent nowhere: no code, form or link carries it.
+var _board_log: Array = []
+const BOARD_LOG_MAX := 400
+const BOARD_LOG_OPS := ["draw", "remove", "lock"]
 ## Whole minutes of play behind _last_shift_one_code, rounded up; -1 unknown.
 ## It rides the feedback form's link in a box of its own, never in the code.
 var _shift_one_minutes: int = -1
@@ -182,6 +188,26 @@ func shift_one_play_ms() -> int:
 
 ## Whole minutes (rounded up) of play behind last_shift_one_code(); -1 when
 ## none was counted. Not part of any code.
+func board_log() -> Array:
+	return _board_log.duplicate(true)
+
+
+## One board-log entry {t unix seconds, ch chapter id, op, link from|verb|to,
+## true}, written at once; the oldest goes past BOARD_LOG_MAX. Nothing when
+## the switch is off.
+func log_board_link(chapter_id: String, op: String, link: String, is_true: bool) -> void:
+	if not SettingsService.board_play_v2() or not BOARD_LOG_OPS.has(op):
+		return
+	_board_log.append({"t": int(Time.get_unix_time_from_system()), "ch": chapter_id, "op": op,
+		"link": link, "true": is_true})
+	while _board_log.size() > BOARD_LOG_MAX:
+		_board_log.pop_front()
+	# Written as it happens, without counting a save (saves is the player's).
+	var text: String = JSON.stringify(_progress_payload())
+	if bool(_write_progress_file(text).get("ok", false)):
+		_mirror_write(MIRROR_SLOT, text)
+
+
 func shift_one_minutes() -> int:
 	return _shift_one_minutes
 
@@ -431,6 +457,18 @@ func _load_fields_from_data(data: Dictionary) -> void:
 	if not _codes_kept():
 		_shift_one_play_ms = 0
 		_shift_one_minutes = -1
+	# T30b: the board log, read only with the switch on; a bad entry is dropped.
+	_board_log = []
+	if SettingsService.board_play_v2() and typeof(data.get("board_log")) == TYPE_ARRAY:
+		for entry in data["board_log"]:
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var e: Dictionary = entry
+			if _whole_number(e.get("t")) and typeof(e.get("ch")) == TYPE_STRING and BOARD_LOG_OPS.has(e.get("op")) \
+					and typeof(e.get("link")) == TYPE_STRING and typeof(e.get("true")) == TYPE_BOOL:
+				_board_log.append({"t": int(e["t"]), "ch": e["ch"], "op": e["op"], "link": e["link"], "true": e["true"]})
+		while _board_log.size() > BOARD_LOG_MAX:
+			_board_log.pop_front()
 
 
 ## A whole number 0 or more. Missing or malformed counts as 0.
@@ -519,6 +557,8 @@ func _progress_payload() -> Dictionary:
 		payload["shift_one_play_ms"] = _shift_one_play_ms
 	if _codes_kept() and _shift_one_minutes >= 1:
 		payload["shift_one_minutes"] = _shift_one_minutes
+	if SettingsService.board_play_v2() and not _board_log.is_empty():
+		payload["board_log"] = _board_log
 	return payload
 
 
@@ -553,6 +593,7 @@ func clear() -> void:
 	_shift_one_play_ms = 0
 	_shift_one_minutes = -1
 	_saves_count = 0
+	_board_log = []
 	if _mirror != null:
 		_mirror.call("clear", MIRROR_SLOT)
 	for path in [_path, _path + ".tmp"]:

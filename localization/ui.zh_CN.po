@@ -58,8 +58,22 @@ msgid "THREE LINKS HOLD"
 msgstr "三条连线成立"
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
-msgstr "画一条连线：一条线索、一个动词、一条线索。在已连的线上按 ENTER 可取下。"
+msgid "TWO LINKS HOLD"
+msgstr "两条连线成立"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr "%d 条连线成立"
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr "成立"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
+msgstr "画一条连线：一条线索、一个动词、一条线索。未核对：%d／%d。"
 
 #: scripts/ui/board_canvas.gd
 #, c-format
@@ -197,6 +211,31 @@ msgstr "LEFT/RIGHT 分页 · UP/DOWN 证据 · ENTER 钉上/取下 · ESC 关闭
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
 msgstr "LEFT/RIGHT 分页 · UP/DOWN 证据 · CLICK 钉上/取下 · ESC 关闭 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT 分页 · UP/DOWN 选择 · ENTER 选定/取下 · ESC 关闭 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT 分页 · UP/DOWN 选择 · CLICK 选定/取下 · ESC 关闭 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT 分页 · UP/DOWN 选择 · ENTER 选定 · ESC 返回 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT 分页 · UP/DOWN 选择 · CLICK 选定 · ESC 返回 · ~此处时间不动"
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr "这条连线成立，会留在板上。"
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
+msgstr "未核对的连线最多 %d 条。请先取下一条。"
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"

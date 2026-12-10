@@ -27,8 +27,9 @@ extends SceneTree
 ##       on screen at any point of it.
 ##       add `-- --board-v2` to pin the T30 board prototype on (board_play_v2):
 ##       the same run to the good ending, and in each shift CONNECTIONS is
-##       played by key - one wrong link, then three true ones - and must
-##       stamp THREE LINKS HOLD, with no slot priced OK-green on the way.
+##       played by key - one wrong link, then the shift's check of true ones
+##       (2 in shift one, 3 after: link_check) - and must stamp and lock them,
+##       with no slot priced OK-green on the way.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
@@ -405,7 +406,7 @@ func _process(_delta: float) -> bool:
 			if _failures.is_empty():
 				var passed_tail: String = " (on a gamepad)" if _pad else ""
 				if _board_v2:
-					passed_tail += " (board v2: links drawn by key, THREE LINKS HOLD in %d shifts)" % _stamps_seen
+					passed_tail += " (board v2: links drawn by key, stamp and locks in %d shifts)" % _stamps_seen
 				if _reload:
 					passed_tail += " with %d reloads" % _reloads
 				if _full:
@@ -429,12 +430,17 @@ func _process(_delta: float) -> bool:
 			# too - and the three true ones stamp, naming none.
 			var relations: Array = (main.board.snapshot() as Dictionary).get("relations", [])
 			var canvas = main.board_ui.get_node("BoardCanvas")
-			_check(relations.size() == 4, "chapter %d four links drawn by key, one wrong (got %d)" % [_chapter + 1, relations.size()])
-			_check(int(main.board.true_link_count()) == 3, "chapter %d three of them true" % (_chapter + 1))
+			var size := int(main.board.link_threshold())
+			_check(relations.size() == size + 1, "chapter %d %d links drawn by key, one wrong (got %d)" % [_chapter + 1, size + 1, relations.size()])
+			_check(int(main.board.true_link_count()) == size, "chapter %d %d of them true" % [_chapter + 1, size])
+			_check((main.board.locked_keys() as Array).size() == size, "chapter %d the true ones lock" % (_chapter + 1))
 			var stamp := String(canvas.link_stamp_text())
-			_check(stamp == tr(canvas.LINK_STAMP), "chapter %d CONNECTIONS stamps THREE LINKS HOLD (got '%s')" % [_chapter + 1, stamp])
-			if stamp == tr(canvas.LINK_STAMP):
+			var words := tr(String(canvas.STAMP_WORDS.get(size, canvas.LINK_STAMP)))
+			_check(stamp == words, "chapter %d CONNECTIONS stamps %s (got '%s')" % [_chapter + 1, words, stamp])
+			if stamp == words:
 				_stamps_seen += 1
+			var logged: Array = main.progress.board_log()
+			_check(logged.size() >= size * 2 + 1, "chapter %d draws and locks are in the local log (%d entries)" % [_chapter + 1, logged.size()])
 			for slot_id in main.board_ui.slot_order:
 				_check(canvas._price_color(String(slot_id)) != UiPalette.OK,
 					"chapter %d %s's tab is not OK-green with the case built" % [_chapter + 1, slot_id])
@@ -785,7 +791,8 @@ func _fill_board() -> void:
 ## `--board-v2`: to CONNECTIONS by RIGHT, then each link as a player draws
 ## it - DOWN to the first piece, ENTER, DOWN to the verb, ENTER, DOWN to the
 ## second piece, ENTER (the picker goes back to its top after each ENTER).
-## One wrong link, then the first three true ones whose ends are gathered.
+## One wrong link, then the first true ones whose ends are gathered, as
+## many as the shift checks at once (its board's link_check).
 func _draw_links_by_key() -> void:
 	var board_ui = main.board_ui
 	var tabs: int = board_ui.focus_order.size()
@@ -798,9 +805,10 @@ func _draw_links_by_key() -> void:
 	for relation in main.content.get("board", {}).get("allowed_relations", []):
 		var r: Dictionary = relation
 		keys["%s|%s|%s" % [r["from"], r["relation"], r["to"]]] = true
+	var size := int(main.board.link_threshold())
 	for relation in main.content.get("board", {}).get("allowed_relations", []):
 		var r: Dictionary = relation
-		if links.size() >= 3:
+		if links.size() >= size:
 			break
 		if nodes.has(r["from"]) and nodes.has(r["to"]):
 			links.append([String(r["from"]), String(r["relation"]), String(r["to"])])

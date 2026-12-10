@@ -56,6 +56,19 @@ const UNCOUNTED_LINE := "Pinned, not counted. This card does not answer: %s"  # 
 const HINT := "LEFT/RIGHT tab · UP/DOWN evidence · ENTER pin or unpin · ESC close · ~time holds here"  # i18n
 ## The same row while the mouse is in use: a click pins (oss backlog 12).
 const HINT_MOUSE := "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"  # i18n
+## T30b (board_play_v2): CONNECTIONS' own row - it picks links, it pins
+## nothing - and mid-link, where ESC steps back.
+const HINT_LINK := "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"  # i18n
+const HINT_LINK_MOUSE := "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"  # i18n
+const HINT_LINK_BACK := "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"  # i18n
+const HINT_LINK_BACK_MOUSE := "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"  # i18n
+const HOLDS := BoardCanvas.HOLDS
+## T30b: why a press on the picker did nothing.
+const LOCKED_LINE := "This link holds. It stays on the board."  # i18n
+const DRAFTS_FULL_LINE := "%d unchecked links at most. Take one off first."  # i18n
+## T30b: every draw, take-off and lock, for Main to keep in the local log:
+## op "draw" / "remove" / "lock", the link as from|verb|to, true or not.
+signal link_logged(op: String, link: String, is_true: bool)
 
 
 
@@ -77,6 +90,12 @@ func _reword_hint() -> void:
 	var hint := get_node_or_null("HintLabel") as Label
 	if hint != null:
 		hint.text = tr(HINT_MOUSE) if InputGlyphs.mouse else tr(HINT)
+		if BoardCanvas.v2() and not focus_order.is_empty() \
+				and focus_order[wrapi(focus_index, 0, focus_order.size())] == "relations":
+			if link_step > 0:
+				hint.text = tr(HINT_LINK_BACK_MOUSE) if InputGlyphs.mouse else tr(HINT_LINK_BACK)
+			else:
+				hint.text = tr(HINT_LINK_MOUSE) if InputGlyphs.mouse else tr(HINT_LINK)
 	_fit_hint_font_size()
 
 
@@ -357,8 +376,11 @@ func link_choices() -> Array[Dictionary]:
 			if board != null and board.has_method("snapshot"):
 				for relation in (board.snapshot() as Dictionary).get("relations", []):
 					var link: Dictionary = relation
-					choices.append({"kind": "link", "link": link,
-						"id": "%s|%s|%s" % [link.get("from", ""), link.get("relation", ""), link.get("to", "")]})
+					var from_id := String(link.get("from", ""))
+					var verb := String(link.get("relation", ""))
+					var to_id := String(link.get("to", ""))
+					choices.append({"kind": "link", "link": link, "id": CaseBoardState.link_key(from_id, verb, to_id),
+						"locked": board.has_method("is_locked") and board.is_locked(from_id, verb, to_id)})
 	return choices
 
 
@@ -389,11 +411,23 @@ func _accept_link() -> void:
 	var id := String(choice.get("id", ""))
 	if link_step == 0 and String(choice.get("kind", "")) == "link":
 		var link: Dictionary = choice["link"]
-		if board.has_method("remove_relation") and board.remove_relation(
-				String(link.get("from", "")), String(link.get("relation", "")), String(link.get("to", ""))):
+		if bool(choice.get("locked", false)):
 			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+			_refused_line = tr(LOCKED_LINE)
+			return
+		var from_id := String(link.get("from", ""))
+		var verb := String(link.get("relation", ""))
+		var to_id := String(link.get("to", ""))
+		var was_true: bool = board.is_true_link(from_id, verb, to_id)
+		if board.has_method("remove_relation") and board.remove_relation(from_id, verb, to_id):
+			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+			link_logged.emit("remove", id, was_true)
 			board_changed.emit()
 		option_index = 0
+		return
+	if link_step == 0 and board.drafts_full():
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+		_refused_line = tr(DRAFTS_FULL_LINE) % CaseBoardState.MAX_DRAFTS
 		return
 	if link_step == 0:
 		link_from = id
@@ -408,7 +442,12 @@ func _accept_link() -> void:
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
 		return
 	UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
-	board.add_relation(link_from, link_verb, id)
+	var drawn: bool = board.add_relation(link_from, link_verb, id)
+	if drawn:
+		link_logged.emit("draw", CaseBoardState.link_key(link_from, link_verb, id),
+			board.is_true_link(link_from, link_verb, id))
+		for key in board.last_locked():
+			link_logged.emit("lock", key, true)
 	board_changed.emit()
 	_reset_link()
 	option_index = 0
@@ -775,11 +814,17 @@ func _placed_relations_text() -> String:
 		if not stamp.is_empty():
 			lines[0] = "%s   [%s]" % [lines[0], stamp]
 	for relation in placed:
-		lines.append("%s — %s — %s" % [
+		var line := "%s — %s — %s" % [
 			_node_label(String((relation as Dictionary).get("from", ""))),
 			verb_words(String((relation as Dictionary).get("relation", ""))),
 			_node_label(String((relation as Dictionary).get("to", ""))),
-		])
+		]
+		# T30b: a link the check locked says so; it is shown, and it stays.
+		if BoardCanvas.v2() and board.has_method("is_locked") and board.is_locked(
+				String((relation as Dictionary).get("from", "")), String((relation as Dictionary).get("relation", "")),
+				String((relation as Dictionary).get("to", ""))):
+			line += "   [%s]" % tr(HOLDS)
+		lines.append(line)
 	return "\n".join(lines)
 
 

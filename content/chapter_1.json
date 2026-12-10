@@ -364,6 +364,7 @@
     }
   ],
   "board": {
+    "link_check": 2,
     "nodes": [
       {
         "id": "mara",

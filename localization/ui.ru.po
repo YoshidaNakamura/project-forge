@@ -58,8 +58,22 @@ msgid "THREE LINKS HOLD"
 msgstr "ТРИ СВЯЗИ ВЕРНЫ"
 
 #: scripts/ui/board_canvas.gd
-msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
-msgstr "Проведите связь: часть, глагол, часть. ENTER на готовой связи убирает её."
+msgid "TWO LINKS HOLD"
+msgstr "ДВЕ СВЯЗИ ВЕРНЫ"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d LINKS HOLD"
+msgstr "ВЕРНЫХ СВЯЗЕЙ: %d"
+
+#: scripts/ui/board_canvas.gd
+msgid "HOLDS"
+msgstr "ВЕРНО"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "Draw a link: a piece, a verb, a piece. Unchecked links: %d of %d."
+msgstr "Проведите связь: часть, глагол, часть. Непроверенных: %d из %d."
 
 #: scripts/ui/board_canvas.gd
 #, c-format
@@ -197,6 +211,31 @@ msgstr "LEFT/RIGHT вкладка · UP/DOWN улики · ENTER закрепи�
 #: scripts/ui/case_board.gd
 msgid "LEFT/RIGHT tab · UP/DOWN evidence · CLICK pin or unpin · ESC close · ~time holds here"
 msgstr "LEFT/RIGHT вкладка · UP/DOWN улики · CLICK закрепить/открепить · ESC закрыть · ~время здесь стоит"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT вкладка · UP/DOWN выбор · ENTER выбрать/убрать · ESC закрыть · ~время здесь стоит"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick or take off · ESC close · ~time holds here"
+msgstr "LEFT/RIGHT вкладка · UP/DOWN выбор · CLICK выбрать/убрать · ESC закрыть · ~время здесь стоит"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · ENTER pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT вкладка · UP/DOWN выбор · ENTER выбрать · ESC назад · ~время здесь стоит"
+
+#: scripts/ui/case_board.gd
+msgid "LEFT/RIGHT tab · UP/DOWN choose · CLICK pick · ESC back · ~time holds here"
+msgstr "LEFT/RIGHT вкладка · UP/DOWN выбор · CLICK выбрать · ESC назад · ~время здесь стоит"
+
+#: scripts/ui/case_board.gd
+msgid "This link holds. It stays on the board."
+msgstr "Эта связь верна. Она остаётся на доске."
+
+#: scripts/ui/case_board.gd
+#, c-format
+msgid "%d unchecked links at most. Take one off first."
+msgstr "Не больше %d непроверенных связей. Сначала уберите одну."
 
 #: scripts/ui/case_board.gd
 msgid "CASE BOARD"

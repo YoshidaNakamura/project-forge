@@ -431,6 +431,7 @@
     }
   ],
   "board": {
+    "link_check": 3,
     "nodes": [
       {
         "id": "holm",
