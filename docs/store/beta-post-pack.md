@@ -95,6 +95,59 @@ are very welcome.
   - Nội dung: nguyên mục 4.
 - Trả lời mọi bình luận trong 24 giờ đầu.
 
+### 5a. Cập nhật 11/12/2026 (T31, theo Grok G-CH1 do System Asus chuyển; Game Lab chưa tự kiểm các con số này)
+
+**Đã thử:** r/playmygame, đăng 10/12. Được 2 điểm, 0 bình luận của người thật. itch ghi nhận 2 lượt
+vào trang đến từ reddit.
+
+**Bị loại, kèm lý do:**
+
+| Kênh | Lý do |
+|---|---|
+| r/indiegames | cấm nội dung AI |
+| DIS jam | cấm AI |
+| Deep Playtest Exchange #1 | đã đóng ngày 2/12 |
+| Beyond the Browser | cấm game có bản chơi trên trình duyệt |
+| Honest Jam IX | không nhận game đã làm dở từ trước |
+| r/gamedev | cấm bài khoe dự án |
+| r/DetectiveGames | đang hạn chế người được đăng bài |
+
+**Kênh kế: r/playtesters, flair "Unpaid Playtest".** Dưới đây là bản nháp OC/Grok, dán nguyên văn, chưa sửa chữ nào:
+
+```
+Title: Looking for playtesters: night-shift detective demo, browser/Windows
+Body: A seal is broken on a ship and the log blames a worker. Your job: pin evidence to a board and file only what you can prove.
+How to play: open https://gsmstudio.itch.io/project-forge, press Run game, click the game once. Keyboard or gamepad. Windows build also on the page. No phone support yet.
+Scope: shift one of three, roughly 10-20 min by my estimate. 7 actions per shift; walking and reading are free.
+When done: the game shows an FS1 code; press O to open the feedback form with it filled in.
+I'm a uni student making this solo with AI help for code and art.
+What I need: the moment you felt lost or wanted to quit.
+```
+
+**Kiểm với `content/chapter_1.json` và thẻ kết của b102 (`claude/b102-candidate` 4d7409e).** Chỗ lệch chỉ được
+cắm cờ, chưa sửa vào bản nháp. Minh quyết.
+
+| Câu | Kết luận | Căn cứ |
+|---|---|---|
+| Title "...browser/Windows" | **CỜ** | Nút tải bản Windows đang ẩn từ 30/11, và kênh windows trên itch vẫn là build 92. Người đọc chỉ chơi được bản trên trình duyệt. Sửa: bỏ "/Windows" (`...detective demo, in your browser`). |
+| "A seal is broken on a ship" | ĐÚNG (ghi chú) | chapter_1 có tiêu đề "Seal Breach" và câu hỏi chính về "the seal breach". Trong game gọi là ship. Về sau bằng chứng cho thấy vụ vỡ được ghi lúc 23:19 chỉ là che đậy, nên đừng viết mạnh hơn mức này. |
+| "the log blames a worker" | ĐÚNG (ghi chú) | "why do the records point to Mara Vale?". chapter_1 gọi là crew hoặc operator; chữ "worker" giữ theo ghi chú của mục 5c(2) bên itch-page-draft. |
+| "pin evidence to a board and file only what you can prove" | ĐÚNG | case board ("ENTER pin or unpin"); briefing có câu "Log only what you can prove."; thẻ "REPORT FILED". |
+| "press Run game, click the game once" | ĐÚNG | nút trên itch tên là "Run game" (bản nháp itch). |
+| "Keyboard or gamepad" | ĐÚNG (ghi chú) | Chuột cũng chơi được (MOUSE_CERT), nên có thể viết "Keyboard, mouse or gamepad". Trên bản web, nút Y của tay cầm có thể không mở được tab form (dự kiến: hiện "no tab opened"); phím O hoặc bấm chuột thì mở được. |
+| "Windows build also on the page" | **CỜ, SAI** | Như dòng tiêu đề: file đang ẩn và kênh còn ở build 92. Bản Windows Prototype là cả game 3 ca, hiện dòng mã FS1 cũ cỡ nhỏ, không phải thẻ kết 24 px của bản demo. Bỏ câu này cho tới khi Minh mở lại một build Windows mới. |
+| "No phone support yet" | ĐÚNG | Trang itch nháp ghi: "Computer only - phones and tablets aren't supported." |
+| "shift one of three" | ĐÚNG | Bản demo dừng ở thẻ kết ca một; cả game có 3 ca (chapter_1-3). |
+| "roughly 10-20 min by my estimate" | ĐÚNG (ghi chú) | Chưa ai bấm giờ một lượt chơi thật (mục 1 của itch-page-draft). Phải giữ chữ "estimate". |
+| "7 actions per shift; walking and reading are free" | ĐÚNG | `action_budget` là 7 ở cả chapter_1, 2 và 3. time_rule: "Walking, reading and the case board cost nothing". |
+| "the game shows an FS1 code; press O to open the feedback form with it filled in" | ĐÚNG (ghi chú) | b102: thẻ kết hiện "SHIFT ONE CODE:" và mã FS1-XXXX-XXXX; dòng gửi là "O send it - opens the form with the code filled in". Trên tay cầm thì bấm Y. Nếu trình duyệt chặn tab mới, thẻ đổi sang dòng "Note it down, then type it into the feedback form on the game's page." Ô số phút chưa bật (`FORM_MINUTES_ENTRY` còn rỗng). |
+| "I'm a uni student making this solo with AI help for code and art" | **CỜ, THIẾU** | Credits trong game: "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): ...". Câu này bỏ mất phần story, và các bản dịch cũng do máy làm. Sửa (đề xuất): `...solo with AI help (Claude for the story and code, Gemini for images; translations are machine-made).` "Uni student" là thông tin của Minh, Minh tự quyết có nêu hay không. |
+| "What I need: the moment you felt lost or wanted to quit." | ĐÚNG | Câu hỏi, không hứa gì. |
+
+**r/DestroyMyGame:** bài đăng bắt buộc có video gameplay. Chỉ dùng video quay từ game thật (OBS hoặc Win+Alt+R
+trên máy Asus/HP). Không dùng video dựng bằng code: cảnh vẽ bằng script, ghép ảnh chụp hay intro dựng riêng đều
+không phải gameplay thật, và luật của sub yêu cầu gameplay.
+
 ## 6. Detection Club và Adventure Game Hotspot
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
 ```
