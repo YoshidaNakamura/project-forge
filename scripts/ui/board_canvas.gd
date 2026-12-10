@@ -46,6 +46,7 @@ const FOCUS := UiPalette.FOCUS
 const FOCUS_FILL := Color(0.10, 0.12, 0.16)
 const MARK := float(UiPalette.FOCUS_MARKER)
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 ## The frame at the authored 12 px (frame() at 100%).
 const TABS_Y := 26.0
@@ -93,6 +94,14 @@ const MADE := "MADE"  # i18n
 ## The tag of a card pinned in a slot its clue does not name: it stands
 ## there, and the gate does not count it (R4-02).
 const UNCOUNTED := "DOES NOT ANSWER THIS"  # i18n
+## T30 (board_play_v2 on): a slot's price is its pins, not the gate's count.
+const PINNED_COUNT := "%d pinned"  # i18n
+## T30: the stamp three true links earn, naming none of them (T28, proposal 1).
+const LINK_STAMP := "THREE LINKS HOLD"  # i18n
+## T30: the picker's line under the tabs, step by step.
+const LINK_PROMPT_FROM := "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."  # i18n
+const LINK_PROMPT_VERB := "%s ... how do they connect? ESC goes back."  # i18n
+const LINK_PROMPT_TO := "%s ... to what? ESC goes back."  # i18n
 ## The board's slots by name. The ids are the content's; the names the board
 ## shows are the interface's, so they read in the player's language - one
 ## per slot the shipped chapters ask (a new slot shows its id in capitals).
@@ -394,6 +403,8 @@ func _tab_price(id: String) -> String:
 		return str(_placed_relations().size())
 	if id == "report":
 		return ""
+	if v2():
+		return tr(PINNED_COUNT) % _placed_in(id).size()
 	var minimum := int(panel.slot_minimums.get(id, 0))
 	if minimum <= 0:
 		return ""
@@ -403,6 +414,9 @@ func _tab_price(id: String) -> String:
 func _price_color(id: String) -> Color:
 	if id == "relations":
 		return INK if _placed_relations().size() > 0 else INK_FAINT
+	if v2():
+		# Pins, in ink, whether or not they hold: the gate answers at FILE.
+		return INK if not _placed_in(id).is_empty() else INK_FAINT
 	var minimum := int(panel.slot_minimums.get(id, 0))
 	return GREEN if _valid_in(id) >= minimum else INK_FAINT
 
@@ -426,6 +440,8 @@ func _pinned_tag(node_id: String, slot_id := "") -> String:
 	var evidence_id := String(node.get("evidence_id", ""))
 	if evidence_id.is_empty():
 		return "named — not evidence"  # i18n
+	if v2():
+		return "PINNED"  # i18n
 	if not slot_id.is_empty() and panel.evidence != null and panel.evidence.has_method("slots_for") \
 			and not (panel.evidence.slots_for(evidence_id) as Array).has(slot_id):
 		return UNCOUNTED
@@ -435,6 +451,14 @@ func _pinned_tag(node_id: String, slot_id := "") -> String:
 ## The line under the tabs: the focused slot's own question, or what the
 ## connections and the file are for.
 func prompt_text(focus: String) -> String:
+	if focus == "relations" and v2():
+		var screen := _screen()
+		var step := int(screen.link_step) if screen != null and "link_step" in screen else 0
+		if step == 1:
+			return tr(LINK_PROMPT_VERB) % String(screen.link_so_far())
+		if step == 2:
+			return tr(LINK_PROMPT_TO) % String(screen.link_so_far())
+		return tr(LINK_PROMPT_FROM)
 	if focus == "relations":
 		return tr(RELATIONS_PROMPT)
 	if focus == "report":
@@ -543,7 +567,9 @@ func offer_list(font: Font, focus: String, f: Dictionary) -> Dictionary:
 	if screen == null or focus == "report":
 		return {}
 	var options: Array = []
-	if focus == "relations":
+	if focus == "relations" and v2():
+		options = screen.link_choices()
+	elif focus == "relations":
 		options = screen._available_relations()
 	else:
 		# Only what the focused slot takes (case_board._offered_nodes).
@@ -552,7 +578,10 @@ func offer_list(font: Font, focus: String, f: Dictionary) -> Dictionary:
 		return {}
 	var pick := wrapi(int(screen.option_index), 0, options.size())
 	var entries: Array = []
-	if focus == "relations":
+	if focus == "relations" and v2():
+		for index in options.size():
+			entries.append(link_choice_entry(font, options[index], index == pick, f))
+	elif focus == "relations":
 		var made := _placed_relation_keys()
 		for index in options.size():
 			var relation: Dictionary = options[index]
@@ -574,6 +603,8 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 		return
 	var list := offer_list(font, focus, f)
 	var y := _pane_header(pane, tr("CONNECTIONS") if focus == "relations" else tr("EVIDENCE"), f)
+	if focus == "relations":
+		_draw_stamp(font, pane, f)
 	if list.is_empty():
 		draw_string(font, Vector2(pane.position.x + 9.0, y),
 			tr(NO_LINKS_YET) if focus == "relations" else tr(NOTHING_YET),
@@ -632,8 +663,40 @@ func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, 
 	}]
 	if is_pinned:
 		lines.append({"row": 0 if beside else 1, "text": tag, "x": 0.0, "right": true,
-			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN if counts else INK_DIM})
+			"width": RIGHT_PANE.size.x - 8.0, "color": (INK if v2() else GREEN) if counts else INK_DIM})
 	return {"rows": 1 if beside else 2, "lines": lines}
+
+
+## An entry of the T30 picker's list: a piece (as the evidence list draws
+## it), a verb, or a link made (as the connections list draws one, MADE).
+func link_choice_entry(font: Font, choice: Dictionary, chosen: bool, f: Dictionary) -> Dictionary:
+	match String(choice.get("kind", "")):
+		"verb":
+			return {"rows": 1, "lines": [{"row": 0, "text": _verb(String(choice.get("id", ""))), "x": OFFER_X,
+				"right": false, "width": RIGHT_PANE.size.x - OFFER_X - 8.0, "color": INK if chosen else INK_DIM}]}
+		"link":
+			return relation_entry(font, choice.get("link", {}), chosen, true, f)
+	return evidence_entry(font, String(choice.get("id", "")), chosen, false, f)
+
+
+## The stamp beside CONNECTIONS' header, framed, while three true links
+## stand (link_stamp_text); left out where the header leaves it no room -
+## the readout's first line carries it too.
+func _draw_stamp(font: Font, pane: Rect2, f: Dictionary) -> void:
+	var stamp := link_stamp_text()
+	if stamp.is_empty():
+		return
+	var size: int = f["size"]
+	var head_font: Font = _wide if _wide != null else font
+	var head_w := ceilf(head_font.get_string_size(tr("CONNECTIONS"), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var w := ceilf(font.get_string_size(stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) + 10.0
+	if 9.0 + head_w + 12.0 + w > pane.size.x - 8.0:
+		return
+	var rect := Rect2(pane.end.x - 8.0 - w, pane.position.y + 2.0, w, float(f["line"]) + 2.0)
+	draw_rect(rect, PICK_FILL)
+	UiDraw.frame(self, rect, GREEN)
+	draw_string(font, Vector2(rect.position.x + 5.0, pane.position.y + 3.0 + float(f["ascent"])), stamp,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN)
 
 
 ## An entry of the connections list: the first piece on its row (MADE at its
@@ -660,7 +723,7 @@ func relation_entry(font: Font, relation: Dictionary, chosen: bool, is_made: boo
 	var rows := 1 + tail_lines.size()
 	if is_made:
 		lines.append({"row": 0 if beside else rows, "text": tr(MADE), "x": 0.0, "right": true,
-			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN})
+			"width": RIGHT_PANE.size.x - 8.0, "color": INK if v2() else GREEN})
 		if not beside:
 			rows += 1
 	return {"rows": rows, "lines": lines}
@@ -717,24 +780,68 @@ func _draw_file(font: Font, f: Dictionary) -> void:
 	if screen != null:
 		for slot in screen.slot_order:
 			var id := String(slot)
-			var minimum := int(screen.slot_minimums.get(id, 0))
-			var have := _valid_in(id)
-			var holds := have >= minimum
 			draw_string(font, Vector2(pane.position.x + 9.0, y), slot_name(id),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK_DIM)
-			draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_count_text(have, minimum),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, size, GREEN if holds else INK_DIM)
+			draw_string(font, Vector2(pane.position.x + float(f["value_x"]), y), file_slot_text(id),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, size, file_slot_color(id))
 			y += float(f["row"])
-	var filing: Dictionary = screen.filing_readiness() if screen != null and screen.has_method("filing_readiness") else {}
+	var filing: Dictionary = _filing()
 	var ready := bool(filing.get("ok", false))
+	var step := String(filing.get("step", ""))
 	var box := file_box_rect(f)
 	draw_rect(box, PICK_FILL)
-	UiDraw.frame(self, box, GREEN if ready else PANE_EDGE)
-	KeyHintRow.draw_line_of_keys(self, font, tr(FILE_OPEN) if ready else tr(FILE_REVIEW), box, size, INK_DIM)
-	var step := String(filing.get("step", ""))
+	UiDraw.frame(self, box, file_frame_color())
+	# T30: with the switch on the plate does not say whether the case holds -
+	# only whether the shift is far enough along to file (its next step).
+	var opens := ready or (v2() and step.is_empty())
+	KeyHintRow.draw_line_of_keys(self, font, tr(FILE_OPEN) if opens else tr(FILE_REVIEW), box, size, INK_DIM)
 	if not ready and not step.is_empty():
 		draw_string(font, Vector2(pane.position.x + 9.0, box.end.y + 6.0 + float(f["ascent"])), tr("next: %s") % step,
 			HORIZONTAL_ALIGNMENT_LEFT, pane.size.x - 18.0, size, INK_DIM)
+
+
+## The T30 board (SettingsService.board_play_v2): no live per-slot tell.
+static func v2() -> bool:
+	return SettingsService.board_play_v2()
+
+
+func _filing() -> Dictionary:
+	var screen := _screen()
+	return screen.filing_readiness() if screen != null and screen.has_method("filing_readiness") else {}
+
+
+## A slot's line in the FILE pane: the gate's count against the minimum, or
+## with the switch on only the pins it holds.
+func file_slot_text(id: String) -> String:
+	if v2():
+		return tr(PINNED_COUNT) % _placed_in(id).size()
+	return file_count_text(_valid_in(id), int(panel.slot_minimums.get(id, 0)))
+
+
+func file_slot_color(id: String) -> Color:
+	if v2():
+		return INK_DIM
+	return GREEN if _valid_in(id) >= int(panel.slot_minimums.get(id, 0)) else INK_DIM
+
+
+## The FILE plate's frame: OK-green when the case holds; with the switch on
+## never, for that is the tell T28's proposal 2 takes away.
+func file_frame_color() -> Color:
+	if v2():
+		return PANE_EDGE
+	return GREEN if bool(_filing().get("ok", false)) else PANE_EDGE
+
+
+## The stamp over CONNECTIONS: with the switch on and three true links on the
+## board, LINK_STAMP (x2 at six), naming none; else "".
+func link_stamp_text() -> String:
+	var screen := _screen()
+	if not v2() or screen == null or screen.board == null or not screen.board.has_method("true_link_count"):
+		return ""
+	var sets := floori(float(screen.board.true_link_count()) / 3.0)
+	if sets <= 0:
+		return ""
+	return tr(LINK_STAMP) if sets == 1 else "%s ×%d" % [tr(LINK_STAMP), sets]
 
 
 ## A slot's line in the FILE pane: the gate's count against the minimum.

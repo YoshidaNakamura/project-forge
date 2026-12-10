@@ -25,6 +25,10 @@ extends SceneTree
 ##       sell_build and opening_trial pinned on): the same full run to the
 ##       good ending, and no code, form key, form link or follow line may be
 ##       on screen at any point of it.
+##       add `-- --board-v2` to pin the T30 board prototype on (board_play_v2):
+##       the same run to the good ending, and in each shift CONNECTIONS is
+##       played by key - one wrong link, then three true ones - and must
+##       stamp THREE LINKS HOLD, with no slot priced OK-green on the way.
 ## Out:  build/run_cert/*.png (build/run_cert/<code>/ in a language) and
 ##       RUN_CERT lines; RUN_CERT PASSED at end.
 
@@ -49,6 +53,10 @@ var _demo := false
 ## `--full`: the sold build pinned on. Frames watched for beta words, frames
 ## that showed any, and what the first one showed.
 var _full := false
+## `--board-v2`: the T30 board prototype, and the shift whose links are drawn.
+var _board_v2 := false
+var _links_chapter := -1
+var _stamps_seen := 0
 var _sell_frames := 0
 var _sell_bad := 0
 var _sell_first_bad := ""
@@ -140,6 +148,10 @@ func _initialize() -> void:
 		_out = OUT + "_full"
 	if _opening:
 		SettingsService.opening_forced = 1
+	_board_v2 = OS.get_cmdline_user_args().has("--board-v2")
+	if _board_v2:
+		SettingsService.board_v2_forced = 1
+		_out = OUT + "_board_v2"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			_lang = arg.trim_prefix("--lang=")
@@ -224,6 +236,12 @@ func _process(_delta: float) -> bool:
 			_tap_physical(KEY_B)
 		5:
 			_check(main.board_ui != null and main.board_ui.visible, "chapter %d board opens to file" % (_chapter + 1))
+			if _board_v2 and _links_chapter != _chapter:
+				# T30: CONNECTIONS first, played by key; then on to FILE.
+				_links_chapter = _chapter
+				_draw_links_by_key()
+				_stage = 60
+				return false
 			# RIGHT to the FILE tab from whichever tab the board kept (it
 			# remembers its focus across ESC), then ENTER.
 			var tabs: int = main.board_ui.focus_order.size()
@@ -386,6 +404,8 @@ func _process(_delta: float) -> bool:
 			_report_sell()
 			if _failures.is_empty():
 				var passed_tail: String = " (on a gamepad)" if _pad else ""
+				if _board_v2:
+					passed_tail += " (board v2: links drawn by key, THREE LINKS HOLD in %d shifts)" % _stamps_seen
 				if _reload:
 					passed_tail += " with %d reloads" % _reloads
 				if _full:
@@ -404,6 +424,26 @@ func _process(_delta: float) -> bool:
 				# used to see 0 and had only the printed line to go by.
 				quit(1)
 			return true
+		60:
+			# `--board-v2`: the links the keys drew stand - the wrong one
+			# too - and the three true ones stamp, naming none.
+			var relations: Array = (main.board.snapshot() as Dictionary).get("relations", [])
+			var canvas = main.board_ui.get_node("BoardCanvas")
+			_check(relations.size() == 4, "chapter %d four links drawn by key, one wrong (got %d)" % [_chapter + 1, relations.size()])
+			_check(int(main.board.true_link_count()) == 3, "chapter %d three of them true" % (_chapter + 1))
+			var stamp := String(canvas.link_stamp_text())
+			_check(stamp == tr(canvas.LINK_STAMP), "chapter %d CONNECTIONS stamps THREE LINKS HOLD (got '%s')" % [_chapter + 1, stamp])
+			if stamp == tr(canvas.LINK_STAMP):
+				_stamps_seen += 1
+			for slot_id in main.board_ui.slot_order:
+				_check(canvas._price_color(String(slot_id)) != UiPalette.OK,
+					"chapter %d %s's tab is not OK-green with the case built" % [_chapter + 1, slot_id])
+				_check(String(canvas._tab_price(String(slot_id))) == tr(canvas.PINNED_COUNT) % (canvas._placed_in(String(slot_id)) as Array).size(),
+					"chapter %d %s's tab shows its pins" % [_chapter + 1, slot_id])
+			_check(canvas.file_frame_color() != UiPalette.OK, "chapter %d the FILE plate is not OK-green" % (_chapter + 1))
+			_shot("ch%d_links" % (_chapter + 1))
+			_stage = 5
+			return false
 		40:
 			# `--full`: payoff card, then the shift's closing card, by key,
 			# until the next shift has begun.
@@ -740,6 +780,46 @@ func _fill_board() -> void:
 				continue
 			if main.board.place_node(slot_id, String(node_def.get("id", ""))):
 				counted += 1
+
+
+## `--board-v2`: to CONNECTIONS by RIGHT, then each link as a player draws
+## it - DOWN to the first piece, ENTER, DOWN to the verb, ENTER, DOWN to the
+## second piece, ENTER (the picker goes back to its top after each ENTER).
+## One wrong link, then the first three true ones whose ends are gathered.
+func _draw_links_by_key() -> void:
+	var board_ui = main.board_ui
+	var tabs: int = board_ui.focus_order.size()
+	for _step in posmod(board_ui.focus_order.find("relations") - int(board_ui.focus_index), tabs):
+		_tap_code(KEY_RIGHT)
+	var nodes: Array = board_ui._available_nodes()
+	var verbs: Array = board_ui.link_verbs()
+	var keys: Dictionary = {}
+	var links: Array = []
+	for relation in main.content.get("board", {}).get("allowed_relations", []):
+		var r: Dictionary = relation
+		keys["%s|%s|%s" % [r["from"], r["relation"], r["to"]]] = true
+	for relation in main.content.get("board", {}).get("allowed_relations", []):
+		var r: Dictionary = relation
+		if links.size() >= 3:
+			break
+		if nodes.has(r["from"]) and nodes.has(r["to"]):
+			links.append([String(r["from"]), String(r["relation"]), String(r["to"])])
+	if not links.is_empty():
+		var from_id := String(links[0][0])
+		var wrong: Array = []
+		for verb in verbs:
+			for to_id in nodes:
+				if wrong.is_empty() and to_id != from_id and not keys.has("%s|%s|%s" % [from_id, verb, to_id]):
+					wrong = [from_id, String(verb), String(to_id)]
+		if not wrong.is_empty():
+			links.push_front(wrong)
+	for link in links:
+		var to_list := nodes.duplicate()
+		to_list.erase(link[0])
+		for pick in [nodes.find(link[0]), verbs.find(link[1]), to_list.find(link[2])]:
+			for _step in maxi(0, int(pick)):
+				_tap_code(KEY_DOWN)
+			_tap_code(KEY_ENTER)
 
 
 func _hypothesis(canonical: bool) -> String:

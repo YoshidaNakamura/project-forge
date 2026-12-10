@@ -49,6 +49,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "答えにならない"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "%d 枚ピン留め"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "三本のつながりが成立"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "つながりを引く：断片、動詞、断片。作成済のつながりで ENTER を押すと外れる。"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ……どうつながる？ ESC で戻る。"
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ……何と？ ESC で戻る。"
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "行為者"
 
@@ -971,6 +994,11 @@ msgstr "当直はまだ終わっていない。先に%s。"
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "当直はまだ終わっていない。"
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "記録はまだ成り立たない：%d／%d 枠が不足。"
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."

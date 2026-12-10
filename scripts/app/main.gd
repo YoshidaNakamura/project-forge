@@ -3655,6 +3655,8 @@ func _save_checkpoint() -> void:
 ## The chain line of a readiness, with the next step's words in it.
 const CHAIN_LINE := "The shift is not done: %s first."  # i18n
 const CHAIN_LINE_SHUT := "The shift is not done."  # i18n
+## T30, board_play_v2 on: the refusal counts the slots short and names none.
+const SHORT_COUNT_LINE := "The record does not hold yet: %d of %d slots short."  # i18n
 
 ## Whether the record would take this conclusion now and, if not, why - in
 ## the player's words, and compact: three lines at most, so the report's
@@ -3688,17 +3690,23 @@ func report_readiness(hypothesis_id: String) -> Dictionary:
 		var more := "" if missing.size() == 1 else tr(" (+%d more)") % (missing.size() - 1)
 		lines.append(tr("Not yet collected: %s%s") % [missing[0], more])
 	var short: Array[String] = []
+	var required_total := 0
 	for slot in content.get("board", {}).get("slots", []):
 		var slot_id := String((slot as Dictionary).get("id", ""))
 		if not (definition.get("required_slots", []) as Array).has(slot_id):
 			continue
+		required_total += 1
 		var minimum := maxi(1, int((slot as Dictionary).get("minimum", 0)))
 		var have := 0
 		if board.has_method("valid_evidence_count"):
 			have = int(board.valid_evidence_count(slot_id, evidence))
 		if have < minimum:
 			short.append("%s %d/%d" % [tr(slot_id.to_upper()), have, minimum])
-	if not short.is_empty():
+	if not short.is_empty() and SettingsService.board_play_v2():
+		# T30 (T28 proposal 2): how many, never which - a number, so no one
+		# stalls at "it does not hold" with nothing to go on (R3-01).
+		lines.append(tr(SHORT_COUNT_LINE) % [short.size(), required_total])
+	elif not short.is_empty():
 		lines.append(tr("Short: %s") % " · ".join(short))
 	var ok: bool = lines.is_empty() and bool(report.can_submit(hypothesis_id, board, evidence).get("ok", false))
 	if not ok and lines.is_empty():
@@ -3877,7 +3885,8 @@ func _on_board_visibility_changed() -> void:
 ## leaves the board on the tab it kept. It used to open on ACTOR whatever
 ## the card had just said.
 func board_open_focus() -> String:
-	if bool(filing_readiness().get("ok", false)):
+	# T30, switch on: opening on FILE would say the case holds.
+	if not SettingsService.board_play_v2() and bool(filing_readiness().get("ok", false)):
 		if not _board_file_offered:
 			_board_file_offered = true
 			_board_card_slot = ""
@@ -3893,6 +3902,10 @@ func board_open_focus() -> String:
 ## takes the clue's own board node, "" when none does. The 23:14 still, a
 ## Time node, was sent to ACTOR, which refuses it (R3-01).
 func evidence_card_slot(clue: Dictionary) -> String:
+	# T30, switch on: the card naming the slot a clue counts in is the same
+	# tell as the green price; the board says "B case board" and no more.
+	if SettingsService.board_play_v2():
+		return ""
 	var node_type := String(clue.get("node_type", "Evidence"))
 	for slot_id in clue.get("slots", []):
 		if board.has_method("accepts") and (board.accepts(String(slot_id)) as Array).has(node_type):

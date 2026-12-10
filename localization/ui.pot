@@ -47,6 +47,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr ""
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr ""
 
@@ -963,6 +986,11 @@ msgstr ""
 
 #: scripts/app/main.gd
 msgid "The shift is not done."
+msgstr ""
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
 msgstr ""
 
 #: scripts/app/main.gd

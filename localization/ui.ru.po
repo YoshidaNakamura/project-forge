@@ -49,6 +49,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "НЕ ОТВЕЧАЕТ НА ЭТО"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "закреплено: %d"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "ТРИ СВЯЗИ ВЕРНЫ"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "Проведите связь: часть, глагол, часть. ENTER на готовой связи убирает её."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ... как они связаны? ESC — назад."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ... с чем? ESC — назад."
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "ИСПОЛНИТЕЛЬ"
 
@@ -971,6 +994,11 @@ msgstr "Смена не закончена: сначала %s."
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "Смена не закончена."
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "Протокол пока не держится: не хватает в %d из %d граф."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."

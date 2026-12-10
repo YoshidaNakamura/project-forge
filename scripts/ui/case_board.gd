@@ -31,6 +31,11 @@ var readiness: Callable
 var _refused_line := ""
 ## The TEXT SIZE step the board is drawn at (set_text_scale): 1.0, 1.25, 1.5.
 var text_scale := 1.0
+## T30 (board_play_v2 on): CONNECTIONS is a picker. 0 the first card (or a
+## link made, to take it off), 1 the verb, 2 the second card.
+var link_step := 0
+var link_from := ""
+var link_verb := ""
 
 const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
@@ -81,6 +86,7 @@ func _reword_hint() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
 		_refused_line = ""
+		_reset_link()
 		_refresh()
 
 ## Main's choice of tab on opening (board_open_focus): a slot's id or
@@ -91,6 +97,7 @@ func focus_tab(tab: String) -> void:
 		return
 	focus_index = index
 	option_index = 0
+	_reset_link()
 	_refresh()
 
 
@@ -317,6 +324,96 @@ func _available_relations() -> Array[Dictionary]:
 	return available
 
 
+## What CONNECTIONS lists: the authored links whose ends are gathered, or
+## with the T30 switch on the picker's choices at its step.
+func _relations_offered() -> Array:
+	return link_choices() if BoardCanvas.v2() else _available_relations()
+
+
+## The verbs the picker offers, each once (the chapter's own).
+func link_verbs() -> Array[String]:
+	if board == null or not board.has_method("verbs"):
+		return []
+	return board.verbs()
+
+
+## The picker's choices at its step, each {kind, id} - kind "node", "verb",
+## or "link" (a link on the board, id from|verb|to, with the link itself):
+## the gathered cards and the links made first; the verbs; then every
+## gathered card but the first. Wrong links are as easy to draw as true ones.
+func link_choices() -> Array[Dictionary]:
+	var choices: Array[Dictionary] = []
+	match link_step:
+		1:
+			for verb in link_verbs():
+				choices.append({"kind": "verb", "id": verb})
+		2:
+			for node_id in _available_nodes():
+				if node_id != link_from:
+					choices.append({"kind": "node", "id": node_id})
+		_:
+			for node_id in _available_nodes():
+				choices.append({"kind": "node", "id": node_id})
+			if board != null and board.has_method("snapshot"):
+				for relation in (board.snapshot() as Dictionary).get("relations", []):
+					var link: Dictionary = relation
+					choices.append({"kind": "link", "link": link,
+						"id": "%s|%s|%s" % [link.get("from", ""), link.get("relation", ""), link.get("to", "")]})
+	return choices
+
+
+## The link as picked so far, in words ("" at the first step).
+func link_so_far() -> String:
+	match link_step:
+		1:
+			return _node_label(link_from)
+		2:
+			return "%s  %s" % [_node_label(link_from), verb_words(link_verb)]
+	return ""
+
+
+func _reset_link() -> void:
+	link_step = 0
+	link_from = ""
+	link_verb = ""
+
+
+## ENTER on the picker's choice: a card or a verb moves it on, the second
+## card draws the link (right or wrong, one sound for both), a link made
+## comes back off.
+func _accept_link() -> void:
+	var choices := link_choices()
+	if choices.is_empty():
+		return
+	var choice: Dictionary = choices[wrapi(option_index, 0, choices.size())]
+	var id := String(choice.get("id", ""))
+	if link_step == 0 and String(choice.get("kind", "")) == "link":
+		var link: Dictionary = choice["link"]
+		if board.has_method("remove_relation") and board.remove_relation(
+				String(link.get("from", "")), String(link.get("relation", "")), String(link.get("to", ""))):
+			UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
+			board_changed.emit()
+		option_index = 0
+		return
+	if link_step == 0:
+		link_from = id
+		link_step = 1
+		option_index = 0
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+		return
+	if link_step == 1:
+		link_verb = id
+		link_step = 2
+		option_index = 0
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+		return
+	UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
+	board.add_relation(link_from, link_verb, id)
+	board_changed.emit()
+	_reset_link()
+	option_index = 0
+
+
 func _node_label(node_id: String) -> String:
 	if node_definitions.has(node_id):
 		return String((node_definitions[node_id] as Dictionary).get("label", node_id))
@@ -423,11 +520,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_right"):
 		focus_index = wrapi(focus_index + 1, 0, focus_order.size())
 		option_index = 0
+		_reset_link()
 		_refresh()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_left"):
 		focus_index = wrapi(focus_index - 1, 0, focus_order.size())
 		option_index = 0
+		_reset_link()
 		_refresh()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_down"):
@@ -441,6 +540,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept", false, true):
 		# Exact: ALT+ENTER is the full-screen key, not a pin (R3-02).
 		_accept_current()
+		_mark_input_handled()
+	elif event.is_action_pressed("ui_cancel") and link_step > 0:
+		# T30: mid-link, ESC takes back the last pick rather than the board.
+		link_step -= 1
+		option_index = 0
+		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
+		_refresh()
 		_mark_input_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		# Closed by ESC as by B (main.gd): with the closing cue (R3-10).
@@ -463,6 +569,7 @@ func _take_click(point: Vector2) -> void:
 			return
 		focus_index = tab
 		option_index = 0
+		_reset_link()
 		_refresh()
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
 		return
@@ -475,7 +582,7 @@ func _take_click(point: Vector2) -> void:
 	if focus == "report":
 		_accept_current()
 		return
-	var offered: Array = _available_relations() if focus == "relations" else _offered_nodes(focus)
+	var offered: Array = _relations_offered() if focus == "relations" else _offered_nodes(focus)
 	if offered.is_empty():
 		return
 	if wrapi(option_index, 0, offered.size()) == option:
@@ -514,6 +621,8 @@ func _accept_current() -> void:
 			board_changed.emit()
 		elif _pin(focus, node_id):
 			board_changed.emit()
+	elif focus == "relations" and BoardCanvas.v2():
+		_accept_link()
 	elif focus == "relations":
 		var offered := _available_relations()
 		if offered.is_empty():
@@ -547,7 +656,8 @@ func _pin(slot_id: String, node_id: String) -> bool:
 	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
 	if not evidence_id.is_empty() and evidence != null:
 		evidence.mark_reviewed(evidence_id)
-	if counts_in(slot_id, node_id):
+	# T30, switch on: every pin sounds and reads alike; the gate answers at FILE.
+	if counts_in(slot_id, node_id) or BoardCanvas.v2():
 		UiMotion.cue(self, "res://assets/audio/board_pin.wav", -6.0)
 	else:
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -8.0)
@@ -600,6 +710,13 @@ func _refresh() -> void:
 				evidence_text.text = ""
 			else:
 				evidence_text.text = String(clue_definitions[evidence_id].get("body", ""))
+	elif focus == "relations" and BoardCanvas.v2():
+		var choices := link_choices()
+		if choices.is_empty():
+			option_label.text = tr("NO CONNECTIONS AVAILABLE YET")
+		else:
+			option_label.text = link_so_far()
+		evidence_text.text = _placed_relations_text()
 	elif focus == "relations":
 		var offered := _available_relations()
 		if offered.is_empty():
@@ -644,6 +761,12 @@ func _placed_relations_text() -> String:
 	if placed.is_empty():
 		return tr("NO CONNECTIONS MADE YET")
 	var lines: Array[String] = [tr("ON THE BOARD:")]
+	# T30: the stamp heads the list it judges, and names no line of it.
+	var canvas := get_node_or_null("BoardCanvas")
+	if canvas != null and canvas.has_method("link_stamp_text"):
+		var stamp := String(canvas.link_stamp_text())
+		if not stamp.is_empty():
+			lines[0] = "%s   [%s]" % [lines[0], stamp]
 	for relation in placed:
 		lines.append("%s — %s — %s" % [
 			_node_label(String((relation as Dictionary).get("from", ""))),
@@ -667,6 +790,10 @@ func _placement_summary(placements: Dictionary) -> String:
 				names.append(String(node_definitions[key].get("label", key)))
 			else:
 				names.append(key)
+		if BoardCanvas.v2():
+			parts.append("%s %s: %s" % [BoardCanvas.slot_name(slot_id),
+				tr(BoardCanvas.PINNED_COUNT) % names.size(), ", ".join(names) if not names.is_empty() else "-"])
+			continue
 		var minimum: int = int(slot_minimums.get(slot_id, 0))
 		var counted := 0
 		if board != null and board.has_method("valid_evidence_count"):

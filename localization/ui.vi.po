@@ -48,6 +48,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "KHÔNG TRẢ LỜI Ô NÀY"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "%d đã ghim"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "BA LIÊN KẾT ĐỨNG VỮNG"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "Vẽ một liên kết: một mảnh, một động từ, một mảnh. ENTER trên liên kết đã nối để gỡ nó."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ... nối với nhau thế nào? ESC để quay lại."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ... với gì? ESC để quay lại."
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "TÁC NHÂN"
 
@@ -970,6 +993,11 @@ msgstr "Ca chưa xong: %s trước đã."
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "Ca chưa xong."
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "Hồ sơ chưa vững: còn thiếu %d trên %d ô."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."

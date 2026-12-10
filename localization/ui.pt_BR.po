@@ -48,6 +48,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "NÃO RESPONDE A ISTO"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "%d fixadas"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "TRÊS CONEXÕES SE SUSTENTAM"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "Trace uma conexão: uma peça, um verbo, uma peça. ENTER numa feita a remove."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ... como se ligam? ESC volta."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ... com o quê? ESC volta."
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "AUTOR"
 
@@ -970,6 +993,11 @@ msgstr "O turno não terminou: antes, %s."
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "O turno não terminou."
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "O registro ainda não se sustenta: faltam %d de %d espaços."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."

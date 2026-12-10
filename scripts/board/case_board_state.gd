@@ -2,6 +2,7 @@ class_name CaseBoardState
 extends RefCounted
 
 const EvidenceRegistryScript := preload("res://scripts/evidence/evidence_registry.gd")
+const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 var _schema: Dictionary = {}
 var _nodes: Dictionary = {}
@@ -83,13 +84,56 @@ func remove_node(slot_id: String, node_id: String) -> bool:
 
 func add_relation(from_id: String, relation: String, to_id: String) -> bool:
 	var candidate := {"from": from_id, "relation": relation, "to": to_id}
-	if not _is_allowed_relation(candidate):
+	if not _is_drawable(candidate):
 		return false
 	for existing in _relations:
 		if existing == candidate:
 			return true
 	_relations.append(candidate.duplicate(true))
 	return true
+
+
+## Take a drawn link back off (T30: wrong links stay until the player does).
+func remove_relation(from_id: String, relation: String, to_id: String) -> bool:
+	var index := _relations.find({"from": from_id, "relation": relation, "to": to_id})
+	if index < 0:
+		return false
+	_relations.remove_at(index)
+	return true
+
+
+## The links on the board the chapter's answer key holds (its authored
+## allowed_relations). Off the switch every link is one of them.
+func true_link_count() -> int:
+	var count := 0
+	for relation in _relations:
+		if _is_allowed_relation(relation):
+			count += 1
+	return count
+
+
+## The verbs the chapter's links use, each once, in authored order: what the
+## T30 picker offers between two cards.
+func verbs() -> Array[String]:
+	var found: Array[String] = []
+	for allowed in _schema.get("allowed_relations", []):
+		if typeof(allowed) == TYPE_DICTIONARY:
+			var verb := String(allowed.get("relation", ""))
+			if not verb.is_empty() and not found.has(verb):
+				found.append(verb)
+	return found
+
+
+## A link this board will hold: one the key holds; with board_play_v2 on,
+## any two different cards of the chapter joined by one of its verbs - the
+## player's claim, right or wrong (T28 proposal 1).
+func _is_drawable(candidate: Dictionary) -> bool:
+	if not SettingsService.board_play_v2():
+		return _is_allowed_relation(candidate)
+	var from_id: Variant = candidate.get("from")
+	var to_id: Variant = candidate.get("to")
+	return _nodes.has(from_id) and _nodes.has(to_id) and from_id != to_id \
+		and verbs().has(String(candidate.get("relation", "")))
 
 
 ## How many distinct pieces of report-valid, collected evidence stand in a
@@ -193,7 +237,7 @@ func restore(data: Dictionary) -> bool:
 			"relation": relation["relation"],
 			"to": relation["to"],
 		}
-		if not _is_allowed_relation(normalized):
+		if not _is_drawable(normalized):
 			return false
 		var key := "%s|%s|%s" % [
 			normalized["from"],

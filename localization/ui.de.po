@@ -48,6 +48,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "BEANTWORTET DAS NICHT"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "%d angeheftet"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "DREI VERBINDUNGEN HALTEN"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "Ziehen Sie eine Verbindung: ein Teil, ein Verb, ein Teil. ENTER auf einer gezogenen löst sie."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ... wie hängen sie zusammen? ESC geht zurück."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ... womit? ESC geht zurück."
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "TÄTER"
 
@@ -970,6 +993,11 @@ msgstr "Die Schicht ist nicht fertig: erst %s."
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "Die Schicht ist nicht fertig."
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "Die Akte trägt noch nicht: %d von %d Feldern fehlt etwas."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."

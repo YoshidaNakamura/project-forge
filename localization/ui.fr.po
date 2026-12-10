@@ -48,6 +48,29 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "NE RÉPOND PAS À CELA"
 
 #: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%d pinned"
+msgstr "%d épinglées"
+
+#: scripts/ui/board_canvas.gd
+msgid "THREE LINKS HOLD"
+msgstr "TROIS LIENS TIENNENT"
+
+#: scripts/ui/board_canvas.gd
+msgid "Draw a link: a piece, a verb, a piece. ENTER on a made link takes it off."
+msgstr "Tracez un lien : une pièce, un verbe, une pièce. ENTER sur un lien fait le retire."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... how do they connect? ESC goes back."
+msgstr "%s ... comment se relient-ils ? ESC revient en arrière."
+
+#: scripts/ui/board_canvas.gd
+#, c-format
+msgid "%s ... to what? ESC goes back."
+msgstr "%s ... avec quoi ? ESC revient en arrière."
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "AUTEUR"
 
@@ -970,6 +993,11 @@ msgstr "Le quart n'est pas fini : %s d'abord."
 #: scripts/app/main.gd
 msgid "The shift is not done."
 msgstr "Le quart n'est pas fini."
+
+#: scripts/app/main.gd
+#, c-format
+msgid "The record does not hold yet: %d of %d slots short."
+msgstr "Le dossier ne tient pas encore : %d cases sur %d sont incomplètes."
 
 #: scripts/app/main.gd
 msgid "The record will not take this conclusion."
