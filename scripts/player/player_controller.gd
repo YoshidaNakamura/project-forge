@@ -11,6 +11,7 @@ signal focus_changed(target_id: String)
 signal interaction_missed
 
 const StepDust := preload("res://scripts/presentation/step_dust.gd")
+const MilestonePing := preload("res://scripts/app/milestone_ping.gd")
 
 @export var speed := 96.0
 var controls_enabled := true:
@@ -81,6 +82,8 @@ var _reach := -1.0
 var _still := 0.0
 var _glance_left := 0.0
 var _home_facing := "S"
+## Once the body has really walked. note() already sends at most once per page load.
+var _noted_first_move := false
 
 
 func _ready() -> void:
@@ -118,6 +121,9 @@ func _stride(delta: float, direction: Vector2, moved: float) -> void:
 		_facing = _facing_of(direction)
 		_reach = -1.0
 	var walking := speed > 0.0 and moved > speed * WALK_FLOOR
+	if walking and not _noted_first_move:
+		_noted_first_move = true
+		MilestonePing.note(MilestonePing.FIRST_MOVE)
 	_animate(delta, walking, clampf(moved / speed, 0.0, 1.0) if walking else 0.0)
 	_snap_sprite()
 
