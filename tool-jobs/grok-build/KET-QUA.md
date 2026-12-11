@@ -1,11 +1,7 @@
-GB-MS2
+GB-MS3
 
-scripts/app/milestone_ping.gd:15-17 INTRO_SKIPPED := 9, FIRST_MOVE := 10. Lines 27-28 names intro-skipped, first-move. SITE still "".
+scripts/app/main.gd:720-723 _on_intro_finished still reads ended_by_skip() before _drop_intro(). note(INTRO_SKIPPED) only when that is true and from_title is false.
 
-scripts/app/main.gd:719-723 _on_intro_finished reads intro.ended_by_skip() before _drop_intro(), then MilestonePing.note(INTRO_SKIPPED) only when that is true.
+Title replay (_start_intro(true)) skip no longer sends m9. First-run skip still sends one. SITE unchanged. tests/ not edited.
 
-scripts/player/player_controller.gd:14 preloads MilestonePing. Lines 85-86 _noted_first_move. Lines 124-126 in _stride: when real speed is above speed * WALK_FLOOR, note FIRST_MOVE once; later ticks are one bool.
-
-tests/ not edited. Other milestones untouched. Same note() guards: empty SITE, web only, demo only, not store, once per page load.
-
-Godot: NOT RUN (no godot binary on this machine).
+Godot: NOT RUN. No godot binary (command -v godot, godot4, and a search under /opt /usr /home /agent).
