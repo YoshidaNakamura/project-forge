@@ -195,6 +195,41 @@ Lưu ý thêm: luật của sub yêu cầu gameplay. Clip này là khung hình t
 "chỉ dùng video quay từ game thật" ở trên. Phần bị cắt (thu thập bằng chứng chạy ngoài khung hình) thì nói thẳng
 trong comment như dòng CỜ ở trên, để không ai nghĩ cả ca chỉ dài 54 s.
 
+#### 5d. Hai bài DÁN ĐƯỢC (System Asus, 11/12/2026 14:2x, sau khi build 102 lên itch)
+
+Đã sửa mọi CỜ ở hai bảng trên bằng đúng câu sửa đề xuất. Build 102 là bản web (itch html 2668878);
+kênh windows vẫn là build 92 và file đang ẩn, nên cả hai bài ghi "browser only". Chỗ duy nhất Minh quyết:
+có nêu "uni student" hay không (dòng [tuỳ chọn]; xoá cả dòng nếu không). Minh tự đăng.
+
+**r/playtesters** (flair "Unpaid Playtest"):
+
+```
+Title: Looking for playtesters: night-shift detective demo, in your browser
+Body: A seal is broken on a ship and the log blames a worker. Your job: pin evidence to a board and file only what you can prove.
+How to play: open https://gsmstudio.itch.io/project-forge, press Run game, click the game once. Keyboard, mouse or gamepad. Computer only, no phone.
+Scope: shift one of three, roughly 10-20 min by my estimate. 7 actions per shift; walking, reading and the case board are free.
+When done: the game shows an FS1 code; press O to open the feedback form with it filled in (or note it down and type it into the form on the page).
+[optional] I'm a uni student making this solo.
+Made with AI help: Claude wrote the story and code, Gemini made the images; translations are machine-made.
+What I need: the moment you felt lost or wanted to quit.
+```
+
+**r/DestroyMyGame** (kèm clip 53,9 s; dùng tiêu đề 1 hoặc 2, bỏ tiêu đề 3 vì chữ "real gameplay"):
+
+```
+Title: 54 seconds of my pixel-art detective game, first shift, no sound
+
+Top-level comment:
+Demo (browser only, no phone): https://gsmstudio.itch.io/project-forge
+Premise: night shift in a ship's cargo bay, a broken seal, and a log that blames a worker named Mara Vale. Each logged step (marked COMMIT) costs one of seven actions; walking, reading and pinning cards to the case board are free; the filed report cannot be revised. Keyboard, mouse or gamepad.
+The clip cuts the evidence gathering; the real shift takes longer.
+Story and code written with Claude, images with Gemini; translations are machine-made.
+Two questions: in 54 seconds, is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE? And where would you stop watching?
+```
+
+Kiểm lại từng câu với hai bảng trên: mọi câu đều là dòng ĐÚNG hoặc câu sửa đề xuất; không thêm lời hứa mới.
+CHƯA KIỂM: reviewer người lạ đọc như người dùng Reddit (lớp 2), và luật hiện hành của hai sub ngày đăng.
+
 ## 6. Detection Club và Adventure Game Hotspot
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
 ```
