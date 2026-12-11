@@ -47,9 +47,9 @@ func _restore() -> void:
 
 func _off_by_default(a) -> void:
 	var c: Dictionary = (load("res://scripts/app/milestone_ping.gd") as Script).get_script_constant_map()
-	a.equals(String(c.get("SITE", "x")), "", "No site code ships until Minh gives one: pings are off")
+	a.equals(String(c.get("SITE", "x")), "gsmstudio", "Site code Minh created 11/12 21:36 (gsmstudio.goatcounter.com); web demo only")
 	_setup("", 1, 1)
-	MilestonePing.site_for_test = null
+	MilestonePing.site_for_test = ""
 	a.is_true(not MilestonePing.enabled(), "Empty SITE: not enabled even on the web demo")
 	a.is_true(not MilestonePing.note(ProgressService.BEGAN), "Empty SITE: note() sends nothing")
 	a.equals(_sent.size(), 0, "Empty SITE: sender never called")
@@ -132,7 +132,7 @@ func _main_behaviour(a) -> void:
 	main._record_milestone(ProgressService.BOARD_OPENED)
 	a.is_true(_sent.any(func(u): return String(u).contains("m3-board-opened")), "_record_milestone sends the milestone's ping")
 	_setup("", 1, 1)
-	MilestonePing.site_for_test = null
+	MilestonePing.site_for_test = ""
 	_answer = true
 	main._record_milestone(ProgressService.SHIFT1_FILED)
 	main._open_form("https://example.test/f")

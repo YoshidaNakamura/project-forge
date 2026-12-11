@@ -9,7 +9,7 @@ extends RefCounted
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 
 ## The GoatCounter site code (https://<SITE>.goatcounter.com). "" = off.
-const SITE := ""
+const SITE := "gsmstudio"
 ## Not a progress milestone: the feedback form opened in a new tab.
 const FORM_OPENED := 8
 ## Not progress milestones: the player skipped the intro, or first really walked.

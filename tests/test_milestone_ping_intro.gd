@@ -52,7 +52,7 @@ func _names(a) -> void:
 	a.is_true(MilestonePing.url_for(10).contains("m10-first-move"), "m10 path: " + MilestonePing.url_for(10))
 	a.is_true(MilestonePing.note(10), "First first-move is sent")
 	a.is_true(not MilestonePing.note(10), "Second first-move in the same page load is not")
-	MilestonePing.site_for_test = null
+	MilestonePing.site_for_test = ""
 	MilestonePing.reset_for_test()
 	_sent.clear()
 	a.is_true(not MilestonePing.note(9), "Empty SITE: intro-skipped sends nothing")
@@ -90,7 +90,7 @@ func _intro_behaviour(a) -> void:
 	main.intro.skip()
 	a.equals(_sent.filter(func(u): return String(u).contains("m9-intro-skipped")).size(), 1, "Intro skipped: exactly one m9-intro-skipped ping")
 	_setup()
-	MilestonePing.site_for_test = null
+	MilestonePing.site_for_test = ""
 	main._start_intro(false)
 	main.intro.skip()
 	a.equals(_sent.size(), 0, "Real main with SITE empty: a skip sends nothing")
