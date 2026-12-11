@@ -1,12 +1,14 @@
-# TASK GB-BP1 (11/12/2026 19:25 Brisbane) - second-vendor review, report only
+# TASK GB-MS2 (11/12/2026 20:05 Brisbane) - code to make red tests green
 
-REAL QUESTION: Minh must decide whether branch `claude/board-play-proto` (tip 7ccb959, behind flag `board_play_v2`) goes to the 47 real web players of the itch demo. He needs to know if turning the flag on can break a player's run or save.
+REAL QUESTION: 47 real web players, 0 feedback. Copilot CP-FUN1 found ~55-60 s of intro text before a new player can move. We want to MEASURE whether players skip the intro and whether they ever move, not guess.
 
-DO:
-1. `git fetch origin main claude/board-play-proto` and review `git diff origin/main...origin/claude/board-play-proto` (25 files, ~2000 lines).
-2. Look for bugs a real player would hit: save/reload losing or duplicating locks on the stamp, link_check counts wrong per shift (spec says 2/3/3), input that softlocks the board, any path where flag OFF behaves differently from main (it must be identical to build 102), CJK/Vietnamese strings missing.
-3. If you can run Godot 4.x headless, run `godot --headless --path . --editor --quit` then `godot --headless --path . --script res://tests/run_tests.gd` on the branch and quote the last line. If you cannot run it, say NOT RUN.
+GOAL: make `tests/test_milestone_ping_intro.gd` pass (it fails 8 assertions now) without breaking any other test.
+1. `scripts/app/milestone_ping.gd`: add `const INTRO_SKIPPED := 9` and `const FIRST_MOVE := 10`, NAMES 9:"intro-skipped", 10:"first-move". Keep every existing guard (empty SITE, web only, demo only, not store, once per page load).
+2. `scripts/app/main.gd` `_on_intro_finished` (around line 718): when the intro ended by skip (`intro.ended_by_skip()`, read it BEFORE `_drop_intro()`), call `MilestonePing.note(MilestonePing.INTRO_SKIPPED)`. Not when it ran out.
+3. First move: call `MilestonePing.note(MilestonePing.FIRST_MOVE)` the first time the player character really moves (real velocity above the existing walk threshold, e.g. in `scripts/player/player_controller.gd` `_physics_process` or a signal main already gets). Cheap: once per page load is already enforced by note(); do not add per-frame work beyond one bool check.
 
-REPORT: write `tool-jobs/grok-build/KET-QUA.md` on THIS branch: max 40 lines; each finding = file:line, what breaks for the player, how to reproduce (a command or exact steps), confidence high/medium/low. If nothing found, write NO FINDINGS and list what you checked.
+CHECK: if you can run Godot 4.x: `godot --headless --path . --editor --quit` then `godot --headless --path . --script res://tests/run_tests.gd`; last line must be `TESTS PASSED`. If you cannot run Godot, write NOT RUN.
 
-DO NOT: edit any file other than KET-QUA.md, push to any other branch, open a PR, merge, or change tests.
+DO NOT: edit any file under tests/, change SITE (must stay ""), touch other milestones, open a PR, merge, or push to another branch. Push your commit to THIS branch (claude/milestone-pings).
+
+REPORT: `tool-jobs/grok-build/KET-QUA.md` on this branch: files and lines changed, test result or NOT RUN, max 20 lines.
