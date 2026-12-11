@@ -9,6 +9,7 @@ extends RefCounted
 const MilestonePing := preload("res://scripts/app/milestone_ping.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const ProgressService := preload("res://scripts/app/progress_service.gd")
+const ShiftOneHelper := preload("res://tests/test_shift_one_code.gd")
 
 var _sent: Array = []
 
@@ -97,3 +98,43 @@ func _main_wiring(a) -> void:
 	a.is_true(body.contains("MilestonePing.note("), "_record_milestone pings every milestone it records")
 	var op: int = src.find("func _open_form(")
 	a.is_true(op >= 0 and src.substr(op, 400).contains("MilestonePing.note(MilestonePing.FORM_OPENED)"), "_open_form pings when a tab opens")
+	_main_behaviour(a)
+
+
+var _answer := true
+var _opened: Array = []
+
+
+func _opener(url: String) -> bool:
+	_opened.append(url)
+	return _answer
+
+
+## Copilot CP-MS2: run the real main, not only read its source.
+func _main_behaviour(a) -> void:
+	var helper = ShiftOneHelper.new()
+	var main = helper._boot(a, "user://saves_test_milestone_ping_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	main.form_opener = Callable(self, "_opener")
+	_setup("gsmforge", 1, 1)
+	_opened.clear()
+	a.equals(main._open_form(""), false, "Empty URL: _open_form still says no")
+	a.equals(_opened.size(), 0, "...without calling the opener")
+	_answer = false
+	a.equals(main._open_form("https://example.test/f"), false, "Opener says no: _open_form says no")
+	a.is_true(not _sent.any(func(u): return String(u).contains("form-opened")), "...and no form-opened ping")
+	_answer = true
+	a.equals(main._open_form("https://example.test/f"), true, "Opener says yes: _open_form says yes")
+	a.equals(_sent.filter(func(u): return String(u).contains("form-opened")).size(), 1, "...and exactly one form-opened ping")
+	main._open_form("https://example.test/f")
+	a.equals(_sent.filter(func(u): return String(u).contains("form-opened")).size(), 1, "A second open in the same page load: no second ping")
+	main._record_milestone(ProgressService.BOARD_OPENED)
+	a.is_true(_sent.any(func(u): return String(u).contains("m3-board-opened")), "_record_milestone sends the milestone's ping")
+	_setup("", 1, 1)
+	MilestonePing.site_for_test = null
+	_answer = true
+	main._record_milestone(ProgressService.SHIFT1_FILED)
+	main._open_form("https://example.test/f")
+	a.equals(_sent.size(), 0, "Real main with SITE empty: nothing sent")
+	helper._cleanup(main)
