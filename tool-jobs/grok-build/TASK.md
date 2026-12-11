@@ -1,12 +1,14 @@
-# TASK GB-EOS1 (written 12/12/2026 01:0x Brisbane) - code to make red tests green, branch claude/eos-backend only
+# GB-SP1 (read-only fact check, 12/12/2026)
 
-REAL QUESTION: if Minh picks Epic First Run for the paid 3-shift release (roadmap v4, gate read 26/12), Epic requires achievements; this removes the code risk before he decides.
+REAL-PERSON QUESTION: will a buyer who reads our store page find a promise the game does not keep?
 
-GOAL: make `tests/test_eos_achievement_backend.gd` pass (red now) without breaking any other test. Follow `docs/EOS-BACKEND-DESIGN.md` exactly:
-1. New `scripts/app/eos_achievement_backend.gd` (RefCounted, `_init(sdk: Object = null, list_path := "res://data/achievements.json")`, `unlock(game_id) -> bool` mapping id -> eos_id; false when sdk null / missing methods / not logged in / unknown id).
-2. `scripts/app/main.gd`: load and set the backend only inside a branch guarded by `AchievementTracker.enabled()`; no EOS code path on itch builds. Pass `null` as sdk for now (no plugin is installed yet; the adapter comes later).
-Do NOT install any plugin, addon or GDExtension, and do not download anything.
+GOAL: check every factual claim in tool-jobs/grok-build/store-page.md (copy of docs/store/store-page.md from branch claude/roadmap-v4) against the game itself in this repo.
 
-CHECK: if you can run Godot 4.x: `godot --headless --path . --editor --quit` then `godot --headless --path . --script res://tests/run_tests.gd`; last line must be `TESTS PASSED`. Otherwise write NOT RUN.
-DO NOT: edit anything under tests/, open a PR, merge, or push to another branch. Push your commit to THIS branch (claude/eos-backend).
-REPORT: `tool-jobs/grok-build/KET-QUA.md` on this branch, max 15 lines.
+DO:
+1. List each claim in tool-jobs/grok-build/store-page.md (copy of docs/store/store-page.md from branch claude/roadmap-v4) about what the game contains or does (shifts, length, endings, languages, board, report, supervisor, saves, controls, AI disclosure, anything countable).
+2. For each claim find evidence in the repo (scripts/, data/, scenes/, docs/reviews/T20*): quote the line and give file:line. Mark each claim TRUE, FALSE, PARTLY or NOT FOUND.
+3. Special check: the sentence about the bay supervisor reading every line (every report line / every filing). Is that true in shift 1, 2 and 3? Quote the code or data that proves it per shift.
+
+CONSTRAINTS: read only. Do not edit any file except tool-jobs/grok-build/KET-QUA.md. No plugins, no downloads, no pull request.
+
+REPORT: write tool-jobs/grok-build/KET-QUA.md: a table claim | verdict | file:line | quoted evidence; then max 5 lines: the claims a buyer would feel misled by, worst first. Commit only KET-QUA.md to this branch and push. Then stop.
