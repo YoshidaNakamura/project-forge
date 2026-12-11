@@ -24,6 +24,7 @@ const LanguagePicker := preload("res://scripts/ui/language_picker.gd")
 const InteractionResult := preload("res://scripts/core/interaction_result.gd")
 const CompletionCode := preload("res://scripts/app/completion_code.gd")
 const MusicPack := preload("res://scripts/app/music_pack.gd")
+const MilestonePing := preload("res://scripts/app/milestone_ping.gd")
 
 var presentation
 var interaction
@@ -1270,9 +1271,10 @@ static func open_form_url(url: String) -> bool:
 func _open_form(url: String) -> bool:
 	if url.is_empty():
 		return false
-	if form_opener.is_valid():
-		return bool(form_opener.call(url))
-	return open_form_url(url)
+	var ok: bool = bool(form_opener.call(url)) if form_opener.is_valid() else open_form_url(url)
+	if ok:
+		MilestonePing.note(MilestonePing.FORM_OPENED)
+	return ok
 
 
 ## The card stays up. Only the key row changes, and only to say the tab did
@@ -2019,6 +2021,8 @@ func _record_milestone(value: int) -> void:
 		return
 	progress.record_milestone(value)
 	achievements.note_milestone(value)
+	# Web demo only, once per page load, off until a site code is set.
+	MilestonePing.note(value)
 
 
 ## Shift one, once its opening lines are done and the player can move.
