@@ -12,6 +12,9 @@ const SettingsService := preload("res://scripts/app/settings_service.gd")
 const SITE := ""
 ## Not a progress milestone: the feedback form opened in a new tab.
 const FORM_OPENED := 8
+## Not progress milestones: the player skipped the intro, or first really walked.
+const INTRO_SKIPPED := 9
+const FIRST_MOVE := 10
 const NAMES := {
 	1: "began",
 	2: "first-commit",
@@ -21,6 +24,8 @@ const NAMES := {
 	6: "shift3-filed",
 	7: "ending",
 	8: "form-opened",
+	9: "intro-skipped",
+	10: "first-move",
 }
 
 ## Tests only. null = use SITE.

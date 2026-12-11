@@ -716,6 +716,11 @@ func _drop_intro() -> void:
 
 
 func _on_intro_finished(from_title: bool) -> void:
+	# Read before _drop_intro() frees the scene. ESC skip pings; running out does not.
+	var skipped := intro != null and is_instance_valid(intro) \
+			and intro.has_method("ended_by_skip") and bool(intro.ended_by_skip())
+	if skipped:
+		MilestonePing.note(MilestonePing.INTRO_SKIPPED)
 	_drop_intro()
 	if settings != null and settings.has_method("set_intro_seen") and not settings.intro_seen():
 		settings.set_intro_seen(true)
