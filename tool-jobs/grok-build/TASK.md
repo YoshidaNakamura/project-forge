@@ -1,15 +1,12 @@
-# GB-IN2 (read-only, 12/12/2026)
+# GB-SH23 (read-only, 12/12/2026)
 
-REAL-PERSON QUESTION: a new player listens to the ~60 s handover tape before they can move. Does the tape tell them anything the game then contradicts, so they feel misled or confused in the first minutes?
+REAL-PERSON QUESTION: a player starting shift 2 or shift 3 reads the briefing and the shift's first lines. Does anything there promise a rule, a person, a place or an outcome that the shift then contradicts or never shows?
 
-GOAL: check every line of the intro tape (scripts/ui/intro_cutscene.gd, the lines array with "answers") against what shift 1 actually does.
+DO: same method as GB-IN2 (see docs/reviews/intro-tape-vs-shift1.md on branch claude/roadmap-v4 if you can fetch it; otherwise: quote, promise, verdict, file:line, evidence).
+1. Shift 2 (content/chapter_2.json): briefing, time rule, every opening line, the conclusion/filing text. Check each promise against the shift's clues, interactions, action_budget, report_only and the after-filing text.
+2. Shift 3 (content/chapter_3.json): same.
+3. Cross-shift: anything shift 1 or 2 says will happen later (rotation, reviews, answers to reports, people) that shift 2, 3 or content/endings.json contradicts or never pays off.
+Verdicts KEPT, BROKEN, NEVER SHOWN, UNCLEAR. One-line fix per BROKEN line, no new story.
 
-DO:
-1. For each tape line: quote it, say what it promises or teaches the player (rule, control, goal, character, fact).
-2. Find where shift 1 keeps or breaks that promise: content/chapter_1.json, scripts/app/main.gd, scripts/ui/*.gd. Quote file:line. Verdict KEPT, BROKEN, NEVER SHOWN (promised but never paid off on screen), or UNCLEAR.
-3. Known example to confirm or refute: "Ilyan, the bay super, reads every line" while the shift-1 report goes to Command (content/chapter_1.json ~509-510) and Ilyan is recorded/off the floor.
-4. Note any line that teaches a control or rule the player needs in the first 2 minutes and that is NOT repeated anywhere after the tape (so a player who skipped the tape with ESC never learns it).
-
-CONSTRAINTS: read only. Do not edit any file except tool-jobs/grok-build/KET-QUA.md. No plugins, downloads or pull request. Do not propose new story; at most one-line fix per BROKEN line.
-
-REPORT: tool-jobs/grok-build/KET-QUA.md: table line | promise | verdict | file:line | evidence; then max 5 lines, worst first. Commit only KET-QUA.md and push to this branch. Then stop.
+CONSTRAINTS: read only. Edit nothing except tool-jobs/grok-build/KET-QUA.md. No plugins, downloads, pull request.
+REPORT: tool-jobs/grok-build/KET-QUA.md: one table per shift, then max 6 lines worst first. Commit only KET-QUA.md and push to this branch. Then stop.
