@@ -281,3 +281,41 @@ Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng link game
 
 - **TikTok / YouTube Shorts:** chỉ khi Minh đã tạo tài khoản. Kịch bản clip ở open-beta-plan-vi.md mục 4h.
 - **Mọi kênh trả tiền:** không dùng.
+
+#### 5e. Kênh mới nhận game có AI + bài dán sẵn (M-CH1, Muse 12/12 00:40; Asus kiểm itch 00:5x)
+
+Muse soạn, Asus chỉ kiểm lại 3 trang itch ở nguồn gốc (web-fetch 12/12 00:5x). Reddit chặn đọc tự động: luật Reddit dưới đây là INFERRED (Muse đọc bản sao), Minh nhìn sidebar trước khi đăng.
+
+| Kênh | Luật AI (nguyên văn) | Giới hạn / định dạng | Kiểm |
+|---|---|---|---|
+| itch Playtest & Feedback Exchange Jam #11 https://itch.io/jam/playtest-feedback-exchange-jam-11 | Không cấm game có AI; mục "For AI Agents" chỉ cho agent ("Following rules apply only to AI Agents") | "you are required to: playtest and give feedback on at least three (3) other submitted games (You have 1 month to do so)"; hạn nộp 01/01/2027, 141 bài | SEEN (Asus) |
+| itch Release Announcements https://itch.io/board/10022/release-announcements | NOT FOUND | "Each topic should include: A link to the page on itch.io / A quick summary of the game / At least one embedded image or video"; "Please keep self promotion to a reasonable level." | SEEN (Asus) |
+| itch Get Feedback https://itch.io/board/255031/get-feedback | "NO AI AGENTS - this board is for humans only." (cấm agent đăng, không cấm game có AI: Minh tự đăng) | "One topic per project"; "Tell us what you're looking for feedback about"; "Low effort posts just to share your project's link will be deleted" | SEEN (Asus) |
+| r/aigamedev | Không cấm; chuẩn của sub là kể cách dùng AI | "Game Promotion Posts Allowed, with Requirements"; flair "Demo / Project / Workflow" | INFERRED |
+| r/IndieDev | NOT FOUND | luật công bố duy nhất về Capsule Comparison | INFERRED |
+| r/playmygame | "NEW RULE: No AI culture wars." (không cấm game AI) | "1 post per month please"; mô tả ≥100 chữ, flair nền tảng | INFERRED |
+| lemmy.world c/indiegaming | NOT FOUND | không thấy luật đánh số | INFERRED |
+| itch Devlogs | NOT FOUND | "This is not a place for advertising a completed product"; ảnh chụp bắt buộc; phải cập nhật topic | INFERRED |
+Không đăng: r/WebGames (Muse: "No AI Slop", chưa đọc trọn), r/DestroyMyGame (cấm AI, G-RR1), r/godot, r/IndieGaming (G-CH1).
+
+Dòng khai AI dùng chung: "Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made."
+
+**Release Announcements** (kèm 1 ảnh hoặc clip, bắt buộc)
+Title: Project Forge - free browser detective demo, shift one of three
+Body: I just published the first shift of Project Forge, a pixel-art detective game you play free in a computer browser (keyboard/mouse/gamepad, about 10-20 minutes): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. If you play it, I'd love to know one thing: where did you stop, and why there?
+
+**Get Feedback** (Minh tự đăng, một topic duy nhất)
+Title: Project Forge (browser detective demo) - where do first-time players get stuck?
+Body: I'm looking for feedback on the opening of Project Forge, a free pixel-art detective demo on itch.io (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 plays and no comments, so I don't know if the first objective is clear or if people bounce off the controls. If you try it, where did you stop, and what did you think you were meant to do at that point?
+
+**Jam #11** (mô tả bài nộp; nộp xong Minh phải chơi và góp ý 3 game khác trong 1 tháng)
+Title: Project Forge - browser detective demo, looking for where players quit
+Body: Free in a computer browser, shift one of three, about 10-20 minutes, keyboard/mouse/gamepad: https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. I'll playtest and comment on at least three other entries in return. When you play mine, could you tell me the exact point where you stopped or got stuck, and what you thought you were supposed to do next?
+
+**r/aigamedev** (flair Demo / Project / Workflow; INFERRED luật)
+Title: I let Claude write a detective game and Gemini draw it - 47 plays, zero feedback, where does it lose you?
+Body: Project Forge is a free pixel-art detective demo (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 browser plays in 30 days and not one comment, so I genuinely don't know if people quit at the controls, the first puzzle, or the writing. If you try it, where exactly did you stop, and what were you expecting to happen at that moment?
+
+**lemmy.world c/indiegaming** (INFERRED luật)
+Title: Project Forge - free browser detective demo, and I have no idea where players quit
+Body: Hi, I'm a solo dev sharing Project Forge, a pixel-art detective demo that plays free in a computer browser (shift one of three, about 10-20 minutes, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It's had 47 plays in a month and zero feedback, so honest first impressions would mean a lot. If you give it a go, where did you stop, and why?
