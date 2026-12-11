@@ -78,3 +78,23 @@ Sửa ngày 03/11. Đề xuất cũ (Steam trước) dựa trên giả định F
 11. https://store.steampowered.com/stats/stats/
 12. https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027
 13. https://store.epicgames.com/en-US/distribution/revenue-programs/epic-first-run-program (FAQ, Claude mở từng câu ngày 03/11)
+
+## Cập nhật 12/12/2026 01:1x (Asus; Muse M-ST2 gom, Asus tự đọc lại các câu then chốt ở trang gốc)
+
+**Đổi kết luận về First Run:** Epic bản THƯỜNG đã cho giữ 100% doanh thu tới 1 triệu USD mỗi năm, nên với Forge, First Run không thêm đồng nào. Nó chỉ thêm ràng buộc: độc quyền 6 tháng trên mọi cửa hàng PC khác, và achievements bắt buộc. Nếu chọn Epic thì nên vào bản thường; khi đó achievements KHÔNG bắt buộc (chỉ bắt khi game đã có achievements ở cửa hàng PC khác), nên việc 6 của lộ trình (EOS, 8–12 giờ) có thể bỏ.
+
+| Dữ kiện | Trích nguyên văn | Nguồn | Kiểm |
+|---|---|---|---|
+| Epic chia doanh thu bản thường | "Keep all the net revenue from payments processed by Epic Games" ; "Applies to all net revenue from June 1, 2025, on a per-product, per year basis across PC, Mac, iOS, and Android. Standard revenue share of 88%/12% applies after the first $1M in net revenue" | https://store.epicgames.com/distribution/revenue-programs/revenue-share | SEEN (Asus, trình duyệt 12/12) |
+| First Run | "Go beyond your first $1M. Earn more with Epic First Run" ; "When the exclusivity period ends, the revenue share ... will revert to our standard 100%/0% revenue share up to your first $1M net revenue, and 88% / 12% after that." | https://store.epicgames.com/distribution/revenue-programs/epic-first-run-program | SEEN (Asus) |
+| First Run khi đã có demo nơi khác | "Yes, as long as your full product launches first on the Epic Games Store and remains a PC-store store exclusive for the first six months." | như trên, FAQ | SEEN (Asus) |
+| Achievements | "Epic Achievements are mandatory for all Epic First Run products" ; "If your game has achievements on other PC stores, you must implement Epic Achievements." | https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/distribution-requirements/requirements-overview | Muse SEEN; Asus chưa đọc lại |
+| Hoàn tiền Steam | "within two weeks of purchase and with less than two hours of playtime" | https://store.steampowered.com/steam_refunds/ | SEEN (Asus, web-fetch) |
+| Hoàn tiền Epic | "within 14 days of purchase ... and you have less than 2 hours of runtime" | https://legal.epicgames.com/store/refund-policy | Muse SEEN; Asus không đọc được (trang chuyển sang đăng nhập) |
+| Hoàn tiền itch | chỉ khi "the purchased content cannot run, some other issue prevents access to the content, or the product does not accurately represent what was advertised" | https://itch.io/docs/legal/terms | Muse SEEN |
+| itch chia doanh thu | người bán tự chọn 0–100%, mặc định 10%; PayPal "$0.30 + 2.9%" | https://itch.io/docs/creators/payments | Muse SEEN |
+| Steam luật AI | khảo sát nội dung bắt mô tả chi tiết AI dùng trong nội dung game | https://partner.steamgames.com/doc/gettingstarted/contentsurvey | Muse SEEN |
+| itch luật AI | "We ask that you accurately tag your project if it contains materials produced by generative AI" | https://itch.io/docs/creators/quality-guidelines | Muse SEEN |
+
+**Rủi ro lớn cho game 35–45 phút:** cả Steam lẫn Epic cho hoàn tiền dưới 2 giờ chơi trong 14 ngày, nên người mua chơi hết rồi vẫn hoàn tiền được. itch không có luật theo giờ chơi.
+Chưa có nguồn: tỷ lệ chia doanh thu cơ bản của Steam và thời gian chờ Steam (Muse đọc thiếu). Thuế cho người ở Úc: cả 3 cửa hàng đều cần khai thuế (tax interview, mẫu W-8 cho người ngoài Mỹ); itch nói thiếu mã số thuế thì bị giữ 30%.
