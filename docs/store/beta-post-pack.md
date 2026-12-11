@@ -207,14 +207,22 @@ có nêu "uni student" hay không (dòng [tuỳ chọn]; xoá cả dòng nếu k
 Title: Looking for playtesters: night-shift detective demo, in your browser
 Body: A seal is broken on a ship and the log blames a worker. Your job: pin evidence to a board and file only what you can prove.
 How to play: open https://gsmstudio.itch.io/project-forge, press Run game, click the game once. Keyboard, mouse or gamepad. Computer only, no phone.
-Scope: shift one of three, roughly 10-20 min by my estimate. 7 actions per shift; walking, reading and the case board are free.
+Scope: shift one of three, roughly 10-20 min by my estimate. Each shift you get 7 actions to investigate, then you file a report. Walking, reading and the case board are free.
 When done: the game shows an FS1 code; press O to open the feedback form with it filled in (or note it down and type it into the form on the page).
+What I need: the moment you felt lost or wanted to quit.
 [optional] I'm a uni student making this solo.
 Made with AI help: Claude wrote the story and code, Gemini made the images; translations are machine-made.
-What I need: the moment you felt lost or wanted to quit.
 ```
 
-**r/DestroyMyGame** (kèm clip 53,9 s; dùng tiêu đề 1 hoặc 2, bỏ tiêu đề 3 vì chữ "real gameplay"):
+Grok G-RR1 (11/12 14:1x, đọc rules.json của sub, nhãn SEEN; Asus không tự mở được vì reddit.com chặn công cụ tự động):
+- r/playtesters: không vi phạm luật nào đã thấy. "please do not post over twice per week": đăng tối đa 2 bài/tuần. Không thêm
+  Discord hay mạng xã hội. Người lạ dễ dừng ở câu số lượt, nên đã viết lại câu đó và dời dòng AI xuống cuối.
+- **r/DestroyMyGame: KHÔNG ĐĂNG.** Grok trích luật hiện hành: "Use of generative AI (Visuals/Audio) is not allowed."
+  và "Games that are obviously or significantly coded by AI will be removed." Ngoại lệ chỉ cho asset giữ chỗ,
+  model "trained only on licensed data" và đã nhắn mod trước. Ảnh Gemini và code Claude không đủ điều kiện ngoại lệ.
+  Minh mở sidebar của sub để tự xác nhận trước khi bỏ hẳn kênh này. Bản nháp dưới giữ lại chỉ để tham khảo.
+
+**r/DestroyMyGame, KHÔNG ĐĂNG** (luật cấm AI; kèm clip 53,9 s; dùng tiêu đề 1 hoặc 2, bỏ tiêu đề 3 vì chữ "real gameplay"):
 
 ```
 Title: 54 seconds of my pixel-art detective game, first shift, no sound
@@ -228,7 +236,7 @@ Two questions: in 54 seconds, is the case board readable enough to follow ACTOR,
 ```
 
 Kiểm lại từng câu với hai bảng trên: mọi câu đều là dòng ĐÚNG hoặc câu sửa đề xuất; không thêm lời hứa mới.
-CHƯA KIỂM: reviewer người lạ đọc như người dùng Reddit (lớp 2), và luật hiện hành của hai sub ngày đăng.
+Lớp 2: Grok đã đọc như người lạ, nhưng đó là AI, không phải người thật. Luật sub: Grok SEEN; Asus chưa tự kiểm được.
 
 ## 6. Detection Club và Adventure Game Hotspot
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
