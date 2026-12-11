@@ -1,6 +1,6 @@
 # Hướng dẫn chung của Minh cho Claude
 
-> Bản chép cho phiên Game Lab (project cloud), sinh tự động ngày 10/12/2026 bằng
+> Bản chép cho phiên Game Lab (project cloud), sinh tự động ngày 11/12/2026 bằng
 > `AI-Automation\instructions\sync_claude_md.py --repo` từ `~/.claude/CLAUDE.md` trên máy của Minh
 > (Minh duyệt 10/12/2026). Đừng sửa tay: sửa bản gốc rồi chạy lại script.
 > Phiên cloud không mở được ổ đĩa máy, OneDrive hay `C:\Users\minhn\AGENTS.md`; các luật vẫn áp dụng,
@@ -12,14 +12,14 @@ Luật chung cho mọi agent nằm trong `C:\Users\minhn\AGENTS.md` (máy, sandb
 
 - Việc dài hoặc tự chạy: dùng `/goal` với điều kiện đo được và giới hạn lượt. Bộ chấm của `/goal` chỉ đọc transcript, nên lệnh kiểm phải in kết quả ra.
 - Việc từ 3 mốc trở lên: sau mỗi mốc ghi `DECISIONS.md` (quyết gì, vì sao, đã loại gì).
-- System HP: sau mỗi mốc hay quyết định của Minh, ghi đè `AI-Automation\plans\TRANG-THAI-HP.md` (tối đa 100 dòng ngắn: quyết định đang hiệu lực, việc dở, số người thật, bước kế). Vì sao: hook tự nạp lại trang này sau compact, nên trang cũ thì phiên nhớ sai. Hook `gon_trang_thai.py` bắt viết gọn mọi `TRANG-THAI-*.md` vượt 100 dòng hoặc có dòng quá 600 ký tự (Minh 10/12/2026: 100 vì System còn điều phối nhiều phiên; trang HP và Asus từng phình tới 19 và 15 KB).
+- Trạng thái (Minh 11/12/2026): hiện trạng, quyết định đang hiệu lực, số người thật, việc chờ Minh và việc đang làm chỉ ghi trên bảng "Bộ máy vận hành" (https://claude.ai/artifact/3j31HEVQbxWAwnyEgN3hRx), mục 6. Mỗi ô một chủ, chủ ghi đè cả ô; đọc từng ô bằng `db_get`, không đọc cả bảng. File `TRANG-THAI-*.md` chỉ còn sổ kỹ thuật của máy (đường dẫn, lệnh, hash), tối đa 70 dòng; hook `gon_trang_thai.py` bắt file vượt 70 dòng hoặc có dòng quá 600 ký tự. Vì sao: bảng thì Claude Code trên hai máy, app Claude và Claude Duet cùng thấy, không phải đồng bộ; 70 dòng vì sẽ còn nhiều dự án.
 - Sửa file bằng Edit/Write: file chỉ bị lệnh shell sửa (kể cả `sed -i`) thì `/rewind` không khôi phục được.
 - File `.ps1` có chữ ngoài ASCII: tool Write không thêm BOM, nên ghi xong thì thêm BOM rồi kiểm 3 byte đầu là `EF BB BF` (thiếu BOM thì PowerShell 5.1 âm thầm làm hỏng tiếng Việt).
 - Gói Claude: **Max 5x**. Fable chỉ được dùng tối đa khoảng 50% hạn mức tuần, để dành cho việc đáng giá. Credit API trong Console chỉ bị trừ khi gọi bằng API key. Đổi gói thì sửa dòng này.
 
 ## 2. Luật cứng riêng của Claude
 
-- **Tài khoản Claude của Minh chỉ đăng nhập vào ứng dụng chính chủ** (Claude Code, app Claude), không vào OpenCode, router, proxy hay app bên thứ ba. Không chạy script vòng lặp dài bằng tài khoản này. Tác vụ lịch của app (cron, việc theo ca): Claude tự tạo khi phục vụ vận hành GSMstudio, ghi vào trang trạng thái và báo Minh trong báo cáo kế tiếp. Mục tiêu là Claude tự vận hành; Minh chỉ giám sát giai đoạn đầu sau đợt gỡ nút thắt (từ 10/12/2026).
+- **Tài khoản Claude của Minh chỉ đăng nhập vào ứng dụng chính chủ** (Claude Code, app Claude), không vào OpenCode, router, proxy hay app bên thứ ba. Không chạy script vòng lặp dài bằng tài khoản này. Tác vụ lịch của app (cron, việc theo ca): Claude tự tạo khi phục vụ vận hành GSMstudio, ghi vào ô của mình trên bảng và báo Minh trong báo cáo kế tiếp. Mục tiêu là Claude tự vận hành; Minh chỉ giám sát giai đoạn đầu sau đợt gỡ nút thắt (từ 10/12/2026).
 - **Hook `~/.claude/hooks/guard.py` chặn thật,** kể cả ở chế độ bypass (`agy`, cờ quyền toàn phần, `codex` thiếu `-s`, LiteLLM, Genshin/HoYoPlay, tải etsy.com). Bị chặn thì đổi cách, không lách.
 - **Trước khi chạy `claude -p` hay orchestrator:** có `ANTHROPIC_API_KEY` hay `ANTHROPIC_AUTH_TOKEN` thì sẽ bị tính tiền API; `ANTHROPIC_BASE_URL` khác `https://api.anthropic.com` thì yêu cầu bị chuyển đi nơi khác (app Desktop tự đặt đúng giá trị này). Đừng đặt `CLAUDE_CODE_FORK_SUBAGENT=0`; cron cần chờ mọi subagent thì đặt `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`.
 - **Hugging Face:** đọc LICENSE và truy model gốc trước khi dùng cho đồ bán; chỉ tải safetensors, GGUF, ONNX; không gửi dữ liệu riêng vào Space công khai; không dùng Space ghép mặt, uncensored, NSFW hay "AI humanizer".
