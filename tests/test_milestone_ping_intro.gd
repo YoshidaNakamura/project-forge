@@ -94,4 +94,35 @@ func _intro_behaviour(a) -> void:
 	main._start_intro(false)
 	main.intro.skip()
 	a.equals(_sent.size(), 0, "Real main with SITE empty: a skip sends nothing")
+	# Copilot CP-MS3: WATCH INTRO from the title is a replay, not the first-run
+	# intro; skipping it must not count as an intro skip.
+	_setup()
+	main._start_intro(true)
+	main.intro.skip()
+	a.is_true(not _sent.any(func(u): return String(u).contains("intro-skipped")), "Replay from the title skipped: no intro-skipped ping")
+	_first_move_behaviour(a, main)
 	helper._cleanup(main)
+
+
+## Copilot CP-MS3: m10 had only a source check. Drive the real player's stride:
+## standing still or creeping under the walk floor sends nothing; the first
+## real step sends m10 once.
+func _first_move_behaviour(a, main) -> void:
+	a.is_true(main.player != null, "Main has a player")
+	if main.player == null:
+		return
+	_setup()
+	var p = main.player
+	# The harness main is not in the scene tree: a footstep sound would raise an
+	# engine error, so the step player is set aside while the stride runs.
+	var steps: Node = p.get_node_or_null("StepPlayer")
+	if steps != null:
+		steps.name = "StepPlayerMutedForTest"
+	p._stride(0.016, Vector2.ZERO, 0.0)
+	p._stride(0.016, Vector2.RIGHT, p.speed * 0.1)
+	a.is_true(not _sent.any(func(u): return String(u).contains("first-move")), "Standing or creeping under the walk floor: no first-move ping")
+	p._stride(0.016, Vector2.RIGHT, p.speed)
+	p._stride(0.016, Vector2.RIGHT, p.speed)
+	a.equals(_sent.filter(func(u): return String(u).contains("m10-first-move")).size(), 1, "First real step: exactly one m10-first-move ping")
+	if steps != null:
+		steps.name = "StepPlayer"
