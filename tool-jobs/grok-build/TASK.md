@@ -1,14 +1,15 @@
-# GB-SP1 (read-only fact check, 12/12/2026)
+# GB-IN2 (read-only, 12/12/2026)
 
-REAL-PERSON QUESTION: will a buyer who reads our store page find a promise the game does not keep?
+REAL-PERSON QUESTION: a new player listens to the ~60 s handover tape before they can move. Does the tape tell them anything the game then contradicts, so they feel misled or confused in the first minutes?
 
-GOAL: check every factual claim in tool-jobs/grok-build/store-page.md (copy of docs/store/store-page.md from branch claude/roadmap-v4) against the game itself in this repo.
+GOAL: check every line of the intro tape (scripts/ui/intro_cutscene.gd, the lines array with "answers") against what shift 1 actually does.
 
 DO:
-1. List each claim in tool-jobs/grok-build/store-page.md (copy of docs/store/store-page.md from branch claude/roadmap-v4) about what the game contains or does (shifts, length, endings, languages, board, report, supervisor, saves, controls, AI disclosure, anything countable).
-2. For each claim find evidence in the repo (scripts/, data/, scenes/, docs/reviews/T20*): quote the line and give file:line. Mark each claim TRUE, FALSE, PARTLY or NOT FOUND.
-3. Special check: the sentence about the bay supervisor reading every line (every report line / every filing). Is that true in shift 1, 2 and 3? Quote the code or data that proves it per shift.
+1. For each tape line: quote it, say what it promises or teaches the player (rule, control, goal, character, fact).
+2. Find where shift 1 keeps or breaks that promise: content/chapter_1.json, scripts/app/main.gd, scripts/ui/*.gd. Quote file:line. Verdict KEPT, BROKEN, NEVER SHOWN (promised but never paid off on screen), or UNCLEAR.
+3. Known example to confirm or refute: "Ilyan, the bay super, reads every line" while the shift-1 report goes to Command (content/chapter_1.json ~509-510) and Ilyan is recorded/off the floor.
+4. Note any line that teaches a control or rule the player needs in the first 2 minutes and that is NOT repeated anywhere after the tape (so a player who skipped the tape with ESC never learns it).
 
-CONSTRAINTS: read only. Do not edit any file except tool-jobs/grok-build/KET-QUA.md. No plugins, no downloads, no pull request.
+CONSTRAINTS: read only. Do not edit any file except tool-jobs/grok-build/KET-QUA.md. No plugins, downloads or pull request. Do not propose new story; at most one-line fix per BROKEN line.
 
-REPORT: write tool-jobs/grok-build/KET-QUA.md: a table claim | verdict | file:line | quoted evidence; then max 5 lines: the claims a buyer would feel misled by, worst first. Commit only KET-QUA.md to this branch and push. Then stop.
+REPORT: tool-jobs/grok-build/KET-QUA.md: table line | promise | verdict | file:line | evidence; then max 5 lines, worst first. Commit only KET-QUA.md and push to this branch. Then stop.
