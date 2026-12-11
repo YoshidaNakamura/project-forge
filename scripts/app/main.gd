@@ -391,6 +391,12 @@ func boot() -> void:
 	var progress_loaded: Dictionary = progress.load_progress()
 	if not progress_loaded.get("ok", false):
 		push_warning("progress: %s" % str(progress_loaded.get("error", "unknown")))
+	# Epic exports only. itch and CrazyGames lack the feature, so they never
+	# load this script. No adapter is installed yet: null keeps every unlock pending.
+	if AchievementTracker.enabled():
+		var eos_script: Script = load("res://scripts/app/eos_achievement_backend.gd") as Script
+		if eos_script != null:
+			achievements.set_backend(eos_script.new(null))
 	achievements.boot(progress)
 
 	_load_chapter_list()
