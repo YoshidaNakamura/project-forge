@@ -1,7 +1,7 @@
 # TASK GB-MS1 (11/12/2026, from System Asus). Read-only review. You run in a cloud copy of this repo.
 
 The C:\Users\minhn\... paths in your instructions map to this repo: tool-jobs/AGENTS.md and tool-jobs/grok-build/TASK.md.
-Write your result to tool-jobs/grok-build/KET-QUA.md, commit ONLY that file to this branch (claude/tool-jobs) and push. Do not open a pull request. Do not change any other file.
+Write your result to tool-jobs/grok-build/KET-QUA.md, commit ONLY that file to this branch (claude/milestone-pings) and push. Do not open a pull request. Do not change any other file.
 
 Review the change `git diff b1bf922 e52d458` (commits 083f1b1 and e52d458). It adds scripts/app/milestone_ping.gd (one anonymous GoatCounter pixel request per game milestone per page load, web demo only, off while SITE is ""), hooks it in scripts/app/main.gd (_record_milestone and _open_form), and tests/test_milestone_ping.gd.
 
