@@ -320,3 +320,20 @@ Body: Project Forge is a free pixel-art detective demo (shift one of three, abou
 **lemmy.world c/indiegaming** (INFERRED luật)
 Title: Project Forge - free browser detective demo, and I have no idea where players quit
 Body: Hi, I'm a solo dev sharing Project Forge, a pixel-art detective demo that plays free in a computer browser (shift one of three, about 10-20 minutes, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It's had 47 plays in a month and zero feedback, so honest first impressions would mean a lot. If you give it a go, where did you stop, and why?
+
+## 5f. r/playtesters, bài chữ (OpenCode OC-PT2, 12/12/2026; Asus sửa 2 chỗ)
+Luật (Grok G-RD1): chỉ bài chữ, flair "Unpaid Playtest", phải khai AI. Minh tự đăng. Asus sửa: "cargo ship" → "ship" (game chỉ nói con tàu; Cargo Bay C là khoang), bỏ "no account needed" (trả lời trên Reddit cần tài khoản).
+
+```
+Title: Night auditor on a ship, 10-15 min detective demo, need first-3-minutes feedback
+Flair: Unpaid Playtest
+
+I made Project Forge, a free browser demo. You play a night auditor on a ship. A seal in Cargo Bay C was cut, and the log names a worker for it. Walking, reading and the case board cost nothing; a shift gives you 7 logged actions. You pin and link evidence, then file only what you can prove. It is shift 1 of 3, about 10-15 minutes. Keyboard or gamepad, no phone. There is a Windows build on the same page: https://gsmstudio.itch.io/project-forge
+
+I would like three things back: where you got stuck or confused in the first 3 minutes, whether the opening voice tape felt too long, and whether the report at the end felt fair. Short replies are fine.
+
+AI disclosure: I am one person and used AI heavily. Story and code were written with Claude. Room art and portraits are AI images made with Gemini, repainted from my 3D renders. Eight languages are machine translated.
+
+Thanks for reading, and for any notes you leave.
+```
+Tiêu đề khác: "A cut seal, a blamed worker, 7 actions: 10-15 minute demo"; "Free 10-15 min ship detective demo, tell me where you got stuck".
