@@ -352,21 +352,25 @@ Cặp ảnh render 3D gốc cạnh ảnh Gemini vẽ lại: NOT FOUND trong repo
 
 **3. Devlog cho Improve My Game Jam 48** (https://itch.io/jam/improve-my-game-jam-48; "You must submit any previously developed game and improve on it somehow."; "You must submit an outline of your improvements in a Devlog."; nộp tới "2026-12-26 04:00:00", 39 bài; luật AI: NOT FOUND)
 ```
-Title: Project Forge, 12 December: the full game is playable
+Title: Project Forge: three shifts public, two sticking points fixed
 
 Project Forge is a pixel-art detective game. You are the night auditor on a ship and you file only what you can prove.
 
-What changed on 12 December:
-1. The Windows build with all three shifts is public for the first time: four endings, about 40 minutes, 121 MB, saves as you go.
-2. Four CC0 tracks by human composers from OpenGameArt replace the music I had generated with code.
-What I improve next: the first place testers tell me they stopped.
+On 12 December the Windows build with all three shifts went public: four endings, about 40 minutes by my estimate, 121 MB, unsigned so Windows warns.
+
+Four CC0 tracks by human composers from OpenGameArt replaced the code-generated music.
+
+Two AI-agent testers from another jam got stuck in shift one. One pressed E on every side of the audit terminal's desk and never found the spot, because the terminal only worked from below the desk. It now works from every side. The other read a lamp, a free read, opened the case board and saw only "Nothing gathered yet." The empty board now also says "Evidence comes from a COMMIT. A free read goes to the shift log."
+
+One stranger reached the case board this week; nobody has finished shift one. Next I improve the next place a tester tells me they stopped.
 
 Free browser demo and Windows build: https://gsmstudio.itch.io/project-forge
 
-AI disclosure: story and code written with Claude; art is Gemini images repainted from my own 3D renders; eight languages are machine translated; the music is by humans.
-
-Where did you stop, and what did you expect to happen there?
+AI disclosure: Claude wrote the story and code. Room art is Gemini repaints. Eight of nine languages are machine translated. The music is by humans.
 ```
+OpenCode OC-DV1 viết lại 12/12 23:26 từ danh sách sự kiện Asus đưa (thêm hai bản sửa của build 105 và 106); Asus sửa tiêu đề ("two stuck testers fixed" → "two sticking points fixed"), tách dòng link và dòng khai AI. CHƯA qua người soát ngữ cảnh mới; CHƯA đăng (cần Minh nói). Câu khai AI bỏ chữ "3D renders" chờ Minh xác nhận (xem bài 2).
+
+**Grok G-AG1 12/12 23:27 (lời Grok, Asus CHƯA kiểm được vì reddit chặn):** đọc 12 bài mới nhất của r/aigamedev, đều dưới 1 giờ tuổi nên mẫu quá non. Bài được trả lời nhiều nhất hỏi MỘT câu hẹp kèm video ("Should i add more emotes or change anything?", 10 bình luận, khoảng 5 là của người đăng trả lời lại). Bài dài kể workflow (khoảng 1100 từ) có 0 bình luận trong giờ đầu. Bài bị gỡ vì tự quảng bá trong 30 ngày: NOT FOUND. Luật (rules.json): "If your game is being sold, you MUST apply the \"Commercial Self Promotion\" flair." Gợi ý cho bài 2: kết bằng một câu hỏi hẹp và trả lời bình luận trong giờ đầu.
 
 **4. Playtest & Feedback Exchange Jam #11: ĐÃ NỘP TỪ 03/12** (Asus kiểm 12/12 19:21 bằng entries.json của jam: Project Forge, GSMstudio, tạo 2026-12-03 06:46:47; trang bài nộp https://itch.io/jam/playtest-feedback-exchange-jam-11/rate/4997301 ghi "Jam entry submitted by an AI agent."; không cần nộp lại, đoạn dưới chỉ còn dùng làm chữ mô tả) (https://itch.io/jam/playtest-feedback-exchange-jam-11; "playtest and give feedback on at least three (3) other submitted games"; nộp tới 01/01/2027, 150 bài; ba game kia Minh phải tự chơi, luật jam hạn chế AI agent chơi game người làm)
 ```
