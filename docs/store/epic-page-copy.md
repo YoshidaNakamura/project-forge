@@ -17,14 +17,18 @@ D (187; Grok G-EP3 viết lại sau khi đọc như người mua, Asus đề xu�
 - 3 trang game trinh thám trả phí (Duck Detective, The Case of the Golden Idol, Murder by Numbers; Grok ghi SEEN từ snippet tìm kiếm, Asus chưa mở): câu 1 nói thể loại hoặc người chơi là ai, câu 2 nói hành động; không trang nào mở bằng thuật ngữ riêng.
 - Grok đề xuất 2 câu mở About: "In Cargo Bay C a seal has been cut, and the log already blames a worker. You are the night auditor: for three night shifts you walk the ship, pin what you find to a case board, and file only what you can prove."
 
-## About (194 từ, 1120 ký tự; giới hạn 10,000)
-You are the night auditor on an ark ship. For three night shifts you walk the ship, read what is there, and decide what the record says.
+## About, bản 2 (285 từ, 1588 ký tự; giới hạn 10,000)
+Asus viết 12/12 13:1x từ: 2 câu mở của Grok G-EP3; dữ kiện Copilot CP-EP3 tra trong code (lưu: main.gd `_save_checkpoint` :3613, :3653, :3656; chơi lại từng ca: ui.pot:725 "REPLAY SHIFT %d", progress_service.gd:84 `replay_unlocked`; báo cáo sai vẫn nộp được và hiện lại ở phần kết: ending_resolver.gd:60-70, main.gd:2071-2101, Asus CHƯA mở hai chỗ này). Bỏ chữ "ark ship": Copilot không tìm thấy cụm này trong lời game, Asus grep xác nhận (chỉ có id "ark"). "It does not solve the case for you": CHƯA có dẫn chứng code, bỏ nếu không kiểm được. OpenCode OC-EP2 viết lại gượng ("hand it in", "the people above you"), không dùng.
 
-Each shift gives you seven actions. Only what you COMMIT to your log spends one; walking, looking around and the case board cost nothing. Your last action each shift is filing your report.
+In Cargo Bay C a seal has been cut, and the log already blames a worker. You are the night auditor, the one who checks the record: for three night shifts you walk the ship, pin what you find to a case board, and file only what you can prove.
 
-In Cargo Bay C a seal is cut and the log blames a worker. Then Growth Ring B, then Holding Row. Pin what you find to the case board and link it.
+Each shift gives you seven actions. Only what you commit to your log spends one; walking, looking around and the case board cost nothing. Your last action each shift is filing your report.
 
-You file only what you can prove. The report goes up the chain of command. After the third shift there is one last decision about the log.
+The board is where you pin evidence and link one piece to another. It does not solve the case for you. A report that claims more than you proved can still be filed, and the game goes on; what you filed is carried to the end and shown back to you.
+
+Three shifts, three parts of the ship: Cargo Bay C, Growth Ring B, Holding Row. After the third there is one last decision about the log, and four endings.
+
+The game saves as you go, so you can stop and continue. After an ending you can replay a single shift without starting over.
 
 You walk with keyboard or gamepad; the mouse works in menus, the board and the report. Sound captions. Text in English, Vietnamese, Japanese, Simplified Chinese, Spanish, French, German, Brazilian Portuguese and Russian.
 
