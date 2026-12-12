@@ -138,6 +138,9 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s1s4c"]
 size = Vector2(24, 24)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_deskz"]
+size = Vector2(48, 44)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_y1s7a"]
 atlas = ExtResource("2_myxlr")
 region = Rect2(128, 0, 32, 48)
@@ -291,7 +294,8 @@ metadata/display_name = "AUDIT TERMINAL"
 metadata/frame_rect = Rect2(480, 64, 48, 32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/CargoTerminal" unique_id=801025589]
-shape = SubResource("RectangleShape2D_s1s4c")
+position = Vector2(8, -10)
+shape = SubResource("RectangleShape2D_deskz")
 
 [node name="Mara" type="Area2D" parent="InteractionAnchors" unique_id=663949266]
 position = Vector2(400, 216)
