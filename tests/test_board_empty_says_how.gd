@@ -11,6 +11,8 @@ extends RefCounted
 ## only goes to the shift log.
 
 const BOARD := "res://scripts/ui/board_canvas.gd"
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 const LANGS := ["de", "es", "fr", "ja", "pt_BR", "ru", "vi", "zh_CN"]
 const WIDTHS := [120.0, 150.0, 200.0]
 
@@ -64,3 +66,46 @@ func run(a) -> void:
 		a.is_true(first.begins_with('msgstr "') and first.length() > 12,
 			"ui.%s.po translates the line: %s" % [lang, first])
 		a.is_true(not first.contains(how), "ui.%s.po: the translation is not the English line" % lang)
+
+	_check_fits_the_pane(a)
+
+
+## Review round 1 (Copilot CP-BE1): the note is now several lines, so it has
+## to fit the EVIDENCE pane's height on a real, empty board: shift one, every
+## language the game ships, every TEXT SIZE step. Past 100% the pane can be as
+## short as MIN_ROWS rows.
+func _check_fits_the_pane(a) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var file := FileAccess.open("res://content/chapter_1.json", FileAccess.READ)
+	var chapter: Dictionary = JSON.parse_string(file.get_as_text())
+	file.close()
+	var board = (load("res://scenes/ui/case_board.tscn") as PackedScene).instantiate()
+	tree.root.add_child(board)
+	board.get_node("BoardCanvas").panel = board
+	var schema: Dictionary = chapter.get("board", {})
+	var model := CaseBoardState.new()
+	model.configure(schema)
+	var registry := EvidenceRegistry.new()
+	registry.configure(chapter.get("clues", []))
+	board.configure(model, schema, registry, chapter.get("clues", []))
+	board.set_question(String(chapter.get("central_question", "")))
+	var font: Font = (board.get_node("EvidenceText") as Label).get_theme_font("font")
+	var was := TranslationServer.get_locale()
+	for lang in ["en"] + LANGS:
+		TranslationServer.set_locale(lang)
+		for step in SettingsService.TEXT_SCALES:
+			var scale := float(step)
+			board.set_text_scale(scale)
+			var f: Dictionary = board.board_frame()
+			var size := int(f["size"])
+			var pane: Rect2 = f["right"]
+			var lines: PackedStringArray = BoardCanvas.empty_note_lines(font, false, size, pane.size.x - 9.0 - 8.0)
+			var line_step := ceilf(font.get_height(size)) + BoardCanvas.LINE_SPACING
+			var bottom := BoardCanvas.first_row_y(pane, f) + float(lines.size() - 1) * line_step + ceilf(font.get_descent(size))
+			a.is_true(bottom <= pane.end.y,
+				"%s at %d%%: the empty note's %d lines end at y %d, the pane at y %d" % [
+					lang, roundi(scale * 100.0), lines.size(), int(bottom), int(pane.end.y)])
+	TranslationServer.set_locale(was)
+	board.set_text_scale(1.0)
+	tree.root.remove_child(board)
+	board.free()
