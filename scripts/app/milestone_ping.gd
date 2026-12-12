@@ -16,6 +16,9 @@ const FORM_OPENED := 8
 ## Not progress milestones: the player skipped the intro, or first really walked.
 const INTRO_SKIPPED := 9
 const FIRST_MOVE := 10
+## Not progress milestones: the first card really pinned, or the report really opened.
+const FIRST_PIN := 11
+const REPORT_OPENED := 12
 const NAMES := {
 	1: "began",
 	2: "first-commit",
@@ -27,6 +30,8 @@ const NAMES := {
 	8: "form-opened",
 	9: "intro-skipped",
 	10: "first-move",
+	11: "first-pin",
+	12: "report-opened",
 }
 
 ## Tests only. null = use SITE.
