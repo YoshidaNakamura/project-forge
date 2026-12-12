@@ -379,18 +379,35 @@ def repair(code: str) -> dict:
 
 def main(argv: list) -> int:
     codes = []
+    # Parallel to `codes` only when --known-column is set. None means no GATE line.
+    known_cells = None
     if argv[:1] == ["--csv"]:
         column = int(argv[argv.index("--column") + 1]) if "--column" in argv else 0
+        known_column = (
+            int(argv[argv.index("--known-column") + 1]) if "--known-column" in argv else None
+        )
+        if known_column is not None:
+            known_cells = []
+        skip_header = "--skip-header" in argv
         with open(argv[1], encoding="utf-8", newline="") as handle:
-            for row in csv.reader(handle):
+            reader = csv.reader(handle)
+            if skip_header:
+                next(reader, None)
+            for row in reader:
                 if len(row) > column:
                     codes.append(row[column])
+                    if known_cells is not None:
+                        # Empty and a row too short for the answer are both unanswered.
+                        cell = row[known_column] if known_column < len(row) else ""
+                        known_cells.append(cell)
     else:
         codes = argv
     seen = set()
     valid = invalid = duplicates = shift_one = blank = progress = repaired = 0
+    strangers_full = strangers_shift_one = 0
+    known_full = known_shift_one = unanswered = 0
     trans = str.maketrans({"O": "0", "I": "1", "L": "1"})
-    for code in codes:
+    for index, code in enumerate(codes):
         # An empty cell is a tester with no code (they answer question 2),
         # not a bad code.
         if not code.strip():
@@ -423,6 +440,31 @@ def main(argv: list) -> int:
             repaired += 1
         seen.add(key)
         print(code, result, dup + rep)
+        # 26/12 gate: a valid, non-duplicate full run or shift-one stop only.
+        if (
+            known_cells is not None
+            and result.get("ok")
+            and not dup
+            and kind in ("full_run", "shift_one")
+        ):
+            answer = known_cells[index].strip().lower()
+            if answer == "no":
+                if kind == "full_run":
+                    strangers_full += 1
+                else:
+                    strangers_shift_one += 1
+            elif answer:
+                if kind == "full_run":
+                    known_full += 1
+                else:
+                    known_shift_one += 1
+            else:
+                unanswered += 1
+    if known_cells is not None:
+        print(
+            "GATE strangers_full=%d strangers_shift_one=%d known_full=%d known_shift_one=%d unanswered=%d"
+            % (strangers_full, strangers_shift_one, known_full, known_shift_one, unanswered)
+        )
     # The beta's count (01/11: fifty real responses), read every day. `valid`
     # is full runs only (FRG) - the 30/11 gate; shift-one stops (FS1) apart.
     print(
