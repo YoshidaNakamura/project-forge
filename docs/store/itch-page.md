@@ -570,3 +570,15 @@ Claims HP asked to have checked against the code (main b543e75):
 - replay a shift keeping what came before: title_screen.gd:312-313 ("REPLAY SHIFT %d", "keeps what came before"); endings found are counted (title_screen.gd:341).
 - Press O on the last card of the Windows build: main.gd:2225 puts the FRG code on the card, main.gd:1290 builds the form URL, main.gd:1270 opens it with `OS.shell_open`; the "Windows Prototype" preset is not a store build.
 - "about 40 minutes": NOT MEASURED, which is why the page says "my estimate".
+
+## 12/12/2026 14:35: tool results on the Windows download (not live changes)
+
+Grok Bot G-IT2 (web search only; Asus has NOT opened these sources, so every line is Grok's claim):
+- The live sentence is right but incomplete. Order for a stranger: Chrome may warn at download ("is not commonly downloaded and may be dangerous", button "Download anyway"); Edge: "isn't commonly downloaded", then "..." > Keep > Show more > Keep anyway (pdfannotator.com/faq/install/smartscreen, docs.nightlight.gg/desktop/troubleshooting/edge-download); on run: "Microsoft Defender SmartScreen prevented an unrecognized app from starting", "More info" then "Run anyway".
+- Smart App Control blocks outright with no button: "There is currently no way to bypass Smart App Control protection for individual apps." (support.microsoft.com, smart-app-control FAQ). Share of PCs with it on: NOT FOUND.
+- itch app: one dev page says the box "usually doesn't appear" through the itch app (changsikpassingby.itch.io/dracina-malfoy-project); official itch doc: NOT FOUND.
+- A .zip changes almost nothing: Extract All keeps the download mark (textslashplain.com, mark-of-the-web).
+- Signing, facts only: Azure Artifact Signing 9.99 USD/month, but "Individual developers must be located in the United States or Canada" (learn.microsoft.com azure/artifact-signing/quickstart), so an individual in Australia does not qualify; OV certificate about 99 USD/year; SignPath free tier needs an OSI open-source licence. Even signed files can warn "for a few days".
+- Grok's sentence for the page (34 words): `Windows may show "Windows protected your PC" because the file is new and unsigned: click More info, then Run anyway. If Smart App Control is on, Windows blocks it; play the browser demo instead.` Plus one line for Chrome/Edge: `If your browser warns, choose Keep / Download anyway.`
+
+Copilot CP-FRG1 (read origin/main c8727ef): NO FINDINGS on all six checks for the "Windows Prototype" build: the preset only adds `opening_trial`; `store_build()` is false; all four endings reach `_make_completion_code()`; a replay makes a new code; the saved code also shows in the title SETTINGS and the pause menu; `tools/check_completion_code.py` matches the encoder (4 endings, 9 languages). Only gap named: if ending resolution fails, the fallback card has no code. Asus opened main.gd:2196-2227 and it reads as Copilot says.
