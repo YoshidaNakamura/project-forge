@@ -301,7 +301,7 @@ Không đăng: r/WebGames (Muse: "No AI Slop", chưa đọc trọn), r/DestroyMy
 
 **Bài cho build 104 (OpenCode OC-PO1 soạn 12/12 17:14, Asus sửa; thay các bài 5e cũ viết cho bản chỉ có demo).** Luật hai jam và board Release Announcements: Asus đọc lại trang gốc 12/12 17:12 (web-fetch). Luật r/aigamedev: bản Grok đọc 11/12. Lớp 2: một người soát ngữ cảnh mới (Sonnet) đọc 17:15, Asus sửa theo 6 điểm (thiếu link ở bài 3 và 4, câu không căn cứ, lời hứa thừa, thiếu cảnh báo Windows). CHƯA có người thật nào đọc các bài này. Minh đăng, hoặc nói thẳng để Asus đăng phần itch.
 
-**1. itch Release Announcements** (https://itch.io/board/10022/release-announcements; luật: "A quick summary of the game", "At least one embedded image or video"; 5 topic mới nhất có 0–1 trả lời)
+**1. itch Release Announcements: ĐÃ ĐĂNG 12/12 18:31** (Minh nói thẳng "Đăng đi" 18:27; Asus đăng bằng tài khoản GSMstudio, tag Free, ảnh là GIF sẵn có trên trang game; topic https://itch.io/t/7706460/project-forge-a-detective-game-on-a-ship-all-three-shifts-now-free-to-play; 0 trả lời lúc đăng) (https://itch.io/board/10022/release-announcements; luật: "A quick summary of the game", "At least one embedded image or video"; 5 topic mới nhất có 0–1 trả lời)
 ```
 Title: Project Forge - a detective game on a ship, all three shifts now free to play
 
