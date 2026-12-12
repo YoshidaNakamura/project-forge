@@ -12,6 +12,7 @@ extends RefCounted
 const MilestonePing := preload("res://scripts/app/milestone_ping.gd")
 const SettingsService := preload("res://scripts/app/settings_service.gd")
 const ShiftOneHelper := preload("res://tests/test_shift_one_code.gd")
+const BoardHelper := preload("res://tests/test_board_counts.gd")
 
 var _sent: Array = []
 
@@ -20,6 +21,7 @@ func run(a) -> void:
 	_names(a)
 	_wiring(a)
 	_report_behaviour(a)
+	_pin_behaviour(a)
 	_restore()
 
 
@@ -108,4 +110,55 @@ func _report_behaviour(a) -> void:
 	MilestonePing.site_for_test = ""
 	main._open_report()
 	a.equals(_sent.size(), 0, "Real main with SITE empty: opening the report sends nothing")
+	helper._cleanup(main)
+
+
+## System HP's review (13/12): m11 had only a source check, so a ping on the
+## unpin branch, or the name in a comment, would have passed. Drive the real
+## board of shift one with the shift worked: a refused pin sends nothing, an
+## unpin sends nothing, the first accepted pin sends m11 once, a second pin
+## sends no more. A card the slot takes but does not count is still a pin the
+## player made, so it counts as the first pin.
+func _pin_behaviour(a) -> void:
+	var helper = BoardHelper.new()
+	var main = helper._boot(a, "user://saves_test_milestone_pin_%d" % Time.get_ticks_usec())
+	if main == null:
+		return
+	main._dismiss_title()
+	helper._drain(main)
+	helper._work_the_shift(main)
+	helper._drain(main)
+	var ui = main.board_ui
+	ui.show()
+	_setup()
+	a.equals(ui._pin("actor", "mara"), false, "ACTOR refuses a person")
+	a.equals(_sent.size(), 0, "Refused pin: no ping at all")
+	var offered: Array[String] = ui._offered_nodes("sequence")
+	var at := offered.find("manifest_override")
+	a.is_true(at >= 0, "SEQUENCE offers the countersign (%s)" % [offered])
+	if at < 0:
+		ui.hide()
+		helper._cleanup(main)
+		return
+	ui.focus_index = ui.focus_order.find("sequence")
+	ui.option_index = at
+	ui._accept_current()
+	a.is_true(main.board.is_placed("sequence", "manifest_override"), "ENTER pinned the card")
+	a.equals(_count("m11-first-pin"), 1, "First accepted pin: exactly one m11-first-pin ping")
+	a.equals(_sent.size(), 1, "and nothing else")
+	# A fresh page load with the card already up: taking it off is not a pin.
+	_setup()
+	ui._accept_current()
+	a.is_true(not main.board.is_placed("sequence", "manifest_override"), "ENTER again took it off")
+	a.equals(_sent.size(), 0, "Unpin: no ping")
+	ui._accept_current()
+	a.equals(_count("m11-first-pin"), 1, "Pinned again: one ping for this page load")
+	a.equals(ui._pin("actor", "manifest_override"), true, "A second card pinned")
+	a.equals(_count("m11-first-pin"), 1, "Second pin in the same page load: still one")
+	_setup()
+	MilestonePing.site_for_test = ""
+	main.board.remove_node("actor", "manifest_override")
+	a.equals(ui._pin("actor", "manifest_override"), true, "Pinned with SITE empty")
+	a.equals(_sent.size(), 0, "Real board with SITE empty: a pin sends nothing")
+	ui.hide()
 	helper._cleanup(main)
