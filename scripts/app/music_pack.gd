@@ -129,6 +129,16 @@ func _tracks_exist() -> bool:
 	return true
 
 
+## A browser or CDN can still hold the old body for the same music.pck URL.
+## The pack key on the request makes new music a new URL, so that cache
+## cannot answer it. An empty href stays empty (the caller reports "no url").
+func versioned_url(href: String) -> String:
+	if href.is_empty():
+		return ""
+	var sep := "&" if href.contains("?") else "?"
+	return "%s%sv=%s" % [href, sep, pack_key()]
+
+
 func _resolve_url() -> String:
 	if not url.is_empty():
 		return url
@@ -139,7 +149,7 @@ func _resolve_url() -> String:
 	)
 	if js_result == null:
 		return ""
-	return str(js_result)
+	return versioned_url(str(js_result))
 
 
 ## A success is a pack that loads with its tracks, and nothing less: a 200
