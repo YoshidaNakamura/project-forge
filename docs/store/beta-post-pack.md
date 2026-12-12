@@ -95,6 +95,149 @@ are very welcome.
   - Nội dung: nguyên mục 4.
 - Trả lời mọi bình luận trong 24 giờ đầu.
 
+### 5a. Cập nhật 11/12/2026 (T31, theo Grok G-CH1 do System Asus chuyển; Game Lab chưa tự kiểm các con số này)
+
+**Đã thử:** r/playmygame, đăng 10/12. Được 2 điểm, 0 bình luận của người thật. itch ghi nhận 2 lượt
+vào trang đến từ reddit.
+
+**Bị loại, kèm lý do:**
+
+| Kênh | Lý do |
+|---|---|
+| r/indiegames | cấm nội dung AI |
+| DIS jam | cấm AI |
+| Deep Playtest Exchange #1 | đã đóng ngày 2/12 |
+| Beyond the Browser | cấm game có bản chơi trên trình duyệt |
+| Honest Jam IX | không nhận game đã làm dở từ trước |
+| r/gamedev | cấm bài khoe dự án |
+| r/DetectiveGames | đang hạn chế người được đăng bài |
+
+**Kênh kế: r/playtesters, flair "Unpaid Playtest".** Dưới đây là bản nháp OC/Grok, dán nguyên văn, chưa sửa chữ nào:
+
+```
+Title: Looking for playtesters: night-shift detective demo, browser/Windows
+Body: A seal is broken on a ship and the log blames a worker. Your job: pin evidence to a board and file only what you can prove.
+How to play: open https://gsmstudio.itch.io/project-forge, press Run game, click the game once. Keyboard or gamepad. Windows build also on the page. No phone support yet.
+Scope: shift one of three, roughly 10-20 min by my estimate. 7 actions per shift; walking and reading are free.
+When done: the game shows an FS1 code; press O to open the feedback form with it filled in.
+I'm a uni student making this solo with AI help for code and art.
+What I need: the moment you felt lost or wanted to quit.
+```
+
+**Kiểm với `content/chapter_1.json` và thẻ kết của b102 (`claude/b102-candidate` 4d7409e).** Chỗ lệch chỉ được
+cắm cờ, chưa sửa vào bản nháp. Minh quyết.
+
+| Câu | Kết luận | Căn cứ |
+|---|---|---|
+| Title "...browser/Windows" | **CỜ** | Nút tải bản Windows đang ẩn từ 30/11, và kênh windows trên itch vẫn là build 92. Người đọc chỉ chơi được bản trên trình duyệt. Sửa: bỏ "/Windows" (`...detective demo, in your browser`). |
+| "A seal is broken on a ship" | ĐÚNG (ghi chú) | chapter_1 có tiêu đề "Seal Breach" và câu hỏi chính về "the seal breach". Trong game gọi là ship. Về sau bằng chứng cho thấy vụ vỡ được ghi lúc 23:19 chỉ là che đậy, nên đừng viết mạnh hơn mức này. |
+| "the log blames a worker" | ĐÚNG (ghi chú) | "why do the records point to Mara Vale?". chapter_1 gọi là crew hoặc operator; chữ "worker" giữ theo ghi chú của mục 5c(2) bên itch-page-draft. |
+| "pin evidence to a board and file only what you can prove" | ĐÚNG | case board ("ENTER pin or unpin"); briefing có câu "Log only what you can prove."; thẻ "REPORT FILED". |
+| "press Run game, click the game once" | ĐÚNG | nút trên itch tên là "Run game" (bản nháp itch). |
+| "Keyboard or gamepad" | ĐÚNG (ghi chú) | Chuột cũng chơi được (MOUSE_CERT), nên có thể viết "Keyboard, mouse or gamepad". Trên bản web, nút Y của tay cầm có thể không mở được tab form (dự kiến: hiện "no tab opened"); phím O hoặc bấm chuột thì mở được. |
+| "Windows build also on the page" | **CỜ, SAI** | Như dòng tiêu đề: file đang ẩn và kênh còn ở build 92. Bản Windows Prototype là cả game 3 ca, hiện dòng mã FS1 cũ cỡ nhỏ, không phải thẻ kết 24 px của bản demo. Bỏ câu này cho tới khi Minh mở lại một build Windows mới. |
+| "No phone support yet" | ĐÚNG | Trang itch nháp ghi: "Computer only - phones and tablets aren't supported." |
+| "shift one of three" | ĐÚNG | Bản demo dừng ở thẻ kết ca một; cả game có 3 ca (chapter_1-3). |
+| "roughly 10-20 min by my estimate" | ĐÚNG (ghi chú) | Chưa ai bấm giờ một lượt chơi thật (mục 1 của itch-page-draft). Phải giữ chữ "estimate". |
+| "7 actions per shift; walking and reading are free" | ĐÚNG | `action_budget` là 7 ở cả chapter_1, 2 và 3. time_rule: "Walking, reading and the case board cost nothing". |
+| "the game shows an FS1 code; press O to open the feedback form with it filled in" | ĐÚNG (ghi chú) | b102: thẻ kết hiện "SHIFT ONE CODE:" và mã FS1-XXXX-XXXX; dòng gửi là "O send it - opens the form with the code filled in". Trên tay cầm thì bấm Y. Nếu trình duyệt chặn tab mới, thẻ đổi sang dòng "Note it down, then type it into the feedback form on the game's page." Ô số phút chưa bật (`FORM_MINUTES_ENTRY` còn rỗng). |
+| "I'm a uni student making this solo with AI help for code and art" | **CỜ, THIẾU** | Credits trong game: "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): ...". Câu này bỏ mất phần story, và các bản dịch cũng do máy làm. Sửa (đề xuất): `...solo with AI help (Claude for the story and code, Gemini for images; translations are machine-made).` "Uni student" là thông tin của Minh, Minh tự quyết có nêu hay không. |
+| "What I need: the moment you felt lost or wanted to quit." | ĐÚNG | Câu hỏi, không hứa gì. |
+
+**r/DestroyMyGame:** bài đăng bắt buộc có video gameplay. Chỉ dùng video quay từ game thật (OBS hoặc Win+Alt+R
+trên máy Asus/HP). Không dùng video dựng bằng code: cảnh vẽ bằng script, ghép ảnh chụp hay intro dựng riêng đều
+không phải gameplay thật, và luật của sub yêu cầu gameplay.
+
+#### r/DestroyMyGame: bài đăng kèm clip (T33, 11/12/2026). Minh tự đăng.
+
+**Clip:** `claude/gameplay-clip` be5262a (`tools/capture_gameplay_clip.gd`), dài 53,9 s, không tiếng, 1280x720. Asus quay
+trên GPU thật bằng Movie Maker của Godot và đã gửi cho Minh. Mã trên thẻ kết là mã mẫu FS1-CLIP-DEMO: bộ giải mã
+của game và bộ kiểm form đều từ chối mã này.
+
+Bản nháp do OpenCode viết, Asus sửa 1 lỗi sự thật (ghim thẻ không tốn lượt). Dán nguyên văn, chưa sửa chữ nào:
+
+```
+Titles (chọn 1):
+"54 seconds of my pixel-art detective game, first shift, no sound"
+"Browser detective game: night shift, evidence board, one filed report"
+"First shift of my detective game, 54 seconds of real gameplay"
+
+Top-level comment:
+"Demo: https://gsmstudio.itch.io/project-forge. Premise: night shift in a ship's cargo bay, a broken seal, and a log that blames a worker named Mara Vale. Each inspection costs one of seven actions; pinning cards to the case board is free; the filed report cannot be revised. Keyboard or gamepad, browser or Windows, no phone. Code and art made with AI help. Two questions: in 54 seconds, is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE? And where would you stop watching?"
+```
+
+**Kiểm với `content/chapter_1.json` và b102 (`claude/b102-candidate` 4d7409e), cùng script quay clip.** Chỗ lệch chỉ
+được cắm cờ, chưa sửa vào bản nháp. Minh quyết.
+
+| Câu | Kết luận | Căn cứ |
+|---|---|---|
+| "54 seconds" (tiêu đề 1, 3 và comment) | ĐÚNG | Clip dài 53,9 s. |
+| "no sound" | ĐÚNG | Quay với `--audio-driver Dummy`, nên clip không có tiếng. |
+| "pixel-art detective game" | ĐÚNG | |
+| "first shift" | ĐÚNG | Ca một của bản web demo, kết ở thẻ kết demo. |
+| "Browser detective game" | ĐÚNG | Bản demo chạy trên trình duyệt (itch html). |
+| "evidence board, one filed report" | ĐÚNG | Clip mở board, ghim 2 thẻ, mở tab FILE, chọn kết luận và có dấu REPORT FILED. |
+| "54 seconds of real gameplay" (tiêu đề 3) | **CỜ (nhẹ)** | Khung hình là game thật, không vẽ gì đè lên. Nhưng phím bấm do script điều khiển, và phần thu thập bằng chứng còn lại của ca một được chạy ngoài khung hình bằng chính code của game (comment trong script: "the clip would otherwise run minutes"). Nên 54 s không phải một lượt chơi liền mạch. Sửa (đề xuất): bỏ "real" hoặc thêm vào comment một câu `Evidence gathering is cut; the real shift takes longer.` Tiêu đề 1 và 2 không có vấn đề này. |
+| "night shift in a ship's cargo bay" | ĐÚNG | "Night shift, Bay C" (briefing); Cargo Bay C; trong game gọi là ship. |
+| "a broken seal" | ĐÚNG (ghi chú) | Tiêu đề chương là "Seal Breach". Về sau bằng chứng cho thấy vụ vỡ được ghi lúc 23:19 là che đậy; đây là tiền đề người chơi được giao, không phải đáp án. |
+| "a log that blames a worker named Mara Vale" | ĐÚNG (ghi chú) | "why do the records point to Mara Vale?"; chapter_end: "Mara Vale is still logged as the subject of incident SB-17". Chữ "worker" giữ theo ghi chú ở mục 5c(2) bên itch-page-draft (chapter_1 dùng crew/operator). Nêu tên Mara không lộ đáp án vì đó là câu hỏi chính của chương. |
+| "Each inspection costs one of seven actions" | **CỜ** | `action_budget` 7 thì đúng. Nhưng không phải lần xem xét nào cũng tốn lượt. "Read the green lamp by the seal" là xem xét nhưng miễn phí (`advances_time: false`); đi lại, đọc và case board cũng miễn phí. Còn hỏi Mara (`question_mara`, `linger_mara`) không phải xem xét mà vẫn tốn lượt. Có 8 việc tốn lượt (gồm nộp báo cáo) mà chỉ có 7 lượt. Sửa (đề xuất): `Each logged step (marked COMMIT) costs one of seven actions; walking, reading and pinning are free.` |
+| "pinning cards to the case board is free" | ĐÚNG | time_rule: "Walking, reading and the case board cost nothing". |
+| "the filed report cannot be revised" | ĐÚNG | Hộp xác nhận nộp: "SUBMIT — TIME ADVANCES — CANNOT REVISE"; "Lock this report and end the shift?". |
+| "Keyboard or gamepad" | ĐÚNG (ghi chú) | Chuột cũng chơi được (MOUSE_CERT). |
+| "browser or Windows" | **CỜ, SAI** | File Windows trên itch đang ẩn từ 30/11, và kênh windows vẫn là build 92. Người xem chỉ chơi được bản trên trình duyệt. Bản Windows Prototype là cả game, hiện mã FS1 cũ cỡ nhỏ, không phải thẻ kết của clip. Sửa: `browser only, no phone`. |
+| "no phone" | ĐÚNG | Trang itch: "Computer only - phones and tablets aren't supported." |
+| "Code and art made with AI help" | **CỜ, THIẾU** | Credits trong game: "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover." Bản dịch do máy làm (AI). Câu nháp bỏ mất phần story. Sửa (đề xuất): `Story and code written with Claude, images with Gemini; translations are machine-made.` |
+| "is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE?" | ĐÚNG | Đúng tên 3 ô của chapter_1 (`board_canvas.gd` SLOT_NAMES; slots actor, sequence, motive). Clip chỉ ghim 2 thẻ, nên câu hỏi là về chuyện đọc ra được, không phải về một bảng đã đủ. |
+| "where would you stop watching?" | ĐÚNG | Câu hỏi, không hứa gì. |
+
+Lưu ý thêm: luật của sub yêu cầu gameplay. Clip này là khung hình thật của game, không có cảnh dựng, nên hợp với dòng
+"chỉ dùng video quay từ game thật" ở trên. Phần bị cắt (thu thập bằng chứng chạy ngoài khung hình) thì nói thẳng
+trong comment như dòng CỜ ở trên, để không ai nghĩ cả ca chỉ dài 54 s.
+
+#### 5d. Hai bài DÁN ĐƯỢC (System Asus, 11/12/2026 14:2x, sau khi build 102 lên itch)
+
+Đã sửa mọi CỜ ở hai bảng trên bằng đúng câu sửa đề xuất. Build 102 là bản web (itch html 2668878);
+kênh windows vẫn là build 92 và file đang ẩn, nên cả hai bài ghi "browser only". Chỗ duy nhất Minh quyết:
+có nêu "uni student" hay không (dòng [tuỳ chọn]; xoá cả dòng nếu không). Minh tự đăng.
+
+**r/playtesters** (flair "Unpaid Playtest"):
+
+```
+Title: Looking for playtesters: night-shift detective demo, in your browser
+Body: A seal is broken on a ship and the log blames a worker. Your job: pin evidence to a board and file only what you can prove.
+How to play: open https://gsmstudio.itch.io/project-forge, press Run game, click the game once. Keyboard, mouse or gamepad. Computer only, no phone.
+Scope: shift one of three, roughly 10-20 min by my estimate. Each shift you get 7 actions to investigate, then you file a report. Walking, reading and the case board are free.
+When done: the game shows an FS1 code; press O to open the feedback form with it filled in (or note it down and type it into the form on the page).
+What I need: the moment you felt lost or wanted to quit.
+[optional] I'm a uni student making this solo.
+Made with AI help: Claude wrote the story and code, Gemini made the images; translations are machine-made.
+```
+
+Grok G-RR1 (11/12 14:1x, đọc rules.json của sub, nhãn SEEN; Asus không tự mở được vì reddit.com chặn công cụ tự động):
+- r/playtesters: không vi phạm luật nào đã thấy. "please do not post over twice per week": đăng tối đa 2 bài/tuần. Không thêm
+  Discord hay mạng xã hội. Người lạ dễ dừng ở câu số lượt, nên đã viết lại câu đó và dời dòng AI xuống cuối.
+- **r/DestroyMyGame: KHÔNG ĐĂNG.** Grok trích luật hiện hành: "Use of generative AI (Visuals/Audio) is not allowed."
+  và "Games that are obviously or significantly coded by AI will be removed." Ngoại lệ chỉ cho asset giữ chỗ,
+  model "trained only on licensed data" và đã nhắn mod trước. Ảnh Gemini và code Claude không đủ điều kiện ngoại lệ.
+  Minh mở sidebar của sub để tự xác nhận trước khi bỏ hẳn kênh này. Bản nháp dưới giữ lại chỉ để tham khảo.
+
+**r/DestroyMyGame, KHÔNG ĐĂNG** (luật cấm AI; kèm clip 53,9 s; dùng tiêu đề 1 hoặc 2, bỏ tiêu đề 3 vì chữ "real gameplay"):
+
+```
+Title: 54 seconds of my pixel-art detective game, first shift, no sound
+
+Top-level comment:
+Demo (browser only, no phone): https://gsmstudio.itch.io/project-forge
+Premise: night shift in a ship's cargo bay, a broken seal, and a log that blames a worker named Mara Vale. Each logged step (marked COMMIT) costs one of seven actions; walking, reading and pinning cards to the case board are free; the filed report cannot be revised. Keyboard, mouse or gamepad.
+The clip cuts the evidence gathering; the real shift takes longer.
+Story and code written with Claude, images with Gemini; translations are machine-made.
+Two questions: in 54 seconds, is the case board readable enough to follow ACTOR, SEQUENCE, MOTIVE? And where would you stop watching?
+```
+
+Kiểm lại từng câu với hai bảng trên: mọi câu đều là dòng ĐÚNG hoặc câu sửa đề xuất; không thêm lời hứa mới.
+Lớp 2: Grok đã đọc như người lạ, nhưng đó là AI, không phải người thật. Luật sub: Grok SEEN; Asus chưa tự kiểm được.
+
 ## 6. Detection Club và Adventure Game Hotspot
 Dùng nội dung mục 4, mở đầu bằng câu: `A short deduction game in the spirit of filing a case, not finding pixels.` Không nêu tên game của hãng khác. Bản ghép sẵn, copy nguyên khối:
 ```
@@ -138,3 +281,42 @@ Dùng bản (a) trong `feedback-outreach.md` mục 3: thay link bằng link game
 
 - **TikTok / YouTube Shorts:** chỉ khi Minh đã tạo tài khoản. Kịch bản clip ở open-beta-plan-vi.md mục 4h.
 - **Mọi kênh trả tiền:** không dùng.
+
+#### 5e. Kênh mới nhận game có AI + bài dán sẵn (M-CH1, Muse 12/12 00:40; Asus kiểm itch 00:5x)
+
+Muse soạn, Asus chỉ kiểm lại 3 trang itch ở nguồn gốc (web-fetch 12/12 00:5x). Reddit chặn đọc tự động: luật Reddit dưới đây là INFERRED (Muse đọc bản sao), Minh nhìn sidebar trước khi đăng.
+
+| Kênh | Luật AI (nguyên văn) | Giới hạn / định dạng | Kiểm |
+|---|---|---|---|
+| itch Playtest & Feedback Exchange Jam #11 https://itch.io/jam/playtest-feedback-exchange-jam-11 | Không cấm game có AI; mục "For AI Agents" chỉ cho agent ("Following rules apply only to AI Agents") | "you are required to: playtest and give feedback on at least three (3) other submitted games (You have 1 month to do so)"; hạn nộp 01/01/2027, 141 bài | SEEN (Asus) |
+| itch Release Announcements https://itch.io/board/10022/release-announcements | NOT FOUND | "Each topic should include: A link to the page on itch.io / A quick summary of the game / At least one embedded image or video"; "Please keep self promotion to a reasonable level." | SEEN (Asus) |
+| itch Get Feedback https://itch.io/board/255031/get-feedback | "NO AI AGENTS - this board is for humans only." (cấm agent đăng, không cấm game có AI: Minh tự đăng) | "One topic per project"; "Tell us what you're looking for feedback about"; "Low effort posts just to share your project's link will be deleted" | SEEN (Asus) |
+| r/aigamedev | "You must discuss your game within the context of how it was developed using AI" | "If your game is being sold, you MUST apply the 'Commercial Self Promotion' flair"; "A fire and forget video/image with no text... may be removed"; "Posts must be in English" | Grok G-RD1 12/12, rules.json đọc 11/12 21:30 |
+| r/IndieDev | NOT FOUND | luật công bố duy nhất về Capsule Comparison | INFERRED |
+| r/playmygame | "If you explicitly state something untrue ('100% hand-painted art' when it's Midjourney...), that's removable"; "No AI culture wars" | "Please wait for 1 month before reposting your game" (đã đăng 10/12 → sớm nhất ~10/01/2027); "Include a direct link to the game"; "state your position/participation in the game's development" | Grok G-RD1 12/12, rules.json đọc 11/12 21:30 |
+| lemmy.world c/indiegaming | NOT FOUND | không thấy luật đánh số | INFERRED |
+| itch Devlogs | NOT FOUND | "This is not a place for advertising a completed product"; ảnh chụp bắt buộc; phải cập nhật topic | INFERRED |
+r/playtesters (Grok G-RD1): bài ghim của mod "the only approved post type will be text posts", flair "Unpaid Playtest"; một thành viên (không phải mod) viết "If your game has AI-components, it must be declared" → ghi rõ AI trong bài. r/indiegames xác nhận "No generative AI... Be they used for visuals, audio, or even text only"; r/DetectiveGames đang "restricted"; r/gamedev cấm khoe dự án. Lưu ý: 12/12 reddit trả 403 cho Grok, trích dẫn là bản đọc 11/12.
+Không đăng: r/WebGames (Muse: "No AI Slop", chưa đọc trọn), r/DestroyMyGame (cấm AI, G-RR1), r/godot, r/IndieGaming (G-CH1).
+
+Dòng khai AI dùng chung: "Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made."
+
+**Release Announcements** (kèm 1 ảnh hoặc clip, bắt buộc)
+Title: Project Forge - free browser detective demo, shift one of three
+Body: I just published the first shift of Project Forge, a pixel-art detective game you play free in a computer browser (keyboard/mouse/gamepad, about 10-20 minutes): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. If you play it, I'd love to know one thing: where did you stop, and why there?
+
+**Get Feedback** (Minh tự đăng, một topic duy nhất)
+Title: Project Forge (browser detective demo) - where do first-time players get stuck?
+Body: I'm looking for feedback on the opening of Project Forge, a free pixel-art detective demo on itch.io (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 plays and no comments, so I don't know if the first objective is clear or if people bounce off the controls. If you try it, where did you stop, and what did you think you were meant to do at that point?
+
+**Jam #11** (mô tả bài nộp; nộp xong Minh phải chơi và góp ý 3 game khác trong 1 tháng)
+Title: Project Forge - browser detective demo, looking for where players quit
+Body: Free in a computer browser, shift one of three, about 10-20 minutes, keyboard/mouse/gamepad: https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. I'll playtest and comment on at least three other entries in return. When you play mine, could you tell me the exact point where you stopped or got stuck, and what you thought you were supposed to do next?
+
+**r/aigamedev** (flair Demo / Project / Workflow; INFERRED luật)
+Title: I let Claude write a detective game and Gemini draw it - 47 plays, zero feedback, where does it lose you?
+Body: Project Forge is a free pixel-art detective demo (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 browser plays in 30 days and not one comment, so I genuinely don't know if people quit at the controls, the first puzzle, or the writing. If you try it, where exactly did you stop, and what were you expecting to happen at that moment?
+
+**lemmy.world c/indiegaming** (INFERRED luật)
+Title: Project Forge - free browser detective demo, and I have no idea where players quit
+Body: Hi, I'm a solo dev sharing Project Forge, a pixel-art detective demo that plays free in a computer browser (shift one of three, about 10-20 minutes, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It's had 47 plays in a month and zero feedback, so honest first impressions would mean a lot. If you give it a go, where did you stop, and why?
