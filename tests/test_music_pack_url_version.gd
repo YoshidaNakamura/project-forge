@@ -19,6 +19,7 @@ const MusicPack := preload("res://scripts/app/music_pack.gd")
 func run(a) -> void:
 	_versioned_url(a)
 	_resolve_uses_it(a)
+	_key_follows_the_build_kind(a)
 
 
 func _versioned_url(a) -> void:
@@ -55,3 +56,30 @@ func _resolve_uses_it(a) -> void:
 		"_resolve_url returns the browser's href through versioned_url()")
 	a.is_true(body.find("return str(js_result)") < 0,
 		"_resolve_url no longer returns the bare href")
+	# Copilot CP-T1 (12/12): a fix that calls versioned_url() and throws the
+	# answer away, or returns an alias of the bare href, passed the two checks
+	# above. So every return in _resolve_url is one of three known lines.
+	var allowed := ["return url", "return \"\"", "return versioned_url(_page_href())"]
+	var saw_versioned := false
+	for line in body.split("\n"):
+		var text := String(line).strip_edges()
+		if not text.begins_with("return"):
+			continue
+		a.is_true(allowed.has(text), "_resolve_url returns only known values, not: %s" % text)
+		if text == "return versioned_url(_page_href())":
+			saw_versioned = true
+	a.is_true(saw_versioned, "_resolve_url ends with return versioned_url(_page_href())")
+
+
+## CP-T1: a key hard-coded for one build kind passed in a run of the other.
+func _key_follows_the_build_kind(a) -> void:
+	for demo in [1, 0]:
+		SettingsService.demo_forced = demo
+		var kind := "demo" if demo == 1 else "full"
+		var pack: Node = MusicPack.new()
+		if pack.has_method("versioned_url"):
+			a.equals(String(pack.versioned_url("https://h/music.pck")),
+				"https://h/music.pck?v=%s" % String(MusicPack.PACK_KEYS[kind]),
+				"the %s build asks for its own key" % kind)
+		pack.free()
+	SettingsService.demo_forced = -1
