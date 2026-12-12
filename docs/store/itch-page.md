@@ -291,13 +291,14 @@ public form, and passed one fresh-context review on 26/11. The text as it goes
 on the page, one paragraph or list item a line:
 ```
 The ark's records say nothing happened tonight. The deck says otherwise.
-FREE DEMO - shift one of three. A detective game in your browser: audit one night shift and log only what you can prove.
+A detective game: audit a night shift and log only what you can prove.
+In your browser: FREE DEMO, shift one of three.
+Windows download: the FULL GAME, all three shifts. Free while I test it; 4.99 USD later.
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
-New: the full game, all three shifts, is a free Windows download at the bottom of this page while I test it. It will cost 4.99 USD later.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When shift one ends, the game shows a code (FS1-XXXX-XXXX). Press O to open the feedback form in a new tab with the code filled in. On a gamepad, or if no tab opens, note the code down and type it into the form. All questions optional, but "Do you know the person who made this game?" helps me count new players.
 Did you file shift one's conclusion because of the evidence, or did you guess? Bugs, confusion and blunt opinions all help.
-Full game (Windows test build). Download ProjectForge.exe below: one file, no installer. Three night shifts, about 40 minutes (my estimate); it saves as you go. The last card shows a code (FRG-XXXX-XXXX). Press O to open the feedback form with the code filled in, or type it into the form. That code is how I count people who reached an ending.
+Full game (Windows test build). Download ProjectForge.exe below: one file, no installer. The file is not signed, so Windows may show a "Windows protected your PC" box: click More info, then Run anyway. Three night shifts, about 40 minutes (my estimate); it saves as you go. The last card shows a code (FRG-XXXX-XXXX). Press O to open the feedback form with the code filled in, or type it into the form. That code is how I count people who reached an ending.
 Made by one uni student with AI: Claude, DeepSeek, Cursor and Gemini - details below.
 You are the night-shift auditor: verify a seal, reconcile a manifest, confirm a lane — and log only what you can prove, because what you file becomes what happened.
 The full game has three shifts, three conclusions to file and one question at dawn — four endings, one of them good. The browser demo is shift one; the Windows download is all three. No combat, no dexterity, no fail screen. There is no clock on the wall either — only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free. Committing to a finding is not, and each shift has two scenes nobody asked you to find and time for only one of them.
@@ -321,7 +322,7 @@ No individual shift ever tells you whether your conclusion was right — that is
 Content notes: workplace coercion, people treated as stock, an institutional cover-up. No graphic violence.
 Known issues.
 - The shift log keeps the language it was written in if you switch languages mid-run.
-- Played the open beta past shift one? The demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.
+- Played the November open beta past shift one? The browser demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.
 - The Windows build does not read the browser demo's save. It starts at shift one.
 Found a bug? Tell me in the feedback form or in the comments below.
 Languages. English, Tiếng Việt, Español, Português (Brasil), Français, Deutsch, Русский, 简体中文 and 日本語, chosen when the game first opens or from the pause menu. The translations are machine-made (AI), checked by the game's own tests and by AI readers, not yet by native speakers - tell me about any line that reads wrong.
@@ -542,7 +543,9 @@ accepts an FRG- code and O opens the form; composer names are the ones in
 publisher" warning for the exe (it is not signed); if it does, the page
 should say so.
 
-## Draft 12/12/2026 round 2 (NOT LIVE, waits for Minh): after HP's fresh-reader pass at 14:03
+## 12/12/2026 round 2, LIVE since 14:15 (Minh: "Duyệt, sửa trang"): after HP's fresh-reader pass at 14:03
+
+Read back on the public page in a signed-out browser: 5 new sentences present, 3 old ones gone, REPORT FILED appears once.
 
 Layer 2 was run by System HP (one fresh-context reader of the public text).
 Four points came back; what Asus proposes for each:
