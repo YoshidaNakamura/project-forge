@@ -1,0 +1,33 @@
+# Trang cửa hàng Epic: yêu cầu chữ và ảnh (việc 7)
+
+Nguồn: Grok Bot G-EP1 12/12/2026 12:2x, đọc docs dev.epicgames.com (nhãn SEEN/INFERRED của Grok). Asus tự đọc lại phần giá (đánh dấu ASUS).
+
+| Mục | Bắt buộc? | Cỡ / định dạng | Giới hạn chữ, ghi chú | Nhãn |
+|---|---|---|---|---|
+| Product Logo | bắt buộc | 960×540 PNG, ≤1 MB | "Your product logo must be in English" | SEEN |
+| Offer image ngang | bắt buộc | 2560×1440 (16:9), jpg/png | logo ở giữa, đọc được | SEEN |
+| Offer image dọc | bắt buộc | 1200×1600 (3:4), jpg/png | hiện ở checkout và wishlist | SEEN |
+| Library images (ngang + dọc) | bắt buộc với game gốc | như offer image | "You must also add at least one library image in landscape and one library image in portrait" | SEEN |
+| Media carousel (ảnh chụp) | bắt buộc, ≥1 | 1920×1080, ≤4 MB, jpg/png/gif | Epic khuyên đặt video ở đầu | SEEN (cỡ: INFERRED) |
+| Trailer | khuyên có | MP4 1920×1080, 30/60 fps, ≤300 MB, AAC stereo 48 kHz | tiếng Anh hoặc phụ đề Anh | SEEN fps / INFERRED phần còn lại |
+| About section | bắt buộc | "a block of text and a minimum of one asset"; "10,000 characters or 30 images" | chỉ tả gameplay, không nhắc cửa hàng khác | SEEN |
+| Additional images | tùy chọn | jpg 1920×1080, ≤20 ảnh | cuối trang | SEEN |
+| Social preview | tùy chọn | 1200×1200 jpg, ≤4 MB | | SEEN |
+| Short description | bắt buộc | | "280 characters across all languages… English text to roughly 200" | SEEN |
+| Tên, Developer, Publisher | bắt buộc | | | SEEN |
+| Genres / Features | bắt buộc | | "Select up to three genres" | SEEN |
+| Ngôn ngữ hỗ trợ | bắt buộc (Text) | | Epic hỗ trợ 32 locale | SEEN |
+| Yêu cầu hệ thống | bắt buộc | | chỉ bật nền tảng hỗ trợ lúc phát hành | SEEN |
+| Footer pháp lý / hỗ trợ | bắt buộc: URL hoặc email hỗ trợ; EULA nếu có điều khoản riêng; không có privacy policy thì Epic khuyên có trang nói rõ | | | SEEN |
+| Xếp hạng tuổi IARC | trên thực tế bắt buộc | | "You cannot push your product to the Stage sandbox until you complete the IARC questionnaire"; nội dung trang ≤ IARC 12, offer image ≤ IARC 7 | SEEN |
+| Giá | bắt buộc với game trả phí | giá gốc USD, Epic tự tính 43 loại tiền | xem dưới | ASUS |
+| Khai AI | không có trường riêng (Grok, nguồn thứ cấp 15/10/2026) | | vẫn khai trong About/credits như itch | INFERRED |
+
+**Giá (ASUS đọc 12/12 trên pricing-overview và manage-discounts):**
+- "If you change an offer or web shop item price, you cannot change it again within 30 days."
+- "For custom discounts and preset campaigns, the discount rate must be a value between 5% and 95%." ; "Post-release discounts cannot exceed 30 consecutive days." ; "You can't discount an offer for more than 46 days total during any 90-day window."
+- Hệ quả cho kế hoạch Minh (4,99, ra mắt 3,99): đặt giá gốc 4,99 và một đợt giảm 20% từ ngày phát hành, tối đa 30 ngày. Hợp lệ. Sau đợt giảm phải nghỉ ít nhất bằng độ dài đợt đó (đợt 8 ngày trở lên).
+Nguồn: https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/content-ratings/pricing-overview , https://dev.epicgames.com/docs/epic-games-store/sales-and-marketing/sales/manage-discounts
+
+**Dễ sai nhất (Grok):** quên library images; ảnh offer và key art vượt IARC 7 (cảnh máu/xác bị trả về); short description 280 ký tự gồm mọi ngôn ngữ, bản Anh nên ~200; logo/chữ trên trang/âm thanh trailer phải tiếng Anh; làm IARC xong trong 3 giờ.
+Chưa kiểm (INFERRED): cỡ ảnh carousel, giới hạn trailer, dung lượng offer image. Xác nhận khi Minh mở Developer Portal.
