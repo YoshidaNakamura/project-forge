@@ -7,6 +7,15 @@ Nháp: OpenCode OC-EP1 (DeepSeek V4.1 Flash Free), 12/12/2026. Asus bỏ 4 câu 
 A (178): Project Forge: a pixel-art detective game on an ark ship. You are the night auditor. Three shifts, seven logged actions each. Pin evidence, link it, file only what you can prove.
 B (163): The log blames a worker. You are the night auditor on an ark ship, three shifts to check it. Pin evidence to the case board, link it, file only what you can prove.
 C (173): Pixel-art detective game on an ark ship. Night auditor for three shifts: Cargo Bay C, Growth Ring B, Holding Row. Seven logged actions a shift. File only what you can prove.
+D (187; Grok G-EP3 viết lại sau khi đọc như người mua, Asus đề xuất dùng bản này): A cut cargo seal, and the log blames a worker. As night auditor on a ship, walk it for three shifts, link the evidence, and report only what you can prove. About 40 minutes, four endings.
+
+## Người mua đọc (Grok Bot G-EP3, 12/12; lớp 2 lần 1, do AI đọc, KHÔNG tính là người thật)
+- Bản B: vấp ở "three shifts to check it" (không rõ "it" là gì); đọc xong vẫn không biết vì sao nên quan tâm.
+- Từ người lạ không hiểu: ark ship, night auditor, COMMIT, case board, link it, Growth Ring B, Holding Row, chain of command, file.
+- Còn hỏi trước khi trả 4,99: có lưu giữa chừng không; xem kết khác có phải chơi lại từ đầu; kiểu đoán thủ phạm hay đối chiếu giấy tờ; báo cáo sai thì sao. (Copilot CP-EP3 đang tra câu trả lời trong code.)
+- Đoạn AI: không làm bỏ đi vì nói cụ thể; để cuối About (đang đúng chỗ).
+- 3 trang game trinh thám trả phí (Duck Detective, The Case of the Golden Idol, Murder by Numbers; Grok ghi SEEN từ snippet tìm kiếm, Asus chưa mở): câu 1 nói thể loại hoặc người chơi là ai, câu 2 nói hành động; không trang nào mở bằng thuật ngữ riêng.
+- Grok đề xuất 2 câu mở About: "In Cargo Bay C a seal has been cut, and the log already blames a worker. You are the night auditor: for three night shifts you walk the ship, pin what you find to a case board, and file only what you can prove."
 
 ## About (194 từ, 1120 ký tự; giới hạn 10,000)
 You are the night auditor on an ark ship. For three night shifts you walk the ship, read what is there, and decide what the record says.
