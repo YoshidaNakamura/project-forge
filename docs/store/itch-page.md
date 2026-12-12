@@ -596,3 +596,5 @@ OpenCode fetched the public page itself (1 Webfetch). Its points, with what Asus
 - Windows note: still missing what to do after clicking "Don't run", the Properties > Unblock step, and that antivirus may quarantine the exe (OpenCode's claims, not checked).
 - Its three rewrites: `Free in your browser: shift one of three. The full game, all three shifts, is free while I test it, then 4.99 USD.` / `Click the game once, then move with WASD or arrows and press E to interact.` / `Three night shifts, about 40 minutes by my count, longer if you replay; it saves as you go.`
 Nothing from this pass is live.
+
+LIVE since 12/12 15:22 (Minh: "Đổi đi"): itch metadata "Average session" changed from "About an hour" to "About a half-hour"; read back on the public page with curl.
