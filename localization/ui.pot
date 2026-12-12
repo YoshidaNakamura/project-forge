@@ -234,7 +234,7 @@ msgid "commit"
 msgstr ""
 
 #: scripts/ui/credits_panel.gd
-msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
+msgid "Music: SRG774, Joth, Tsorthan Grove, Memoraphile (OpenGameArt, CC0). Sound, type, interface, characters and rooms: made by this game's own scripts."
 msgstr ""
 
 #: scripts/ui/credits_panel.gd

@@ -22,7 +22,7 @@ After the third shift you make one last decision about the log. There are four e
 - Keyboard, mouse and gamepad; captions for sounds.
 
 ## About this game (AI disclosure, verbatim)
-The story and code were written with an AI assistant (Claude); the room backdrops, portraits and cover are AI images (Gemini); music, sound, type and interface are made by the game's own scripts; the translations are machine-made.
+The story and code were written with an AI assistant (Claude); the room backdrops, portraits and cover are AI images (Gemini); the music is four CC0 tracks by human composers from OpenGameArt (SRG774, Joth, Tsorthan Grove, Memoraphile); sound, type and interface are made by the game's own scripts; the translations are machine-made.
 
 ## Languages
 English, Vietnamese, Japanese, Simplified Chinese, Spanish, French, German, Brazilian Portuguese and Russian. Translations are machine-made.

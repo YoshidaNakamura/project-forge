@@ -25,8 +25,8 @@ const DEMO_TRACKS: Array[String] = [
 ## (test_music_pack_cache_key) fails, naming the new key, when the music
 ## changes and this does not.
 const PACK_KEYS := {
-	"demo": "5c787c15cd59",
-	"full": "63a9f8d9239c",
+	"demo": "090f0e42578a",
+	"full": "eb25d3352b6c",
 }
 const CACHE_PREFIX := "music"
 

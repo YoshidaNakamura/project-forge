@@ -235,8 +235,8 @@ msgid "commit"
 msgstr "confirmar"
 
 #: scripts/ui/credits_panel.gd
-msgid "Music, sound, type, interface, characters and rooms: made by this game's own scripts."
-msgstr "Música, sonido, tipografía, interfaz, personajes y salas: hechos por los propios scripts de este juego."
+msgid "Music: SRG774, Joth, Tsorthan Grove, Memoraphile (OpenGameArt, CC0). Sound, type, interface, characters and rooms: made by this game's own scripts."
+msgstr "Música: SRG774, Joth, Tsorthan Grove, Memoraphile (OpenGameArt, CC0). Sonido, tipografía, interfaz, personajes y salas: hechos por los propios scripts de este juego."
 
 #: scripts/ui/credits_panel.gd
 msgid "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."
