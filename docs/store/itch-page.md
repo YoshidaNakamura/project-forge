@@ -293,23 +293,25 @@ on the page, one paragraph or list item a line:
 The ark's records say nothing happened tonight. The deck says otherwise.
 FREE DEMO - shift one of three. A detective game in your browser: audit one night shift and log only what you can prove.
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
+New: the full game, all three shifts, is a free Windows download at the bottom of this page while I test it. It will cost 4.99 USD later.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When shift one ends, the game shows a code (FS1-XXXX-XXXX). Press O to open the feedback form in a new tab with the code filled in. On a gamepad, or if no tab opens, note the code down and type it into the form. All questions optional, but "Do you know the person who made this game?" helps me count new players.
 Did you file shift one's conclusion because of the evidence, or did you guess? Bugs, confusion and blunt opinions all help.
+Full game (Windows test build). Download ProjectForge.exe below: one file, no installer. Three night shifts, about 40 minutes (my estimate); it saves as you go. The last card shows a code (FRG-XXXX-XXXX). Press O to open the feedback form with the code filled in, or type it into the form. That code is how I count people who reached an ending.
 Made by one uni student with AI: Claude, DeepSeek, Cursor and Gemini - details below.
 You are the night-shift auditor: verify a seal, reconcile a manifest, confirm a lane — and log only what you can prove, because what you file becomes what happened.
-The full game has three shifts, three conclusions to file and one question at dawn — four endings, one of them good. This demo is shift one. No combat, no dexterity, no fail screen. There is no clock on the wall either — only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free. Committing to a finding is not, and each shift has two scenes nobody asked you to find and time for only one of them.
+The full game has three shifts, three conclusions to file and one question at dawn — four endings, one of them good. The browser demo is shift one; the Windows download is all three. No combat, no dexterity, no fail screen. There is no clock on the wall either — only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free. Committing to a finding is not, and each shift has two scenes nobody asked you to find and time for only one of them.
 What you actually do
 - Read what is physically there. The order two coats of paint were laid in. Ink sitting under a printed line instead of over it. A drag mark on the deck with no turn anywhere along it.
 - Arrange it on a case board. Who, in what order, and why the record was written the way it was. The board only ever offers you evidence you have actually collected — it will not hand you the answer.
 - File a conclusion you can defend. More than one conclusion fits what you have found, and no shift will tell you whether yours was right.
 - In the full game, decide what to do about it. At the end of the night the game asks its one question, and answers with one of four endings. The good one opens only for a record with every conclusion right — a door you can see from the start, and have to earn.
 - In the full game, go back for what you missed. After your first ending, replay any shift keeping what came before it. The endings you have found stay found.
-The three shifts (the demo is shift one)
+The three shifts (the browser demo is shift one)
 One — Cargo Bay C. A sealed lane, a container that went out through it, and a breach logged against the badge of the one person who can prove she went in afterwards.
 Two — Growth Ring B. A hydroponics deck where the supply loop, the boundary trays and the growth index do not agree about what is being grown, or for whom.
 Three — Holding Row, Block G. A block under hold, a transfer rack to release, and a set of handler clearances issued to names you have already read in another shift.
-Shifts two and three are not playable in this demo.
+Shifts two and three are in the Windows download, not in the browser demo.
 Controls
 WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The title menu, the settings and the dialogue answer a click too (a right click in the settings goes back).
 A gamepad works throughout (A interact, B back, Y case board, X shift log, Start pause), and the on-screen hints switch to its buttons as soon as you pick it up.
@@ -320,9 +322,10 @@ Content notes: workplace coercion, people treated as stock, an institutional cov
 Known issues.
 - The shift log keeps the language it was written in if you switch languages mid-run.
 - Played the open beta past shift one? The demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.
+- The Windows build does not read the browser demo's save. It starts at shift one.
 Found a bug? Tell me in the feedback form or in the comments below.
 Languages. English, Tiếng Việt, Español, Português (Brasil), Français, Deutsch, Русский, 简体中文 and 日本語, chosen when the game first opens or from the pause menu. The translations are machine-made (AI), checked by the game's own tests and by AI readers, not yet by native speakers - tell me about any line that reads wrong.
-How it was made. One uni student working with AI. The story text and most of the code were written with an AI assistant (Claude); some features were coded with DeepSeek and Cursor; the room backdrops, the three portraits and the cover are AI images (Google Gemini), repainted from or cut down to the game's own pixel art; the music, sound, interface, sprites, tiles and the font for Latin, Vietnamese and Cyrillic are generated by the project's own scripts. <!-- ĐỔI KHI BUILD CÓ NHẠC MỚI LÊN ITCH (nhánh claude/music-oga, 12/12): music = four CC0 tracks by human composers from OpenGameArt (SRG774, Joth, Tsorthan Grove, Memoraphile); bỏ "music" khỏi danh sách do script tạo. Sửa cả beta-post-pack.md dòng 84, 259 và open-beta-plan-vi.md dòng 155, 179. --> Chinese and Japanese are set in Fusion Pixel Font by TakWolf (SIL Open Font License). Nothing else is traced or taken from an asset pack.
+How it was made. One uni student working with AI. The story text and most of the code were written with an AI assistant (Claude); some features were coded with DeepSeek and Cursor; the room backdrops, the three portraits and the cover are AI images (Google Gemini), repainted from or cut down to the game's own pixel art; the music is four CC0 tracks by human composers from OpenGameArt (SRG774, Joth, Tsorthan Grove, Memoraphile); the sound, interface, sprites, tiles and the font for Latin, Vietnamese and Cyrillic are generated by the project's own scripts. Chinese and Japanese are set in Fusion Pixel Font by TakWolf (SIL Open Font License). Nothing else is traced or taken from an asset pack.
 Made with Godot 4.
 Want to hear about the next game? Follow GSMstudio here on itch.
 © 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer.
@@ -506,7 +509,9 @@ $Godot = "C:\Users\minhn\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.God
 .venv/Scripts/python.exe tools/package_store_assets.py
 ```
 
-## Draft 12/12/2026: page text for build 104 (NOT LIVE, waits for Minh)
+## 12/12/2026: page text for build 104, LIVE since 14:05 (Minh: "Duyệt, sửa trang")
+
+All changes below were put on the page and read back on the public page in a signed-out browser (11 new sentences present, 5 old ones gone). The text block in the section above now carries them; the live page keeps its own older wording in a few lines the block never matched (for example "Made by one uni student with AI: Claude, DeepSeek, Cursor, Grok, ...").
 
 Why: since 13:56 on 12/12 the page offers `ProjectForge.exe` (Windows, all
 three shifts, build 104), but the live text only speaks of a shift-one demo,

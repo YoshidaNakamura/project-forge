@@ -81,7 +81,7 @@ Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAF
 Free, browser, 40 min, keyboard or gamepad, mouse on the board. Open beta until
 30 November. Nine languages (machine-translated). How it was made: the story and
 code were written with an AI assistant (Claude); the backdrops, portraits and cover
-are AI images; music, sound and UI come from the game's own scripts. Bug reports
+are AI images; the music is four CC0 tracks from OpenGameArt; sound and UI come from the game's own scripts. Bug reports
 are very welcome.
 ```
 
@@ -256,7 +256,7 @@ Form: https://docs.google.com/forms/d/e/1FAIpQLSd4BLUuYDP4uHtF7KlEW11L3hWhlHxnAF
 Free, browser, 40 min, keyboard or gamepad, mouse on the board. Open beta until
 30 November. Nine languages (machine-translated). How it was made: the story and
 code were written with an AI assistant (Claude); the backdrops, portraits and cover
-are AI images; music, sound and UI come from the game's own scripts.
+are AI images; the music is four CC0 tracks from OpenGameArt; sound and UI come from the game's own scripts.
 ```
 
 ## 6b. X (Twitter) (thêm 08/11, Minh chọn)

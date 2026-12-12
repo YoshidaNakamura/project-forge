@@ -152,7 +152,7 @@ Game: [GAME LINK]   Form: [FORM LINK]
 Free (pay what you want), browser, 40 min, keyboard or gamepad, mouse on the
 board. Nine languages (machine-translated). How it was made: the story and code
 were written with an AI assistant (Claude); the backdrops, portraits and cover
-are AI images; music, sound and UI come from the game's own scripts. It's a
+are AI images; the music is four CC0 tracks from OpenGameArt; sound and UI come from the game's own scripts. It's a
 beta - bug reports are very welcome.
 ```
 Trước khi đăng: góp ý cho 2 chủ đề của người khác trên cùng board; đính kèm 1 ảnh bảng chứng cứ.
@@ -176,7 +176,7 @@ completion code - paste it into a 7-minute form (no email needed).
 
 Game: [GAME LINK]   Form: [FORM LINK]
 Blunt feedback welcome, especially: did the deduction feel fair, or did you guess?
-(Backdrops, portraits and cover are AI images too; music, sound and UI come from the game's own scripts.)
+(Backdrops, portraits and cover are AI images too; the music is four CC0 tracks from OpenGameArt; sound and UI come from the game's own scripts.)
 ```
 
 ### 4g. Nhóm fan cùng thể loại (Detection Club, Adventure Game Hotspot, nhóm Việt)
