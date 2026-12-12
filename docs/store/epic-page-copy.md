@@ -1,0 +1,31 @@
+# Epic store page: English copy (việc 7)
+
+Nháp: OpenCode OC-EP1 (DeepSeek V4.1 Flash Free), 12/12/2026. Asus bỏ 4 câu không có trong dữ kiện ("The cases start small", "everything else spends one, so you cannot do all of it", "The board does not tell you the answer...", "what you leave out stays out") và thêm câu dịch máy vào đoạn khai AI. Số ký tự đếm bằng máy. Giới hạn: docs/store/epic-page-requirements-vi.md.
+Lớp 2 (người đọc ngữ cảnh mới) và lớp 3: CHƯA KIỂM. Nhạc: đúng khi bản nhạc mới (claude/music-oga) đã phát hành.
+
+## Short description (chọn một; Epic: bản Anh ~200 ký tự)
+A (178): Project Forge: a pixel-art detective game on an ark ship. You are the night auditor. Three shifts, seven logged actions each. Pin evidence, link it, file only what you can prove.
+B (163): The log blames a worker. You are the night auditor on an ark ship, three shifts to check it. Pin evidence to the case board, link it, file only what you can prove.
+C (173): Pixel-art detective game on an ark ship. Night auditor for three shifts: Cargo Bay C, Growth Ring B, Holding Row. Seven logged actions a shift. File only what you can prove.
+
+## About (194 từ, 1120 ký tự; giới hạn 10,000)
+You are the night auditor on an ark ship. For three night shifts you walk the ship, read what is there, and decide what the record says.
+
+Each shift gives you seven logged actions. Walking, reading and the case board cost nothing. Your last action each shift is filing your report.
+
+In Cargo Bay C a seal is cut and the log blames a worker. Then Growth Ring B, then Holding Row. Pin what you find to the case board and link it.
+
+You file only what you can prove. The report goes up the chain of command. After the third shift there is one last decision about the log.
+
+Keyboard, mouse or gamepad. Sound captions. Text in English, Vietnamese, Japanese, Simplified Chinese, Spanish, French, German, Brazilian Portuguese and Russian.
+
+About 40 minutes, four endings.
+
+Made with AI help. The story and code were written with an AI assistant (Claude); room backdrops, portraits and cover are AI images (Gemini) repainted from the game's own renders. Music is four CC0 tracks by human composers from OpenGameArt; sound, type and interface are made by the game's own scripts. Eight of the nine languages are machine translated.
+
+## Features
+- Three night shifts, seven logged actions each, one report a shift.
+- Walking, reading and the case board cost nothing.
+- Pin evidence, link it, file only what you can prove.
+- Keyboard, mouse or gamepad. Sound captions.
+- Text in nine languages, eight of them machine translated.
