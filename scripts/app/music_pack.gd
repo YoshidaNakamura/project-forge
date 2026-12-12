@@ -144,12 +144,17 @@ func _resolve_url() -> String:
 		return url
 	if not on_web:
 		return ""
+	return versioned_url(_page_href())
+
+
+## The answer is a URL string read as before.
+func _page_href() -> String:
 	var js_result: Variant = JavaScriptBridge.eval(
 		"new URL('music.pck', document.baseURI).href", true
 	)
 	if js_result == null:
 		return ""
-	return versioned_url(str(js_result))
+	return str(js_result)
 
 
 ## A success is a pack that loads with its tracks, and nothing less: a 200
