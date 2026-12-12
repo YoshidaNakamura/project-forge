@@ -35,6 +35,10 @@ msgid "Nothing gathered yet."
 msgstr ""
 
 #: scripts/ui/board_canvas.gd
+msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
+msgstr ""
+
+#: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
 msgstr ""
 

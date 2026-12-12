@@ -36,6 +36,10 @@ msgid "Nothing gathered yet."
 msgstr "Rien de recueilli pour l'instant."
 
 #: scripts/ui/board_canvas.gd
+msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
+msgstr "Une pièce vient d'un VALIDER. Une lecture libre va au journal de quart."
+
+#: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
 msgstr "Recueillez d'abord les deux bouts du lien."
 

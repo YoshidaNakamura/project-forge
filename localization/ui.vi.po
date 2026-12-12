@@ -36,6 +36,10 @@ msgid "Nothing gathered yet."
 msgstr "Chưa thu thập được gì."
 
 #: scripts/ui/board_canvas.gd
+msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
+msgstr "Chứng cứ đến từ XÁC NHẬN. Đọc miễn phí vào nhật ký ca."
+
+#: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
 msgstr "Hãy thu thập cả hai đầu liên kết trước."
 

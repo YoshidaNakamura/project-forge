@@ -88,6 +88,7 @@ const TAIL_X := 26.0
 const RELATIONS_PROMPT := "How do the pieces connect? Connections are yours; they do not count towards filing."  # i18n
 const FILE_PROMPT := "File when every slot holds. A filed report cannot be revised."  # i18n
 const NOTHING_YET := "Nothing gathered yet."  # i18n
+const HOW_TO_GATHER := "Evidence comes from a COMMIT. A free read goes to the shift log."  # i18n
 const NO_LINKS_YET := "Gather both ends of a link first."  # i18n
 const MADE := "MADE"  # i18n
 ## The tag of a card pinned in a slot its clue does not name: it stands
@@ -229,6 +230,18 @@ static func wrap_lines(font: Font, text: String, size: int, width: float) -> Pac
 	for index in paragraph.get_line_count():
 		var span := paragraph.get_line_range(index)
 		lines.append(text.substr(span.x, span.y - span.x).strip_edges())
+	return lines
+
+
+## An empty offer list. The connections tab keeps its own note. The evidence
+## tab says nothing is gathered, then where evidence comes from. Static, so
+## the words go through TranslationServer: tr() needs an instance.
+static func empty_note_lines(font: Font, relations: bool, size: int, width: float) -> PackedStringArray:
+	var note := NO_LINKS_YET if relations else NOTHING_YET
+	var lines := wrap_lines(font, String(TranslationServer.translate(note)), size, width)
+	if relations:
+		return lines
+	lines.append_array(wrap_lines(font, String(TranslationServer.translate(HOW_TO_GATHER)), size, width))
 	return lines
 
 
@@ -575,9 +588,11 @@ func _draw_offers(font: Font, focus: String, f: Dictionary) -> void:
 	var list := offer_list(font, focus, f)
 	var y := _pane_header(pane, tr("CONNECTIONS") if focus == "relations" else tr("EVIDENCE"), f)
 	if list.is_empty():
-		draw_string(font, Vector2(pane.position.x + 9.0, y),
-			tr(NO_LINKS_YET) if focus == "relations" else tr(NOTHING_YET),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
+		var lines := empty_note_lines(font, focus == "relations", int(f["size"]), pane.size.x - 9.0 - 8.0)
+		var step := ceilf(font.get_height(int(f["size"]))) + LINE_SPACING
+		for index in lines.size():
+			draw_string(font, Vector2(pane.position.x + 9.0, y + float(index) * step), lines[index],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, int(f["size"]), INK_FAINT)
 		return
 	_draw_entries(font, pane, float(list["y"]), list["entries"], int(list["pick"]), f)
 
