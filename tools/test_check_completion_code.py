@@ -113,6 +113,85 @@ if hasattr(c, "repair") and hasattr(c, "LOOKALIKES"):
     check(s.get("valid") == 1 and s.get("duplicate") == 2 and s.get("repaired") == 0, "a mistyped copy of a seen code is a duplicate (%r)" % last)
     check(len(lines) == 3 and "DUPLICATE" in lines[1] and "REPAIRED" in lines[1], "the duplicate line carries both markers (%r)" % (lines[1] if len(lines) > 1 else ""))
 
+# 5. The 26/12 gate (docs/store/ROADMAP-vi.md section 2) counts STRANGERS:
+# rows whose "Do you know the person who made this game?" cell is "No".
+# Written by Claude (System Asus) 12/12/2026 before the code, after Copilot
+# CP-CNT1 found the script gave no such number and nothing tested --csv with
+# FS1 and FRG rows mixed.
+import csv as _csv
+import tempfile
+
+
+def run_csv(rows: list, extra: list) -> tuple:
+    with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8", newline="") as handle:
+        _csv.writer(handle).writerows(rows)
+        path = handle.name
+    try:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = c.main(["--csv", path] + extra)
+    finally:
+        os.unlink(path)
+    lines = out.getvalue().strip().splitlines()
+    return rc, lines
+
+
+def gate(lines: list) -> dict:
+    found = [line for line in lines if line.startswith("GATE ")]
+    if len(found) != 1:
+        return {}
+    return {k: int(v) for k, v in (part.split("=") for part in found[0].split()[1:])}
+
+
+FRG_2 = c.encode("accept_command", 2, 1, "en", False, 77)
+FRG_3 = c.encode("redirect", 3, 0, "en", False, 4242)
+FS1_2 = c.encode_shift_one(1, True, 0, "en", False, 99)
+FS1_3 = c.encode_shift_one(2, False, 1, "en", False, 1234)
+for made, kind in ((FRG_2, "full_run"), (FRG_3, "full_run"), (FS1_2, "shift_one"), (FS1_3, "shift_one")):
+    check(c.classify(made).get("ok") is True and c.classify(made).get("kind") == kind, "test vector %s is a valid %s" % (made, kind))
+check(len({FRG_GOOD, FRG_2, FRG_3}) == 3 and len({FS1_GOOD, FS1_2, FS1_3}) == 3, "test vectors differ")
+
+ROWS = [
+    ["Timestamp", "Your code", "Do you know the person who made this game?"],
+    ["t1", FRG_GOOD, "No"],                 # stranger, full
+    ["t2", FRG_2.lower(), " no "],          # stranger, full (case and spaces)
+    ["t3", FRG_3, "Friend or family"],      # known, full
+    ["t4", FS1_GOOD, "No"],                 # stranger, shift one
+    ["t5", FS1_2, "I know them online"],    # known, shift one
+    ["t6", FS1_3, ""],                      # no answer, shift one
+    ["t7", FRG_GOOD, "No"],                 # duplicate of t1: not a second stranger
+    ["t8", "", "No"],                       # no code
+    ["t9", FP1_GOOD, "No"],                 # a progress code is not a finish
+    ["t10", "FRG-AAAA-AAA", "No"],          # invalid
+    ["t11", FS1_GOOD.replace("-", " ")],    # duplicate of t4, short row
+]
+rc, lines = run_csv(ROWS, ["--column", "1", "--known-column", "2", "--skip-header"])
+g = gate(lines)
+check(rc == 0, "--known-column run returns 0")
+check(bool(g), "exactly one GATE line is printed (%r)" % [l for l in lines if l.startswith("GATE")])
+check(lines and lines[-1].startswith("SUMMARY valid="), "SUMMARY is still the last line")
+check(len(lines) >= 2 and lines[-2].startswith("GATE "), "GATE sits just before SUMMARY")
+check(list(g.keys()) == ["strangers_full", "strangers_shift_one", "known_full", "known_shift_one", "unanswered"], "GATE fields in order (%r)" % list(g.keys()))
+check(g.get("strangers_full") == 2, "two strangers finished the full game (%r)" % g)
+check(g.get("strangers_shift_one") == 1, "one stranger finished shift one (%r)" % g)
+check(g.get("known_full") == 1 and g.get("known_shift_one") == 1, "people the dev knows are counted apart (%r)" % g)
+check(g.get("unanswered") == 1, "a finish with no answer is neither stranger nor known (%r)" % g)
+s = summary(lines[-1]) if lines and "repaired=" in lines[-1] else {}
+check(s.get("valid") == 3 and s.get("shift_one") == 3 and s.get("duplicate") == 2, "SUMMARY counts are unchanged by the gate line (%r)" % s)
+check(s.get("invalid") == 1 and s.get("blank") == 1 and s.get("progress") == 1, "header skipped: invalid=1 blank=1 progress=1 (%r)" % s)
+
+# Without --known-column nothing new is printed; without --skip-header the
+# header cell is read as a (bad) code, as before.
+rc, lines = run_csv(ROWS, ["--column", "1"])
+check(not any(line.startswith("GATE") for line in lines), "no GATE line without --known-column")
+s = summary(lines[-1]) if lines and "repaired=" in lines[-1] else {}
+check(s.get("invalid") == 2 and s.get("valid") == 3, "old call unchanged: the header counts as invalid (%r)" % s)
+
+# Flag order must not matter.
+rc, lines = run_csv(ROWS, ["--skip-header", "--known-column", "2", "--column", "1"])
+check(gate(lines).get("strangers_full") == 2, "flags in another order give the same gate")
+
+
 if FAILS:
     for fail in FAILS:
         print("FAIL:", fail)
