@@ -1,56 +1,68 @@
-# GB-SH23 shift 2 and shift 3 promises (12/12/2026)
+# GB-PCK1 (12/12/2026)
 
-A player starting shift 2 or shift 3 reads the title card, the recorded briefing, and the time rule. The four opening lines stay on shift 1 (`scripts/app/main.gd:770` returns before them whenever the chapter is not the first). After filing, the payoff card is the conclusion title, body, Command line, and the NPC line together (`scripts/app/main.gd:3627-3634`). Read only. Godot was not run.
+A Windows build sold today can be unpacked in about a minute. Windows Full and Windows Epic set `binary_format/embed_pck=true` and do not set `encrypt_pck`, so the pack sits inside `ProjectForge.exe` in the clear. Official export templates cannot decrypt an encrypted PCK. The script below builds the custom `template_release` that encryption requires. An empty include filter still encrypts nothing, and the key is compiled into the exe, so this blocks a casual unpack rather than a determined search of the binary.
 
-## Shift 2
+`export_presets.cfg` was not edited. The key file and the exe were not committed.
 
-| line | promise | verdict | file:line | evidence |
-|---|---|---|---|---|
-| "Night shift, Growth Ring B, two weeks since the Bay C lot came up." | This is a night shift in Growth Ring B, two weeks after the Bay C lot came up. | NEVER SHOWN | content/chapter_2.json:349 | The place is kept: the card title is "Growth Ring B — Second Growth" (`content/chapter_2.json:3`) and the board place is "Growth Ring B" (`content/chapter_2.json:382`). The lot is kept: the sample bay logs "Stock lot BIO-6, sublot 6-C. Intake class K-BLACK", the same lot shift 1 sent to this ring (`content/chapter_1.json:509`). "Two weeks" is in this sentence and nowhere else in the chapter. The dates that do appear are "twelve days before the stock arrived" (`content/chapter_2.json:134`) and "Canopy closure nine days" (`content/chapter_2.json:114`). Wake cycle is still ahead at filing, so the night half is not contradicted. |
-| "Bank A is down again and the ration board wants a number by wake cycle." | Bank A has failed again. A ration board is waiting on a number before wake cycle. | NEVER SHOWN | content/chapter_2.json:252 | Bank A is kept: "The front has moved two rows since last shift. Nothing germinated in the replant plugs." The ration board, and any number owed to it, occur in this sentence and nowhere in `content/chapter_2.json`. The number the shift does log is the assay, "Edible fraction 4.1 per cent", filed into the Ring record (`content/chapter_2.json:521`). Shift 3 has a galley ration notice (`content/chapter_3.json:223`) and no number from this board. |
-| "Check the supply loop, walk the boundary trays, read the indices. Log only what you can prove." | Those three jobs are the shift, and a report can carry only what the board can support. | KEPT | content/chapter_2.json:14 | The duties are those three jobs (`content/chapter_2.json:14-26`), completed by `check_supply_loop`, `walk_tray_banks`, and `read_index_terminal`. Filing still goes through `report.can_submit`, which refuses a conclusion the clues and slots cannot carry (`scripts/report/report_service.gd:21-32`). Two further COMMITs are required before the report and are not in this list: ask Rask (`content/chapter_2.json:258`), then open the sample bay (`content/chapter_2.json:331`). |
-| "As before: only COMMIT spends tonight's {actions} actions." | As on shift 1, the only spend is a COMMIT. Tonight's budget is the shift's own number. | BROKEN | content/chapter_2.json:367 | The budget is 7 (`content/chapter_2.json:531`), substituted into the rule (`scripts/app/main.gd:868-870`). Seven interactions are marked "COMMIT — TIME ADVANCES" and each forbids `report_only`. The sixth spend sets `report_only` (`content/chapter_2.json:43-47`, `scripts/core/chapter_state.gd:50-62`), so a seventh COMMIT cannot fire. The spend that can follow is "SUBMIT — TIME ADVANCES — CANNOT REVISE" (`content/chapter_2.json:367`), and it does advance the count. Shift 1's rule said anything marked COMMIT spends (`content/chapter_1.json:10`); it did not say only a COMMIT spends. One-line fix: say a COMMIT spends an action, and that filing spends the last one. |
-| "Before you file, there is room for one thing nobody asked you to do." | One unasked COMMIT fits before the report, and a second does not. | KEPT | content/chapter_2.json:211 | The two unasked COMMITs that set `side_channel_spent` exclude each other: trace the return (`content/chapter_2.json:211`) and stay for the cull (`content/chapter_2.json:285`). Both require `bay_opened`, so the earliest they fit is the sixth spend, and `report_only` then blocks another. The confirmation of either is marked "ONE OF TWO" (`scripts/app/main.gd:3337`). The report itself does not require the side, so the slot can be left unused. |
-| Card: "SHIFT TWO", "Growth Ring B — Second Growth", "Is the biological programme designed to feed the colony, or to replace an ecosystem?" | The shift is this place and this question. The cargo opening does not play. | KEPT | scripts/app/main.gd:939 | The card is shift name, title, and central question (`scripts/app/main.gd:938-942`). The three filed answers are the food failure, the sabotage, and the replacement trial (`content/chapter_2.json:477-516`). `opening_lines()` is not called once `chapter_paths.find` is past 0 (`scripts/app/main.gd:770`). |
-| "Your report enters the Ring record. Bank A stays dark. The strip order comes off hold at wake cycle and the MV-series crew is confirmed for the aisle." | The report joins the Ring record. Bank A stays dark. A strip order releases at wake, and the MV-series is confirmed for the aisle. | NEVER SHOWN | content/chapter_2.json:521 | The Ring record is this card, and shift 3 still has the Ring B report as a file that gets consolidated (`content/chapter_3.json:595`). "Dark", "strip order", and an MV confirmation for the aisle occur here and nowhere else in `content/chapter_2.json` or `content/chapter_3.json`. What the shift shows of Bank A is a dying front and a feed that is "dosed, dyed, eighteen degrees" (`content/chapter_2.json:201`). The MV-series who do appear are on Block G, nine days later (`content/chapter_3.json:9`). |
-| "COMMAND: Growth Ring B remains within programme tolerance. Your Bay C report has been attached to incident HC-9 as supporting material." | Command calls the ring inside tolerance, and the Bay C report is now on HC-9. | KEPT | content/chapter_2.json:326 | The index header already reads "RING B · SECOND GROWTH · ON SCHEDULE" over "TRIAL FAILED". HC-9 is named in the filing line, "Growth Ring B remains open under incident HC-9" (`content/chapter_2.json:369`). Shift 1 had attached the Bay C report to SB-17 (`content/chapter_1.json:510`); SB-17 is still on Mara's file later (`content/chapter_3.json:238`). "Remains open under incident" matches shift 1's filing line (`content/chapter_1.json:363`) while the closing card says the ring is sealed for survey (`content/chapter_2.json:527`), the same pair as Bay C. |
-| "RASK: They will reseed Bank A in the morning. Come back in nine days and look at where the line is." | Bank A is reseeded in the morning. In nine days the player looks at where the line stands. | NEVER SHOWN | content/chapter_3.json:9 | Shift 3's briefing says "Nine days on from Ring B, and the second growth has closed over Bank A." Bank A, a reseed, and a view of the line are not in `content/chapter_3.json` outside that sentence. The player is on Holding Row. The last look the ring gave was a front two rows on, with dead replant plugs (`content/chapter_2.json:252`). |
-| "Your next assignment has been issued. Press ENTER to begin the shift." | Another shift starts from this card. | KEPT | content/chapters.json:5 | This is not the last chapter, so the card speaks `continue_line` (`scripts/app/main.gd:1808-1813`). The next file is `content/chapter_3.json`. |
+## Script
 
-## Shift 3
+`tools/build_windows_template.sh` installs build-essential, scons, pkg-config and mingw-w64, switches MinGW gcc/g++ to posix with `update-alternatives --set`, reads `$HOME/.forge-keys/pck.key` (64 hex characters, never printed), clones Godot `4.7.1-stable` into `$HOME/projects/godot-4.7.1`, installs the Direct3D 12 dependencies that target turns on, and runs `scons platform=windows arch=x86_64 target=template_release -j${JOBS:-3}`. It copies `$HOME/projects/forge-templates/forge-win-4.7.1-encrypted-release.exe` and prints sha256 and size. Steps are in `tools/BUILD-WINDOWS-TEMPLATE.md` (25 lines).
 
-| line | promise | verdict | file:line | evidence |
-|---|---|---|---|---|
-| "Adeyemi again — they moved me with the stock. Nine days on from Ring B, and the second growth has closed over Bank A." | The same Adeyemi, moved with the stock. Nine days have passed. The second growth has closed over Bank A. | NEVER SHOWN | content/chapter_3.json:8 | "Again" is kept by the speaker: shift 2 was "Ring Supervisor Adeyemi, recorded" (`content/chapter_2.json:8`) and this card is "Block Supervisor Adeyemi, recorded". The stock's move is kept: rack BIO-6, sublot 6-E, "riding with the SG-2 return under HC-9" (`content/chapter_3.json:59`). Adeyemi's own move, the closed canopy, and Bank A occur in this sentence and in no clue or interaction. She is a recording, and the room never has her. |
-| "Block G is already under Class 3 hold, so you work the row under the hold: release the transfer rack, cross-check tonight's handler clearances, walk the row." | The block is already held at Class 3, and those three jobs are done under that hold. | KEPT | content/chapter_3.json:196 | Before any spend, the board reads "BLOCK G — HOLDING ROW — WITHIN TOLERANCE" and "the block has been held the whole time." The first spend repeats "Block G remains under Class 3 hold" (`content/chapter_3.json:37-38`). The duties are those three (`content/chapter_3.json:13-26`). As on shift 2, two COMMITs outside the list are required before filing: resolve the index (`content/chapter_3.json:346`), then ask Holm (`content/chapter_3.json:368`). |
-| "The MV-series crew badge in at wake cycle and I want the row signed before they do." | The MV-series badge in at wake, and the row is signed before that. | KEPT | content/endings.json:4 | At the decision, wake cycle is "IN FORTY MINUTES" and the log has not left the player's hands. The row is signed by filing, which is already done. Obedience and the true ending both have the MV-series badge in at wake (`content/endings.json:51`, `content/endings.json:80`). Tonight's clearance check is a roster, "Eight badges, eight matches" (`content/chapter_3.json:288`), not the eight of them on the floor. |
-| "As before: only COMMIT spends tonight's {actions} actions. Before you file, there is room for one thing nobody asked you to do." | Same spend rule and the same single unasked slot. | BROKEN | content/chapter_3.json:429 | Same budget, 7 (`content/chapter_3.json:604`), and `report_only` on the sixth spend (`content/chapter_3.json:43-47`). Four reads advance no time (`content/chapter_3.json:193`, `:208`, `:221`, `:234`). The two side COMMITs, the names in the frame (`content/chapter_3.json:324`) and Holm's store (`content/chapter_3.json:396`), exclude each other and both require `holm_questioned`, so one fits as the sixth spend. The filing is again "SUBMIT — TIME ADVANCES — CANNOT REVISE". One-line fix: the same as shift 2, say filing spends the last action. |
-| Card: "SHIFT THREE", "Holding Row — Common Stock", "Are the modified crew and the holding stock two programmes, or one?" | The shift is this row and this question. | KEPT | content/chapter_3.json:443 | The board place is "Holding Row, Block G". The three filed answers are two programmes, a purged standard, and one programme (`content/chapter_3.json:547-589`). The opening lines do not play (`scripts/app/main.gd:770`). |
-| "Your report enters the Genetics record. Cell 7 stays shuttered. The rack you released reaches the cold line at 05:12 and is signed for by MV-06, whose clearance renews at wake cycle under OH-0092." | The report joins a Genetics record. Cell 7 stays shuttered. The released rack is signed at 05:12 by MV-06, whose OH-0092 clearance renews at wake. | NEVER SHOWN | content/chapter_3.json:594 | "Genetics" is this sentence and the chapter id. The card title is "Holding Row — Common Stock". The shutter is kept: "The shutter drops while you are still writing" (`content/chapter_3.json:314`), and the walk is required before filing. The release to the cold line is the rack COMMIT (`content/chapter_3.json:262`). MV-06 and OH-0092 are on the clearance (`content/chapter_3.json:77`). The 05:12 signing and the renewal are not witnessed; 05:12 is also when the log goes up if it is sent on (`content/endings.json:50`). |
-| "COMMAND: Series structure is an administrative matter and is not evidence of programme structure. Your Bay C and Ring B reports have been consolidated with this one under incident GC-6." | Command denies that the series split is evidence of programme structure, and folds the three reports into GC-6. | BROKEN | content/endings.json:50 | The denial is the same card for every filing. The canonical filing says the crew and the stock "are two branches of one programme" (`content/chapter_3.json:578`). The expendable filing says a handler "is cleared to a limit written for an animal" (`content/chapter_3.json:548`). If the player then sends the log up, the acknowledgement "disagrees with anything you wrote" in nothing (`content/endings.json:50`). GC-6 is named in the filing line (`content/chapter_3.json:430`). The decision still says none of the three reports has been answered (`content/endings.json:5`). One-line fix: cut "Nothing in the acknowledgement disagrees with anything you wrote." |
-| "HOLM: Do not put my name in the report. Put the number in." | The player can still keep Holm's name out and put the number in. | BROKEN | scripts/app/main.gd:3627 | This line is the third block of the payoff card, which is presented after the report has closed. The filing confirmation is "SUBMIT — TIME ADVANCES — CANNOT REVISE" (`content/chapter_3.json:429`). None of the three conclusion labels contains Holm or Ester (`content/chapter_3.json:548`, `:563`, `:578`). One-line fix: move the line to the turn before the report locks. |
-| "The holding row is logged and closed. The board over the lock has read the same thing all shift: BLOCK G — HOLDING ROW — WITHIN TOLERANCE." | The row is closed, and that board text was up all shift. | KEPT | content/chapter_3.json:196 | The free read at the start is that sentence, "since before you came on shift." |
-| "Your next assignment has been issued. Press ENTER to begin the shift." | A fourth shift starts from this card. | KEPT | scripts/app/main.gd:1805 | This is the last chapter (`content/chapters.json:2-5`). The card does not speak `continue_line`. It goes to the ON FILE cards (`scripts/app/main.gd:2076-2085`) and then the wake-cycle choice. |
+## Test
 
-## Cross-shift
+Ubuntu 24.04.5, 4 CPUs. About 5 GB was available, so the run used `JOBS=2` (the script default remains 3, for the 8 GB laptop). An 8 GB swap file was added; swap used stayed 0 B. No OOM.
 
-| line | promise | verdict | file:line | evidence |
-|---|---|---|---|---|
-| "BIO-6 is signed onto the cold line at 04:40 as sublot 6-C, intake class K-BLACK, receiving ring Growth Ring B." | The lot arrives at Growth Ring B as sublot 6-C, class K-BLACK. | KEPT | content/chapter_2.json:349 | The sample bay logs that lot, that sublot, and that class. |
-| "Incident SB-17 stands against badge MV-04 pending review, and your report has been attached to it as supporting material." | SB-17 against MV-04 goes on to a review, with the Bay C report on it. | KEPT | content/chapter_3.json:238 | The crew listing reads "MV-04 — AMENDED, SB-17 — R-4." The endings still have "SB-17 against MV-04, and the two behind it" (`content/endings.json:25`). |
-| "MARA: What I carried out of there is still not written down anywhere, and that is the only reason it still exists. Do not come looking for it." | What Mara carried stays unwritten, and the player does not go looking for it. | NEVER SHOWN | content/chapter_1.json:511 | Shift 2 and shift 3 never name a thing she carried. The player is sent after the lot by the next assignment (`content/chapter_1.json:516`), not by a search for it. |
-| "Your next assignment has been issued." (end of shift 1) | Shift 2 follows. | KEPT | content/chapter_2.json:3 | The next card is Growth Ring B. Shift 2's own next-assignment line opens shift 3, above. |
-| "Three shifts are written up in your name and none of them has been answered." | By the decision, no report has had an answer. | UNCLEAR | content/endings.json:5 | Each filing has already shown a COMMAND block (`content/chapter_1.json:510`, `content/chapter_2.json:522`, `content/chapter_3.json:595`). The decision still says none has been answered. A stamp that does not take up the conclusion can be read either way. |
+Refuse checks, before the compile: missing key file exits 1; a short key exits 1. Neither case prints the file contents.
 
-## Worst first
+Throwaway key: 64 hex characters, mode 600, outside the repo. Deleted after the test. It does not appear in the scons log or in the files committed here.
 
-1. Both night rules say only a COMMIT spends the 7 actions. The sixth spend sets `report_only` and blocks every COMMIT, and the last spend is SUBMIT. Fix: say filing spends the last action.
-2. Holm tells the player not to name her, and to put the number in, on the card that appears after the report can no longer be revised. The three conclusions already omit her name. Fix: move the line to before the lock.
-3. Command says the series split is not evidence of programme structure. The canonical filing says the crew and the stock are one programme. Sending the log up then says the acknowledgement disagrees with nothing that was written. Fix: cut that sentence from the obedience card.
-4. Rask says to come back in nine days and look at the line. Shift 3 says the second growth has closed over Bank A, and Bank A is not on that shift.
-5. The ration board's number, Bank A staying dark, the strip order leaving hold, and the MV-series confirmed for the aisle are never on a later page. The MV-series who badge in do it on Block G.
-6. "Two weeks", Adeyemi's move, and a Genetics record are only in the sentence that states them. The cargo opening does not replay, so it cannot put Bay C back under these two shifts.
+Versions the script printed:
 
-## Checks
+```
+build-essential 12.10ubuntu1
+gcc gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+scons v4.5.2.120fd4f633e9ef3cafbc0fec35306d7555ffd1db, Tue, 21 Mar 2023 12:11:27 -0400, by bdbaddog on M1DOG2021
+pkg-config 1.8.1
+mingw-w64 11.0.1-3build1
+mingw x86_64-w64-mingw32-gcc (GCC) 13-posix
+thread model posix
+```
 
-Read `content/chapter_2.json` and `content/chapter_3.json` (briefing, duties, thresholds, clues, interactions, reports, conclusion, `action_budget`), `content/chapter_1.json` (briefing, filing, conclusion), `content/endings.json`, `content/chapters.json`, `scripts/app/main.gd` (opening guard, card, time-rule substitution, last-shift card, payoff card, side-scene mark), `scripts/core/chapter_state.gd` (count, then `at_action`), `scripts/report/report_service.gd` (`can_submit`). Searched the three chapters for ration, two weeks, dark, strip order, Genetics, Adeyemi, Bank A, and HC-9. No file edited except this one. No plugin, download, or pull request. Godot was not run.
+SCons also printed `*** IMPORTANT: Compiling Godot with custom SCRIPT_AES256_ENCRYPTION_KEY set as environment variable.` and did not print the key.
+
+The compile finished. SCons time `00:35:27.56`. That invocation's wall time was 2169 seconds, including apt, the clone, and the Direct3D 12 download. Bash then stopped with `syntax error near unexpected token fi` because the script file was saved while that process was still reading it, after the link and before the copy. The exe was already at `~/projects/godot-4.7.1/bin/godot.windows.template_release.x86_64.exe`.
+
+The script on disk was run again with the same key and `JOBS=2`. Exit 0 in 11 seconds. SCons reported `` `.' is up to date `` (`INFO: Time elapsed: 00:00:06.91` on that pass) and the script copied the exe.
+
+```
+output /home/ubuntu/projects/forge-templates/forge-win-4.7.1-encrypted-release.exe
+79d5bec259a3762dd71375739f0caea2449ef09db91e12f255dfb5b385c9accd  forge-win-4.7.1-encrypted-release.exe
+size_bytes 96728576
+```
+
+`file` reports `PE32+ executable (GUI) x86-64, for MS Windows`. The path is outside the git repo. A second run after the version line was corrected also exited 0 and printed the same sha256 and size. The console wrapper was linked too (`godot.windows.template_release.x86_64.console.exe`, 184832 bytes) and was not copied; the task names one output file.
+
+Last 15 lines of the compile log:
+
+```
+Generating servers/rendering/renderer_rd/shaders/environment/voxel_gi_sdf.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/giprobe_write.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/half_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/oct_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/samplers_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/scene_forward_aa_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/scene_forward_gi_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/scene_forward_lights_inc.glsl.gen.h ...
+Generating servers/rendering/renderer_rd/shaders/scene_forward_vertex_lights_inc.glsl.gen.h ...
+Linking Static Library bin/obj/modules/msdfgen/libmsdfgen_builtin.windows.template_release.x86_64.a ...
+Ranlib Library bin/obj/modules/msdfgen/libmsdfgen_builtin.windows.template_release.x86_64.a ...
+Linking Program bin/godot.windows.template_release.x86_64.exe ...
+Linking Program bin/godot.windows.template_release.x86_64.console.exe ...
+scons: done building targets.
+INFO: Time elapsed: 00:35:27.56
+```
+
+Non-blocking warnings: `gendef`/`dlltool` were not on `PATH`, so the Direct3D install skipped MinGW PIX import libraries (`use_pix` stays off). WinRT, AccessKit and ANGLE were not installed; Godot disables those drivers and continues. The link succeeded with D3D12 enabled.
+
+The editor export was not run. There is no Windows Godot editor in this environment, and the presets were left unchanged.
