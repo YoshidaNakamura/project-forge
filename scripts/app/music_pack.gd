@@ -25,8 +25,8 @@ const DEMO_TRACKS: Array[String] = [
 ## (test_music_pack_cache_key) fails, naming the new key, when the music
 ## changes and this does not.
 const PACK_KEYS := {
-	"demo": "5c787c15cd59",
-	"full": "63a9f8d9239c",
+	"demo": "090f0e42578a",
+	"full": "eb25d3352b6c",
 }
 const CACHE_PREFIX := "music"
 
@@ -129,11 +129,26 @@ func _tracks_exist() -> bool:
 	return true
 
 
+## A browser or CDN can still hold the old body for the same music.pck URL.
+## The pack key on the request makes new music a new URL, so that cache
+## cannot answer it. An empty href stays empty (the caller reports "no url").
+func versioned_url(href: String) -> String:
+	if href.is_empty():
+		return ""
+	var sep := "&" if href.contains("?") else "?"
+	return "%s%sv=%s" % [href, sep, pack_key()]
+
+
 func _resolve_url() -> String:
 	if not url.is_empty():
 		return url
 	if not on_web:
 		return ""
+	return versioned_url(_page_href())
+
+
+## The answer is a URL string read as before.
+func _page_href() -> String:
 	var js_result: Variant = JavaScriptBridge.eval(
 		"new URL('music.pck', document.baseURI).href", true
 	)

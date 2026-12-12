@@ -20,7 +20,7 @@ const FAINT := UiPalette.FAINT
 const AMBER := UiPalette.COST
 const NIGHT := Color(0.02, 0.03, 0.05, 1.0)
 
-const MADE_FOR := "Music, sound, type, interface, characters and rooms: made by this game's own scripts."  # i18n
+const MADE_FOR := "Music: SRG774, Joth, Tsorthan Grove, Memoraphile (OpenGameArt, CC0). Sound, type, interface, characters and rooms: made by this game's own scripts."  # i18n
 const ASSISTED := "Written with an AI assistant (Claude): the story and all the code. AI images (Gemini): the room backdrops, repainted from our own renders, the portraits and the cover."  # i18n
 ## A translation says what made it (docs/i18n-plan.md, Honesty). English is
 ## the original, so in English this line is not shown: it appears only in a
