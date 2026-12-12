@@ -37,7 +37,7 @@ msgstr "Noch nichts gesammelt."
 
 #: scripts/ui/board_canvas.gd
 msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
-msgstr "Beweise kommen von einem FESTLEGEN. Freies Lesen geht ins Schichtprotokoll."
+msgstr "Beweise kommen durch FESTLEGEN. Kostenloses Lesen geht ins Schichtprotokoll."
 
 #: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."

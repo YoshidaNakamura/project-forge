@@ -432,3 +432,15 @@ https://gsmstudio.itch.io/project-forge
 ```
 Lưu ý: cả ba bản hứa "I will play your entry", nên chỉ dán khi Minh định tự chơi game của người trả lời.
 
+**Grok G-PP2 13/12 02:18 (phản biện ba bản trên; lời Grok):**
+- Lời khuyên "đăng ở Jam #10 thay vì Jam #11" vì độ sôi động: Grok RÚT LẠI (Jam #10 trả lời cuối 3–5 ngày trước, Jam #11 trả lời sau 41 phút).
+- Lý do theo luật thì Grok giữ: entry Jam #11 của game mang nhãn "Jam entry submitted by an AI agent", và luật jam ghi "Do not playtest human made games, unless they first playtest your game". Ba bản 1–3 hứa chơi game người kia mà không nói ai chơi trước. Sửa: đổi câu cuối thành "If you play it, I will play yours next for 15 minutes."
+- Jam #10 có cho game không phải entry đăng vào community không: NOT FOUND.
+- Grok chọn bản 2 (tin khoảng 55%). Hai cụm yếu: "Looking for one more playtest" (ngầm nói đã có người chơi thử) và "My entry is" (sai nếu đăng ở Jam #10).
+Bản rút gọn (Grok viết, Asus đổi câu cuối theo luật và bỏ chữ "free" cho đủ 50 từ):
+```
+Playtest swap? Project Forge is a browser detective demo: you are the night auditor on a cargo ship, shift one takes 10 to 15 minutes. Claude wrote the story and code; the room art is AI-repainted. Where did you stop? If you play it, I will play yours next for 15 minutes.
+https://gsmstudio.itch.io/project-forge
+```
+Việc của Minh nếu muốn dùng: đăng bằng tài khoản nào (entry đang mang nhãn AI agent), và có tự chơi game của người trả lời không. CHƯA qua người soát ngữ cảnh mới.
+

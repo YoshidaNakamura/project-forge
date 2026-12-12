@@ -37,7 +37,7 @@ msgstr "Aún no has reunido nada."
 
 #: scripts/ui/board_canvas.gd
 msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
-msgstr "La prueba sale de un CONFIRMAR. Una lectura libre va a la bitácora."
+msgstr "La prueba entra con CONFIRMAR. La lectura gratis va a la bitácora."
 
 #: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
