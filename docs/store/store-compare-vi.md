@@ -78,3 +78,33 @@ Sửa ngày 03/11. Đề xuất cũ (Steam trước) dựa trên giả định F
 11. https://store.steampowered.com/stats/stats/
 12. https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/june_2027
 13. https://store.epicgames.com/en-US/distribution/revenue-programs/epic-first-run-program (FAQ, Claude mở từng câu ngày 03/11)
+
+## Cập nhật 12/12/2026 01:1x (Asus; Muse M-ST2 gom, Asus tự đọc lại các câu then chốt ở trang gốc)
+
+**Đổi kết luận về First Run:** Epic bản THƯỜNG đã cho giữ 100% doanh thu tới 1 triệu USD mỗi năm, nên với Forge, First Run không thêm đồng nào. Nó chỉ thêm ràng buộc: độc quyền 6 tháng trên mọi cửa hàng PC khác, và achievements bắt buộc. Nếu chọn Epic thì nên vào bản thường; khi đó achievements KHÔNG bắt buộc (chỉ bắt khi game đã có achievements ở cửa hàng PC khác), nên việc 6 của lộ trình (EOS, 8–12 giờ) có thể bỏ.
+
+| Dữ kiện | Trích nguyên văn | Nguồn | Kiểm |
+|---|---|---|---|
+| Epic chia doanh thu bản thường | "Keep all the net revenue from payments processed by Epic Games" ; "Applies to all net revenue from June 1, 2025, on a per-product, per year basis across PC, Mac, iOS, and Android. Standard revenue share of 88%/12% applies after the first $1M in net revenue" | https://store.epicgames.com/distribution/revenue-programs/revenue-share | SEEN (Asus, trình duyệt 12/12) |
+| First Run | "Go beyond your first $1M. Earn more with Epic First Run" ; "When the exclusivity period ends, the revenue share ... will revert to our standard 100%/0% revenue share up to your first $1M net revenue, and 88% / 12% after that." | https://store.epicgames.com/distribution/revenue-programs/epic-first-run-program | SEEN (Asus) |
+| First Run khi đã có demo nơi khác | "Yes, as long as your full product launches first on the Epic Games Store and remains a PC-store store exclusive for the first six months." | như trên, FAQ | SEEN (Asus) |
+| Achievements | "Epic Achievements are mandatory for all Epic First Run products" ; "If your game has achievements on other PC stores, you must implement Epic Achievements." | https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/distribution-requirements/requirements-overview | Muse SEEN; Asus chưa đọc lại |
+| Hoàn tiền Steam | "within two weeks of purchase and with less than two hours of playtime" | https://store.steampowered.com/steam_refunds/ | SEEN (Asus, web-fetch) |
+| Hoàn tiền Epic | "within 14 days of purchase ... and you have less than 2 hours of runtime" | https://legal.epicgames.com/store/refund-policy | Muse SEEN; Asus không đọc được (trang chuyển sang đăng nhập) |
+| Hoàn tiền itch | chỉ khi "the purchased content cannot run, some other issue prevents access to the content, or the product does not accurately represent what was advertised" | https://itch.io/docs/legal/terms | Muse SEEN |
+| itch chia doanh thu | người bán tự chọn 0–100%, mặc định 10%; PayPal "$0.30 + 2.9%" | https://itch.io/docs/creators/payments | Muse SEEN |
+| Steam luật AI | khảo sát nội dung bắt mô tả chi tiết AI dùng trong nội dung game | https://partner.steamgames.com/doc/gettingstarted/contentsurvey | Muse SEEN |
+| itch luật AI | "We ask that you accurately tag your project if it contains materials produced by generative AI" | https://itch.io/docs/creators/quality-guidelines | Muse SEEN |
+
+**Rủi ro lớn cho game 35–45 phút:** cả Steam lẫn Epic cho hoàn tiền dưới 2 giờ chơi trong 14 ngày, nên người mua chơi hết rồi vẫn hoàn tiền được. itch không có luật theo giờ chơi.
+Chưa có nguồn: tỷ lệ chia doanh thu cơ bản của Steam và thời gian chờ Steam (Muse đọc thiếu). Thuế cho người ở Úc: cả 3 cửa hàng đều cần khai thuế (tax interview, mẫu W-8 cho người ngoài Mỹ); itch nói thiếu mã số thuế thì bị giữ 30%.
+
+## Giá (lớp 3), 12/12/2026 02:4x (Muse M-PR1; Asus kiểm lại bài Kotaku và giá 3 game)
+
+10 game trinh thám ngắn trả tiền (Steam/itch): giá gốc trung vị 9,99 USD, dài trung vị ~2,3 giờ, ~4,4 USD/giờ. Rẻ nhất cùng loại: A Hand With Many Fingers 4,99 USD (~1,5 giờ), Frog Detective 3 4,99 USD (~1,9 giờ), Trails and Traces (itch) 3,99 USD. Theo tỷ lệ đó, 35–45 phút ứng với ~2,6–3,3 USD. Không trang nào trong 10 game có ghi AI.
+Asus kiểm: Steam (vùng Úc) Duck Detective A$14,50 gốc, A Hand With Many Fingers A$7,50, Frog Detective 3 A$7,50, cùng bậc 9,99/4,99/4,99 USD.
+
+**Bằng chứng rủi ro hoàn tiền (Asus đọc trang gốc):** Kotaku 06/07/2026, game Paddle Paddle Paddle 4,99 USD, chơi xong dưới 2 giờ: "21% refund rate even though the reviews are 90% very positive"; "55,000 of these have been refunded via Steam's no-questions policy." https://kotaku.com/steam-indie-short-pc-refund-paddle-paddle-paddle-zoroarts-2000712822
+
+**Muse đề xuất (giả thuyết, 65%):** giá 3,99–4,99 USD; 5,99 USD gấp đôi trung vị theo giờ. Phép thử rẻ trước khi chốt: sau demo, đưa 30–50 người lạ link mua thật, chia ngẫu nhiên nửa giá 3,99 nửa 5,99 trên itch, so tỷ lệ mua thật; 5,99 thắng nếu tỷ lệ mua ≥ 67% của 3,99.
+Hệ quả cho chọn cửa hàng: game dưới 1 giờ trên Steam/Epic có thể bị chơi xong rồi hoàn tiền; itch không có luật hoàn tiền theo giờ chơi.
