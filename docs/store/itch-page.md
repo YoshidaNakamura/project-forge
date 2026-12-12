@@ -541,3 +541,29 @@ accepts an FRG- code and O opens the form; composer names are the ones in
 `credits_panel.gd:23`. Not checked: whether Windows shows an "unknown
 publisher" warning for the exe (it is not signed); if it does, the page
 should say so.
+
+## Draft 12/12/2026 round 2 (NOT LIVE, waits for Minh): after HP's fresh-reader pass at 14:03
+
+Layer 2 was run by System HP (one fresh-context reader of the public text).
+Four points came back; what Asus proposes for each:
+
+A. Top of the page. LIVE lines 2-3:
+   `FREE DEMO - shift one of three. A detective game in your browser: audit one night shift and log only what you can prove.`
+   `New: the full game, all three shifts, is a free Windows download at the bottom of this page while I test it. It will cost 4.99 USD later.`
+   NEW, three lines:
+   `A detective game: audit a night shift and log only what you can prove.`
+   `In your browser: FREE DEMO, shift one of three.`
+   `Windows download: the FULL GAME, all three shifts. Free while I test it; 4.99 USD later.`
+B. In the "Full game (Windows test build)" paragraph, after "one file, no installer.", ADD:
+   `The file is not signed, so Windows may show a "Windows protected your PC" box: click More info, then Run anyway.`
+   NOT CHECKED on a real download by Asus (a locally built exe carries no download mark, so it cannot show the box here).
+C. Repeats. Line 26: DROP `Closing it while the REPORT FILED card is on screen can lose that card (see Known issues below).` (Known issues says it once.)
+   Kept on purpose: the one-line AI disclosure at the top ("details below") and the "no shift tells you" line under Honest notes.
+D. LIVE `Played the open beta past shift one? The demo cannot continue that run: ...`
+   NEW  `Played the November open beta past shift one? The browser demo cannot continue that run: NEW GAME starts shift one again and erases the record saved in this browser.`
+
+Claims HP asked to have checked against the code (main b543e75):
+- four endings: `CompletionCode.ENDINGS` has 4 entries (completion_code.gd:8).
+- replay a shift keeping what came before: title_screen.gd:312-313 ("REPLAY SHIFT %d", "keeps what came before"); endings found are counted (title_screen.gd:341).
+- Press O on the last card of the Windows build: main.gd:2225 puts the FRG code on the card, main.gd:1290 builds the form URL, main.gd:1270 opens it with `OS.shell_open`; the "Windows Prototype" preset is not a store build.
+- "about 40 minutes": NOT MEASURED, which is why the page says "my estimate".
