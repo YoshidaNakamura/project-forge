@@ -35,7 +35,7 @@ itch 30 ngày tới 11/12: 159 lượt xem, 47 lượt chơi web, 3 lượt tả
 6. Low Breeze (Tsorthan Grove), có bản loop: https://opengameart.org/content/low-breeze
 
 ## 2. Cổng người thật trước khi trả phí cửa hàng
-Giữ cổng Minh chốt 18/11: **≥ 4 người lạ chơi hết** và **≥ 1 người chọn giá từ 4,99 USD** (form câu 13; Minh 12/12 chốt giá 4,99). Đo hết: mốc `ending` trên GoatCounter, trừ lượt chơi thử của mình; người lạ: form câu 1b/1c. Ngày đọc cổng: **T7 26/12/2026** (2 tuần sau b103).
+**Cổng (Minh chốt 12/12 12:44, "Theo đề xuất"; thay cổng 18/11):** (1) **≥ 4 người lạ nộp xong ca 1** trên demo web: mốc `shift1-filed` trên GoatCounter, trừ lượt của mình; (2) **≥ 1 người lạ chơi bản đủ 3 ca tới đoạn kết**: một mã `FRG-` hợp lệ trong form (mã hiện ở thẻ ký kết cuối game; đếm bằng `python tools/check_completion_code.py --csv`), không cần sửa code; (3) **≥ 1 người chọn giá từ 4,99 USD** (form câu 13). Bản đủ phát cho khoảng 10 người lạ qua khóa tải itch (bản KHÔNG phải store build, vì store build không hiện mã và form: `main.gd` `_shift_one_code_lines`, `SettingsService.store_build()`). Chi tiết hai phương án: gate-2612-options-vi.md. Người lạ: form câu 1b/1c. Ngày đọc cổng: **T7 26/12/2026**.
 Chưa qua cổng thì không trả phí ở đâu; đổi kênh tìm người chơi rồi đo thêm 2 tuần (đọc lại 09/01/2027).
 Lưu ý khi đọc GoatCounter: bản web là demo ca 1, nên `ending` chỉ đếm người chơi bản đủ 3 ca; với demo, mốc xa nhất đo được là `shift1-filed` và `form-opened`.
 

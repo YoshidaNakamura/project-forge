@@ -1,4 +1,6 @@
-# Cổng 26/12: 2 phương án, Minh chọn một (soạn 12/12/2026 12:3x, Asus)
+# Cổng 26/12: 2 phương án (soạn 12/12/2026 12:3x, Asus)
+
+**MINH CHỐT 12/12 12:44: "Theo đề xuất" = (a) + (b) nhỏ.** Điều kiện ghi ở ROADMAP-vi.md mục 2. Đính chính phần (b) bên dưới: KHÔNG cần sửa code để đo đoạn kết; bản đủ đã hiện mã `FRG-` ở thẻ ký kết và form nhận mã đó (`scripts/app/completion_code.gd:56`, `tools/check_completion_code.py`).
 
 **Số người thật hiện có** (GoatCounter `gsmstudio`, đọc 12/12 12:2x, từ lúc bật 11/12 22:4x): 1 lượt chơi, Nhật, Chrome, Windows. Người này qua began → first-move → first-commit → board-opened, KHÔNG tới shift1-filed. Nộp xong ca 1: 0. Form: chưa đọc. Cổng hiện tại (roadmap §2): ≥4 người lạ chơi hết + ≥1 người chọn giá từ 4,99.
 Vướng: mốc `ending` không đo được trên web, vì web chỉ có demo ca 1. GoatCounter chỉ chạy ở bản web demo (`milestone_ping.gd:7`: "never on a desktop build"). Kênh Windows trên itch vẫn là build 92.
