@@ -415,3 +415,20 @@ Windows build to test, free: [LINK]. AI helped heavily (Claude for story and cod
 
 **Grok G-CH1 13/12 00:18 (lời Grok, Asus CHƯA mở lại từng trang):** nơi trên itch một người (không phải AI agent) xin chơi thử được trong tuần này chỉ còn 2: bảng Release Announcements (đã đăng 12/12 18:27) và community của Playtest & Feedback Exchange Jam #10, dạng topic "Playtest swap: [tên] (free browser …)", hơn 10 topic trong 3–21 ngày, phần lớn có trả lời trong 5 ngày. Loại: Solo AI Beginners Jam (đóng đăng ký, cấm game có sẵn), Honest AI Jam ("Make it during the jam"), Beyond the Browser #1 (cấm bản browser). Gợi ý của Grok: chơi và bình luận 1 topic swap trước rồi mới mở topic của mình. Luật jam cấm AI agent mở topic xin chơi thử, nên việc này chỉ Minh làm được.
 Asus kiểm 13/12 01:06 bằng trang công khai (curl, chưa đăng nhập): https://itch.io/jam/playtest-feedback-exchange-jam-10/community có 20 topic ở trang đầu, 16 topic có trả lời (1 tới 12), 11 topic mang chữ "Playtest swap"; ngày đăng của từng topic CHƯA đọc. Grok bỏ sót: https://itch.io/jam/playtest-feedback-exchange-jam-11/community (jam game đang dự) có thread "Play-for-Play / Honest Feedback Exchange Thread!" với 11 trả lời; trả lời vào thread có sẵn không phải mở topic mới, nhưng vẫn là việc của Minh.
+
+**5g. Lời xin chơi thử cho thread Play-for-Play của Jam #11 (nháp, Minh tự dán nếu muốn; CHƯA qua người soát ngữ cảnh mới).**
+Thread: https://itch.io/jam/playtest-feedback-exchange-jam-11/topic/7603521/play-for-play-honest-feedback-exchange-thread . Asus đọc trang công khai 13/12 01:18: 12 bài, bài mở 03/12, bài mới nhất 12/12 12:54; chủ thread xin "browser-playable entry" và chơi 10–15 phút; người đăng lời xin trần (krishna315kant, 11/12 17:40) được một người chơi và trả lời sau 41 phút.
+Grok G-PP1 01:20 (lời Grok): bài được trả lời thường (1) chơi game của chủ thread trước, ghi nền tảng và số phút; (2) kể đúng chỗ kẹt, đánh số; (3) xin chơi lại ở cuối kèm một câu hỏi hẹp. Grok khuyên trả lời trong topic "Playtest swap" của Jam #10 thay vì thread Jam #11; lý do CHƯA đọc.
+OpenCode OC-PP1 01:19, ba bản (Asus chưa sửa chữ):
+```
+1. Want to swap playtests? Project Forge is a browser detective game: you are the night auditor on a cargo ship, 10 to 15 minutes for shift one. Made with AI help. Did you understand how evidence gets onto the case board? I will play your entry for 15 minutes and note where I get stuck.
+https://gsmstudio.itch.io/project-forge
+
+2. Looking for one more playtest. Project Forge is a browser detective game, free, keyboard or mouse, 10 to 15 minutes for shift one. Claude wrote the story and code, room art is AI-repainted, I say so openly. Where did you stop? I will play your browser entry for 15 minutes and leave notes on where I got stuck.
+https://gsmstudio.itch.io/project-forge
+
+3. Swap? My entry is Project Forge, a free browser game: night auditor on a cargo ship, shift one is 10 to 15 minutes. Built with AI help, story and code by Claude, room art repainted. Did you know what to do in the first minute? I will play your entry for 15 minutes and note where I got stuck.
+https://gsmstudio.itch.io/project-forge
+```
+Lưu ý: cả ba bản hứa "I will play your entry", nên chỉ dán khi Minh định tự chơi game của người trả lời.
+
