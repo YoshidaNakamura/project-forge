@@ -53,3 +53,24 @@ Dự đoán rating của Grok đều là INFERRED, không dùng để hứa. Cla
 - **Controller Support: Asus KHÔNG theo Grok.** Grok hiểu nhầm câu "mouse only in menus" thành menu bắt buộc dùng chuột. Game có gate chứng nhận tay cầm (RunCertPad trong release_gates.ps1). Tick được nếu gate đó qua trên bản Windows sẽ bán; CHƯA KIỂM trên bản Epic.
 - 5 game gần nhất trên Epic (thể loại do Grok đọc từ snippet; giá hầu hết NOT FOUND vì store.epicgames.com chặn 403): The Case of the Golden Idol (Puzzle), The Operator (Indie, Narration, Puzzle), Tales of the Neon Sea, Arsene Lupin - Once a Thief (Adventure, Puzzle), Shadows of Doubt (24,99 USD, INFERRED). Lớp 3 về giá vẫn dựa trên store-compare-vi.md, chưa có thêm số.
 - **Hoàn tiền (SEEN):** "PC and Mac products are eligible for a refund within 14 days of purchase... you must have less than 2 hours of runtime on record." Nguồn: https://legal.epicgames.com/store/refund-policy . Hệ quả (INFERRED, Asus đồng ý): game khoảng 40 phút thì người mua chơi xong vẫn đủ điều kiện hoàn tiền. Trang phải ghi "About 40 minutes" ngay câu mô tả ngắn (bản D đã có) để người mua biết trước. Rủi ro này Minh cần biết trước khi trả 100 USD phí Epic.
+
+## Lớp 3, lượt đầu (Grok Bot G-L3, 12/12 15:18): giá 4,99 so với game cùng loại
+
+Lời Grok kèm nguồn; Asus CHƯA mở trang cửa hàng nào trong bảng. Giá ghi SEEN là Grok đọc trên trang Steam hoặc itch.
+
+| Game | Giá gốc USD | Độ dài | Số review |
+|---|---|---|---|
+| CARIMARA (2025, solo, có publisher CRITICAL REFLEX) | 4,99 | "30m and 1h" | 1.467 |
+| Murder at Ironwood Inn (2025) | 4,99 | "two 45-minute mysteries" | NOT FOUND |
+| No Murders in Grimwick (10/2026, itch) | không đọc được trong ảnh | "approx. 1-2 hours" | NOT FOUND |
+| Golden Idol Mysteries: Spider of Lanka (DLC, 2023) | 5,99 | NOT FOUND | 397 |
+| Pixel P.I. (2025, Early Access, solo, không publisher) | 5,99 | NOT FOUND | 5 |
+| MAKOTO WAKAIDO Trilogy (2023) | 12,99 | "around 50 to 60 minutes" (có thể là mỗi vụ) | 260 |
+| Ngoài ngưỡng 2 giờ: No Case Should Remain Unsolved 6,99; Duck Detective 9,99 | | "2-3 hour" | |
+
+- Giá theo giờ chơi (INFERRED): Grok tính trung vị 4,00 USD/giờ trên 7 game; một bot khác trong nhóm sửa lại, chỉ lấy 5 game dưới 2 giờ: trung vị 4,66 USD/giờ.
+- 4,99 cho khoảng 40 phút = 7,49 USD/giờ, nằm phía đắt của khoảng; 3,99 = 5,99 USD/giờ. Tính theo giá tuyệt đối thì 4,99 trùng 3 trong 7 game.
+- Hoàn tiền: tỷ lệ hoàn tiền thật của game ngắn: NOT FOUND. Chỉ có một số gần: Frog Detective 3, "42% of its reviews were written inside Steam's two-hour refund window" (videogamebacklog.com), là tỷ lệ review, không phải tỷ lệ hoàn tiền.
+- Nhu cầu khi chưa có khán giả: số wishlist hay doanh số: NOT FOUND. Hai mốc: CARIMARA 1.467 review (có publisher), Pixel P.I. 5 review (không publisher).
+- Kết luận của Grok (70%): 4,99 nằm trong khoảng giá phổ biến; rủi ro thật là chưa có khán giả và cửa sổ hoàn tiền 2 giờ, đổi giá không giải quyết được hai rủi ro đó. Grok đề xuất: trước khi trả 100 USD cho Epic, đo tỷ lệ chơi hết ca 1 của demo web (GoatCounter).
+- Lớp 3 vẫn CHƯA ĐỦ: bằng chứng nhu cầu cho chính game này chỉ có thể là số người thật (cổng 26/12).

@@ -584,3 +584,15 @@ Grok Bot G-IT2 (web search only; Asus has NOT opened these sources, so every lin
 Copilot CP-FRG1 (read origin/main c8727ef): NO FINDINGS on all six checks for the "Windows Prototype" build: the preset only adds `opening_trial`; `store_build()` is false; all four endings reach `_make_completion_code()`; a replay makes a new code; the saved code also shows in the title SETTINGS and the pause menu; `tools/check_completion_code.py` matches the encoder (4 endings, 9 languages). Only gap named: if ending resolution fails, the fallback card has no code. Asus opened main.gd:2196-2227 and it reads as Copilot says.
 
 LIVE since 12/12 15:05 (Minh: "Sửa đi"): the Windows note on the page is now Grok's fuller sentence plus the browser line, read back on the public page signed out. The Smart App Control sentence was checked by Asus on support.microsoft.com ("There is currently no way to bypass Smart App Control protection for individual apps."). Still not checked: the boxes on a real download of this exe.
+
+## 12/12/2026 15:18: OpenCode OC-IT1, second fresh read of the live page (after the three edits)
+
+OpenCode fetched the public page itself (1 Webfetch). Its points, with what Asus checked:
+- A newcomer can now tell the two builds apart and what will cost money; "when" stays UNCLEAR (no date on the page).
+- CONTRADICTION, confirmed by Asus with curl: the itch metadata box says "Average session: About an hour" while the text says "about 40 minutes (my estimate)". The page is also tagged Free while the text says "4.99 USD later".
+- Repeats: the demo/Windows split is said three times; "Press O to open the feedback form" and "note the code down" twice each.
+- Terms a newcomer cannot know: COMMIT, "REPORT FILED card", "case board", "shift log"; two code formats (FS1- from the browser, FRG- from Windows) that a tester can mix up.
+- 71 words pass before "To play: click the game once"; 13 separate instructions before the first heading.
+- Windows note: still missing what to do after clicking "Don't run", the Properties > Unblock step, and that antivirus may quarantine the exe (OpenCode's claims, not checked).
+- Its three rewrites: `Free in your browser: shift one of three. The full game, all three shifts, is free while I test it, then 4.99 USD.` / `Click the game once, then move with WASD or arrows and press E to interact.` / `Three night shifts, about 40 minutes by my count, longer if you replay; it saves as you go.`
+Nothing from this pass is live.
