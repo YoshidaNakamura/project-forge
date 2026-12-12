@@ -31,3 +31,17 @@ Nguồn: https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines
 
 **Dễ sai nhất (Grok):** quên library images; ảnh offer và key art vượt IARC 7 (cảnh máu/xác bị trả về); short description 280 ký tự gồm mọi ngôn ngữ, bản Anh nên ~200; logo/chữ trên trang/âm thanh trailer phải tiếng Anh; làm IARC xong trong 3 giờ.
 Chưa kiểm (INFERRED): cỡ ảnh carousel, giới hạn trailer, dung lượng offer image. Xác nhận khi Minh mở Developer Portal.
+
+## Bảng hỏi IARC: chuẩn bị (Grok Bot G-EP2 12/12/2026 + Asus đếm trong game)
+Quy tắc Epic (Grok đánh dấu SEEN): bắt đầu rồi phải xong trong 3 giờ; chưa xong thì không đẩy lên Stage được; trước khi bấm Finished thì bấm Back sửa được; làm lại khi build đổi nội dung. Offer image và tên offer phải ≤ IARC 7 / ESRB E10+; trang sản phẩm ≤ rating của game và ≤ IARC 12. Nguồn: https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/content-ratings/iarc-ratings , .../store-presence/regions-ratings , .../content-ratings/content-guidelines
+
+| Phần | Trả lời | Asus kiểm trong game (localization/content/en/*.json, 12/12) |
+|---|---|---|
+| Violence | No | 0 lần: blood, corpse, killed, murder, death, died, suicide, gun. "dead" 2, "kill" 1, "weapon" 1: Minh đọc 4 câu này trước khi trả lời (lệnh grep ở commit) |
+| Fear / Horror | có thể Yes, nhẹ | chưa kiểm: nhạc ca 3 (Dark Ambient Drone) và cảnh có giật mình không |
+| Language | No | 0 lần: damn, hell, bastard, shit, fuck, crap, bloody, god, piss, ass. (Asus đã ghi nhầm cho Grok là có "damn"; dự đoán PEGI 12 của Grok dựa trên chữ đó, bỏ đi thì Grok đoán PEGI 7) |
+| Sexuality / Substances / Gambling / Crude humor | No | 0 lần: drunk, drug, alcohol |
+| Users interact / Shares location / In-game purchases | No | bản bán không có form, không GoatCounter (milestone_ping.gd:7) |
+| Unrestricted internet | No | kiểm lại: bản Epic không được có link mở trình duyệt |
+
+Dự đoán rating của Grok đều là INFERRED, không dùng để hứa. ClassInd, ACB, GRAC: NOT FOUND.
