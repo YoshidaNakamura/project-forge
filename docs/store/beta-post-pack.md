@@ -301,7 +301,7 @@ Không đăng: r/WebGames (Muse: "No AI Slop", chưa đọc trọn), r/DestroyMy
 
 **Bài cho build 104 (OpenCode OC-PO1 soạn 12/12 17:14, Asus sửa; thay các bài 5e cũ viết cho bản chỉ có demo).** Luật hai jam và board Release Announcements: Asus đọc lại trang gốc 12/12 17:12 (web-fetch). Luật r/aigamedev: bản Grok đọc 11/12. Lớp 2: một người soát ngữ cảnh mới (Sonnet) đọc 17:15, Asus sửa theo 6 điểm (thiếu link ở bài 3 và 4, câu không căn cứ, lời hứa thừa, thiếu cảnh báo Windows). CHƯA có người thật nào đọc các bài này. Minh đăng, hoặc nói thẳng để Asus đăng phần itch.
 
-**1. itch Release Announcements: ĐÃ ĐĂNG 12/12 18:29** (Minh nói thẳng "Đăng đi" 18:27; Asus đăng bằng tài khoản GSMstudio, tag Free, ảnh là GIF sẵn có trên trang game; topic https://itch.io/t/7706460/project-forge-a-detective-game-on-a-ship-all-three-shifts-now-free-to-play; 0 trả lời lúc đăng) (https://itch.io/board/10022/release-announcements; luật: "A quick summary of the game", "At least one embedded image or video"; 5 topic mới nhất có 0–1 trả lời)
+**1. itch Release Announcements: ĐÃ ĐĂNG 12/12 18:29** **(18:38: topic mở được bằng link nhưng CHƯA hiện trong danh sách board, kể cả khi đã đăng nhập; trang topic không có dòng thông báo nào; Grok G-IT3 đoán đang chờ mod duyệt hoặc bị gỡ khỏi danh sách, chưa có nguồn chắc)** (Minh nói thẳng "Đăng đi" 18:27; Asus đăng bằng tài khoản GSMstudio, tag Free, ảnh là GIF sẵn có trên trang game; topic https://itch.io/t/7706460/project-forge-a-detective-game-on-a-ship-all-three-shifts-now-free-to-play; 0 trả lời lúc đăng) (https://itch.io/board/10022/release-announcements; luật: "A quick summary of the game", "At least one embedded image or video"; 5 topic mới nhất có 0–1 trả lời)
 ```
 Title: Project Forge - a detective game on a ship, all three shifts now free to play
 
@@ -337,6 +337,13 @@ https://gsmstudio.itch.io/project-forge
 
 One stranger started the demo this week and nobody finished it. If you try it: where did you stop, and what did you expect to happen there?
 ```
+
+**Bốn chuyện lỗi AI có thật cho bài 2 (Copilot CP-AI1 12/12 18:38, đọc lịch sử git; Asus kiểm 5 commit đều tồn tại và `tools/build_backdrops.py:73-76` có WATERMARK_BOX). Minh chọn MỘT chuyện rồi mới đăng. Lưu ý: "stranger review" T15 là một người soát AI ngữ cảnh mới, không phải người chơi thật, nên trong bài chỉ viết "a review".**
+1. Gemini để lại dấu watermark (sparkle) trên ảnh phòng; sửa bằng cách chép điểm ảnh lân cận đè lên trước khi thu nhỏ (cdd863b, 11/09). Câu dùng được: "Gemini left a watermark in the room art, so I patched it with nearby pixels before making the backdrop."
+2. Lời mở đầu Claude viết bảo "Walk with the arrow keys" trong khi HUD hiện WASD; một lượt soát bắt được; sửa thành ghi cả hai (9c86d6f → 0c7d21c, 10/12). Câu: "Claude's opening instructions contradicted the controls on screen; a review caught it, and I changed them to name both key sets."
+3. Luồng thẻ cuối ca 1 Claude viết bỏ qua trường hợp lưu thất bại, mã hiện ra có thể mất sau khi tải lại; Copilot soát ra, tái hiện được; sửa: giữ trạng thái, báo người chơi, thử lại (af46e76 → f9ed237, 10/12).
+4. Phím gửi ở thẻ cuối chỉ là chữ "O" trần; một lượt soát bắt được; sửa: vẽ thành phím (0c7d21c).
+Cặp ảnh render 3D gốc cạnh ảnh Gemini vẽ lại: NOT FOUND trong repo (chỉ có bản Gemini `art_masters/cargo_backdrop_master.png`), nên clip so sánh phải lấy từ file render của Minh.
 
 **3. Devlog cho Improve My Game Jam 48** (https://itch.io/jam/improve-my-game-jam-48; "You must submit any previously developed game and improve on it somehow."; "You must submit an outline of your improvements in a Devlog."; nộp tới "2026-12-26 04:00:00", 39 bài; luật AI: NOT FOUND)
 ```
