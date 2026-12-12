@@ -20,6 +20,7 @@ func run(a) -> void:
 	_versioned_url(a)
 	_resolve_uses_it(a)
 	_key_follows_the_build_kind(a)
+	_start_asks_for_the_resolved_url(a)
 
 
 func _versioned_url(a) -> void:
@@ -83,3 +84,21 @@ func _key_follows_the_build_kind(a) -> void:
 				"the %s build asks for its own key" % kind)
 		pack.free()
 	SettingsService.demo_forced = -1
+
+
+## Copilot CP-MU4 (12/12): a start() that fetched _page_href() itself would
+## pass everything above and lose ?v= on the real request.
+func _start_asks_for_the_resolved_url(a) -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/app/music_pack.gd")
+	var at := src.find("func start(")
+	a.is_true(at >= 0, "setup: start exists")
+	if at < 0:
+		return
+	var end := src.find("\nfunc ", at + 5)
+	var body := src.substr(at, (end - at) if end > at else -1)
+	a.is_true(body.find("var fetch_url := _resolve_url()") >= 0,
+		"start() takes its URL from _resolve_url()")
+	a.is_true(body.find("_http.request(fetch_url)") >= 0,
+		"start() requests exactly that URL")
+	a.equals(src.count(".request("), 1, "music_pack makes one request, the one in start()")
+	a.is_true(body.find("_page_href(") < 0, "start() does not read the page href itself")
