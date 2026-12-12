@@ -37,7 +37,7 @@ Quy tắc Epic (Grok đánh dấu SEEN): bắt đầu rồi phải xong trong 3 
 
 | Phần | Trả lời | Asus kiểm trong game (localization/content/en/*.json, 12/12) |
 |---|---|---|
-| Violence | No | 0 lần: blood, corpse, killed, murder, death, died, suicide, gun. "dead" 2, "kill" 1, "weapon" 1: Minh đọc 4 câu này trước khi trả lời (lệnh grep ở commit) |
+| Violence | No | 0 lần: blood, corpse, killed, murder, death, died, suicide, gun. "dead" 2, "kill" 1, "weapon" 1: Asus đã đọc cả 4, đều nói về cây trồng và mã hồ sơ ("dead substrate", "dead VG prefix", "Kill Growth Ring B tonight", "The ring was the weapon and the lungs"), không có bạo lực với người |
 | Fear / Horror | có thể Yes, nhẹ | chưa kiểm: nhạc ca 3 (Dark Ambient Drone) và cảnh có giật mình không |
 | Language | No | 0 lần: damn, hell, bastard, shit, fuck, crap, bloody, god, piss, ass. (Asus đã ghi nhầm cho Grok là có "damn"; dự đoán PEGI 12 của Grok dựa trên chữ đó, bỏ đi thì Grok đoán PEGI 7) |
 | Sexuality / Substances / Gambling / Crude humor | No | 0 lần: drunk, drug, alcohol |
