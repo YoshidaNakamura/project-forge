@@ -54,3 +54,10 @@ Offline, single-player. No network requests, no account, no analytics, no ads, n
 
 Support (15 từ):
 Support: email [SUPPORT EMAIL]. GSMstudio is one person, so email is the way to reach me.
+
+## Lớp 3, giá so với game cùng loại: Grok G-PR1 13/12 03:26 (lời Grok; Asus mới kiểm 1 giá)
+- Grok đưa bảng game trinh thám 2D đội nhỏ trên Steam; 4 dòng có độ dài: USD 4,99 / 1,5 giờ; 4,99 / 1,7 giờ; 4,99 / 2 giờ; 6,99 / 2,33 giờ. Trung vị khoảng USD 2,97 mỗi giờ.
+- Project Forge khoảng 40 phút (ước lượng, chưa đo): giá 4,99 là 7,49 USD/giờ, giá launch 3,99 là 5,99 USD/giờ, tức gấp 2–2,5 lần trung vị. Giá tuyệt đối thì ngang game gần nhất (MIGO: Streaming Death, 1,5 giờ, 4,99) nhưng game ngắn hơn một nửa.
+- Grok nghiêng về hạ giá (tin khoảng 70%): cân nhắc 2,99, hoặc giữ 4,99 và nói rõ 4 kết thúc là giá trị chơi lại. Hai game trinh thám dài khoảng 1 giờ (Stillwater, Nut City Blues) Grok đoán là miễn phí (INFERRED).
+- Asus kiểm bằng API tìm kiếm của Steam 03:27: The Bird of the North giá 6,99 (app 4655600), khớp. MIGO: Streaming Death không ra trong tìm kiếm: CHƯA kiểm. Các dòng còn lại CHƯA kiểm. Không có dòng nào từ Epic Games Store.
+- Giá là việc của Minh: chưa đổi gì. Bằng chứng nhu cầu (nửa còn lại của lớp 3) vẫn là 1 lượt người lạ tới bảng, 0 nộp xong ca 1.
