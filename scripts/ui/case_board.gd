@@ -34,6 +34,7 @@ var text_scale := 1.0
 
 const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
+const MilestonePing := preload("res://scripts/app/milestone_ping.gd")
 
 ## Authored relation verbs are ids. This is the one place they become words:
 ## the board's panes, the readout and the tests all ask here.
@@ -544,6 +545,8 @@ func _pin(slot_id: String, node_id: String) -> bool:
 		_refused_line = tr("%s does not take %s.") % [BoardCanvas.slot_name(slot_id), _node_label(node_id)]
 		pin_refused.emit()
 		return false
+	# Slot accepted the card. A refusal returned above; load, rebuild and unpin never call _pin.
+	MilestonePing.note(MilestonePing.FIRST_PIN)
 	var evidence_id := String(node_definitions.get(node_id, {}).get("evidence_id", ""))
 	if not evidence_id.is_empty() and evidence != null:
 		evidence.mark_reviewed(evidence_id)

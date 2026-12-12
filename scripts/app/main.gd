@@ -3549,6 +3549,8 @@ func _open_report() -> void:
 		return
 	if dialogue != null and dialogue.visible:
 		return
+	# Past those gates the report opens. A missing panel or a visible dialogue already returned.
+	MilestonePing.note(MilestonePing.REPORT_OPENED)
 	if report_ui.has_method("show_review_warning"):
 		report_ui.show_review_warning(evidence.unreviewed_ids())
 	# Once a shift (sfx_levels.json): it chimed and captioned again on every
