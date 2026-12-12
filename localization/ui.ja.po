@@ -38,7 +38,7 @@ msgstr "まだ何も集めていない。"
 
 #: scripts/ui/board_canvas.gd
 msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
-msgstr "証拠は確定から来る。無料の閲覧は当直日誌に残る。"
+msgstr "証拠は確定で手に入る。無料の閲覧は当直日誌に残る。"
 
 #: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."

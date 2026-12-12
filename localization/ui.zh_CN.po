@@ -38,7 +38,7 @@ msgstr "尚未收集任何东西。"
 
 #: scripts/ui/board_canvas.gd
 msgid "Evidence comes from a COMMIT. A free read goes to the shift log."
-msgstr "证据来自执行。免费翻看记入值班日志。"
+msgstr "证据来自执行。免费查阅记入值班日志。"
 
 #: scripts/ui/board_canvas.gd
 msgid "Gather both ends of a link first."
