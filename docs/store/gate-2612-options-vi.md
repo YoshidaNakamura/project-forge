@@ -20,3 +20,10 @@ Vướng: mốc `ending` không đo được trên web, vì web chỉ có demo c
 ## Asus đề xuất (giả thuyết, chưa có số): (a) + (b) nhỏ
 Giữ (a) làm cổng chính vì đo được ngay. Thêm (b) với ≤10 khóa tải cho người lạ trong r/playtesters (bài đã soạn: beta-post-pack 5f). Đổi điều kiện thành: ≥4 shift1-filed VÀ ≥1 người lạ chơi tới `ending`.
 Lý do: một người lạ đi hết 3 ca là bằng chứng rẻ nhất rằng ca 2–3 không gãy. Hiện chưa có bằng chứng đó.
+
+## Cách phát bản đủ cho ~10 người lạ trên itch (Grok Bot G-IT1, 12/12/2026 13:1x; Asus CHƯA mở lại các nguồn)
+- Một project vừa web công khai vừa có file chỉ cho người có khóa: người sáng lập itch trả lời "There currently is no good way to have a hybrid... You can kinda make it happen using Demo files." (https://itch.io/hidden-downloads, Grok ghi SEEN). Suy ra cần project thứ hai (INFERRED).
+- Khóa tải: theo dõi được số lần dùng và thu hồi được ("track how many times the key has been used... revoke it", https://itch.io/docs/creators/faq, SEEN). Người nhận có buộc phải có tài khoản itch không: INFERRED, chưa rõ (https://itch.io/docs/creators/download-keys).
+- Jam playtest: thường buộc trang công khai ("You need to set your game as Public to submit it in a jam!"; link nộp muộn "can't be used for draft page or restricted pages", https://itch.io/docs/creators/game-jams, SEEN). Luật riêng của Playtest & Feedback Exchange Jam: NOT FOUND. Vậy đường jam không dùng được cho bản đủ muốn giữ kín.
+- Grok khuyên (75%): tạo project thứ hai, Restricted, miễn phí; đẩy bản Windows đủ lên đó bằng butler; tạo ~10 khóa, mỗi khóa đặt tên theo người thử để đếm và thu hồi; thử 1 khóa trước. Trang công khai giữ nguyên.
+- So với đường (A) của HP (đẩy bản mới lên kênh windows của trang công khai rồi bỏ ẩn): (A) ít việc tài khoản hơn nhưng ai cũng tải được bản đủ miễn phí. Tạo project mới là việc tài khoản của Minh.
