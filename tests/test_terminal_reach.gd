@@ -86,4 +86,23 @@ func run(a) -> void:
 		for other in zones:
 			if other != TARGET:
 				a.is_true(not zone.intersects(zones[other]), "the terminal's zone does not overlap %s's" % other)
+	# Copilot CP-TR1 (12/12): the zone's top edge is the desk's top edge (y 64),
+	# and an overlap has no line of sight. Nothing may be walkable north of the
+	# desk within the probe's reach, or E would work through the catwalk wall.
+	var solid := {}
+	for child in room.get_children():
+		if not child is TileMapLayer:
+			continue
+		for cell in child.get_used_cells():
+			var data: TileData = child.get_cell_tile_data(cell)
+			if data != null and data.get_collision_polygons_count(0) > 0:
+				solid[cell] = true
+	var open_north := 0
+	for tx in range(int((FRAME.position.x - 16) / 16), int((FRAME.end.x + 16) / 16) + 1):
+		for ty in range(int((FRAME.position.y - 16) / 16), int(FRAME.position.y / 16)):
+			if not solid.has(Vector2i(tx, ty)):
+				open_north += 1
+	# The row the worker does stand on, beside the desk, is open: the count above is not blind.
+	a.is_true(not solid.has(Vector2i(int((FRAME.position.x - 16) / 16), int(FRAME.position.y / 16))), "the tile left of the desk is walkable")
+	a.equals(open_north, 0, "no walkable tile lies north of the desk within reach")
 	room.free()

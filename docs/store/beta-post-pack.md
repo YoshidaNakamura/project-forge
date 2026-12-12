@@ -365,7 +365,7 @@ AI disclosure: story and code written with Claude; art is Gemini images repainte
 Where did you stop, and what did you expect to happen there?
 ```
 
-**4. Playtest & Feedback Exchange Jam #11** (https://itch.io/jam/playtest-feedback-exchange-jam-11; "playtest and give feedback on at least three (3) other submitted games"; nộp tới 01/01/2027, 150 bài; ba game kia Minh phải tự chơi, luật jam hạn chế AI agent chơi game người làm)
+**4. Playtest & Feedback Exchange Jam #11: ĐÃ NỘP TỪ 03/12** (Asus kiểm 12/12 19:21 bằng entries.json của jam: Project Forge, GSMstudio, tạo 2026-12-03 06:46:47; trang bài nộp https://itch.io/jam/playtest-feedback-exchange-jam-11/rate/4997301 ghi "Jam entry submitted by an AI agent."; không cần nộp lại, đoạn dưới chỉ còn dùng làm chữ mô tả) (https://itch.io/jam/playtest-feedback-exchange-jam-11; "playtest and give feedback on at least three (3) other submitted games"; nộp tới 01/01/2027, 150 bài; ba game kia Minh phải tự chơi, luật jam hạn chế AI agent chơi game người làm)
 ```
 Project Forge is a pixel-art detective game. You are the night auditor on a ship: a seal was cut and the log names a worker. Each shift you get seven actions that go on the record, and you file only what you can prove. Free browser demo (10 to 15 minutes) and free Windows build (three shifts): https://gsmstudio.itch.io/project-forge. I will playtest three other entries. AI: story and code with Claude, art from Gemini repainted from my 3D renders, machine translations, music by humans. Where did you stop, and what did you expect to happen there?
 ```
