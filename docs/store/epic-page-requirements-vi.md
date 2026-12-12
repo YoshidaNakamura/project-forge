@@ -45,3 +45,11 @@ Quy tắc Epic (Grok đánh dấu SEEN): bắt đầu rồi phải xong trong 3 
 | Unrestricted internet | No | kiểm lại: bản Epic không được có link mở trình duyệt |
 
 Dự đoán rating của Grok đều là INFERRED, không dùng để hứa. ClassInd, ACB, GRAC: NOT FOUND.
+
+## Thể loại, tính năng, hoàn tiền (Grok Bot G-EP4, 12/12/2026 13:2x)
+- Luật chọn (Grok ghi SEEN): "Select up to three genres"; không liệt kê tính năng game chưa có. Nguồn: https://dev.epicgames.com/docs/epic-games-store/store-presence/store-config
+- Danh sách thể loại: Epic không đăng danh sách chính thức; Grok lấy từ trang bên thứ ba egdata.app/genres (INFERRED). Xác nhận trong Developer Portal.
+- Grok đề xuất: **Puzzle, Narration, Indie** (thay thế: Retro). Tính năng: **Single Player**. Không tick: Achievements, Cloud Saves, Cross Platform, VR.
+- **Controller Support: Asus KHÔNG theo Grok.** Grok hiểu nhầm câu "mouse only in menus" thành menu bắt buộc dùng chuột. Game có gate chứng nhận tay cầm (RunCertPad trong release_gates.ps1). Tick được nếu gate đó qua trên bản Windows sẽ bán; CHƯA KIỂM trên bản Epic.
+- 5 game gần nhất trên Epic (thể loại do Grok đọc từ snippet; giá hầu hết NOT FOUND vì store.epicgames.com chặn 403): The Case of the Golden Idol (Puzzle), The Operator (Indie, Narration, Puzzle), Tales of the Neon Sea, Arsene Lupin - Once a Thief (Adventure, Puzzle), Shadows of Doubt (24,99 USD, INFERRED). Lớp 3 về giá vẫn dựa trên store-compare-vi.md, chưa có thêm số.
+- **Hoàn tiền (SEEN):** "PC and Mac products are eligible for a refund within 14 days of purchase... you must have less than 2 hours of runtime on record." Nguồn: https://legal.epicgames.com/store/refund-policy . Hệ quả (INFERRED, Asus đồng ý): game khoảng 40 phút thì người mua chơi xong vẫn đủ điều kiện hoàn tiền. Trang phải ghi "About 40 minutes" ngay câu mô tả ngắn (bản D đã có) để người mua biết trước. Rủi ro này Minh cần biết trước khi trả 100 USD phí Epic.
