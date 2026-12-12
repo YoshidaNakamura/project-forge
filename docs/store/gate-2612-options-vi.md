@@ -27,3 +27,20 @@ Lý do: một người lạ đi hết 3 ca là bằng chứng rẻ nhất rằng
 - Jam playtest: thường buộc trang công khai ("You need to set your game as Public to submit it in a jam!"; link nộp muộn "can't be used for draft page or restricted pages", https://itch.io/docs/creators/game-jams, SEEN). Luật riêng của Playtest & Feedback Exchange Jam: NOT FOUND. Vậy đường jam không dùng được cho bản đủ muốn giữ kín.
 - Grok khuyên (75%): tạo project thứ hai, Restricted, miễn phí; đẩy bản Windows đủ lên đó bằng butler; tạo ~10 khóa, mỗi khóa đặt tên theo người thử để đếm và thu hồi; thử 1 khóa trước. Trang công khai giữ nguyên.
 - So với đường (A) của HP (đẩy bản mới lên kênh windows của trang công khai rồi bỏ ẩn): (A) ít việc tài khoản hơn nhưng ai cũng tải được bản đủ miễn phí. Tạo project mới là việc tài khoản của Minh.
+
+## 12/12 16:20: ba kết quả cho việc đếm và tìm người thử
+
+**GoatCounter 16:17 (05/12–12/12):** 6 visits, 10 events. m1-began 2, m9-intro-skipped 1, m2-first-commit 1, m3-board-opened 1, m10-first-move 1; shift1-filed 0. Trong đó 1 began + 1 intro-skipped là của CHÍNH ASUS: lượt chơi thử bản 104 tại localhost lúc 13:5x cũng bắn ping, vì `scripts/app/milestone_ping.gd` không phân biệt máy chủ. Số người lạ thật không đổi: 1 lượt chơi, nộp xong ca 1 = 0. Việc cần làm: bản web chạy ở localhost không được bắn ping (test do Claude viết, code giao công cụ).
+
+**Copilot CP-CNT1 (đọc origin/main fe176e7): việc đếm bằng `tools/check_completion_code.py --csv`.**
+- Không lỗi: FS1 đếm là shift_one, FRG là valid, FP1 là progress; chữ thường, dấu cách, thiếu gạch đều được chuẩn hóa; dòng sai in lý do; ô trống không in dòng nhưng cộng vào `blank` (Asus đã mở dòng 396-398).
+- HIGH (đã biết, chủ ý): mã FRG không chống giả; ai sửa save hay tự tính checksum đều ra mã hợp lệ. Bản demo web chỉ ra FS1.
+- MEDIUM: mã không mang danh tính người chơi. Hai người có thể trùng mã (salt 14 bit) và bị đếm là một; một người chơi lại thì ra mã khác và bị đếm là hai.
+- MEDIUM: script tách FRG và FS1 nhưng không cho biết số NGƯỜI LẠ khác nhau, cũng không đếm câu chọn giá. Hai con số của cổng 26/12 phải đối chiếu tay với câu "Do you know the person who made this game?" trong form.
+- LOW: chưa có test cho đường `--csv` với dòng FS1/FRG lẫn nhau.
+
+**Grok Bot G-TE1: nơi mời người lạ thử bản đủ** (lời Grok; luật Reddit lấy từ snippet tìm kiếm vì reddit.com chặn đọc; Asus CHƯA mở nguồn nào).
+- Ba nơi Grok xếp đầu: r/aigamedev (chấp nhận AI; có thread xin playtester với 15 comment; số thành viên Grok tự mâu thuẫn, ghi NOT FOUND); Ziva Discord (thân thiện AI, game Godot; đăng qua play.ziva.sh thì phải tạo tài khoản: việc của Minh); board Release Announcements của itch.
+- Jam đang mở: Improve My Game Jam 48 trên itch, "2026-12-11 04:00:00 to 2026-12-26 04:00:00", điều kiện "You must submit any previously developed game and improve on it", kèm devlog; luật AI: NO RULE FOUND; chấm điểm sau hạn nộp nên phần lớn lượt chơi rơi sau 26/12 (INFERRED).
+- Nên tránh: DIS Monthly Progress Feedback Jam ("No generative AI/LLM/ML. None at all."); Beyond the Browser #1 (loại game có bản browser); Deep Playtest Exchange #1 (đã đóng); và danh sách cấm AI cũ: r/indiegames, r/WebGames, r/godot, r/DestroyMyGame.
+- Số đo duy nhất về bài của chính game này: bài ở r/playtesters có 0 comment lúc 19:23 ngày 11/12.
