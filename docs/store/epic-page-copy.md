@@ -42,3 +42,15 @@ Made with AI help. The story and code were written with an AI assistant (Claude)
 - Pin evidence, link it, file only what you can prove.
 - Keyboard or gamepad to walk, mouse for menus. Sound captions.
 - Text in nine languages, eight of them machine translated.
+
+## Privacy và hỗ trợ (OpenCode OC-EP3, 12/12/2026; Asus kiểm dữ kiện với code trên main)
+Kiểm 13:2x: trong `scripts/`, đường ra mạng chỉ có (1) `music_pack.gd` HTTPRequest, chỉ chạy khi `on_web`; (2) `main.gd:1262-1270` mở link form, bị chặn khi `SettingsService.store_build()` (epic, sell, portal: `settings_service.gd:80`); (3) `milestone_ping.gd`, chỉ demo web. Nhánh claude/eos-backend (chưa gộp, đã bỏ) có gọi mạng: nếu sau này gộp thì đoạn dưới SAI. Câu chỉ nói về game; Epic Games Store và launcher có chính sách riêng của Epic. [SUPPORT EMAIL] do Minh điền (không dùng email cá nhân).
+
+Privacy statement (63 từ):
+This game is single-player and runs offline. It makes no network requests, and there is no account, no analytics, no ads and no in-game purchases. Saves and settings are files on your own computer and are never sent anywhere. This statement covers the paid Windows version only. The free browser demo on another site is a different build and is not covered here.
+
+Footer (24 từ):
+Offline, single-player. No network requests, no account, no analytics, no ads, no purchases. Saves stay on your PC. Paid Windows build; demo is separate.
+
+Support (15 từ):
+Support: email [SUPPORT EMAIL]. GSMstudio is one person, so email is the way to reach me.
