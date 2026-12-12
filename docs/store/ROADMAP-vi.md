@@ -18,6 +18,14 @@ itch 30 ngày tới 11/12: 159 lượt xem, 47 lượt chơi web, 3 lượt tả
 | 7 | Trang cửa hàng: chữ, 5 ảnh 1920×1080, trailer (trailer cần nhạc mới) | Asus + công cụ | 6–8 giờ | nhạc (việc 2) |
 | 8 | Tài khoản cửa hàng, phí 100 USD (Epic hoặc Steam), thuế, tài khoản nhận tiền | Minh | 1 giờ; chờ tới 2 tuần (Epic), 30 ngày (Steam) | MINH |
 
+**Minh nghe và chọn 12/12 12:00 (lời Minh):**
+- DUYỆT: "Airy" (Dark Sci-Fi Audio Pack) — "có mỗi airy là hợp, các track khác đều có tạp âm, hoặc là quá ngắn, hoặc là không gợi nên cảm giác gì".
+- DUYỆT: Dark Ambient Drone #2 — "bài này được, duyệt".
+- DUYỆT: Contemplation — "bí ẩn, chậm một cách đáng sợ, thú vị, duyệt".
+- DUYỆT: I Do Know — "có vẻ rất hợp khi nhân vật chính bắt đầu suy luận và kết nối mọi thứ lại với nhau được, hoặc như 1 màn trước khi đánh boss, hay, sắc thái đỉnh, duyệt".
+- CHƯA QUYẾT: Low Breeze — "nghe thú vị, thay vì bí ẩn thì có chút vui vẻ mới lạ, để ở sảnh chờ hoặc đâu đó khác tùy chọn, tôi chưa quyết".
+- LOẠI: Project Utopia — "chẳng nghe thấy gì sau vài giây đầu có tiếng string".
+
 **Nhạc ứng viên (Muse M-MU1 tìm 12/12 01:4x; Asus đọc lại từng trang OpenGameArt 01:5x: cả 6 trang ghi "License(s): CC0", không trang nào nhắc AI).** CC0 thì không bắt ghi công. Rủi ro còn lại: chưa kiểm được Content ID trên YouTube (có người từng đăng ký nhạc CC0 làm của mình); dò lại trước khi phát hành.
 1. Dark Sci-Fi Audio Pack (SRG774), 8 bài, nghe "Sector" và "Airy" trước: https://opengameart.org/content/dark-sci-fi-audio-pack
 2. Contemplation (Joth): https://opengameart.org/content/contemplation-0
