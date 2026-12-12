@@ -18,7 +18,7 @@ D (187; Grok G-EP3 viết lại sau khi đọc như người mua, Asus đề xu�
 - Grok đề xuất 2 câu mở About: "In Cargo Bay C a seal has been cut, and the log already blames a worker. You are the night auditor: for three night shifts you walk the ship, pin what you find to a case board, and file only what you can prove."
 
 ## About, bản 2 (285 từ, 1588 ký tự; giới hạn 10,000)
-Asus viết 12/12 13:1x từ: 2 câu mở của Grok G-EP3; dữ kiện Copilot CP-EP3 tra trong code (lưu: main.gd `_save_checkpoint` :3613, :3653, :3656; chơi lại từng ca: ui.pot:725 "REPLAY SHIFT %d", progress_service.gd:84 `replay_unlocked`; báo cáo sai vẫn nộp được và hiện lại ở phần kết: ending_resolver.gd:60-70, main.gd:2071-2101, Asus CHƯA mở hai chỗ này). Bỏ chữ "ark ship": Copilot không tìm thấy cụm này trong lời game, Asus grep xác nhận (chỉ có id "ark"). "It does not solve the case for you": CHƯA có dẫn chứng code, bỏ nếu không kiểm được. OpenCode OC-EP2 viết lại gượng ("hand it in", "the people above you"), không dùng.
+Asus viết 12/12 13:1x từ: 2 câu mở của Grok G-EP3; dữ kiện Copilot CP-EP3 tra trong code (lưu: main.gd `_save_checkpoint` :3613, :3653, :3656; chơi lại từng ca: ui.pot:725 "REPLAY SHIFT %d", progress_service.gd:84 `replay_unlocked`; báo cáo sai vẫn nộp được và hiện lại ở phần kết: ending_resolver.gd:60-70, main.gd:2071-2101, Asus CHƯA mở hai chỗ này). Bỏ chữ "ark ship": Copilot không tìm thấy cụm này trong lời game, Asus grep xác nhận (chỉ có id "ark"). Copilot CP-EP4 (12/12 13:1x) đối chiếu 7 câu: 6 đúng (bảng không chấm đúng sai và không tự nối: case_board_state.gd:84-92; báo cáo sai vẫn nộp được: report_service.gd:21-46; kết luận đã nộp hiện lại ở phần tổng kết: main.gd:3984-4009, 2070-2101; lưu trên Windows: checkpoint_service.gd:60-103), 1 sai đã sửa: chơi lại bắt đầu từ ca đã chọn và chơi tiếp các ca sau (main.gd:3043-3054). Asus chưa tự mở các dòng này. OpenCode OC-EP2 viết lại gượng ("hand it in", "the people above you"), không dùng.
 
 In Cargo Bay C a seal has been cut, and the log already blames a worker. You are the night auditor, the one who checks the record: for three night shifts you walk the ship, pin what you find to a case board, and file only what you can prove.
 
@@ -28,7 +28,7 @@ The board is where you pin evidence and link one piece to another. It does not s
 
 Three shifts, three parts of the ship: Cargo Bay C, Growth Ring B, Holding Row. After the third there is one last decision about the log, and four endings.
 
-The game saves as you go, so you can stop and continue. After an ending you can replay a single shift without starting over.
+The game saves as you go, so you can stop and continue. After an ending you can start again from a shift you choose; that shift and the ones after it play again.
 
 You walk with keyboard or gamepad; the mouse works in menus, the board and the report. Sound captions. Text in English, Vietnamese, Japanese, Simplified Chinese, Spanish, French, German, Brazilian Portuguese and Russian.
 
