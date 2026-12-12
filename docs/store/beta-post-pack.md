@@ -337,3 +337,17 @@ AI disclosure: I am one person and used AI heavily. Story and code were written 
 Thanks for reading, and for any notes you leave.
 ```
 Tiêu đề khác: "A cut seal, a blamed worker, 7 actions: 10-15 minute demo"; "Free 10-15 min ship detective demo, tell me where you got stuck".
+
+## 5g. Lời mời chơi bản đủ 3 ca (cổng 26/12, điều kiện 2; OpenCode OC-KEY1, 12/12/2026)
+Dùng khi bản Windows đủ đã tải được (HP/Minh quyết cách phát: docs/store/gate-2612-options-vi.md). Minh tự gửi. Asus thêm [LINK] (bản nháp quên) và chữ "my estimate" cho 40 phút (chưa đo). CHƯA KIỂM lớp 2.
+
+```
+1 (trả lời người đã chơi demo):
+Thanks for trying the browser demo. The full Windows version is here: [LINK]. Three night shifts, about 40 minutes (my estimate), saves as you go. Free to test; 4.99 USD later. AI made much of it: story and code with Claude, images with Gemini. Please play all three shifts to an ending, copy the FRG- code on the last card, and paste it into [FORM] (2 minutes, anonymous is fine).
+
+2 (người lạ trong cộng đồng playtest):
+I need testers for the full Windows build of my pixel-art detective game: [LINK]. Three night shifts, about 40 minutes (my estimate), saves as you go. Free to test; 4.99 USD later. AI used heavily: story and code with Claude, images with Gemini. Please play all three shifts to an ending, copy the FRG- code on the last card, and paste it into [FORM] (2 minutes, anonymous is fine).
+
+3 (ngắn nhất):
+Windows build to test, free: [LINK]. AI helped heavily (Claude for story and code, Gemini for images). Play all three shifts to an ending, copy the FRG- code on the last card, paste it into [FORM].
+```
