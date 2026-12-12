@@ -299,27 +299,67 @@ Muse soạn, Asus chỉ kiểm lại 3 trang itch ở nguồn gốc (web-fetch 1
 r/playtesters (Grok G-RD1): bài ghim của mod "the only approved post type will be text posts", flair "Unpaid Playtest"; một thành viên (không phải mod) viết "If your game has AI-components, it must be declared" → ghi rõ AI trong bài. r/indiegames xác nhận "No generative AI... Be they used for visuals, audio, or even text only"; r/DetectiveGames đang "restricted"; r/gamedev cấm khoe dự án. Lưu ý: 12/12 reddit trả 403 cho Grok, trích dẫn là bản đọc 11/12.
 Không đăng: r/WebGames (Muse: "No AI Slop", chưa đọc trọn), r/DestroyMyGame (cấm AI, G-RR1), r/godot, r/IndieGaming (G-CH1).
 
-Dòng khai AI dùng chung: "Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made."
+**Bài cho build 104 (OpenCode OC-PO1 soạn 12/12 17:14, Asus sửa; thay các bài 5e cũ viết cho bản chỉ có demo).** Luật hai jam và board Release Announcements: Asus đọc lại trang gốc 12/12 17:12 (web-fetch). Luật r/aigamedev: bản Grok đọc 11/12. Lớp 2: một người soát ngữ cảnh mới (Sonnet) đọc 17:15, Asus sửa theo 6 điểm (thiếu link ở bài 3 và 4, câu không căn cứ, lời hứa thừa, thiếu cảnh báo Windows). CHƯA có người thật nào đọc các bài này. Minh đăng, hoặc nói thẳng để Asus đăng phần itch.
 
-**Release Announcements** (kèm 1 ảnh hoặc clip, bắt buộc)
-Title: Project Forge - free browser detective demo, shift one of three
-Body: I just published the first shift of Project Forge, a pixel-art detective game you play free in a computer browser (keyboard/mouse/gamepad, about 10-20 minutes): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. If you play it, I'd love to know one thing: where did you stop, and why there?
+**1. itch Release Announcements** (https://itch.io/board/10022/release-announcements; luật: "A quick summary of the game", "At least one embedded image or video"; 5 topic mới nhất có 0–1 trả lời)
+```
+Title: Project Forge - a detective game on a ship, all three shifts now free to play
 
-**Get Feedback** (Minh tự đăng, một topic duy nhất)
-Title: Project Forge (browser detective demo) - where do first-time players get stuck?
-Body: I'm looking for feedback on the opening of Project Forge, a free pixel-art detective demo on itch.io (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 plays and no comments, so I don't know if the first objective is clear or if people bounce off the controls. If you try it, where did you stop, and what did you think you were meant to do at that point?
+Project Forge is a pixel-art detective game. You are the night auditor on a ship. A seal in Cargo Bay C was cut and the log names a worker. Each shift gives you seven logged actions, and you file only what you can prove.
 
-**Jam #11** (mô tả bài nộp; nộp xong Minh phải chơi và góp ý 3 game khác trong 1 tháng)
-Title: Project Forge - browser detective demo, looking for where players quit
-Body: Free in a computer browser, shift one of three, about 10-20 minutes, keyboard/mouse/gamepad: https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. I'll playtest and comment on at least three other entries in return. When you play mine, could you tell me the exact point where you stopped or got stuck, and what you thought you were supposed to do next?
+New on 12 December: the free Windows download now has all three shifts and four endings (121 MB; it is unsigned, so Windows shows a warning). The free browser demo is shift one, 10 to 15 minutes.
 
-**r/aigamedev** (flair Demo / Project / Workflow; INFERRED luật)
-Title: I let Claude write a detective game and Gemini draw it - 47 plays, zero feedback, where does it lose you?
-Body: Project Forge is a free pixel-art detective demo (shift one of three, about 10-20 minutes, computer browser, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It has had 47 browser plays in 30 days and not one comment, so I genuinely don't know if people quit at the controls, the first puzzle, or the writing. If you try it, where exactly did you stop, and what were you expecting to happen at that moment?
+https://gsmstudio.itch.io/project-forge
 
-**lemmy.world c/indiegaming** (INFERRED luật)
-Title: Project Forge - free browser detective demo, and I have no idea where players quit
-Body: Hi, I'm a solo dev sharing Project Forge, a pixel-art detective demo that plays free in a computer browser (shift one of three, about 10-20 minutes, keyboard/mouse/gamepad): https://gsmstudio.itch.io/project-forge - Disclosure: Claude wrote the story and code, Gemini made the images, and the translations are machine-made. It's had 47 plays in a month and zero feedback, so honest first impressions would mean a lot. If you give it a go, where did you stop, and why?
+[IMAGE]
+
+AI disclosure: story and code written with Claude; art is Gemini images repainted from my own 3D renders; translations are machine-made; the music is by human composers (CC0).
+
+If you play: where did you stop, and what did you expect to happen there?
+```
+
+**2. r/aigamedev** (luật: "You must discuss your game within the context of how it was developed using AI"; tiếng Anh; game chưa bán nên không dùng flair Commercial)
+```
+Title: A detective game made with Claude and Gemini: how each part was made, and what I threw away
+
+I am one student. Project Forge is a pixel-art detective game: you are the night auditor on a ship, each shift gives you seven logged actions, and you file only what you can prove.
+
+How it was made:
+- Story and code were written with Claude.
+- Room art and portraits are Gemini images, repainted from my own 3D renders.
+- Eight languages are machine translated.
+
+What I threw away: the first soundtrack was generated by code. It sounded bad, so I replaced it with four CC0 tracks by human composers from OpenGameArt.
+
+Both versions are free while I test: a browser demo (shift one, 10 to 15 minutes) and a Windows build (three shifts, four endings, about 40 minutes, unsigned, so Windows shows a warning).
+
+https://gsmstudio.itch.io/project-forge
+
+One stranger started the demo this week and nobody finished it. If you try it: where did you stop, and what did you expect to happen there?
+```
+
+**3. Devlog cho Improve My Game Jam 48** (https://itch.io/jam/improve-my-game-jam-48; "You must submit any previously developed game and improve on it somehow."; "You must submit an outline of your improvements in a Devlog."; nộp tới "2026-12-26 04:00:00", 39 bài; luật AI: NOT FOUND)
+```
+Title: Project Forge, 12 December: the full game is playable
+
+Project Forge is a pixel-art detective game. You are the night auditor on a ship and you file only what you can prove.
+
+What changed on 12 December:
+1. The Windows build with all three shifts is public for the first time: four endings, about 40 minutes, 121 MB, saves as you go.
+2. Four CC0 tracks by human composers from OpenGameArt replace the music I had generated with code.
+What I improve next: the first place testers tell me they stopped.
+
+Free browser demo and Windows build: https://gsmstudio.itch.io/project-forge
+
+AI disclosure: story and code written with Claude; art is Gemini images repainted from my own 3D renders; eight languages are machine translated; the music is by humans.
+
+Where did you stop, and what did you expect to happen there?
+```
+
+**4. Playtest & Feedback Exchange Jam #11** (https://itch.io/jam/playtest-feedback-exchange-jam-11; "playtest and give feedback on at least three (3) other submitted games"; nộp tới 01/01/2027, 150 bài; ba game kia Minh phải tự chơi, luật jam hạn chế AI agent chơi game người làm)
+```
+Project Forge is a pixel-art detective game. You are the night auditor on a ship: a seal was cut and the log names a worker. Each shift you get seven actions that go on the record, and you file only what you can prove. Free browser demo (10 to 15 minutes) and free Windows build (three shifts): https://gsmstudio.itch.io/project-forge. I will playtest three other entries. AI: story and code with Claude, art from Gemini repainted from my 3D renders, machine translations, music by humans. Where did you stop, and what did you expect to happen there?
+```
 
 ## 5f. r/playtesters, bài chữ (OpenCode OC-PT2, 12/12/2026; Asus sửa 2 chỗ)
 Luật (Grok G-RD1): chỉ bài chữ, flair "Unpaid Playtest", phải khai AI. Minh tự đăng. Đính chính 12/12 12:46: bỏ câu "There is a Windows build on the same page" (HP kiểm: bản Windows build 92 trên itch đang ẩn, không ai tải được). Khi bản đủ 3 ca được mở lại thì thêm một dòng mời chơi hết và gửi mã FRG. Asus sửa: "cargo ship" → "ship" (game chỉ nói con tàu; Cargo Bay C là khoang), bỏ "no account needed" (trả lời trên Reddit cần tài khoản).
