@@ -1,0 +1,20 @@
+# Cổng 26/12: 2 phương án, Minh chọn một (soạn 12/12/2026 12:3x, Asus)
+
+**Số người thật hiện có** (GoatCounter `gsmstudio`, đọc 12/12 12:2x, từ lúc bật 11/12 22:4x): 1 lượt chơi, Nhật, Chrome, Windows. Người này qua began → first-move → first-commit → board-opened, KHÔNG tới shift1-filed. Nộp xong ca 1: 0. Form: chưa đọc. Cổng hiện tại (roadmap §2): ≥4 người lạ chơi hết + ≥1 người chọn giá từ 4,99.
+Vướng: mốc `ending` không đo được trên web, vì web chỉ có demo ca 1. GoatCounter chỉ chạy ở bản web demo (`milestone_ping.gd:7`: "never on a desktop build"). Kênh Windows trên itch vẫn là build 92.
+
+## (a) Cổng trên demo: ≥4 người lạ nộp xong ca 1
+- Đo: GoatCounter mốc m4 `shift1-filed` ≥4 (trừ lượt của mình) + ≥1 câu trả lời form chọn giá từ 4,99.
+- Được: đo ngay, không cần build mới, không phát tán bản đủ.
+- Mất: không biết người lạ có chơi nổi ca 2–3 và đoạn kết không. Bán trên Epic khi chưa người lạ nào chơi hết ca 3. Ca 2–3 có 6 lời hứa lệch (docs/reviews/shift2-3-promises.md).
+- Rủi ro bỏ qua: nếu ca 2–3 có chỗ kẹt, người mua bỏ giữa chừng và hoàn tiền (Steam/Epic: dưới 2 giờ chơi).
+
+## (b) Đưa bản đủ 3 ca cho người lạ chơi
+- Cách: trang itch riêng hoặc tệp tải có khóa (download key) cho tối đa 10–20 người, hoặc nộp bản đủ vào Playtest & Feedback Exchange Jam #11 (hạn 01/01/2027; người dự jam bắt buộc góp ý 3 game, nhưng bài nộp thì ai cũng tải được).
+- Đo: mốc `ending`. Cần sửa code: bật GoatCounter cho bản đủ (đang chỉ demo web), hoặc đọc mã hoàn thành trong form. Cỡ việc: S (một điều kiện + test) và một build mới.
+- Được: biết người lạ có chơi hết không, đúng câu hỏi trước khi trả 100 USD cho Epic.
+- Mất: bản đủ lộ ra miễn phí trước khi bán (Epic bản thường không bắt độc quyền, nên không vi phạm gì). Cần 1–2 ngày build + gate.
+
+## Asus đề xuất (giả thuyết, chưa có số): (a) + (b) nhỏ
+Giữ (a) làm cổng chính vì đo được ngay. Thêm (b) với ≤10 khóa tải cho người lạ trong r/playtesters (bài đã soạn: beta-post-pack 5f). Đổi điều kiện thành: ≥4 shift1-filed VÀ ≥1 người lạ chơi tới `ending`.
+Lý do: một người lạ đi hết 3 ca là bằng chứng rẻ nhất rằng ca 2–3 không gãy. Hiện chưa có bằng chứng đó.
