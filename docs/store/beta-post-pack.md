@@ -487,3 +487,9 @@ Update, 13 December: the browser demo is now shift one only (10-15 min), and an 
 My anonymous counter has not seen anyone finish shift one yet, so I'm asking a narrower question than before: where did you stop, and what did you expect to happen there? One line is enough.
 
 https://gsmstudio.itch.io/project-forge
+
+### 5h, ghi chú sau khi đăng (13/12 12:18; lời Grok G-RD2, Asus KHÔNG tự đọc được reddit)
+- Grok nói đã thấy bài Project Forge ở cả r/itchio và r/browser_gaming, tài khoản u/GSMstudio, đăng khoảng 11:43–11:44, chưa bị gỡ, 1 upvote, 0 bình luận.
+- Grok nói cả hai bài đang hiện thành **code block** vì mỗi dòng có dấu cách ở đầu, nên link không bấm được; và cả hai bài **không có đoạn khai AI**. Đề xuất của Grok: Minh bấm Edit, xóa dấu cách đầu dòng, thêm lại đoạn khai AI; không xóa bài để đăng lại.
+- Luật Grok trích (rules.json): r/browser_gaming "We welcome posts about any games that can be played in browsers… Any other content will be deleted."; r/itchio "Please do not post ads for other websites, links to join your discord, etc. Keep it focused on content directly on itch.io". Luật về AI, game trả phí, karma: NOT FOUND ở cả hai. Kết luận của Grok: được đăng sau khi sửa (75–80%).
+- OpenCode OC-PB1 đọc bài B như người lạ, 6 gợi ý nhỏ (chưa áp dụng, bài đã đăng): "A seal" dễ hiểu là con hải cẩu → "A cargo seal"; "logged actions" khó hiểu với người mới; "mouse on the board" cụt; "AI-heavy." mở đầu như lời cảnh báo; câu "doesn't tell you whether you were right until the end" hứa rằng kết thúc xác nhận đúng sai.
