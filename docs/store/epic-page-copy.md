@@ -61,3 +61,11 @@ Support: email [SUPPORT EMAIL]. GSMstudio is one person, so email is the way to 
 - Grok nghiêng về hạ giá (tin khoảng 70%): cân nhắc 2,99, hoặc giữ 4,99 và nói rõ 4 kết thúc là giá trị chơi lại. Hai game trinh thám dài khoảng 1 giờ (Stillwater, Nut City Blues) Grok đoán là miễn phí (INFERRED).
 - Asus kiểm bằng API tìm kiếm của Steam 03:27: The Bird of the North giá 6,99 (app 4655600), khớp. MIGO: Streaming Death không ra trong tìm kiếm: CHƯA kiểm. Các dòng còn lại CHƯA kiểm. Không có dòng nào từ Epic Games Store.
 - Giá là việc của Minh: chưa đổi gì. Bằng chứng nhu cầu (nửa còn lại của lớp 3) vẫn là 1 lượt người lạ tới bảng, 0 nộp xong ca 1.
+
+### Kiểm lại 13/12 11:28 (Grok G-PR2 + Asus tự kiểm giá bằng API tìm kiếm Steam, cc=us)
+- Giá Asus đã đọc trên Steam, khớp lời Grok ở 7/8 dòng: The Bird of the North 6,99 (app 4655600); Murder Is Game Over 4,99 (1940090); MIGO: Streaming Death 4,99 (2291880); MIGO: Deal Killer 4,99 (2478850); MIGO: Murder Otaku 5,99 (3485220); Pixel P.I. 5,99 (2448910); Murder At The House 2,99 (2416630). MIGO: The Blackinton Curse (Grok ghi 5,99): CHƯA kiểm.
+- Stillwater (2133930) và Nut City Blues (2670920): API không trả giá; Grok nói API ghi `is_free: true`. Asus chưa mở trang.
+- Độ dài: chỉ 1 dòng có trên trang cửa hàng (The Bird of the North, "playtime of 120–160 minutes", lời Grok). Các số còn lại Grok lấy từ trang bên thứ ba (INFERRED) và tự sửa: 1,7 giờ của Murder Is Game Over là "Main + extras", không phải cốt truyện chính. Grok không mở được howlongtobeat.com.
+- Trung vị Grok tính lại: khoảng 3,00–3,15 USD/giờ từ 3 dòng có độ dài; Forge 4,99 cho 40 phút là 7,49 USD/giờ, gấp khoảng 2,4 lần. Mẫu chỉ 3 dòng và độ dài của Forge chưa đo, nên đây là giả thuyết.
+- Epic: Grok ghi hai game Murder Is Game Over có bán trên Epic giá 4,99 (SEEN theo lời Grok; Asus chưa kiểm).
+- Grok tự khai đã chạy nhầm 1 lệnh shell (`echo`, không sửa gì) dù prompt cấm.
