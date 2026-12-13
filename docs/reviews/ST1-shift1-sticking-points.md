@@ -30,3 +30,8 @@ Không sửa game theo các giả thuyết này. Mốc đo hiện có (`scripts/
 Tổng 23 sự kiện: Úc 15, Nhật 4, Mỹ 4; Windows 19, macOS 4; nguồn dẫn không rõ.
 - Chỗ rơi lớn nhất: 3 lượt mở bảng, chỉ 1 lượt ghim. Khớp hướng "không biết làm gì với bảng", nhưng mẫu chỉ 5 lượt.
 - KHÔNG tách được người lạ với lượt của Minh hay của máy mình: bảng không cho biết mốc nào thuộc nước nào. Úc 15 sự kiện có thể gồm lượt của chính Minh (SUY ĐOÁN). Lượt Mỹ 4 sự kiện khớp lượt 13/12 đã ghi ở beta-post-pack.md (dừng ở first-commit). Vì vậy 1 lượt `shift1-filed` CHƯA được tính là người lạ nộp xong ca 1; cần Minh nói anh có tự chơi tới nộp báo cáo trong 11–14/12 không.
+
+## Vì sao mở bảng mà không ghim: Copilot CLI BD1 đọc `scripts/ui/case_board.gd` (14/12 02:47, 0,24 credit; giả thuyết, chưa có người thật đỡ)
+- Cách ghim theo code: chọn ô bằng TRÁI/PHẢI (hoặc bấm tab ô), chọn thẻ bằng LÊN/XUỐNG, ENTER để ghim; bằng chuột thì bấm thẻ một lần để chọn, bấm lần nữa mới ghim.
+- Giả thuyết xếp theo khả năng: (1) mở bảng khi chưa có bằng chứng nào, chỉ thấy "NOTHING GATHERED YET"; (2) dòng gợi ý phím nói ENTER/CLICK để ghim nhưng không nói phải chọn ô trước; (3) ô đang mở không nhận loại bằng chứng đang có; (4) bấm ghim khi không có thẻ thì không có gì xảy ra, trông như phím hỏng; (5) ghim được nhưng hiện "Pinned, not counted".
+- Chưa biết 3 lượt mở bảng thuộc build nào (b109 mới thêm lời nhắc "bằng chứng đến từ COMMIT" khi bảng trống), nên chưa sửa gì. Bước kế có cổng đo: sau khi b110 lên, đọc lại tỷ lệ first-pin trên board-opened.
