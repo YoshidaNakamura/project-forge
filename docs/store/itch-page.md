@@ -293,7 +293,7 @@ on the page, one paragraph or list item a line:
 The ark's records say nothing happened tonight. The deck says otherwise.
 A detective game: audit a night shift and log only what you can prove.
 In your browser: FREE DEMO, shift one of three.
-Windows download: the FULL GAME, all three shifts. Free while I test it; 4.99 USD later.
+Windows download: the FULL GAME, all three shifts. Free while I test it; 3.99 USD later.  <!-- 13/12 22:39: live page now has the new line order, see beta-post-pack.md end -->
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 To play: click the game once, then use the keyboard (or a gamepad). Your progress saves in this browser as you go.
 When shift one ends, the game shows a code (FS1-XXXX-XXXX). Press O to open the feedback form in a new tab with the code filled in. On a gamepad, or if no tab opens, note the code down and type it into the form. All questions optional, but "Do you know the person who made this game?" helps me count new players.
