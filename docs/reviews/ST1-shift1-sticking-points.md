@@ -1,0 +1,15 @@
+# ST1: ca 1, chỗ người mới có thể kẹt giữa board-opened và shift1-filed (14/12/2026 02:25)
+Câu hỏi người thật: người lạ đi xa nhất tới board-opened (12/12), 0 người tới shift1-filed. Công cụ: Copilot CLI (0,36 credit) đọc `content/chapter_1.json`; Asus đối chiếu lại bằng script đọc file đó. Đây là đọc dữ liệu, KHÔNG phải người chơi thật.
+
+## Đã kiểm trong dữ liệu (Asus)
+- Chuỗi bắt buộc là một đường thẳng 5 COMMIT: `log_seal` → `reconcile_manifest` (cần `seal_logged`) → `question_mara` (cần `manifest_checked`) → `inspect_camera` (cần `mara_questioned`) → `recover_audit` (cần `camera_checked`); `submit_report` cần `audit_recovered`.
+- Hai COMMIT phụ (`linger_mara`, `pull_berth_receipt`) đều cần `audit_recovered`, nên không thể tiêu ngân sách trước khi xong chuỗi. `report_only` bật sau hành động 6; chuỗi chỉ tốn 5. Kết luận: ca 1 KHÔNG có ngõ cụt do hết hành động.
+- Vậy người dừng ở giữa không phải vì bị khóa; họ dừng vì không biết bước kế hoặc vì chán. Dữ liệu không nói được là cái nào.
+
+## Giả thuyết của Copilot (chưa có người thật đỡ)
+1. Thứ tự ẩn: camera chỉ mở sau khi hỏi Mara, kho audit chỉ mở sau camera; người mới thử sai thứ tự sẽ thấy "chưa được" mà không rõ vì sao.
+2. Báo cáo cần đủ 3 ô `actor`, `sequence`, `motive` trên bảng, không chỉ có manh mối.
+3. Hai COMMIT phụ không dùng được cho báo cáo (`valid_for_report: false`) nhưng trông như việc điều tra cần làm.
+
+## Dùng thế nào
+Không sửa game theo các giả thuyết này. Mốc đo hiện có nhảy từ `board-opened` thẳng tới `shift1-filed`; muốn biết người chơi dừng ở bước nào của 5 COMMIT thì cần thêm mốc giữa chừng (việc code, chờ Minh quyết vì là thay đổi vào bản công khai).
