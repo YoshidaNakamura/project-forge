@@ -69,7 +69,9 @@ func run(a) -> void:
 	# Every spot on or against the drawn seal is in reach.
 	var out_of_reach := 0
 	var first := ""
-	var area_rect := FRAME.grow_individual(TOUCH.x, TOUCH.y, TOUCH.x, TOUCH.y)
+	# On the right the margin is 4, not 6: past it the player is standing for
+	# the lamp (drawn at x 115-127), and the lamp answers there.
+	var area_rect := FRAME.grow_individual(TOUCH.x, TOUCH.y, 4.0, TOUCH.y)
 	var y := area_rect.position.y
 	while y <= area_rect.end.y:
 		var x := area_rect.position.x
@@ -94,13 +96,27 @@ func run(a) -> void:
 			a.is_true(not zone.intersects(zones[other]), "the seal's zone does not overlap %s's" % other)
 	# Where the player stands for the lamp (its own column, above or below),
 	# the seal is not in reach, so the lamp cannot lose the focus to it.
+	# Copilot CP-SR1 (13/12): a zone as wide as the drawn seal (to x 112) is in
+	# reach all the way down the open column right of the seal, so a player
+	# walking down it to the lamp enters the seal first and E acts on the seal
+	# in front of the lamp. From the middle of the drawn lamp (x 121) rightwards
+	# no spot may reach both, and the zone goes no further right than it did.
 	var stolen := 0
-	var py := 86.0
-	while py <= 136.0:
-		if _reaches(LAMP_ZONE, Vector2(128, py)) and _reaches(zone, Vector2(128, py)):
-			stolen += 1
-		py += 2.0
-	a.equals(stolen, 0, "no spot in the lamp's own column reaches the seal too")
+	var first_stolen := ""
+	var px := 121.0
+	while px <= 140.0:
+		var py := 80.0
+		while py <= 140.0:
+			var p := Vector2(px, py)
+			if _reaches(LAMP_ZONE, p) and _reaches(zone, p):
+				stolen += 1
+				if first_stolen.is_empty():
+					first_stolen = str(p)
+			py += 1.0
+		px += 1.0
+	a.equals(stolen, 0, "no spot from the lamp's middle rightwards reaches the seal too (first: %s)" % first_stolen)
+	a.is_true(zone.end.x <= OLD_ZONE.end.x, "the seal's zone ends no further right (%s) than it did (%s)" % [zone.end.x, OLD_ZONE.end.x])
+	a.is_true(_reaches(LAMP_ZONE, Vector2(121, 92)) and not _reaches(zone, Vector2(121, 92)), "above the drawn lamp at (121, 92) only the lamp answers")
 	# The walkway above the seal really is open (the count above is not blind),
 	# and the seal's own two tiles stay solid.
 	var solid := {}

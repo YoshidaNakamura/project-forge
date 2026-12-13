@@ -1,4 +1,4 @@
-# GB-SR1: SEAL C-17 must be in reach from every side of the drawn seal
+# GB-SR2 (round 2 of GB-SR1): SEAL C-17 must be in reach from every side of the drawn seal
 
 Read `tool-jobs/AGENTS.md` first and follow it.
 
@@ -11,6 +11,16 @@ from the walkway above it and pressed E: nothing happened. Only the spot below
 the seal works. The seal's reach zone is a 24x24 box under the drawn seal
 instead of covering the seal. The same defect was fixed for the AUDIT TERMINAL
 in commit f3be538 (read that diff as the model).
+
+## ROUND 2
+Your zone Rect2(80, 80, 32, 44) passed the first test, but a cross-review found
+that it reaches down the open column right of the seal: a player walking down
+to the SEAL LAMP (drawn at x 115-127) enters the seal's zone first and E acts
+on the seal while standing at the lamp. The test now also requires: the zone
+ends no further right than x 108 (where the old zone ended), and no spot with
+x >= 121 reaches both the lamp's zone and the seal's. The right-hand margin of
+the "against the seal" grid is now 4 px. Adjust the sub-resource size and the
+shape offset; keep everything else from round 1.
 
 ## CONTEXT
 - `scenes/cargo_room.tscn`: node `InteractionAnchors/SealC17` (Area2D at
@@ -30,7 +40,7 @@ in commit f3be538 (read that diff as the model).
 - Do not edit, skip or delete any test. Do not touch `tests/`, `scripts/`,
   `tools/`, `docs/`, `localization/`, `content/`.
 - The zone must be an unrotated, unscaled rectangle that stays inside
-  `Rect2(80, 80, 32, 44).grow(4)`, overlaps no other anchor's zone, and is not
+  `Rect2(80, 80, 32, 44).grow(4)`, ends at x <= 108, overlaps no other anchor's zone, and is not
   within 12 px of any point (128, y) that is within 12 px of the lamp's zone.
 - No commit of anything except the scene change and `KET-QUA.md`.
 
