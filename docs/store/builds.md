@@ -58,3 +58,9 @@ Asked by System HP. Played `html-classic.itch.zone/html/19193285-2693111/index.h
 - FOUND 4: on the REPORT FILED card the duty list still shows "B File the report" unticked.
 - NOT CHECKED: the same run inside the itch page frame; the O key (feedback form); a gamepad; the Windows exe from itch.
 
+## In main after build 108, NOT on itch (13/12 18:40, waiting for Minh's word to push as build 109)
+- CCTV MONITOR answers from the floor above its console (FOUND 1; merge a0d29c7).
+- FILE tab: the board's bottom row no longer says "UP/DOWN evidence · ENTER pin or unpin" there; it keeps the tab keys, ESC and the time note (FOUND 2). Test by Claude `tests/test_file_tab_hint.gd` (red 16 checks first), code by Grok Build GB-B109.
+- "File the report" is ticked on the duty list once the report is filed (FOUND 4). Test by Claude `tests/test_filed_duty_ticked.gd` (red 2 checks first), code by Grok Build GB-B109.
+- FOUND 3 (the second ENTER expires) is NOT changed: it is the 3-second arm window `ARM_MS` in `scripts/ui/report_panel.gd`, a guard against filing by accident, signed off in round 2 and held by `tests/test_mash_guards.gd`.
+- Checks: suite TESTS PASSED before and after the merge; one fresh-context reviewer (Sonnet, read the diff, ran the suite): MERGE, no findings; not traced by the reviewer: saved state, report_only, a multi-shift play. No outside cross-read (Copilot at 98%). Not played by hand.
