@@ -1,4 +1,4 @@
-# GB-SR2 (round 2 of GB-SR1): SEAL C-17 must be in reach from every side of the drawn seal
+# GB-SR3 (round 3 of GB-SR1): SEAL C-17 must be in reach from every side of the drawn seal
 
 Read `tool-jobs/AGENTS.md` first and follow it.
 
@@ -21,6 +21,13 @@ ends no further right than x 108 (where the old zone ended), and no spot with
 x >= 121 reaches both the lamp's zone and the seal's. The right-hand margin of
 the "against the seal" grid is now 4 px. Adjust the sub-resource size and the
 shape offset; keep everything else from round 1.
+
+## ROUND 3
+Your zone Rect2(80, 80, 28, 44) still reaches the strip x 117-120, which is on
+the drawn lamp: walking down that column the seal is entered first. The test
+now requires that NO point with x >= 117 (y 60..140) is within 12.5 px of the
+seal's zone, and the "against the seal" grid has no right-hand margin (x up to
+112). Narrow the zone from the right only; keep its left, top and bottom edges.
 
 ## CONTEXT
 - `scenes/cargo_room.tscn`: node `InteractionAnchors/SealC17` (Area2D at

@@ -69,9 +69,9 @@ func run(a) -> void:
 	# Every spot on or against the drawn seal is in reach.
 	var out_of_reach := 0
 	var first := ""
-	# On the right the margin is 4, not 6: past it the player is standing for
-	# the lamp (drawn at x 115-127), and the lamp answers there.
-	var area_rect := FRAME.grow_individual(TOUCH.x, TOUCH.y, 4.0, TOUCH.y)
+	# No margin on the right: past the seal's own edge (x 112) the player is
+	# standing for the lamp (drawn at x 115-127), and the lamp answers there.
+	var area_rect := FRAME.grow_individual(TOUCH.x, TOUCH.y, 0.0, TOUCH.y)
 	var y := area_rect.position.y
 	while y <= area_rect.end.y:
 		var x := area_rect.position.x
@@ -99,24 +99,27 @@ func run(a) -> void:
 	# Copilot CP-SR1 (13/12): a zone as wide as the drawn seal (to x 112) is in
 	# reach all the way down the open column right of the seal, so a player
 	# walking down it to the lamp enters the seal first and E acts on the seal
-	# in front of the lamp. From the middle of the drawn lamp (x 121) rightwards
-	# no spot may reach both, and the zone goes no further right than it did.
+	# in front of the lamp. Fresh-context review, round 2 (13/12): a zone to
+	# x 108 still does that in the strip x 117-120, which is on the drawn lamp.
+	# From x 117 rightwards the seal must not be in reach at all (probe 12.5),
+	# on the walkway above included, so it can never be entered first there.
 	var stolen := 0
 	var first_stolen := ""
-	var px := 121.0
+	var px := 117.0
 	while px <= 140.0:
-		var py := 80.0
+		var py := 60.0
 		while py <= 140.0:
 			var p := Vector2(px, py)
-			if _reaches(LAMP_ZONE, p) and _reaches(zone, p):
+			var nearest := Vector2(clampf(p.x, zone.position.x, zone.end.x), clampf(p.y, zone.position.y, zone.end.y))
+			if p.distance_to(nearest) <= 12.5:
 				stolen += 1
 				if first_stolen.is_empty():
 					first_stolen = str(p)
 			py += 1.0
 		px += 1.0
-	a.equals(stolen, 0, "no spot from the lamp's middle rightwards reaches the seal too (first: %s)" % first_stolen)
+	a.equals(stolen, 0, "no spot from x 117 rightwards reaches the seal (first: %s)" % first_stolen)
 	a.is_true(zone.end.x <= OLD_ZONE.end.x, "the seal's zone ends no further right (%s) than it did (%s)" % [zone.end.x, OLD_ZONE.end.x])
-	a.is_true(_reaches(LAMP_ZONE, Vector2(121, 92)) and not _reaches(zone, Vector2(121, 92)), "above the drawn lamp at (121, 92) only the lamp answers")
+	a.is_true(_reaches(LAMP_ZONE, Vector2(118, 92)) and not _reaches(zone, Vector2(118, 92)), "above the drawn lamp at (118, 92) only the lamp answers")
 	# The walkway above the seal really is open (the count above is not blind),
 	# and the seal's own two tiles stay solid.
 	var solid := {}
