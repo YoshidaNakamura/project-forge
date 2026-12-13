@@ -49,7 +49,9 @@ func run(a) -> void:
 		zones[id] = Rect2(centre - rect_shape.size / 2.0, rect_shape.size)
 		if OTHERS.has(id):
 			a.equals((area as Area2D).position, OTHERS[id][0], "%s's anchor has not moved" % id)
-			a.equals(zones[id], OTHERS[id][1], "%s's zone is as it was" % id)
+			# The seal's own zone is test_seal_reach.gd's business since 13/12.
+			if id != "seal_c17":
+				a.equals(zones[id], OTHERS[id][1], "%s's zone is as it was" % id)
 		if id == TARGET:
 			a.equals((area as Area2D).position, ANCHOR, "the terminal's anchor position has not moved")
 			a.equals(area.get_meta("frame_rect", null), FRAME, "the terminal's frame_rect is as it was")
