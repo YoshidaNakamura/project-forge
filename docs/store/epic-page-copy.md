@@ -34,14 +34,14 @@ You walk with keyboard or gamepad; the mouse works in menus, the board and the r
 
 About 40 minutes (my estimate), four endings.
 
-Made with AI help. The story and code were written with an AI assistant (Claude); room backdrops, portraits and cover are AI images (Gemini) repainted from the game's own renders. Music is four CC0 tracks by human composers from OpenGameArt; sound, type and interface are made by the game's own scripts. Eight of the nine languages are machine translated.
+Made with AI help. The story and code were written with an AI assistant (Claude); room backdrops, portraits and cover are AI images (Gemini) repainted from the game's own renders. Music is four CC0 tracks by human composers from OpenGameArt; sound, type and interface are made by the game's own scripts. Eight of the nine languages are machine translated and not yet checked by a native speaker.
 
 ## Features
-- Three night shifts, seven logged actions each, one report a shift.
+- Three night shifts: seven actions each, and the seventh is your report.
 - Only a COMMIT spends an action; walking and the board cost nothing.
 - Pin evidence, link it, file only what you can prove.
 - Keyboard or gamepad to walk, mouse for menus. Sound captions.
-- Text in nine languages, eight of them machine translated.
+- Text in nine languages; eight are machine translated and no native speaker has checked them yet.
 
 ## Privacy và hỗ trợ (OpenCode OC-EP3, 12/12/2026; Asus kiểm dữ kiện với code trên main)
 Kiểm 13:2x: trong `scripts/`, đường ra mạng chỉ có (1) `music_pack.gd` HTTPRequest, chỉ chạy khi `on_web`; (2) `main.gd:1262-1270` mở link form, bị chặn khi `SettingsService.store_build()` (epic, sell, portal: `settings_service.gd:80`); (3) `milestone_ping.gd`, chỉ demo web. Nhánh claude/eos-backend (chưa gộp, đã bỏ) có gọi mạng: nếu sau này gộp thì đoạn dưới SAI. Câu chỉ nói về game; Epic Games Store và launcher có chính sách riêng của Epic. [SUPPORT EMAIL] do Minh điền (không dùng email cá nhân).
@@ -75,3 +75,4 @@ Công cụ so chữ trang với một danh sách dữ kiện do Asus viết. 7 �
 - Đáng sửa (đúng với game, làm trang thật hơn): (a) "Eight of the nine languages are machine translated." nên thêm ý chưa có người bản ngữ đọc; (b) "seven logged actions each, one report a shift" dễ hiểu thành 7 hành động rồi thêm báo cáo, trong khi báo cáo chiếm hành động thứ bảy (`report_only` ở hành động 6).
 - Nhỏ: nói rõ không lồng tiếng; lưu trên máy, không đồng bộ cloud; chỉ Windows.
 - Bỏ: "ark ship" và "mouse works in menus, the board and the report" bị báo sai chỉ vì danh sách dữ kiện của Asus viết thiếu, không phải lỗi của trang.
+- 14/12 01:40: ba câu đã sửa theo hai điểm "đáng sửa" ở trên; 1 người soát ngữ cảnh mới (Sonnet, chỉ đọc) đối chiếu code: `action_budget` 7 ở cả 3 ca, `report_only` sau hành động 6. Lưu ý của người soát: người nộp báo cáo sớm thì báo cáo không phải hành động thứ bảy (chấp nhận được cho chữ cửa hàng); `docs/i18n/glossary-vi.md` ghi founder là người bản ngữ tiếng Việt, nên nếu Minh đã đọc bản tiếng Việt thì câu "no native speaker has checked them" sai với tiếng Việt: CHỜ MINH xác nhận.
