@@ -20,7 +20,7 @@ const ROOT := "user://test_old_saves_open"
 ## Fields a later build began writing; a save from before them lacks them.
 const ADDED_SINCE := {"player_at": 68}
 ## The released builds that must have a fixture (docs/store/builds.md).
-const RELEASED := [66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 98, 99, 102, 103, 104, 105, 106, 107]
+const RELEASED := [66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 98, 99, 102, 103, 104, 105, 106, 107, 108]
 
 
 func run(a) -> void:
