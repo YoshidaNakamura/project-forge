@@ -35,3 +35,9 @@ Tổng 23 sự kiện: Úc 15, Nhật 4, Mỹ 4; Windows 19, macOS 4; nguồn d�
 - Cách ghim theo code: chọn ô bằng TRÁI/PHẢI (hoặc bấm tab ô), chọn thẻ bằng LÊN/XUỐNG, ENTER để ghim; bằng chuột thì bấm thẻ một lần để chọn, bấm lần nữa mới ghim.
 - Giả thuyết xếp theo khả năng: (1) mở bảng khi chưa có bằng chứng nào, chỉ thấy "NOTHING GATHERED YET"; (2) dòng gợi ý phím nói ENTER/CLICK để ghim nhưng không nói phải chọn ô trước; (3) ô đang mở không nhận loại bằng chứng đang có; (4) bấm ghim khi không có thẻ thì không có gì xảy ra, trông như phím hỏng; (5) ghim được nhưng hiện "Pinned, not counted".
 - Chưa biết 3 lượt mở bảng thuộc build nào (b109 mới thêm lời nhắc "bằng chứng đến từ COMMIT" khi bảng trống), nên chưa sửa gì. Bước kế có cổng đo: sau khi b110 lên, đọc lại tỷ lệ first-pin trên board-opened.
+
+## Đọc chữ ca 1 như người chơi mới: Copilot CLI NP1 (14/12 02:58, 0,26 credit; OpenCode hết giờ 8 phút nên chuyển công cụ; AI đọc, KHÔNG phải người thật)
+- Câu trả lời chính: sau phần briefing và duties, người đọc KHÔNG biết bằng chứng cho bảng chỉ đến từ COMMIT. Câu "Walking, reading and the case board cost nothing. Anything marked COMMIT spends one of tonight's {actions} actions." chỉ nói về chi phí. Lời nhắc khi bảng trống (thêm ở b109) là chỗ duy nhất nói điều này.
+- Điểm khác: briefing không nói cách mở bảng hay cách ghim; "there is room for one thing nobody asked you to do" không nói đó là gì; "C0 key" không được giải thích.
+- Bỏ: `{actions}` là chỗ điền số lúc chạy, không phải lỗi.
+- Chưa sửa gì: chữ trong `content/` là lời thoại và cốt truyện (của Minh). Nếu sau b110 tỷ lệ ghim vẫn thấp thì đề xuất Minh thêm một câu vào briefing.
