@@ -49,15 +49,23 @@ func run(a) -> void:
 	# The budget the tape names is the shift's own.
 	var chapter: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/chapter_1.json"))
 	a.equals(int(chapter.get("action_budget", -1)), 7, "tape: 'seven actions' is shift one's budget")
+	# "Six at most are COMMITs": the sixth spend leaves only the report.
+	var report_only_at := -1
+	for threshold in chapter.get("thresholds", []):
+		if "report_only" in (threshold as Dictionary).get("set_flags", []):
+			report_only_at = int((threshold as Dictionary).get("at_action", -1))
+	a.equals(report_only_at, 6, "tape: 'six at most are COMMITs' is where shift one turns report-only")
 	# Every language carries the new lines, and names the log the game's way.
 	for lang in LANGS:
 		TranslationServer.set_locale(lang)
 		var log_name := String(TranslationServer.translate("SHIFT LOG"))
+		var button := String(TranslationServer.translate("COMMIT"))
 		for frame in frames:
 			var text := String(frame.get("text", ""))
 			var shown := String(TranslationServer.translate(text))
 			a.is_true(shown != text and not shown.is_empty(), "tape: %s has '%s' translated" % [lang, String(frame.get("id", ""))])
 			if String(frame.get("id", "")) == "time":
+				a.is_true(shown.contains(button), "tape: %s time line names the button as the game does (%s): '%s'" % [lang, button, shown])
 				a.is_true(shown.contains(log_name), "tape: %s time line names the log as the game does (%s): '%s'" % [lang, log_name, shown])
 	TranslationServer.set_locale("en")
 	# No stale lines left behind for translators or the extractor.

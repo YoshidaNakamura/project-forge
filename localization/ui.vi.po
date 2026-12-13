@@ -382,7 +382,7 @@ msgstr "Khoang C là bốn độ; hãy xem niêm phong, đừng xem thẻ. Tuầ
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
-msgstr "Camera ở Làn 2 chụp một khung hình cố định vài phút một lần. Lúc nào cũng vậy, nó và nhật ký không kể cùng một câu chuyện. Tôi chưa từng biết bên nào sai."
+msgstr "Camera ở Làn 2 chụp một khung hình cố định vài phút một lần. Đôi khi nó và nhật ký không kể cùng một câu chuyện. Tôi chưa từng biết bên nào sai."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
