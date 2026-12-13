@@ -44,3 +44,15 @@ Run Playtested in parallel the same week for structured reports, and avoid the G
 - aigameuniverse.com/playtesting: 200, hai câu trích có trên trang. playtested.co.uk: 200, có bộ lọc "AI-assisted: Code and content" và chữ "structured feedback". Hai trang ví dụ: 200 (chưa đọc nội dung người chơi thử).
 - itch board 10021: 200. gamedev.net, lemmy.world: 403 với curl, CHƯA KIỂM. Ba dòng Reddit: CHƯA KIỂM (reddit bị chặn).
 - Cả hai nơi đầu đều cần tạo tài khoản: việc của Minh. Chưa ai đăng gì.
+
+## AI Game Universe: Asus tự đọc trang 14/12 01:54, và nháp bài đăng
+- Đây là nơi ĐỔI lượt chơi thử: thành viên mới có 10 điểm; đẩy game lên đầu hàng tốn 10 điểm; mỗi nhận xét thật cho game người khác được 5 điểm (phải chơi thật rồi mới viết). Sau lượt đẩy đầu, muốn có thêm người thử thì người thật phải chơi game của người khác; Claude không làm thay (luật thép: AI không đóng vai người chơi).
+- Nhận link web hoặc itch kèm vài ảnh chụp. Cần tạo tài khoản: việc của Minh.
+- NHÁP bài đăng (Copilot CLI AGU1, 0,21 credit; Asus sửa "I am" thành "You are", thêm dòng AI và "no phones" mà công cụ bỏ sót; CHƯA qua người soát, CHƯA đăng):
+```
+Title: Project Forge: Night Auditor
+You are the night auditor of a cargo deck on an ark ship. You walk the deck, read crates, cameras and logs, pin evidence on a case board and file a report of what you can prove. The free browser demo is shift one, 10 to 15 minutes by my estimate. Desktop browser, keyboard or gamepad, no phones. Code and story were written with Claude; the art is repainted by an image model from the game's own renders. [LINK]
+What I need from testers:
+1. Where did you stop, and what did you expect to happen there?
+2. What part of the detective work felt unclear or frustrating?
+```
