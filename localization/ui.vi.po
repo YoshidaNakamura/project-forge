@@ -373,28 +373,28 @@ msgid "pause"
 msgstr "tạm dừng"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
+msgid "They gave you my nights. Every bunk's shared; someone's asleep in yours."
 msgstr "Vậy là ca đêm của tôi giờ thuộc về bạn. Giường trên tàu ai cũng phải chia nhau, nên giường của bạn đã có người nằm rồi."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
-msgstr "Khoang C lạnh bốn độ, thở vào là niêm phong mờ hơi ngay. Xem chính cái niêm phong, đừng xem thẻ. Tuần trước tôi bắt được hai cái thẻ ghi sai."
+msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
+msgstr "Khoang C là bốn độ; hãy xem niêm phong, đừng xem thẻ. Tuần trước tôi bắt được hai thẻ sai."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
-msgstr "Camera ở Làn 2 chụp suốt đêm một lối đi trống trơn. Có đêm đồng hồ của nó lệch với nhật ký đúng một phút. Bên nào sai, tôi chưa bao giờ biết."
+msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
+msgstr "Camera ở Làn 2 chụp một khung hình cố định vài phút một lần. Lúc nào cũng vậy, nó và nhật ký không kể cùng một câu chuyện. Tôi chưa từng biết bên nào sai."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
-msgstr "Đi lại, đọc bao nhiêu cũng được, không mất gì. Còn mỗi lần XÁC NHẬN là ghi vào sổ dưới tên bạn, một đêm chỉ có bảy lần. Tuần đầu tôi phí mất hai lần."
+msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
+msgstr "Đi lại và đọc thoải mái, không mất phí. Một ca có bảy hành động, tối đa sáu lần là XÁC NHẬN, còn báo cáo dùng lần cuối. Nhật ký ký tên là NHẬT KÝ CA."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
-msgstr "Xong Khoang C họ sẽ luân chuyển bạn: Vòng trồng trọt B, rồi đến G. Áo khoác tôi vẫn còn mùi nước tái chế ở Vòng B. Họ giữ gì ở G thì chẳng ai nói cho tôi."
+msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."
+msgstr "Sau Khoang C, bạn chuyển sang Vòng trồng trọt B rồi G. Không ai bảo tôi họ giữ gì ở G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
-msgstr "Cuối ca bạn nộp báo cáo, và Ilyan, trưởng khoang, đọc từng dòng. Chỉ ghi những gì bạn chứng minh được."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
+msgstr "Cuối ca bạn nộp báo cáo. Tôi không biết ai đọc nó, cũng chẳng bao giờ có hồi đáp. Ilyan giờ chỉ còn là một bản ghi âm. Chỉ ghi những gì bạn chứng minh được."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"
