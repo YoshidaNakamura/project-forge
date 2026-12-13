@@ -501,3 +501,9 @@ https://gsmstudio.itch.io/project-forge
 - r/itchio: 0 bình luận. Topic itch Get Feedback: bài cập nhật của Minh đã lên 11:44, 0 trả lời (Asus đọc bằng curl 13:11).
 - Cả hai bài Reddit lúc 13:12 vẫn là code block, link không bấm được, chưa có đoạn khai AI, chưa bị gỡ (lời Grok).
 - Lỗi được kể tái hiện được bằng test: vùng với của SEAL C-17 là ô 24x24 dưới con dấu, đứng ở lối đi phía trên thì E không thấy gì (`tests/test_seal_reach.gd`, đỏ 4 kiểm trước khi sửa). Việc sửa: nhánh claude/seal-reach, Grok Build GB-SR1.
+
+### 5h, sửa SEAL C-17 và nháp trả lời (13/12 13:20–14:00)
+- Sửa: `scenes/cargo_room.tscn`, vùng với của SEAL C-17 từ Rect2(84, 100, 24, 24) thành Rect2(80, 80, 24, 44): đứng ở lối đi phía trên con dấu bấm E là được, chỗ phía dưới vẫn được. Test của Claude `tests/test_seal_reach.gd` (đỏ 4 kiểm trước khi sửa); code do Grok Build viết qua 3 lượt GB-SR1..3.
+- Hai vòng soát đều tìm ra lỗi thật và đã sửa: Copilot CP-SR1 (vùng rộng tới x 112 làm con dấu giành tiêu điểm của SEAL LAMP khi đi xuống cột bên phải); người soát ngữ cảnh mới (vùng tới x 108 vẫn giành ở dải x 117–120, ngay trên đèn). Bản cuối: từ x 117 trở đi con dấu ngoài tầm với (test kiểm bằng số). Bản cuối CHƯA có người ngoài soát lại (đã hết 2 vòng); suite `TESTS PASSED`.
+- Đổi lại: đứng sát mép phải con dấu (x 113–116) thì đèn trả lời, không phải con dấu. Ý "dấu chân trên sàn" của người chơi: chưa làm, chưa quyết.
+- Nháp trả lời bình luận (OpenCode OC-RP1, bản 1; CHƯA qua người soát; chỉ đúng khi bản sửa CHƯA lên itch, lên rồi thì đổi câu 2): "Thanks, that is a real bug and I can reproduce it: the seal only answers from below. A fix that lets it answer from the walkway above is written and tested, but it is not live yet. I noted the footprints idea too. Can I ask why you stopped after that first inspection, time or unclear next step?" Minh tự dán.
