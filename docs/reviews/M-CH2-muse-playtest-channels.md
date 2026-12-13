@@ -57,3 +57,8 @@ What I need from testers:
 2. What part of the detective work felt unclear or frustrating?
 ```
 - 14/12 02:10: 1 người soát ngữ cảnh mới (Sonnet) đối chiếu với itch-page.md: dòng khai AI ban đầu nói thiếu (DeepSeek, Cursor; chân dung và bìa không phải vẽ lại từ render; nhạc CC0), đã sửa như trên. Trang đó tự có ô "liked / bugs / one change / 1-5" nên không chép vào bài. Khi đăng cần kèm vài ảnh chụp. Vòng soát 1 trên 2.
+
+## Hai trang ví dụ "có người chơi thử": Asus đọc bằng curl 14/12 09:50
+- AI Game Universe, game "Dead Centre" (đăng 10 ngày trước): 1 nhận xét, từ tài khoản tên "aigamer", rất dài và đo từng chi tiết (cỡ mục tiêu 36px xuống 22px, thời gian tải dưới 2 giây). Không xác định được đó là người hay tài khoản của chính trang hoặc một AI (SUY ĐOÁN: giọng văn giống AI). Bằng chứng "người thật chơi thử" ở đây YẾU: 1 nhận xét, nguồn không rõ.
+- Playtested, game "Candlemoor Depths": 1 phản hồi được duyệt cho bản v1.31, nhãn "Bronze Tester", chơi trung bình 0,5 giờ, điểm gameplay 8,0/10. Trang tách "tester" khỏi "independent assessment" (chưa có). Cũng chỉ 1 người.
+- Kết luận cho việc chờ Minh: cả hai nơi mới cho thấy khoảng 1 phản hồi mỗi game trong 10 ngày. Đủ để thử rẻ (một bài đăng), không đủ để kỳ vọng nhiều người chơi.
