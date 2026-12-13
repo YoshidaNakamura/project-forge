@@ -141,6 +141,9 @@ size = Vector2(24, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_deskz"]
 size = Vector2(48, 44)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sealz"]
+size = Vector2(24, 44)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_y1s7a"]
 atlas = ExtResource("2_myxlr")
 region = Rect2(128, 0, 32, 48)
@@ -272,7 +275,8 @@ metadata/display_name = "SEAL C-17"
 metadata/frame_rect = Rect2(80, 80, 32, 32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionAnchors/SealC17" unique_id=1932788307]
-shape = SubResource("RectangleShape2D_s1s4c")
+position = Vector2(-4, -10)
+shape = SubResource("RectangleShape2D_sealz")
 
 [node name="SealLamp" type="Area2D" parent="InteractionAnchors" unique_id=1580334417]
 position = Vector2(128, 112)
