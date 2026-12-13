@@ -2461,7 +2461,10 @@ func _rumble(strength: float, seconds: float) -> void:
 
 func _refresh_duty_panel() -> void:
 	if hud != null and hud.has_method("show_duties"):
-		hud.show_duties(content.get("duties", []), chapter.flags, filing_ready())
+		# _on_committed refreshes after apply_interaction has recorded
+		# submit_report, so the filing line ticks on that same pass.
+		hud.show_duties(content.get("duties", []), chapter.flags, filing_ready(),
+				"submit_report" in chapter.applied_interactions)
 	_light_objectives()
 
 

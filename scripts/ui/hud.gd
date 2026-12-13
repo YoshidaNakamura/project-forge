@@ -214,7 +214,7 @@ func show_target_hint(text: String) -> void:
 ## is far enough along to file (`filing_ready`, Main's word) - the way it
 ## ends. This is the panel that answers "what does the shift want from me"
 ## without opening anything.
-func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> void:
+func show_duties(duties: Array, flags: Dictionary, filing_ready := false, filed := false) -> void:
 	_resolve_nodes()
 	if duty_label == null:
 		return
@@ -233,7 +233,11 @@ func show_duties(duties: Array, flags: Dictionary, filing_ready := false) -> voi
 		_duty_done[label] = done
 		all_done = all_done and done
 		lines.append("[%s] %s" % ["x" if done else " ", label])
-	if filing_ready:
+	if filed:
+		# The report is filed: same words, ticked, no key. The unfiled line
+		# below is unchanged, including when it lights.
+		lines.append("[x] " + tr(FILE_LINE).substr(4))
+	elif filing_ready:
 		# Offered since the last look, the line arrives lit like a tick.
 		if _duties_seen and not _filing_offered:
 			duty_flash_msec[tr(FILE_LINE).substr(4)] = Time.get_ticks_msec()

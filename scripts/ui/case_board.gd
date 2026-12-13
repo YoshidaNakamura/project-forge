@@ -72,7 +72,16 @@ func refresh_glyphs() -> void:
 func _reword_hint() -> void:
 	var hint := get_node_or_null("HintLabel") as Label
 	if hint != null:
-		hint.text = tr(HINT_MOUSE) if InputGlyphs.mouse else tr(HINT)
+		var row := tr(HINT_MOUSE) if InputGlyphs.mouse else tr(HINT)
+		# FILE has no evidence to move and ENTER opens the report, so this row
+		# keeps parts 1, 4 and 5 of the same translated line. Anything that
+		# does not split into five parts stays whole.
+		var focus: String = focus_order[wrapi(focus_index, 0, focus_order.size())] if not focus_order.is_empty() else ""
+		if focus == "report":
+			var parts := row.split(" · ")
+			if parts.size() == 5:
+				row = " · ".join(PackedStringArray([parts[0], parts[3], parts[4]]))
+		hint.text = row
 	_fit_hint_font_size()
 
 
