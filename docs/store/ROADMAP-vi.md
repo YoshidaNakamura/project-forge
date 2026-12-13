@@ -12,7 +12,7 @@ itch 30 ngày tới 11/12: 159 lượt xem, 47 lượt chơi web, 3 lượt tả
 | 1 | Người lạ chơi hết game (cổng mục 2) | người thật | 2 tuần đo | NGƯỜI THẬT |
 | 2 | Nhạc nền mới (Suno FREE cấm phát hành; Minh 12/12 00:50: KHÔNG mua Suno Pro, nhạc sinh bằng code đã bị chê) | Nhạc người làm, CC0, từ OpenGameArt: Minh nghe và chọn 3–4 bài (danh sách dưới bảng); Asus nhập | Minh 15 phút; Asus 3 giờ | MINH |
 | 3 | Chỗ bán: **ĐÃ CHỌN Epic Games Store, bản thường (không First Run)** — Minh 12/12 11:40, theo so sánh store-compare-vi.md (Epic thường giữ 100% tới 1 triệu USD/năm; không độc quyền) | Minh | xong | XONG |
-| 4 | Giá: **4,99 USD, giảm giá ra mắt còn 3,99 USD** — Minh 12/12 11:40, theo đề xuất Muse M-PR1 (giả thuyết, 65%; store-compare-vi.md mục Giá). Cổng 26/12 "≥1 người chọn giá từ 5 USD" đổi thành "≥1 người chọn giá từ 4,99 USD" | Minh | xong | XONG |
+| 4 | Giá: **3,99 USD** (Minh 13/12 22:24 ở phiên Asus: "hạ giá 3.99 đô"; có giảm giá ra mắt nữa không: chưa quyết). Trước đó: 4,99 USD, giảm giá ra mắt còn 3,99 USD — Minh 12/12 11:40, theo đề xuất Muse M-PR1 (giả thuyết, 65%; store-compare-vi.md mục Giá). Cổng 26/12 "≥1 người chọn giá từ 5 USD" đổi thành "≥1 người chọn giá từ 4,99 USD" | Minh | xong | XONG |
 | 5 | Mã hóa PCK: **BỎ** (Minh 12/12 12:23). Lý do: README của gore (https://github.com/figurophobia/gore) ghi "The Godot exporter embeds the 256 bit pack key inside the game binary", tự dò ra khóa AES, đã thử trên 4.7.1; "almost every commercial Godot game ships unencrypted" (Grok Bot G-PCK1, Asus đọc README). Script dựng template đã chạy thử thật (Grok Build GB-PCK1) để ở nhánh claude/pck-template, dùng lại nếu sau này cần (PR godot #115723 còn mở) | — | 0 giờ | BỎ |
 | 6 | Achievements: **KHÔNG làm cho bản phát hành** — Epic bản thường không bắt buộc (chỉ bắt với First Run hoặc khi game có achievements ở cửa hàng PC khác; requirements-overview, đọc 12/12). Lớp trong game (tracker, 13 thành tựu) giữ nguyên, trơ khi thiếu feature. Nhánh claude/eos-backend (backend + test, Grok Build) giữ lại, không gộp; Copilot lưu ý: cần SDK thật mới dùng được | — | 0 giờ | BỎ |
 | 7 | Trang cửa hàng: chữ, 5 ảnh 1920×1080, trailer (trailer cần nhạc mới) | Asus + công cụ | 6–8 giờ | nhạc (việc 2) |
@@ -40,7 +40,7 @@ Chưa qua cổng thì không trả phí ở đâu; đổi kênh tìm người ch
 Lưu ý khi đọc GoatCounter: bản web là demo ca 1, nên `ending` chỉ đếm người chơi bản đủ 3 ca; với demo, mốc xa nhất đo được là `shift1-filed` và `form-opened`.
 
 ## 3. Ngày phát hành đề xuất: **T5 28/01/2027**, kèm điều kiện
-- Chỗ bán (Epic thường) và giá (4,99, ra mắt 3,99) đã chốt 12/12. Cổng qua ngày 26/12 → mở tài khoản Epic, trả phí 100 USD 28/12 → giấy tờ xong khoảng 11/01 → nộp build 14/01 → phát hành 28/01.
+- Chỗ bán (Epic thường) và giá (3,99 từ 13/12; trước là 4,99, ra mắt 3,99) đã chốt. Cổng qua ngày 26/12 → mở tài khoản Epic, trả phí 100 USD 28/12 → giấy tờ xong khoảng 11/01 → nộp build 14/01 → phát hành 28/01.
 - Đến 05/01 phải xong: nhạc mới (việc 2; đang trên claude/music-oga). Mã hóa PCK (5) và achievements (6) đã bỏ (Minh 12/12).
 - Cổng trượt 26/12 → ngày phát hành lùi theo từng lần đọc cổng, không đặt ngày mới khi chưa có số.
 

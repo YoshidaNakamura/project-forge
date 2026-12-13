@@ -31,3 +31,5 @@ Nguồn: OpenCode OC-IN3 (DeepSeek V4.1 Flash Free), 12/12/2026 11:2x; Asus ché
 
 OpenCode chọn C ("mọi dòng đúng với game, móc câu không tốn gì; A đúng nhưng nhạt, B mất cái rợn").
 Asus đề xuất: C, nhưng sửa dòng 3 cho mơ hồ (không tên, không giờ) và bỏ "Ilyan's only a recording now". Còn là giả thuyết: chưa có người thật nghe băng.
+
+**Minh chọn C (13/12 22:24, phiên Asus, trả lời câu "A, B hay C; Asus nghiêng C, dòng 3 viết mơ hồ").** Làm: bản C, dòng 3 viết mơ hồ (không tên Mara, không giờ 23:14:02) để không lộ manh mối ca 1; các dòng khác giữ nguyên chữ C. Chưa sửa trong game; sửa xong dịch lại 8 ngôn ngữ.
