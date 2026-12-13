@@ -391,7 +391,7 @@ msgstr "走动巡看、想看多久就看多久，都不收费。一个班次共
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."
-msgstr "过了C舱，你要轮到B号培育环，再到G。至于G那边留着什么东西，从来没人对我说过。"
+msgstr "过了C舱，你就轮换到B号培育环，再到G。至于G那边留着什么东西，从来没人对我说过。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."

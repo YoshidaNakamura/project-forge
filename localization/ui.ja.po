@@ -375,7 +375,7 @@ msgstr "一時停止"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "They gave you my nights. Every bunk's shared; someone's asleep in yours."
-msgstr "そうか、私の夜勤はもうあなたのものだ。この船の寝台はみんな共用で、あなたの寝台にはもう誰かが寝てる。"
+msgstr "私の夜勤はもうあなたのものだ。この船の寝台はみんな共用で、あなたの寝台にはもう誰かが寝てる。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
@@ -383,11 +383,11 @@ msgstr "C区画は四度だ。封印を確認し、タグは見ない。先週�
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
-msgstr "レーン2のカメラは数分ごとに静止画を撮る。時に記録と食い違う。どちらが間違いか、私は学べなかった。"
+msgstr "レーン2のカメラは数分ごとに静止画を撮る。時に記録と食い違う。どちらが間違いか、私には分からなかった。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "歩いて好きなだけ読んでいい、タダだ。一交代は七回の行動、最大六回までが確定で、報告が最後を使う。記録は当直日誌と署名する。"
+msgstr "歩いて好きなだけ読んでいい、タダだ。一交代は七回の行動、最大六回までが確定で、報告が最後を使う。日誌はこれに当直日誌と署名する。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

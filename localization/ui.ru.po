@@ -383,11 +383,11 @@ msgstr "В отсеке C четыре градуса; смотрите на п�
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
-msgstr "Камера на линии 2 сохраняет кадр каждые несколько минут. Иногда у неё и журнала получается разная история. Так и не понял, который ошибался."
+msgstr "Камера на линии 2 сохраняет кадр каждые несколько минут. Иногда у неё и журнала получается разная история. Так и не понял, кто из них ошибался."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Ходите и читайте сколько хотите, это бесплатно. В смене семь действий, максимум шесть, ФИКСАЦИЯ, а отчёт забирает последний ход. Журнал подписывает это как ЖУРНАЛ СМЕНЫ."
+msgstr "Ходите и читайте сколько хотите, это бесплатно. В смене семь действий, максимум шесть из них ФИКСАЦИЯ, а отчёт забирает последний ход. Журнал подписывает это как ЖУРНАЛ СМЕНЫ."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."
@@ -395,7 +395,7 @@ msgstr "После отсека C вас переведут на кольцо в
 
 #: scripts/ui/intro_cutscene.gd
 msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "В конце подаёте рапорт. Я так и не узнал, кто его читает, ответ так и не пришёл. Ilyan теперь только запись. Записывайте только то, что можете доказать."
+msgstr "В конце подаёте отчёт. Я так и не узнал, кто его читает, ответ так и не пришёл. Ilyan теперь только запись. Записывайте только то, что можете доказать."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"
