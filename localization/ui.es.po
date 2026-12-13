@@ -378,7 +378,7 @@ msgstr "Así que te han dado mis noches. En esta nave todas las literas se compa
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
-msgstr "La bahía C está a cuatro grados; mira el precinto, no la etiqueta. La semana pasada pillé dos etiquetas mal."
+msgstr "La bahía C está a cuatro grados; mira el precinto, no la etiqueta. La semana pasada pillé dos etiquetas equivocadas."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."

@@ -374,7 +374,7 @@ msgstr "pausa"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "They gave you my nights. Every bunk's shared; someone's asleep in yours."
-msgstr "Então as minhas noites agora são suas. Nesta nave todo beliche é dividido: já tem alguém dormindo no seu."
+msgstr "Então te deram as minhas noites. Nesta nave todo beliche é dividido: já tem alguém dormindo no seu."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
