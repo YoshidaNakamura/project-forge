@@ -13,3 +13,20 @@ Câu hỏi người thật: người lạ đi xa nhất tới board-opened (12/1
 
 ## Dùng thế nào
 Không sửa game theo các giả thuyết này. Mốc đo hiện có (`scripts/app/milestone_ping.gd`): `first-commit`, `board-opened`, `first-pin`, `report-opened`, `shift1-filed`; chưa có mốc cho COMMIT thứ 2 tới thứ 5. Việc rẻ nhất trước: đọc số `first-pin` và `report-opened` trên GoatCounter (HP giữ số) để biết người chơi dừng trước hay sau khi ghim. Muốn biết người chơi dừng ở bước nào của 5 COMMIT thì cần thêm mốc giữa chừng (việc code, chờ Minh quyết vì là thay đổi vào bản công khai).
+
+## Số GoatCounter 11/12–14/12 (subagent đọc bảng gsmstudio.goatcounter.com lúc 02:45 ngày 14/12; số trên trang, không ước)
+| Mốc | Lượt |
+|---|---|
+| began | 5 |
+| first-move | 5 |
+| intro-skipped | 3 |
+| first-commit | 4 |
+| board-opened | 3 |
+| first-pin | 1 |
+| report-opened | 1 |
+| shift1-filed | 1 |
+| shift2-filed, shift3-filed, ending, form-opened | không có |
+
+Tổng 23 sự kiện: Úc 15, Nhật 4, Mỹ 4; Windows 19, macOS 4; nguồn dẫn không rõ.
+- Chỗ rơi lớn nhất: 3 lượt mở bảng, chỉ 1 lượt ghim. Khớp hướng "không biết làm gì với bảng", nhưng mẫu chỉ 5 lượt.
+- KHÔNG tách được người lạ với lượt của Minh hay của máy mình: bảng không cho biết mốc nào thuộc nước nào. Úc 15 sự kiện có thể gồm lượt của chính Minh (SUY ĐOÁN). Lượt Mỹ 4 sự kiện khớp lượt 13/12 đã ghi ở beta-post-pack.md (dừng ở first-commit). Vì vậy 1 lượt `shift1-filed` CHƯA được tính là người lạ nộp xong ca 1; cần Minh nói anh có tự chơi tới nộp báo cáo trong 11–14/12 không.
