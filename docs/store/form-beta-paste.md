@@ -123,6 +123,12 @@ For a full version with five shifts, how much would you be willing to pay? / V�
 ```
 Lựa chọn: `0` · `Under 5 USD / Dưới 5 USD` · `5-10 USD` · `Over 10 USD / Trên 10 USD`
 
+> NHÁP thay 13b (Asus 14/12 00:55; CHƯA sửa trên form thật, chờ Minh; chưa qua người soát). Lý do: câu đang dùng hỏi về "bản 5 ca" trong khi bản bán có 3 ca, và lựa chọn "Under 5 USD" gộp cả 1 USD lẫn 4,99 USD, nên cổng 26/12 "ít nhất 1 người chọn giá từ 3,99 USD" không đo được bằng câu này.
+> ```
+> The full game has three shifts (about 40 minutes, my estimate). What is the most you would pay for it? / Bản đủ có 3 ca (khoảng 40 phút, ước lượng). Bạn sẵn sàng trả nhiều nhất bao nhiêu?
+> ```
+> Lựa chọn: `0` · `About 2 USD / Khoảng 2 USD` · `About 4 USD / Khoảng 4 USD` · `About 6 USD / Khoảng 6 USD` · `More / Hơn nữa`
+
 **14. Paragraph**
 ```
 If you could change one thing about the game, what would it be? Bug reports go here too. / Nếu được đổi một điều, bạn đổi gì? Báo lỗi (nếu có) ghi ở đây.
