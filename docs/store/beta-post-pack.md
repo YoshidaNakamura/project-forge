@@ -514,7 +514,7 @@ https://gsmstudio.itch.io/project-forge
 - GoatCounter hôm nay (Asus đọc 15:16): không đổi so với 13:10, vẫn 1 lượt (Mỹ) với 4 mốc; chưa có lượt nào trên build 107 hay 108.
 - Grok G-RD5 (15:20, lời Grok): hai bài Reddit không đổi. 1 điểm là mức thường ở cả hai nơi: r/browser_gaming 13 bài mới nhất có trung vị 1 điểm, 0 bình luận, 12/13 bài không có bình luận nào (bài Forge là bài duy nhất có); r/itchio 12 bài mới nhất trung vị 1 điểm, 0 bình luận, 10/12 không có bình luận. Hai bài có bình luận ở r/itchio đều là bài video, một bài có tiêu đề là câu hỏi ngắn. Grok không đọc được 2–3 bài cuối mỗi danh sách.
 
-## 5i. Devlog itch cho build 105–108 (OpenCode OC-DV2 13/12 15:17; 1 người soát ngữ cảnh mới 16:07, sửa 5 chỗ sai sự thật; CHƯA đăng)
+## 5i. Devlog itch cho build 105–108 (OpenCode OC-DV2 13/12 15:17; 1 người soát ngữ cảnh mới 16:07, sửa 5 chỗ sai sự thật; ĐÃ ĐĂNG 13/12 16:13, Minh nói "Đăng đi" ở phiên Asus 16:12, loại General Update, bật bình luận: https://gsmstudio.itch.io/project-forge/devlog/1857006/builds-105-108-three-spots-where-testers-got-stuck)
 Người soát bắt: tiêu đề gán sửa bàn audit cho build 108 (thật ra build 105); "two testers stopped at the audit terminal" sai (mỗi người kẹt một chỗ: gate-2612-options-vi.md mục jam, và 5h); "of other devs" và "Nobody has finished" không chứng minh được. Bản đã sửa:
 
 Title: Builds 105-108: three spots where testers got stuck
