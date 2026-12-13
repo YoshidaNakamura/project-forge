@@ -451,3 +451,39 @@ https://gsmstudio.itch.io/project-forge
 ```
 "I'll play yours myself" là lời hứa của Minh: chỉ dán khi Minh định tự chơi.
 
+
+## 5h. Ba bài dán sẵn cho kênh người lạ (HP soạn 13/12, 1 người soát ngữ cảnh mới; Minh tự dán)
+Nguồn kênh: `AI-Automation\research\thanh-loc-2026-11-08\86-KENH-NGUOI-LA.md` F15, F16 và itch Get Feedback. HP đã kiểm `action_budget` 7 trong `content/chapter_*.json`. CHƯA đăng. Chờ Minh: câu giá "free while I test it, 4.99 USD later" là lời hứa về tiền; "10-15 min" chưa đo trên người thật; Asus chưa đọc luật r/itchio và r/browser_gaming trong ngày đăng.
+
+### A. r/itchio
+Title: Free browser detective demo (10-15 min): where do you stop on the case board?
+
+I'm one student making Project Forge, a pixel-art detective game on itch.io. You are the night auditor on a ship. A seal in Cargo Bay C was cut and the log blames a worker. Walking and reading cost nothing; a shift gives you 7 logged actions. You pin evidence on a case board and file only what you can prove.
+
+Made with AI: story and code mostly written with Claude (plus DeepSeek and Cursor); room art, portraits and cover are Gemini images repainted from the game's own pixel art; music is four CC0 tracks by human composers; the translations are machine-made.
+
+Play free in the browser (shift one, 10-15 min, keyboard or gamepad, mouse on the board): https://gsmstudio.itch.io/project-forge
+The same page has a Windows build with all three shifts (free while I test it, 4.99 USD later; unsigned, so Windows will warn).
+
+My anonymous counter has not seen anyone finish shift one yet. If you try it: where did you stop, and what did you expect to happen there?
+
+### B. r/browser_gaming
+Title: Project Forge: a short pixel detective game in your browser. Audit a night shift, file only what you can prove
+
+Project Forge is a free detective game that runs in the browser, nothing to install: https://gsmstudio.itch.io/project-forge
+
+You are the night auditor on a ship. A seal in Cargo Bay C was cut and the log names a worker. Walking the deck, reading logs and talking to the crew cost nothing, but each shift has only 7 logged actions. You pin evidence on a case board and file a conclusion only when the board backs it up. The game doesn't tell you whether you were right until the end.
+
+The browser demo is shift one, about 10-15 minutes. Keyboard or gamepad, mouse on the board; no phone support. A Windows build on the same page has all three shifts and four endings (free while I test it, 4.99 USD later).
+
+I'm one student and this is my first game. One question: where did you get stuck or stop?
+
+Disclosure: AI-heavy. Story and code mostly written with Claude (plus DeepSeek and Cursor); room art, portraits and cover are Gemini images repainted from the game's own pixel art; music is four CC0 tracks by human composers; the translations are machine-made.
+
+### C. itch Get Feedback: viết tiếp trong topic cũ https://itch.io/t/7345084/is-the-deduction-fair-free-browser-mystery-40-60-min-open-beta
+
+Update, 13 December: the browser demo is now shift one only (10-15 min), and an empty case board now tells you that evidence comes from a COMMIT. The Windows build on the same page has all three shifts and four endings (free while I test it, 4.99 USD later; unsigned, so Windows will warn).
+
+My anonymous counter has not seen anyone finish shift one yet, so I'm asking a narrower question than before: where did you stop, and what did you expect to happen there? One line is enough.
+
+https://gsmstudio.itch.io/project-forge
