@@ -544,6 +544,6 @@ Three testers got stuck this week: one at the audit terminal, one at SEAL C-17, 
 ```
 Browser demo: shift one of three, free.
 Windows build: all three shifts, free while I test it, then 3.99 USD (no date set).
-ProjectForge.exe below: one unsigned .exe, no installer. If Windows warns, click More info, then Run anyway. Smart App Control blocks it; use the browser demo. Three shifts, about 40 minutes (my estimate), saves as you go. It does not load the browser demo's save.
+ProjectForge.exe below: one unsigned .exe, no installer. If Windows warns, click More info, then Run anyway. If Smart App Control is on, Windows blocks it; use the browser demo. Three shifts, about 40 minutes (my estimate), saves as you go. It does not load the browser demo's save.
 ```
-
+- 14/12 02:10: người soát ngữ cảnh mới (Sonnet) đối chiếu ba dòng nháp trên với itch-page.md và ROADMAP: 1 lỗi (câu Smart App Control nói như luôn chặn), đã sửa; các dữ kiện khác khớp. Vòng soát 1 trên 2. Vẫn CHƯA đăng.

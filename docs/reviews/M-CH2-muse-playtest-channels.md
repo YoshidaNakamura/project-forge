@@ -51,8 +51,9 @@ Run Playtested in parallel the same week for structured reports, and avoid the G
 - NHÁP bài đăng (Copilot CLI AGU1, 0,21 credit; Asus sửa "I am" thành "You are", thêm dòng AI và "no phones" mà công cụ bỏ sót; CHƯA qua người soát, CHƯA đăng):
 ```
 Title: Project Forge: Night Auditor
-You are the night auditor of a cargo deck on an ark ship. You walk the deck, read crates, cameras and logs, pin evidence on a case board and file a report of what you can prove. The free browser demo is shift one, 10 to 15 minutes by my estimate. Desktop browser, keyboard or gamepad, no phones. Code and story were written with Claude; the art is repainted by an image model from the game's own renders. [LINK]
+You are the night auditor of a cargo deck on an ark ship. You walk the deck, read crates, cameras and logs, pin evidence on a case board and file a report of what you can prove. The free browser demo is shift one, 10 to 15 minutes by my estimate. Desktop browser, keyboard or gamepad, no phones. Story and most of the code were written with Claude (some features with DeepSeek and Cursor). Room backdrops are repainted by Gemini from the game's own renders; portraits and cover are also AI images; music is CC0 tracks by human composers. [LINK]
 What I need from testers:
 1. Where did you stop, and what did you expect to happen there?
 2. What part of the detective work felt unclear or frustrating?
 ```
+- 14/12 02:10: 1 người soát ngữ cảnh mới (Sonnet) đối chiếu với itch-page.md: dòng khai AI ban đầu nói thiếu (DeepSeek, Cursor; chân dung và bìa không phải vẽ lại từ render; nhạc CC0), đã sửa như trên. Trang đó tự có ô "liked / bugs / one change / 1-5" nên không chép vào bài. Khi đăng cần kèm vài ảnh chụp. Vòng soát 1 trên 2.
