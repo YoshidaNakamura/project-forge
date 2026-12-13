@@ -12,4 +12,4 @@ Câu hỏi người thật: người lạ đi xa nhất tới board-opened (12/1
 3. Hai COMMIT phụ không dùng được cho báo cáo (`valid_for_report: false`) nhưng trông như việc điều tra cần làm.
 
 ## Dùng thế nào
-Không sửa game theo các giả thuyết này. Mốc đo hiện có nhảy từ `board-opened` thẳng tới `shift1-filed`; muốn biết người chơi dừng ở bước nào của 5 COMMIT thì cần thêm mốc giữa chừng (việc code, chờ Minh quyết vì là thay đổi vào bản công khai).
+Không sửa game theo các giả thuyết này. Mốc đo hiện có (`scripts/app/milestone_ping.gd`): `first-commit`, `board-opened`, `first-pin`, `report-opened`, `shift1-filed`; chưa có mốc cho COMMIT thứ 2 tới thứ 5. Việc rẻ nhất trước: đọc số `first-pin` và `report-opened` trên GoatCounter (HP giữ số) để biết người chơi dừng trước hay sau khi ghim. Muốn biết người chơi dừng ở bước nào của 5 COMMIT thì cần thêm mốc giữa chừng (việc code, chờ Minh quyết vì là thay đổi vào bản công khai).
