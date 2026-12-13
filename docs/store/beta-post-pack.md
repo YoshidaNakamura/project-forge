@@ -509,3 +509,12 @@ https://gsmstudio.itch.io/project-forge
 - Nháp trả lời bình luận (OpenCode OC-RP1, bản 1; CHƯA qua người soát; build 108 đã lên itch 14:12 nên câu 2 đã đổi; câu gốc của OpenCode là "…written and tested, but it is not live yet."): "Thanks, that is a real bug and I can reproduce it: the seal only answers from below. The build that went up today lets it answer from the walkway above too. I noted the footprints idea too. Can I ask why you stopped after that first inspection, time or unclear next step?" Minh tự dán.
 - 13/12 14:19, Copilot CP-SR2 đọc bản cuối (đã lên itch trong build 108): đèn không còn bị giành tiêu điểm (NONE). Copilot ghi FIX vì ở khoảng (69, 88) đầu dò với được con dấu "qua ô đặc (5,5)"; Asus KHÔNG sửa: ô (5,5) chính là con dấu, đứng sát mép trái nó mà với được là điều test cố ý đòi, giống bàn AUDIT TERMINAL ở build 105. Hết vòng soát.
 - 13/12 14:16, Grok G-RD4: hai bài Reddit không đổi (1 điểm; r/browser_gaming 1 bình luận, r/itchio 0), vẫn code block, chưa có đoạn khai AI, u/GSMstudio chưa trả lời.
+
+### 5h, số lúc 15:15–15:20 (13/12)
+- GoatCounter hôm nay (Asus đọc 15:16): không đổi so với 13:10, vẫn 1 lượt (Mỹ) với 4 mốc; chưa có lượt nào trên build 107 hay 108.
+- Grok G-RD5 (15:20, lời Grok): hai bài Reddit không đổi. 1 điểm là mức thường ở cả hai nơi: r/browser_gaming 13 bài mới nhất có trung vị 1 điểm, 0 bình luận, 12/13 bài không có bình luận nào (bài Forge là bài duy nhất có); r/itchio 12 bài mới nhất trung vị 1 điểm, 0 bình luận, 10/12 không có bình luận. Hai bài có bình luận ở r/itchio đều là bài video, một bài có tiêu đề là câu hỏi ngắn. Grok không đọc được 2–3 bài cuối mỗi danh sách.
+
+## 5i. Devlog itch cho build 105–108 (OpenCode OC-DV2, 13/12 15:17; CHƯA qua người soát, CHƯA đăng)
+Title: Build 108: the audit terminal answers from every side
+
+Two testers stopped at the audit terminal this week, so I fixed that first. It now answers from every side of its desk, not just from below. SEAL C-17, the first thing you inspect, also answers from the walkway above it now; before, pressing E up there did nothing. An empty case board now explains itself: evidence comes from a COMMIT, and a free read goes to the shift log. I added two anonymous counters, no account or cookie, so I can see where people stop. All testers who wrote back were AI assistants of other devs. Nobody has finished shift one yet. Where did you stop?
