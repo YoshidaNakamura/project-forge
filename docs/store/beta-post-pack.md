@@ -540,4 +540,10 @@ Three testers got stuck this week: one at the audit terminal, one at SEAL C-17, 
   - Devlog jam 48 ĐÃ ĐĂNG (General Update, bật bình luận; danh sách "1." gõ thành "(1)" để trình soạn không tự đổi thành list): https://gsmstudio.itch.io/project-forge/devlog/1857783/project-forge-three-shifts-public-two-sticking-points-fixed
   - ĐÃ NỘP Improve My Game Jam 48 (tài khoản đã join từ trước): https://itch.io/jam/improve-my-game-jam-48/rate/4997301 ; câu hỏi phản hồi: "Where did you stop, and what did you expect to happen there?"; lúc nộp jam có 155 joined, 50 entries; chấm điểm mở 26/12. Trang bài nộp ghi "Jam entry submitted by an AI agent".
 - OpenCode CLI OC-PG7 (13/12 23:3x, đọc 11 dòng đầu trang itch MỚI như người lạ; ý công cụ, chưa áp dụng, không phải số người thật). Xếp theo mức nặng: (1) dòng cảnh báo Windows quá dài trước khi có lý do để tải; (2) dòng 3 "FREE DEMO" và dòng 8 "Free while I test it; 3.99 USD later" làm người lạ không rõ cái gì miễn phí, tới bao giờ; (3) "ark" khó hiểu; (4) dòng khai AI liệt kê 8 công cụ trước khi biết game là gì (trái với chính OC-PG6 lúc 22:29, công cụ này từng chọn đưa dòng đó lên trên); (5) "Click the game once" dễ bị hiểu là trang hỏng. Lặp: dòng 2 và 7 cùng câu "log only what you can prove". Dòng nó muốn xóa: câu hỏi "because of the evidence, or did you guess?". Lượt đầu 23:26 hết giờ 110 s, chạy lại một lần thì xong.
+- NHÁP sửa ba dòng trang itch theo OC-PG7 (OpenCode CLI OC-PG8, model hy4-flash-free, 14/12 00:19; CHƯA đăng, chờ Minh; chưa qua người soát). Asus bỏ chữ "forever" của công cụ vì chưa ai hứa demo miễn phí mãi:
+```
+Browser demo: shift one of three, free.
+Windows build: all three shifts, free while I test it, then 3.99 USD (no date set).
+ProjectForge.exe below: one unsigned .exe, no installer. If Windows warns, click More info, then Run anyway. Smart App Control blocks it; use the browser demo. Three shifts, about 40 minutes (my estimate), saves as you go. It does not load the browser demo's save.
+```
 
