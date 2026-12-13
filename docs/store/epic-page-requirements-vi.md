@@ -26,7 +26,8 @@ Nguồn: Grok Bot G-EP1 12/12/2026 12:2x, đọc docs dev.epicgames.com (nhãn S
 **Giá (ASUS đọc 12/12 trên pricing-overview và manage-discounts):**
 - "If you change an offer or web shop item price, you cannot change it again within 30 days."
 - "For custom discounts and preset campaigns, the discount rate must be a value between 5% and 95%." ; "Post-release discounts cannot exceed 30 consecutive days." ; "You can't discount an offer for more than 46 days total during any 90-day window."
-- Hệ quả cho kế hoạch Minh (4,99, ra mắt 3,99): đặt giá gốc 4,99 và một đợt giảm 20% từ ngày phát hành, tối đa 30 ngày. Hợp lệ. Sau đợt giảm phải nghỉ ít nhất bằng độ dài đợt đó (đợt 8 ngày trở lên).
+- CẬP NHẬT 14/12: Minh chốt giá 3,99 USD ngày 13/12 22:24 (giảm giá ra mắt: chưa quyết). Giá gốc trên Epic sẽ là 3,99; mọi con số "4,99" trong file này và trong epic-page-copy.md là phân tích theo giá cũ, giữ làm lịch sử. Theo số đã có ở dưới: 3,99 cho khoảng 40 phút (ước lượng, chưa đo) là 5,99 USD/giờ, vẫn cao hơn trung vị khoảng 3 USD/giờ của mẫu 3 game. Chữ trang cửa hàng (epic-page-copy.md) không nêu giá nên không phải sửa.
+- (Cũ) Hệ quả cho kế hoạch Minh (4,99, ra mắt 3,99): đặt giá gốc 4,99 và một đợt giảm 20% từ ngày phát hành, tối đa 30 ngày. Hợp lệ. Sau đợt giảm phải nghỉ ít nhất bằng độ dài đợt đó (đợt 8 ngày trở lên).
 Nguồn: https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/content-ratings/pricing-overview , https://dev.epicgames.com/docs/epic-games-store/sales-and-marketing/sales/manage-discounts
 
 **Dễ sai nhất (Grok):** quên library images; ảnh offer và key art vượt IARC 7 (cảnh máu/xác bị trả về); short description 280 ký tự gồm mọi ngôn ngữ, bản Anh nên ~200; logo/chữ trên trang/âm thanh trailer phải tiếng Anh; làm IARC xong trong 3 giờ.
