@@ -370,27 +370,27 @@ msgid "pause"
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
+msgid "They gave you my nights. Every bunk's shared; someone's asleep in yours."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
+msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
+msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
+msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
+msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd

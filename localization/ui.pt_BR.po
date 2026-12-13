@@ -373,28 +373,28 @@ msgid "pause"
 msgstr "pausa"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "They gave you my nights, then. Every bunk on this ship is shared; someone's asleep in yours already."
+msgid "They gave you my nights. Every bunk's shared; someone's asleep in yours."
 msgstr "Então as minhas noites agora são suas. Nesta nave todo beliche é dividido: já tem alguém dormindo no seu."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Bay C sits at four degrees and the seals fog up if you breathe on them. Check the seal, not its tag. I caught two wrong tags last week."
-msgstr "O porão C fica a quatro graus e os lacres embaçam se você respirar perto. Olhe o lacre, não a etiqueta. Semana passada achei duas etiquetas erradas."
+msgid "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."
+msgstr "O porão C fica a quatro graus; olhe o lacre, não a etiqueta. Semana passada achei duas etiquetas erradas."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Lane 2's camera keeps stills of an empty aisle all night. Some nights its clock and the log are a minute apart. I never found out which was wrong."
-msgstr "A câmera da via 2 fotografa um corredor vazio a noite inteira. Às vezes o relógio dela e o registro diferem um minuto. Nunca descobri qual errava."
+msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."
+msgstr "A câmera da via 2 tira uma imagem fixa a cada poucos minutos. Às vezes ela e o registro contam histórias diferentes. Nunca aprendi qual estava errado."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. Every COMMIT goes in the log under your name, and you get seven a night. I wasted two my first week."
-msgstr "Andar e ler não custa nada. Cada vez que você aperta CONFIRMAR, isso vai para o registro com o seu nome, e são sete por noite. Desperdicei duas na primeira semana."
+msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
+msgstr "Andar e ler à vontade é de graça mesmo, sim. Um turno tem sete ações; no máximo seis são um toque em CONFIRMAR, e o relatório usa a última. O registro assina como DIÁRIO DO TURNO."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "After Bay C they rotate you: Growth Ring B, then G. My jacket still smells of Ring B's reclaim water. Nobody ever told me what they keep on G."
-msgstr "Depois do porão C, eles fazem rodízio: Anel de Cultivo B, depois G. Minha jaqueta ainda cheira à água de reúso do anel B. Ninguém nunca me disse o que guardam no G."
+msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."
+msgstr "Depois do porão C, você vai para o Anel de Cultivo B e depois G. Ninguém me disse o que guardam em G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report, and Ilyan, the bay super, reads every line. Log only what you can prove."
-msgstr "No fim você entrega um relatório, e o Ilyan, chefe do porão, lê cada linha. Registre só o que puder provar."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
+msgstr "No fim você entrega um relatório. Nunca soube quem o lia; nunca chegou resposta. Ilyan agora é só uma gravação. Registre só o que puder provar."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"
