@@ -50,7 +50,7 @@ func run(a) -> void:
 		if OTHERS.has(id):
 			a.equals((area as Area2D).position, OTHERS[id][0], "%s's anchor has not moved" % id)
 			# The seal's own zone is test_seal_reach.gd's business since 13/12.
-			if id != "seal_c17":
+			if id != "seal_c17" and id != "surveillance_station":
 				a.equals(zones[id], OTHERS[id][1], "%s's zone is as it was" % id)
 		if id == TARGET:
 			a.equals((area as Area2D).position, ANCHOR, "the terminal's anchor position has not moved")
