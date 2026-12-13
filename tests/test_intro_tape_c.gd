@@ -36,8 +36,11 @@ func run(a) -> void:
 	var frames: Array = consts.get("FRAMES", [])
 	a.equals(frames.size(), WANT.size(), "tape: six frames")
 	var english: Array[String] = []
+	var seen := {}
 	for frame in frames:
 		var id := String(frame.get("id", ""))
+		a.is_true(not seen.has(id), "tape: frame '%s' appears once" % id)
+		seen[id] = true
 		var text := String(frame.get("text", ""))
 		english.append(text)
 		a.is_true(WANT.has(id), "tape: frame '%s' is one of the six" % id)
