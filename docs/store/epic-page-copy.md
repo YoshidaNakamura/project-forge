@@ -69,3 +69,9 @@ Support: email [SUPPORT EMAIL]. GSMstudio is one person, so email is the way to 
 - Trung vị Grok tính lại: khoảng 3,00–3,15 USD/giờ từ 3 dòng có độ dài; Forge 4,99 cho 40 phút là 7,49 USD/giờ, gấp khoảng 2,4 lần. Mẫu chỉ 3 dòng và độ dài của Forge chưa đo, nên đây là giả thuyết.
 - Epic: Grok ghi hai game Murder Is Game Over có bán trên Epic giá 4,99 (SEEN theo lời Grok; Asus chưa kiểm).
 - Grok tự khai đã chạy nhầm 1 lệnh shell (`echo`, không sửa gì) dù prompt cấm.
+
+## Người mua đọc, lượt 2 (OpenCode CLI OC-EP4, model hy4-flash-free, 14/12 01:29; AI đọc, KHÔNG tính là người thật; chưa sửa gì vào chữ)
+Công cụ so chữ trang với một danh sách dữ kiện do Asus viết. 7 điểm; Asus xếp lại:
+- Đáng sửa (đúng với game, làm trang thật hơn): (a) "Eight of the nine languages are machine translated." nên thêm ý chưa có người bản ngữ đọc; (b) "seven logged actions each, one report a shift" dễ hiểu thành 7 hành động rồi thêm báo cáo, trong khi báo cáo chiếm hành động thứ bảy (`report_only` ở hành động 6).
+- Nhỏ: nói rõ không lồng tiếng; lưu trên máy, không đồng bộ cloud; chỉ Windows.
+- Bỏ: "ark ship" và "mouse works in menus, the board and the report" bị báo sai chỉ vì danh sách dữ kiện của Asus viết thiếu, không phải lỗi của trang.
