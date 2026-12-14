@@ -62,3 +62,15 @@ What I need from testers:
 - AI Game Universe, game "Dead Centre" (đăng 10 ngày trước): 1 nhận xét, từ tài khoản tên "aigamer", rất dài và đo từng chi tiết (cỡ mục tiêu 36px xuống 22px, thời gian tải dưới 2 giây). Không xác định được đó là người hay tài khoản của chính trang hoặc một AI (SUY ĐOÁN: giọng văn giống AI). Bằng chứng "người thật chơi thử" ở đây YẾU: 1 nhận xét, nguồn không rõ.
 - Playtested, game "Candlemoor Depths": 1 phản hồi được duyệt cho bản v1.31, nhãn "Bronze Tester", chơi trung bình 0,5 giờ, điểm gameplay 8,0/10. Trang tách "tester" khỏi "independent assessment" (chưa có). Cũng chỉ 1 người.
 - Kết luận cho việc chờ Minh: cả hai nơi mới cho thấy khoảng 1 phản hồi mỗi game trong 10 ngày. Đủ để thử rẻ (một bài đăng), không đủ để kỳ vọng nhiều người chơi.
+
+## M-CH3 (Muse, 14/12/2026 11:32–11:42): nơi xin chơi thử có ví dụ được người chơi trả lời (lời khai của Muse; Asus không mở được reddit.com để kiểm, CHƯA KIỂM)
+Câu hỏi người thật: 6 ngày đăng, 0 người thật trả lời; đăng tiếp ở đâu. Muse chỉ giữ 3 nơi có luật đọc được và một ví dụ trong 30 ngày có từ 3 trả lời của người đã chơi:
+- r/SideProject, https://www.reddit.com/r/SideProject/ . Luật AI: NOT FOUND (có megathread "Share your Not-AI projects", không phải lệnh cấm). Luật tự quảng bá: NOT FOUND. Ví dụ: https://www.reddit.com/r/SideProject/comments/1xzoy0j/i_made_a_3d_pok%C3%A9mon_game_you_can_play_in_your/ (18/11, 93 bình luận, ít nhất 6 người đã chơi; game trình duyệt có khai AI).
+- r/IndieDev, https://www.reddit.com/r/IndieDev/ . Luật AI: NOT FOUND. Tự quảng bá: "there are no strict rules here, use common sense when you post". Cổng: "Users that are less than 7 days old cannot post to the subreddit", cộng 20 comment karma. Ví dụ: https://www.reddit.com/r/IndieDev/comments/1yd8i8w/would_a_post_by_this_door_help_more_people_get/ (05/12, 39 bình luận, ít nhất 7 người đã chơi).
+- r/betatests, https://www.reddit.com/r/betatests/ . Luật AI: NOT FOUND. Tự quảng bá: "If you have your own product and are looking for testers, feel free to post it here! All products are welcome." Ví dụ: https://www.reddit.com/r/betatests/comments/1xwh091/web_can_you_get_a_usable_sprite_sheet_from_this/ (15/11, 10 bình luận, 3 người đã thử; công cụ web, không phải game).
+- Đã xem, không có ví dụ đạt: r/alphaandbetausers, r/IMadeThis, r/TestMyApp, r/pointandclick ("Only approved users may post in this community."), itch.io Devlogs, Show HN. Bluesky: NOT READ (tường đăng nhập).
+- Muse đề xuất đăng trước ở r/SideProject, tự chấm 65%. Chưa quyết: kênh mới ngoài file 50 cần Minh duyệt.
+
+## Nháp trả lời bình luận r/browser_gaming về biển C-17 (OpenCode CLI hy4-flash-free, 14/12 11:42; Minh tự đăng; chưa qua người soát)
+1. Thanks for the detailed report, really helps. I'm checking the C-17 interaction when you approach the glowing sign from above right now. Quick question: which browser were you using when you pressed E and nothing happened?
+2. Appreciate you taking the time to test this, thanks. I'm looking into the C-17 sign interaction from above today. One thing that would help: were you playing with keyboard or mouse when you tried pressing E?
