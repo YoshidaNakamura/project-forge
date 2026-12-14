@@ -74,3 +74,10 @@ Câu hỏi người thật: 6 ngày đăng, 0 người thật trả lời; đăn
 ## Nháp trả lời bình luận r/browser_gaming về biển C-17 (OpenCode CLI hy4-flash-free, 14/12 11:42; Minh tự đăng; chưa qua người soát)
 1. Thanks for the detailed report, really helps. I'm checking the C-17 interaction when you approach the glowing sign from above right now. Quick question: which browser were you using when you pressed E and nothing happened?
 2. Appreciate you taking the time to test this, thanks. I'm looking into the C-17 sign interaction from above today. One thing that would help: were you playing with keyboard or mouse when you tried pressing E?
+
+## Grok Bot kiểm lời Muse M-CH3 (14/12 12:11–12:13, đọc .json công khai của Reddit; lời khai của công cụ thứ hai, Asus vẫn không tự mở được reddit.com)
+- Ví dụ r/SideProject (bài 18/11): ngày, 93 bình luận, điểm 313 và câu khai AI ("I used AI tools for coding, some UI artwork, and help wording this post.") ĐÚNG. Nhưng "ít nhất 6 người đã chơi" KHÔNG kiểm được: chỉ 1 bình luận nói rõ đã chơi ("This was fun, thanks for spending the time to build"); phần lớn bàn về DMCA và vibe coding.
+- r/SideProject không có luật về AI hay tự quảng bá: ĐÚNG (https://www.reddit.com/r/SideProject/about/rules.json trả về danh sách rỗng).
+- r/IndieDev "tài khoản dưới 7 ngày không được đăng, 20 comment karma": SAI theo luật công khai (rules.json chỉ có một luật "Capsule Comparison Post Ban, Except on Wednesdays"); ngưỡng AutoModerator ẩn thì không đọc được.
+- Bài game trình duyệt miễn phí của dev một mình ở r/SideProject trong 14 ngày có từ 5 bình luận: KHÔNG TÌM THẤY (tìm hết giờ 2 lần; 13 bài đầu tháng không có game trình duyệt nào).
+- Kết luận của Asus: bằng chứng cho r/SideProject yếu hơn lời Muse (1 người chơi được xác nhận, không phải 6; không có ví dụ game trình duyệt gần đây). Chưa đủ để đề xuất kênh mới.
