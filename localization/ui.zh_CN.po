@@ -390,8 +390,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "2号通道的摄像头每隔几分钟会留下一张静止画面。有时摄像头记录的画面和日志记下的内容并不一致。我一直没弄明白到底是哪一边出了错。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "走动巡看、想看多久就看多久，都不收费。一个班次共有七次行动，最多六次可以按下执行，报告则要占用最后一次行动。日志会给这条记录署上值班日志这个名字。"
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "走动巡看、想看多久就看多久，都不收费。一个班次共有七次行动：最多六次执行，然后是报告。你找到的一切都会记进值班日志。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

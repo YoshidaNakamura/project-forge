@@ -389,8 +389,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "Die Kamera in Bahn 2 hält alle paar Minuten ein Standbild fest. Manchmal erzählen sie und das Protokoll nicht dieselbe Geschichte. Was davon falsch war, erfuhr ich nie."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Gehen und lesen, so viel Sie wollen, ist kostenlos. Eine Schicht hat sieben Aktionen; höchstens sechs sind ein Druck auf FESTLEGEN, die letzte gehört dem Bericht. Das Protokoll unterzeichnet mit SCHICHTPROTOKOLL."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "Gehen und lesen, so viel Sie wollen, ist kostenlos. Eine Schicht hat sieben Aktionen: bis zu sechs Mal FESTLEGEN, dann der Bericht. Das SCHICHTPROTOKOLL hält alles fest, was Sie finden."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

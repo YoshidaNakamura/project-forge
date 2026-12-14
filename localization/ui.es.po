@@ -389,8 +389,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "La cámara del carril 2 toma una imagen fija cada pocos minutos. A veces ella y el registro no cuentan lo mismo. Nunca supe cuál estaba equivocado."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Caminar y leer todo lo que quieras es gratis. Un turno tiene siete acciones; como máximo seis son una pulsación en CONFIRMAR, y el informe usa la última. El registro lo firma como BITÁCORA DEL TURNO."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "Caminar y leer todo lo que quieras es gratis. Un turno tiene siete acciones: hasta seis veces CONFIRMAR y después el informe. Todo lo que encuentres queda en la BITÁCORA DEL TURNO."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

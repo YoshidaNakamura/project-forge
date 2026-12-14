@@ -390,8 +390,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "Камера на линии 2 сохраняет кадр каждые несколько минут. Иногда у неё и журнала получается разная история. Так и не понял, кто из них ошибался."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Ходите и читайте сколько хотите, это бесплатно. В смене семь действий, максимум шесть из них ФИКСАЦИЯ, а отчёт забирает последний ход. Журнал подписывает это как ЖУРНАЛ СМЕНЫ."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "Ходите и читайте сколько хотите, это бесплатно. В смене семь действий: до шести раз ФИКСАЦИЯ, потом отчёт. Всё, что найдёте, попадает в ЖУРНАЛ СМЕНЫ."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

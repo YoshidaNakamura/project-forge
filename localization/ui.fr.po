@@ -389,8 +389,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "La caméra de la voie 2 prend une image fixe toutes les quelques minutes. Parfois, elle et le registre ne racontent pas la même histoire. Je n'ai jamais su lequel avait tort."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Marcher et lire autant que vous voulez, c'est gratuit. Un quart comprend sept actions; au plus six sont une pression sur VALIDER, et le rapport prend la dernière. Le journal le signe JOURNAL DE QUART."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "Marcher et lire autant que vous voulez, c'est gratuit. Un quart comprend sept actions, jusqu'à six fois VALIDER, puis le rapport. Tout ce que vous trouvez va dans le JOURNAL DE QUART."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

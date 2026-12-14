@@ -390,8 +390,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "レーン2のカメラは数分ごとに静止画を撮る。時に記録と食い違う。どちらが間違いか、私には分からなかった。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "歩いて好きなだけ読んでいい、タダだ。一交代は七回の行動、最大六回までが確定で、報告が最後を使う。日誌はこれに当直日誌と署名する。"
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "歩いて好きなだけ読んでいい、タダだ。一交代は七回の行動。確定は最大六回、そのあとに報告だ。見つけたものは全部当直日誌に残る。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

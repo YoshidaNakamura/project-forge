@@ -8,6 +8,9 @@ extends RefCounted
 ## recorded in that file: the camera line stays vague (no name, no time: the
 ## still is shift one's answer), and the report line does not say "Command"
 ## (test_intro_cutscene's spoiler list).
+## T37 (14/12/2026): the time line is option B of T36 (Minh chose "B", 11:41;
+## docs/reviews/intro-fix-options.md): the newcomer had never met the name
+## SHIFT LOG, so "The log signs it SHIFT LOG." read as a riddle.
 
 const SCENE := "res://scripts/ui/intro_cutscene.gd"
 const LANGS := ["de", "es", "fr", "ja", "pt_BR", "ru", "vi", "zh_CN"]
@@ -15,13 +18,14 @@ const WANT := {
 	"ark": "They gave you my nights. Every bunk's shared; someone's asleep in yours.",
 	"bay": "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week.",
 	"camera": "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong.",
-	"time": "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG.",
+	"time": "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG.",
 	"decks": "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G.",
 	"report": "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove.",
 }
 ## What the old tape promised and shift one contradicts.
 const GONE := ["empty aisle", "a minute apart", "under your name", "reads every line", "you get seven a night"]
 const OLD_OPENERS := [
+	"The log signs it SHIFT LOG.",
 	"They gave you my nights, then.",
 	"Bay C sits at four degrees and the seals fog",
 	"Lane 2's camera keeps stills of an empty aisle",

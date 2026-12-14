@@ -389,8 +389,8 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr "Camera ở Làn 2 chụp một khung hình cố định vài phút một lần. Đôi khi nó và nhật ký không kể cùng một câu chuyện. Tôi chưa từng biết bên nào sai."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
-msgstr "Đi lại và đọc thoải mái, không mất phí. Một ca có bảy hành động, tối đa sáu lần là XÁC NHẬN, còn báo cáo dùng lần cuối. Nhật ký đứng tên là NHẬT KÝ CA."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
+msgstr "Đi lại và đọc thoải mái, không mất phí. Một ca có bảy hành động: tối đa sáu lần XÁC NHẬN, rồi đến báo cáo. Mọi thứ bạn tìm được đều vào NHẬT KÝ CA."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."

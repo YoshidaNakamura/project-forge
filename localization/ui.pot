@@ -386,7 +386,7 @@ msgid "Lane 2's camera keeps a still every few minutes. Sometimes it and the log
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."
+msgid "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd

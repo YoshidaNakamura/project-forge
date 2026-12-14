@@ -31,7 +31,7 @@ const FRAMES := [
 	{"id": "ark", "answers": "journey", "text": "They gave you my nights. Every bunk's shared; someone's asleep in yours."},  # i18n: text
 	{"id": "bay", "answers": "experience", "text": "Bay C sits at four degrees; just check the seal, not its tag. I caught two wrong tags last week."},  # i18n: text
 	{"id": "camera", "answers": "journey", "text": "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong."},  # i18n: text
-	{"id": "time", "answers": "experience", "text": "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG."},  # i18n: text
+	{"id": "time", "answers": "experience", "text": "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG."},  # i18n: text
 	{"id": "decks", "answers": "journey", "text": "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G."},  # i18n: text
 	{"id": "report", "answers": "goal", "text": "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."},  # i18n: text
 ]
