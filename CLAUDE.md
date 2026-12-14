@@ -1,10 +1,12 @@
 # Hướng dẫn chung của Minh cho Claude
 
-> Bản chép cho phiên Game Lab (project cloud), sinh tự động ngày 12/12/2026 bằng
+> Bản chép cho phiên Game Lab (project cloud), sinh tự động ngày 14/12/2026 bằng
 > `AI-Automation\instructions\sync_claude_md.py --repo` từ `~/.claude/CLAUDE.md` trên máy của Minh
 > (Minh duyệt 10/12/2026). Đừng sửa tay: sửa bản gốc rồi chạy lại script.
-> Phiên cloud không mở được ổ đĩa máy, OneDrive hay `C:\Users\minhn\AGENTS.md`; các luật vẫn áp dụng,
+> Phiên cloud không mở được ổ đĩa máy hay OneDrive; luật chung nằm ở `AGENTS.md` cạnh file này (nạp qua dòng @ dưới),
 > việc cần công cụ trên máy thì ghi `NEED: ...` lên nhánh `claude/lab-status`.
+
+@AGENTS.md
 
 Luật chung cho mọi agent nằm trong `C:\Users\minhn\AGENTS.md` (máy, sandbox, quyền, dữ liệu A/B/C, song song); luật vận hành GSMstudio nằm ở `AGENTS.md` mục 1b (từ 12/12/2026; bảng "Bộ máy vận hành" chỉ giữ tên luật và trạng thái hằng ngày). File này chỉ giữ phần riêng của Claude, không chép lại luật đã có ở hai nơi đó.
 
