@@ -53,6 +53,10 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "НЕ ОТВЕЧАЕТ НА ЭТО"
 
 #: scripts/ui/board_canvas.gd
+msgid "CLICK AGAIN TO PIN"
+msgstr "ЕЩЁ КЛИК: ЗАКРЕПИТЬ"
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "ИСПОЛНИТЕЛЬ"
 

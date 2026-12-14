@@ -53,6 +53,10 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "无法回答此问"
 
 #: scripts/ui/board_canvas.gd
+msgid "CLICK AGAIN TO PIN"
+msgstr "再点一次钉上"
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "行为人"
 

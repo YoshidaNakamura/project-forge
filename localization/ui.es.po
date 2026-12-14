@@ -52,6 +52,10 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "NO RESPONDE A ESTO"
 
 #: scripts/ui/board_canvas.gd
+msgid "CLICK AGAIN TO PIN"
+msgstr "OTRO CLIC PARA FIJAR"
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "AUTOR"
 

@@ -31,6 +31,10 @@ var readiness: Callable
 var _refused_line := ""
 ## The TEXT SIZE step the board is drawn at (set_text_scale): 1.0, 1.25, 1.5.
 var text_scale := 1.0
+## The pick in a slot's list came from a click that only picked it (T35,
+## 14/12): the next click on it pins, and the row says so while the mouse is
+## in use (click_again_shown). A key, another tab, a pin or a reopening ends it.
+var _clicked_pick := false
 
 const BoardCanvas := preload("res://scripts/ui/board_canvas.gd")
 const KeyHintRow := preload("res://scripts/ui/key_hint_row.gd")
@@ -62,9 +66,27 @@ func _ready() -> void:
 	_reword_hint()
 
 
-## The device changed (InputGlyphs): the row names the mouse or the keys.
+## The device changed (InputGlyphs): the row names the mouse or the keys,
+## and the picked row's CLICK AGAIN TO PIN comes or goes with the mouse.
 func refresh_glyphs() -> void:
-	_reword_hint()
+	_refresh()
+
+
+## Whether the picked row of the focused slot's list says a second click pins
+## it (T35, GoatCounter 11-14/12: board opened 3, first pin 1): the mouse is in
+## use, a click picked that entry, and it is not pinned there. The hint row
+## under the board stays as it is (test_board_click_hint).
+func click_again_shown() -> bool:
+	if not _clicked_pick or not InputGlyphs.mouse or InputGlyphs.pad or focus_order.is_empty():
+		return false
+	var focus: String = focus_order[wrapi(focus_index, 0, focus_order.size())]
+	if not focus in slot_order:
+		return false
+	var offered := _offered_nodes(focus)
+	if offered.is_empty():
+		return false
+	var node_id := offered[wrapi(option_index, 0, offered.size())]
+	return not (board != null and board.has_method("is_placed") and board.is_placed(focus, node_id))
 
 
 ## The hint row's words in the current language: at load, and on every
@@ -91,6 +113,7 @@ func _reword_hint() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
 		_refused_line = ""
+		_clicked_pick = false
 		_refresh()
 
 ## Main's choice of tab on opening (board_open_focus): a slot's id or
@@ -101,6 +124,7 @@ func focus_tab(tab: String) -> void:
 		return
 	focus_index = index
 	option_index = 0
+	_clicked_pick = false
 	_refresh()
 
 
@@ -418,6 +442,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# clear it, and the readout kept stale words until the next refresh.
 	if _is_press(event):
 		_refused_line = ""
+		# A key's press moves or takes the pick itself: no second click is owed.
+		if not event is InputEventMouse:
+			_clicked_pick = false
 	var mouse := event as InputEventMouse
 	if mouse != null:
 		# The board is all that is under the pointer while it is up: every
@@ -473,6 +500,7 @@ func _take_click(point: Vector2) -> void:
 			return
 		focus_index = tab
 		option_index = 0
+		_clicked_pick = false
 		_refresh()
 		UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
 		return
@@ -489,9 +517,11 @@ func _take_click(point: Vector2) -> void:
 	if offered.is_empty():
 		return
 	if wrapi(option_index, 0, offered.size()) == option:
+		_clicked_pick = false
 		_accept_current()
 		return
 	option_index = option
+	_clicked_pick = focus in slot_order
 	_refresh()
 	UiMotion.cue(self, "res://assets/audio/board_tick.wav", -12.0)
 

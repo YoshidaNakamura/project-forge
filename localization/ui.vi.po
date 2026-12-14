@@ -52,6 +52,10 @@ msgid "DOES NOT ANSWER THIS"
 msgstr "KHÔNG TRẢ LỜI Ô NÀY"
 
 #: scripts/ui/board_canvas.gd
+msgid "CLICK AGAIN TO PIN"
+msgstr "BẤM LẦN NỮA ĐỂ GHIM"
+
+#: scripts/ui/board_canvas.gd
 msgid "ACTOR"
 msgstr "TÁC NHÂN"
 

@@ -94,6 +94,9 @@ const MADE := "MADE"  # i18n
 ## The tag of a card pinned in a slot its clue does not name: it stands
 ## there, and the gate does not count it (R4-02).
 const UNCOUNTED := "DOES NOT ANSWER THIS"  # i18n
+## The tag of the picked, unpinned entry after a click picked it, while the
+## mouse is in use: the next click pins it (T35, case_board.click_again_shown).
+const CLICK_AGAIN := "CLICK AGAIN TO PIN"  # i18n
 ## The board's slots by name. The ids are the content's; the names the board
 ## shows are the interface's, so they read in the player's language - one
 ## per slot the shipped chapters ask (a new slot shows its id in capitals).
@@ -572,9 +575,11 @@ func offer_list(font: Font, focus: String, f: Dictionary) -> Dictionary:
 			entries.append(relation_entry(font, relation, index == pick, _relation_key(relation) in made, f))
 	else:
 		var pinned := _placed_in(focus)
+		var again := tr(CLICK_AGAIN) if screen.has_method("click_again_shown") and screen.click_again_shown() else ""
 		for index in options.size():
 			var node_id := String(options[index])
-			entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f, focus))
+			entries.append(evidence_entry(font, node_id, index == pick, node_id in pinned, f, focus,
+				again if index == pick else ""))
 	var pane: Rect2 = f["right"]
 	return {"pane": pane, "y": first_row_y(pane, f), "entries": entries, "pick": pick}
 
@@ -627,8 +632,11 @@ func option_index_at(point: Vector2) -> int:
 ## the row (always, at 100%), else on a row of its own under it. Lines are
 ## {row, text, x, width (the clip), right, color}, the first with its icon.
 ## `slot_id` is the slot the list is for: the tag says whether it counts there.
+## `again`, on an unpinned pick, is CLICK AGAIN TO PIN: always beside the
+## title, which it clips if need be, so the row never grows under the pointer
+## and the second click lands where the first did (T35).
 func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, f: Dictionary,
-		slot_id := "") -> Dictionary:
+		slot_id := "", again := "") -> Dictionary:
 	var size: int = f["size"]
 	var tag_key := _pinned_tag(node_id, slot_id) if is_pinned else ""
 	var counts := tag_key == "PINNED"
@@ -638,16 +646,21 @@ func evidence_entry(font: Font, node_id: String, chosen: bool, is_pinned: bool, 
 	var tag_w := ceilf(font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if is_pinned else 0.0
 	var title_w := ceilf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 	var beside := not is_pinned or title_w + 6.0 + tag_w <= room
+	var hinted := not is_pinned and not again.is_empty()
+	var again_w := ceilf(font.get_string_size(again, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) if hinted else 0.0
 	var lines: Array = [{
 		"row": 0, "text": title, "x": OFFER_X + ICON_STEP, "right": false,
 		# The title stops short of the tag, whichever tag it is.
-		"width": room - (tag_w + 6.0 if is_pinned and beside else 0.0),
+		"width": room - (tag_w + 6.0 if is_pinned and beside else 0.0) - (again_w + 6.0 if hinted else 0.0),
 		"color": INK if chosen or (is_pinned and counts) else INK_DIM,
 		"icon": node_id, "icon_tint": FOCUS if chosen else (INK if is_pinned else INK_FAINT),
 	}]
 	if is_pinned:
 		lines.append({"row": 0 if beside else 1, "text": tag, "x": 0.0, "right": true,
 			"width": RIGHT_PANE.size.x - 8.0, "color": GREEN if counts else INK_DIM})
+	elif hinted:
+		lines.append({"row": 0, "text": again, "x": 0.0, "right": true,
+			"width": RIGHT_PANE.size.x - 8.0, "color": FOCUS})
 	return {"rows": 1 if beside else 2, "lines": lines}
 
 
