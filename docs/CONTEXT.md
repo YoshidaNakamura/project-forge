@@ -1,5 +1,7 @@
 # Project Forge — Working Context
 
+> Closed 14/12/2026: Project Forge is a finished legacy title. Read [LEGACY.md](LEGACY.md) first; this file is the working context as of August 2026 and is kept as history.
+
 Handoff: read sections 1-6 first; they should be enough to resume work without
 re-reading the repo. Last updated **2026-08-26**; the session log is in docs/SESSION-LOG.md.
 
