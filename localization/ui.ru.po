@@ -54,7 +54,7 @@ msgstr "НЕ ОТВЕЧАЕТ НА ЭТО"
 
 #: scripts/ui/board_canvas.gd
 msgid "CLICK AGAIN TO PIN"
-msgstr "ЕЩЁ КЛИК: ЗАКРЕПИТЬ"
+msgstr "ЕЩЁ РАЗ: ЗАКРЕПИТЬ"
 
 #: scripts/ui/board_canvas.gd
 msgid "ACTOR"
