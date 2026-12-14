@@ -17,13 +17,13 @@ Minh 14/12/2026 13:25: build 110 approved for itch; "bỏ beta, ghi thành legac
 **Description**, one paragraph or list item a line; it replaces the demo description below in full:
 ```
 The ark's records say nothing happened tonight. The deck says otherwise.
-A free detective game: audit three night shifts and log only what you can prove.
+A free detective game in three night shifts, with a case board and no verdict until dawn.
 LEGACY EDITION. Project Forge is finished: the whole game, all three shifts and all four endings, free to play in your browser or on Windows, for good. It will not get new shifts.
 Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
 To play in the browser: click the game once, then use the keyboard, the mouse or a gamepad. Your progress saves in this browser as you go.
-Windows: download ProjectForge.exe below: one file, no installer. If your browser warns about the download, choose Keep / Download anyway. Windows may show "Windows protected your PC" because the file is unsigned: click More info, then Run anyway. If Smart App Control is on, Windows blocks it; play in the browser instead.
+Windows: download ProjectForge.exe below. One file, no installer. If your browser warns about the download, choose Keep / Download anyway. Windows may show "Windows protected your PC" because the file is unsigned: click More info, then Run anyway. If Smart App Control is on, Windows blocks it; play in the browser instead.
 You are the night-shift auditor: verify a seal, reconcile a manifest, confirm a lane - and log only what you can prove, because what you file becomes what happened.
-Three shifts, three conclusions to file and one question at dawn - four endings, one of them good. No combat, no dexterity, no fail screen. There is no clock on the wall either - only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free.
+Three shifts, three conclusions to file and one question at dawn - four endings, one of them good. No combat, no dexterity, no fail screen. There is no clock on the wall either - only a shift counter that moves when you take an action marked COMMIT. Walking, reading and arranging evidence are free.
 What you actually do
 - Read what is physically there. The order two coats of paint were laid in. Ink sitting under a printed line instead of over it. A drag mark on the deck with no turn anywhere along it.
 - Arrange it on a case board. Who, in what order, and why the record was written the way it was. The board only ever offers you evidence you have actually collected - it will not hand you the answer.
@@ -35,7 +35,7 @@ One - Cargo Bay C. A sealed lane, a container that went out through it, and a br
 Two - Growth Ring B. A hydroponics deck where the supply loop, the boundary trays and the growth index do not agree about what is being grown, or for whom.
 Three - Holding Row, Block G. A block under hold, a transfer rack to release, and a set of handler clearances issued to names you have already read in another shift.
 Controls
-WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The title menu, the settings, the case board and the report answer the mouse too.
+WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The mouse works in the menus, on the case board, in the report you file and at the final choice; walking and interacting use the keyboard or a gamepad.
 A gamepad works throughout (A interact, B back, Y case board, X shift log, Start pause), and the on-screen hints switch to its buttons as soon as you pick it up.
 The game saves after every COMMIT and when you pause with Esc. Esc also opens the settings: a volume for each channel, window or full screen, a steady camera for players whom motion makes unwell, captions on or off, and three text sizes.
 Honest notes
