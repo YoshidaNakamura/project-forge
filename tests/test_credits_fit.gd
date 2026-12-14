@@ -31,5 +31,24 @@ func run(a) -> void:
 		a.is_true(credits.text_bottom() <= CreditsPanel.ENGINE_Y,
 			"[%s] The credits' words end at %.0f px, above the engine's heading at %.0f px"
 				% [code, credits.text_bottom(), CreditsPanel.ENGINE_Y])
+		# T42 (14/12/2026): the music line grew to two lines on 12/12 and the
+		# AI line was still placed one line below its top, over its second line.
+		var wrapped: Array = []
+		for child in credits.find_children("*", "Label", true, false):
+			var label := child as Label
+			if label.autowrap_mode != TextServer.AUTOWRAP_OFF and not label.text.is_empty():
+				wrapped.append(label)
+		wrapped.sort_custom(func(x, y): return x.position.y < y.position.y)
+		for i in range(1, wrapped.size()):
+			var above: Label = wrapped[i - 1]
+			var below: Label = wrapped[i]
+			# Measured here, not by the panel: a Label counts its lines only once a
+			# frame has laid it out, and the panel is placed before any frame.
+			var font := above.get_theme_font("font")
+			var tall := font.get_multiline_string_size(above.text, HORIZONTAL_ALIGNMENT_CENTER, above.size.x, above.get_theme_font_size("font_size")).y
+			var above_bottom: float = above.position.y + tall
+			a.is_true(below.position.y >= above_bottom,
+				"[%s] credits line %d starts at %.0f px, below the end of line %d at %.0f px"
+					% [code, i + 1, below.position.y, i, above_bottom])
 		credits.free()
 	TranslationServer.set_locale(SettingsService.SOURCE_LANGUAGE)

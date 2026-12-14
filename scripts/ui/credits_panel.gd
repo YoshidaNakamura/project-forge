@@ -28,7 +28,7 @@ const ASSISTED := "Written with an AI assistant (Claude): the story and all the 
 const MACHINE_MADE := "This translation is machine-made (AI)."  # i18n
 const COPYRIGHT := "© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer."
 ## The engine's heading: everything above it ends before this.
-const ENGINE_Y := 144.0
+const ENGINE_Y := 176.0
 const SCROLL_STEP := 28.0
 
 var _root: Control
@@ -49,19 +49,21 @@ func _ready() -> void:
 
 	_line("PROJECT FORGE", Vector2(0, 22), 24, INK, 640, HORIZONTAL_ALIGNMENT_CENTER)
 	_line(tr("A GSMSTUDIO GAME"), Vector2(0, 52), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
-	_wrapped(tr(MADE_FOR), Vector2(64, 76), 512, DIM)
-	var assisted := _wrapped(tr(ASSISTED), Vector2(64, 96), 512, DIM)
+	# Each wrapped line starts where the one above ends (T42: the music line
+	# grew to two lines and the AI line was drawn over its second line).
+	var made := _wrapped(tr(MADE_FOR), Vector2(64, 72), 512, DIM)
+	var assisted := _wrapped(tr(ASSISTED), Vector2(64, made.position.y + _text_height(made) + 2.0), 512, DIM)
 	if tr(MACHINE_MADE) != MACHINE_MADE:
-		var note := _wrapped(tr(MACHINE_MADE), Vector2(64, 96.0 + _text_height(assisted)), 512, DIM)
+		var note := _wrapped(tr(MACHINE_MADE), Vector2(64, assisted.position.y + _text_height(assisted) + 2.0), 512, DIM)
 		note.name = "TranslationNote"
-	_line(tr("MADE WITH THE GODOT ENGINE"), Vector2(0, 144), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_line(tr("MADE WITH THE GODOT ENGINE"), Vector2(0, ENGINE_Y), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER, true)
 
 	var notice := RichTextLabel.new()
 	notice.name = "LicenseNotice"
 	# The notice keeps its own line breaks (about 80 characters); a column
 	# that wide, centred, reads as a document rather than a ragged edge.
-	notice.position = Vector2(138, 164)
-	notice.size = Vector2(368, 140)
+	notice.position = Vector2(138, 194)
+	notice.size = Vector2(368, 90)
 	notice.scroll_active = true
 	notice.bbcode_enabled = false
 	notice.add_theme_font_size_override("normal_font_size", 12)
@@ -174,7 +176,11 @@ func _text_height(label: Label) -> float:
 	var font := label.get_theme_font("font")
 	var size := label.get_theme_font_size("font_size")
 	var spacing := float(label.get_theme_constant("line_spacing"))
-	var lines := maxi(1, label.get_line_count())
+	# Measured from the text, not label.get_line_count(): a Label counts its
+	# lines only once a frame has laid it out, and the panel is placed in
+	# _ready, before any frame (it said 1 line for a 2-line text, T42).
+	var lines := font.get_multiline_string_size(label.text, label.horizontal_alignment, label.size.x, size).y / font.get_height(size)
+	lines = maxf(1.0, roundf(lines))
 	return lines * (font.get_height(size) + spacing) - spacing
 
 
