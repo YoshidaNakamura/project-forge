@@ -18,3 +18,6 @@ Lời báo (bình luận Reddit r/browser_gaming 13/12, do trợ lý AI của m�
 - HP soát lớp 2: người mới chưa từng thấy tên SHIFT LOG nên câu đọc như câu đố; câu "six at most are COMMITs, and the report takes the last" cũng khó hiểu ở đoạn mở đầu.
 - Băng là chữ Minh đã chọn (phương án C). Game Lab KHÔNG sửa trong game; soạn 2–3 cách viết lại vào `docs/reviews/intro-fix-options.md` để Minh chọn.
 - Đã đổi trên main (Asus, efa1064): bỏ câu "Ilyan's only a recording now." khỏi dòng 6 ở mọi ngôn ngữ; Minh 11:22 để Asus quyết, Asus giữ.
+
+## T37 (Minh chọn 14/12 11:41, nguyên văn: "B"): sửa dòng 4 của băng theo phương án B của T36
+Câu mới: "Walk and read all you like, that's free. A shift is seven actions: up to six COMMITs, then the report. Everything you find goes in the SHIFT LOG." Làm đúng phần "việc kèm theo" đã ghi ở T36 trong `docs/reviews/intro-fix-options.md`: đổi `WANT["time"]` trong `tests/test_intro_tape_c.gd` trước và chạy cho đỏ, rồi sửa `FRAMES` id `time` trong `scripts/ui/intro_cutscene.gd`, `ui.pot` và 8 file `.po` (giữ đúng chữ game dùng cho COMMIT và SHIFT LOG, vừa 4 dòng). Một commit trên main "T37 DONE ...". Asus chạy suite và gate để đo ngắt dòng. Không đẩy itch.
