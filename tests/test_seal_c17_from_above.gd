@@ -39,7 +39,8 @@ func _run_probe(falsify: bool) -> Dictionary:
 
 
 func _walk_line(text: String, walk: String) -> String:
-	for line in text.split("\n"):
+	# Windows hands the probe's stdout back with "\r\n" line ends (T39).
+	for line in text.replace("\r\n", "\n").split("\n"):
 		if line.begins_with("T34 %s:" % walk):
 			return line
 	return ""
