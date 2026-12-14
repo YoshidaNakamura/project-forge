@@ -394,8 +394,8 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr "После отсека C вас переведут на кольцо выращивания B, потом G. Мне никто не сказал, что хранят на G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "В конце подаёте отчёт. Я так и не узнал, кто его читает, ответ так и не пришёл. Ilyan теперь только запись. Записывайте только то, что можете доказать."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
+msgstr "В конце подаёте отчёт. Я так и не узнал, кто его читает, ответ так и не пришёл. Записывайте только то, что можете доказать."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"

@@ -394,8 +394,8 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr "过了C舱，你就轮换到B号培育环，再到G。至于G那边留着什么东西，从来没人对我说过。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "到最后，你要提交一份报告。我一直不知道究竟是谁会读它；交上去后从来没有任何答复回来。Ilyan如今只是一段录音。只把你能够证明的事情记进日志。"
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
+msgstr "到最后，你要提交一份报告。我一直不知道究竟是谁会读它；交上去后从来没有任何答复回来。只把你能够证明的事情记进日志。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"

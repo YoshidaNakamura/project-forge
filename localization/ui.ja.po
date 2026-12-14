@@ -394,8 +394,8 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr "C区画の次は育成リングB、それからGだ。Gに何を保管してるか、誰も教えてくれなかった。"
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "最後に報告書を提出する。誰が読むのか、私は知らない。返事も一度もなかった。Ilyanは今や録音だけだ。証明できることだけを記録せよ。"
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
+msgstr "最後に報告書を提出する。誰が読むのか、私は知らない。返事も一度もなかった。証明できることだけを記録せよ。"
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"

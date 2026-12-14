@@ -390,7 +390,7 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
 msgstr ""
 
 #: scripts/ui/intro_cutscene.gd

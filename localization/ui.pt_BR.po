@@ -393,8 +393,8 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr "Depois do porão C, você vai para o Anel de Cultivo B e depois G. Ninguém me disse o que guardam em G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "No fim você entrega um relatório. Nunca soube quem o lia; nunca chegou resposta. Ilyan agora é só uma gravação. Registre só o que puder provar."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
+msgstr "No fim você entrega um relatório. Nunca soube quem o lia; nunca chegou resposta. Registre só o que puder provar."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"

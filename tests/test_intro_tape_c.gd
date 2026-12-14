@@ -17,7 +17,7 @@ const WANT := {
 	"camera": "Lane 2's camera keeps a still every few minutes. Sometimes it and the log don't tell the same story. I never learned which was wrong.",
 	"time": "Walk and read all you like, that's free. A shift is seven actions; six at most are COMMITs, and the report takes the last. The log signs it SHIFT LOG.",
 	"decks": "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they keep on G.",
-	"report": "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove.",
+	"report": "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove.",
 }
 ## What the old tape promised and shift one contradicts.
 const GONE := ["empty aisle", "a minute apart", "under your name", "reads every line", "you get seven a night"]

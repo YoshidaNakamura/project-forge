@@ -393,8 +393,8 @@ msgid "After Bay C you rotate to Growth Ring B, then G. Nobody told me what they
 msgstr "Sau Khoang C, bạn chuyển sang Vòng trồng trọt B rồi G. Không ai bảo tôi họ giữ gì ở G."
 
 #: scripts/ui/intro_cutscene.gd
-msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Ilyan's only a recording now. Log only what you can prove."
-msgstr "Cuối ca bạn nộp báo cáo. Tôi không biết ai đọc nó, cũng chẳng bao giờ có hồi đáp. Ilyan giờ chỉ còn là một bản ghi âm. Chỉ ghi những gì bạn chứng minh được."
+msgid "At the end you file a report. I never learned who reads it; no answer ever came back. Log only what you can prove."
+msgstr "Cuối ca bạn nộp báo cáo. Tôi không biết ai đọc nó, cũng chẳng bao giờ có hồi đáp. Chỉ ghi những gì bạn chứng minh được."
 
 #: scripts/ui/intro_cutscene.gd
 msgid "ENTER next · ESC skip"
