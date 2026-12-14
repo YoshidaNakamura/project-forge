@@ -41,3 +41,9 @@ Tổng 23 sự kiện: Úc 15, Nhật 4, Mỹ 4; Windows 19, macOS 4; nguồn d�
 - Điểm khác: briefing không nói cách mở bảng hay cách ghim; "there is room for one thing nobody asked you to do" không nói đó là gì; "C0 key" không được giải thích.
 - Bỏ: `{actions}` là chỗ điền số lúc chạy, không phải lỗi.
 - Chưa sửa gì: chữ trong `content/` là lời thoại và cốt truyện (của Minh). Nếu sau b110 tỷ lệ ghim vẫn thấp thì đề xuất Minh thêm một câu vào briefing.
+
+## 14/12 11:15: soát lại 5 giả thuyết bảng với code hiện có (Asus đọc `scripts/ui/case_board.gd`; giả thuyết, chưa có người thật đỡ)
+- (1) đã sửa từ b109: bảng trống hiện "Evidence comes from a COMMIT. A free read goes to the shift log." (`board_canvas.gd:91`, commit c5c59c1, test `tests/test_board_empty_says_how.gd`). Không làm lại.
+- (2) yếu: dòng gợi ý đã có "LEFT/RIGHT tab" đứng trước "ENTER/CLICK pin or unpin" (`case_board.gd:52,54`).
+- Chỗ hở tìm thấy khi đọc `_take_click` (`case_board.gd:465-496`): bằng chuột, bấm thẻ ĐANG được chọn (mặc định là thẻ đầu) thì ghim ngay; bấm thẻ KHÁC thì chỉ chọn (tiếng tick), phải bấm lần nữa mới ghim. Dòng gợi ý chuột chỉ nói "CLICK pin or unpin". Màn chọn ngôn ngữ có cùng kiểu bấm hai lần và đã có câu nhắc riêng (`language_picker.gd:25` "Click a language, then click it again to confirm."); bảng thì chưa có. 19/23 sự kiện GoatCounter là Windows nên nhiều khả năng dùng chuột.
+- Chưa sửa: hai cách sửa đều là quyết định thiết kế (bấm một lần là ghim thì mất cách đọc thẻ bằng chuột mà không ghim; thêm câu nhắc thì cần 8 bản dịch). Chờ Minh chọn. Vẫn chưa biết 3 lượt mở bảng thuộc build nào.
