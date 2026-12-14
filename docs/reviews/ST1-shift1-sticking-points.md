@@ -47,3 +47,8 @@ Tổng 23 sự kiện: Úc 15, Nhật 4, Mỹ 4; Windows 19, macOS 4; nguồn d�
 - (2) yếu: dòng gợi ý đã có "LEFT/RIGHT tab" đứng trước "ENTER/CLICK pin or unpin" (`case_board.gd:52,54`).
 - Chỗ hở tìm thấy khi đọc `_take_click` (`case_board.gd:465-496`): bằng chuột, bấm thẻ ĐANG được chọn (mặc định là thẻ đầu) thì ghim ngay; bấm thẻ KHÁC thì chỉ chọn (tiếng tick), phải bấm lần nữa mới ghim. Dòng gợi ý chuột chỉ nói "CLICK pin or unpin". Màn chọn ngôn ngữ có cùng kiểu bấm hai lần và đã có câu nhắc riêng (`language_picker.gd:25` "Click a language, then click it again to confirm."); bảng thì chưa có. 19/23 sự kiện GoatCounter là Windows nên nhiều khả năng dùng chuột.
 - Chưa sửa: hai cách sửa đều là quyết định thiết kế (bấm một lần là ghim thì mất cách đọc thẻ bằng chuột mà không ghim; thêm câu nhắc thì cần 8 bản dịch). Chờ Minh chọn. Vẫn chưa biết 3 lượt mở bảng thuộc build nào.
+
+## 14/12 11:13: Reddit, đọc qua Grok Bot (lời khai của công cụ, Asus không mở được reddit.com để kiểm)
+- r/browser_gaming (13/12): 1 upvote, 2 bình luận, 1 của GSMstudio. r/itchio (13/12): 1 upvote, 0 bình luận. r/playtesters (11/12): 1 upvote, 0 bình luận. r/aigamedev và r/playmygame: Grok Bot KHÔNG TÌM THẤY bài (tìm hết giờ 2 lần), cần URL bài.
+- Bình luận duy nhất của người khác, u/No-Replacement6533 ở r/browser_gaming: "I got stuck at C-17 after skipping the intro. I walked right up to the glowing sign from above and pressed E. Nothing happened." Cuối bình luận ghi "Tested by the Splitpush dev's AI assistant." nên KHÔNG tính là người thật. Số người thật trả lời trên Reddit: 0.
+- Việc kiểm được từ lời này (chưa làm): đứng phía trên biển C-17 bấm E có tương tác không, sau khi bỏ qua băng mở đầu.
