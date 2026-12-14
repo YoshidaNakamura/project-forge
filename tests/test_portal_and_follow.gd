@@ -305,10 +305,12 @@ func _test_sign_off_fits(a) -> void:
 	for code in ["en"] + EXPECTED.keys():
 		TranslationServer.set_locale(String(code))
 		var la = FitsHelper.LocaleAssertions.new(a, String(code))
-		var tail := "\n\n%s\n%s\n%s" % [
+		# T41: the studio's links follow the follow line on the itch card.
+		var tail := "\n\n%s\n%s\n%s\n%s" % [
 			TranslationServer.translate(String(consts.get("COMPLETION_CODE_LINE", "%s"))) % "FRG-WWWW-WWWW",
 			TranslationServer.translate(String(consts.get("COMPLETION_CODE_HINT", ""))),
 			TranslationServer.translate(FOLLOW_EN),
+			String(consts.get("STUDIO_LINKS", "")),
 		]
 		var pad := "\n\n" + TranslationServer.translate(String(consts.get("PAD_REPLAY_PROMPT", "")))
 		var broke: String = main_script.closing_text(paths.size() - 1, paths.size(), broke_last)

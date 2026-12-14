@@ -88,6 +88,9 @@ const SIGN_OFF_TITLE := "THE RECORD CLOSES"  # i18n
 const COMPLETION_CODE_LINE := "COMPLETION CODE: %s"  # i18n
 const COMPLETION_CODE_HINT := "Note it down, then type it into the feedback form on the game's page."  # i18n
 const FOLLOW_LINE := "Follow GSMstudio on itch.io to hear when the next game is out."  # i18n
+## The studio's own links (T41, Minh 14/12: the free game promotes GSMstudio).
+## Web addresses, so the same in every language; never on a build for another store.
+const STUDIO_LINKS := "gsmwave.com · gsmstudio.itch.io"
 const NEW_GAME_KEYS := "R new game"  # i18n
 const NEW_GAME_CONFIRM_KEYS := "R again erases this run; the code stays"  # i18n
 const REPLAY_KEYS := "%s~ replay"  # i18n
@@ -2204,6 +2207,7 @@ func _present_ending_close() -> void:
 			body += "\n\n" + tr(COMPLETION_CODE_LINE) % _completion_code
 			body += "\n" + tr(COMPLETION_CODE_HINT)
 			body += "\n" + tr(FOLLOW_LINE)
+			body += "\n" + STUDIO_LINKS
 	var keys := tr(NEW_GAME_KEYS)
 	if progress.replay_unlocked() and not chapter_paths.is_empty():
 		if InputGlyphs.pad:

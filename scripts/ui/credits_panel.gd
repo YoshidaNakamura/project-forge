@@ -14,6 +14,8 @@ extends CanvasLayer
 
 signal closed
 
+const SettingsService := preload("res://scripts/app/settings_service.gd")
+
 const INK := UiPalette.INK
 const DIM := UiPalette.DIM
 const FAINT := UiPalette.FAINT
@@ -27,6 +29,9 @@ const ASSISTED := "Written with an AI assistant (Claude): the story and all the 
 ## language whose catalogue translates it, worded in that language.
 const MACHINE_MADE := "This translation is machine-made (AI)."  # i18n
 const COPYRIGHT := "© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer."
+## The studio's own links (T41, Minh 14/12), under the notice; the same in
+## every language, and not on a build for another store (it points off the store).
+const STUDIO_LINKS := "gsmwave.com · gsmstudio.itch.io"
 ## The engine's heading: everything above it ends before this.
 const ENGINE_Y := 176.0
 const SCROLL_STEP := 28.0
@@ -74,6 +79,10 @@ func _ready() -> void:
 
 	# Whose the game is, before the beta goes public (D4, 06/11). A legal
 	# notice, so it stays in English in every language.
+	if not SettingsService.store_build():
+		var links := _line(STUDIO_LINKS, Vector2(0, 292), 12, UiPalette.HEAD, 640, HORIZONTAL_ALIGNMENT_CENTER)
+		links.name = "StudioLinks"
+
 	var rights := _line(COPYRIGHT, Vector2(0, 310), 12, DIM, 640, HORIZONTAL_ALIGNMENT_CENTER)
 	rights.name = "Copyright"
 
