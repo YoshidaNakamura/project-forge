@@ -109,3 +109,16 @@ These are the only numbers that say whether the game worked. AI runs, gates and 
 - Shifts four and five were planned (5 chapters, 6 NPCs, the ending resolver reads five pillars). The current ending choice is written so a five-shift run can widen it without breaking saves (`content/endings.json`, `_comment`).
 - Steam: the 100 USD fee and a store page were held back on purpose until there is an audience.
 - To build: Godot 4.7.1 with export templates; the web build needs the single-threaded 2D template (`forge-web-4.7.1-2d-nothreads-release.zip`), see `docs/CONTEXT.md` section 2.
+
+## 9. Last steps, approved by Minh 14/12/2026 13:25 (for System Asus)
+
+Minh's words: "1.duyệt 2.bỏ beta, ghi thành legacy 3.được, rác liên quan đến project forge thì xóa 4.repo giữ lại, vì là di sản mà". Cloud threads cannot push tags, delete branches or touch itch, so these run on Asus. Tick each line here when done.
+
+1. [ ] Gates on `main` at or after `1f0b3d6` (`tools/release_gates.ps1`), then build 110: browser upload = preset "Web" + pack "Web Music" (the FULL three shifts, replacing the shift-one demo); Windows upload = preset "Windows Prototype" (it shows the studio links and the feedback form; "Windows Full" shows neither). Push both, add the builds.md row.
+2. [ ] itch page: paste the "Legacy release, build 110" text from `docs/store/itch-page.md` (no "beta", no "demo", no "3.99 USD later"); check every claim on build 110 first.
+3. [ ] Archive, then delete, the six old branches (unrelated history to `main`, so their content is kept as tags). In the repo folder, PowerShell 5.1:
+   `git fetch origin; git tag archive/board-play-proto 7ccb959b36aff97f86901c908142ecc2e0acfd35; git tag archive/eos-backend e5b670e10d3c50c43ee74056959af0d550b9e4b1; git tag archive/full-sell 7d252f2f213eb151b6c98953889d915d0df84ed3; git tag archive/gameplay-clip be5262a14320115a7b2b90b165a402ed0214b711; git tag archive/music-areas 49f90ef438a9fb3ce2f4582c0a70fa6edf9f4f4c; git tag archive/pck-template 403f356fa4686b92f9e96febc6908f39ec8ccbfd; git push origin --tags`
+   then check `git ls-remote --tags origin "archive/*"` lists six tags, and only then:
+   `git push origin --delete claude/board-play-proto claude/eos-backend claude/full-sell claude/gameplay-clip claude/music-areas claude/pck-template`
+   Keep `main` and `claude/lab-status`.
+4. Repo: kept, not archived (Minh: it is the legacy).

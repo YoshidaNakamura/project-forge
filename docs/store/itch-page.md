@@ -6,6 +6,58 @@ Everything the page needs, ready to paste. Assets are built by
 
 ---
 
+## Legacy release, build 110 (drafted 14/12/2026 by Game Lab; NOT live until Asus pastes it)
+
+Minh 14/12/2026 13:25: build 110 approved for itch; "bỏ beta, ghi thành legacy" (drop "beta", call it legacy). The game is free for good: the "3.99 USD later" line goes. The browser upload becomes the FULL game (export preset "Web" + pack "Web Music", three shifts), not the shift-one demo. The Windows upload is the "Windows Prototype" preset, so its last card carries the studio links like the web one ("Windows Full" is the store build and shows none). Steps for Asus: docs/LEGACY.md section 9.
+
+**Short description** (unchanged): `A night-shift detective game on an ark ship. Log only what you can prove.`
+
+**Pricing**: No payments (unchanged). **Release status**: Released.
+
+**Description**, one paragraph or list item a line; it replaces the demo description below in full:
+```
+The ark's records say nothing happened tonight. The deck says otherwise.
+A free detective game: audit three night shifts and log only what you can prove.
+LEGACY EDITION. Project Forge is finished: the whole game, all three shifts and all four endings, free to play in your browser or on Windows, for good. It will not get new shifts.
+Play on a computer - phones and tablets aren't supported. On a phone? Send yourself the link to open on your computer.
+To play in the browser: click the game once, then use the keyboard, the mouse or a gamepad. Your progress saves in this browser as you go.
+Windows: download ProjectForge.exe below: one file, no installer. If your browser warns about the download, choose Keep / Download anyway. Windows may show "Windows protected your PC" because the file is unsigned: click More info, then Run anyway. If Smart App Control is on, Windows blocks it; play in the browser instead.
+You are the night-shift auditor: verify a seal, reconcile a manifest, confirm a lane - and log only what you can prove, because what you file becomes what happened.
+Three shifts, three conclusions to file and one question at dawn - four endings, one of them good. No combat, no dexterity, no fail screen. There is no clock on the wall either - only a shift counter that moves when you do something that counts. Walking, reading and arranging evidence are free.
+What you actually do
+- Read what is physically there. The order two coats of paint were laid in. Ink sitting under a printed line instead of over it. A drag mark on the deck with no turn anywhere along it.
+- Arrange it on a case board. Who, in what order, and why the record was written the way it was. The board only ever offers you evidence you have actually collected - it will not hand you the answer.
+- File a conclusion you can defend. More than one conclusion fits what you have found, and no shift will tell you whether yours was right.
+- Decide what to do about it. At the end of the night the game asks its one question, and answers with one of four endings. The good one opens only for a record with every conclusion right.
+- Go back for what you missed. After your first ending, replay any shift keeping what came before it.
+The three shifts
+One - Cargo Bay C. A sealed lane, a container that went out through it, and a breach logged against the badge of the one person who can prove she went in afterwards.
+Two - Growth Ring B. A hydroponics deck where the supply loop, the boundary trays and the growth index do not agree about what is being grown, or for whom.
+Three - Holding Row, Block G. A block under hold, a transfer rack to release, and a set of handler clearances issued to names you have already read in another shift.
+Controls
+WASD or arrow keys to move · E to interact · B for the case board · L for the shift log · Enter to confirm · Esc to close a panel, or pause · F11 for full screen. The title menu, the settings, the case board and the report answer the mouse too.
+A gamepad works throughout (A interact, B back, Y case board, X shift log, Start pause), and the on-screen hints switch to its buttons as soon as you pick it up.
+The game saves after every COMMIT and when you pause with Esc. Esc also opens the settings: a volume for each channel, window or full screen, a steady camera for players whom motion makes unwell, captions on or off, and three text sizes.
+Honest notes
+No individual shift ever tells you whether your conclusion was right - that is the design, not an omission.
+Content notes: workplace coercion, people treated as stock, an institutional cover-up. No graphic violence.
+Known issues.
+- The shift log keeps the language it was written in if you switch languages mid-run.
+- The Windows build does not read the browser's save. It starts at shift one.
+Feedback. When a run ends the game shows a code; press O to open the feedback form with the code filled in. All questions optional.
+Languages. English, Tiếng Việt, Español, Português (Brasil), Français, Deutsch, Русский, 简体中文 and 日本語. The translations are machine-made (AI), checked by the game's own tests and by AI readers, not by native speakers.
+How it was made. One uni student working with AI. The story text and the code were written with an AI assistant (Claude); some features were coded with DeepSeek and Cursor; the room backdrops, the three portraits and the cover are AI images (Google Gemini), repainted from or cut down to the game's own pixel art; the music is four CC0 tracks by human composers from OpenGameArt (SRG774, Joth, Tsorthan Grove, Memoraphile).
+Made with Godot 4.
+More from the studio: gsmwave.com. Want to hear about the next game? Follow GSMstudio here on itch.
+© 2026 GSMstudio. All rights reserved. Do not decompile or reverse-engineer.
+```
+
+**Outside the description.**
+- Uploads: the browser upload is the full game (build 110, preset "Web"); the Windows upload is build 110, preset "Windows Prototype", visible.
+- Screenshots: the Growth Ring and Holding Row shots can come back (they were taken off only because the demo was shift one).
+- Average session: "About an hour" fits the full game again.
+- Before pasting, check every claim above against build 110 (O key and the code are on the "Web" and "Windows Prototype" builds; the shift-one demo wording is gone).
+
 ## Page fields
 
 **Title**
